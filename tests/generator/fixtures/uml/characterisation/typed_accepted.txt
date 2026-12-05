@@ -125,4 +125,3 @@ classes:
     - price
     - genre
     - nothing
-# files

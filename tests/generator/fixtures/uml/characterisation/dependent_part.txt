@@ -77,4 +77,3 @@ classes:
     - AggregateRoot
     slots:
     - of_audit
-# files

@@ -248,7 +248,10 @@ def _check_mode(args: argparse.Namespace) -> None:
 
 def _compare_drift(schemas: Sequence[SchemaDefinition], root_name: str, folder: Path) -> int:
     """``--compare`` (D-9): the drift lines on stdout, exit 1 when there is one, else 0."""
-    lines = compare(schemas, root_name, folder)
+    try:
+        lines = compare(schemas, root_name, folder)
+    except OutputError as error:
+        return _usage_error(f"cannot compare {error.path}: {error.reason}")
     for line in lines:
         print(line)
     return EXIT_FAILED if lines else EXIT_OK
@@ -268,7 +271,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _usage_error(error.message)
     if not isinstance(model, UmlModel):
         return _problems_found(model)
-    schemas, report, problems, files = convert(model, settings, load_toolkit())
+    schemas, report, problems = convert(model, settings, load_toolkit())
     if problems:
         return _problems_found(problems)
     if args.compare is not None:
@@ -276,7 +279,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.check:
         return _check_conventions(report)
     try:
-        write(schemas, report, args.out, args.root_name, files)
+        write(schemas, report, args.out, args.root_name)
     except StagedFileRefused as error:
         print(f"{PROG}: {error}", file=sys.stderr)
         return EXIT_FAILED

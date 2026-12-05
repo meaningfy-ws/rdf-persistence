@@ -62,6 +62,15 @@ def _project(folder: Path, body: str = "") -> Path:
     return folder
 
 
+def _tree(folder: Path) -> dict[str, bytes]:
+    """Every file under ``folder`` by its relative path, with its bytes."""
+    return {
+        file.relative_to(folder).as_posix(): file.read_bytes()
+        for file in sorted(folder.rglob("*"))
+        if file.is_file()
+    }
+
+
 def _run(folder: Path) -> list[str]:
     """The lines of the problems a run of the policy step alone reports."""
     return format_problems(generate([TARGET], folder, (POLICY_STEP,), check=False)).splitlines()
@@ -144,11 +153,18 @@ def test_the_files_load_with_the_library_and_are_manifest_outputs(tmp_path: Path
 def test_a_file_the_library_refuses_fails_the_run_naming_the_annotation(
     tmp_path: Path, body: str, named: tuple[str, ...]
 ) -> None:
-    found = _run(_project(tmp_path, body))
+    folder = _project(tmp_path, BOTH)
+    assert _run(folder) == [], "the target is generated once"
+    before = _tree(folder / "gen")
+    (folder / "library.yaml").write_text(HEADER + dedent(body), encoding="utf-8")
+
+    found = _run(folder)
+
     assert len(found) == 1, f"one problem, got {found}"
     assert all(part in found[0] for part in named), f"{found[0]!r} names {named}"
     assert ".rp-generate-" not in found[0], "the staging path is replaced by the output path"
-    assert not list((tmp_path / "gen").iterdir()), "nothing is moved into place"
+    assert before, "the first run wrote files to compare"
+    assert _tree(folder / "gen") == before, "no output file changes: same files, same bytes"
 
 
 @pytest.mark.spec(

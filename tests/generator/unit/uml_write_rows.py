@@ -46,7 +46,6 @@ def _write(converted: Converted, out: Path, report: list[ReportLine] | None = No
         converted.report if report is None else report,
         out,
         ROOT,
-        files=converted.files,
     )
 
 

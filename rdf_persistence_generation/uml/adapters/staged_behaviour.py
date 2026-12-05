@@ -12,12 +12,11 @@ from pathlib import Path
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
-from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.access.services.policy_file import load_policy
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
-from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
-from rdf_persistence_generation.behaviour_files import render_files
+from rdf_persistence_generation.behaviour_documents import (
+    BehaviourRefused,
+    load_documents,
+    render_files,
+)
 from rdf_persistence_generation.config import WORKFLOWS_FOLDER
 from rdf_persistence_generation.exceptions import StagedFileRefused
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
@@ -44,24 +43,6 @@ def _dump(folder: Path, files: Sequence[GeneratedFile]) -> list[Path]:
     return paths
 
 
-def _read_back(roles: list[Path], workflows: list[Path]) -> None:
-    for path in roles:
-        load_policy(path)
-    for path in workflows:
-        load_workflow(path)
-
-
-def _start_up(
-    workflows: list[Path],
-    policy: PolicyDocument | None,
-    load_view: Callable[[Path], SchemaView],
-    root_file: Path,
-) -> None:
-    """The check the service runs at start-up: the workflows against the roles and the classes."""
-    rules = AccessRules(policy.roles or [] if policy else [])
-    Workflows.from_files(workflows, load_view(root_file), rules)
-
-
 def check_behaviour(
     staging: Path, out: Path, root: SchemaDefinition, load_view: Callable[[Path], SchemaView]
 ) -> None:
@@ -81,14 +62,13 @@ def check_behaviour(
         base = Path(folder)
         role_paths = _dump(base, roles)
         flow_paths = _dump(base / WORKFLOWS_FOLDER, flows)
+        root_file = staging / f"{root.name}{SCHEMA_SUFFIX}"
         try:
-            _read_back(role_paths, flow_paths)
-        except (InvalidRoleDefinition, InvalidWorkflow) as error:
-            raise StagedFileRefused(str(error).replace(str(base), str(out))) from error
-        if not flow_paths:
-            return
-        try:
-            _start_up(flow_paths, policy, load_view, staging / f"{root.name}{SCHEMA_SUFFIX}")
-        except (InvalidRoleDefinition, InvalidWorkflow) as error:
+            load_documents(
+                role_paths[0] if role_paths else None, flow_paths, lambda: load_view(root_file)
+            )
+        except BehaviourRefused as error:
             shown = str(error).replace(str(base), str(out))
-            raise StagedFileRefused(f"the written files would stop the service: {shown}") from error
+            if error.at_start_up:
+                shown = f"the written files would stop the service: {shown}"
+            raise StagedFileRefused(shown) from error

@@ -454,7 +454,6 @@ def dump(out: Converted) -> str:
     ]
     for name, schema in out.schemas.items():
         lines += [f"# schema {name}", yaml_dumper.dumps(schema).rstrip()]
-    lines += ["# files", *sorted(out.files)]
     return "\n".join(lines) + "\n"
 
 

@@ -129,4 +129,3 @@ classes:
       member_class:
         name: member_class
         equals_string: Book
-# files

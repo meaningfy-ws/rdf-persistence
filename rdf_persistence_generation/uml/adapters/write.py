@@ -2,7 +2,8 @@
 
 The files are dumped into a temporary folder inside ``out`` and moved into place, the report
 last (PD-3). The only file deleted is the previous report. A ``<root>_*.yaml`` this run did not
-write, and a staging folder a killed run left, are reported as ``stale-file``, never deleted. The other files the conversion draws (PD-8) are staged with them. The
+write, and a staging folder a killed run left, are reported as ``stale-file``, never deleted.
+The
 root schema's ``rp_policy`` and ``rp_workflows`` are dumped as the documents the library loads, into a
 temporary folder inside the staging folder, and checked by the library's loaders before anything is
 moved (PD-4, D-8); a document it refuses moves nothing. Every roles and workflow file an earlier
@@ -11,7 +12,7 @@ conversion left under ``out`` is reported as ``stale-file``, unless ``out``'s ma
 
 import os
 import tempfile
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 
 from linkml_runtime.dumpers import yaml_dumper
@@ -19,7 +20,12 @@ from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.config import ROLES_SUFFIX, WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
+from rdf_persistence_generation.config import (
+    ROLES_SUFFIX,
+    WORKFLOWS_FOLDER,
+    WORKFLOWS_SUFFIX,
+    is_plain_name,
+)
 from rdf_persistence_generation.exceptions import OutputError
 from rdf_persistence_generation.generated.rp_generation import (
     ReportKind,
@@ -60,7 +66,13 @@ def compare(schemas: Sequence[SchemaDefinition], root_name: str, folder: Path) -
 
     Only the schema files are compared (not the report or the diagrams); a file in ``folder`` that
     is not ``<root_name>_*.yaml`` and not produced is not reported (D-9).
+
+    Raises:
+        OutputError: A schema's name is not a plain file name, so it names no file in ``folder``.
     """
+    for schema in schemas:
+        if not is_plain_name(str(schema.name)):
+            raise OutputError(folder / str(schema.name), "a schema name must be a plain file name")
     texts = {f"{schema.name}{SCHEMA_SUFFIX}": schema_text(schema) for schema in schemas}
     drift: dict[str, str] = {}
     for name, text in texts.items():
@@ -109,13 +121,6 @@ def _stale_files(out: Path, root_name: str, written: set[str]) -> list[ReportLin
     ]
 
 
-def _stage(staging: Path, files: Mapping[str, str]) -> None:
-    for name, text in files.items():
-        target = staging / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
-
-
 def _left_staging(out: Path) -> list[ReportLine]:
     """The staging folders a killed run left in ``out``: reported, never deleted (another run may own one)."""
     return [
@@ -151,7 +156,6 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
     report: Sequence[ReportLine],
     out: Path,
     root_name: str,
-    files: Mapping[str, str] | None = None,
     move: Callable[[Path, Path], None] = os.replace,
     load_view: Callable[[Path], SchemaView] = load_schema,
 ) -> list[ReportLine]:
@@ -163,8 +167,6 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
         out: The output folder, created if missing.
         root_name: The root module's name: the report is ``<root_name>.uml-report.txt`` and the
             files ``<root_name>_*.yaml`` this run did not write are reported, not deleted.
-        files: The other files, a path relative to ``out`` to its text (PD-8); the files are moved
-            one by one, so a folder in ``out`` keeps its other files.
         move: Moves one staged file to its target; injected so a test can fail a move.
         load_view: Opens the staged root schema for the start-up check of the workflows; it is
             called only when the root schema carries ``rp_workflows``.
@@ -183,7 +185,6 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
     The staging folder is made inside ``out`` (the same filesystem as the targets). A folder a
     killed run left there is reported as ``stale-file``, never deleted.
     """
-    files = files or {}
     names = {f"{schema.name}{SCHEMA_SUFFIX}" for schema in schemas}
     report_name = f"{root_name}{REPORT_SUFFIX}"
     try:
@@ -195,7 +196,6 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
                 (staging / f"{schema.name}{SCHEMA_SUFFIX}").write_text(
                     schema_text(schema), encoding="utf-8"
                 )
-            _stage(staging, files)
             if root := behaviour_root(schemas, root_name):
                 check_behaviour(staging, out, root, load_view)
             (staging / report_name).write_text(report_text([*report, *added]), encoding="utf-8")
