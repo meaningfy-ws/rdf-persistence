@@ -1,7 +1,8 @@
 = Configure the IRI policy
 :description: Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/iri-policy.adoc
-:page-revised: 2026-11-10 by the developer
 
 _How do I make my own IRIs?_
 
@@ -171,7 +172,7 @@ What else the policy fixes:
   (xref:howto/model.adoc[Write the model]), and `content` for a loaded graph.
 * An id is a UUID (`IdKind.UUID4`) or `length` characters of an `alphabet` (`IdKind.RANDOM`; 4 to
   32 characters, by default `0123456789abcdefghijklmnopqrstuvwxyz`). A drawn id that equals a word
-  the templates use (a `{type}`, `content`, the deployment) is drawn again, and so is a tenant id
+  the templates use (a `{type}`, `content`, the deployment) is drawn again; so is a tenant id
   whose access record or database already exists, at most five times.
 * A schema in which two classes share an `rp_iri_type`, or one equals such a word, is refused.
 

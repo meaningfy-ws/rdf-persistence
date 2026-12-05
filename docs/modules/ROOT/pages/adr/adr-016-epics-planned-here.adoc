@@ -1,0 +1,31 @@
+= ADR-016: The toolkit's work is planned in this repository
+:description: Where the implementation of the toolkit, and of the toolkit's side of a consumer's need, is planned.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-12.
+
+== Context
+
+The first consumer is a separate repository. The implementation could be planned in its spine or in
+this one.
+
+== Decision
+
+In this repository: each piece of work is a change in `openspec/changes/`. The consumer's change
+names the toolkit change, and the toolkit change names the need it serves.
+
+== Consequences
+
+* Anything generic to model-driven RDF applications is planned and tested here.
+* The toolkit never depends on a consumer.
+
+== Alternatives weighed
+
+In the consumer's spine::
+Not taken.
+
+== Sources
+
+`AGENTS.md`, section "How it is developed".

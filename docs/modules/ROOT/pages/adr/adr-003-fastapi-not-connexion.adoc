@@ -1,5 +1,7 @@
 = ADR-003: FastAPI with a spec generated from LinkML, not connexion
 :description: Why the service API stays FastAPI with an OpenAPI document completed from the schema, and is not run by a spec-first library such as connexion.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 Status: *Accepted* (developer, 2026-11-17).
 

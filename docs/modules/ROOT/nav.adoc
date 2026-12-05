@@ -14,6 +14,7 @@
 * xref:howto/generated-classes.adoc[Use and guard the generated classes]
 * xref:howto/change-model.adoc[Change the model]
 * xref:howto/uml-to-linkml.adoc[Generate the model from UML]
+* xref:howto/linkml-from-diagrams.adoc[Draw the model from the LinkML schema]
 
 .How-to: set up and serve
 * xref:howto/install.adoc[Install and lay out]
@@ -47,19 +48,19 @@
 .Reference
 * xref:reference/index.adoc[Python API and rp-generate]
 * xref:reference/http-api.adoc[The HTTP API]
+* xref:reference/settings.adoc[The settings]
 * xref:reference/upgrade-notes.adoc[Upgrade notes]
-* xref:reference/schema-rules.adoc[The rules a schema follows]
 * xref:reference/rp-generate.adoc[The rp-generate command]
 * xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
+* xref:reference/uml-conventions.adoc[UML conventions]
+* xref:reference/schema-rules.adoc[The rules a schema follows]
 * xref:reference/migration-files.adoc[The rules for a change and the migration file]
-* xref:reference/settings.adoc[The settings]
 * xref:reference/access-rules.adoc[What the access check answers]
+* xref:reference/rules-and-checks.adoc[Rules and checks]
 * xref:reference/tenant-archive.adoc[The tenant archive format]
 * xref:reference/telemetry.adoc[The spans and attributes]
-* xref:reference/rules-and-checks.adoc[Rules and checks]
-* xref:reference/capabilities.adoc[Capabilities]
 * xref:reference/models.adoc[Models]
-* xref:reference/uml-conventions.adoc[UML conventions]
+* xref:reference/capabilities.adoc[Capabilities]
 
 .Explanation
 * xref:architecture/index.adoc[Architecture overview]
@@ -81,9 +82,22 @@
 ** xref:adr/adr-003-fastapi-not-connexion.adoc[ADR-003: FastAPI, not connexion]
 ** xref:adr/adr-004-signing-algorithms.adoc[ADR-004: Signing algorithms and leeway]
 ** xref:adr/adr-005-representations.adoc[ADR-005: Seven representations]
-** xref:architecture/open-decisions.adoc[Decision log of 2026-11-05]
+** xref:adr/adr-006-api-contract.adoc[ADR-006: One generic router, plain JSON by default]
+** xref:adr/adr-007-mapper-domain-services.adoc[ADR-007: Classes and mapper for domain services]
+** xref:adr/adr-008-openapi-hook.adoc[ADR-008: OpenAPI hook of our own]
+** xref:adr/adr-009-access-engine.adoc[ADR-009: Own access check over ODRL]
+** xref:adr/adr-010-grants-are-odrl.adoc[ADR-010: A grant is an ODRL Permission]
+** xref:adr/adr-011-instance-annotations.adoc[ADR-011: Labels on roots and owned classes]
+** xref:adr/adr-012-session-writes-bookkeeping.adoc[ADR-012: The session writes bookkeeping]
+** xref:adr/adr-013-mermaid-diagrams.adoc[ADR-013: Mermaid diagrams]
+** xref:adr/adr-014-output-placement.adoc[ADR-014: Output placement in pyproject.toml]
+** xref:adr/adr-015-sign-in.adoc[ADR-015: Sign-in by the identity provider]
+** xref:adr/adr-016-epics-planned-here.adoc[ADR-016: Work planned in this repository]
+** xref:adr/adr-017-linkml-single-source.adoc[ADR-017: LinkML is the single source]
+** xref:adr/adr-018-metamodel-revision.adoc[ADR-018: Metamodel revision of 2026-11-05]
 
 .Archive
+* xref:architecture/open-decisions.adoc[Decision log of 2026-11-05]
 * Background: state of the art (not commitments)
 ** xref:background/soa/walkthrough.adoc[Walkthrough]
 ** xref:background/soa/index.adoc[Integrated findings]

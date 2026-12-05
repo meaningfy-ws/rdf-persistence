@@ -1,0 +1,35 @@
+= ADR-008: The OpenAPI document comes from a hook of our own
+:description: Why a small hook of the toolkit completes the OpenAPI document from the schema, and linkml-openapi is not used.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-3. It is the first half of
+what xref:adr/adr-003-fastapi-not-connexion.adoc[ADR-003] states for FastAPI.
+
+== Context
+
+The service needs an OpenAPI document that matches the routes the router builds from the schema.
+The existing tool, linkml-openapi, was a candidate.
+
+== Decision
+
+A small hook of the toolkit's own completes the OpenAPI document from the schema; the component
+schemas come from `gen-json-schema`. A short spike of linkml-openapi was to run first. It ran on
+2026-11-06 (version 0.12.0) and found that the tool cannot replace the hook.
+
+== Consequences
+
+* The document follows the routes the toolkit serves, with its error matrix and `ETag` headers.
+* linkml-openapi is not a dependency; the page that records the spike is the record of why.
+
+== Alternatives weighed
+
+linkml-openapi::
+Not used after the spike. Version 0.12.0 is the newest that installs beside the toolkit's `linkml`
+and `pydantic` pins; it stops on a class reached from several parents, and restricted to the
+aggregate classes it emits a document the toolkit would not serve.
+
+== Sources
+
+xref:architecture/api.adoc#linkml-openapi[API: linkml-openapi, not used].

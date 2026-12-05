@@ -1,5 +1,7 @@
 = The tenant archive format
 :description: The members of a tenant archive, in order, and the fields of its manifest, for format version 1.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _What is inside the archive that a tenant dump writes?_
 

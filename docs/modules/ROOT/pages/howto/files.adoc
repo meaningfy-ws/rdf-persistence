@@ -1,7 +1,8 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/files.adoc
-:page-revised: 2026-11-10 by the developer
 
 _How do I keep uploaded files?_
 
@@ -82,7 +83,7 @@ the class annotation `rp_writes: service`; there is no value that turns it off.
 
 == Load an RDF file into a graph
 
-`Session.load_graph(iri, data, rdf_format=RdfFormat.TURTLE)`
+`Session.load_graph(iri, data, *, rdf_format)`, where `rdf_format` has no default,
 parses the data in a worker thread and puts it into a new named graph, by default
 `{iri}/content/{uuid4}` (the loaded-graph template of the IRI policy; `Session` takes the policy
 as `iris=`). `data` is the file's `bytes`, and the return is the new graph's IRI as an rdflib

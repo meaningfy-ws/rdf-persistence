@@ -1,5 +1,6 @@
 = Method
 :description: How the state-of-the-art review of RDF persistence libraries was carried out.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

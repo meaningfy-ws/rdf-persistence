@@ -1,5 +1,7 @@
 = Back up or copy a tenant
 :description: How to dump a tenant to one archive and restore it as a new tenant: the two calls, how to route them, the archive format, what is left out, the limits and the errors.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _How do I back up or copy a tenant? How do I make a new tenant from an old one's data?_
 

@@ -100,3 +100,17 @@ pages without numbered steps.
 
 No second read: the fixes add a link, an anchor and passthrough marks, on pages where only the
 generate task was stuck, on a gap older than the split.
+
+## Stage 4: M2, the LinkML-first how-to
+
+### `howto/linkml-from-diagrams.adoc` (2026-12-05)
+
+The reader read the page's AsciiDoc source with its includes expanded by hand, not the built site.
+A fresh agent with only the page and a copy of the first-api project (set up and generated once,
+as the tutorial leaves it) carried out every step: **stuck 0**, 4 hesitations. M2 holds: after the
+model edit and a regeneration, `docs/model/library.mmd` showed `+string isbn` under `Book`. Every
+printed message matched the page (`stale input: models/library.yaml (changed)`, `edited by hand:
+docs/model/library.mmd`, exit codes 1 then 0). Fixed (lead): step 1 says the `diagrams` line goes
+anywhere in the table. Not changed: where `slots:` sits in the model ("beside `authors`" placed
+it), the class order of the shown diagram (it matched), the tutorial as a prerequisite (the page
+says so). No second read: one clause added, on a page with no stuck point.

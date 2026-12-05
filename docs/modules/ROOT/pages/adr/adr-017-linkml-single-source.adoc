@@ -1,0 +1,41 @@
+= ADR-017: LinkML is the single source of specification
+:description: Why every artefact that restates the model is generated, and nothing is written or edited by hand.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-13. Narrowed on 2026-12-03
+by the decision "generate contracts, configure behaviour" (change `toolkit-critical-review`, P6;
+`record-rules-and-decisions` DEC-1): what the server or the UI does with a model is model-derived
+data read at start-up, and only what a compiler or type checker reads is generated code. Principle 2
+of `AGENTS.md` states both.
+
+== Context
+
+The rule comes from the model-driven development runbook: generated models are not hand-written and
+not modified, a change starts in the model, and generation runs at build time. The question was
+whether anything may be written by hand beside the stock generators.
+
+== Decision
+
+LinkML is the single source: every model artefact is generated, by a stock generator or a toolkit
+extension. Nothing that restates the model is hand-written or edited.
+
+== Consequences
+
+* The toolkit's own data types are declared in LinkML too, and a gap in a stock generator is closed
+  by an extension with its own test.
+* Generated output is guarded against staleness and hand edits (`rp-generate --check`, the model
+  guard).
+* Hand-written types remain only where a field holds a foreign run-time object LinkML cannot express.
+
+== Alternatives weighed
+
+Generate what the stock generators cover and hand-write the rest::
+Not taken (option B of the log): the hand-written part would be the validators for declared rules,
+the toolkit's own data types and the API bodies.
+
+== Sources
+
+xref:architecture/generation.adoc#guarding[Model to code: guarding the generated code];
+`AGENTS.md`, principle 2.

@@ -1,5 +1,7 @@
 = The rp-generate command
 :description: The command-line options and exit codes of `rp-generate`, and the format of the model reference fragments it writes.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which options does `rp-generate` take, what do its exit codes mean and what does a reference fragment hold?_
 
@@ -10,7 +12,9 @@ This page lists the options, the exit codes and the fragment format of `rp-gener
 
 include::partial$reference/rp-generate-usage.adoc[]
 
-Run with no option, `rp-generate` generates every entry of `./pyproject.toml`.
+Run with no option, `rp-generate` generates every entry of `./pyproject.toml`. No option picks one
+entry to run alone: it always generates (or, with `--check`, checks) every entry of the file it
+reads. To run one, point `--project` at a `pyproject.toml` that holds that entry only.
 
 * `--project` names another `pyproject.toml`; paths stay relative to that file's folder.
 * `--schema`, `--package`, `--python-out`, `--typescript-out`, `--diagrams-out` and `--docs-out`

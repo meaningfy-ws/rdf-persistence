@@ -1,5 +1,7 @@
 = From a UML model to a running service
 :description: A tutorial: draw the smallest model a service needs in Enterprise Architect, convert and generate it, serve it over the testkit's fakes, get tokens, and move a book through its review, in process and on a live server.
+:page-quadrant: tutorial
+:page-checked: 2026-12-05
 
 This tutorial is the EA-first path: you draw a toy library in Enterprise Architect (EA), turn it into code, and serve
 it as an HTTP API. A librarian adds a book and sends it to review; a reviewer, who may not edit the
@@ -73,8 +75,9 @@ include::example$toy-library/pyproject.toml[tag=generate]
 ----
 
 `uvicorn` serves the app in step 7. The `generate` extra brings LinkML, which only generating
-needs. The tutorial was checked against `develop` after release 0.20.0; once a later release is
-out, you can pin its tag (`tag = "vX.Y.Z"`) in place of the branch. The `[tool.rp-generate]` table
+needs. The tutorial's code is the example `examples/toy-library/` of the toolkit's repository, which
+runs against the toolkit's current source on every change; you can pin a release tag
+(`tag = "vX.Y.Z"`) in place of the branch. The `[tool.rp-generate]` table
 says where the root schema is, which Python package the code goes into (`library.domain.generated`
 is the folder `library/domain/generated/`) and where the schema lock goes.
 

@@ -1,5 +1,7 @@
 = ADR-002: Our own JWKS cache over PyJWT
 :description: Why the token verifier fetches and caches the provider's keys itself, and does not use PyJWT's PyJWKClient.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 Status: *Accepted* (developer, 2026-11-17).
 
@@ -33,8 +35,9 @@ Where the two differ:
 |===
 
 * The clock leeway was the one gap in our cache; it is a parameter now (xref:adr/adr-004-signing-algorithms.adoc[ADR-004]).
-* The cache values are constants in `access/adapters/jwks.py`. `technical-models` moves them, with the
-  algorithm list and the leeway, into generated settings.
+* The cache values are fields of the generated `JwksSettings` (`ttl_seconds`, 600 s, and
+  `unknown_kid_cooldown_seconds`, 10 s), beside the algorithm list and the leeway; the change
+  `technical-models` moved them there.
 * The path to a post-quantum signature is to follow the identity provider, not to change the
   cache (xref:adr/adr-004-signing-algorithms.adoc[ADR-004]).
 

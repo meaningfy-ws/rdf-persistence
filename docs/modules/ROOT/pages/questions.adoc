@@ -1,9 +1,11 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
-and the developer manual.
+and Contribute.
 
 == Finding your way
 
@@ -37,7 +39,8 @@ xref:reference/capabilities.adoc[Capabilities].
 
 *How is the toolkit built, and why?*::
 A library and a generator in one wheel, layered `entrypoints > services > adapters > domain` (only services import adapters; entrypoints
-import none but generated models and `core.adapters.telemetry`), with
+import none but generated models and the telemetry module, `core.services.telemetry` until it
+moves to `core.adapters.telemetry` in stage 3 of `module-size-and-layers`), with
 ports for the store, the file store, the identity provider, the token verifier and the event bus.
 See xref:architecture/index.adoc[Architecture overview], which maps the rest of the architecture
 section.
@@ -133,6 +136,11 @@ Run `rp-uml2linkml` on the `.qea` file with a prefixes file; it writes the schem
 what it left out, and `rp-generate` then checks them and generates the code. A model drawn with boundaries is
 redrawn with compositions first. See
 xref:howto/uml-to-linkml.adoc[Generate the model from UML].
+
+*How do I see my LinkML model as diagrams, and keep them true?*::
+Name a `diagrams` folder in the `[tool.rp-generate]` table; `rp-generate` writes one Mermaid class
+diagram per module there, and `rp-generate --check` fails when a diagram is stale or edited by
+hand. See xref:howto/linkml-from-diagrams.adoc[Draw the model from the LinkML schema].
 
 *How do I turn the model into code?*::
 Declare the outputs in a `[tool.rp-generate]` table of `pyproject.toml` and run `rp-generate`: it
@@ -424,11 +432,74 @@ JSON (the default), JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML for on
 listing stays JSON and JSON-LD. See xref:adr/adr-005-representations.adoc[ADR-005] and
 xref:architecture/api.adoc#representations[Representations].
 
+*Which API contract does the toolkit serve?*::
+One generic router, driven by the LinkML schema, serves every aggregate: plain JSON by default, and
+JSON-LD and Turtle by content negotiation. GraphQL is kept as a backup, not built. See
+xref:adr/adr-006-api-contract.adoc[ADR-006].
+
+*Where do the generated classes and the mapper fit, if the API does not use them?*::
+Generate the classes and use the mapper only for domain services; the API path uses the context and
+the shapes. See xref:adr/adr-007-mapper-domain-services.adoc[ADR-007].
+
+*Why does the toolkit complete the OpenAPI document with a hook of its own?*::
+A small hook of the toolkit completes the document from the schema, with the component schemas from
+`gen-json-schema`. A spike of linkml-openapi on 2026-11-06 found that it cannot replace the hook.
+See xref:adr/adr-008-openapi-hook.adoc[ADR-008].
+
+*Why does the toolkit have its own access check, and not OpenFGA?*::
+It uses its own ODRL specification in RDF and its own evaluation; OpenFGA is deferred, unless a cheap
+chance to reuse it appears. See xref:adr/adr-009-access-engine.adoc[ADR-009].
+
+*How is a grant stored?*::
+As an ODRL Permission: a `Grant` is an `odrl:Permission`, a `Prohibition` is an
+`odrl:Prohibition`, and a tenant's access record is an ODRL `Policy`. See
+xref:adr/adr-010-grants-are-odrl.adoc[ADR-010].
+
+*Why must my classes have a label?*::
+Aggregate roots and owned classes include `Described`, so their instances carry an IRI and a label;
+an owned value class opts out with `rp_unlabelled: true`. See
+xref:adr/adr-011-instance-annotations.adoc[ADR-011].
+
+*About which resource does the session write created, modified and creator?*::
+About the graph IRI, not the root. PROV-O derivation such as `was_derived_from` stays the
+application's, about the entity. See
+xref:adr/adr-012-session-writes-bookkeeping.adoc[ADR-012].
+
+*Which diagram format does the toolkit generate?*::
+Mermaid, in small diagrams: one per schema module, with its links to other modules shown as names
+only. See xref:adr/adr-013-mermaid-diagrams.adoc[ADR-013].
+
+*Where do I say where `rp-generate` puts its output?*::
+In a `[tool.rp-generate]` table in your application's `pyproject.toml`; command-line flags override
+it. See xref:adr/adr-014-output-placement.adoc[ADR-014].
+
+*Does the toolkit offer a login endpoint?*::
+No: sign-in belongs to the identity provider, and the API accepts any valid token of the provider,
+however it was obtained. See xref:adr/adr-015-sign-in.adoc[ADR-015].
+
+*Where is the toolkit's work planned?*::
+In this repository: each piece of work is a change in `openspec/changes/`. The consumer's change
+names the toolkit change, and the toolkit change names the need it serves. See
+xref:adr/adr-016-epics-planned-here.adoc[ADR-016].
+
+*Can I write or edit a model artefact by hand?*::
+No: LinkML is the single source, and every model artefact is generated, by a stock generator or a
+toolkit extension. Nothing that restates the model is hand-written or edited. See
+xref:adr/adr-017-linkml-single-source.adoc[ADR-017].
+
+*What did the metamodel revision of 2026-11-05 change?*::
+It added a default set of annotation vocabularies everywhere (SKOS, DCTerms, PROV-O, and ODRL for
+access), models that always carry IRIs, labels and definitions enforced by a hard check, the access
+model in a module of its own, and every generated artefact in the package that uses it. See
+xref:adr/adr-018-metamodel-revision.adoc[ADR-018].
+
 *Where are decisions recorded?*::
-Settled decisions are the xref:adr/index.adoc[architecture decision records]; earlier ones are in
-the xref:architecture/open-decisions.adoc[decision log of 2026-11-05] and the
-xref:architecture/index.adoc#decisions-taken[architecture overview], and each change's own in its
-`design.md` under `openspec/changes/`. The ADR index explains the three places.
+Decisions in force are the xref:adr/index.adoc[architecture decision records]; ADR-006 to ADR-018
+are those of the xref:architecture/open-decisions.adoc[decision log of 2026-11-05], now an archive
+page whose "Now" column says where each row went. The
+xref:architecture/index.adoc#decisions-taken[architecture overview] lists the rest, and each
+change's own are in its `design.md` under `openspec/changes/`. The ADR index explains the three
+places.
 
 == What to expect, and the choices you make
 

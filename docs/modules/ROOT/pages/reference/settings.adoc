@@ -1,5 +1,7 @@
 = The settings
 :description: The groups of ToolkitSettings with their slots and defaults, and the fields of the IRI policy.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _What can I set, and what does each value default to?_
 
@@ -73,6 +75,9 @@ The fields of `IriPolicy`, with their defaults and the variables each template m
 |`tenant_template`
 |`{base}{tenant_segment}/{tenant_id}`
 |`{base}`, `{deployment}`, `{tenant_segment}`, `{tenant_id}`; ends in `{tenant_id}`
+|`application_template`
+|`{base}app`
+|`{base}`, `{deployment}`, `{tenant_segment}`; the IRI of the application, which holds the data that belongs to no tenant
 |`aggregate_template`
 |`{tenant}/{rp_path}/{id}`
 |`{base}`, `{deployment}`, `{tenant}`, `{tenant_id}`, `{type}`, `{rp_path}`, `{id}`; names

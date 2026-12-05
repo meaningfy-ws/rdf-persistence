@@ -1,0 +1,31 @@
+= ADR-015: Sign-in belongs to the identity provider
+:description: Why the toolkit has no login endpoint and accepts any valid token.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-10.
+
+== Context
+
+People and programs must sign in. The identity provider already offers flows for both.
+
+== Decision
+
+The provider's flows. The API accepts any valid token of the provider, however it was obtained, and
+offers no login endpoint of its own.
+
+== Consequences
+
+* The token verifier checks the signature and claims only
+  (xref:adr/adr-002-jwks-cache.adoc[ADR-002], xref:adr/adr-004-signing-algorithms.adoc[ADR-004]).
+* The `rp-identity` spec says so: the toolkit offers no login endpoint.
+
+== Alternatives weighed
+
+A login endpoint of our own::
+Not taken.
+
+== Sources
+
+xref:architecture/access-control.adoc#why[Access control: why it is built this way].

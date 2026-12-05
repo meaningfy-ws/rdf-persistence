@@ -1,5 +1,6 @@
 = neomodel
 :description: A mature Django-flavoured Active Record object-graph mapper for Neo4j; the developer-experience benchmark for a Pythonic graph-persistence API.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

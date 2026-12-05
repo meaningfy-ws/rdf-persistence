@@ -1,5 +1,7 @@
 = Keep data that belongs to no tenant
 :description: How to keep application-wide data, such as settings, catalogues or shared templates, in the application database: the schema annotation, the three kit calls, who may do what, references to tenant data, moving an existing class, and the limits.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Where does data that belongs to no tenant go?_
 

@@ -1,5 +1,7 @@
 = Working on the library
 :description: How to change rdf-persistence itself: the package layout, the Make targets, hand-written types, container tests, how long the checks take, releases and what to run before a PR.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 This page is for developers changing rdf-persistence itself. To set up a machine (uv, pre-commit,
 Docker), follow `INSTALL.md` at the repository root. Changing the generator or the toolkit's own
@@ -68,7 +70,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make refresh-served-golden` |Rewrite the served OpenAPI and TypeScript goldens (`tests/fixtures/library/golden/openapi`, `served_typescript`); this resets the baseline that guards the thematic move, so review the diff
 |`make refresh-term-models-golden` |Rewrite `tests/unit/migrations/golden/term_models_sparql.json`, the query text of the guard, listing, migration and owner patterns, after a deliberate change of one of them; review the diff
 |`make test` |Run the unit, feature and generator lanes (`make test-unit`, `make test-feature`, `make test-generator`), each in parallel (`PYTEST_N` workers, queued) with its coverage floor
-|`make test-changed` |Run only the tests the files you changed against `develop` reach (`BASE=` and `PYTEST_CHANGED_N=` override the base and the worker count); the lane for every task
+|`make test-changed` |Run only the tests the files you changed against `develop` reach (`BASE=` and `PYTEST_CHANGED_N=` override the base and the worker count); the lane while you work outside an epic stage, where builders run only their edited test files (P-0049)
 |`make test-fast` |Run every unit and feature test not marked `slow`, without coverage, queued; the fallback of `make test-changed`
 |`make test-seed` |Record which code each unit and feature test executes, for `make test-changed`; only for a session that runs it, never at an epic stage's start (P-0049), queued
 |`make profile-tests` |Print the 15 slowest unit and feature tests, set-up and call apart; `PROFILE_MARK` narrows the selection
@@ -85,7 +87,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make fuseki-image` |Load the Fuseki test image from `temp/fuseki-image.tar`; build it and save the tar first when the tar is missing or older than `fuseki/` or `compose.yaml`
 |`make format`, `make format-check` |Format the code with Ruff, or only check it (`check-quality` runs the check)
 |`make check-style`, `make check-types`, `make check-architecture`, `make check-spec-docs`, `make check-generation` |The check groups; the PR gate (`ci.yaml`) runs each as its own job, in parallel, with the feature shards (`make test-feature-ci GROUP=n`, then `make coverage-combine-feature` for the floor) and `example` (`make check-example`); a pull request that changes only `docs/**`, `openspec/**` or Markdown skips it and is checked by `docs.yaml`. The unit lane (`test-unit-ci`, in shards) and `test-generator` run in the nightly workflow (`nightly.yaml`), and with the slow tests in your local `make check-all`; the nightly also runs `check-example-release`. Containers, e2e and Fuseki never run in CI
-|`make check-quality` |Every check group except `check-generated`: style, types, architecture, spec and docs, freshness
+|`make check-quality` |Every check group except `check-generated`: style, types, architecture, bindings (`make check-bindings`), spec and docs, freshness
 |`make check-map` |Fail when `tests/audit/scenario-map.csv` is out of step with the collected tests and the specs: a row whose test is gone, a name that is in no spec, a scenario that is not one of the row's requirement, a level or confidence that disagrees, a level none whose evidence does not start with one of the four reasons. It collects the suite (about 40 s), writes nothing and prints one line when the map is sound. Every collected test function must have a row, and one row per scenario it serves. To map one, follow the scenario map method of the `test-suite-care` skill: a level (scenario, requirement, capability or none), for level none one of four fixed reasons (`tooling`, `design decision <id>`, `test helper`, `no requirement yet`), and a confidence (high, medium or none). The check also accepts confidence `low`, which 28 rows written before the method hold; do not write it for a new row. `make check-all` runs it
 |`make check-example` |Run the toy-library example of the tutorial as a reader would (sync from its lock, generate, `try_it.py` against `try_it.expected`, a token from `sign_token.py` accepted by the service), then the first-api example against this checkout; the PR gate runs it as the job "example", and `make check-all` runs it
 |`make check-example-release` |Run the first-api example against the release it pins, fetched from GitHub (network); the nightly workflow runs it as the job "example-release"
@@ -252,7 +254,8 @@ statements.
 == Cutting a release
 
 Releases are proposed by release-please from the Conventional Commits on `develop`; a person
-reviews and merges them. Nobody edits the version by hand: it lives in `pyproject.toml` alone, and
+reviews and merges them. Nobody edits the version by hand: it lives in `VERSION`, which
+release-please writes into `pyproject.toml` (`make check-version` keeps the two equal), and
 `rdf_persistence.__version__` reads it from the installed package.
 
 . After a `feat`, `fix`, `perf` or `revert` commit (or any commit marked breaking) lands on

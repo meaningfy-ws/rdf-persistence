@@ -1,5 +1,6 @@
 = Architecture variants
 :description: System architecture variants and development approaches that can be composed from the reviewed building blocks, with their trade-offs.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

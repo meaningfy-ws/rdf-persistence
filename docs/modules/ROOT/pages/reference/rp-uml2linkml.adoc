@@ -1,5 +1,7 @@
 = The rp-uml2linkml command
 :description: The options and exit codes of `rp-uml2linkml`, the converter from an Enterprise Architect model to LinkML schemas.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which options does `rp-uml2linkml` take, and what do its exit codes mean?_
 
@@ -16,6 +18,8 @@ package (`MODEL/library`) when the name is ambiguous. Required.
 |`--prefixes` |The prefixes file of xref:howto/uml-to-linkml.adoc#prefixes[step 1]. Required.
 |`--out` |The folder to write into. Required unless `--check` is given.
 |`--check` |Convert and report, write nothing (xref:howto/uml-to-linkml.adoc#check-model[Check the model]).
+It prints the convention lines the model breaks on standard output and exits 1 when there is one, 0
+when there is none.
 |`--root-name` |The root schema's name (default `app`). It is also the prefix of every module file
 and of the report.
 |`--exclude-package` |A package path to leave out with its subtree; repeatable. A connector that
@@ -34,7 +38,7 @@ The run ends in one of three ways:
 |===
 |Exit |What happened
 
-|0 |The files are written. Read the report (xref:howto/uml-to-linkml.adoc#report[step 3]).
+|0 |The files are written (with `--check`: the model breaks no convention, and nothing is written). Read the report (xref:howto/uml-to-linkml.adoc#report[step 3]).
 |1 |The model has problems. The converter prints every one, sorted, to standard error as
 `[<rule>] <element>: <reason>`, and writes nothing. `<rule>` is the name of the rule that was
 broken, or `no_rule` for an element no convention maps; an undeclared prefix is

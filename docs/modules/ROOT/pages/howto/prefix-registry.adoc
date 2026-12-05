@@ -1,5 +1,7 @@
 = Keep a tenant's prefixes
 :description: How to give a tenant a registry of prefix declarations, import its module, call its four routes, read the mapping from a request or a job, declare prefixes in a test, what each refusal answers, and what the toolkit does not do.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Where does a tenant keep its prefixes? How does a job read them? Does the toolkit expand a compact
 name for me?_

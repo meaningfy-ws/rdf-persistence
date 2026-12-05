@@ -1,5 +1,6 @@
 = DDD boundaries and transactions
 :description: How DDD aggregates, transaction boundaries and bounded contexts map onto an RDF graph and a SPARQL store, and how thin the unit of work for rdf-persistence can be.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

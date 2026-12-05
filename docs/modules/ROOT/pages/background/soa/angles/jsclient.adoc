@@ -1,5 +1,6 @@
 = JavaScript client and UI
 :description: Which JavaScript and TypeScript libraries can consume the data-management service on the client, and which combination gives a coherent, maintainable frontend per architecture variant.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

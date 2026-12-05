@@ -1,5 +1,6 @@
 = Tool catalogue: purpose, origin and fit
 :description: What each reviewed tool is for, who built it from which angle, and where it could fit in our architecture, if at all.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

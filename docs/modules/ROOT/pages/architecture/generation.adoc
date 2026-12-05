@@ -1,5 +1,7 @@
 = Model to code: the generation workflow
 :description: How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 An application using rdf-persistence writes its domain once, in LinkML. A deterministic, build-time
 toolchain turns it into domain classes and shapes; at run time the toolkit reads the same schema to
@@ -11,7 +13,7 @@ is guarded (<<guarding>>). To work on the toolchain itself, see
 xref:develop/index.adoc[Working on the library]. How the design got here is in <<history>>.
 
 LinkML is the single source of specification
-(xref:architecture/open-decisions.adoc[D-13]): every artefact that restates the model is generated,
+(xref:adr/adr-017-linkml-single-source.adoc[ADR-017]): every artefact that restates the model is generated,
 by a stock generator or a toolkit extension (<<extensions>>), and nothing that restates it is
 written or edited by hand (<<guarding>>).
 
@@ -41,7 +43,7 @@ fully generic service without typed classes ("approach C"), because domain logic
 _What does the toolkit give a schema to build on?_
 
 A small LinkML schema shipped inside the package (`rdf_persistence/model/`, split into modules
-since the <<revision,revision of 2026-11-05>>; namespace `https://meaningfy.ws/ns/rdf-persistence#`). Its classes are generated once, into the toolkit's own
+since the xref:adr/adr-018-metamodel-revision.adoc[revision of 2026-11-05]; namespace `https://meaningfy.ws/ns/rdf-persistence#`). Its classes are generated once, into the toolkit's own
 package; an application's generated code imports them rather than regenerating them.
 
 [cols="2,5",options="header"]
@@ -117,13 +119,9 @@ Annotations are resolved over the *induced* class: a class inherits `AggregateRo
 `graph` from its ancestors and mixins, so an abstract root's annotations reach its subclasses. LinkML
 itself does not inherit class annotations; the boundary check and the mapper do.
 
-[#revision]
-== Revision of 2026-11-05 (accepted)
-
-The developer asked for four things on top of the metamodel above: a default set of annotation
-vocabularies everywhere (SKOS, DCTerms, PROV-O, and ODRL for access), models that always carry IRIs,
-labels and definitions (a hard check), the access model in a module of its own, and every generated
-artefact in the package that uses it.
+The developer revised the metamodel on 2026-11-05, and
+xref:adr/adr-018-metamodel-revision.adoc[ADR-018] records what was asked. What follows describes
+the result: its modules, its annotations, the hard check, the extensions and the two kinds of model.
 
 [#modules]
 === Modules of the metamodel
@@ -157,8 +155,9 @@ flowchart BT
 An arrow is an import; an import a module already gets through another one is not drawn
 (`rp_tenancy` reaches `rp_core` through `rp_access`).
 
-`rp.yaml` imports all nine modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`,
-`rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion` and `rp_workflow`); an application
+`rp.yaml` imports all ten modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`,
+`rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes` and `rp_workflow`; the
+diagram leaves out `rp_prefixes`, which imports `rp_core` only); an application
 imports `rp.yaml`, or only the modules it uses. The toolkit's own schema is at version `"3"`;
 `rdf_persistence/model/migrations/1__2.yaml` is the step from version 1 and has no operations, and
 `2__3.yaml` restates the members of every reference collection with `dcterms:hasPart` instead of
@@ -191,7 +190,7 @@ Instance mixins:
 [cols="1,3,2",options="header"]
 |===
 |Mixin |Slots (IRIs) |Written by
-|`Described` |`id` (required), `label` (`skos:prefLabel`, required), `description` (`dcterms:description`, optional everywhere), `alt_label` (`skos:altLabel`), `definition` (`skos:definition`, for concept-like classes), `exact_match` (`skos:exactMatch`) |the application
+|`Described` |`id` (required), `label` (`skos:prefLabel`, required), `description` (`dcterms:description`, optional everywhere) |the application
 |`Tracked` |`created`, `modified` (`dcterms:`), `creator`, `contributor` (`dcterms:`, range `Principal`) |the session, *about the graph IRI* (DEC-29: statements about the graph are kept apart from the entity)
 |`Provenanced` |`was_derived_from`, `was_generated_by` (range `Activity`), `was_attributed_to` (range `prov:Agent`), `generated_at_time` (`prov:`) |the application, about the entity
 |===
@@ -692,7 +691,7 @@ call site; it is the one reader of `TOOLKIT_ROOTS`, so the library never has to 
 
 _What does `rp-generate` run, in which order?_
 
-One command, run from the application's `make generate-models`, regenerates every entry of the
+One command, which an application's `make generate` runs (the toolkit's own does), regenerates every entry of the
 `[tool.rp-generate]` table:
 
 [source,toml]
@@ -801,17 +800,18 @@ schema:
 
 * *Kinds*: the mapper reads the class the caller asks for; it does not use `designates_type`. A slot
   holding a class inline whose range has concrete descendants is typed as the union of the concrete
-  family (D-1). The mapper (`rdf_persistence/persistence/services/mapper.py`) reads an owned part as
+  family (`class-hierarchy-parts` D-1). The mapper (`rdf_persistence/persistence/services/mapper.py`) reads an owned part as
   the most specific of its stored types among the members and refuses anything else with
-  `StoredDataInvalid` (D-4, DEC-3). A union member's dump carries `type` (D-13). A write body's part
-  is typed by the class it names; an abstract one is refused (D-5).
+  `StoredDataInvalid` (`class-hierarchy-parts` D-4, DEC-3). A union member's dump carries `type`
+  (`class-hierarchy-parts` D-13). A write body's part is typed by the class it names; an abstract
+  one is refused (`class-hierarchy-parts` D-5).
 
 [#guarding]
 == Guarding the generated code
 
 _How is generated code kept fresh and correct?_
 
-The rule of xref:architecture/open-decisions.adoc[D-13] comes from
+The rule of xref:adr/adr-017-linkml-single-source.adoc[ADR-017] (D-13) comes from
 https://meaningfy.atlassian.net/wiki/spaces/MR/pages/2107342856[the model-driven development runbook]:
 generated models are not hand-written and not modified; a change starts in the model; generation
 runs at build and test time; a model change makes the unit tests fail until it is reviewed.
@@ -843,7 +843,7 @@ identifier; every staged file must stay inside the staging folder.
 |===
 |Where |What runs
 |`make check-quality` (before every PR, and in CI) |the full `--check`
-|every pytest session |the manifest comparison, by the plugin `rdf_persistence_generation.testkit.freshness` in `pytest_sessionstart`; it stops the run on anything stale or edited. A consumer enables it with `pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]` (the old path, `rdf_persistence.testkit.freshness`, is a shim that warns); the ini option `rp_generate_projects` lists the `pyproject.toml` files to read (default: the rootdir's).
+|every pytest session |the manifest comparison, by the plugin `rdf_persistence_generation.testkit.freshness` in `pytest_sessionstart`; it stops the run on anything stale or edited. A consumer enables it with `pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]` (the old path, `rdf_persistence.testkit.freshness`, was removed in 0.6.0); the ini option `rp_generate_projects` lists the `pyproject.toml` files to read (default: the rootdir's).
 |pre-commit hook `rp-generate-check` |the check, on commits touching the generator's inputs (a model, any module, template or lint config of the generation package except its `testkit/` and `generated/` folders, which are no inputs, and the toy library) or a `generated/` folder (a hand edit of generated code); not every manifest input: the library's `schema/services/schema.py` and `schema_structure.py` are inputs the hook does not match
 |`make check-generated` (CI) |a regeneration from scratch and a diff, which catches a generator that is not deterministic
 |===
@@ -951,7 +951,8 @@ xref:tutorials/first-api.adoc[Your first API].
 
 * Status: *accepted*. The design settles open decision O-1 of
   xref:architecture/index.adoc[architecture v1] with its smallest option (<<decision>>).
-* 2026-11-05: revised by the developer (<<revision>>; decisions D-2 and D-6 to D-9 of
+* 2026-11-05: revised by the developer
+  (xref:adr/adr-018-metamodel-revision.adoc[ADR-018]; decisions D-2 and D-6 to D-9 of
   xref:architecture/open-decisions.adoc[the decisions of 2026-11-05]). The metamodel, `rp-generate`
   and the guards are implemented, in stage 1 of the change `toolkit-v1-foundation`.
 * 2026-11-06: the run-time parts (<<run-time>>: the mapper, the session and the unit of work),

@@ -1,0 +1,31 @@
+= ADR-012: The session writes created, modified and creator about the graph
+:description: Who writes the bookkeeping statements of an aggregate, and about which IRI.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-7.
+
+== Context
+
+An aggregate needs to say when it was created and changed and by whom. The application could write
+this about the entity, or the session about the graph.
+
+== Decision
+
+The session writes `created`, `modified` and `creator` *about the graph IRI*, not the root. PROV-O
+derivation (`was_derived_from` and the like) stays the application's, about the entity.
+
+== Consequences
+
+* Statements about the graph stay apart from statements about the entity.
+* The slots carry the `bookkeeping` annotation, which closed shapes ignore.
+
+== Alternatives weighed
+
+The application, about the entity::
+Not taken.
+
+== Sources
+
+xref:architecture/generation.adoc#annotations[Model to code: annotations].

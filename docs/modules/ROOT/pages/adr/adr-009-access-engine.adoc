@@ -1,0 +1,43 @@
+= ADR-009: Our own access check over ODRL, OpenFGA deferred
+:description: Why fine-grained access is decided by the toolkit's own evaluation of ODRL specifications in RDF, with OpenFGA left for later.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-4. The change
+`fine-grained-access` (property- or triple-level access and OpenFGA) will supersede the "deferred"
+half when the developer raises it.
+
+== Context
+
+Access had to be decided per tenant and per aggregate in v1, and finer later. No ODRL evaluator is
+mature enough to depend on, and no LinkML ODRL schema exists. The two systems that do RDF access
+control well cannot be embedded: Fluree enforces policies inside its own database, and
+mu-authorization is a SPARQL-rewriting proxy.
+
+== Decision
+
+Our own ODRL specification in RDF and our own evaluation. *OpenFGA is deferred*, unless a cheap
+opportunity to reuse it appears. The design borrows ideas from Fluree and mu-authorization instead.
+
+== Consequences
+
+* The policy data stays ODRL, shaped so that a later OpenFGA engine could be fed from it.
+* Constraints and prohibitions have no direct counterpart in OpenFGA, which is part of why it waits.
+
+== Alternatives weighed
+
+B, our check with OpenFGA::
+Deferred. Constraints map only partly and the prior work publishes no code.
+
+C, our check plus property-level rules::
+Not taken in v1; property-level access is the subject of `fine-grained-access`.
+
+D, Fluree's native policies::
+Not taken: Fluree enforces its policies inside its own database, so it cannot be embedded. Its
+BUSL-1.1 licence is a further risk, not the reason: whether it allows a product where customers
+define schemas needs a legal reading (xref:background/soa/risks.adoc[Risks and licences], R1).
+
+== Sources
+
+xref:architecture/access-control.adoc#why[Access control: why it is built this way].

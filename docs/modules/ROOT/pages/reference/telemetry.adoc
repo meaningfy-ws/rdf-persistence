@@ -1,5 +1,7 @@
 = The spans and attributes
 :description: The spans the toolkit starts and the attributes it writes on its spans and log records.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which spans does the toolkit start, and which attributes do its spans and log records carry?_
 
@@ -60,6 +62,10 @@ store.
 |a commit that sends a request (not an empty one)
 |`rp.step`, `db.namespace`
 
+|`rp.session.cascade`
+|the discovery of the cascade inside a commit; no part's IRI is in it
+|`rp.step`, `db.namespace`
+
 |`rp.migration.shared`, `rp.migration.tenants`
 |the shared databases, and the tenants, migrated at start-up
 |`rp.step`
@@ -100,6 +106,10 @@ store.
 |one observer call
 |`rp.step`, `rp.observer.name`, `rp.activity.class`, `rp.activity.id`
 |===
+
+The tenant is not an attribute of a write span: `rp.session.commit`, and the store `update` span
+beneath it, carry `db.namespace`, the name of the tenant's database, and no `rp.tenant.id`. Only
+the spans of the sweep, the relay and the assignees' release carry `rp.tenant.id`.
 
 A request then reads as one trace: the FastAPI SERVER span, `rp.session.commit` beneath it, the
 store `update` span and its HTTP span beneath that, and `rp.bus.observe` per observer. The relay

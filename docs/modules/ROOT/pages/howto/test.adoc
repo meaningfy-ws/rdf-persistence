@@ -1,7 +1,8 @@
 = Test the service
 :description: Test the service over the testkit's fakes and against containers.
 :page-aliases: user-manual/test.adoc
-:page-revised: 2026-11-10 by the developer
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _How do I test my application without servers?_
 
@@ -13,7 +14,8 @@ xref:howto/generated-classes.adoc#guard[Guard the model in your tests].
 
 == The fakes
 
-`rdf_persistence.testkit` has in-memory stand-ins for the four ports:
+`rdf_persistence.testkit` has in-memory stand-ins for the store, the file store and the identity
+provider, and helpers around them (the event bus has its own, `InMemoryEventBus`):
 
 [cols="2,3",options="header"]
 |===

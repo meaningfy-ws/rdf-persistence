@@ -1,5 +1,6 @@
 = triplemodel
 :description: A stateless Pydantic-to-RDF mapper on pyoxigraph with named write modes and rich literals; good mapping ideas, no persistence, no remote SPARQL.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

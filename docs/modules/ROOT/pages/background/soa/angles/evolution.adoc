@@ -1,5 +1,6 @@
 = Evolution, testing and operations
 :description: Day-2 concerns for rdf-persistence: schema evolution and data migration, testing against real RDF stores, and operations (backup, observability, upgrades, licences).
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

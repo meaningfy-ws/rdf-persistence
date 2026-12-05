@@ -1,5 +1,6 @@
 = Labelled property graphs
 :description: How hard a labelled-property-graph (Neo4j-style) backend behind the same ports would be, what is backend-neutral and what is RDF-specific, and which seams to shape now so an LPG adapter stays an additive change.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

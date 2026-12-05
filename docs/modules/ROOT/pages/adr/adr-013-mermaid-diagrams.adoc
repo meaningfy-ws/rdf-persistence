@@ -1,0 +1,30 @@
+= ADR-013: Diagrams are Mermaid, one per module
+:description: Why the generated model diagrams use Mermaid and stay small.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-8.
+
+== Context
+
+The generator produces a diagram of the model. The format had to render in the docs without a
+local tool, and a diagram of a whole model is unreadable.
+
+== Decision
+
+Mermaid, with small diagrams: one per schema module, its links to other modules shown as names only.
+
+== Consequences
+
+* A template marks aggregate roots and owned parts (`rdf_persistence_generation/extensions/mermaid.py`).
+* The docs site carries a Mermaid renderer, and `make check-docs` pins its version.
+
+== Alternatives weighed
+
+PlantUML rendered locally::
+Not taken.
+
+== Sources
+
+xref:architecture/generation.adoc#extensions[Model to code: extensions].

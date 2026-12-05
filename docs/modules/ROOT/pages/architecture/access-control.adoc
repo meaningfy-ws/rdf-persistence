@@ -1,5 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -156,8 +158,10 @@ is in xref:howto/access.adoc#validators[Enforce your own rules on tenant writes]
 _What does the check decide for a comment, a move through a workflow, and a list that holds things
 the caller may not read?_
 
-These calls have no route. They are methods of `Collaboration` (`kit.collaboration(authorised)`),
-which asks the same `AccessRules` on every call, with the caller and the access the gate loaded.
+These calls are methods of `Collaboration` (`kit.collaboration(authorised)`), which asks the same
+`AccessRules` on every call, with the caller and the access the gate loaded. The generic router
+serves `referrers`, `members`, `collections_of` and the transitions over them, and no route posts a
+comment.
 
 *`annotate`* is the action that lets a caller comment on an aggregate without the right to change
 it. It is checked like any other action (`AccessRules.require` in `Discussion.comment`):
@@ -278,8 +282,9 @@ algorithms it accepts is xref:adr/adr-004-signing-algorithms.adoc[ADR-004].
 
 _Why an own check over ODRL, and not an existing engine?_
 
-The developer took these decisions on 2026-11-05 (D-4, D-5 and D-10 of the
-xref:architecture/open-decisions.adoc[decision log], with the options weighed). The research
+The developer took these decisions on 2026-11-05 (xref:adr/adr-009-access-engine.adoc[ADR-009],
+xref:adr/adr-010-grants-are-odrl.adoc[ADR-010] and xref:adr/adr-015-sign-in.adoc[ADR-015], each
+with the options weighed). The research
 behind them is the xref:background/soa/angles/authz.adoc[identity and authorization angle] of the
 background study.
 

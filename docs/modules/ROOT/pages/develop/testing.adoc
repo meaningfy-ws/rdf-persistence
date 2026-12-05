@@ -1,5 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see

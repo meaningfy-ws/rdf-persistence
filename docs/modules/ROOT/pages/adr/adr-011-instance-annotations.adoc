@@ -1,0 +1,35 @@
+= ADR-011: Labels and definitions required on roots and owned classes
+:description: Which classes must carry an IRI and a label at generation, and the one opt-out.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-6.
+
+== Context
+
+The developer asked for mandatory IRIs, labels and definitions. Requiring a label on every class
+would burden value classes that have no label of their own, such as a chapter's number.
+
+== Decision
+
+Aggregate roots and owned classes include `Described`, so their instances carry an IRI and a label.
+An owned value class opts out with `rp_unlabelled: true`.
+
+== Consequences
+
+* Generation fails, in the hard check, for a root or an owned class that does not include
+  `Described`.
+* Generated classes and shapes refuse an instance without an IRI and a label.
+
+== Alternatives weighed
+
+On every class::
+Not taken.
+
+Recommended only::
+Not taken: the developer asked for the labels to be checked at generation.
+
+== Sources
+
+xref:architecture/generation.adoc#hard-check[Model to code: the hard check].

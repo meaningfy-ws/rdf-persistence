@@ -1,5 +1,6 @@
 = Stores and change events
 :description: Which RDF stores and Python clients give us atomic writes, transactions and change events, and how a store-agnostic unit of work should sit on top of them.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

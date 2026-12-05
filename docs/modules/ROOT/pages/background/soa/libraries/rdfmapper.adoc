@@ -1,5 +1,6 @@
 = rdfmapper
 :description: A small decorator-based Python mapper with Spring-Data-style finders and SHACL generation over one rdflib Graph; no persistence, injection-prone queries.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

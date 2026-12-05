@@ -1,5 +1,6 @@
 = Building-block map
 :description: The layers of a model-driven Linked Data application and, per layer, what exists to reuse and what is missing.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

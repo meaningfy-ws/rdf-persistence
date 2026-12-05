@@ -1,5 +1,6 @@
 = Architecture analysis
 :description: The state-of-the-art review read as architecture: drivers, use cases, how each use case is realised across layers and variants, what to build and what to reuse, and the decisions left to the developer.
+:page-quadrant: archive
 :toc: macro
 
 [IMPORTANT]

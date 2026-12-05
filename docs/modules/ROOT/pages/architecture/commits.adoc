@@ -1,6 +1,8 @@
 = How commits and conflicts work
 :page-aliases: howto/commits.adoc
 :description: What a commit guarantees, what a version token is, when a commit raises Conflict and what to do then, why one commit holds at most 500 roots, and what batch mode does and does not promise.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 _What happens when two people edit the same thing? Why did my commit raise `Conflict`? Is a commit
 of several books all or nothing? Why does it refuse 600 books? What is batch mode, and is it safe to

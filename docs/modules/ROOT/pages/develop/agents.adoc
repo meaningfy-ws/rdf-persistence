@@ -1,5 +1,7 @@
 = Working with agents
 :description: What is specific to rdf-persistence when agents deliver its work: where the work lands, the rules every brief carries, the gates, the release, and the habits. The method itself is skillery's.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 The method agents follow here (the shaping and epic sessions, the team and its briefs, the loop of
 a stage scaled by appetite, the lead's authority, how questions are put to the developer,
@@ -183,7 +185,7 @@ holds `make test`, so never run both
 _How do we keep review and checking from doubling the work?_
 
 The `epic-delivery` skill sets who challenges a stage and groups the review lenses by appetite.
-Here three adjustments override it for any work, measured on a large stage (2026-11-09):
+Here four adjustments override it for any work, measured on a large stage (2026-11-09):
 
 * *The adversarial tester runs right after the riskiest task*, the one that adds an invariant, a
   write order or concurrent writes, and again at the end if the stage is large. Both real defects of
@@ -237,7 +239,10 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
   of profiling.
 
 [#revised]
-* *Pages the developer revised* (developer, 2026-11-10): when the developer says they revised a
-  page, add `:page-revised: <date> by the developer` under its `:description:` line, or move the
-  date forward. Only the developer's word sets or moves it. List them with
-  `grep -rl ':page-revised:' docs/`; what changed since is `git log --since=<date> -- <page>`.
+* *Pages checked against the code* (developer, 2026-12-04, `docs-first-hour` DEC-4): every page
+  carries `:page-quadrant:` (tutorial, how-to, reference, explanation or archive) and, but for
+  archive pages, `:page-checked:` with the date its claims were last checked against the code.
+  Whoever changes a page's claims checks the whole page (every name, command, default, route and
+  status against the code, every link) and moves the date. `make check-docs` fails a page without
+  them. `:page-revised:` is retired; what changed since a date is
+  `git log --since=<date> -- <page>`.

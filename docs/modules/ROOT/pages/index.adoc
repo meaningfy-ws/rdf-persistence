@@ -1,5 +1,7 @@
 = RDF Persistence
 :description: A toolkit for model-driven applications on RDF triple stores: a library, a code generator and a service kit.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 RDF Persistence is a toolkit for building operational applications on RDF triple stores. You model
 the domain once, in LinkML; the generator turns the model into Python classes, SHACL shapes, a
@@ -24,7 +26,7 @@ Pick the door that fits what you are doing.
 |the token, routes, headers, bodies and event stream for a front end, one guide per task, the public Python API and the `rp-generate` command, and what each upgrade asks beyond regenerating
 
 |Change the toolkit
-|xref:develop/index.adoc[Developer manual] and xref:adr/index.adoc[Decision records]
+|xref:develop/index.adoc[Contribute] and xref:adr/index.adoc[Decision records]
 |the library, the generator, testing, working with agents, and why the choices were made
 |===
 

@@ -1,5 +1,7 @@
 = Change a schema that has stored data
 :description: How to change a LinkML schema once data is stored: set a new version, review the migration that rp-generate drafts, deploy it, and recover a tenant that is set aside.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _My schema changed and I have stored data: what do I do? What does the toolkit do for me, and what
 must I write myself?_
@@ -14,7 +16,7 @@ Every example uses the toy library (`tests/fixtures/library/`): the classes `Boo
 `Note` and `Shelf`, in the namespace `https://example.org/ns/library#`. `Book` has the class IRI
 `http://purl.org/ontology/bibo/Book` (`class_uri: bibo:Book`). How the lock and its rules are
 built is explained in xref:architecture/generation.adoc[Model to code]; where the stamp lives and
-what start-up runs, in xref:architecture/data-flows.adoc#migrations[Where data lives].
+what start-up runs, in xref:architecture/data-flows.adoc#migrations[Start-up migrations].
 
 [#terms]
 == Terms
@@ -140,7 +142,7 @@ it, a half-written migration can reach `develop`, and the service refuses to sta
 
 The rules for a change and the format of a migration file are in xref:reference/migration-files.adoc[The rules for a change and the migration file].
 
-== 2. Six recipes
+== 2. Recipes
 
 Each recipe is a complete step. Put it in the `steps` list of the file. The patterns match every
 triple in a graph, so an owned part (a chapter, a note) is migrated with its book, in the book's
@@ -171,7 +173,7 @@ steps:
 === Retype a class whose IRI changed
 
 `Book` moves from `class_uri: bibo:Book` to `class_uri: schema:Book`. Its stored `rdf:type`
-statements carry the old class. `rp-generate` drafts an `unresolved` step for "class IRI gone".
+statements carry the old class. `rp-generate` drafts an `unresolved` step for "class removed".
 Replace it with:
 
 [source,yaml]
@@ -296,8 +298,8 @@ change: here `reader` becomes `member` and `guest` is retired.
 
 [source,yaml]
 ----
-# migrations/library/2.0.0-to-2.1.0.yaml, beside the renamed roles file
-schema_id: https://example.org/library
+# migrations/2.0.0__2.1.0.yaml, beside the renamed roles file
+schema_id: https://example.org/ns/library
 from_version: 2.0.0
 to_version: 2.1.0
 description: reader becomes member; guest is retired
@@ -517,6 +519,10 @@ problem `tenant-behind` (title "Tenant behind its schema"). A `503` carries no d
 are served. A stamp that the chain does not know (data newer than the service), or two stamps for
 one schema, is the same failure.
 
+A tenant whose access record names a store that the service does not wire is not set aside: that is
+a configuration fault, and start-up stops with `StoreNotWired`. Wire the store, or move the tenant
+(xref:howto/tenant-stores.adoc[Put tenants on several stores]), then restart.
+
 A tenant set aside still serves what does not read or write its data in the tenant's database:
 
 * its access record can be read, and its grants changed;
@@ -527,29 +533,30 @@ A tenant set aside still serves what does not read or write its data in the tena
 A rename answers `503` too, because it writes the tenant's root.
 
 *See it in the log.* The logger is `rdf_persistence.tenancy.services.migration_runner`. Every record has the
-extra fields `step`, `schema` and `migration`:
+extra fields `rp.step`, `rp.schema.id` and `rp.migration.name`:
 
 [cols="2,1,4",options="header"]
 |===
-|Record |`step` |Fields besides `step`
+|Record |`rp.step` |Fields besides `rp.step`
 
-|`error`: a tenant's migration failed
+|`error` "a tenant could not be migrated; set aside": a tenant's migration failed
 |`migrate-tenant`
-|`tenant`, `schema`, `migration`, `cause`
+|`rp.tenant.id`, `rp.schema.id`, `rp.migration.name`
 
-|`error`: a migration of the system or application database failed
+|`error` "a shared database could not be migrated": a migration of the system or application database failed
 |`migrate-shared`
-|`database`, `schema`, `migration`, `cause`
+|`db.namespace`, `rp.schema.id`, `rp.migration.name`
 
-|`info`: a migration was applied
+|`info` "migrated a database": a migration was applied
 |`migrate`
-|`database`, `schema`, `migration`
+|`db.namespace`, `rp.schema.id`, `rp.migration.name`
 |===
 
-`migration` reads `+<from>__<to> of <schema id>+`, for example `+1__2 of https://example.org/ns/library+`.
+`rp.migration.name` reads `+<from>__<to> of <schema id>+`, for example `+1__2 of https://example.org/ns/library+`.
 It is empty when the stamp itself failed, for instance when no stamp could be written or the stamp
-is not one of the chain's versions. The `error` message reads `cannot migrate <database>: <migration>:
-<cause>`. Filter the log on the logger name and the `step` field to find these records.
+is not one of the chain's versions. The cause is in the exception text of the `error` records, which
+reads `cannot migrate <database>: <migration>: <cause>`. Filter the log on the logger name and the
+`rp.step` field to find these records.
 
 *Recover.* A tenant leaves the set aside only when a migration of it succeeds at a start-up. The set
 lives in the memory of each instance. So an operator does this, in order:

@@ -1,5 +1,7 @@
 = What the access check answers
 :description: The order in which the access check answers a request, who it covers, and what it leaves out.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _In what order does the access check answer, and what does it refuse?_
 
@@ -36,6 +38,5 @@ xref:howto/reference-collections.adoc#from-a-job[Read the members from a backgro
 role definition applies. The service setting `tenant_creator_roles` decides it, by the caller's
 global roles alone: see xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
 
-*After an upgrade,* set `tenant_creator_roles`: until you do, every tenant creation answers 403.
-If a route of yours restores a tenant, call `kit.require_tenant_creator(caller)` in it, so a restore
-meets the same rule.
+What to set when you upgrade from before release 0.29.0 is in
+xref:reference/upgrade-notes.adoc#v0-29-0[the upgrade notes for 0.29.0].

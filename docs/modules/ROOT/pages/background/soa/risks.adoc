@@ -1,5 +1,6 @@
 = Risks and licences
 :description: The top ecosystem risks and the licence findings for the recommended components. Not legal advice.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

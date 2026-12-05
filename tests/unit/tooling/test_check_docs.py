@@ -2,6 +2,7 @@
 pin and every link resolving to a page and an anchor (documentation-improvements DEC-7)."""
 
 import importlib.util
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -686,3 +687,88 @@ def test_the_first_api_pin_follows_the_release(tmp_path, monkeypatch, pyproject,
     (tmp_path / _PIN_FILE).write_text(pyproject)
 
     assert check_docs.check_example_pin() == expected, "the pin equals v plus VERSION"
+
+
+_TODAY = date(2026, 12, 5)
+
+
+def _page(*attributes: str) -> str:
+    return "\n".join(["= A page", ":description: what it says", *attributes]) + "\n\nBody.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "named"),
+    [
+        (_page(":page-checked: 2026-12-04"), ["planted.adoc", "page-quadrant"]),
+        (_page(":page-quadrant: manual", ":page-checked: 2026-12-04"), ["planted.adoc", "manual"]),
+        (_page(":page-quadrant: how-to"), ["planted.adoc", "page-checked"]),
+        (
+            _page(":page-quadrant: how-to", ":page-checked: 2099-01-01"),
+            ["planted.adoc", "2099-01-01"],
+        ),
+        (
+            _page(":page-quadrant: how-to", ":page-checked: last week"),
+            ["planted.adoc", "last week"],
+        ),
+        (
+            _page(":page-quadrant: how-to", ":page-checked: 2026-13-45"),
+            ["planted.adoc", "page-checked", "2026-13-45"],
+        ),
+        (
+            _page(":page-quadrant: how-to", ":page-checked: 2026-12-04 by the developer"),
+            ["planted.adoc", "page-checked", "by the developer"],
+        ),
+        (
+            _page(
+                ":page-quadrant: how-to", ":page-checked: 2026-12-04", ":page-revised: 2026-11-10"
+            ),
+            ["planted.adoc", "page-revised"],
+        ),
+    ],
+)
+def test_a_page_with_a_bad_tag_fails_naming_the_page_and_the_attribute(text, named):
+    errors = check_docs.page_tag_errors(Path("planted.adoc"), text, _TODAY)
+
+    assert len(errors) == 1, errors
+    assert all(name in errors[0] for name in named), errors
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        _page(":page-quadrant: archive"),
+        _page(":page-quadrant: reference", ":page-checked: 2026-12-05"),
+        _page(":page-quadrant: archive") + ":page-revised: 2026-11-10\n",
+    ],
+    ids=["archive without a date", "a valid page", "a tag after the header is not read"],
+)
+def test_a_page_with_good_tags_passes(text):
+    assert check_docs.page_tag_errors(Path("planted.adoc"), text, _TODAY) == []
+
+
+def test_the_default_today_is_the_day_of_the_run_anywhere_on_earth(tmp_path, monkeypatch):
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 4, 12, 0, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(check_docs, "datetime", _Clock)
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
+    page = tmp_path / "docs/modules/ROOT/pages/reference/planted.adoc"
+    page.parent.mkdir(parents=True)
+    page.write_text(_page(":page-quadrant: reference", ":page-checked: 2026-12-05"))
+
+    assert check_docs.check_page_tags() == [], "a page dated the day ahead of UTC passes"
+
+
+@pytest.mark.parametrize("folder", ["reference", "howto", "background"])
+def test_a_product_page_without_tags_fails_the_run(tmp_path, monkeypatch, folder):
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
+    page = tmp_path / "docs/modules/ROOT/pages" / folder / "planted.adoc"
+    page.parent.mkdir(parents=True)
+    page.write_text("= A page\n:description: x\n\nBody.\n")
+
+    errors = check_docs.check_page_tags(today=_TODAY)
+
+    assert errors, f"{folder}: no error for a page without tags"
+    assert all(f"{folder}/planted.adoc" in error for error in errors), errors

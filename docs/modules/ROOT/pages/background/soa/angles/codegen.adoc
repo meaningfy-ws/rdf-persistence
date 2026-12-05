@@ -1,5 +1,6 @@
 = Modelling and code generation (L0)
 :description: What can be generated today along the UML → model2owl → LinkML chain, where the gaps are, and how generated code meets rdf-persistence.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

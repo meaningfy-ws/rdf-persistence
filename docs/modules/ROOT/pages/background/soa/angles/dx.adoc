@@ -1,5 +1,6 @@
 = Developer experience benchmarks
 :description: Which API choices make mainstream ORMs and ODMs loved, how they translate to an RDF, LinkML and SPARQL persistence layer, and a sketch of the resulting rdf-persistence API.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

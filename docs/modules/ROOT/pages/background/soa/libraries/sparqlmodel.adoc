@@ -1,5 +1,6 @@
 = sparqlmodel
 :description: A SQLModel-style Python ORM for SPARQL with a session, an identity map and a query builder; strong developer experience, fragile write semantics.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

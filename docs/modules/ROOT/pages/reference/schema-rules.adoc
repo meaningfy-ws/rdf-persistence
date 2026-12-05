@@ -1,5 +1,7 @@
 = The rules a schema follows
 :description: The rules `rp-generate` checks a LinkML schema against, with the example from the toy library that meets each.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which rules does a schema have to follow, or `rp-generate` refuses it?_
 

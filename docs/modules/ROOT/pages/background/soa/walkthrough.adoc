@@ -1,5 +1,6 @@
 = A walk through the state of the art
 :description: A guided explanation of the state-of-the-art review: what exists for RDF persistence and the model-driven Linked Data chain, what we would build, and why.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

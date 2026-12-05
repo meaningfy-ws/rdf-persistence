@@ -1,0 +1,30 @@
+= ADR-014: Output placement is a table in pyproject.toml
+:description: Where the generator's outputs are configured: a table in the application's pyproject.toml, with flags as overrides.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-9.
+
+== Context
+
+Each generated artefact goes in the package that uses it, so the generator needs to be told where.
+
+== Decision
+
+A `[tool.rp-generate]` table in the application's `pyproject.toml`; command-line flags override it.
+
+== Consequences
+
+* One entry per target, so an application with several packages repeats the table.
+* The entry also holds the schema, the migrations and the regenerate command that the freshness
+  check reads.
+
+== Alternatives weighed
+
+Command-line flags only::
+Kept as overrides of the table, not as the way to configure it.
+
+== Sources
+
+xref:architecture/generation.adoc#toolchain[Model to code: the toolchain].

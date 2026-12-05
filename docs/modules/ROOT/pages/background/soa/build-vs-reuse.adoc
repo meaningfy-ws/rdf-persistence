@@ -1,5 +1,6 @@
 = Build versus reuse
 :description: Per layer, what to adopt, integrate, stay compatible with, or build — the decision support for the next EPIC. The decision is the developer's.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

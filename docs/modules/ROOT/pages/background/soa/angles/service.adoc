@@ -1,5 +1,6 @@
 = Data-management service and API (L4)
 :description: Which API styles a data-management service over RDF can expose, what can be generated from LinkML today, and which contract an rdf-persistence service should speak.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

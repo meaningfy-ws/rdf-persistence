@@ -1,5 +1,7 @@
 = Find who points at a resource
 :description: How to list the aggregates that refer to a resource with Collaboration.referrers, what comes back, how referrers the caller may not read are counted, the errors, and the limits.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Who points at this resource? Which books stand on this shelf? Is it still in use before I delete
 it? Why is the list shorter than I expect, and what is `hidden_count`?_

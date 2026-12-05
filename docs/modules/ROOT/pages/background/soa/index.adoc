@@ -1,5 +1,6 @@
 = State of the art: integrated findings
 :description: Distilled findings of the state-of-the-art review of RDF persistence, ORM and rapid-application-development building blocks, for system architects.
+:page-quadrant: archive
 :toc: macro
 
 [IMPORTANT]

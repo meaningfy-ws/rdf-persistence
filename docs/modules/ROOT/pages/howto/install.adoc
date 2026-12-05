@@ -1,7 +1,8 @@
 = Install and lay out the application
 :description: Add rdf-persistence and its generator to an application and lay out where the model and the generated code go.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/install.adoc
-:page-revised: 2026-11-10 by the developer
 
 _How do I start an application?_
 
