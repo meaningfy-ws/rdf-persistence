@@ -614,6 +614,12 @@ body, a setting, a wire shape) is a schema under `rdf_persistence/model/technica
 domain layer imports. See xref:architecture/index.adoc#models-in-themes[Where a model lives] and
 xref:architecture/generation.adoc#kinds[Two kinds of model].
 
+*Which library modules may the generator import?*::
+Only those named in `rdf_persistence_generation/library_interface.py`: the reading interface (the
+manifests' library inputs), the generated models, the loaders and the testkit-only modules. A unit
+test fails on any other import. See xref:develop/generator.adoc#the-line[The line between the
+generator and the library].
+
 *How do I change a toolkit schema?*::
 Edit the schema, run `make generate`, refresh the model-shape snapshot if a class changed, and
 commit the schema and the generated code together. See

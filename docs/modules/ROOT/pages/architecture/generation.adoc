@@ -65,7 +65,7 @@ PD-8a). Any other slot whose range is a class refers to another aggregate root, 
 |`workflow` (class annotation) |On an aggregate root that includes `UnderWorkflow`: the name of the workflow its instances follow. A subclass inherits it along `is_a` (`workflow_name_of` in `schema_structure.py`). The workflow itself is a file given to the service, not part of the schema; see xref:howto/workflow.adoc[Give a resource a workflow]. A target that sets `docs` also reads the workflow files, to document them (step 7b of <<toolchain>>).
 |`rp_derived` (class annotation) |On a client-written served root, a class of its family or an `is_a` ancestor of such a root: the slots a write transformer fills, separated by one space. A subclass inherits them (`derived_slots` in `schema_structure.py`); mixins do not carry them. The write forms leave them optional (xref:howto/model.adoc#derived-slots[Slots a write transformer fills]).
 |`rp_unlabelled` (class annotation) |An owned value class whose instances need no label of their own.
-|`rp_summary` (slot annotation) |`true` on a slot, or in a class's `slot_usage`, that a summary of the class carries; a subclass inherits it (`summary_slots` in `schema_structure.py`). A class that marks none has its identifier (shown as `iri`) and its label slots (`slot_uri` `skos:prefLabel` or `rdfs:label`). The slot must be one the class's listing takes and not named `iri`, `type`, `rp_path`, `id` or `label` (a label slot may be `label`); generation refuses it otherwise. The annotations of a `slot_usage` are merged over the slot's own: a key the usage gives overrides the slot's, and every other key stays (`merge_slot_usage_annotations` in `schema.py`), so a slot marked `owned` stays owned.
+|`rp_summary` (slot annotation) |`true` on a slot, or in a class's `slot_usage`, that a summary of the class carries; a subclass inherits it (`summary_slots` in `served_structure.py`). A class that marks none has its identifier (shown as `iri`) and its label slots (`slot_uri` `skos:prefLabel` or `rdfs:label`). The slot must be one the class's listing takes and not named `iri`, `type`, `rp_path`, `id` or `label` (a label slot may be `label`); generation refuses it otherwise. The annotations of a `slot_usage` are merged over the slot's own: a key the usage gives overrides the slot's, and every other key stays (`merge_slot_usage_annotations` in `schema.py`), so a slot marked `owned` stays owned.
 |`rp_lookup` (slot annotation) |`true` on a text or language-string slot that the class's lookup matches besides its label slots (`lookup_slots`); a mark adds and never replaces. The identifier is always matched exactly and is never marked; generation refuses a slot the listing does not take or one of another range.
 |`Principal` |A reference to a user account in the identity provider, by IRI only.
 |`Activity`, `Generation`, `Invalidation`, `Add`, `Replace`, `Remove` |The record of a use case that changed the store (`rp_provenance`, PROV-O). An `Activity` has a start, an end, a principal, and the `generations` and `invalidations` it caused. `Generation` and `Invalidation` name the entity versions an activity produced or ended; `Add`, `Replace` and `Remove` are the three kinds of change to an aggregate. An activity is no aggregate root: the toolkit stores it in the tenant's provenance graph. A consumer's use-case activity descends from `Activity` and lives in a sibling module `<domain>_activities.yaml`; see xref:howto/event-driven.adoc[the event-driven how-to].
@@ -91,7 +91,14 @@ The annotation names are the generated enum `RpAnnotation`, and their values the
 compares free strings. The rules that read a schema's aggregate structure (roots, the tenant root,
 owned, internal and bookkeeping slots, PD-11's defaults, the presence alternatives and keyed slots
 of a class) live once, in `rdf_persistence/schema/services/schema_structure.py`, beside `load_schema` in
-`schema.py`; the checks, the extensions, the testkit and the mapper all use them.
+`schema.py`; the checks, the extensions, the testkit and the mapper all use them. Two groups sit
+elsewhere, so that an edit to a rule only one side uses does not make every target stale: the
+readers only the generator uses (the presence alternatives, the keyed slots, `python_package_of`)
+are in `rdf_persistence_generation/schema_reading.py`, and the readers only the running library
+uses (`summary_slots`, `iri_types`, `aggregate_keys`, `root_paths`) are in
+`rdf_persistence/schema/services/served_structure.py`, which is no manifest input. The line between
+the generator and the library is in xref:develop/generator.adoc#the-line[The line between the
+generator and the library].
 
 Slots of the metamodel (IRIs in the `rp:` namespace unless shown):
 
@@ -826,7 +833,7 @@ output, sorted by path, with paths relative to the `pyproject.toml`.
 [cols="1,4",options="header"]
 |===
 |Recorded |Files
-|Inputs |the schema's import closure (metamodel files as `rdf_persistence/<path>`, so the manifest does not depend on where the package is installed), the template directories, every module under `rdf_persistence_generation/` except `generated/` and `testkit/` (the testkit never shapes the output), and every `rdf_persistence/schema/services/schema*.py` module (they decide how a schema is read)
+|Inputs |the schema's import closure (metamodel files as `rdf_persistence/<path>`, so the manifest does not depend on where the package is installed), the template directories, every module under `rdf_persistence_generation/` except `generated/` and `testkit/` (the testkit never shapes the output), and the library modules listed in `READING` of `rdf_persistence_generation/library_interface.py` (`schema.py`, `schema_structure.py`, `vocabulary.py`, `core/services/artifacts.py`, `core/domain/sparql.py`, `iris/domain/layout.py` and `persistence/services/list_parameters.py`: they decide how a schema is read and what is written)
 |Outputs |every file the run wrote, in every target folder, except the manifest. A run deletes only the files its previous manifest lists, never a whole folder.
 |===
 
@@ -845,7 +852,7 @@ identifier; every staged file must stay inside the staging folder.
 |Where |What runs
 |`make check-quality` (before every PR, and in CI) |the full `--check`
 |every pytest session |the manifest comparison, by the plugin `rdf_persistence_generation.testkit.freshness` in `pytest_sessionstart`; it stops the run on anything stale or edited. A consumer enables it with `pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]` (the old path, `rdf_persistence.testkit.freshness`, was removed in 0.6.0); the ini option `rp_generate_projects` lists the `pyproject.toml` files to read (default: the rootdir's).
-|pre-commit hook `rp-generate-check` |the check, on commits touching the generator's inputs (a model, any module, template or lint config of the generation package except its `testkit/` and `generated/` folders, which are no inputs, and the toy library) or a `generated/` folder (a hand edit of generated code); not every manifest input: the library's `schema/services/schema.py` and `schema_structure.py` are inputs the hook does not match
+|pre-commit hook `rp-generate-check` |the check, on commits touching the generator's inputs (a model, any module, template or lint config of the generation package except its `testkit/` and `generated/` folders, which are no inputs, and the toy library) or a `generated/` folder (a hand edit of generated code); not every manifest input: the library modules of `READING` (`schema.py`, `schema_structure.py` and the others) are inputs the hook does not match
 |`make check-generated` (CI) |a regeneration from scratch and a diff, which catches a generator that is not deterministic
 |===
 

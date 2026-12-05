@@ -99,8 +99,8 @@ instructions are missing, route by the skills' descriptions and say so once.
   completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a wait; only
   the lead runs `make generate` or `uv sync` in a shared worktree; stop a process by its PID only,
   never `pkill -f` or any kill by pattern (it reaches other sessions' runs). A task that edits a file listed
-  under `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/`
-  `schema.py` and `schema_structure.py`) stops every pytest session until `make generate` runs: its
+  under `inputs` of an `rp-manifest.json` (the generator package and the library modules listed in
+  `rdf_persistence_generation/library_interface.py` `READING`) stops every pytest session until `make generate` runs: its
   brief says so, and its builder works in its own worktree and runs `make generate` there.
 - **Small changes outside an EPIC** (a fix, a doc edit) skip the stage loop: no `make reindex`
   and no builders. Run the narrow checks while editing (`uv run pytest <file>`, `make lint`),

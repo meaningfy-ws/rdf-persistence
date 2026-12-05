@@ -13,6 +13,29 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ### ⚠ BREAKING
 - **`Tenancy.restore` takes its blobs as an async iterable** (`robustness-at-run-time`, D-3). A
   list raises `TypeError`. The documented call, `restore_tenant`, is unchanged.
+- **Schema readers moved out of `schema_structure`** (`generator-boundary`, stage 1, DEC-3). Only a
+  deep import changes; top-level names (`from rdf_persistence import …`) are the same objects. No
+  alias is kept, but for the two names under Deprecated.
+  - The 22 names only the generator uses move to `rdf_persistence_generation.schema_reading`:
+    `ABSENT` (the presence value), `ANY_OF`, `EXACTLY_ONE_OF`, `PRESENT`, `UNDER_WORKFLOW`,
+    `Alternative`, `UnsupportedRuleError`, `generated_schemas`, `inherits_from_metamodel`,
+    `is_dotted_name`, `is_generated_with`, `is_switched_on`, `keyed_slots`, `owned_class_names`,
+    `pointer_of`, `presence_alternatives`, `python_package_of` and the private helpers they use.
+    Migration: `from rdf_persistence.schema.services.schema_structure import presence_alternatives`
+    becomes `from rdf_persistence_generation.schema_reading import presence_alternatives`.
+  - The 16 names only the library uses move to `rdf_persistence.schema.services.served_structure`:
+    `DESCRIPTION`, `TENANT_ACCESS`, `aggregate_keys`, `holds_iri_value`, `internal_predicates`,
+    `iri_types`, `lookup_slots`, `rdf_term`, `refuse_internal`, `refusing_classes`,
+    `root_class_iris`, `root_paths`, `summary_slots`, `tenant_access_class`, `tenant_root_class`,
+    `whole_class_iris`. Migration: `from rdf_persistence.schema.services.schema_structure import
+    summary_slots` becomes `from rdf_persistence.schema.services.served_structure import
+    summary_slots`; for `iri_types` and `aggregate_keys` use `from rdf_persistence import …`.
+  - `listable_slots`, `family_kinds` and `family_listable_slots`, and the listing's reserved
+    parameters `LIMIT`, `OFFSET`, `SORT`, `ABSENT` and `RESERVED`, move from
+    `rdf_persistence.persistence.services.listing` to
+    `rdf_persistence.schema.services.schema_structure`; the values are unchanged. Migration:
+    `from rdf_persistence.persistence.services.listing import family_listable_slots` becomes
+    `from rdf_persistence.schema.services.schema_structure import family_listable_slots`.
 
 ### Added
 - **A change cannot be archived without the pages it owes** (`docs-client-side`, stage 1, D-1 to
@@ -39,6 +62,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   take `catalogue`, last, default none (a `SparqlCatalogue` over the session's store, built once).
   `Catalogue` gains `construct`, so an implementation of the port must provide it; `Session.catalogue`
   is typed `Catalogue` (was `SparqlCatalogue`).
+- **`iri_types` and `aggregate_keys` are exported from `rdf_persistence`** (`generator-boundary`,
+  stage 1, DEC-3). The user docs now import them from there.
+- **The generator imports the library only across `library_interface.py`** (`generator-boundary`,
+  stage 1, DEC-1, DEC-2). It names the library modules the generator may import, and a unit test
+  fails on any other import. Its reading interface, seven modules, is the library part of every
+  manifest's `inputs`; five are new: `schema/services/vocabulary.py`, `core/services/artifacts.py`,
+  `core/domain/sparql.py`, `iris/domain/layout.py` and `persistence/services/list_parameters.py`.
+  `served_structure.py` is not an input, so an edit to a library-only rule no longer makes targets
+  stale.
 
 ### Changed
 - **`persistence/services/session.py` is split by concern** (`split-the-session`); `Session` and
@@ -47,6 +79,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.stored_triples.<name>` for `without_bookkeeping`, `payload_triples`, `registry_triples`, `new_marker`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.guard_port.<name>` for `GuardContext`, `WriteGuard`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.session_scope.<name>` for `utc_now`, `Clock`, `OnCommit`
+- **Your first `rp-generate --check` after upgrading reports every target stale** (`generator-boundary`,
+  RISK-11). The five new inputs change each manifest. Run `rp-generate` once; no generated file
+  other than `rp-manifest.json` changes.
+
+### Deprecated
+- **`rdf_persistence.schema.services.schema_structure.iri_types` and `.aggregate_keys`**
+  (`generator-boundary`, DD-6). Importing them from `schema_structure` still works and warns with
+  a `DeprecationWarning`; the path is removed in the next minor release. Use
+  `from rdf_persistence import iri_types, aggregate_keys`.
 
 ### Fixed
 - **Every HTTP client tries a connection again** (`robustness-at-run-time`, DEC-2, D-1).
