@@ -1580,7 +1580,7 @@ def test_the_state_iri_of_a_name_with_the_workflow_id_is_unique_per_name():
 @pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_kit_given_an_inconsistent_file_names_the_file(tmp_path):
     path = tmp_path / "ghost.workflow.yaml"
-    path.write_text(REVIEW_WORKFLOW.read_text().replace("[librarian]", "[ghost]", 1))
+    path.write_text(REVIEW_WORKFLOW.read_text().replace("  - librarian", "  - ghost", 1))
     with pytest.raises(InvalidWorkflow) as refused:
         ToyService(workflows=(path,))
     assert str(path) in str(refused.value), "the file is named, not only the workflow"

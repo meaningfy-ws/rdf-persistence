@@ -21,11 +21,6 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
-from rdf_persistence.access.services.access import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
-from rdf_persistence.collaboration.services.workflows import load_workflow
-from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink, ModuleKind, RpAnnotation
 from rdf_persistence.schema.services.schema import AGGREGATE_ROOT, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
@@ -47,12 +42,7 @@ from rdf_persistence.schema.services.schema_structure import (
     workflow_name_of,
 )
 from rdf_persistence_generation.checks.boundary import technical_classes
-from rdf_persistence_generation.config import (
-    deprecated_files_warning,
-    roles_files,
-    workflow_files,
-)
-from rdf_persistence_generation.exceptions import SchemaGenerationError
+from rdf_persistence_generation.documented_behaviour import documented_behaviour
 from rdf_persistence_generation.generated.rp_generation import (
     DocClass,
     DocEnum,
@@ -68,7 +58,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
     ReferenceRole,
 )
-from rdf_persistence_generation.model_behaviour import POLICY, WORKFLOWS, policy_of, workflows_of
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "asciidoc"
@@ -116,71 +105,17 @@ class ToolkitDocGenerator(DocGenerator):
         self.iris = {
             str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()
         }
-        self.workflows = self._workflows()
+        self.behaviour = documented_behaviour(view, self.source)
+        for warning in self.behaviour.warnings:
+            print(warning, file=sys.stderr)
+        self.workflows = self.behaviour.workflows
         self.roles, self.roles_module = self._roles()
 
-    # --- what the files beside the schema say --------------------------------------------------
-
-    def _relative(self, path: Path) -> str:
-        return path.relative_to(self.folder).as_posix()
-
-    def _warn_deprecated(self, paths: list[Path], annotation: str) -> None:
-        """One warning on stderr for hand-written files that stand in for an absent annotation (D-7)."""
-        if paths:
-            files = [self._relative(path) for path in paths]
-            print(deprecated_files_warning(files, annotation), file=sys.stderr)
-
-    def _workflows(self) -> dict[str, Workflow]:
-        """The workflows by name: the root schema's ``rp_workflows``, else the files beside it (deprecated)."""
-        if WORKFLOWS in (self.schemaview.schema.annotations or {}):
-            return {
-                str(workflow.workflow_name): workflow for workflow in workflows_of(self.schemaview)
-            }
-        paths = workflow_files(self.source)
-        self._warn_deprecated(paths, WORKFLOWS)
-        return self._workflows_from_files(paths)
-
-    def _workflows_from_files(self, paths: list[Path]) -> dict[str, Workflow]:
-        """The workflows of the files beside the schema by name (D-4); an invalid file or a name twice is a fault."""
-        found: dict[str, tuple[Path, Workflow]] = {}
-        for path in paths:
-            try:
-                workflow = load_workflow(path)
-            except InvalidWorkflow as error:
-                raise SchemaGenerationError(
-                    str(error).replace(str(path), self._relative(path))
-                ) from error
-            name = str(workflow.workflow_name)
-            if name in found:
-                raise SchemaGenerationError(
-                    f"{self._relative(found[name][0])} and {self._relative(path)} both define the "
-                    f"workflow {name!r}: one file per workflow"
-                )
-            found[name] = (path, workflow)
-        return {name: workflow for name, (_, workflow) in found.items()}
-
-    def _definitions(self) -> list[RoleDefinition]:
-        """The role definitions: the root schema's ``rp_policy``, else the file beside it (deprecated)."""
-        policy = policy_of(self.schemaview)
-        if policy is not None:
-            return policy.roles or []
-        paths = roles_files(self.source)
-        self._warn_deprecated(paths, POLICY)
-        if not paths:
-            return []
-        if len(paths) > 1:
-            names = ", ".join(self._relative(path) for path in paths)
-            raise SchemaGenerationError(f"one roles file beside the schema, found {names}")
-        try:
-            return load_role_definitions(paths[0])
-        except InvalidRoleDefinition as error:
-            raise SchemaGenerationError(
-                str(error).replace(str(paths[0]), self._relative(paths[0]))
-            ) from error
+    # --- roles ---------------------------------------------------------------------------------
 
     def _roles(self) -> tuple[list[DocRole], str | None]:
         """The rows of the roles table and the name of the module that carries it (D-9)."""
-        definitions = self._definitions()
+        definitions = self.behaviour.roles
         if not definitions:
             return [], None
         rows = [
