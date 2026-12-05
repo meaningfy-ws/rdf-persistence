@@ -127,7 +127,7 @@
     },
     {
       "path": "rdf_persistence_generation/documented_behaviour.py",
-      "sha256": "25b2af04593c90ad87bc0b51bfa53850da3e607d94c7cd203d97f62e12f54dbe"
+      "sha256": "6c5135238689f8a4c20f7b758b3d531dd799a64195b67a82d766ca6b22c9c819"
     },
     {
       "path": "rdf_persistence_generation/exceptions.py",
@@ -139,7 +139,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "cddfc583ee76a8e82feb89ac58c847d253e9bd8ee283c1d8f0ee59df8aba9540"
+      "sha256": "230bd5ef70130903d349f741751c6c7f86538eb03430be1001608e6885e2dfcc"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",

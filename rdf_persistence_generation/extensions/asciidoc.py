@@ -105,17 +105,16 @@ class ToolkitDocGenerator(DocGenerator):
         self.iris = {
             str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()
         }
-        self.behaviour = documented_behaviour(view, self.source)
-        for warning in self.behaviour.warnings:
+        self.workflows, self.definitions, warnings = documented_behaviour(view, self.source)
+        for warning in warnings:
             print(warning, file=sys.stderr)
-        self.workflows = self.behaviour.workflows
         self.roles, self.roles_module = self._roles()
 
     # --- roles ---------------------------------------------------------------------------------
 
     def _roles(self) -> tuple[list[DocRole], str | None]:
         """The rows of the roles table and the name of the module that carries it (D-9)."""
-        definitions = self.behaviour.roles
+        definitions = self.definitions
         if not definitions:
             return [], None
         rows = [

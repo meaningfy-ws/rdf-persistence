@@ -5,7 +5,6 @@ the hand-written files beside it, with a warning. This module is the one place o
 dropping the files at the version the warning names touches only it.
 """
 
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from linkml_runtime.utils.schemaview import SchemaView
@@ -24,17 +23,10 @@ from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.model_behaviour import POLICY, WORKFLOWS, policy_of, workflows_of
 
 
-@dataclass(frozen=True)
-class DocumentedBehaviour:
-    """What the docs show of a model's behaviour, and the warnings to print for it."""
-
-    workflows: dict[str, Workflow]
-    roles: list[RoleDefinition]
-    warnings: list[str] = field(default_factory=list)
-
-
-def documented_behaviour(view: SchemaView, source: Path) -> DocumentedBehaviour:
-    """The workflows (by name) and role definitions of the schema at ``source``.
+def documented_behaviour(
+    view: SchemaView, source: Path
+) -> tuple[dict[str, Workflow], list[RoleDefinition], list[str]]:
+    """The workflows (by name), the role definitions and the warnings to print, of the schema at ``source``.
 
     Raises:
         SchemaGenerationError: A hand-written file is invalid, a workflow is defined twice or there
@@ -55,7 +47,7 @@ def documented_behaviour(view: SchemaView, source: Path) -> DocumentedBehaviour:
         paths = roles_files(source)
         _warn(warnings, folder, paths, POLICY)
         roles = _roles_from_files(folder, paths)
-    return DocumentedBehaviour(workflows, roles, warnings)
+    return workflows, roles, warnings
 
 
 def _relative(folder: Path, path: Path) -> str:
