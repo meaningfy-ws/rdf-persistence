@@ -362,6 +362,36 @@ Stage 3 (lead, 2026-12-05; R-0007):
   `.importlinter`'s header) state the present, and gloss the two exceptions in plain words, which
   settles the stage-2 cold read and R-6. The map gains the five L4 scenarios DD-12 deferred and the
   `rp-generation` delta's three, which had no row.
+- **DD-23** The full LARGE review set (L1, L2, L3, L4+L5) and the checker ran on `e366f68cd..2f2190a95`
+  while the lead's gates ran (as DD-6). `make check-all` on `2f2190a95`: exit 2 in 1325 s, one unit
+  failure (below, S-1); `make test-containers`: exit 0 in 567 s, 427 passed.
+
+Stage 3 findings (L1: 0; L2: 4; L3: 2; L4+L5: 2; checker: fail, 4; the gate: 1). The lead re-labels
+three to Critical and fixes four in one pass, each a light chore (`lead-fixed`):
+
+- **S-1, Critical, fixed** (the gate). `test_theme_layout.py::test_the_tree_matches_the_layout_rows`:
+  the two new `ports.py` modules had no row in `LAYOUT`; 3.3's brief did not name the layout test.
+  They are `created` rows (no pre-theme path).
+- **L2-1 = K-1 → Critical, fixed** (Warning). `architecture/index.adoc:452`, the Superseded row of this
+  stage's own decision, still said a waiting list holds the old edges "until stage 3". Re-label reason:
+  the page states the reverse of the stage's result. The sentence goes.
+- **L2-2 → Critical, fixed** (Warning). A map row's note said the entrypoint case "waits for stage 3".
+  Re-label reason: a false traceability record (as stage 2's R-3). It now points at the L4 rows.
+- **L2-3 = L3-2 → Critical, fixed** (Warning, Suggestion). The scenario "an entrypoint logs through
+  telemetry" says any other `core/adapters` module fails; no test planted one, so widening the ignore
+  to `core.adapters.**` would pass. Re-label reason: half a signed-off scenario untested while the map
+  claims it. L4 gains `entrypoint-to-a-core-adapter-not-telemetry` (`core.adapters._http`, 4/4 breaks)
+  and its map row.
+- Under the floor, L2-4 (Suggestion): "a technical model used by a service and an adapter" is mapped
+  to the generic planted test (medium); no literal case builds a model in `core/services/generated`.
+- Under the floor, L3-1 (Suggestion): "port" here means what an adapter needs, declared beside it
+  (D-12), not the cosmic-python consumer-owned port; worth one sentence when the ADR is next touched.
+- Under the floor, L4-1 (Suggestion): the three renamed schemas keep their `id` (`…-services`): D-11
+  keeps `id` and prefix so no URI changes.
+- Under the floor, L5-1 (Suggestion): `tests/import_contracts.py` parses `.importlinter` in two places
+  (`_option`, `scratch_config`).
+- Under the floor, K-2 to K-4 (Suggestions): the Superseded row's escaped pipe is right; `.test_durations`
+  keeps old ids until its refresh; a direct import test of the renamed schema paths is optional.
 
 ## Open Questions
 

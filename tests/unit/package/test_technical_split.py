@@ -170,6 +170,15 @@ def test_a_domain_module_reaching_a_technical_model_indirectly_breaks_a_contract
             CONTRACT_ENTRYPOINTS,
             id="entrypoint-to-an-adapter",
         ),
+        pytest.param(
+            {
+                "api/entrypoints/router.py": "import rdf_persistence.core.adapters._http\n",
+                "core/adapters/__init__.py": "",
+                "core/adapters/_http.py": "",
+            },
+            CONTRACT_ENTRYPOINTS,
+            id="entrypoint-to-a-core-adapter-not-telemetry",
+        ),
     ],
 )
 def test_an_adapter_or_entrypoint_reaching_across_a_layer_breaks_a_layer_contract(

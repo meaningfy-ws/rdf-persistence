@@ -121,7 +121,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("migrations", "services", "migrations"),
     *_rows("access", "domain", created=("generated",)),
     *_rows("access", "services", "access", "identity", "tokens"),
-    *_rows("access", "adapters", "jwks", "zitadel"),
+    *_rows("access", "adapters", "jwks", "zitadel", created=("ports",)),
     *_rows(
         "tenancy",
         "services",
@@ -135,7 +135,7 @@ LAYOUT: tuple[Move, ...] = (
         "tenant_move",
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
-    *_rows("events", "adapters", "redis_events"),
+    *_rows("events", "adapters", "redis_events", created=("ports",)),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",
