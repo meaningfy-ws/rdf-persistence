@@ -703,8 +703,12 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_the_message_names_the
 tests/generator/unit/test_ext_pydantic_validators.py::test_two_absent_key_values_are_equal,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_unique_keys_refuse_two_entries_with_equal_keys,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_closed_shape_ignores_the_bookkeeping_predicates,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
+tests/generator/unit/test_ext_shacl.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_mixin_shape_is_left_open_and_without_bookkeeping,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_slot_that_refers_to_another_aggregate_is_not_checked_for_a_class,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_a_slot_with_no_group_or_annotation_gets_no_hint_triple,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
+tests/generator/unit/test_ext_shacl.py::test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table,scenario,rp-generation,The shapes carry form hints,an editor and a viewer,high,marker
 tests/generator/unit/test_ext_shacl.py::test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_an_owned_part_is_checked_against_its_own_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_shapes_are_written_next_to_the_python_output,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -714,6 +718,8 @@ tests/generator/unit/test_ext_shacl.py::test_the_identifier_slot_gives_no_proper
 tests/generator/unit/test_ext_shacl.py::test_the_ignored_list_keeps_the_type_predicate,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_shape_of_a_class_without_an_identifier_has_no_node_kind,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_shape_of_an_identified_class_requires_an_iri_node,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_shacl.py::test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
+tests/generator/unit/test_ext_shacl.py::test_the_stock_generator_numbers_a_property_shape_by_its_slot_index,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_shacl.py::test_the_toy_shapes_equal_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_two_classes_sharing_a_class_uri_get_two_shapes,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_shacl_constraints.py::test_a_condition_other_than_presence_is_refused_not_dropped,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
@@ -918,6 +924,7 @@ tests/generator/unit/test_hard_check.py::test_a_run_with_a_default_instance_over
 tests/generator/unit/test_hard_check.py::test_a_run_with_a_missing_description_exits_1_and_writes_nothing,scenario,rp-generation,"Generation fails on missing IRIs, labels or definitions",a slot without a description,high,marker
 tests/generator/unit/test_hard_check.py::test_a_schema_with_no_source_file_gives_a_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_hard_check.py::test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one,requirement,rp-generation,A unique key across aggregates is declared with its scope,,high,marker
+tests/generator/unit/test_hard_check.py::test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group,scenario,rp-generation,The shapes carry form hints,a group name,high,marker
 tests/generator/unit/test_hard_check.py::test_a_slot_that_aliases_a_toolkit_filled_slot_is_refused,scenario,rp-generation,A consumer does not redefine what the toolkit fills,a slot that aliases a toolkit-filled slot,high,marker
 tests/generator/unit/test_hard_check.py::test_a_subclass_of_an_annotated_root_inherits_the_annotation,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_hard_check.py::test_a_target_with_migrations_and_no_version_is_refused,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
@@ -938,6 +945,7 @@ tests/generator/unit/test_hard_check.py::test_a_workflow_problem_carries_the_fix
 tests/generator/unit/test_hard_check.py::test_an_abstract_application_class_is_skipped,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/generator/unit/test_hard_check.py::test_an_application_class_that_breaks_a_row_gets_that_rows_problem,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/generator/unit/test_hard_check.py::test_an_application_run_never_checks_the_package_of_its_target,requirement,rp-generation,The metamodel declares where its generated classes are imported from,,high,marker
+tests/generator/unit/test_hard_check.py::test_an_editor_or_viewer_outside_form_terms_is_refused_naming_slot_value_and_names,scenario,rp-generation,The shapes carry form hints,an unknown editor,high,marker
 tests/generator/unit/test_hard_check.py::test_an_unknown_database_lists_the_three_kinds,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,medium,marker
 tests/generator/unit/test_hard_check.py::test_an_unlabelled_class_still_needs_the_described_mixin,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_hard_check.py::test_an_unquoted_version_is_refused,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
@@ -975,11 +983,14 @@ tests/generator/unit/test_hard_check.py::test_the_value_of_rp_dependent_on_is_a_
 tests/generator/unit/test_hard_check.py::test_two_classes_with_one_explicit_type_are_refused_naming_both,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
 tests/generator/unit/test_hard_check.py::test_two_slots_on_one_iri_are_named_with_their_modules_and_the_iri_and_nothing_is_written,scenario,rp-generation,Two slots do not share one IRI,an application slot on the toolkit's membership predicate,high,marker
 tests/generator/unit/test_library_interface.py::test_a_module_the_interface_names_must_exist,scenario,rp-package-boundaries,The generator imports the library only across its interface,a renamed library module,high,marker
+tests/generator/unit/test_library_interface.py::test_facade_names_not_exported_are_found,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
+tests/generator/unit/test_library_interface.py::test_facade_readers_use_only_exported_names,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_library_interface.py::test_generator_only_names_are_not_in_the_library,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_library_interface.py::test_is_allowed,scenario,rp-package-boundaries,The generator imports the library only across its interface,the conformance testkit,high,marker
 tests/generator/unit/test_library_interface.py::test_scan_computed_import_needs_a_dynamic_importer,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_library_interface.py::test_scan_refuses_a_bypass,scenario,rp-package-boundaries,The generator imports the library only across its interface,an import outside the interface,high,marker
 tests/generator/unit/test_library_interface.py::test_scan_refuses_a_reexported_name,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
+tests/generator/unit/test_library_interface.py::test_scan_refuses_an_aliased_bypass,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_library_interface.py::test_schema_structure_refers_to_no_moved_name,requirement,rp-package-boundaries,The library never imports the generator,,high,marker
 tests/generator/unit/test_library_interface.py::test_the_generator_breaches_nothing,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_library_interface.py::test_the_moved_names_import_from_schema_reading,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
@@ -1322,6 +1333,9 @@ tests/generator/unit/test_uml_cli.py::test_check_on_a_clean_model_exits_zero_pri
 tests/generator/unit/test_uml_cli.py::test_check_on_a_model_with_a_problem_exits_one_and_leaves_a_filled_out_identical,scenario,rp-uml-import,The conventions check,a check writes nothing,high,marker
 tests/generator/unit/test_uml_cli.py::test_check_with_an_out_still_writes_nothing,scenario,rp-uml-import,The conventions check,a check writes nothing,high,marker; part
 tests/generator/unit/test_uml_cli.py::test_check_with_only_a_convention_line_prints_it_to_stdout_and_exits_one,requirement,rp-uml-import,The conventions check,,high,marker
+tests/generator/unit/test_uml_cli.py::test_compare_on_a_model_with_a_problem_prints_it_and_exits_one_without_comparing,requirement,rp-uml-import,The drift check compares a fresh conversion with the committed files,,high,marker
+tests/generator/unit/test_uml_cli.py::test_compare_prints_the_drift_and_exits_one_only_when_there_is_one,requirement,rp-uml-import,The drift check compares a fresh conversion with the committed files,,high,marker
+tests/generator/unit/test_uml_cli.py::test_compare_with_out_or_check_or_a_missing_folder_is_a_usage_error,requirement,rp-uml-import,The drift check compares a fresh conversion with the committed files,,high,marker
 tests/generator/unit/test_uml_cli.py::test_each_convention_fails_the_check,scenario,rp-uml-import,The conventions check,each convention fails the check,high,marker
 tests/generator/unit/test_uml_cli.py::test_help_exits_zero,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_cli.py::test_settings_without_a_python_package_leave_it_unset,requirement,rp-uml-import,A converted schema names the package it is generated into,,high,marker
@@ -1494,6 +1508,7 @@ tests/generator/unit/test_uml_qea.py::test_reading_a_wal_model_leaves_no_side_fi
 tests/generator/unit/test_uml_qea.py::test_state_machine_rows_leave_the_classes_and_links_as_they_were,requirement,rp-uml-import,A model without roles or workflows converts as before,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_subtype_is_not_read,requirement,rp-uml-import,Aggregates are drawn as compositions,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_tags_of_objects_outside_the_subtree_are_not_read,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
+tests/generator/unit/test_uml_qea.py::test_the_converter_echoes_as_much_as_the_library_does,requirement,rp-package-boundaries,The generator imports the library only across its interface,,high,marker
 tests/generator/unit/test_uml_qea.py::test_the_database_is_opened_read_only,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_the_diagram_tables_are_read_by_their_ids_only,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_the_model_holds_the_subtree_classes_only,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
@@ -1598,7 +1613,6 @@ tests/generator/unit/test_uml_write.py::test_the_roles_and_the_workflow_are_anno
 tests/generator/unit/test_uml_write.py::test_the_start_up_check_loads_modules_that_import_each_other,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_write.py::test_the_start_up_check_refuses_a_staged_workflow,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,medium,marker
 tests/generator/unit/test_uml_write.py::test_the_temporary_folder_is_gone_afterwards,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_write_adversarial.py::test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_target,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_a_dangling_symlink_as_out_is_an_output_error,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an output folder that cannot be written,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_a_failed_run_then_a_rerun_with_a_left_stale_file_reports_it_in_the_report,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_a_folder_in_the_place_of_the_report_is_an_output_error_and_changes_nothing,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,high,marker
@@ -1610,8 +1624,8 @@ tests/generator/unit/test_uml_write_adversarial.py::test_a_rerun_over_a_differen
 tests/generator/unit/test_uml_write_adversarial.py::test_a_schema_that_cannot_be_dumped_changes_nothing_and_keeps_the_old_report,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_a_stale_file_search_that_raises_is_an_output_error_and_changes_nothing,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_a_symlink_to_a_folder_as_out_is_written_through_and_reruns_identically,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
-tests/generator/unit/test_uml_write_adversarial.py::test_an_other_file_that_cannot_be_staged_changes_nothing,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_an_out_inside_a_file_is_an_output_error_naming_it,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an output folder that cannot be written,medium,marker; part
+tests/generator/unit/test_uml_write_adversarial.py::test_compare_refuses_a_schema_name_that_is_not_a_plain_file_name,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,high,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_files_moved_before_the_failure_stay_and_the_later_ones_are_absent,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_the_command_exits_two_with_one_line_for_a_read_only_out,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an output folder that cannot be written,high,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_the_report_file_lists_the_left_folder_and_the_stale_file_once_each,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,high,marker

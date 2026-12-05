@@ -301,14 +301,14 @@ def test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group(
     assert list(hinted.objects(group, SH.order)) == [Literal(1)], "its rank"
 
 
-@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a group without a rank")
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot group")
 def test_a_group_without_a_rank_has_no_order(hinted: Graph) -> None:
     group = URIRef(f"{S}groups/loose")
     assert (group, RDF.type, SH.PropertyGroup) in hinted, "the group is declared"
     assert (group, SH.order, None) not in hinted, "no rank, no sh:order"
 
 
-@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a read-only slot")
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
 @pytest.mark.parametrize(
     ("slot", "read_only"),
     [("audit", True), ("filled", True), ("plain", False)],
@@ -328,7 +328,7 @@ def test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table(hinted: G
     assert (prop, URIRef(f"{SHUI}viewer"), URIRef(f"{SHUI}HTMLViewer")) in hinted, "viewer"
 
 
-@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot with no hint")
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot group")
 def test_a_slot_with_no_group_or_annotation_gets_no_hint_triple(hinted: Graph) -> None:
     prop = prop_of(hinted, "plain")
     hints = {SH.group, URIRef(f"{SHUI}readOnly"), URIRef(f"{SHUI}editor"), URIRef(f"{SHUI}viewer")}

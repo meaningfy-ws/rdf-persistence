@@ -318,18 +318,18 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Move `examples/first-api`'s hand-written `library.roles.yaml` into its root schema's
   `rp_policy` when its pinned release (`check-example-release`) is this one or later (DD-16).
   Why: until then it is the one example still on the deprecated path.
-- [ ] Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
+- [x] (stage 3 fix pass B, except L2-3, which the final L2 review names) Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
   final review. Worth doing: L3-3 and L3-4 (move `render_files` out of `behaviour_files` and share
   one load-back between the policy step and the converter's check: two copies drift); L2-2 (TC-2.3-2
   compares the pages); L2-3 (the four markers); L2-5 (TC-2.2-3 from a generated folder). Why: each
   is a requirement proven loosely or a duplicate that can drift.
-- [ ] Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
+- [x] (fix pass B) Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
   to "(no workflow of that name)" (`module.adoc.jinja:59`, its test `test_t8_…`): since stage 2
   workflows live in the model, the text points the reader at the wrong place.
-- [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
+- [x] (fix pass B) Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
   fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
   radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.
-- [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
+- [x] (fix pass C and the lead; S-L3-1 stays under the floor: design.md "Final review") Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
   the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
   `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the
   facade readers' `__all__`-only use, or reword the delta and `generator.adoc`) (W-L2-1 to -3);
@@ -339,6 +339,9 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   claims to close.
 - [ ] Why `make refresh-surface` and the committed `public-surface.json` disagree on
   `SessionInvariants`, `open_schema_session`, `schema_invariants` (DD-4).
+- [ ] Final review, under the floor (design.md "Final review"): a LinkML enum for the editor and
+  viewer names when B11 wants typed names (L4-1); rename the listing's `ABSENT` (S-L3-1) with
+  the next breaking change of the listing. Why: each is a clarity gain the epic did not need.
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
 - [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
