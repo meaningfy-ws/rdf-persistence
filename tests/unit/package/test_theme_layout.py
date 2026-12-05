@@ -30,21 +30,33 @@ from tests.unit.layout_table import (
     turned_on_classes,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
+
 TURNED_ON_TARGET = "tests.unit.layout_table.TURNED_ON"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a module outside the layers",
+    confidence="medium",
+)
 def test_the_tree_matches_the_layout_rows():
     problems = layout_problems(LAYOUT, ROOT)
 
     assert problems == [], "the tree and LAYOUT differ:\n" + "\n".join(problems)
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 def test_the_layout_names_the_themes_the_changed_mapper_knows():
     from tests.changed import THEMES
 
     assert {row.theme for row in LAYOUT} == THEMES, "LAYOUT and tests.changed.THEMES differ"
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
 def test_every_row_of_the_layout_is_on():
     """TC-01 at the end of the move: no theme is left on its old path."""
     off = sorted({row.theme for row in LAYOUT if not row.on})
@@ -56,6 +68,12 @@ def test_every_row_of_the_layout_is_on():
 # --- domain-model-per-theme: the generated domain modules in their themes (TC-01, TC-07) ---------
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Each domain module is generated in its theme",
+    "the access concepts",
+    confidence="medium",
+)
 def test_each_moved_generated_module_stands_in_its_theme_and_not_in_core():
     """TC-01: seven modules, each in ``<theme>/domain/generated``; core keeps only two modules."""
     problems = moved_module_problems(MOVED_MODULES, ROOT)
@@ -64,6 +82,7 @@ def test_each_moved_generated_module_stands_in_its_theme_and_not_in_core():
     assert problems == [], "the generated modules and MOVED_MODULES differ:\n" + "\n".join(problems)
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_core_generated_holds_only_the_shared_modules_and_the_combined_artefacts():
     generated = ROOT / PACKAGE / "core" / "domain" / "generated"
 
@@ -74,6 +93,9 @@ def test_core_generated_holds_only_the_shared_modules_and_the_combined_artefacts
     assert {"shapes.ttl", "context.jsonld"} <= artefacts, "the combined set stays in core (DEC-2)"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
 @pytest.mark.parametrize("theme", ["access", "provenance", "collaboration"])
 def test_a_theme_that_gains_a_domain_has_its_generated_package_as_a_created_row(theme):
     rows = [r for r in LAYOUT if (r.theme, r.layer, r.module) == (theme, "domain", "generated")]
@@ -82,6 +104,9 @@ def test_a_theme_that_gains_a_domain_has_its_generated_package_as_a_created_row(
     assert (ROOT / PACKAGE / theme / "domain" / "__init__.py").is_file(), "the hand-written package"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
 def test_a_moved_module_left_in_core_or_missing_from_its_theme_is_named(tmp_path):
     row = MovedModule("access", "rp_access")
 
@@ -92,6 +117,9 @@ def test_a_moved_module_left_in_core_or_missing_from_its_theme_is_named(tmp_path
     assert any(row.new in p and "missing" in p for p in missing), missing
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
 def test_a_module_core_does_not_keep_is_named(tmp_path):
     root = _tree(tmp_path, "rdf_persistence.core.domain.generated.rp")
 
@@ -100,6 +128,9 @@ def test_a_module_core_does_not_keep_is_named(tmp_path):
     assert problems == [f"{GENERATED_REMOVED} is not a module core keeps"], problems
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
 @pytest.mark.parametrize(
     "old",
     [*(row.old for row in MOVED_MODULES), GENERATED_REMOVED],
@@ -115,6 +146,7 @@ def test_the_old_deep_path_of_a_moved_module_cannot_be_imported(old):
 TOP_LEVEL_FILES = frozenset({"__init__.py", "py.typed"})
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
 def test_the_top_level_of_the_package_holds_the_themes_and_nothing_else():
     """TC-70: exactly the 13 themes, `model`, `testkit`, two files; no `domain` and no `adapters`."""
     entries = {p.name for p in (ROOT / PACKAGE).iterdir() if p.name != "__pycache__"}
@@ -125,6 +157,7 @@ def test_the_top_level_of_the_package_holds_the_themes_and_nothing_else():
     )
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 def test_no_two_rows_share_an_old_or_a_new_path():
     olds = [row.old for row in LAYOUT if row.old]
     news = [row.new for row in LAYOUT]
@@ -133,6 +166,15 @@ def test_no_two_rows_share_an_old_or_a_new_path():
     assert len(news) == len(set(news)), "a new path occurs twice"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "Technical models are generated apart from domain models",
+    "a setting used by an adapter and by the service kit",
+    confidence="medium",
+)
 def test_the_generated_classes_are_all_placed_and_the_tree_agrees():
     problems = placed_problems(PLACED, ROOT)
 
@@ -223,6 +265,7 @@ def nothing_on(monkeypatch):
 BASE_ROW = (Move("core", "domain", "base"),)
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_a_module_at_the_old_path_beside_the_moved_one_is_a_leftover(tmp_path, core_on):
     """8.1: no old path stands any more, a copy of the moved module included."""
     root = _tree(tmp_path, "rdf_persistence.core.domain.base", "rdf_persistence.domain.base")
@@ -232,6 +275,7 @@ def test_a_module_at_the_old_path_beside_the_moved_one_is_a_leftover(tmp_path, c
     assert any("still at its old path" in p for p in problems), problems
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_a_row_turned_on_whose_module_is_still_at_its_old_path_fails_naming_both(tmp_path, core_on):
     """TC-01: the failure names the old path and the new path."""
     root = _tree(tmp_path, "rdf_persistence.domain.base")
@@ -244,12 +288,14 @@ def test_a_row_turned_on_whose_module_is_still_at_its_old_path_fails_naming_both
     ), f"old and new path named: {problems}"
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_a_row_turned_on_holds_when_the_module_stands_at_its_new_path(tmp_path, core_on):
     root = _tree(tmp_path, "rdf_persistence.core.domain.base")
 
     assert layout_problems(BASE_ROW, root) == [], "the moved module satisfies its row"
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_a_row_turned_off_fails_when_the_module_has_moved_early(tmp_path, nothing_on):
     root = _tree(tmp_path, "rdf_persistence.core.domain.base")
 
@@ -259,6 +305,12 @@ def test_a_row_turned_off_fails_when_the_module_has_moved_early(tmp_path, nothin
     assert any("rdf_persistence.core.domain.base has no row" in p for p in problems), problems
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a module outside the layers",
+    confidence="medium",
+)
 def test_a_module_without_a_row_fails_by_name(tmp_path, nothing_on):
     root = _tree(tmp_path, "rdf_persistence.domain.base", "rdf_persistence.services.newcomer")
 
@@ -267,6 +319,7 @@ def test_a_module_without_a_row_fails_by_name(tmp_path, nothing_on):
     assert problems == ["rdf_persistence.services.newcomer has no row in LAYOUT"], problems
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_a_created_row_is_required_once_its_theme_is_on(tmp_path, core_on):
     rows = (Move("core", "adapters", "fresh", created=True),)
 

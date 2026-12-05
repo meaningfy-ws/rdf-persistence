@@ -34,6 +34,8 @@ from tests.fixtures.library.domain.generated.books import Chapter
 from tests.toy import GENERATED, TENANT, TOY_SCHEMA, book_iri
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
+
 BASE = "https://example.org/"
 FLAT = "{base}{tenant_id}/{type}/{id}"
 OBJECT_ID = "[a-z0-9]{13}"
@@ -129,6 +131,9 @@ def test_a_flat_part_is_minted_beside_the_root_not_under_it():
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", "a flat object"
+)
 async def test_a_flat_object_is_stored_beside_its_part_and_its_loaded_graph():
     store = FakeStore()
     await store.create_dataset(FAKE_DATABASE)
@@ -183,12 +188,18 @@ async def test_a_part_of_a_body_is_minted_by_the_class_its_type_names():
 # -- "the API path changes, the IRIs do not" -------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Each kind of IRI follows its configured template",
+    "the API path changes, the IRIs do not",
+)
 @pytest.mark.parametrize("rp_path", ["files", "ontology-files"])
 async def test_the_api_path_does_not_change_the_type_segment_of_the_iris(rp_path):
     iri, _ = await created(FLAT_DOCUMENTS, FLAT_IRIS, FLAT_TENANT, rp_path=rp_path)
     assert iri.split("/")[-2] == "book", "the API path does not change the type segment"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 async def test_under_the_default_policy_the_api_path_is_the_segment_and_parts_are_nested():
     body = {"label": "Dune", "description": "A planet.", "chapters": [{"number": 1}]}
     iri, triples = await created(
@@ -227,6 +238,9 @@ FLAT_ROOT = f"{BASE}p4x8k2m/book/{'a' * 13}"
 # A blank node with no type is never named: the check that every node is typed refuses it, as it
 # always did, whatever the template. A node typed with a class that is not an owned one is named, so
 # the template's {type} must refuse it.
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 async def test_a_typeless_part_is_refused_whatever_the_template():
     for documents, root, tenant in (
         (FLAT_DOCUMENTS, FLAT_ROOT, FLAT_TENANT),
@@ -252,11 +266,15 @@ async def stray_book(documents: Documents, root: str, tenant: str):
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 async def test_a_part_of_a_class_that_is_not_owned_is_refused_when_the_template_needs_a_type():
     with pytest.raises(InvalidBody, match="needs a type that is an owned class"):
         await stray_book(FLAT_DOCUMENTS, FLAT_ROOT, FLAT_TENANT)
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 async def test_under_the_default_template_that_part_is_refused_as_before():
     with pytest.raises(InvalidBody, match="not part of the aggregate"):
         await stray_book(DEFAULT_DOCUMENTS, book_iri(1), TENANT)
@@ -274,6 +292,7 @@ async def test_a_typed_part_is_named_by_its_class():
 # -- new_part --------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_new_part_without_a_policy_mints_under_the_root_as_before():
     root = book_iri(7)
     assert new_part(Chapter, root, number=1).id.startswith(f"{root}/parts/"), (
@@ -281,11 +300,17 @@ def test_new_part_without_a_policy_mints_under_the_root_as_before():
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_new_part_with_a_policy_keeps_the_fields():
     part = new_part(Chapter, "irrelevant", iris=FLAT_IRIS, tenant=FLAT_TENANT, number=3)
     assert part.number == 3, "a new part with a policy keeps its fields"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_new_part_of_a_class_the_policy_does_not_own_is_refused():
     iris = Iris(settings(), ROOT_TYPES, frozenset())
     with pytest.raises(InvalidIri):

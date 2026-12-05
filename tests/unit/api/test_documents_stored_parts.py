@@ -19,6 +19,12 @@ from tests.fixtures.library.domain.generated.books import (
 )
 from tests.toy import book_iri, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "a plain JSON read of a part stored as the abstract class",
+)
+
 LIB = "https://example.org/ns/library#"
 FORMAT = URIRef(f"{LIB}Format")
 PRINT = URIRef(f"{LIB}PrintFormat")

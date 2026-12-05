@@ -18,6 +18,13 @@ from rdf_persistence_generation.uml.adapters.qea import read_qea
 from rdf_persistence_generation.uml.models.dump import yaml_text
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "stable output",
+    confidence="medium",
+)
+
 GOLDEN = Path(__file__).parents[1] / "fixtures" / "uml" / "characterisation"
 REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 SUBTREE = "Lib"

@@ -36,6 +36,10 @@ from tests.fixtures.library.domain.generated.books import (
 )
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, shelf_iri, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A rule is unit-tested with the testkit's reader", confidence="medium"
+)
+
 UNREADABLE = book_iri(2)
 MAGAZINE = f"{TENANT}/magazines/{UUID(int=1)}"
 SPECIAL = f"{TENANT}/magazines/{UUID(int=2)}"
@@ -129,6 +133,16 @@ READERS: dict[str, Bind] = {
 }
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A rule is unit-tested with the testkit's reader",
+    "the fake and the real reader agree",
+)
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit's reader answers whether a hidden aggregate refers to the root",
+    "the fake finds a derived class",
+)
 @pytest.mark.parametrize("kind", READERS)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_reader_keeps_the_contract(case: Case, kind: str):  # TC-13
@@ -137,6 +151,11 @@ async def test_the_reader_keeps_the_contract(case: Case, kind: str):  # TC-13
         await case(reader, SEEDED)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit's reader answers whether a hidden aggregate refers to the root",
+    "the fake and the real reader agree on hidden referrers",
+)
 @pytest.mark.parametrize("kind", READERS)
 @pytest.mark.parametrize("case", ROOT_CASES, ids=lambda case: case.__name__)
 async def test_the_reader_bound_to_a_root_keeps_the_contract(case: RootCase, kind: str):  # T6

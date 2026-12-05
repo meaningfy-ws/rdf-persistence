@@ -1,6 +1,7 @@
 """A kit built without an identity has a ``NoIdentity``; a route that uses it answers 500 (kit-api-gaps PD-1, PD-2)."""
 
 import httpx
+import pytest
 from fastapi import FastAPI
 
 from rdf_persistence import NoIdentity, ServiceKit, install_service
@@ -8,6 +9,8 @@ from rdf_persistence.testkit import FakeIdentity
 from tests.fixtures.library.domain import generated
 from tests.toy import REVIEW_WORKFLOW, TOY_MIGRATIONS, TOY_SCHEMA
 from tests.toy_service import ToyService, assert_problem
+
+pytestmark = pytest.mark.spec("rp-identity", "A kit may be built without an identity")
 
 
 def wiring(toy: ToyService) -> dict:
@@ -25,6 +28,9 @@ def wiring(toy: ToyService) -> dict:
     }
 
 
+@pytest.mark.spec(
+    "rp-identity", "A kit may be built without an identity", "the fault reaches a route"
+)
 async def test_a_consumer_route_that_uses_the_missing_identity_answers_an_internal_error() -> None:
     app = FastAPI()
     kit = install_service(app, **wiring(ToyService()))
@@ -50,6 +56,7 @@ def test_install_service_without_identity_gives_a_kit_with_a_no_identity() -> No
     assert isinstance(kit.identity, NoIdentity), "install_service passes the default through"
 
 
+@pytest.mark.spec("rp-identity", "A kit may be built without an identity", confidence="medium")
 def test_a_kit_built_with_an_identity_keeps_it() -> None:
     mine = FakeIdentity()
     kit = ServiceKit(**wiring(ToyService()), identity=mine)

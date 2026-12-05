@@ -31,6 +31,13 @@ from tests.generator.uml_model import (
     tag,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "stable output",
+    confidence="medium",
+)
+
 GOLDEN = Path(__file__).parents[1] / "fixtures" / "uml" / "characterisation"
 REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 OWN_GRAPH = "own graph"

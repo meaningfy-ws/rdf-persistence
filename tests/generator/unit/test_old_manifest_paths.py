@@ -20,6 +20,8 @@ from tests.generator.unit.golden import (
     project,
 )
 
+pytestmark = pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
+
 NEW_PREFIX = "rdf_persistence_generation/"
 OLD_PREFIX = "rdf_persistence/generation/"
 NEW_PLUGIN = "rdf_persistence_generation.testkit.freshness"

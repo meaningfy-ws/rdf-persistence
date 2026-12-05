@@ -7,6 +7,10 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdS
 from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
 from tests.integration.tenancy.file_stores import FAKE_FILES_ONLY
 
+pytestmark = pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", "a changed template"
+)
+
 
 @FAKE_FILES_ONLY
 async def test_a_restart_with_a_changed_policy_fails(tenancy, store, settings):

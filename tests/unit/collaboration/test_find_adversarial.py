@@ -36,6 +36,10 @@ from tests.fixtures.library.domain.generated.books import (
 )
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, shelf_iri, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
+
 T = TypeVar("T")
 
 # The fixtures of tests/unit/testkit/test_reader_conformance.py, repeated: a test module imports no other.
@@ -211,6 +215,7 @@ async def outcome(reader: AggregateReader, cls: type[BaseModel], equals: dict[st
         return type(error)
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 @pytest.mark.parametrize("kind", READERS)
 @pytest.mark.parametrize(
     ("name", "cls", "equals", "expected", "pattern"), ORDER, ids=[row[0] for row in ORDER]
@@ -236,6 +241,7 @@ async def test_each_refusal_of_the_order_holds_in_both_readers(
         )
 
 
+@pytest.mark.spec("rp-testkit", "A rule is unit-tested with the testkit's reader")
 async def test_the_two_readers_agree_on_every_row_of_the_order():
     """probe of PD-3: one order for both readers, positive and negative rows alike."""
     disagreements: list[str] = []
@@ -247,6 +253,7 @@ async def test_the_two_readers_agree_on_every_row_of_the_order():
     assert not disagreements, f"the readers disagree: {disagreements}"
 
 
+@pytest.mark.spec("rp-testkit", "A rule is unit-tested with the testkit's reader")
 async def test_the_fake_does_not_answer_the_unreadable_for_a_found_value():
     """probe of PD-6: the fake and the real reader hold back the same unreadable aggregate."""
     async with READERS["fake"]() as fake, READERS["real"]() as real:
@@ -256,6 +263,7 @@ async def test_the_fake_does_not_answer_the_unreadable_for_a_found_value():
             assert models()[0].id in found, f"{type(reader).__name__} finds the readable"
 
 
+@pytest.mark.spec("rp-testkit", "A rule is unit-tested with the testkit's reader")
 async def test_the_fake_refuses_a_contains_with_not_implemented_after_every_other_check():
     """probe of PD-3: a mistyped item and an unknown slot are refused before the fake's one limit."""
     reader = FakeAggregateReader(models(), roots=[SEEDED.root])
@@ -303,6 +311,7 @@ def test_find_items_answers_a_copy_of_the_list():
     assert given == ["a", "b"], "the caller's list is untouched"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 def test_find_items_keeps_the_keyword_order():
     """probe of PD-3: the keyword order is the order of checks and of the answer."""
     assert list(find_items(Book, {"b": 1, "a": 2, "c": 3})) == ["b", "a", "c"], "order kept"
@@ -317,6 +326,7 @@ def test_find_items_refuses_none_deep_in_a_list_only_at_the_first_level():
         refuse_values_not_of_the_slot(Book, find_items(Book, {"authors": [["a", None]]}))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 def test_find_items_refuses_a_dotted_slot_even_with_a_list_value():
     """probe of PD-3: a dotted keyword is refused whatever its value."""
     for value in ([], [None], (), "x"):
@@ -324,6 +334,7 @@ def test_find_items_refuses_a_dotted_slot_even_with_a_list_value():
             find_items(Book, {"a.b": value})
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 def test_find_items_refuses_none_before_an_empty_list_of_the_same_value_order():
     """probe of PD-3: keyword order decides between a None and an empty list."""
     with pytest.raises(TypeError):
@@ -335,6 +346,7 @@ def test_find_items_refuses_none_before_an_empty_list_of_the_same_value_order():
 # --- the value check and the cache --------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 @pytest.mark.parametrize(
     ("slot", "value", "accepted"),
     [
@@ -439,6 +451,7 @@ class Huge:
         return "H" * 100_000
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 @pytest.mark.parametrize(
     ("name", "items"),
     [
@@ -469,6 +482,7 @@ def test_a_bad_query_message_names_each_reason_once_for_the_one_failing_item():
     assert "validation error" not in str(caught.value), "no pydantic header"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 @pytest.mark.parametrize("kind", READERS)
 async def test_a_huge_value_is_bounded_in_both_readers_for_a_non_root_too(kind: str):
     """probe of PD-4: the bound holds through ``find`` of both readers."""
@@ -541,6 +555,7 @@ MUTANTS = [
 ]
 
 
+@pytest.mark.spec("rp-testkit", "A rule is unit-tested with the testkit's reader")
 @pytest.mark.parametrize(("name", "wrong", "case_name"), MUTANTS, ids=[m[0] for m in MUTANTS])
 async def test_the_kit_catches_a_reader_with_one_wrong_behaviour(
     name: str, wrong: Callable[..., Any], case_name: str
@@ -553,6 +568,7 @@ async def test_the_kit_catches_a_reader_with_one_wrong_behaviour(
         await case(Mutant(wrong), SEEDED)
 
 
+@pytest.mark.spec("rp-testkit", "A rule is unit-tested with the testkit's reader")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_kit_passes_a_mutant_that_defers_to_the_fake(case: Case):
     """probe of PD-6: the mutant harness itself is honest (a mutant with no fault passes every case)."""

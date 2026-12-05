@@ -23,6 +23,8 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import assert_isomorphic
 from tests.toy import TITLE
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 EX = "http://example.org/t/"
 ROOT, OTHER_ROOT = URIRef(f"{EX}books/1"), URIRef(f"{EX}books/2")
 GRAPH, OTHER = URIRef(f"{ROOT}/graph"), URIRef(f"{OTHER_ROOT}/graph")
@@ -84,6 +86,7 @@ def assert_same(actual: Graph, expected: Graph, message: str) -> None:
     assert_isomorphic(actual, expected)
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 def test_add_writes_the_triples_and_the_registry_entry_to_their_graphs():
     dataset = seeded()
     expected = Graph()
@@ -96,6 +99,7 @@ def test_add_writes_the_triples_and_the_registry_entry_to_their_graphs():
     assert len(contents(dataset, REGISTRY)) == 6, "two entries of three statements"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 @pytest.mark.parametrize(
     ("guard", "replaced"),
     [("v1", True), ("stale", False), ("w1", False)],
@@ -142,6 +146,7 @@ def test_replace_of_a_graph_without_registry_entry_writes_none():
     assert (URIRef(EX), TITLE, Literal("b")) in contents(dataset, meta), "meta graph replaced"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 @pytest.mark.parametrize(("guard", "removed"), [("v1", True), ("stale", False)])
 def test_remove_deletes_graph_and_entries_only_when_the_guard_matches(guard, removed):
     dataset = seeded()
@@ -156,6 +161,9 @@ def test_remove_deletes_graph_and_entries_only_when_the_guard_matches(guard, rem
         assert (GRAPH, v.REGISTRY_OWNED_BY, ROOT) in contents(dataset, REGISTRY), "entry kept"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 def test_remove_also_deletes_the_entries_of_loaded_graphs_owned_by_the_root():
     dataset = seeded()
     loaded = URIRef(f"{ROOT}/content/1")
@@ -170,6 +178,7 @@ def test_remove_also_deletes_the_entries_of_loaded_graphs_owned_by_the_root():
     )
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 def test_without_bookkeeping_drops_only_the_statements_about_the_graph_that_the_session_writes():
     kept = (ROOT, TITLE, Literal("Dune"))
     about_other_graph = (OTHER, v.VERSION, Literal("v"))
@@ -184,6 +193,9 @@ def test_without_bookkeeping_drops_only_the_statements_about_the_graph_that_the_
     )
 
 
+@pytest.mark.spec(
+    "rp-metamodel", "Write tracking is stated about the graph", "a commit records who and when"
+)
 def test_payload_of_a_first_commit_has_version_created_and_creator_only():
     triples = set(payload_triples(GRAPH, "v1", Tracked(created=NOW, creator=ME), []))
     assert {p for _, p, _ in triples} == {v.VERSION, v.CREATED, v.CREATOR}, (
@@ -192,6 +204,7 @@ def test_payload_of_a_first_commit_has_version_created_and_creator_only():
     assert all(s == GRAPH for s, _, _ in triples), "all about the graph IRI"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 def test_payload_of_a_later_commit_adds_modified_and_every_contributor():
     tracking = Tracked(
         created=NOW,
@@ -207,6 +220,7 @@ def test_payload_of_a_later_commit_adds_modified_and_every_contributor():
     assert (GRAPH, v.MODIFIED, Literal(NOW)) in triples, "modified"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 @pytest.mark.parametrize("predicate", sorted(v.BOOKKEEPING_PREDICATES))
 def test_payload_drops_incoming_bookkeeping_about_the_graph_iri(predicate):
     forged = (GRAPH, predicate, Literal("forged"))
@@ -214,6 +228,7 @@ def test_payload_drops_incoming_bookkeeping_about_the_graph_iri(predicate):
     assert forged not in triples, f"{predicate} from the caller is not stored"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph", confidence="medium")
 def test_payload_keeps_other_statements_about_the_graph_iri():
     own = (GRAPH, TITLE, Literal("kept"))
     assert own in payload_triples(GRAPH, "v1", Tracked(created=NOW, creator=ME), [own]), (
@@ -263,6 +278,7 @@ def test_replace_stores_blank_node_statements_once_though_the_guard_matches_many
     assert len(stored) == len(new), "a duplicate would show as a longer graph"
 
 
+@pytest.mark.spec("rp-aggregate-store", "An aggregate's loaded graphs can be listed")
 def test_registry_entry_of_a_loaded_graph_is_written_replaced_and_removed_with_the_aggregate():
     loaded = [URIRef(f"{ROOT}/content/1"), URIRef(f"{ROOT}/content/2")]
     entries = [
@@ -304,6 +320,7 @@ def with_loaded_graph() -> tuple[Dataset, URIRef, RegistryEntry]:
 
 
 # Class: a stale guard, whether the replacement keeps the load or drops it (it drops it here)
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 @pytest.mark.parametrize("call", ["replace", "remove"])
 def test_a_stale_guard_changes_no_graph_at_all(call):
     """Each operation of the update carries the guard: none may run once the version is stale."""
@@ -322,6 +339,7 @@ def test_a_stale_guard_changes_no_graph_at_all(call):
         assert_same(contents(dataset, graph), was, f"a stale {call} left {graph} alone")
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 def test_replace_in_one_update_request_orders_the_operations_so_the_guard_holds_for_each():
     dataset, loaded, loaded_entry = with_loaded_graph()
     dataset.update(

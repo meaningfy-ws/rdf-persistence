@@ -29,6 +29,8 @@ from tests.integration.store.sessions import (
 from tests.integration.store.sessions import book as book_iri
 from tests.integration.store.sessions import keyed_book as book
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
+
 A, B = book_iri(1), book_iri(2)
 ROUNDS = 20
 WITH_ISBN = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?root $isbn $value } }"
@@ -74,6 +76,11 @@ async def session(store, database) -> Session:
     return session_of(store, database)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "two concurrent creates with the same key",
+)
 async def test_it01_of_two_concurrent_adds_of_one_isbn_exactly_one_is_stored(store, database):
     for n in range(ROUNDS):
         isbn = f"isbn-{n}"
@@ -98,6 +105,11 @@ async def test_it01_of_two_concurrent_adds_of_one_isbn_exactly_one_is_stored(sto
         assert await graphs_holding(store, database, isbn) == 1, f"round {n}: one book per ISBN"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a replace takes another aggregate's key",
+)
 async def test_it02_a_replace_taking_another_key_is_refused_and_changes_nothing(
     store, database, session
 ):  # TC-12
@@ -113,6 +125,11 @@ async def test_it02_a_replace_taking_another_key_is_refused_and_changes_nothing(
     assert not await holds_isbn(store, database, B, "1"), "B took nothing"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "one commit moves a key and removes its holder",
+)
 async def test_it02_one_transaction_removes_the_holder_and_adds_the_key(session):  # TC-14
     version = await session.add_graph(A, book(A, "1"))
     async with session.transaction() as t:
@@ -122,6 +139,7 @@ async def test_it02_one_transaction_removes_the_holder_and_adds_the_key(session)
     assert not await stored(session, A), "A was removed"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Unique keys hold across the aggregates of a tenant")
 @pytest.mark.parametrize(
     ("stored_value", "claimed_value"),
     [
@@ -141,6 +159,11 @@ async def test_an_xsd_string_and_a_plain_literal_are_one_value(
     assert refused.value.iris == (claimant,), "the second root's claim clashed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a version conflict is not a key conflict",
+)
 async def test_it04_a_stale_replace_that_also_clashes_is_a_plain_conflict(store, database, session):
     other = session_of(store, database, BEN)  # TC-18
     version_a = await session.add_graph(A, book(A, "1"))
@@ -193,6 +216,11 @@ def dune(iri: str, title: str = "Dune", *, with_part: bool = False) -> list:
     return triples
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "concurrent creates with the slot absent",
+)
 async def test_it_ne_1_of_two_concurrent_adds_of_dune_without_subtitle_exactly_one_is_stored(
     store, database
 ):
@@ -223,6 +251,11 @@ async def test_it_ne_1_of_two_concurrent_adds_of_dune_without_subtitle_exactly_o
         assert await books_titled(store, database, title) == 1, f"round {n}: one {title} / none"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Existing key duplicates can be reported",
+    "duplicates that share an absence",
+)
 async def test_it_ne_2_the_report_names_the_absence_two_dunes_share(store, database):
     """Scenario: duplicates that share an absence (PD-3, PD-5, D-5), on Fuseki."""
     first, second = book_iri(310), book_iri(311)

@@ -4,6 +4,8 @@ import pytest
 
 from rdf_persistence import IdentityNotWired, NoIdentity
 
+pytestmark = pytest.mark.spec("rp-identity", "A kit may be built without an identity")
+
 # Each of the six methods of the port, with arguments of the right shape.
 METHODS = [
     ("find_by_email", ("ada@example.org",)),
@@ -15,6 +17,11 @@ METHODS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "A kit may be built without an identity",
+    "an identity operation on a kit without one",
+)
 @pytest.mark.parametrize(("method", "args"), METHODS, ids=[name for name, _ in METHODS])
 async def test_every_method_raises_identity_not_wired_naming_itself(method, args) -> None:
     with pytest.raises(IdentityNotWired) as raised:

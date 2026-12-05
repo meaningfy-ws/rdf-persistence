@@ -72,6 +72,10 @@ from tests.migration_helpers import (
 from tests.tenancy_world import CREATOR, HOUR, make_world
 from tests.toy import GENERATED, SETTINGS, TOY_SCHEMA, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+
 # -- the world ------------------------------------------------------------------------------------
 
 
@@ -92,6 +96,9 @@ async def world() -> SimpleNamespace:
 # -- TC-23: stamping --------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_a_database_with_no_stamp_is_stamped_with_the_first_version_then_migrated(
     world, lib_chain
 ):
@@ -107,6 +114,9 @@ async def test_a_database_with_no_stamp_is_stamped_with_the_first_version_then_m
     assert '"2"' in second, "then the migration moves it"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_a_new_system_database_holds_both_stamps_current_and_the_runner_sends_it_nothing(
     store_and_files, tmp_path, lib_chain
 ):
@@ -127,6 +137,9 @@ async def test_a_new_system_database_holds_both_stamps_current_and_the_runner_se
     assert len(store.sent("update")) == sent, "nothing is pending, so nothing is sent"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_an_existing_system_database_is_not_stamped(store_and_files):
     store, files = store_and_files
     plain = Tenancy(
@@ -154,6 +167,9 @@ def store_and_files():
     return FakeStore(), FakeFileStore()
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_two_writers_stamping_at_once_leave_one_stamp(world):
     database = world.tenancy.database_of((await second_tenant(world)).id)
     await asyncio.gather(
@@ -163,11 +179,17 @@ async def test_two_writers_stamping_at_once_leave_one_stamp(world):
     assert await held(world.store, database) == {LIB: "1"}, "the first writer wins, one stamp"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_the_stamps_are_read_per_schema(world):
     await put_stamp(world.store, world.database, RP, "7")
     assert await stamps(world.store, world.database, STAMPS) == {LIB: "1", RP: "7"}, "id to version"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_two_stamps_of_one_schema_are_refused_naming_both(world):
     await put_stamp(world.store, world.database, LIB, "2")
     with pytest.raises(StoredDataInvalid) as refused:
@@ -180,6 +202,11 @@ async def test_two_stamps_of_one_schema_are_refused_naming_both(world):
 # -- TC-24 to TC-26: what a migration does to the data -----------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a renamed slot",
+)
 async def test_the_value_moves_to_the_new_predicate_and_the_book_still_validates(world, lib_chain):
     await migrate_database(world.store, world.database, [(LIB, lib_chain)], STAMPS)
     graph, name, _ = await read(world, world.tenant)
@@ -194,6 +221,11 @@ async def test_the_value_moves_to_the_new_predicate_and_the_book_still_validates
     assert await held(world.store, world.database) == {LIB: "2"}, "the stamp is 2"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a second start",
+)
 async def test_a_second_run_sends_the_store_no_update(world, lib_chain):
     await migrate_database(world.store, world.database, [(LIB, lib_chain)], STAMPS)
     sent = len(world.store.sent("update"))
@@ -209,6 +241,11 @@ async def test_the_same_request_sent_twice_leaves_the_data_of_the_first(world, l
     assert await quads(world.store, world.database) == once, "the second send matches nothing"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a client with an old version token",
+)
 async def test_the_token_changes_the_modified_date_stays_and_an_old_token_conflicts(
     world, lib_chain
 ):
@@ -235,6 +272,11 @@ async def test_a_migration_with_no_steps_leaves_every_token(world, tmp_path):
 # -- TC-27: what a migration leaves alone ------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 async def test_a_migration_leaves_loaded_graphs_and_the_registry_and_migrates_owned_parts(
     lib_chain,
 ):
@@ -274,6 +316,11 @@ async def quads_of(world: SimpleNamespace, graph) -> frozenset[tuple]:
 # -- TC-28, TC-29, TC-31, TC-33: a failure ------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a failing migration",
+)
 async def test_a_failing_second_migration_leaves_the_database_at_the_first_and_names_the_second(
     world, three
 ):
@@ -287,6 +334,11 @@ async def test_a_failing_second_migration_leaves_the_database_at_the_first_and_n
     assert "down" in str(failed.value), "the cause is named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a failing migration",
+)
 async def test_a_failing_tenant_is_set_aside_and_the_next_one_runs(world, lib_chain, caplog):
     other = await second_tenant(world)
     await put_stamp(world.store, other.database, LIB, "1")
@@ -321,6 +373,11 @@ async def test_a_failing_tenant_is_set_aside_and_the_next_one_runs(world, lib_ch
     assert world.tenancy.behind == set(), "and empties the set"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a failing migration",
+)
 async def test_a_tenant_whose_second_migration_fails_is_set_aside_and_the_log_names_it(
     world, three, caplog
 ):
@@ -366,6 +423,7 @@ def children_of(finished, parent, name: str) -> list:
     ]
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 async def test_tc32_migrating_two_tenants_is_a_tree_of_spans_down_to_each_migration(
     world, lib_chain, spans
 ):
@@ -390,6 +448,7 @@ async def test_tc32_migrating_two_tenants_is_a_tree_of_spans_down_to_each_migrat
         assert applied.attributes["rp.migration.name"] == f"1__2 of {LIB}", "the migration"
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 async def test_the_shared_databases_are_migrated_under_one_span(world, lib_chain, spans):
     await migrate_shared(world.tenancy, world.store, [(LIB, lib_chain)])
     finished = spans()
@@ -566,6 +625,9 @@ async def test_the_application_database_is_left_alone_when_it_does_not_exist(wor
 # -- TC-35, TC-36 --------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_a_tenant_set_aside_has_no_session_and_another_has(world, lib_chain):
     other = await second_tenant(world)
     world.tenancy.set_aside([world.tenant])
@@ -623,6 +685,11 @@ def _wired(d, files, **stores) -> Tenancy:
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The system and application databases stay on the default store",
+    "migrations on each store",
+)
 async def test_tc26_each_tenant_is_migrated_on_its_own_store(lib_chain):
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     tenancy = _wired(d, files, **{"client-a": a})
@@ -654,6 +721,9 @@ def _without_stamps(rows: frozenset[tuple]) -> frozenset[tuple]:
     return frozenset(row for row in rows if row[0] != str(STAMPS))
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A migration renames or drops a role in the stored grants"
+)
 async def test_grant_roles_run_through_the_shared_migration_on_the_system_database_only(
     world, tmp_path
 ):
@@ -696,6 +766,9 @@ async def test_grant_roles_run_through_the_shared_migration_on_the_system_databa
     )
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "a role dropped by a migration"
+)
 @pytest.mark.parametrize(
     ("with_grant_roles", "system_stamp", "app_stamp", "expected"),
     [
@@ -727,6 +800,9 @@ async def test_t8_migrate_shared_says_whether_grants_were_migrated(
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 async def test_a_tenant_whose_store_is_not_wired_stops_the_migration():
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     full = _wired(d, files, **{"client-a": a})

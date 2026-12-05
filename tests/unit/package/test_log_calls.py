@@ -5,6 +5,10 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
+
 ROOT = Path(__file__).resolve().parents[3] / "rdf_persistence"
 LEVELS = frozenset({"debug", "info", "warning", "error", "exception", "critical"})
 LOGGER_NAME = "log"

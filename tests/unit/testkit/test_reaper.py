@@ -7,6 +7,8 @@ import pytest
 
 from rdf_persistence.testkit.reaper import dead, parse, reap, stack_name
 
+pytestmark = pytest.mark.spec("rp-testkit", "A container session removes the stacks of dead runs")
+
 BOOT = "c66c7870"
 NS = 4026531836
 LABEL = "com.docker.compose.project"
@@ -66,6 +68,12 @@ def _reap(run: FakeDocker) -> None:
 
 
 # TC-8
+@pytest.mark.spec(
+    "rp-testkit",
+    "A container session removes the stacks of dead runs",
+    "a killed run's stack",
+    part=True,
+)
 def test_reap_removes_each_dead_stack_with_a_timeout_on_every_call() -> None:
     gone, kept = _name(pid=100), _name(pid=200)
     docker = FakeDocker(ps=f"{gone}\n{gone}\n{kept}\n")
@@ -82,6 +90,9 @@ def test_reap_removes_each_dead_stack_with_a_timeout_on_every_call() -> None:
     assert all(timeout == 30 for _, timeout in docker.calls), "a call has no 30 s timeout"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A container session removes the stacks of dead runs", "Docker absent or refusing"
+)
 @pytest.mark.parametrize(
     ("fail", "named"),
     [

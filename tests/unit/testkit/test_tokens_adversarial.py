@@ -2,9 +2,12 @@
 
 import httpx
 import jwt
+import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from rdf_persistence.testkit.tokens import ISSUER, TokenSigner, new_key
+
+pytestmark = pytest.mark.spec("rp-testkit", "A test signer can start from a given key")
 
 
 async def jwks_of(signer: TokenSigner) -> jwt.PyJWKSet:

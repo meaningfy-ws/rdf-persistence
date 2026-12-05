@@ -1,5 +1,7 @@
 """The testkit helper that declares a tenant's prefixes (tenant-prefix-registry D-6; T8)."""
 
+import pytest
+
 from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
@@ -7,6 +9,12 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import declare_prefixes, fake_session
 from tests.toy import TOY_SCHEMA, toy_mapper
+
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry",
+    "Tests set a tenant's prefixes without a store",
+    "prefixes set on the in-memory store",
+)
 
 EPO = "http://data.europa.eu/a4g/ontology#"
 M8G = "http://data.europa.eu/m8g/"

@@ -11,6 +11,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 )
 from rdf_persistence.iris.services.iris import Iris
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "The activity template is checked")
+
 BASE = "https://example.org/"
 UUID = "7a1e1d6e-2f0b-4c57-9a52-2f2f5d1f6a10"
 SHORT = IdSpec(kind=IdKind.RANDOM, length=4, alphabet="048u")
@@ -51,6 +53,7 @@ def test_an_activity_template_a_restore_could_not_move_or_that_collides_is_refus
     assert why in str(caught.value), f"the reason ({why}) is named: {caught.value}"
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked", confidence="medium")
 @pytest.mark.parametrize(
     "policy",
     [
@@ -70,6 +73,7 @@ def test_an_activity_template_that_moves_with_its_tenant_is_accepted(policy):
     Iris(_settings(**policy))
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 def test_the_application_is_read_in_a_tenant_id_activity_template():
     iris = Iris(_settings(activity_template="{base}{tenant_id}/activity/{id}"))
     placed = f"{BASE}app/activity/{UUID}"

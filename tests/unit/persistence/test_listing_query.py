@@ -47,6 +47,8 @@ from tests.fixtures.library.domain.generated.books import (
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-service-api", "A listing filters through references")
+
 CHAPTER = URIRef("https://example.org/ns/library#chapter")
 HOSTILE = '"} ; DROP ALL ; #'
 
@@ -176,6 +178,12 @@ async def listed(
     return numbers, total_of(answer, plan)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Listings filter by a case-insensitive substring",
+    "an item matching on several values is listed once",
+)
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 @pytest.mark.parametrize(
     ("params", "numbers", "total"),
     [
@@ -232,6 +240,9 @@ async def test_a_page_holds_the_aggregates_in_order_and_the_total_counts_the_who
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("policy", [POLICIES[0]], indirect=True, ids=["default"])
 async def test_a_hostile_filter_value_matches_nothing_and_leaves_the_store_unchanged(
     shelf, view, policy
@@ -244,6 +255,9 @@ async def test_a_hostile_filter_value_matches_nothing_and_leaves_the_store_uncha
 
 
 # TC-06: the texts that would break out of a literal, as the contains filter's text
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("policy", [POLICIES[0]], indirect=True, ids=["default"])
 @pytest.mark.parametrize(
     "text",
@@ -260,6 +274,7 @@ async def test_a_hostile_contains_text_matches_nothing_and_leaves_the_store_unch
     assert await listed(shelf, view, policy) == before, "and the store still holds every book"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", confidence="medium")
 async def test_a_hidden_graph_is_left_out_of_the_page_and_of_the_total(shelf, view, policy):
     plan = Listings(view).plan(
         view.get_class("Book"),
@@ -274,6 +289,7 @@ async def test_a_hidden_graph_is_left_out_of_the_page_and_of_the_total(shelf, vi
     assert total_of(answer, plan) == 4, "the books the caller may not read are not counted either"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 async def test_another_type_in_the_same_tenant_is_not_listed(shelf, view, policy):
     scan = policy.aggregate_iri("scan", "scans", 9)
     stored = Scan(id=scan, label="Dune, scanned", description="A scanned copy.")
@@ -281,6 +297,9 @@ async def test_another_type_in_the_same_tenant_is_not_listed(shelf, view, policy
     assert (await listed(shelf, view, policy))[1] == 5, "the total counts only the listed type"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves", "the parent's listing"
+)
 @pytest.mark.parametrize(
     ("listed_class", "listed"),
     [("Magazine", True), ("SpecialIssue", True), ("Pamphlet", False)],
@@ -303,6 +322,7 @@ async def test_a_listing_holds_the_aggregates_of_the_class_and_of_its_subclasses
     assert total_of(answer, plan) == int(listed), "the total counts the same aggregates"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 async def test_a_root_typed_as_two_classes_of_the_family_takes_one_slot_of_a_page(view, policy):
     """D-19: a root typed as the class and its subclass is one aggregate, so a page holds N and none is lost."""
     session = await session_of(policy)
@@ -328,6 +348,7 @@ async def test_a_root_typed_as_two_classes_of_the_family_takes_one_slot_of_a_pag
     assert sorted(seen) == sorted(URIRef(iri) for iri in iris), "no aggregate is lost between pages"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 def test_the_plan_names_the_family_of_the_class_sorted_and_a_leaf_class_only_itself(view):
     listings = Listings(view)
     family = listings.plan(view.get_class("Magazine"), list_request([])).targets
@@ -339,6 +360,7 @@ def test_the_plan_names_the_family_of_the_class_sorted_and_a_leaf_class_only_its
     )
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 async def test_the_triples_of_a_page_are_split_by_aggregate_with_their_parts(shelf, view, policy):
     iri = policy.book_iri(7)
     zorro = dune(iri, chapters=1).model_copy(update={"label": "Zorro"})
@@ -351,6 +373,11 @@ async def test_the_triples_of_a_page_are_split_by_aggregate_with_their_parts(she
     assert any(s == chapter for s, _, _ in items[0][1]), "the part travels with its book"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ownership does not depend on IRI nesting",
+    "a listing of aggregates with flat parts",
+)
 async def test_a_listing_of_aggregates_with_flat_parts_gives_each_item_its_own_parts_only(
     shelf, view, policy
 ):
@@ -375,6 +402,7 @@ async def test_a_listing_of_aggregates_with_flat_parts_gives_each_item_its_own_p
         assert own_subjects == {root, *owned[str(root)]}, "the item holds its own parts, no others"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ownership does not depend on IRI nesting", confidence="medium")
 async def test_a_subject_stored_in_two_listed_graphs_goes_to_one_item_only(view):
     """The query names one graph per subject in a dict: a subject shared by two aggregates lands in one item."""
     default = POLICIES[0]
@@ -391,6 +419,7 @@ async def test_a_subject_stored_in_two_listed_graphs_goes_to_one_item_only(view)
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 async def test_an_aggregate_holding_only_a_blank_node_part_is_not_absent(shelf, view, policy):
     """D-9: a part without an identifier is a blank node, and it is a value."""
     iri = policy.book_iri(8)
@@ -409,6 +438,7 @@ async def test_an_aggregate_holding_only_a_blank_node_part_is_not_absent(shelf, 
     assert total_of(answer, plan) == 5, "the five books with no chapter are matched, not it"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_conditions_without_absence_render_as_before_and_an_absent_one_renders_a_not_exists(view):
     """E14: the equal and contains parts are untouched; absence adds one FILTER NOT EXISTS."""
     listings = Listings(view)
@@ -461,6 +491,7 @@ BEFORE_QUERY_WITH_HIDDEN = (
 )
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 def test_a_path_less_condition_set_renders_exactly_as_before_whatever_is_hidden(view):
     """E14: the strings captured before `via` existed; hidden graphs change nothing without a path."""
     listings = Listings(view)
@@ -594,6 +625,11 @@ async def listed_of(
     return [policy.number(root) for root, _ in items_of(answer, plan)], total_of(answer, plan)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filters through references",
+    "a multivalued reference is listed once",
+)
 @pytest.mark.parametrize(
     ("cls", "params", "numbers", "total"),
     [
@@ -666,6 +702,9 @@ async def test_a_reference_to_an_aggregate_that_is_gone_matches_nothing(linked, 
     assert (numbers, total) == ([1, 2, 3, 4], 4), "the others are unchanged"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a statement in another graph"
+)
 async def test_a_statement_about_the_target_in_another_graph_does_not_match(linked, view, policy):
     austen = policy.aggregate_iri("author", "authors", 2)
     iri, triples = _linked_book(policy, 7, "Forger", written_by=austen)
@@ -679,6 +718,9 @@ async def test_a_statement_about_the_target_in_another_graph_does_not_match(link
     ), "only the author's own graph speaks for the author"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a hidden referenced aggregate"
+)
 async def test_a_graph_hidden_from_the_caller_hides_the_hop_it_would_reach(linked, view, policy):
     herbert = policy.aggregate_iri("author", "authors", 1)
     hidden = [str(graph_iri(herbert))]
@@ -693,6 +735,7 @@ async def test_a_graph_hidden_from_the_caller_hides_the_hop_it_would_reach(linke
     ), "the other authors still match"
 
 
+@pytest.mark.spec("rp-aggregate-store", "find filters through references", "a dotted keyword")
 async def test_find_through_a_reference_ignores_prohibitions_on_the_referenced_graph(
     view, policy
 ):  # S8, PD-6
@@ -715,6 +758,9 @@ async def test_find_through_a_reference_ignores_prohibitions_on_the_referenced_g
 
 
 # E15: the texts that would break out of a literal, through a path equality and a path contains
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("policy", [POLICIES[0]], indirect=True, ids=["default"])
 @pytest.mark.parametrize("name", ["written_by.label", "written_by.label~"])
 @pytest.mark.parametrize(
@@ -734,6 +780,7 @@ async def test_a_hostile_path_filter_value_matches_nothing_and_leaves_the_store_
     assert await listed_of(linked, view, policy, "Book") == before, "and the store is unchanged"
 
 
+@pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
 def test_the_query_is_one_construct_with_the_total_and_no_value_pasted_in(view):
     plan = Listings(view).plan(view.get_class("Book"), list_request([("label", HOSTILE)]), [])
     text = listing_query(URIRef(f"{FAKE_TENANT}/registry"), plan)

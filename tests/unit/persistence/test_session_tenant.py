@@ -7,6 +7,8 @@ import pytest
 from tests.scene import Scene
 from tests.toy_service import ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "A collaboration and a session name their tenant")
+
 
 @pytest.fixture
 async def service() -> AsyncIterator[ToyService]:
@@ -15,6 +17,9 @@ async def service() -> AsyncIterator[ToyService]:
         yield toy
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A collaboration and a session name their tenant", "the tenant of a session"
+)
 async def test_a_tenant_session_names_its_tenant_and_an_application_session_the_application(
     service: ToyService,
 ) -> None:

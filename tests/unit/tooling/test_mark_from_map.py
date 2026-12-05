@@ -11,6 +11,8 @@ import pytest
 
 from tests.audit.mark_from_map import main
 
+pytestmark = pytest.mark.spec("rp-developer-checks", "Every test is mapped to what it serves")
+
 HEADER = ["test", "level", "capability", "requirement", "scenario", "confidence", "evidence"]
 STORE = "tests/unit/x/test_store.py"
 LOOKUP = "tests/feature/test_lookup.py"

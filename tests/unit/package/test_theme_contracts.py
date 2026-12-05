@@ -19,6 +19,8 @@ import pytest
 from tests.import_contracts import CONTRACT_ADAPTERS, lint_contracts, run_contracts
 from tests.unit.layout_table import TURNED_ON
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", "Layers import downward only")
+
 ROOT = Path(__file__).resolve().parents[3]
 THEMES = tuple(sorted(TURNED_ON))
 THEME_LAYERS = ("domain", "services", "adapters", "entrypoints")
@@ -53,6 +55,11 @@ def _covers(source: str, module: str) -> bool:
     return fnmatch.fnmatchcase(head, source)
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a domain module imports a technical model",
+)
 @pytest.mark.parametrize("theme", THEMES)
 def test_the_domain_contract_covers_the_domain_of_each_turned_on_theme(theme):
     contract = _contracts()[DOMAIN_CONTRACT]
@@ -110,6 +117,7 @@ def _breaks(tmp_path: Path, contract: str, planted: dict[str, str]) -> bool:
     return code != 0 and contract in broken
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order")
 @pytest.mark.parametrize(
     ("contract", "where", "imports"),
     [
@@ -157,6 +165,7 @@ def test_a_planted_import_between_the_new_themes_breaks_its_contract(
     assert _breaks(tmp_path, contract, {where: _importing(imports)})
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order", "files above provenance")
 def test_files_importing_provenance_keeps_the_theme_order(tmp_path):
     """E-8, DEC-3: ``files.domain`` imports ``provenance.domain`` (``rp_files`` imports ``rp_provenance``)."""
     planted = {"files/domain/x.py": _importing("provenance.domain")}
@@ -164,6 +173,7 @@ def test_files_importing_provenance_keeps_the_theme_order(tmp_path):
     assert _lint(tmp_path, planted, ("themes-ordered",)) == (0, [])
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order", "files above provenance")
 def test_provenance_importing_files_names_both_themes_in_the_failure(tmp_path):
     """E-9: the failure of ``themes-ordered`` names the importing and the imported module."""
     planted = {"provenance/domain/x.py": _importing("files.domain")}
@@ -200,6 +210,7 @@ def _names_a_removed_shim(line: str) -> bool:
     return any(token == shim or token.startswith(f"{shim}.") for shim in REMOVED_SHIMS)
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 @pytest.mark.parametrize(
     ("line", "named"),
     [
@@ -216,6 +227,7 @@ def test_the_removed_shim_check_matches_the_package_and_its_submodules_only(line
     assert _names_a_removed_shim(line) is named
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_domain_pure_and_the_runtime_contract_cover_every_theme_domain():
     contracts = _contracts()
 
@@ -223,6 +235,11 @@ def test_domain_pure_and_the_runtime_contract_cover_every_theme_domain():
     assert "rdf_persistence.*.domain" in contracts["runtime-without-extras"]["source_modules"]
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a domain module imports a service of another theme",
+)
 def test_a_domain_module_importing_a_service_of_another_theme_breaks_layers_across_themes(
     tmp_path,
 ):
@@ -234,6 +251,24 @@ def test_a_domain_module_importing_a_service_of_another_theme_breaks_layers_acro
 SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an adapter imports a service"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an adapter imports an entrypoint"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "a service imports an adapter"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "a service imports a wire model"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a technical model used by a service and an adapter",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("planted", "broken"),
     [
@@ -309,10 +344,12 @@ def _without_line(text: str, section: str, line: str) -> str:
     return text[:start] + block.replace(line, "", 1) + (text[end:] if end != -1 else "")
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_the_theme_contracts_name_every_turned_on_theme():
     assert _themes_missing_from_the_theme_contracts(_config_text()) == []
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 @pytest.mark.parametrize("theme", THEMES)
 def test_a_turned_on_theme_missing_from_the_containers_is_found(theme):
     text = _without_line(_config_text(), LAYERED, f"    rdf_persistence.{theme}\n")
@@ -320,6 +357,7 @@ def test_a_turned_on_theme_missing_from_the_containers_is_found(theme):
     assert _themes_missing_from_the_theme_contracts(text) == [f"{LAYERED}: {theme}"]
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order", confidence="medium")
 @pytest.mark.parametrize("theme", THEMES)
 def test_a_turned_on_theme_missing_from_the_ordered_layers_is_found(theme):
     text = _config_text()
@@ -342,6 +380,7 @@ def test_a_turned_on_theme_missing_from_the_ordered_layers_is_found(theme):
 STAGE_CONTRACTS = (ORDERED, EVENT_BUS_LIBRARIES)
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order", confidence="medium")
 def test_the_scratch_layout_itself_keeps_both_contracts(tmp_path):
     """The control: the Redis adapter at its theme path imports faststream, which ``ignore_imports`` allows."""
     code, broken = _lint(tmp_path, {}, STAGE_CONTRACTS)
@@ -349,6 +388,9 @@ def test_the_scratch_layout_itself_keeps_both_contracts(tmp_path):
     assert (code, broken) == (0, []), broken
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Themes import in one order", "a theme imports one above it"
+)
 def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path):
     """TC-60: the bus is in ``messaging``, above ``collaboration``, which it runs."""
     planted = {"collaboration/services/workflows.py": _importing("messaging.services.messagebus")}
@@ -356,6 +398,7 @@ def test_collaboration_importing_the_message_bus_breaks_the_theme_order(tmp_path
     assert _breaks(tmp_path, ORDERED, planted)
 
 
+@pytest.mark.spec("rp-package-boundaries", "Themes import in one order", "two themes of one rank")
 def test_events_importing_collaboration_breaks_the_theme_order(tmp_path):
     """Same rank: ``events`` and ``collaboration`` are beside each other, so neither imports the other."""
     planted = {"events/services/relay.py": _importing("collaboration.services.workflows")}
@@ -363,6 +406,7 @@ def test_events_importing_collaboration_breaks_the_theme_order(tmp_path):
     assert _breaks(tmp_path, ORDERED, planted)
 
 
+@pytest.mark.spec("rp-package-boundaries")
 @pytest.mark.parametrize("module", ("aggregates", "components", "a_module_added_later"))
 def test_an_api_services_module_importing_the_message_bus_breaks_its_contract(tmp_path, module):
     """The ``api`` services, any module of the package, stay off the bus, which the theme order cannot say."""
@@ -371,10 +415,12 @@ def test_an_api_services_module_importing_the_message_bus_breaks_its_contract(tm
     assert _breaks(tmp_path, API_NO_BUS, planted)
 
 
+@pytest.mark.spec("rp-package-boundaries")
 def test_the_bus_contract_names_the_whole_api_services_package():
     assert _contracts()[API_NO_BUS]["source_modules"] == ["rdf_persistence.api.services"]
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 def test_a_services_module_of_events_importing_faststream_breaks_the_one_module_rule(tmp_path):
     """TC-61: only the Redis adapter may import the event bus libraries."""
     planted = {"events/services/relay.py": f"import {FASTSTREAM}\n"}
@@ -445,6 +491,9 @@ def _session_parts_problems(text: str) -> list[str]:
     return []
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
+)
 @pytest.mark.parametrize(
     ("old", "new", "named"),
     [

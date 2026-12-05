@@ -16,6 +16,8 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 URL = "http://fuseki.test:3030"
 
 

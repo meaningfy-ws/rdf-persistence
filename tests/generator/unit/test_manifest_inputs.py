@@ -2,10 +2,16 @@
 
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.manifest import current_inputs, manifest_path, stale_targets
 
 from .golden import TOY, TOY_TARGET, make_project
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "The manifest records the library's reading interface"
+)
 
 VOCABULARY = "rdf_persistence/schema/services/vocabulary.py"
 READING_FILES = (
@@ -40,6 +46,11 @@ def test_the_schema_readers_and_generator_stay_inputs_and_other_library_code_is_
     assert not stray, f"library code outside the interface is an input: {stray}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The manifest records the library's reading interface",
+    "a module of the interface changes",
+)
 def test_a_changed_reading_interface_hash_makes_the_target_stale(tmp_path: Path) -> None:
     """TC-1.2-3."""
     project = make_project(tmp_path / "toy") / "pyproject.toml"

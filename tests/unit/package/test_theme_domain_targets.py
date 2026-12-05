@@ -11,6 +11,10 @@ from pathlib import Path
 import pytest
 import yaml
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 MODEL = ROOT / "rdf_persistence" / "model"
 CORE = "rdf_persistence.core.domain.generated"
@@ -52,6 +56,7 @@ def _targets() -> list[dict]:
     return pyproject["tool"]["rp-generate"]
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 @pytest.mark.parametrize(("name", "package"), ANNOTATIONS.items())
 def test_a_module_names_the_package_of_its_theme(name, package):
     found = _schema(name)["annotations"]["python_package"]
@@ -59,6 +64,7 @@ def test_a_module_names_the_package_of_its_theme(name, package):
     assert found == package, f"{name} names the package of its theme"
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_the_collaboration_root_imports_its_four_modules_and_nothing_else_of_the_model():
     """PD-6 (DEC-5): a root of its own, so that one target generates the four modules."""
     schema = _schema("rp_collaboration")

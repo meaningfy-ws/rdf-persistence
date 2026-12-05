@@ -39,6 +39,10 @@ from tests.tenancy_world import BOOK_TYPE, CREATOR, TURTLE
 from tests.toy import SETTINGS, dune, library_slots, toy_mapper, toy_rules
 from tests.toy_service import SCAN_BODY, drop_buckets, drop_databases
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "another schema version"
+)
+
 SCAN_TYPE = "scan"
 
 
@@ -109,6 +113,11 @@ async def read_book(world: SimpleNamespace, tenant: str, iri: str, who) -> Book:
         return await UnitOfWork(opened, toy_mapper()).get(Book, iri)
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "a restored tenant answers like the original",
+)
 async def test_it01_a_tenant_restored_from_its_dump_answers_like_the_original(world):
     out = io.BytesIO()
     await dump(world.tenancy, world.store, world.files, world.iris, VIEW, world.tenant, out)

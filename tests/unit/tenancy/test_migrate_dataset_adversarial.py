@@ -26,6 +26,10 @@ from tests.migration_helpers import (
     stamp,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
+
 MARK = URIRef("https://example.org/ns/library#marked")
 
 
@@ -36,6 +40,9 @@ def chains_of(toolkit: Chain, library: Chain):
 # -- the three filters hold in memory as they do in the store (PD-5) --------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 def test_a_step_that_matches_every_triple_marks_only_the_data_graphs(
     lib_chain, tmp_path, toolkit_chain
 ):
@@ -58,6 +65,9 @@ def test_a_step_that_matches_every_triple_marks_only_the_data_graphs(
     assert len(data.graph(STAMPS)) == 2, "the stamps graph holds its two stamps and nothing else"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 def test_a_data_graph_that_looks_like_a_registry_is_left_alone_as_the_store_leaves_it(
     tmp_path, toolkit_chain
 ):
@@ -137,6 +147,9 @@ def test_a_stamp_the_toolkit_chain_has_not_reached_is_refused_before_the_library
     assert set(data.quads()) == before, "nothing was migrated before the refusal"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 def test_the_same_dataset_migrated_twice_is_migrated_once(three, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
     migrate_dataset(data, chains_of(toolkit_chain, three), STAMPS)
@@ -198,6 +211,7 @@ def full_scans_to_migrate(count: int, chains: list[tuple[str, Chain]]) -> int:
     return data.walks - before
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_a_plain_rename_walks_the_graphs_a_number_of_times_that_does_not_grow_with_them(
     lib_chain, toolkit_chain
 ):

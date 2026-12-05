@@ -6,6 +6,8 @@ from rdflib import Literal, URIRef
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.toy import TENANT, book_iri, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
+
 LABEL = URIRef("https://example.org/ns/library#label")
 
 

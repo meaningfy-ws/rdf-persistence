@@ -12,9 +12,16 @@ from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 
+pytestmark = pytest.mark.spec("rp-settings", "Settings can be read from the environment on request")
+
 ROOT = Path(__file__).parents[3]
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Settings can be read from the environment on request",
+    "a value from the environment",
+)
 def test_tc40_a_nested_value_is_read_and_every_other_value_keeps_its_default() -> None:
     read = settings_from_env(ToolkitSettings, environ={"RP_HTTP__READ_TIMEOUT_SECONDS": "60"})
 
@@ -68,6 +75,9 @@ def test_tc41_a_value_below_its_bound_is_a_validation_error() -> None:
         settings_from_env(ToolkitSettings, environ={"RP_HTTP__READ_TIMEOUT_SECONDS": "-1"})
 
 
+@pytest.mark.spec(
+    "rp-settings", "Settings can be read from the environment on request", "importing the toolkit"
+)
 def test_tc42_importing_the_package_reads_no_variable_and_loads_no_settings_library() -> None:
     probe = (
         "import sys, rdf_persistence;"
@@ -120,6 +130,9 @@ def test_tc44_a_missing_required_field_is_a_validation_error_naming_it() -> None
         )
 
 
+@pytest.mark.spec(
+    "rp-settings", "Settings can be read from the environment on request", confidence="medium"
+)
 @pytest.mark.parametrize(
     "name",
     [
@@ -148,6 +161,9 @@ class _ConsumerSettings(BaseModel):
     credentials: _Credentials = Field(default_factory=_Credentials)
 
 
+@pytest.mark.spec(
+    "rp-settings", "Settings can be read from the environment on request", confidence="medium"
+)
 @pytest.mark.parametrize("variable", ["RP_API_KEY", "RP_CREDENTIALS__PORT"])
 def test_a_malformed_value_is_refused_without_echoing_it(variable: str) -> None:
     """D-55 3: neither the reading class nor the final model puts the input in the error."""

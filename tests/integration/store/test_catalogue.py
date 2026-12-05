@@ -18,6 +18,10 @@ from rdf_persistence.persistence.services.session import Session
 from tests.integration.store.sessions import BOOK, book, session_for, title
 from tests.toy import TITLE, WRITTEN_BY, author_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
+
 
 @pytest.fixture
 async def store(fuseki) -> AsyncIterator[FusekiStore]:
@@ -53,6 +57,12 @@ def plan_of(projection: ListProjection, limit: int = 2, **update: object) -> Lis
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Reads that find aggregates go through the Catalogue",
+    "existing listings answer as before",
+    confidence="medium",
+)
 async def test_an_iri_page_holds_the_roots_and_the_total_of_the_whole_listing(session):
     page = await session.catalogue.page(plan_of(ListProjection.IRI))
     assert [str(root) for root, _ in page.items] == [book(1), book(2)], "the page, in IRI order"
@@ -164,6 +174,9 @@ def numbers(pages: list[CataloguePage]) -> list[int]:
     return [uuid.UUID(str(root).rsplit("/", 1)[1]).int for page in pages for root, _ in page.items]
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping", "equal sort values"
+)
 @pytest.mark.parametrize(
     ("sort_by", "descending", "expected"),
     [
@@ -183,6 +196,11 @@ async def test_a_keyset_walk_on_fuseki_gives_each_book_once_in_the_total_order(
     assert [p.offset for p in pages] == [0, 3, 6], "each page's offset counts the matches up to it"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A cursor walks a listing without repeating or skipping",
+    "a walk with a create and a delete in between",
+)
 @pytest.mark.parametrize("sort_by", [None, TITLE], ids=["by-iri", "by-title"])
 async def test_a_walk_with_a_create_and_a_delete_between_pages_meets_each_book_present_throughout_once(
     empty, sort_by

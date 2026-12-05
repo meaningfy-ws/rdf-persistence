@@ -9,6 +9,12 @@ import pytest
 
 from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a member declared in an importing module",
+)
+
 PACKAGE = "hier_pkg"
 ALL_FORMATS = "Optional[list[DigitalFormat | PrintFormat | Scan]]"
 
@@ -25,6 +31,11 @@ def field_annotation(root: Path, module: str, cls: str, field: str) -> str:
     return ast.unparse(found).replace("_Optional", "Optional").replace("'", "").replace('"', "")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "the union in Python, TypeScript and OpenAPI",
+)
 @pytest.mark.parametrize(
     ("cls", "expected"),
     [
@@ -48,16 +59,31 @@ def test_a_member_declared_in_an_importing_module_is_in_the_union(hierarchy_root
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a concrete range keeps its place first",
+)
 def test_a_concrete_range_keeps_its_place_first(hierarchy_root: Path) -> None:
     found = field_annotation(hierarchy_root, "hier_books", "Book", "notes")
     assert found == "Optional[list[Note | MarginNote]]", "the range first, then its subclass"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a reference stays an IRI",
+)
 def test_a_reference_stays_an_iri(hierarchy_root: Path) -> None:
     found = field_annotation(hierarchy_root, "hier_books", "Book", "lends")
     assert found == "Optional[str]", "a reference over an abstract range is never a union"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a range with no concrete descendant is unchanged",
+)
 def test_a_range_with_no_concrete_descendant_is_unchanged(hierarchy_root: Path) -> None:
     found = field_annotation(hierarchy_root, "hier_books", "Book", "plaque")
     assert found == "Optional[Plaque]", "the range is the field's type, as before"
@@ -95,6 +121,11 @@ def test_the_generated_package_imports_and_validates_each_member(
             del sys.modules[name]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a dump validates back as the same member",
+)
 def test_a_dump_validates_back_as_the_same_member(
     hierarchy_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:  # D-13, "a dump validates back as the same member"

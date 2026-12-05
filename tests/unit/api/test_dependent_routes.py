@@ -12,6 +12,10 @@ from rdf_persistence.core.domain.media import JSON
 from tests.scene import PROBLEMS
 from tests.toy_service import TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A whole's delete removes its dependent parts", confidence="medium"
+)
+
 BODY = {"label": "Audit", "description": "An audit."}
 MISSING = "https://example.org/library/audit/missing"
 
@@ -59,6 +63,11 @@ async def audits(service: ToyService, client: httpx.AsyncClient) -> Audits:
     return await Audits(service, client).set_up()
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A whole's delete removes its dependent parts",
+    "a part posted for a deleted whole",
+)
 async def test_a_result_posted_for_a_missing_audit_is_404_naming_nothing_but_the_kind(
     service, client
 ):
@@ -90,6 +99,11 @@ async def test_a_result_posted_for_a_result_instead_of_an_audit_is_404(service, 
     assert refused.status_code == 404, "the pointer must name an audit, not any aggregate"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A whole's delete removes its dependent parts",
+    "a part moved to another whole",
+)
 async def test_a_replace_that_changes_the_audit_is_409_conflict(service, client):
     lib = await audits(service, client)
     a1, a2 = await lib.created("audits"), await lib.created("audits")
@@ -111,6 +125,9 @@ async def test_a_replace_that_keeps_the_audit_is_accepted(service, client):
     assert kept.status_code == 200, kept.text
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A whole's delete removes its dependent parts", "a whole's parts listed"
+)
 async def test_listing_on_the_pointer_returns_that_audits_results_only(service, client):  # A-17
     lib = await audits(service, client)
     a1, a2 = await lib.created("audits"), await lib.created("audits")
@@ -122,6 +139,7 @@ async def test_listing_on_the_pointer_returns_that_audits_results_only(service, 
     assert await lib.results_of(a2) == [r3], "A2's result, alone"
 
 
+@pytest.mark.spec("rp-service-api", "A whole's delete removes its dependent parts")
 @pytest.mark.parametrize("collection", ["audit-results", "audit-findings"])
 async def test_a_dependent_class_posted_with_a_missing_whole_is_404(service, client, collection):
     lib = await audits(service, client)

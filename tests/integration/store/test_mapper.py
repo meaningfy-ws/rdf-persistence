@@ -24,6 +24,8 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.toy import ADA, TENANT, access, book_iri, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-aggregate-store")
+
 
 @pytest.fixture
 async def database(store: FusekiStore) -> AsyncIterator[str]:
@@ -77,6 +79,7 @@ async def test_a_scan_keeps_its_reference_to_a_book_as_an_iri(session):
     )
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset")
 async def test_grants_and_prohibitions_round_trip_through_skolem_iris(session):
     record = access(
         grants=[Grant(assignee=ADA, target=TENANT, role="librarian")],
@@ -90,6 +93,7 @@ async def test_grants_and_prohibitions_round_trip_through_skolem_iris(session):
     assert back.prohibitions == record.prohibitions, "the prohibitions survive the round trip"
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 async def test_the_tenant_root_lives_in_the_meta_graph(session):
     work = unit(session)
     work.add(Library(id=TENANT, label="City library", description="d", city="Ghent"))
@@ -99,6 +103,7 @@ async def test_the_tenant_root_lives_in_the_meta_graph(session):
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_the_part_iris_survive_an_edit_and_a_second_editor_conflicts(session):
     iri = book_iri(2)
     seed = unit(session)
@@ -119,6 +124,9 @@ async def test_the_part_iris_survive_an_edit_and_a_second_editor_conflicts(sessi
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a read-modify-write keeps the tags"
+)
 async def test_a_read_modify_write_keeps_the_language_tags_and_the_store_isomorphic(
     session,
 ):  # RISK-2
@@ -149,6 +157,9 @@ async def test_a_read_modify_write_keeps_the_language_tags_and_the_store_isomorp
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a tagged literal in a string slot"
+)
 async def test_a_tagged_literal_in_a_string_slot_is_refused_and_the_store_is_unchanged(session):
     iri = book_iri(5)
     triples = [

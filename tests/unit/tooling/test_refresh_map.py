@@ -20,6 +20,8 @@ from tests.audit.refresh_map import (
 )
 from tests.audit.spec_markers import MapRow, Record, SpecMarker
 
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="medium")
+
 HEADER = "test,level,capability,requirement,scenario,confidence,evidence"
 KEPT_FIRST = "tests/unit/test_a.py::test_kept_first,scenario,cap,Req A,sc,high,name"
 GONE = "tests/unit/test_a.py::test_gone,requirement,cap,Req B,,high,name"
@@ -27,6 +29,7 @@ NEW_ID = "tests/unit/test_b.py::TestKlass::test_new"
 MARKED = ("cap", "Req P", "sc")
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_the_collect_command_runs_the_plugin_and_keeps_the_ids_in_their_order() -> None:
     command = " ".join(refresh_map.COLLECT_COMMAND)
 
@@ -108,6 +111,7 @@ HYBRID_CASES = [
 @pytest.mark.parametrize(
     ("source", "evidence", "capabilities", "replaced", "unmapped"), HYBRID_CASES
 )
+@pytest.mark.spec("rp-developer-checks", "Every test is mapped to what it serves")
 def test_the_hybrid_order_picks_markers_hand_rows_module_default_then_nothing(
     source: str, evidence: str | None, capabilities: set[str], replaced: bool, unmapped: bool
 ) -> None:
@@ -124,6 +128,7 @@ def test_the_hybrid_order_picks_markers_hand_rows_module_default_then_nothing(
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_main_writes_the_rows_of_the_markers_sorted_with_lf_endings(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -152,6 +157,11 @@ def test_main_writes_the_rows_of_the_markers_sorted_with_lf_endings(
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a test renamed inside its file",
+)
 def test_a_renamed_marked_test_keeps_its_mapping(tmp_path: Path) -> None:
     old = "tests/unit/test_r.py::test_x"
     new = "tests/unit/test_r.py::test_y"
@@ -168,6 +178,9 @@ def test_a_renamed_marked_test_keeps_its_mapping(tmp_path: Path) -> None:
     ), "the row follows the test, none is left for the old name"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every test is mapped to what it serves", "refreshing a map in step"
+)
 def test_a_map_in_step_changes_no_byte_and_a_second_run_gives_the_same_bytes(
     tmp_path: Path,
 ) -> None:
@@ -184,6 +197,9 @@ def test_a_map_in_step_changes_no_byte_and_a_second_run_gives_the_same_bytes(
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every test is mapped to what it serves", "two branches add tests"
+)
 def test_two_branches_regenerated_from_either_side_hold_the_rows_of_both(tmp_path: Path) -> None:
     first = _record("tests/unit/test_one.py::test_one", _mark("cap", "Req 1"))
     second = _record("tests/unit/test_two.py::test_two", _mark("cap", "Req 2"))
@@ -227,6 +243,7 @@ def test_two_branches_regenerated_from_either_side_hold_the_rows_of_both(tmp_pat
         ),
     ],
 )
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_the_removal_guard_counts_ids_that_lose_every_row_not_changed_rows(
     tmp_path: Path, rows: tuple[str, ...], records: list[dict], code: int, rewritten: bool
 ) -> None:
@@ -236,6 +253,7 @@ def test_the_removal_guard_counts_ids_that_lose_every_row_not_changed_rows(
     assert (csv_path.read_text() != original) is rewritten, "a refused run leaves the map as it was"
 
 
+@pytest.mark.spec("rp-developer-checks", "Every test is mapped to what it serves")
 def test_a_marked_test_with_a_hand_row_lists_it_as_replaced(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -261,6 +279,11 @@ MALFORMED_CASES = [
 
 @pytest.mark.parametrize("check", [False, True], ids=["scenario-map", "check-map"])
 @pytest.mark.parametrize(("record", "problems"), MALFORMED_CASES)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a malformed marker",
+)
 def test_a_malformed_marker_is_listed_and_fails_without_writing(
     tmp_path: Path,
     openspec_dir: Path,
@@ -279,6 +302,7 @@ def test_a_malformed_marker_is_listed_and_fails_without_writing(
     assert csv_path.read_text() == original, "nothing is written"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_the_exit_is_one_only_when_a_test_has_no_row(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -297,6 +321,11 @@ def test_the_exit_is_one_only_when_a_test_has_no_row(
     "document",
     [_document(), "not json", json.dumps({"records": [{"nodeid": "x"}], "problems": []})],
     ids=["no-records", "not-json", "record-without-fields"],
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "the collection fails",
 )
 def test_a_collection_that_gives_no_usable_records_leaves_the_map_untouched(
     tmp_path: Path, document: str
@@ -408,6 +437,7 @@ MOVE_CASES = [
 
 
 @pytest.mark.parametrize(("committed", "moves", "collected", "rekeyed"), MOVE_CASES)
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_a_hand_row_follows_its_renamed_file_to_the_new_path(
     committed: list[str],
     moves: dict[str, str],
@@ -424,6 +454,7 @@ def test_a_hand_row_follows_its_renamed_file_to_the_new_path(
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_rows_re_keyed_by_a_move_do_not_count_towards_the_removal_guard(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -439,6 +470,7 @@ def test_rows_re_keyed_by_a_move_do_not_count_towards_the_removal_guard(
     assert f"{OLD_FILE}::test_moved -> {NEW_FILE}::test_moved" in out, "re-keyed old -> new"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_without_the_move_the_same_ids_are_refused(tmp_path: Path) -> None:
     records = _document(*_unmarked(f"{NEW_FILE}::test_moved"), *PADDING_RECORDS)
 
@@ -644,6 +676,11 @@ ROW_CASES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a row names a requirement the specs do not hold",
+)
 @pytest.mark.parametrize(("fields", "heading"), ROW_CASES)
 def test_check_judges_each_row_and_writes_nothing(
     tmp_path: Path,
@@ -664,6 +701,7 @@ def test_check_judges_each_row_and_writes_nothing(
         assert CHECKED_TEST in out, "the row is named"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_check_names_a_renamed_test_as_not_generated_and_as_unmapped(
     tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -681,6 +719,11 @@ def test_check_names_a_renamed_test_as_not_generated_and_as_unmapped(
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a committed map that was not regenerated",
+)
 def test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchanged(
     tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -704,6 +747,7 @@ def test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchang
     assert csv_path.read_text() == _map_text(committed), "--check writes nothing"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 @pytest.mark.parametrize(
     ("rows", "allow", "code"),
     [
@@ -724,6 +768,11 @@ def test_allow_unmapped_passes_an_unmapped_id_and_nothing_else(
     assert status == code, "the flag excuses unmapped ids only"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "an option of the other mode",
+)
 @pytest.mark.parametrize(
     ("flags", "named"),
     [
@@ -746,6 +795,7 @@ def test_an_option_of_the_other_mode_is_refused_before_collecting(
     assert named in capsys.readouterr().err, "the message names the option"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 @pytest.mark.parametrize("flags", [[], ["--check"]], ids=["refresh", "check"])
 def test_a_malformed_map_is_refused_before_collecting(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], flags: list[str]
@@ -760,6 +810,7 @@ def test_a_malformed_map_is_refused_before_collecting(
     assert "malformed" in capsys.readouterr().out, "the message says what is wrong"
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_check_on_a_map_without_the_evidence_column_exits_four(
     tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -777,6 +828,11 @@ def test_check_on_a_map_without_the_evidence_column_exits_four(
     assert "evidence" in capsys.readouterr().out, "the message names the missing column"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a map in step with the suite",
+)
 def test_check_of_a_sound_map_prints_one_pass_line(
     tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -788,6 +844,11 @@ def test_check_of_a_sound_map_prints_one_pass_line(
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a map in step with the suite",
+)
 def test_checked_returns_the_report_and_the_row_count_it_parsed(
     tmp_path: Path, openspec_dir: Path
 ) -> None:
@@ -804,6 +865,11 @@ def test_checked_returns_the_report_and_the_row_count_it_parsed(
     ), "check returns the same report"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "the collection fails",
+)
 def test_check_on_an_interrupted_collection_exits_two_naming_make_install(
     tmp_path: Path,
     openspec_dir: Path,

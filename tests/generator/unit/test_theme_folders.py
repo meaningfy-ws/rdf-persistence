@@ -2,9 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.schema_reading import generated_schemas
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
 
 REPO = Path(__file__).parents[3]
 THEME_FOLDER_SUFFIX = ".domain.generated"

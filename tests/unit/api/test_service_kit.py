@@ -69,6 +69,8 @@ from tests.toy_service import (
 )
 from tests.unit.activity_helpers import activities
 
+pytestmark = pytest.mark.spec("rp-identity", "Every request carries a valid token")
+
 PROBLEMS = f"{SETTINGS.base}problems/"
 FILE_KEY = URIRef("https://meaningfy.ws/ns/rdf-persistence#fileKey")
 LIBRARY_SCHEMA = "https://example.org/ns/library"
@@ -78,6 +80,7 @@ TOOLKIT_SCHEMA = "https://meaningfy.ws/ns/rdf-persistence"
 # --- the token dependency: a 401 is a problem and no handler runs -------------------------------
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token", "an expired token")
 async def test_an_expired_token_is_a_401_problem_and_no_handler_runs(service, client) -> None:
     token = service.signer.issue(sub="ada", expires_in=-60)
     queries_before = len(service.store.sent("query"))
@@ -144,6 +147,7 @@ async def test_a_token_for_another_audience_is_a_401(service, client) -> None:
     assert response.status_code == 401, "the verifier refuses it"
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 async def test_an_unreachable_provider_is_a_503_problem_that_names_no_address(
     service, client
 ) -> None:
@@ -173,6 +177,7 @@ async def test_every_route_but_the_context_refuses_a_request_without_a_token(
 # --- the access dependency ---------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", "an outsider")
 async def test_a_caller_with_no_grant_in_a_tenant_gets_a_404_not_a_403(service, client) -> None:
     path, book, _ = await made(client, service.bearer("ada"))
     response = await client.get(book, headers=service.bearer("omar"))
@@ -181,11 +186,15 @@ async def test_a_caller_with_no_grant_in_a_tenant_gets_a_404_not_a_403(service, 
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_a_path_that_is_not_a_tenant_id_is_a_404(service, client) -> None:
     response = await client.get("/libraries/not-a-uuid", headers=service.bearer("ada"))
     assert response.status_code == 404, "no tenant has that id"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
 async def test_the_text_of_a_404_does_not_tell_a_tenant_that_exists_from_one_that_does_not(
     service, client
 ) -> None:
@@ -198,6 +207,7 @@ async def test_the_text_of_a_404_does_not_tell_a_tenant_that_exists_from_one_tha
 # --- versions: ETag, If-Match, 428, 409 -------------------------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_read_answers_the_version_as_a_quoted_etag(service, client) -> None:
     _, book, created = await made(client, service.bearer("ada"))
     etag = (await client.get(book, headers=service.bearer("ada"))).headers["etag"]
@@ -205,6 +215,7 @@ async def test_a_read_answers_the_version_as_a_quoted_etag(service, client) -> N
     assert re.fullmatch(r'"[0-9a-f-]{36}"', etag), "a quoted version token"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_an_update_without_if_match_is_a_428_problem_and_changes_nothing(
     service, client
 ) -> None:
@@ -219,11 +230,13 @@ async def test_an_update_without_if_match_is_a_428_problem_and_changes_nothing(
     )
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_delete_without_if_match_is_a_428(service, client) -> None:
     _, book, _ = await made(client, service.bearer("ada"))
     assert (await client.delete(book, headers=service.bearer("ada"))).status_code == 428, "status"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a stale replace", confidence="medium")
 async def test_a_stale_if_match_is_a_409_problem(service, client) -> None:
     _, book, etag = await made(client, service.bearer("ada"))
     headers = {**service.bearer("ada"), "If-Match": etag}
@@ -236,6 +249,7 @@ async def test_a_stale_if_match_is_a_409_problem(service, client) -> None:
 # --- problem handlers cover the consumer's own routes too --------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_a_route_the_consumer_writes_gets_the_same_problem_answers(service, client) -> None:
     @service.app.get("/mine")
     async def mine() -> None:
@@ -265,6 +279,7 @@ class LoggedStore(FakeStore):
 ORPHAN = "lib-t-" + "a" * 32
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
 async def test_start_up_creates_the_system_database_and_then_sweeps() -> None:
     store = LoggedStore()
     toy = ToyService(store)
@@ -282,6 +297,9 @@ async def test_start_up_creates_the_system_database_and_then_sweeps() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep finishes interrupted work", "a crash during creation"
+)
 async def test_start_up_sweeps_the_orphans_of_a_crashed_creation() -> None:
     store = LoggedStore()
     first = ToyService(store)
@@ -294,6 +312,7 @@ async def test_start_up_sweeps_the_orphans_of_a_crashed_creation() -> None:
     assert ORPHAN not in await store.list_datasets(), "the orphan database was dropped"
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_the_apps_own_lifespan_runs_inside_the_start_up() -> None:
     events: list[str] = []
 
@@ -311,6 +330,7 @@ async def test_the_apps_own_lifespan_runs_inside_the_start_up() -> None:
     assert events == ["start", "stop"], "and its shut-down"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 def test_an_invalid_role_definitions_file_refuses_to_start_naming_the_entry(tmp_path) -> None:
     bad = tmp_path / "roles.yaml"
     bad.write_text(
@@ -320,6 +340,11 @@ def test_an_invalid_role_definitions_file_refuses_to_start_naming_the_entry(tmp_
         installed(FastAPI(), ToyService(), rules=bad)
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "The role definitions file is read as UTF-8 and refused whole when it cannot be",
+    confidence="medium",
+)
 def test_a_relative_roles_path_is_opened_from_the_working_directory(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -331,6 +356,9 @@ def test_a_relative_roles_path_is_opened_from_the_working_directory(
         installed(FastAPI(), ToyService(), rules=Path("roles.yaml"))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_relative_workflow_path_is_opened_from_the_working_directory(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -345,6 +373,9 @@ def test_a_relative_workflow_path_is_opened_from_the_working_directory(
         ToyService(workflows=(Path("review.workflow.yaml"),))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 @pytest.mark.parametrize("given", ["folder", "glob"])
 def test_a_folder_or_a_glob_in_workflows_is_no_workflow_file(tmp_path, given: str) -> None:
     (tmp_path / "review.workflow.yaml").write_text(
@@ -355,6 +386,7 @@ def test_a_folder_or_a_glob_in_workflows_is_no_workflow_file(tmp_path, given: st
         ToyService(workflows=(path,))
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_a_role_definitions_path_is_loaded_into_the_rules() -> None:
     toy = ToyService()
     app = installed(FastAPI(), toy, rules=ROLES)
@@ -365,6 +397,7 @@ async def test_a_role_definitions_path_is_loaded_into_the_rules() -> None:
         )
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_the_prefix_mounts_every_route_below_it() -> None:
     toy = ToyService()
     app = installed(FastAPI(), toy, prefix="/api/v1")
@@ -378,6 +411,7 @@ async def test_the_prefix_mounts_every_route_below_it() -> None:
 # --- bucket_of: the public accessor of a consumer's own routes -----------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_bucket_of_a_tenant_is_its_stored_database_name(service, client) -> None:
     path, _, _ = await made(client, service.bearer("ada"))
     iri = service.kit.tenant_iri(path.rsplit("/", 1)[1])
@@ -387,6 +421,7 @@ async def test_bucket_of_a_tenant_is_its_stored_database_name(service, client) -
     )
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_bucket_of_an_unknown_tenant_is_not_found(service) -> None:
     with pytest.raises(NotFound):
         await service.kit.bucket_of(service.kit.tenant_iri(A_UUID))
@@ -395,6 +430,9 @@ async def test_bucket_of_an_unknown_tenant_is_not_found(service) -> None:
 # --- id_source: a test chooses the ids the service draws (PD-5, DEC-7) ----------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A test can choose the ids the service draws", "a drawn tenant id clashes"
+)
 async def test_a_tenant_id_that_clashes_is_redrawn_and_the_first_tenant_is_unchanged() -> None:
     first, fresh = str(uuid.uuid4()), str(uuid.uuid4())
     draws = iter([first, first, fresh])
@@ -412,6 +450,7 @@ async def test_a_tenant_id_that_clashes_is_redrawn_and_the_first_tenant_is_uncha
     assert again.json()["label"] == TENANT_BODY["label"], "and keeps its label"
 
 
+@pytest.mark.spec("rp-service-api", "A test can choose the ids the service draws", "no id source")
 async def test_without_an_id_source_two_creates_draw_different_ids_of_the_policy_length() -> None:
     toy = ToyService(iri_policy=EXAMPLE_POLICY)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
@@ -429,6 +468,7 @@ async def test_without_an_id_source_two_creates_draw_different_ids_of_the_policy
 # --- the sweep of a live tenant (live-tenant-sweep) -------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_the_kit_sweeps_a_tenant_with_its_own_store_files_and_iris(service, client) -> None:
     headers = {"Authorization": f"Bearer {service.signer.issue(sub='ada')}"}
     path = (await client.post("/libraries", json=TENANT_BODY, headers=headers)).headers["location"]
@@ -449,6 +489,12 @@ async def test_the_kit_sweeps_a_tenant_with_its_own_store_files_and_iris(service
 # --- dump and restore of a tenant (tenant-dump-restore PD-8) -------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "only the restorer is granted",
+    confidence="medium",
+)
 async def test_the_kit_dumps_a_tenant_and_restores_it_for_another_principal(
     service, client
 ) -> None:
@@ -475,6 +521,9 @@ async def test_the_kit_dumps_a_tenant_and_restores_it_for_another_principal(
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "an archive past the restore budget"
+)
 async def test_the_kit_restores_no_more_than_the_settings_max_restore_bytes(
     service, client
 ) -> None:
@@ -496,6 +545,7 @@ async def test_the_kit_restores_no_more_than_the_settings_max_restore_bytes(
 # --- removal of a file aggregate with its blobs (live-tenant-sweep) ---------------------
 
 
+@pytest.mark.spec("rp-tenancy", "A file aggregate can be removed with its blobs")
 async def test_the_kit_removes_an_aggregate_with_its_blobs(service, client) -> None:
     headers = {"Authorization": f"Bearer {service.signer.issue(sub='ada')}"}
     path = (await client.post("/libraries", json=TENANT_BODY, headers=headers)).headers["location"]
@@ -514,6 +564,7 @@ async def test_the_kit_removes_an_aggregate_with_its_blobs(service, client) -> N
             await session.get_graph(scan)
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 async def test_a_collaboration_opens_for_the_authorised_caller_with_its_global_roles(
     service, client
 ) -> None:
@@ -532,6 +583,12 @@ async def test_a_collaboration_opens_for_the_authorised_caller_with_its_global_r
     assert authorised.global_roles == ["admin"], "the roles the collaboration is rebuilt from"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "Comments are found through what they reference",
+    "deleting the target",
+    confidence="medium",
+)
 async def test_the_kit_sessions_drop_the_comments_of_a_removed_aggregate(service, client) -> None:
     headers = service.bearer("ada")
     path = (await client.post("/libraries", json=TENANT_BODY, headers=headers)).headers["location"]
@@ -546,6 +603,7 @@ async def test_the_kit_sessions_drop_the_comments_of_a_removed_aggregate(service
             await session.get_graph(comment)
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 async def test_a_collaboration_opens_on_the_answer_of_require_aggregate(service, client) -> None:
     headers = service.bearer("ada")
     path = (await client.post("/libraries", json=TENANT_BODY, headers=headers)).headers["location"]
@@ -584,6 +642,7 @@ async def comment_as(scene, sub: str, text: str) -> str:
         return await collaboration.comment(scene.book_iri, text)
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate", confidence="medium")
 async def test_each_caller_who_comments_through_the_kit_is_the_author_of_its_comment(scene) -> None:
     await allow_annotating(scene, "ada", "rita")
     by_ada = await comment_as(scene, "ada", "from ada")
@@ -600,6 +659,9 @@ async def test_each_caller_who_comments_through_the_kit_is_the_author_of_its_com
     }, "each comment is tracked to the caller whose collaboration posted it"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", "deleting the target"
+)
 async def test_the_generic_delete_of_a_book_drops_the_comments_on_it(scene) -> None:
     await allow_annotating(scene, "ada")
     comment = await comment_as(scene, "ada", "a remark")
@@ -612,6 +674,7 @@ async def test_the_generic_delete_of_a_book_drops_the_comments_on_it(scene) -> N
             await session.get_graph(comment)
 
 
+@pytest.mark.spec("rp-access", "Commenting is its own action", "a reviewer role")
 async def test_a_reviewer_who_comments_is_still_refused_the_modify_of_the_book(scene) -> None:
     """The rp-access scenario through the generic route: annotate implies read and nothing else."""
     await allow_annotating(scene, "rita")
@@ -628,6 +691,7 @@ async def test_a_reviewer_who_comments_is_still_refused_the_modify_of_the_book(s
         )
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_a_transition_through_the_kit_records_the_caller_as_its_agent(scene) -> None:
     tenant_id = scene.tenant.rsplit("/", 1)[1]
     authorised = await scene.service.kit.require(
@@ -646,6 +710,11 @@ async def test_a_transition_through_the_kit_records_the_caller_as_its_agent(scen
     assert record.to_state_iri.endswith("/in_review"), "the book moved to review"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "restoring an older dump",
+)
 async def test_the_kit_restores_a_dump_of_an_older_version_and_migrates_it(
     service, client, tmp_path
 ) -> None:
@@ -702,6 +771,9 @@ async def replace_the_book(scene) -> None:
     assert response.status_code == 200, response.text
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_generic_replace_reaches_the_observers_of_the_kits_bus(scene) -> None:  # TC-81
     seen = observed(scene)
     before = scene.book_etag.strip('"')
@@ -720,6 +792,7 @@ async def test_a_generic_replace_reaches_the_observers_of_the_kits_bus(scene) ->
     ], "and invalidated the version the caller read"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_kit_with_no_bus_records_and_publishes_nothing(scene) -> None:  # TC-82
     """Recording still happens without a bus; "publishes nothing" follows from having no bus to publish to."""
     assert scene.service.kit.bus is None, "a kit starts with no bus"
@@ -734,6 +807,9 @@ async def test_a_kit_with_no_bus_records_and_publishes_nothing(scene) -> None:  
     assert [type(a) for a in stored if type(a) is Replace] == [Replace], "the commit is recorded"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_direct_transition_reaches_the_transition_observers(scene) -> None:  # TC-83
     kit = scene.service.kit
     seen = RecordingObserver()
@@ -762,6 +838,7 @@ async def served(toolkit: ToolkitSettings) -> AsyncIterator[ToyService]:
         yield toy
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_roots_limit_of_the_toolkit_settings_reaches_the_units_of_work() -> None:  # TC-35
     toolkit = ToolkitSettings(limits=LimitSettings(max_roots=2))
     async with served(toolkit) as toy, toy.client() as http:
@@ -774,6 +851,7 @@ async def test_a_roots_limit_of_the_toolkit_settings_reaches_the_units_of_work()
                 await work.commit()
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_keep_alive_of_the_toolkit_settings_reaches_the_events_route() -> None:  # TC-36
     toolkit = ToolkitSettings(sse=SseSettings(keep_alive_seconds=0.05, max_lifetime_seconds=0.001))
     async with served(toolkit) as toy, toy.client() as http:
@@ -792,6 +870,7 @@ async def test_a_keep_alive_of_the_toolkit_settings_reaches_the_events_route() -
     assert opened.events == [], "the stream ended at its first wake, before any event"
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_node_limit_of_the_toolkit_settings_reaches_the_documents() -> None:  # TC-37
     toolkit = ToolkitSettings(limits=LimitSettings(max_document_nodes=3))
     async with served(toolkit) as toy, toy.client() as http:
@@ -806,6 +885,7 @@ async def test_a_node_limit_of_the_toolkit_settings_reaches_the_documents() -> N
         assert_problem(response, 413, "payload-too-large")
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_queue_size_of_the_toolkit_settings_reaches_the_hub() -> None:  # TC-38
     toolkit = ToolkitSettings(events=EventSettings(hub_queue_size=1))
     async with served(toolkit) as toy, toy.kit.hub.subscribe("tenant") as queue:
@@ -814,6 +894,9 @@ async def test_a_queue_size_of_the_toolkit_settings_reaches_the_hub() -> None:  
         assert await asyncio.wait_for(queue.get(), 1) is CLOSED, "the second one overflowed it"
 
 
+@pytest.mark.spec(
+    "rp-settings", "Deployment values are generated settings with today's defaults", "the defaults"
+)
 def test_a_kit_given_no_toolkit_settings_holds_a_fresh_default_instance() -> None:
     first, second = ToyService().kit, ToyService().kit
     assert first.toolkit == ToolkitSettings(), "the defaults"

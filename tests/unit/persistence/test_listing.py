@@ -20,6 +20,8 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import RESERVED, listable_slots
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
+
 SCHEMA_ORG = "http://schema.org/"
 
 
@@ -51,6 +53,7 @@ def test_limit_offset_sort_and_filters_are_read_from_the_query_string():
 
 
 # TC-01: a name ending in "~" is a contains filter on the name without that last "~"
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 @pytest.mark.parametrize(
     ("param", "expected"),
     [
@@ -152,6 +155,9 @@ def test_a_value_the_range_cannot_hold_is_a_bad_query(view, slot, text):
         typed_value(view, view.get_slot(slot), text)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter reads a compact IRI as a body does", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("text", "queried"),
     [
@@ -223,6 +229,7 @@ def test_a_slot_the_type_does_not_offer_is_a_bad_query(listings, view, params):
 
 
 # TC-03: a contains filter on a slot that is no string slot, on no slot, or with no text
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 @pytest.mark.parametrize(
     "params",
     [
@@ -243,6 +250,12 @@ def test_a_contains_filter_that_cannot_be_planned_is_a_bad_query(listings, view,
 
 
 # PD-16: a language string cannot be filtered on, by "=" or "~"; a string slot still can
+@pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "a listing filter on a language-string slot",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("param", "refused"),
     [
@@ -277,6 +290,7 @@ def derived_view() -> SchemaView:
 
 
 # PD-16, W2: a type derived from lang_string is refused as lang_string itself is
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped")
 @pytest.mark.parametrize("param", [("subtitles", "Dune"), ("subtitles~", "dun")], ids=["=", "~"])
 def test_a_filter_on_a_slot_of_a_type_derived_from_lang_string_is_a_bad_query_naming_the_slot(
     derived_view, param
@@ -287,6 +301,7 @@ def test_a_filter_on_a_slot_of_a_type_derived_from_lang_string_is_a_bad_query_na
     assert "language string" in str(raised.value), "the message says why"
 
 
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 def test_a_contains_filter_keeps_its_text_as_sent_in_the_plan(listings, view):
     plan = plan_of(listings, view, ("label~", "DUNE"), ("genre", "fiction"))
     assert [(c.value, c.contains, c.reference, c.datatype) for c in plan.conditions or []] == [
@@ -309,6 +324,7 @@ def test_a_literal_filter_keeps_its_datatype_in_the_plan(listings, view):
     ], "the literal filters keep their datatypes"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", confidence="medium")
 def test_the_graphs_hidden_from_the_caller_are_in_the_plan(listings, view):
     plan = plan_of(listings, view, hidden=["https://example.org/g"])
     assert plan.hidden_graphs == ["https://example.org/g"], (
@@ -316,6 +332,7 @@ def test_the_graphs_hidden_from_the_caller_are_in_the_plan(listings, view):
     )
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", confidence="medium")
 def test_the_mapper_and_the_listing_hold_a_value_as_the_same_term(view):
     """One rule makes the term of a value: what the mapper writes, a filter on it matches."""
     mapped = toy_mapper().to_graph(dune("https://example.org/library/books/1"))
@@ -340,6 +357,7 @@ def test_the_sort_keys_are_the_identifier_and_the_listable_slots_up_and_down(vie
 
 
 # DEC-5, D-3: absent=<slot> asks for the aggregates with no value for the slot
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_each_absent_parameter_is_an_absence_filter_on_the_slot_it_names():
     request = list_request([("absent", "published"), ("absent", "authors"), ("label", "x")])
     assert request.filters == [
@@ -349,11 +367,13 @@ def test_each_absent_parameter_is_an_absence_filter_on_the_slot_it_names():
     ], "absent is reserved: each value names a slot; the other parameters stay filters, first"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_absent_is_a_reserved_name_so_a_slot_called_absent_is_not_listable(view):
     assert {"absent"} <= RESERVED, "absent is reserved like sort"
     assert "absent" not in listable_slots(view, view.get_class("Book")), "no slot named absent"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_an_absence_filter_becomes_an_absent_condition_that_is_never_typed(listings, view):
     plan = plan_of(listings, view, ("absent", "published"), ("absent", "genre"))
     published = str(view.get_uri(view.get_slot("published"), expand=True))
@@ -363,6 +383,7 @@ def test_an_absence_filter_becomes_an_absent_condition_that_is_never_typed(listi
     ], "the empty value is not typed (an enum would refuse it); the condition is absent"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot", "an unknown slot")
 @pytest.mark.parametrize(
     "params",
     [
@@ -379,6 +400,7 @@ def test_an_absence_filter_on_a_slot_the_type_does_not_offer_is_a_bad_query(list
         plan_of(listings, view, *params)
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_a_filter_that_is_both_contains_and_absent_is_a_bad_query(listings, view):  # E17
     request = ListRequest(filters=[Filter(slot="label", value="", contains=True, absent=True)])
     with pytest.raises(BadQuery):
@@ -397,6 +419,7 @@ def conditions_of(listings, view, *params, cls="Book"):
     return plan.conditions
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references", "two references")
 def test_a_path_filter_resolves_to_a_condition_on_its_last_slot_with_the_hops_as_via(
     listings, view
 ):
@@ -428,11 +451,15 @@ def test_a_path_filter_resolves_to_a_condition_on_its_last_slot_with_the_hops_as
     assert not plain.via, "a filter without a dot has no via"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a path that is not one"
+)
 def test_a_filter_through_an_abstract_range_sees_only_the_slots_the_range_declares(listings, view):
     with pytest.raises(BadQuery, match="LendingItem has no slot 'label'"):  # S2b
         listings.plan(view.get_class("Loan"), list_request([("lends.label", "X")]))
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references")
 def test_two_filters_on_the_same_path_are_two_independent_path_conditions(listings, view):
     conditions = conditions_of(listings, view, ("written_by.label", "x"), ("written_by.label", "y"))
     assert [(c.value, c.via) for c in conditions] == [
@@ -445,6 +472,9 @@ def _path_params(params):
     return "&".join(f"{k}={x}" for k, x in params)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a path that is not one"
+)
 @pytest.mark.parametrize(
     ("params", "message"),
     [
@@ -482,12 +512,18 @@ def _book_with_slot(name: str, range_: str) -> tuple[SchemaView, Listings]:
     return view, Listings(view)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a path that is not one"
+)
 def test_a_filter_through_a_reference_in_another_database_is_a_bad_query():  # E11
     view, listings = _book_with_slot("template", "Template")
     with pytest.raises(BadQuery, match="Book slot 'template' refers to the application database"):
         plan_of(listings, view, ("template.label", "x"))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a path that is not one"
+)
 @pytest.mark.parametrize(
     ("range_", "slot_name"),
     [("Library", "home_library"), ("Chapter", "chapter_ref")],
@@ -516,6 +552,7 @@ class RecordingExpander:
         return FULL if text == "ex:1" else text
 
 
+@pytest.mark.spec("rp-service-api", "A listing filter reads a compact IRI as a body does")
 @pytest.mark.parametrize(
     ("filter_", "value", "given"),
     [
@@ -558,6 +595,7 @@ def test_plan_expands_only_the_value_of_an_iri_equality_filter(
     assert bare.conditions[0].value == expected, "without an expander nothing is expanded"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filter reads a compact IRI as a body does")
 def test_each_value_of_a_repeated_iri_filter_is_expanded_alone(listings, view):
     expander = RecordingExpander()
     request = ListRequest(

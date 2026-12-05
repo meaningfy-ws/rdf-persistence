@@ -8,6 +8,8 @@ import pytest
 
 from rdf_persistence.testkit import assert_public_imports
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", "Consumers use the public API only")
+
 ALLOWED = [
     "from rdf_persistence import FusekiStore",
     "import rdf_persistence",
@@ -63,6 +65,11 @@ def test_a_public_import_is_accepted(tmp_path, source):
     assert_public_imports(module(tmp_path, source))
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    "the import an application test makes",
+)
 def test_the_waiting_helpers_are_exported_from_the_public_module():
     import rdf_persistence.testkit as testkit
 
@@ -94,6 +101,7 @@ def test_a_deep_generator_testkit_import_is_named_in_full(tmp_path):
         assert_public_imports(module(tmp_path, source))
 
 
+@pytest.mark.spec("rp-package-boundaries", "Consumers use the public API only", confidence="medium")
 def test_guarding_the_generator_imports_never_imports_the_generator(tmp_path):
     """#200: the guard reads the generator's folder; the library never imports the generator."""
     path = module(tmp_path, "from rdf_persistence_generation.testkit import Conformance")
@@ -106,6 +114,11 @@ def test_guarding_the_generator_imports_never_imports_the_generator(tmp_path):
     assert ran.stdout.strip() == "False", "no module of the generator was imported"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "an undocumented testkit module is still refused",
+)
 def test_a_testkit_module_is_refused_by_name(tmp_path):
     with pytest.raises(AssertionError, match=r"rdf_persistence\.testkit\.exceptions"):
         assert_public_imports(module(tmp_path, "from rdf_persistence.testkit.exceptions import X"))
@@ -122,6 +135,7 @@ def test_every_offending_import_is_listed_with_its_line(tmp_path):
     assert "test_consumer.py:3" in str(caught.value), "and so is the services import"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_the_refusal_of_a_token_is_named_by_the_testkit_itself():
     from rdf_persistence.testkit import TokenRefusedError
 

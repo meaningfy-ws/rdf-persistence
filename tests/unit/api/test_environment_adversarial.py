@@ -11,6 +11,10 @@ from pydantic import ValidationError
 from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 
+pytestmark = pytest.mark.spec(
+    "rp-settings", "Settings can be read from the environment on request", confidence="medium"
+)
+
 NOISE = {
     "PATH": "/usr/bin",
     "HOME": "/root",

@@ -33,6 +33,8 @@ from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA, caller, graph_of
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, ToyService, principal_of
 from tests.unit.collaboration.assignees_world import assignees_of
 
+pytestmark = pytest.mark.spec("rp-workflow", "Losing read access releases an assignment")
+
 MIA = "mia"
 SHELF_BODY = {"label": "Shelf", "description": "A shelf.", "member_class": "Book"}
 OMAR = "omar"
@@ -160,6 +162,11 @@ LEAVES = [
 ]
 
 
+@pytest.mark.spec("rp-workflow", "Losing read access releases an assignment", "a member leaves")
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "access kept another way"
+)
+@pytest.mark.spec("rp-workflow", "Losing read access releases an assignment")
 @pytest.mark.parametrize(("name", "stays", "change"), LEAVES, ids=[c[0] for c in LEAVES])
 async def test_an_assignee_who_may_no_longer_read_is_released(
     tmp_path, name: str, stays: frozenset[str], change: str
@@ -317,6 +324,11 @@ async def a_book_held_by_rita_and_mia(scene: Scene) -> str:
     return book
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Losing read access releases an assignment",
+    "a member removed by the application's own code",
+)
 async def test_the_kit_releases_after_it_sets_the_grants(tmp_path) -> None:
     async with scene_with(tmp_path) as scene:
         book = await a_book_held_by_rita_and_mia(scene)
@@ -371,6 +383,11 @@ async def test_a_refused_change_of_grants_propagates_and_releases_nothing(
         assert await releases(scene, book) == [], f"{name}: no assignment records a release"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Losing read access releases an assignment",
+    "the store goes away during the release",
+)
 async def test_a_failing_release_leaves_the_grants_and_the_kit_answers_their_version(
     tmp_path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -576,6 +593,9 @@ async def test_the_start_up_release_never_raises_when_the_tenants_cannot_be_list
         assert writes(scene) == written, "nothing was released"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "a role dropped by a migration"
+)
 @pytest.mark.parametrize("regranted", [True, False], ids=["a role was dropped", "none was"])
 async def test_the_lifespan_releases_everywhere_only_when_a_migration_regranted(
     tmp_path, monkeypatch: pytest.MonkeyPatch, regranted: bool
@@ -626,6 +646,9 @@ async def restamp_library(toy: ToyService, database: str, version: str) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "a role dropped by a migration"
+)
 async def test_a_role_dropped_by_a_migration_releases_the_assignee_after_the_tenants_migrate(
     tmp_path,
 ) -> None:
@@ -690,6 +713,13 @@ ADDED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignee may read the aggregate",
+    "an outsider",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(("name", "who", "accepted"), ADDED, ids=[a[0] for a in ADDED])
 async def test_assign_through_the_kit_reads_the_stored_grants_of_the_added_principal(
     tmp_path, name: str, who: str, accepted: bool

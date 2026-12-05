@@ -13,6 +13,8 @@ from rdflib import URIRef
 from rdf_persistence.core.domain import sparql_parsing
 from tests.unit.builders import RecordingLock
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 QUERY = "SELECT ?s WHERE { ?s ?p ?o }"
 UPDATE = "INSERT DATA { <urn:a> <urn:b> <urn:c> }"
 
@@ -37,6 +39,7 @@ def spy(monkeypatch: pytest.MonkeyPatch, name: str, lock: RecordingLock) -> list
     return depths
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="low")
 @pytest.mark.parametrize(
     ("wrapper", "parser", "text"),
     [

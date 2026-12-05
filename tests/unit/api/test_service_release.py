@@ -2,9 +2,15 @@
 
 import gc
 
+import pytest
+
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.testkit import clear_caches
 from tests.toy_service import ToyService
+
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A service no longer referenced is freed", "three services dropped"
+)
 
 
 def live_kits() -> int:

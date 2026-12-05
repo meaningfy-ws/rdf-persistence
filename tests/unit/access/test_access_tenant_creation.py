@@ -7,6 +7,10 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.domain.exceptions import Forbidden
 from tests.toy import ADA, caller
 
+pytestmark = pytest.mark.spec(
+    "rp-access", "Creating a tenant is closed until the consumer names who may"
+)
+
 NO_ROLES = VerifiedCaller(principal=ADA, global_roles=None)
 
 CASES = [

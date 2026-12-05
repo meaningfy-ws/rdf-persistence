@@ -20,6 +20,8 @@ from tests.toy import TOY_SCHEMA
 from tests.toy_service import ADA, OMAR, RITA, ToyService, assert_problem
 from tests.unit.api.transition_scene import served
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves a tenant's prefix declarations")
+
 EPO = "http://data.europa.eu/a4g/ontology#"
 M8G = "http://data.europa.eu/m8g/"
 
@@ -34,6 +36,9 @@ async def _declared(scene: Scene, prefix: str = "epo") -> httpx.Response:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", "create then list"
+)
 async def test_the_routes_answer_their_rows_through_the_worked_examples(scene: Scene) -> None:
     """D-5's four rows, W1 (two aliases) and W2 (rename and remove follow the versions)."""
     first = await _declared(scene, "epo")
@@ -71,6 +76,9 @@ async def test_the_routes_answer_their_rows_through_the_worked_examples(scene: S
     assert [e["prefix_name"] for e in after.json()["entries"]] == ["epo"], "the removed is gone"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", "a refused field"
+)
 @pytest.mark.parametrize(
     ("kwargs", "status", "slug"),
     [
@@ -101,6 +109,11 @@ async def test_a_body_that_cannot_be_read_or_breaks_its_form_is_refused(
         assert_problem(response, status, slug)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a tenant's prefix declarations",
+    "replace and delete need the current version",
+)
 @pytest.mark.parametrize(
     ("if_match", "status", "slug"),
     [
@@ -240,6 +253,9 @@ def test_the_document_lists_the_four_prefix_operations(
         assert status in responses, f"{status} is documented"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", "no module, no route"
+)
 async def test_a_schema_without_the_module_has_no_prefix_route(tmp_path: Path) -> None:
     """T6, E8: no ``rp_prefixes`` import, no route."""
     project = tmp_path / "library"

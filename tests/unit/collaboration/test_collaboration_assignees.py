@@ -61,6 +61,10 @@ from tests.unit.collaboration.assignees_world import (
 )
 from tests.unit.collaboration.collaboration_data import REVIEW, VIEW, version_of
 
+pytestmark = pytest.mark.spec(
+    "rp-workflow", "An assignable workflow gives its aggregates assignees"
+)
+
 
 @pytest.fixture
 def guards(tmp_path) -> WriteGuards:
@@ -93,6 +97,11 @@ GUARD = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignable workflow gives its aggregates assignees",
+    "a plain write cannot reassign",
+)
 @pytest.mark.parametrize(
     ("stored", "allowed", "written", "result"),
     [g[1:] for g in GUARD],
@@ -112,6 +121,11 @@ async def test_a_replace_changes_the_assignees_only_as_the_transaction_allows(
             assert await assignees_of(session) == result, "the assignees are as the rule says"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignable workflow gives its aggregates assignees",
+    "a replace that omits the assignees keeps them",
+)
 async def test_a_replace_that_omits_the_assignees_keeps_the_rest_of_the_write(guards):  # T3
     async with fake_session(tenant_iri=TENANT, guards=guards) as session:
         await seeded(session, ONE)
@@ -138,6 +152,9 @@ async def test_an_allowance_is_for_one_book_only(guards):  # T3
         assert await assignees_of(session, other) == NONE, "another book takes none"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "An assignable workflow gives its aggregates assignees", confidence="medium"
+)
 async def test_a_transaction_that_has_ended_takes_no_allowance(guards):
     async with fake_session(tenant_iri=TENANT, guards=guards) as session:
         async with session.transaction() as t:
@@ -153,6 +170,11 @@ ADD = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignable workflow gives its aggregates assignees",
+    "a new book has no assignee",
+)
 @pytest.mark.parametrize(("written", "result"), [a[1:] for a in ADD], ids=[a[0] for a in ADD])
 async def test_an_add_holds_no_assignee(guards, written, result):  # T2
     async with fake_session(tenant_iri=TENANT, guards=guards) as session:
@@ -255,6 +277,16 @@ ALLOWED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "an editor assigns two people",
+)
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "a reviewer takes the work",
+)
 @pytest.mark.parametrize(
     ("who", "stored", "wanted", "added", "removed"),
     [a[1:] for a in ALLOWED],
@@ -278,6 +310,11 @@ async def test_an_allowed_assignment_stores_the_set_and_records_what_changed(
     assert record.used_resource == B, "of the book"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "an assignee drops finished work",
+)
 async def test_an_assignee_drops_itself_where_no_edge_leaves(world, open_session):  # T5
     session = open_session
     await add(session, a_book())
@@ -298,6 +335,9 @@ EDGES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "An edge may clear the assignees", "acceptance releases the reviewer"
+)
 @pytest.mark.parametrize(
     ("to", "comment", "stored", "kept", "released"),
     [e[1:] for e in EDGES],
@@ -315,6 +355,7 @@ async def test_a_clearing_edge_releases_the_assignees_and_any_other_keeps_them(
     assert record.released_principals == released, "the record names who was released"
 
 
+@pytest.mark.spec("rp-workflow", "An edge may clear the assignees", confidence="medium")
 async def test_a_clearing_edge_overwrites_the_released_principals_of_a_given_command(
     world, open_session
 ):  # D-5
@@ -349,6 +390,11 @@ REFUSED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "a reviewer cannot assign someone else",
+)
 @pytest.mark.parametrize(
     ("who", "stored", "wanted", "error"), [r[1:] for r in REFUSED], ids=[r[0] for r in REFUSED]
 )
@@ -364,6 +410,7 @@ async def test_a_refused_assignment_changes_nothing_and_records_nothing(
     assert await version_of(session, B) == held_version, "the version is the one held"
 
 
+@pytest.mark.spec("rp-workflow", "An assignee may read the aggregate", "an outsider")
 async def test_an_outsider_is_named_when_refused(world, open_session):  # T9
     session = open_session
     held_version = await in_review(world, session)
@@ -371,6 +418,7 @@ async def test_an_outsider_is_named_when_refused(world, open_session):  # T9
         await assigner(world, session, LIBRARIAN).assign(B, [NOBODY], if_version=held_version)
 
 
+@pytest.mark.spec("rp-workflow", "An assignee may read the aggregate")
 async def test_an_assignee_may_be_added_only_by_a_wired_reader(world, open_session):  # D-4
     session = open_session
     held_version = await in_review(world, session)
@@ -384,6 +432,11 @@ async def test_an_assignee_may_be_added_only_by_a_wired_reader(world, open_sessi
     assert await assignees_of(session) == frozenset({RITA}), "the reviewer took the work"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "a stale version",
+)
 async def test_a_stale_version_conflicts_before_every_other_refusal(world, open_session):  # T7
     session = open_session
     held_version = await in_review(world, session)
@@ -398,6 +451,11 @@ async def test_a_stale_version_conflicts_before_every_other_refusal(world, open_
 NOT_ASSIGNABLE = [("a-set-is-refused", [P1], InvalidBody), ("the-empty-set-is-accepted", [], None)]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "a workflow that is not assignable",
+)
 @pytest.mark.parametrize(
     ("wanted", "error"), [n[1:] for n in NOT_ASSIGNABLE], ids=[n[0] for n in NOT_ASSIGNABLE]
 )
@@ -415,6 +473,9 @@ async def test_a_workflow_that_is_not_assignable_refuses_a_set_and_takes_the_emp
         assert await lib.assign(B, wanted, if_version=version_) == version_, "nothing to change"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
 async def test_a_book_under_no_workflow_refuses_every_assignment(
     world, open_session
 ):  # error matrix
@@ -426,6 +487,9 @@ async def test_a_book_under_no_workflow_refuses_every_assignment(
             await lib.assign(B, wanted, if_version=await version_of(session, B))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
 async def test_a_prohibition_of_modify_blocks_every_assignment_even_the_own(
     world, open_session
 ):  # T10
@@ -438,6 +502,9 @@ async def test_a_prohibition_of_modify_blocks_every_assignment_even_the_own(
     assert await assignees_of(session) == NONE, "the reviewer did not take the work"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
 async def test_the_same_set_returns_the_version_held_and_records_nothing(
     world, open_session
 ):  # T11
@@ -449,6 +516,9 @@ async def test_the_same_set_returns_the_version_held_and_records_nothing(
     assert await recorded(session) == [], "and no record was made"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
 async def test_an_assignment_is_refused_to_one_who_cannot_see_the_book(
     world, open_session
 ):  # step 2
@@ -478,6 +548,9 @@ def editor(world, session, principal: str) -> Collaboration:
     )
 
 
+@pytest.mark.spec(
+    "rp-workflow", "An assignee may read the aggregate", "a kept principal is not checked again"
+)
 async def test_a_kept_principal_who_lost_read_is_not_checked_again(world, open_session):  # T11
     session = open_session
     held_version = await in_review(world, session, frozenset({P1, NOBODY}))  # NOBODY may not read
@@ -489,6 +562,9 @@ async def test_a_kept_principal_who_lost_read_is_not_checked_again(world, open_s
     assert record.released_principals is None, "and releases none"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every assignment change is recorded as provenance", confidence="medium"
+)
 async def test_a_given_command_is_stored_with_the_computed_slots(world, open_session):  # T11
     session = open_session
     held_version = await in_review(world, session, ONE)
@@ -508,6 +584,11 @@ async def test_a_given_command_is_stored_with_the_computed_slots(world, open_ses
     assert record.released_principals is None, "and released, as computed"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Every assignment change is recorded as provenance",
+    "the history of an assignment",
+)
 async def test_the_history_of_assignments_is_oldest_first_and_kept_after_a_delete(
     world,
 ):  # T13

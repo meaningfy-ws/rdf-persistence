@@ -11,6 +11,8 @@ from tests.toy import graph_of
 from tests.toy_service import assert_problem, body_of, nesting_shelf, principal_of
 from tests.unit.api.transition_scene import move
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")
+
 
 async def history(scene: Scene, query: str = "", who: str = "ada", url: str | None = None):
     """``GET …/transitions`` of the scene's book (or ``url``) as ``who``."""
@@ -30,6 +32,7 @@ async def moved_twice(scene: Scene, comment: str | None = None) -> None:
     assert last.status_code == 200, last.text
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves", "the moves of a book")
 async def test_two_moves_are_listed_oldest_first_with_their_states_and_agents(
     reviewed: Scene,
 ) -> None:  # T7
@@ -52,6 +55,7 @@ async def test_two_moves_are_listed_oldest_first_with_their_states_and_agents(
     assert (page.total, page.limit, page.offset) == (2, 50, 0), "the paging"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves", "a page of the moves")
 async def test_a_page_of_the_history_keeps_the_whole_total(reviewed: Scene) -> None:  # T7
     await moved_twice(reviewed)
     page = TransitionPage.model_validate((await history(reviewed, "limit=1&offset=1")).json())
@@ -61,6 +65,7 @@ async def test_a_page_of_the_history_keeps_the_whole_total(reviewed: Scene) -> N
     assert (page.total, page.limit, page.offset) == (2, 1, 1), "the total counts both"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves", "a book never moved")
 async def test_a_book_never_moved_has_an_empty_history(reviewed: Scene) -> None:  # T7
     response = await history(reviewed)
     assert response.status_code == 200, response.text
@@ -83,6 +88,7 @@ async def test_a_move_with_a_comment_names_its_comment(reviewed: Scene) -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves", "a sort is refused")
 @pytest.mark.parametrize(
     "query",
     [
@@ -114,6 +120,7 @@ async def test_an_iri_of_another_class_is_not_found(flat_reviewed: Scene) -> Non
     assert_problem(await history(flat_reviewed, url=shelf_as_book), 404, "not-found")
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves", "a deleted book")
 async def test_a_deleted_book_has_no_history_route_answer(reviewed: Scene) -> None:  # T7
     await moved_twice(reviewed)
     current = await reviewed.http.get(reviewed.book, headers=reviewed.headers("ada"))

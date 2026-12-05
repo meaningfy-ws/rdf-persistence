@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 from rdf_persistence.testkit.generated.rp_testkit import ClassShape, FieldFlags, SlotShape
 from rdf_persistence.testkit.model_shape import model_shape_diff
 
+pytestmark = pytest.mark.spec("rp-testkit", confidence="medium")
+
 ROOT = Path(__file__).parents[3]
 BLOCKED = ("linkml", "testcontainers", "pydantic_settings", "faststream")
 PROBE = (

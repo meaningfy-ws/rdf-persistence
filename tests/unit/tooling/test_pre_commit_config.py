@@ -12,6 +12,10 @@ import yaml
 
 from tests.conftest import TESTS_ROOT_DIR
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
+
 CONFIG = TESTS_ROOT_DIR.parent / ".pre-commit-config.yaml"
 HOOK_ID = "rp-generate-check"
 
@@ -40,6 +44,7 @@ def test_the_hook_fires_on_a_manifest_input(path: str) -> None:
     assert _files_pattern().search(path), f"{path} is a generator input but does not run the hook"
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 @pytest.mark.parametrize(
     "path",
     [

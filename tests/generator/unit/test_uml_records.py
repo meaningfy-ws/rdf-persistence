@@ -25,6 +25,10 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", confidence="medium"
+)
+
 PD_2_RULES = frozenset(
     {
         "no_rule",
@@ -83,11 +87,13 @@ WITHOUT_A_RULE_NUMBER = frozenset(
 RULE_NUMBER = re.compile(r"\bR-\d+\b")
 
 
+@pytest.mark.spec(none="design decision PD-2")
 def test_uml_rule_has_exactly_the_values_of_pd_2() -> None:
     """Fails when a rule value is added, dropped or renamed without PD-2 being amended."""
     assert {rule.value for rule in UmlRule} == PD_2_RULES, "UmlRule differs from PD-2's list"
 
 
+@pytest.mark.spec(none="design decision PD-2")
 @pytest.mark.parametrize("value", sorted(PD_2_RULES - WITHOUT_A_RULE_NUMBER))
 def test_every_uml_rule_description_names_its_rule_number(value: str) -> None:
     """Fails when a rule's description stops citing the R-n of the rule table it implements."""
@@ -132,6 +138,7 @@ def test_a_model_holds_compositions_and_diagrams() -> None:
     assert model.uml_diagrams[0].diagram_id == 3, "the diagram is kept"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_diagram_carries_membership_only() -> None:
     """PD-12: elements and hidden connectors are ids; no geometry slot exists."""
     diagram = UmlDiagram(
@@ -149,6 +156,9 @@ def test_a_diagram_carries_membership_only() -> None:
         UmlDiagram(diagram_id=3, name="x", package_id=4, rect_top=1)
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 def test_an_object_holds_the_classes_it_realises() -> None:
     """PD-11: `UmlObject.realised_ids` is multivalued and absent by default."""
     assert UmlObject(object_id=1, uml_name="admin").realised_ids is None, (
@@ -158,6 +168,7 @@ def test_an_object_holds_the_classes_it_realises() -> None:
     assert realised.realised_ids == [5, 6], "both targets are kept so the converter can refuse two"
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions")
 def test_an_element_is_not_a_drawn_root_by_default() -> None:
     """PD-5: `is_drawn_root` is the stereotype's fact and defaults to false, `is_root` is derived."""
     uml_class = UmlClass(object_id=1, name="Book", object_type="Class", package_id=2)
@@ -169,6 +180,7 @@ def test_an_element_is_not_a_drawn_root_by_default() -> None:
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", confidence="medium")
 def test_the_aggregates_record_keeps_its_rows_and_findings() -> None:
     """PD-19: the pass returns one record; rows are models, not dicts (P-0007)."""
     empty = UmlAggregates()
@@ -208,6 +220,7 @@ def test_the_aggregates_record_keeps_its_rows_and_findings() -> None:
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("model", "values"),
     [
@@ -240,6 +253,7 @@ NEW_REPORT_KINDS = (
 )
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 @pytest.mark.parametrize("value", NEW_REPORT_KINDS)
 def test_the_report_kind_has_the_values_of_pd_13(value: str) -> None:
     """PD-13: each new kind exists and has a `meaning` and a description."""
@@ -249,6 +263,7 @@ def test_the_report_kind_has_the_values_of_pd_13(value: str) -> None:
     assert permissible.meaning, f"{value} has a meaning"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_an_unknown_report_kind_is_refused() -> None:
     """Negative case of the table above."""
     with pytest.raises(ValueError):

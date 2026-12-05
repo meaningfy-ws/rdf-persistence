@@ -8,6 +8,12 @@ import yaml
 
 from tests.conftest import TESTS_ROOT_DIR
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "the feature tests in shards",
+)
+
 ROOT = TESTS_ROOT_DIR.parent
 MAKEFILE = (ROOT / "Makefile").read_text(encoding="utf-8")
 SHARD_JOB = "feature-shard"
@@ -79,6 +85,11 @@ def test_the_shard_matrix_lists_every_group_of_feature_splits(workflow, expected
     assert shard_matrix_problems(workflow, 3) == expected, "the matrix must list 1..FEATURE_SPLITS"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("run", "expected"),
     [
@@ -110,6 +121,12 @@ def test_ci_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:  # T
     ), "a shard runs its group"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a failing lint in CI",
+    confidence="medium",
+)
 def test_a_shard_uploads_its_coverage_and_results_even_when_it_fails() -> None:
     upload = next(
         step
@@ -169,6 +186,10 @@ def test_the_combine_job_waits_for_the_shards_and_checks_the_floor_once() -> Non
     ], "it combines the coverage and runs nothing else"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+)
 def test_every_run_step_of_the_pr_gate_is_a_make_target() -> None:
     assert run_step_problems(load_workflow("ci.yaml")) == [], "ci.yaml runs a tool directly"
 
@@ -193,6 +214,11 @@ def paths_ignore_problems(ignored: list[str]) -> list[str]:
     return problems
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a PR that changes the spine and the code",
+)
 @pytest.mark.parametrize(
     ("ignored", "expected"),
     [
@@ -209,11 +235,21 @@ def test_the_pr_gate_ignores_the_spine_and_never_code(ignored, expected) -> None
     assert paths_ignore_problems(ignored) == expected, "paths-ignore: the spine yes, code no"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a PR that changes only the spine",
+)
 def test_ci_yaml_does_not_run_for_a_spine_only_pull_request() -> None:  # TC 1.5-a
     for event, trigger in load_workflow("ci.yaml")[True].items():
         assert paths_ignore_problems(trigger["paths-ignore"]) == [], f"ci.yaml {event} paths-ignore"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a PR that changes only the spine",
+)
 @pytest.mark.parametrize("event", ["push", "pull_request"])
 def test_docs_yaml_runs_on_the_spine_and_checks_it(event: str) -> None:  # TC 1.5-c
     workflow = load_workflow("docs.yaml")
@@ -226,6 +262,11 @@ def test_docs_yaml_runs_on_the_spine_and_checks_it(event: str) -> None:  # TC 1.
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 @pytest.mark.parametrize("target", ["test-feature-ci", "coverage-combine-feature"])
 def test_each_feature_make_target_the_pr_gate_calls_exists(target: str) -> None:
     runs = " ".join(
@@ -315,6 +356,11 @@ A_RESTORE = {"uses": "actions/cache/restore@v4"}
 A_MAKE = {"run": "make test-unit-ci GROUP=1"}
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a sharded job restores the newest durations",
+)
 @pytest.mark.parametrize(
     ("steps", "expected"),
     [
@@ -332,6 +378,11 @@ def an_upload(**extra) -> dict:
     return {"uses": "actions/upload-artifact@v4", "with": {"name": "durations-unit-1"}, **extra}
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a failed shard",
+)
 @pytest.mark.parametrize(
     ("step", "expected"),
     [
@@ -358,6 +409,11 @@ def a_durations_job(**changes) -> dict:
     return {"jobs": {DURATIONS_JOB: job}}
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a failed shard",
+)
 @pytest.mark.parametrize(
     ("workflow", "expected"),
     [
@@ -385,6 +441,12 @@ def test_the_durations_job_merges_after_every_lane_and_saves(workflow, expected)
     assert durations_job_problems(workflow) == expected, "the durations job's shape"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "no saved durations",
+    confidence="medium",
+)
 @pytest.mark.parametrize("file", ["nightly.yaml", "ci.yaml", "generator.yaml"])
 def test_every_sharded_job_restores_the_newest_durations_before_it_splits(file: str) -> None:
     workflow = load_workflow(file)
@@ -400,6 +462,11 @@ def test_every_sharded_job_restores_the_newest_durations_before_it_splits(file: 
                 }, f"{file}: {name} restores the wrong cache"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "the nightly refreshes the durations",
+)
 def test_the_nightly_shards_every_lane_and_records_each_one() -> None:
     workflow = load_workflow("nightly.yaml")
     runs = {
@@ -421,6 +488,11 @@ def test_the_nightly_shards_every_lane_and_records_each_one() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "the nightly refreshes the durations",
+)
 def test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them() -> None:
     workflow = load_workflow("nightly.yaml")
     names = {
@@ -450,5 +522,10 @@ def test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them() -> No
     }, "it merges the lanes' durations"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_every_run_step_of_the_nightly_is_a_make_target() -> None:
     assert run_step_problems(load_workflow("nightly.yaml")) == [], "nightly.yaml runs a tool"

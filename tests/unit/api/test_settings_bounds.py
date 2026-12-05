@@ -13,6 +13,12 @@ from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSetting
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.adapters.redis_events import RedisEventBus
 
+pytestmark = pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
+
 ONE_YEAR = 31_536_000.0
 
 DURATIONS = [

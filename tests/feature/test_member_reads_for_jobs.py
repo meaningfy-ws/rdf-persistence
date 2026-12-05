@@ -22,6 +22,34 @@ from tests.scene import Scene
 from tests.toy import poetry
 from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "Trusted code acts as a principal without a token",
+    "a job lists the collections of an aggregate",
+)
+SPEC_SCENARIOS = {
+    "A job reads the members of a shelf, named and by rule, as Pia": pytest.mark.spec(
+        "rp-service-api",
+        "Trusted code acts as a principal without a token",
+        "a job reads the members of a collection as a member",
+    ),
+    "A job for a member who has left reads nothing": pytest.mark.spec(
+        "rp-service-api",
+        "Trusted code acts as a principal without a token",
+        "a principal who lost the tenant",
+    ),
+    "One of two shelves is hidden from Pia": pytest.mark.spec(
+        "rp-testkit",
+        "A test prohibits one aggregate for one principal",
+        "one of two collections hidden",
+    ),
+    "The members of the hidden shelf are refused": pytest.mark.spec(
+        "rp-testkit",
+        "A test prohibits one aggregate for one principal",
+        "the members of the hidden collection",
+    ),
+}
+
 scenarios("member_reads_for_jobs.feature")
 
 ADA, PIA = "ada", "rita"  # Pia is the scene's reader

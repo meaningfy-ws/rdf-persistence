@@ -50,9 +50,14 @@ from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 from tests.unit.activity_helpers import activities
 from tests.unit.api.tenant_requests import put_root, rename
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request"
+)
+
 # --- tenants ------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_a_valid_token_is_all_it_takes_to_create_a_tenant(service, client) -> None:
     response = await client.post("/libraries", json=TENANT_BODY, headers=service.bearer("anyone"))
     summary = TenantSummary.model_validate(response.json())
@@ -63,12 +68,16 @@ async def test_a_valid_token_is_all_it_takes_to_create_a_tenant(service, client)
     )
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_the_creator_is_a_librarian_of_the_new_tenant(scene) -> None:
     response = await scene.http.get(scene.tenant, headers=scene.headers("ada"))
     assert response.status_code == 200, "the root object"
     assert response.json()["city"] == "Ghent", "the root object"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_tenant_body_that_fails_the_class_is_a_422_naming_the_slot(service, client) -> None:
     body = {"label": "Ghent", "root": {"city": 5}}
     response = await client.post("/libraries", json=body, headers=service.bearer("ada"))
@@ -76,6 +85,9 @@ async def test_a_tenant_body_that_fails_the_class_is_a_422_naming_the_slot(servi
     assert "city" in (problem_of(response).detail or ""), "the slot is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 @pytest.mark.parametrize(
     "root",
     [
@@ -95,6 +107,7 @@ async def test_a_tenant_root_the_service_cannot_take_is_a_422(service, client, r
     )
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_a_tenant_root_with_another_label_is_a_422_and_creates_nothing(
     service, client
 ) -> None:
@@ -111,6 +124,7 @@ async def test_a_tenant_root_with_another_label_is_a_422_and_creates_nothing(
     assert await service.store.list_datasets() == before, "nothing was created"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database")
 async def test_a_refused_tenant_leaves_no_database_behind(service, client) -> None:
     before = await service.store.list_datasets()
     await client.post("/libraries", json={"label": "", "root": {}}, headers=service.bearer("ada"))
@@ -119,6 +133,9 @@ async def test_a_refused_tenant_leaves_no_database_behind(service, client) -> No
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 async def test_a_tenant_body_must_be_json(service, client) -> None:
     response = await client.post(
         "/libraries",
@@ -128,6 +145,7 @@ async def test_a_tenant_body_must_be_json(service, client) -> None:
     assert response.status_code == 415, "status"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
 async def test_the_listing_shows_a_caller_the_tenants_it_has_a_grant_in(scene) -> None:
     mine = Page.model_validate(
         (await scene.http.get("/libraries", headers=scene.headers("ada"))).json()
@@ -141,6 +159,7 @@ async def test_the_listing_shows_a_caller_the_tenants_it_has_a_grant_in(scene) -
     assert other.total == 0, "an outsider sees nothing"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_global_reader_lists_every_tenant(scene) -> None:
     page = Page.model_validate(
         (await scene.http.get("/libraries", headers=scene.headers("root", "admin"))).json()
@@ -148,6 +167,9 @@ async def test_a_global_reader_lists_every_tenant(scene) -> None:
     assert page.total == 1, "the global admin reads all"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant has one label", "a rename reaches the root", confidence="medium"
+)
 async def test_the_label_is_replaced_under_if_match_and_the_version_moves(scene) -> None:
     response = await scene.http.put(
         f"{scene.tenant}/label",
@@ -163,6 +185,7 @@ async def test_the_label_is_replaced_under_if_match_and_the_version_moves(scene)
     assert listing.items[0]["label"] == "Bruges", "the listing shows it"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_a_label_that_fails_the_pattern_is_a_422(scene) -> None:
     response = await scene.http.put(
         f"{scene.tenant}/label",
@@ -172,6 +195,7 @@ async def test_a_label_that_fails_the_pattern_is_a_422(scene) -> None:
     assert response.status_code == 422, "the label of every boundary has the same pattern"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_the_grants_are_read_with_the_etag_of_the_access_record(scene) -> None:
     response = await scene.http.get(f"{scene.tenant}/grants", headers=scene.headers("ada"))
     grants = GrantSet.model_validate(response.json())
@@ -182,6 +206,7 @@ async def test_the_grants_are_read_with_the_etag_of_the_access_record(scene) -> 
     assert response.headers["etag"] == scene.access_etag, "the record's version"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_a_grant_set_replaces_the_grants(scene) -> None:
     grants = GrantSet(
         grants=[Grant(assignee=principal_of("ada"), target=scene.tenant_iri, role="librarian")],
@@ -205,6 +230,12 @@ async def test_a_grant_set_replaces_the_grants(scene) -> None:
     assert refused.status_code == 403, "the new prohibition forbids deleting the tenant"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Setting grants checks their roles on every path",
+    "the same refusal on both paths",
+)
 @pytest.mark.parametrize(
     "grant",
     [
@@ -247,6 +278,7 @@ async def test_a_grant_set_the_check_could_not_honour_is_a_422_and_changes_nothi
     assert unchanged.headers["etag"] == scene.access_etag, "the access record is unchanged"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_a_grant_set_with_a_duplicate_key_is_a_422(scene) -> None:
     grant = {"assignee": principal_of("rita"), "target": scene.tenant_iri, "role": "reader"}
     response = await scene.http.put(
@@ -257,6 +289,7 @@ async def test_a_grant_set_with_a_duplicate_key_is_a_422(scene) -> None:
     assert response.status_code == 422, "two grants with one key"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", "create then delete")
 async def test_deleting_a_tenant_drops_it_and_everything_in_it(scene) -> None:
     response = await scene.http.delete(
         scene.tenant, headers=scene.headers("ada", **{"If-Match": scene.access_etag})
@@ -282,6 +315,9 @@ async def _ada_is_prohibited(scene: Scene, action: Action) -> str:
     return await scene.set_grants(grants)
 
 
+@pytest.mark.spec(
+    "rp-access", "Deleting a tenant is an administrative act", "a member tries to delete the tenant"
+)
 async def test_a_member_may_delete_a_book_but_not_the_tenant(scene) -> None:  # T-2
     etag = await ada_and_mia_are_members(scene)
     refused = await scene.http.delete(
@@ -301,6 +337,11 @@ async def test_a_member_may_delete_a_book_but_not_the_tenant(scene) -> None:  # 
     assert kept.status_code == 200, "and the tenant still reads"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Deleting a tenant is an administrative act",
+    "a Prohibition of delete no longer guards the tenant",
+)
 async def test_a_prohibition_of_administer_keeps_the_tenant(scene) -> None:  # T-3
     etag = await _ada_is_prohibited(scene, Action.ADMINISTER)
     refused = await scene.http.delete(
@@ -309,6 +350,11 @@ async def test_a_prohibition_of_administer_keeps_the_tenant(scene) -> None:  # T
     assert refused.status_code == 403, "administer is what deleting the tenant needs"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Deleting a tenant is an administrative act",
+    "a Prohibition of delete no longer guards the tenant",
+)
 async def test_a_prohibition_of_delete_leaves_the_tenant_deletable(scene) -> None:  # T-5
     etag = await _ada_is_prohibited(scene, Action.DELETE)
     book = await scene.http.delete(
@@ -320,6 +366,7 @@ async def test_a_prohibition_of_delete_leaves_the_tenant_deletable(scene) -> Non
     assert (book.status_code, deleted.status_code) == (403, 204), "delete guards books, not tenant"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_deleting_a_tenant_needs_if_match_and_the_current_version(scene) -> None:
     missing = await scene.http.delete(scene.tenant, headers=scene.headers("ada"))
     stale = await scene.http.delete(
@@ -328,6 +375,7 @@ async def test_deleting_a_tenant_needs_if_match_and_the_current_version(scene) -
     assert (missing.status_code, stale.status_code) == (428, 409), "428 without, 409 when stale"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "any version")
 async def test_a_book_is_replaced_under_if_match_star(scene) -> None:  # TC-18
     changed = {**DUNE_BODY, "label": "Dune Messiah"}
     response = await scene.http.put(
@@ -337,6 +385,7 @@ async def test_a_book_is_replaced_under_if_match_star(scene) -> None:  # TC-18
     assert response.json()["label"] == "Dune Messiah", "replaced"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_book_is_kept_when_if_match_lists_no_current_version(scene) -> None:  # TC-19
     response = await scene.http.delete(
         scene.book, headers=scene.headers("ada", **{"If-Match": '"v1", "v2"'})
@@ -346,6 +395,7 @@ async def test_a_book_is_kept_when_if_match_lists_no_current_version(scene) -> N
     assert kept.status_code == 200, "nothing deleted"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a list of versions")
 async def test_a_book_is_deleted_when_if_match_lists_its_current_version(scene) -> None:
     """rp-service-api, scenario "a list of versions": an old tag and the current one delete it."""
     response = await scene.http.delete(
@@ -357,6 +407,7 @@ async def test_a_book_is_deleted_when_if_match_lists_its_current_version(scene) 
     assert gone.status_code == 404, "the book is deleted"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", confidence="medium")
 async def test_the_grants_are_replaced_under_if_match_star(scene) -> None:  # TC-20
     grants = GrantSet.model_validate(
         (await scene.http.get(f"{scene.tenant}/grants", headers=scene.headers("ada"))).json()
@@ -369,6 +420,7 @@ async def test_the_grants_are_replaced_under_if_match_star(scene) -> None:  # TC
     assert response.status_code == 200, response.text
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a weak tag")
 async def test_a_weak_if_match_does_not_replace_a_book(scene) -> None:  # TC-21
     weak = f"W/{scene.book_etag}"
     response = await scene.http.put(
@@ -377,6 +429,7 @@ async def test_a_weak_if_match_does_not_replace_a_book(scene) -> None:  # TC-21
     assert response.status_code == 409, "a weak tag never matches (RFC 9110 strong comparison)"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_the_tenant_root_is_replaced_under_if_match(scene) -> None:
     body = {"label": "Ghent", "description": "New description.", "city": "Bruges"}
     response = await scene.http.put(
@@ -387,6 +440,7 @@ async def test_the_tenant_root_is_replaced_under_if_match(scene) -> None:
     assert response.headers["etag"] != scene.root_etag, "a new version"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_a_tenant_has_one_label_whichever_route_changes_it(scene) -> None:  # T-10
     renamed = await rename(scene, "B", scene.access_etag)
     assert renamed.status_code == 200, renamed.text
@@ -407,6 +461,7 @@ async def test_a_tenant_has_one_label_whichever_route_changes_it(scene) -> None:
     assert after.json()["label"] == "B", "the stale rename left the root"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_a_drifted_root_label_is_refused_until_a_rename_repairs_it(scene) -> None:  # T-11
     label = vocabulary.predicate("label")
     await scene.service.store.update(
@@ -429,6 +484,9 @@ async def test_a_drifted_root_label_is_refused_until_a_rename_repairs_it(scene) 
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "Any reader can learn the record's version", "a member renames the tenant"
+)
 async def test_the_root_read_carries_the_version_a_modifier_renames_with(scene) -> None:  # T-18
     await ada_and_mia_are_members(scene)
     root = await scene.http.get(scene.tenant, headers=scene.headers("mia"))
@@ -447,6 +505,7 @@ async def test_the_root_read_carries_the_version_a_modifier_renames_with(scene) 
     assert renamed.status_code == 200, renamed.text
 
 
+@pytest.mark.spec("rp-tenancy", "Any reader can learn the record's version")
 async def test_the_record_etag_of_the_root_equals_the_etag_of_the_grants(scene) -> None:  # T-19
     root = await scene.http.get(scene.tenant, headers=scene.headers("ada"))
     grants = await scene.http.get(f"{scene.tenant}/grants", headers=scene.headers("ada"))
@@ -454,6 +513,9 @@ async def test_the_record_etag_of_the_root_equals_the_etag_of_the_grants(scene) 
     assert root.headers[RECORD_ETAG] != root.headers["etag"], "it is not the root's version"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_the_tenant_root_cannot_change_its_id(scene) -> None:
     body = {"id": f"{SETTINGS.base}libraries/{NIL}1", "label": "G", "description": "d", "city": "x"}
     response = await scene.http.put(
@@ -465,6 +527,7 @@ async def test_the_tenant_root_cannot_change_its_id(scene) -> None:
 # --- aggregates ---------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_created_book_has_a_minted_iri_a_location_and_a_version(scene) -> None:
     response = await scene.http.post(
         f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers("ada")
@@ -490,6 +553,11 @@ def answered(state: str) -> str:
     return state.replace("https://example.org/ns/library/workflows/review/", "review:")
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a new book starts in draft",
+)
 async def test_a_created_book_starts_in_the_initial_state_of_its_workflow(scene) -> None:  # TC-76
     response = await scene.http.post(
         f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers("ada")
@@ -498,6 +566,9 @@ async def test_a_created_book_starts_in_the_initial_state_of_its_workflow(scene)
     assert response.json()["workflow_status"] == ANSWERED_DRAFT, "the body shows the state"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_created_in_another_state_is_a_403_and_stores_nothing(scene) -> None:  # TC-77
     listed = f"{scene.tenant}/books"
     before = (await scene.http.get(listed, headers=scene.headers("ada"))).json()["total"]
@@ -511,6 +582,11 @@ async def test_a_book_created_in_another_state_is_a_403_and_stores_nothing(scene
     assert after == before, "nothing was stored"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 async def test_a_put_cannot_change_the_state_of_a_book(scene) -> None:  # TC-78
     response = await scene.http.put(
         scene.book,
@@ -527,6 +603,9 @@ async def test_a_put_cannot_change_the_state_of_a_book(scene) -> None:  # TC-78
     ), "the book is in draft and unchanged"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:  # TC-79
     response = await scene.http.put(
         scene.book,
@@ -538,6 +617,9 @@ async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events", "a generic replace"
+)
 async def test_a_generic_put_of_a_book_records_one_replace_for_the_caller(scene) -> None:
     response = await scene.http.put(
         scene.book,
@@ -556,6 +638,7 @@ async def test_a_generic_put_of_a_book_records_one_replace_for_the_caller(scene)
     assert [i.entity for i in replace.invalidations] == [scene.book_iri], "and the old one ended"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 @pytest.mark.parametrize(("state", "found"), [(DRAFT, True), (ACCEPTED, False)])
 async def test_a_listing_filters_the_books_by_their_state(scene, state: str, found: bool) -> None:
     """A review queue over HTTP: the generic listing takes the state's IRI as a filter."""
@@ -568,6 +651,11 @@ async def test_a_listing_filters_the_books_by_their_state(scene, state: str, fou
     assert set(states) <= {answered(state)}, "and only books in the state asked"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class",
+)
 async def test_a_shelf_with_a_member_of_the_wrong_class_is_a_422_and_stores_nothing(scene) -> None:
     """TC-21: the generic route passes the collection guard; the member is a book, not a shelf."""
     body = {
@@ -588,6 +676,7 @@ async def test_a_shelf_with_a_member_of_the_wrong_class_is_a_422_and_stores_noth
     assert listed.json()["total"] == 0, "nothing was stored"
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_book_sent_with_an_iri_on_create_is_refused(scene) -> None:
     body = {**DUNE_BODY, "id": f"{SETTINGS.base}libraries/{NIL}1/books/{NIL}2"}
     response = await scene.http.post(
@@ -598,6 +687,7 @@ async def test_a_book_sent_with_an_iri_on_create_is_refused(scene) -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_read_returns_what_was_created(scene) -> None:
     response = await scene.http.get(scene.book, headers=scene.headers("ada"))
     book = response.json()
@@ -608,6 +698,9 @@ async def test_a_read_returns_what_was_created(scene) -> None:
     assert response.headers["etag"] == scene.book_etag, "the version of the create"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_read_of_a_book_that_does_not_exist_is_a_404_problem(scene) -> None:
     response = await scene.http.get(f"{scene.tenant}/books/{NIL}9", headers=scene.headers("ada"))
     assert (response.status_code, problem_of(response).type) == (404, f"{PROBLEMS}not-found"), (
@@ -615,6 +708,7 @@ async def test_a_read_of_a_book_that_does_not_exist_is_a_404_problem(scene) -> N
     )
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_replace_changes_the_book_and_moves_its_version(scene) -> None:
     changed = {**DUNE_BODY, "label": "Dune Messiah"}
     response = await scene.http.put(
@@ -628,6 +722,9 @@ async def test_a_replace_changes_the_book_and_moves_its_version(scene) -> None:
     ] == "Dune Messiah", "stored"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_replace_may_repeat_the_id_of_the_book(scene) -> None:
     current = (await scene.http.get(scene.book, headers=scene.headers("ada"))).json()
     response = await scene.http.put(
@@ -636,6 +733,7 @@ async def test_a_replace_may_repeat_the_id_of_the_book(scene) -> None:
     assert response.status_code == 200, "what a read returns, a replace takes back"
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_replace_with_another_id_is_refused_and_changes_nothing(scene) -> None:
     other_id = f"{scene.tenant_iri}/books/{NIL}7"
     response = await scene.http.put(
@@ -651,6 +749,9 @@ async def test_a_replace_with_another_id_is_refused_and_changes_nothing(scene) -
     ] == scene.book_etag, "unchanged"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_replace_of_a_book_that_does_not_exist_does_not_create_it(scene) -> None:
     missing = f"{scene.tenant}/books/{NIL}9"
     response = await scene.http.put(
@@ -659,6 +760,7 @@ async def test_a_replace_of_a_book_that_does_not_exist_does_not_create_it(scene)
     assert response.status_code == 404, "a PUT replaces; it does not create (IRIs are minted)"
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 @pytest.mark.parametrize(
     "body",
     [
@@ -680,6 +782,9 @@ async def test_a_book_that_fails_its_shape_is_a_422_and_writes_nothing(scene, bo
     assert len(scene.service.store.sent("update")) == writes, "validation comes before the store"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 async def test_a_body_that_is_not_json_is_a_422(scene) -> None:
     response = await scene.http.post(
         f"{scene.tenant}/books",
@@ -689,6 +794,7 @@ async def test_a_body_that_is_not_json_is_a_422(scene) -> None:
     assert response.status_code == 422, "the parse error is the caller's"
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_delete_removes_the_book(scene) -> None:
     response = await scene.http.delete(
         scene.book, headers=scene.headers("ada", **{"If-Match": scene.book_etag})
@@ -700,6 +806,7 @@ async def test_a_delete_removes_the_book(scene) -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_an_unknown_aggregate_type_is_a_404(scene) -> None:
     response = await scene.http.post(
         f"{scene.tenant}/gazettes", json=DUNE_BODY, headers=scene.headers("ada")
@@ -709,11 +816,20 @@ async def test_an_unknown_aggregate_type_is_a_404(scene) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "One generic router serves every aggregate type",
+    "a new class in the model",
+    confidence="medium",
+)
 async def test_the_scan_type_is_served_beside_the_book(scene) -> None:
     response = await scene.http.get(f"{scene.tenant}/scans/{NIL}1", headers=scene.headers("ada"))
     assert response.status_code == 404, "the route exists; the scan does not"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_the_access_record_has_no_generic_route(scene) -> None:
     for path in (f"{scene.tenant}/access", f"{scene.tenant}/access/{NIL}1"):
         assert (await scene.http.get(path, headers=scene.headers("ada"))).status_code == 404, path
@@ -722,6 +838,12 @@ async def test_the_access_record_has_no_generic_route(scene) -> None:
 # --- representations -----------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", "Plain JSON by default, RDF serialisations on request")
+@pytest.mark.spec(
+    "rp-service-api",
+    "The JSON-LD context link is built from the service's base",
+    "the link is the base and the context file",
+)
 async def test_plain_json_points_at_the_context_by_a_link_header(scene) -> None:
     response = await scene.http.get(scene.book, headers=scene.headers("ada"))
     link = response.headers["link"]
@@ -732,6 +854,7 @@ async def test_plain_json_points_at_the_context_by_a_link_header(scene) -> None:
     assert "@context" not in response.json(), "the context is linked, not inlined"
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published")
 async def test_the_linked_context_is_served_without_a_token(scene) -> None:
     response = await scene.http.get("/context.jsonld")
     assert response.status_code == 200, "JSON-LD"
@@ -755,6 +878,11 @@ async def test_turtle_is_served_on_request(scene) -> None:
     assert len(graph) > 5, "the book as triples"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book in every RDF serialisation",
+)
 @pytest.mark.parametrize("media_type", REPRESENTATIONS)
 async def test_a_book_is_served_in_each_representation_asked_for(
     scene, media_type
@@ -773,6 +901,11 @@ async def test_a_book_is_served_in_each_representation_asked_for(
     assert_isomorphic(triples, Graph().parse(data=turtle.text, format="turtle"))
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "N-Quads name the aggregate's graph",
+)
 @pytest.mark.parametrize("media_type", DATASET_REPRESENTATIONS)
 async def test_a_book_as_a_dataset_is_in_the_graph_of_the_book(scene, media_type) -> None:  # TC-56
     response = await scene.http.get(scene.book, headers=scene.headers("ada", Accept=media_type))
@@ -783,6 +916,11 @@ async def test_a_book_as_a_dataset_is_in_the_graph_of_the_book(scene, media_type
     assert str(vocabulary.VERSION) not in response.text, "no internal slot"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "N-Quads name the aggregate's graph",
+)
 async def test_the_tenant_root_as_n_quads_is_in_the_graph_it_was_read_from(scene) -> None:  # TC-57
     response = await scene.http.get(scene.tenant, headers=scene.headers("ada", Accept=N_QUADS))
     assert response.status_code == 200, response.text
@@ -807,6 +945,9 @@ async def test_a_create_and_a_replace_answer_in_n_quads_when_asked(scene) -> Non
     assert replaced.headers["content-type"].split(";")[0] == N_QUADS, "replaced, as N-Quads"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", "a listing in N-Quads"
+)
 async def test_a_listing_cannot_be_asked_for_in_n_quads(scene) -> None:  # TC-59
     response = await scene.http.get(
         f"{scene.tenant}/books", headers=scene.headers("ada", Accept=N_QUADS)
@@ -982,12 +1123,16 @@ WHO = {
 CASES = [(who, route, status) for who, row in MATRIX.items() for route, status in row.items()]
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 def test_the_matrix_has_a_cell_for_every_route_and_caller() -> None:
     assert {tuple(sorted(row)) for row in MATRIX.values()} == {tuple(sorted(ROUTES))}, (
         "every caller, every route"
     )
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 @pytest.mark.parametrize(("who", "route", "status"), CASES, ids=[f"{w}: {r}" for w, r, _ in CASES])
 @pytest.mark.slow
 async def test_each_route_asks_for_its_action(scene, who, route, status) -> None:
@@ -1000,6 +1145,7 @@ async def test_each_route_asks_for_its_action(scene, who, route, status) -> None
     assert response.status_code == status, f"{who} on '{route}': {response.text}"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_prohibition_beats_a_role(scene) -> None:
     grants = GrantSet(
         grants=[Grant(assignee=principal_of("ada"), target=scene.tenant_iri, role="librarian")],
@@ -1026,6 +1172,7 @@ async def test_a_prohibition_beats_a_role(scene) -> None:
 # --- reads tell the caller what it may do (PD-10) ---------------------------------------------------
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
 @pytest.mark.parametrize(
     ("who", "allowed"),
     [
@@ -1044,6 +1191,9 @@ async def test_the_tenant_read_lists_what_the_caller_may_do(scene, who, allowed)
     assert response.headers.get(ALLOWED_ACTIONS) == allowed, f"{who} on the tenant"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Reads tell the caller what it may do", "a member reads the tenant and a book"
+)
 async def test_the_aggregate_read_lists_what_the_caller_may_do(scene) -> None:  # T-29
     await everyone_has_a_role(scene)
     response = await scene.http.get(scene.book, headers=scene.headers("mia"))
@@ -1077,6 +1227,7 @@ async def hold_roles_on_the_book(scene) -> None:
     )
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate", "the header")
 async def test_the_aggregate_read_lists_the_roles_the_caller_holds(scene) -> None:  # T12
     await hold_roles_on_the_book(scene)
     response = await scene.http.get(scene.book, headers=scene.headers("mia"))
@@ -1086,12 +1237,14 @@ async def test_the_aggregate_read_lists_the_roles_the_caller_holds(scene) -> Non
     )
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate")
 async def test_a_token_role_the_roles_file_defines_is_among_the_roles_held(scene) -> None:  # T12
     await hold_roles_on_the_book(scene)
     response = await scene.http.get(scene.book, headers=scene.headers("mia", "admin"))
     assert response.headers.get(HELD_ROLES) == "admin,editor,reader", "RISK-4: its own token roles"
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate")
 async def test_a_caller_holding_no_role_gets_an_empty_value(scene) -> None:  # T12, E11
     await hold_roles_on_the_book(scene)
     response = await scene.http.get(scene.book, headers=scene.headers("nina"))
@@ -1099,12 +1252,16 @@ async def test_a_caller_holding_no_role_gets_an_empty_value(scene) -> None:  # T
     assert response.headers.get(HELD_ROLES) == "", "the header is there, and empty"
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate")
 async def test_a_refused_read_carries_no_held_roles(scene) -> None:  # T12
     refused = await scene.http.get(scene.book, headers=scene.headers("omar"))
     assert refused.status_code in {403, 404}, "the outsider is refused as before"
     assert HELD_ROLES not in refused.headers, "a refusal says nothing of the roles held"
 
 
+@pytest.mark.spec(
+    "rp-access", "A caller learns the roles it holds on an aggregate", confidence="medium"
+)
 def test_held_roles_are_documented_wherever_allowed_actions_are(service) -> None:  # T13
     document = service.app.openapi()
     declared = {
@@ -1121,6 +1278,7 @@ def test_held_roles_are_documented_wherever_allowed_actions_are(service) -> None
     )
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
 async def test_a_refused_read_carries_no_allowed_actions(scene) -> None:  # T-30
     book_graph = str(graph_iri(scene.book_iri))
     await everyone_has_a_role(
@@ -1132,6 +1290,7 @@ async def test_a_refused_read_carries_no_allowed_actions(scene) -> None:  # T-30
     assert ALLOWED_ACTIONS not in refused.headers, "a refusal says nothing of what is allowed"
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
 async def test_a_prohibition_takes_its_action_off_the_list(scene) -> None:  # T-30
     book_graph = str(graph_iri(scene.book_iri))
     await everyone_has_a_role(
@@ -1146,6 +1305,7 @@ async def test_a_prohibition_takes_its_action_off_the_list(scene) -> None:  # T-
     assert tenant.headers.get(ALLOWED_ACTIONS) == "read, modify", "the tenant is unaffected"
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
 async def test_the_listing_items_carry_what_the_tenant_read_answers(scene) -> None:  # T-31
     await everyone_has_a_role(scene)
     for who in ("ada", "mia", "rita"):
@@ -1163,6 +1323,7 @@ async def test_the_listing_items_carry_what_the_tenant_read_answers(scene) -> No
         assert listed == header, f"{who}: the listing says what the read says"
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
 async def test_a_created_tenant_summary_leaves_allowed_actions_empty(service, client) -> None:
     response = await client.post("/libraries", json=TENANT_BODY, headers=service.bearer("ada"))
     assert response.status_code == 201, response.text
@@ -1174,6 +1335,11 @@ async def test_a_created_tenant_summary_leaves_allowed_actions_empty(service, cl
 # --- the three representations of one book describe the same triples --------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book three ways",
+)
 async def test_the_three_representations_of_a_book_are_the_same_triples(scene) -> None:
     context = scene.service.kit.documents.context
 
@@ -1214,6 +1380,9 @@ async def _empty_grants(scene: Scene) -> httpx.Response:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes", "the last owner is kept"
+)
 async def test_a_refusing_grant_validator_is_a_422_and_the_record_keeps_its_etag() -> None:  # T-20
     async with _scene_validated(grant_validators=[keep_a_librarian]) as scene:
         refused = await _empty_grants(scene)
@@ -1236,6 +1405,7 @@ def _not_valid(old, new, who) -> None:
         Page.model_validate({"items": "x"})  # raises pydantic's ValidationError
 
 
+@pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
 async def test_a_validator_bug_is_a_500_and_a_pydantic_error_a_422_and_nothing_is_written() -> (
     None
 ):  # T-23
@@ -1262,6 +1432,7 @@ def _no_root_city_bruges(old, new, who) -> None:
         raise InvalidBody("no Bruges")
 
 
+@pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
 async def test_a_refusing_root_validator_on_a_root_put_leaves_the_root_unchanged() -> None:  # T-22
     async with _scene_validated(root_validators=[_no_root_city_bruges]) as scene:
         body = {"label": "Ghent", "description": "Books for all.", "city": "Bruges"}
@@ -1281,6 +1452,7 @@ async def test_a_refusing_root_validator_on_a_root_put_leaves_the_root_unchanged
         assert allowed.status_code == 200, "a body the validator accepts is stored"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
 async def test_a_root_validator_on_a_root_put_sees_the_stored_root_and_the_body() -> None:  # T-22
     seen: list[tuple] = []
     async with _scene_validated(root_validators=[lambda *args: seen.append(args)]) as scene:
@@ -1309,6 +1481,7 @@ def _http_403(old, new, who) -> None:
         raise HTTPException(status_code=403)
 
 
+@pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
 @pytest.mark.slow
 async def test_a_validator_that_returns_a_value_or_raises_forbidden_is_a_500_and_nothing_is_written() -> (
     None
@@ -1324,6 +1497,12 @@ async def test_a_validator_that_returns_a_value_or_raises_forbidden_is_a_500_and
             assert grants.headers["etag"] == scene.access_etag, "nothing written"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on tenant writes",
+    "a root rule on create",
+    confidence="medium",
+)
 async def test_a_refusal_on_create_is_a_422_with_its_detail_and_no_tenant_is_listed() -> None:
     def refuse(old, new, who) -> None:
         raise InvalidBody("no such library")
@@ -1344,6 +1523,9 @@ async def test_a_refusal_on_create_is_a_422_with_its_detail_and_no_tenant_is_lis
 # --- unique keys across aggregates ----------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A key clash is a problem of its own type", "a create with a taken key"
+)
 async def test_a_second_book_with_a_taken_isbn_is_a_key_conflict_without_detail(
     scene,
 ) -> None:  # TC-31
@@ -1359,6 +1541,11 @@ async def test_a_second_book_with_a_taken_isbn_is_a_key_conflict_without_detail(
     assert len(listing.json()["items"]) == 1, "one book with that isbn"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A key clash is a problem of its own type",
+    "a stale replace stays a version conflict",
+)
 async def test_a_stale_replace_that_also_clashes_is_a_version_conflict(scene) -> None:  # TC-32
     taken = {**DUNE_BODY, "isbn": "1"}
     await scene.http.post(f"{scene.tenant}/books", json=taken, headers=scene.headers("ada"))
@@ -1370,6 +1557,7 @@ async def test_a_stale_replace_that_also_clashes_is_a_version_conflict(scene) ->
     )
 
 
+@pytest.mark.spec("rp-tenancy", "The application keeps its own aggregates outside any tenant")
 async def test_an_application_class_has_no_tenant_route(scene) -> None:
     """TC-13: ``Template`` is an application class; the tenant router has no such path."""
     response = await scene.http.get(f"{scene.tenant}/templates", headers=scene.headers("ada"))

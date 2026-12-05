@@ -25,6 +25,44 @@ from tests.unit.api.cascade_shelves import (
     stored_author,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a cascade whose only referrers go with it",
+)
+SPEC_SCENARIOS = {
+    "A delete with members that is not well asked deletes nothing": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "an unknown cascade",
+    ),
+    "A member held from outside stops everything": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "a member in use refuses the whole cascade",
+    ),
+    "A member only the service writes stops everything": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "a member the service writes",
+    ),
+    "A member the caller may not delete stops everything": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "a member the caller may not delete",
+    ),
+    "The shelf and its books go together": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "a shelf goes with its books",
+    ),
+    "Without asking for the members, they stay": pytest.mark.spec(
+        "rp-service-api",
+        "A collection is deleted with its members on request",
+        "a plain delete keeps the members",
+    ),
+}
+
 scenarios("collection_cascade.feature")
 
 # How a request is asked: (query, If-Match), the version being "current", none or a stale one.

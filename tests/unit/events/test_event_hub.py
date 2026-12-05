@@ -2,9 +2,13 @@
 
 import asyncio
 
+import pytest
+
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import CLOSED, EventHub
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+
+pytestmark = pytest.mark.spec("rp-events")
 
 TENANT = "https://lib.example/tenant/a"
 OTHER = "https://lib.example/tenant/b"
@@ -111,6 +115,12 @@ def test_a_subscriber_is_removed_when_the_reader_fails():
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "The hub tells who follows a tenant and what they have not taken",
+    "a stream follows",
+    part=True,
+)
 def test_a_stream_follows_a_tenant_and_no_other():
     async def scenario():
         hub = EventHub()
@@ -124,6 +134,11 @@ def test_a_stream_follows_a_tenant_and_no_other():
     assert hub.followers(TENANT) == 0, "the stream that left is no longer counted"
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "The hub tells who follows a tenant and what they have not taken",
+    "offered and not taken",
+)
 def test_the_backlog_is_what_was_offered_and_not_taken():
     async def scenario():
         hub = EventHub()
@@ -141,6 +156,9 @@ def test_the_backlog_is_what_was_offered_and_not_taken():
     assert taken == 0, "the backlog is empty once the stream took both"
 
 
+@pytest.mark.spec(
+    "rp-events", "The hub tells who follows a tenant and what they have not taken", "a closed queue"
+)
 def test_a_closed_follower_is_neither_a_follower_nor_a_backlog():
     async def scenario():
         hub = EventHub(events=EventSettings(hub_queue_size=2))

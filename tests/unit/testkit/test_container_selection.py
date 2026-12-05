@@ -4,6 +4,8 @@ import pytest
 
 from rdf_persistence.testkit.markers import containers_for
 
+pytestmark = pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
+
 
 @pytest.mark.parametrize(
     ("markers", "expected"),

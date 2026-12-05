@@ -50,6 +50,11 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+)
+
 B1, B2, B3, B5 = (book_iri(n) for n in (1, 2, 3, 5))
 S1, S2 = shelf_iri(1), shelf_iri(2)
 A, B = shelf_iri(3), shelf_iri(4)
@@ -134,6 +139,11 @@ def refs(found: ReferrerList) -> list[tuple[str, str, str]]:
     return [(r.referrer, r.referrer_class, r.referrer_slot) for r in found.referrers or []]
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A session lists the referrers of a resource",
+    "two books on the same shelf",
+)
 async def test_a_resource_lists_the_aggregates_that_point_at_it(session, collaboration):
     await put_book(session, B1, shelf=S1)
     await put_book(session, B2, shelf=S1)
@@ -143,6 +153,11 @@ async def test_a_resource_lists_the_aggregates_that_point_at_it(session, collabo
     assert found.hidden_count == 0, "ada may read both"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "a hidden referrer",
+)
 async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(session, collaboration):
     await put_book(session, B1, shelf=S1)
     await put_book(session, B2, shelf=S1)
@@ -153,6 +168,7 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(sessi
     assert B2 not in found.model_dump_json(), "and never named"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
 async def test_root_texts_answers_the_labels_of_stored_roots_on_the_real_store(session):  # T12
     label = URIRef("https://example.org/ns/library#label")
     for iri, text in ((B1, "Dune"), (B2, None)):
@@ -164,6 +180,9 @@ async def test_root_texts_answers_the_labels_of_stored_roots_on_the_real_store(s
     assert found == {B1: "Dune"}, "the labelled root only: b2 states none, b3 is not stored"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", "narrowed by slot"
+)
 async def test_a_slot_narrows_the_referrers(session, collaboration):
     await put_book(session, B1)
     await put_book(session, B3, sequel_of=B1)
@@ -176,6 +195,11 @@ async def test_a_slot_narrows_the_referrers(session, collaboration):
     assert refs(found) == [(B3, "Book", "sequel_of")], "the note's about is left out"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "narrowing does not change the hidden count",
+)
 async def test_narrowing_does_not_change_the_hidden_count(session, collaboration):
     await put_book(session, B1, shelf=S1)
     await put_book(session, B2, shelf=S1)
@@ -221,6 +245,11 @@ def as_ada(collaboration):
     return collaboration(caller(principal=ADA), held(role("librarian")))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a shelf of books",
+)
 async def test_a_shelf_of_stored_books_is_saved_and_the_books_are_untouched(
     session, collaboration
 ):  # TC-15
@@ -235,6 +264,11 @@ async def test_a_shelf_of_stored_books_is_saved_and_the_books_are_untouched(
     assert before == [await version_of(session, i) for i in (B1, B2)], "the books are untouched"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Membership can be given by a stored rule",
+    "a new matching book appears",
+)
 async def test_a_rule_shelf_gains_a_newly_saved_poetry_book(session, collaboration):  # TC-23
     await put(session, a_shelf(S1, membership_rule=poetry()))
     await put_genre_book(session, B5, Genre.POETRY)
@@ -243,6 +277,9 @@ async def test_a_rule_shelf_gains_a_newly_saved_poetry_book(session, collaborati
     assert found.member_iris == [B5], "the poetry book, not the fiction one"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Collections can contain collections", "nested shelves"
+)
 async def test_nested_shelves_are_read_deeply(session, collaboration):  # TC-26
     await put_genre_book(session, B1)
     await put(session, a_shelf(B, member_class="Book", has_part=[B1]))
@@ -257,6 +294,11 @@ def nesting(iri: str, *members: str):
     return shelf(iri, nests=True).model_copy(update={"has_part": list(members) or None})
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a deep read lists no sub-collections",
+)
 async def test_a_deep_read_of_a_three_level_tree_lists_every_item_and_no_sub_collection(
     session, collaboration
 ):
@@ -271,6 +313,9 @@ async def test_a_deep_read_of_a_three_level_tree_lists_every_item_and_no_sub_col
     assert found.hidden_count == 0, "the sub-shelves are structure, not hidden"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind", "racing saves"
+)
 async def test_two_saves_that_together_close_a_cycle_commit_one_and_conflict_the_other(
     store, database, rules, session
 ):
@@ -304,6 +349,11 @@ async def member_class_of(session: Session, iri: str) -> set[str]:
     return {str(c) for c in values[v.MEMBER_CLASS]}
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a new holder races a member-class change",
+)
 @pytest.mark.parametrize(
     ("scenario", "member_class"),
     [
@@ -365,6 +415,7 @@ async def test_a_member_class_change_races_a_new_holder_on_the_real_store(
     assert await member_class_of(session, B) == {member_class}, "B's member class is as expected"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections", "a cycle")
 async def test_a_deep_read_of_shelves_that_hold_each_other_ends(session, collaboration):  # TC-27
     await put(session, a_shelf(A, member_class="Shelf"))
     await put(session, a_shelf(B, member_class="Shelf", has_part=[A]))
@@ -425,6 +476,11 @@ async def test_a_rule_member_regenred_before_the_heads_fails_the_match_guard(
     assert await stored(session, B3), "and b3: nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a cascade refused for one member",
+)
 async def test_a_member_the_caller_may_not_delete_refuses_the_cascade(session, collaboration):
     await put_genre_book(session, B1)
     await put_genre_book(session, B2)
@@ -467,6 +523,9 @@ async def test_a_cascade_of_the_most_members_a_commit_holds_is_one_request(
     assert not await session.heads([S1, *books]), "the shelf and every book are gone"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_the_collections_of_a_book_among_fifty_rule_shelves(session, collaboration):  # IT-05
     await put_genre_book(session, B3, Genre.POETRY)
     shelves = [shelf_iri(100 + n) for n in range(50)]
@@ -503,6 +562,7 @@ async def comments_on(session: Session, iri: str) -> list[str]:
     return sorted(await session.graphs_with(v.HAS_TARGET, URIRef(iri)))
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
 async def test_a_comment_leaves_its_target_untouched(session, collaboration):  # IT-06, TC-50
     await put_book(session, B1)
     before = await version_of(session, B1)
@@ -515,6 +575,11 @@ async def test_a_comment_leaves_its_target_untouched(session, collaboration):  #
     assert stored.motivated_by == Motivation.COMMENTING, "as a comment, not a reply"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "A thread shows only what the caller's roles may see",
+    "an audience the caller is not in",
+)
 async def test_a_comment_for_librarians_is_not_in_a_readers_thread(session, collaboration):  # TC-52
     await put_book(session, B1)
     c = await as_reviewer(collaboration, ADA).comment(B1, "for librarians", audience=["librarian"])
@@ -523,6 +588,7 @@ async def test_a_comment_for_librarians_is_not_in_a_readers_thread(session, coll
     assert [x.id for x in await librarian.thread(B1)] == [c], "ada, a librarian, sees it"
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
 async def test_a_reply_names_its_parent_and_is_a_reply(session, collaboration):  # TC-53
     await put_book(session, B1)
     c2 = await as_reviewer(collaboration).comment(B1, "nice")
@@ -534,6 +600,9 @@ async def test_a_reply_names_its_parent_and_is_a_reply(session, collaboration): 
     assert reply.motivated_by == Motivation.REPLYING, "and says it replies"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", "deleting the target"
+)
 async def test_removing_an_aggregate_removes_the_comments_on_it_only(
     store, session, collaboration
 ):  # IT-07, TC-61
@@ -548,6 +617,7 @@ async def test_removing_an_aggregate_removes_the_comments_on_it_only(
     assert await stored(session, on_b1), "the comment on b1 stays"
 
 
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 async def test_a_remove_leaves_an_aggregate_of_another_class_that_links_to_it(
     session, collaboration
 ):
@@ -559,6 +629,7 @@ async def test_a_remove_leaves_an_aggregate_of_another_class_that_links_to_it(
     assert await comments_on(session, B1) == [], "the comment on b1 went with it"
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate", confidence="medium")
 async def test_a_comment_races_the_removal_of_its_target_and_loses(
     store, session, collaboration, monkeypatch
 ):  # TC-62 on Fuseki
@@ -580,6 +651,7 @@ async def test_a_comment_races_the_removal_of_its_target_and_loses(
     assert await comments_on(session, B1) == [], "no comment is stored"
 
 
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 @pytest.mark.slow
 async def test_a_target_with_many_comments_is_removed_with_them_in_one_request(
     store, session, monkeypatch
@@ -629,6 +701,9 @@ async def go(who: Collaboration, session: Session, to: str, iri: str = B1, **mor
     return await who.transition(iri, to, if_version=await version_of(session, iri), **more)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", "an allowed transition"
+)
 async def test_a_librarian_moves_a_book_and_gets_the_new_version(session, collaboration):  # TC-82
     await put_book(session, B1)
     first = await version_of(session, B1)
@@ -638,6 +713,9 @@ async def test_a_librarian_moves_a_book_and_gets_the_new_version(session, collab
     assert new != first, "and it is a new one"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history of a book"
+)
 async def test_two_principals_move_a_book_and_each_move_is_recorded(
     store, database, rules, session, collaboration
 ):  # TC-87
@@ -673,6 +751,11 @@ async def test_two_principals_move_a_book_and_each_move_is_recorded(
     assert second.transition_comment is None, "the second has none"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "A transition with a comment posts it into the thread",
+    "a review decision in the thread",
+)
 async def test_a_move_with_a_comment_is_one_request_and_the_comment_ends_the_thread(
     store, session, collaboration, monkeypatch
 ):  # TC-88
@@ -689,6 +772,7 @@ async def test_a_move_with_a_comment_is_one_request_and_the_comment_ends_the_thr
     assert fine.comment_audience is None, "for everyone who reads"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_a_stale_version_stores_no_state_no_record_and_no_comment(session, collaboration):
     await put_book(session, B1)
     with pytest.raises(Conflict):
@@ -700,6 +784,11 @@ async def test_a_stale_version_stores_no_state_no_record_and_no_comment(session,
     assert await comments_on(session, B1) == [], "no comment"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 async def test_a_plain_replace_cannot_change_the_state_on_a_guarded_session(session):
     await put_book(session, B1)
     moved = dune(B1, chapters=1, workflow_status=ACCEPTED)
@@ -710,6 +799,9 @@ async def test_a_plain_replace_cannot_change_the_state_on_a_guarded_session(sess
     assert await status_of(session, B1) == [DRAFT], "b1 stays in draft"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history outlives the book"
+)
 async def test_removing_a_moved_book_removes_its_comments_and_keeps_its_transitions_in_one_request(
     store, session, collaboration, monkeypatch
 ):  # IT-10, TC-44

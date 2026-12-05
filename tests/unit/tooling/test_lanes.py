@@ -12,6 +12,11 @@ from rdf_persistence_test_control.run_queue import workers
 from tests.changed import IGNORES
 from tests.conftest import TESTS_ROOT_DIR
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+)
+
 MAKEFILE = (TESTS_ROOT_DIR.parent / "Makefile").read_text(encoding="utf-8")
 SELECTION = re.compile(r'-m "([^"]+)"')
 MAX_RECIPE_LINES = 15
@@ -74,6 +79,7 @@ def expanded(text: str) -> str:
     return text
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_expanded_replaces_a_defined_variable_and_leaves_an_unknown_one() -> None:
     assert expanded("-m $(NOT_QUARANTINE) $(UNKNOWN_NAME)").startswith("-m and not quarantine"), (
         "a defined variable is replaced"
@@ -81,6 +87,7 @@ def test_expanded_replaces_a_defined_variable_and_leaves_an_unknown_one() -> Non
     assert expanded("$(UNKNOWN_NAME)") == "$(UNKNOWN_NAME)", "an unknown variable is left alone"
 
 
+@pytest.mark.spec("rp-developer-checks", "A flaky test is quarantined, not retried")
 @pytest.mark.parametrize("lane", LANES)
 def test_lane_selection_excludes_quarantine(lane: str) -> None:
     selections = SELECTION.findall(expanded("\n".join(recipe_of(lane))))
@@ -91,16 +98,21 @@ def test_lane_selection_excludes_quarantine(lane: str) -> None:
             assert selection.startswith("("), f"{lane} needs parentheses: {selection!r}"
 
 
+@pytest.mark.spec("rp-developer-checks", "A flaky test is quarantined, not retried")
 @pytest.mark.parametrize("target", [*LANES, "test-changed", "mutation"])
 def test_recipe_stays_within_the_line_budget(target: str) -> None:
     assert len(recipe_of(target)) <= MAX_RECIPE_LINES, f"{target} recipe is too long"
 
 
+@pytest.mark.spec("rp-developer-checks", "A flaky test is quarantined, not retried")
 def test_quarantine_marker_is_registered() -> None:
     ini = (TESTS_ROOT_DIR.parent / "pytest.ini").read_text(encoding="utf-8")
     assert "quarantine:" in ini, "pytest.ini does not register the quarantine marker"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The unit and feature lanes run on the queue's worker count"
+)
 @pytest.mark.parametrize("lane", PARALLEL_LANES)
 def test_every_parallel_lane_distributes_by_group(lane: str) -> None:
     recipe = "\n".join(recipe_of(lane))
@@ -111,6 +123,9 @@ def test_every_parallel_lane_distributes_by_group(lane: str) -> None:
     assert not WORKERS.search(recipe), f"{lane} carries its own -n"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The unit and feature lanes run on the queue's worker count"
+)
 def test_a_lane_that_names_workers_is_in_the_parallel_list() -> None:
     named = [lane for lane in LANES if WORKERS.search(expanded("\n".join(recipe_of(lane))))]
 
@@ -120,6 +135,11 @@ def test_a_lane_that_names_workers_is_in_the_parallel_list() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The unit and feature lanes run on the queue's worker count",
+    confidence="medium",
+)
 def test_the_test_target_runs_the_three_lanes() -> None:
     """generator-package PD-10: ``make test`` is the library's unit and feature lanes and the generator's."""
     recipe = expanded("\n".join(recipe_of(AGGREGATE_LANE)))
@@ -155,6 +175,13 @@ def test_the_library_lanes_leave_the_generators_tests_to_their_own_lane() -> Non
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+)
+@pytest.mark.spec(
+    "rp-developer-checks", "The fast lane leaves out slow tests", "the generator lane"
+)
 def test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only() -> None:
     """generator-package DEC-9, PD-10, TC-56: no e2e tier, no container, and the slow tsc test runs."""
     recipe = expanded("\n".join(recipe_of("test-generator")))
@@ -191,6 +218,11 @@ def test_the_lanes_without_containers_ignore_the_generators_e2e_folder(lane: str
     assert GENERATOR_E2E_IGNORE.search(recipe + " "), f"{lane} collects tests/generator/e2e"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 @pytest.mark.parametrize("lane", ["test-containers", "test-e2e"])
 def test_the_container_lanes_still_collect_the_generators_e2e_folder(lane: str) -> None:
     recipe = expanded("\n".join(recipe_of(lane)))
@@ -198,6 +230,11 @@ def test_the_container_lanes_still_collect_the_generators_e2e_folder(lane: str) 
     assert not GENERATOR_E2E_IGNORE.search(recipe + " "), f"{lane} ignores tests/generator/e2e"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_the_ci_generator_job_sets_up_node_before_it_runs_the_lane() -> None:
     """generator-package DEC-9, TC-55: the integration tier runs tsc, which needs Node 20."""
     job = _ci_job("test-generator")
@@ -234,6 +271,11 @@ RECORDED_STEPS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a plain lane records nothing",
+)
 @pytest.mark.parametrize("lane", ["test-unit-ci", "test-feature-ci", "test-generator"])
 @pytest.mark.parametrize("stored", [True, False], ids=["recording", "plain"])
 def test_a_lane_records_its_durations_only_when_asked(lane: str, stored: bool) -> None:
@@ -249,6 +291,7 @@ def test_a_lane_records_its_durations_only_when_asked(lane: str, stored: bool) -
             assert step not in printed, f"{lane} without STORE_DURATIONS prints {step!r}"
 
 
+@pytest.mark.spec("rp-developer-checks", "Shards are balanced on durations the nightly keeps fresh")
 def test_the_durations_refresh_runs_the_three_lanes_then_combines_and_runs_no_pytest() -> None:
     """D-2: each lane's --clean-durations leaves only its own tests, the combine merges them."""
     recipe = "\n".join(recipe_of("test-durations"))
@@ -270,6 +313,11 @@ def test_the_durations_refresh_runs_the_three_lanes_then_combines_and_runs_no_py
     assert "pytest" not in recipe.lower(), "test-durations runs no pytest of its own"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a failed shard",
+)
 def test_the_combine_merges_the_lane_files_over_the_committed_durations() -> None:
     recipe = "\n".join(recipe_of("durations-combine"))
 
@@ -326,6 +374,11 @@ COMBINE_CASES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a failed shard",
+)
 @pytest.mark.parametrize(("files", "status", "durations"), COMBINE_CASES)
 def test_durations_combine_merges_the_lane_files_onto_the_committed_file(
     tmp_path: Path, files: dict, status: int, durations: dict
@@ -346,6 +399,11 @@ RECORD_CASES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Shards are balanced on durations the nightly keeps fresh",
+    "a failed shard",
+)
 @pytest.mark.parametrize(("writes", "code", "copied"), RECORD_CASES)
 def test_a_recording_lane_copies_a_file_it_wrote_and_keeps_the_exit_code(
     tmp_path: Path, writes: str, code: int, copied: bool
@@ -387,6 +445,7 @@ REFRESH_CASES = [
 ]
 
 
+@pytest.mark.spec("rp-developer-checks", "Shards are balanced on durations the nightly keeps fresh")
 @pytest.mark.parametrize(("failing", "durations", "status"), REFRESH_CASES)
 def test_a_failed_refresh_restores_the_committed_durations(
     tmp_path: Path, failing: str, durations: dict, status: int
@@ -414,6 +473,11 @@ FEATURE_CASES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "the feature tests in shards",
+)
 @pytest.mark.parametrize(("arguments", "present", "absent"), FEATURE_CASES)
 def test_the_feature_lane_splits_by_duration_with_a_group_and_keeps_the_floor_without(
     arguments: list[str], present: list[str], absent: list[str]
@@ -426,6 +490,11 @@ def test_the_feature_lane_splits_by_duration_with_a_group_and_keeps_the_floor_wi
         assert flag not in printed, f"test-feature-ci {arguments} carries {flag!r}"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "the feature tests in shards",
+)
 def test_the_feature_coverage_combine_checks_the_50_percent_floor_once() -> None:
     commands = dry_run("coverage-combine-feature").splitlines()
 
@@ -439,18 +508,21 @@ def test_the_feature_coverage_combine_checks_the_50_percent_floor_once() -> None
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "Shards are balanced on durations the nightly keeps fresh")
 def test_a_generator_shard_splits_by_duration() -> None:
     printed = dry_run("test-generator-ci", "GROUP=1")
 
     assert "--splits 3 --group 1 --splitting-algorithm least_duration" in printed, "by duration"
 
 
+@pytest.mark.spec("rp-developer-checks", "A flaky test is quarantined, not retried")
 def test_the_perf_lane_selects_perf_tests_not_in_quarantine() -> None:
     selections = SELECTION.findall(expanded("\n".join(recipe_of("test-perf"))))
 
     assert selections == ["perf and not quarantine"], "test-perf must select perf, not quarantine"
 
 
+@pytest.mark.spec("rp-developer-checks", "The fast lane leaves out slow tests", confidence="medium")
 def test_only_the_ci_unit_lane_leaves_the_slow_tests_out() -> None:
     def selection(lane: str) -> str:
         return " ".join(SELECTION.findall(expanded("\n".join(recipe_of(lane)))))
@@ -467,6 +539,11 @@ def test_the_nightly_unit_jobs_run_the_ci_unit_lane_in_shards_and_combine_their_
     assert "run: make coverage-combine" in ci, "a CI job must combine the shards' coverage"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "the nightly pinned example",
+)
 def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() -> None:
     nightly = _workflow("nightly.yaml")
 
@@ -512,6 +589,7 @@ def make_prints(text: str, **added: str) -> str:
     return result.stdout.strip()
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 @pytest.mark.parametrize("lane", QUEUED_LANES)
 def test_every_queued_recipe_line_runs_pytest_through_the_queue(lane: str) -> None:
     """agent-test-control PD-2: the lanes that run workers, and the container lane, wait their turn."""
@@ -524,12 +602,16 @@ def test_every_queued_recipe_line_runs_pytest_through_the_queue(lane: str) -> No
         assert "uv run pytest" not in line, f"{lane} still spells uv run pytest: {line.strip()}"
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 def test_a_lane_that_runs_workers_is_one_that_queues() -> None:
     holders = [lane for lane in LANES if "$(PARALLEL)" in "\n".join(recipe_of(lane))]
 
     assert sorted(holders) == sorted(PARALLEL_LANES), "a lane holds $(PARALLEL) but is not queued"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The heavy lanes run through the testkit's queue", confidence="medium"
+)
 def test_no_recipe_wraps_make_in_the_queue() -> None:
     wrapping = [
         line.strip() for line in MAKEFILE.splitlines() if "$(MAKE)" in line and "$(PYTEST)" in line
@@ -538,6 +620,7 @@ def test_no_recipe_wraps_make_in_the_queue() -> None:
     assert not wrapping, f"a recipe queues a make: {wrapping}"
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 def test_test_changed_neither_queues_nor_reads_the_worker_count() -> None:
     recipe = "\n".join(recipe_of("test-changed"))
 
@@ -545,6 +628,9 @@ def test_test_changed_neither_queues_nor_reads_the_worker_count() -> None:
     assert "PYTEST_N" not in recipe, "test-changed reads PYTEST_N"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_test_changed_runs_the_module_and_falls_back_on_75_only() -> None:
     """agent-test-control PD-4: 75 means make test-fast; every other status is the module's own."""
     recipe = "\n".join(recipe_of("test-changed"))
@@ -557,6 +643,9 @@ def test_test_changed_runs_the_module_and_falls_back_on_75_only() -> None:
     assert "exit $$status" in recipe, "any other non-zero status is the target's"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The changed-files run does not synchronise the environment"
+)
 def test_test_changed_runs_the_module_without_syncing() -> None:
     """PD-6: the fallback ``$(MAKE) test-fast`` inherits UV_NO_SYNC, so no step of the target syncs."""
     recipe = "\n".join(recipe_of("test-changed"))
@@ -565,6 +654,9 @@ def test_test_changed_runs_the_module_without_syncing() -> None:
     assert "test-changed: export UV_NO_SYNC = 1\n" in MAKEFILE, "the fallback must not sync either"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_test_changed_leaves_the_pytest_arguments_to_the_module() -> None:
     recipe = expanded("\n".join(recipe_of("test-changed")))
 
@@ -574,6 +666,9 @@ def test_test_changed_leaves_the_pytest_arguments_to_the_module() -> None:
         )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_test_changed_help_names_the_worker_variable_it_reads() -> None:
     line = next(x for x in MAKEFILE.splitlines() if x.startswith("test-changed:"))
 
@@ -581,6 +676,9 @@ def test_test_changed_help_names_the_worker_variable_it_reads() -> None:
     assert "PYTEST_N" not in line.replace("PYTEST_CHANGED_N", ""), "the help names PYTEST_N"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_the_ignores_of_the_changed_module_are_those_of_the_unit_lane() -> None:
     """agent-test-control PD-5: the Makefile is the source of truth, the module repeats it."""
     unit_lane = dict(VARIABLE.findall(MAKEFILE))["UNIT_LANE"]
@@ -594,6 +692,7 @@ def _seed_recipe() -> str:
     return "\n".join(recipe_of("test-seed"))
 
 
+@pytest.mark.spec("rp-developer-checks", "The lead seeds a worktree with the testkit's seed")
 def test_the_whole_seed_cycle_runs_inside_the_queue() -> None:
     """PD-7: clean, run and swap are one queued command (selection_data seed), not recipe shell."""
     recipe = _seed_recipe()
@@ -611,6 +710,7 @@ def test_the_whole_seed_cycle_runs_inside_the_queue() -> None:
     assert "SEED_RUN = uv run\n" in MAKEFILE, "on CI the seed runs unqueued"
 
 
+@pytest.mark.spec("rp-developer-checks", "The lead seeds a worktree with the testkit's seed")
 def test_the_seed_restores_a_cached_seed_first_and_seeds_only_on_a_miss() -> None:
     """TC-5 (test-time-cuts PD-3): `restore` outside the queue; the queued seed only on exit 75."""
     line = next(x for x in recipe_of("test-seed") if "--testmon" in x)
@@ -626,12 +726,16 @@ def test_the_seed_restores_a_cached_seed_first_and_seeds_only_on_a_miss() -> Non
     assert "else exit $$" in line, "any other non-zero restore code fails the target"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The lead seeds a worktree with the testkit's seed", confidence="medium"
+)
 def test_the_seed_writes_its_own_data_file() -> None:
     assert "test-seed: export TESTMON_DATAFILE = .testmondata.seed\n" in MAKEFILE, (
         "the seed run records into .testmondata.seed, which the swap then moves"
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The lead seeds a worktree with the testkit's seed")
 def test_the_seed_run_is_queued_selects_slow_tests_and_follows_the_test_order() -> None:
     line = next(x for x in recipe_of("test-seed") if "--testmon" in x)
 
@@ -647,12 +751,16 @@ def test_the_seed_run_is_queued_selects_slow_tests_and_follows_the_test_order() 
     assert "--cov" not in line, "the seed measures no coverage"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The heavy lanes run through the testkit's queue", confidence="medium"
+)
 def test_without_ci_the_queue_runs_pytest_and_the_workers_are_left_to_it() -> None:
     printed = make_prints("[$(PYTEST_N)] [$(PYTEST)] [$(PARALLEL)]")
 
     assert printed == f"[] [{QUEUED_PYTEST}] [-n @workers --dist loadgroup]", printed
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_its_own() -> None:
     """test-queue-core-slots PD-8 (TC-9): the exports feed the queue; the recipe prefixes stay as they are."""
     non_ci = MAKEFILE.split("else\n", 1)[1].split("endif", 1)[0]
@@ -675,6 +783,7 @@ def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_it
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 @pytest.mark.parametrize(
     ("env", "printed"),
     [
@@ -691,12 +800,18 @@ def test_the_container_lane_asks_for_two_to_six_workers_or_the_fixed_count(env, 
     assert make_prints(text, **env) == printed, f"the container knobs for {env}"
 
 
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
 def test_a_run_without_workers_holds_one_slot() -> None:
     """test-queue-core-slots D-9 (F-1): ``PYTEST_N=0`` is no xdist, and the queue refuses 0 slots."""
     assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="0") == "1"
     assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="3") == "3"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The checks give the same answer on every run",
+    "the worker count read under load",
+)
 def test_on_ci_pytest_runs_unqueued_with_the_workers_counted_by_make() -> None:
     printed = make_prints("$(PYTEST)|$(PARALLEL)", CI="1")
     pytest_command, parallel = printed.split("|")
@@ -707,6 +822,7 @@ def test_on_ci_pytest_runs_unqueued_with_the_workers_counted_by_make() -> None:
     assert 1 <= int(counted[1]) <= workers(os.cpu_count(), None, 1), "the count is not workers()"
 
 
+@pytest.mark.spec("rp-developer-checks", "CI counts workers quietly and never passes the token")
 def test_on_ci_the_worker_count_is_quiet_and_lazy() -> None:
     """PD-8: a recursive variable, so a target that never runs pytest never counts; errors go away."""
     assert re.search(
@@ -717,6 +833,9 @@ def test_on_ci_the_worker_count_is_quiet_and_lazy() -> None:
     assert "PYTEST_N :=" not in MAKEFILE, "the count is taken at parse time"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "CI counts workers quietly and never passes the token", "no count"
+)
 def test_on_ci_without_a_count_pytest_gets_auto() -> None:
     """PD-8: when the count is empty (no uv, as in lint-only jobs), xdist decides."""
     environment = {k: v for k, v in os.environ.items() if k not in PYTEST_FROM_ENVIRONMENT}
@@ -733,6 +852,9 @@ def test_on_ci_without_a_count_pytest_gets_auto() -> None:
     assert "-n auto --dist loadgroup" in result.stdout, "an empty count means -n auto"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The unit and feature lanes run on the queue's worker count"
+)
 @pytest.mark.parametrize("added", [{}, {"CI": "1"}])
 def test_a_given_worker_count_replaces_the_token(added: dict[str, str]) -> None:
     printed = make_prints("$(PARALLEL)", PYTEST_N="3", **added)
@@ -755,6 +877,11 @@ def _triggers(workflow: str) -> list[str]:
     return re.findall(r"^  ([\w-]+):", on.group(1), re.MULTILINE)
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a PR runs no unit or generator tests",
+)
 def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None:
     """ci-minimal-gate DEC-2: no unit or generator tests on a PR."""
     ci = _workflow("ci.yaml")
@@ -772,6 +899,11 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
     assert "make test-generator" not in ci, "the PR gate runs no generator tests"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a change to the example only",
+)
 def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> None:
     """toy-library-example T8: no setup action, its own cache, its own target; examples/ is not ignored."""
     ci = _workflow("ci.yaml")
@@ -788,6 +920,9 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
     assert "examples" not in ignored.group(1), "a change to the example must run the PR gate"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every docs include resolves", "a warning in the docs build"
+)
 def test_the_docs_build_fails_on_a_warning_and_the_example_runs_the_docs_workflow() -> None:
     """toy-library-example T7: a warning fails the build (D-7); examples/** triggers the docs workflow (D-3)."""
     build = " ".join(recipe_of("build-docs"))
@@ -843,6 +978,11 @@ def _needs(job: str) -> list[str]:
     return [name.strip() for name in match.group(1).split(",")] if match else []
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_the_generator_job_hands_its_coverage_to_the_job_that_scans() -> None:
     """D-15, D-19: the scan job downloads the generator's report by the name it is uploaded under."""
     upload = _ci_job("test-generator")
@@ -856,6 +996,11 @@ def test_the_generator_job_hands_its_coverage_to_the_job_that_scans() -> None:
     assert sorted(_needs("sonar")) == ["test-generator", "unit"], "the scan waits for both lanes"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    "a generator change",
+)
 def test_a_generator_failure_leaves_the_unit_job_green_and_the_reverse() -> None:
     """D-19: the unit job's result depends on the shards alone, and the shards do not read the generator."""
     assert _needs("unit") == ["unit-shard"], "unit must need only the shards"
@@ -863,6 +1008,11 @@ def test_a_generator_failure_leaves_the_unit_job_green_and_the_reverse() -> None
     assert "unit-shard-*" not in _ci_job("test-generator"), "no artifact named for the shards"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_the_scan_job_keeps_its_gate_and_runs_whatever_the_lanes_did() -> None:
     scan = _ci_job("sonar")
 
@@ -871,6 +1021,11 @@ def test_the_scan_job_keeps_its_gate_and_runs_whatever_the_lanes_did() -> None:
     assert "SonarSource/sonarqube-scan-action" not in _ci_job("unit"), "unit no longer scans"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_sonar_reads_the_library_and_the_generator_coverage() -> None:
     """D-15: both reports are listed, so the generator's lines stop counting as uncovered."""
     sonar = (TESTS_ROOT_DIR.parent / "sonar-project.properties").read_text(encoding="utf-8")
@@ -880,6 +1035,11 @@ def test_sonar_reads_the_library_and_the_generator_coverage() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "CI runs the static checks and the tests in parallel jobs, without containers",
+    confidence="medium",
+)
 def test_a_shard_runs_one_balanced_group_without_the_floor() -> None:
     shard = expanded(" ".join(recipe_of("test-unit-ci"))).replace("$(GROUP)", "3")
 
@@ -901,6 +1061,7 @@ def test_the_combined_coverage_keeps_the_80_percent_floor() -> None:
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
 def test_the_scenario_map_target_runs_the_refresher_and_refresh_map_is_its_alias() -> None:
     assert any("tests.audit.refresh_map" in line for line in recipe_of("scenario-map")), (
         "make scenario-map must run tests/audit/refresh_map.py"
@@ -914,6 +1075,7 @@ def test_the_scenario_map_target_runs_the_refresher_and_refresh_map_is_its_alias
 GOLDEN_RESET = "test_the_toy_typescript_equals_the_golden_files"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_refresh_golden_leaves_the_served_baselines_of_the_move_alone() -> None:
     """TC-07's goldens guard the thematic move: an everyday refresh must not rewrite them."""
     recipe = "\n".join(recipe_of("refresh-golden"))
@@ -921,6 +1083,7 @@ def test_refresh_golden_leaves_the_served_baselines_of_the_move_alone() -> None:
     assert f"not {GOLDEN_RESET}" in recipe, "the toy TypeScript golden is refreshed apart"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_refresh_snapshot_leaves_the_public_surface_baseline_of_the_move_alone() -> None:
     """TC-03's baseline guards the thematic move: the refresh every model change runs must not rewrite it."""
     recipe = "\n".join(recipe_of("refresh-snapshot"))
@@ -928,6 +1091,7 @@ def test_refresh_snapshot_leaves_the_public_surface_baseline_of_the_move_alone()
     assert "RP_REFRESH_SNAPSHOT" in recipe, "the model-shape snapshot is still rewritten here"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_the_public_surface_has_a_refresh_target_of_its_own() -> None:
     recipe = "\n".join(recipe_of("refresh-surface"))
     assert "test_public_surface" in recipe, "the public-surface snapshot is rewritten here"
@@ -937,6 +1101,7 @@ def test_the_public_surface_has_a_refresh_target_of_its_own() -> None:
     )
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_the_served_golden_has_a_refresh_target_of_its_own() -> None:
     recipe = "\n".join(recipe_of("refresh-served-golden"))
     assert "test_openapi_served" in recipe, "the served OpenAPI golden is rewritten here"

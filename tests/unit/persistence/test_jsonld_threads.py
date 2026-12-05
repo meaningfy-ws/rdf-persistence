@@ -12,6 +12,10 @@ from rdf_persistence.persistence.services.jsonld import _PYLD, triples_of
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import GENERATED, TOY_SCHEMA
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Concurrent requests never fail on the JSON-LD processor"
+)
+
 DOCUMENT = {"@id": "https://example.org/b", "https://example.org/p": "x"}
 CONTEXT = {"ex": "https://example.org/"}
 DATASET = {"@default": []}

@@ -1,11 +1,15 @@
 """Adversarial checks on the signing key the ``ToyService``s share (test-lanes RISK-3)."""
 
 import jwt
+import pytest
 
 from rdf_persistence.testkit.tokens import TokenSigner
 from tests.toy_service import A_UUID, ToyService, toy_key
 
+pytestmark = pytest.mark.spec("rp-testkit", confidence="medium")
 
+
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_a_token_from_a_signer_with_another_key_is_a_401_even_under_the_same_kid() -> None:
     toy = ToyService()
     stranger = TokenSigner()

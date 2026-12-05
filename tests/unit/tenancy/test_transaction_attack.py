@@ -24,6 +24,10 @@ from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT, TITLE, book_iri, graph_of
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically"
+)
+
 A, B, C, D = (book_iri(n) for n in (1, 2, 3, 4))
 LOADED_TTL = '<https://example.org/b> <http://purl.org/dc/terms/title> "Dune" .'
 HAS_TRIPLES = "ASK { GRAPH $g { ?s ?p ?o } }"
@@ -127,6 +131,11 @@ async def test_six_mixed_changes_commit_in_one_request(store, session):
     assert not await a_marker_is_left(store), "the marker was released"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "one root changed meanwhile",
+)
 async def test_one_stale_root_among_six_changes_nothing(store, session, other):
     keep = [book_iri(100 + n) for n in range(2)]
     drop = [book_iri(200 + n) for n in range(2)]
@@ -148,6 +157,9 @@ async def test_one_stale_root_among_six_changes_nothing(store, session, other):
     assert not await a_marker_is_left(store), "no marker is left"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 @pytest.mark.slow  # 15 replaced roots are 75 operations, where rdflib's parser fails (PD-17a)
 async def test_fifteen_replaced_roots_commit_on_the_fake_store(session):
     roots = [book_iri(600 + n) for n in range(15)]
@@ -161,6 +173,11 @@ async def test_fifteen_replaced_roots_commit_on_the_fake_store(session):
 # -- guards of one kind do not join -------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "an add over an existing root",
+)
 async def test_two_adds_where_only_one_exists_name_only_that_one_and_write_neither(
     session, other, seeded
 ):
@@ -187,6 +204,9 @@ async def test_every_existing_added_root_is_named_sorted(session, other, seeded)
     assert str(refused.value) == f"{C} already exists; {D} already exists", "one clause per root"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", confidence="medium"
+)
 async def test_adds_of_roots_with_overlapping_variables_in_a_big_transaction_all_commit(session):
     roots = [book_iri(400 + n) for n in range(12)]
     async with session.transaction() as t:
@@ -275,6 +295,9 @@ async def test_removes_only_where_one_root_was_replaced_meanwhile_names_just_tha
 # -- loaded graphs --------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_a_replace_keeping_its_loaded_graphs_and_an_add_with_a_new_one_in_one_transaction(
     store, session, seeded
 ):
@@ -290,6 +313,9 @@ async def test_a_replace_keeping_its_loaded_graphs_and_an_add_with_a_new_one_in_
     assert await session.loaded_graphs(C) == [loaded_c], "the added root lists its loaded graph"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_a_replace_dropping_loaded_graphs_does_not_touch_the_other_roots_loaded_graph(
     store, session, seeded
 ):
@@ -307,6 +333,9 @@ async def test_a_replace_dropping_loaded_graphs_does_not_touch_the_other_roots_l
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_removing_a_root_empties_its_loaded_graphs_and_leaves_the_others(
     store, session, seeded
 ):
@@ -324,6 +353,9 @@ async def test_removing_a_root_empties_its_loaded_graphs_and_leaves_the_others(
     ), "the removed root's registry entry is gone"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_a_loaded_graph_of_a_root_removed_in_the_same_transaction_cannot_be_claimed_by_another(
     store, session, seeded
 ):
@@ -341,6 +373,9 @@ async def test_a_loaded_graph_of_a_root_removed_in_the_same_transaction_cannot_b
 # -- the marker -----------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_two_transactions_of_one_session_use_two_markers(store, session, seeded):
     for n in (1, 2):
         async with session.transaction() as t:
@@ -352,6 +387,9 @@ async def test_two_transactions_of_one_session_use_two_markers(store, session, s
     assert len(set(COMMIT_MARKER_IRI.findall(first))) == 1, "one marker per transaction"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_two_open_transactions_of_one_session_use_two_markers(store, session):
     async with session.transaction() as outer:
         await outer.add_graph(C, title(C, "outer"))
@@ -365,6 +403,9 @@ async def test_two_open_transactions_of_one_session_use_two_markers(store, sessi
     assert await stored_title(session, D) == "inner", "the inner transaction is committed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_stray_marker_does_not_stop_a_later_transaction_and_is_left_alone(
     store, session, seeded
 ):
@@ -393,6 +434,7 @@ async def test_a_stray_marker_does_not_stop_a_later_transaction_and_is_left_alon
     ), "the stray marker is left alone"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_a_stray_marker_is_not_a_graph_owner_or_a_pending_load_for_the_sweep(
     store, session, seeded
 ):
@@ -449,6 +491,9 @@ async def test_a_not_found_inside_the_block_propagates_and_sends_nothing(store, 
     assert await stored_title(session, A) == "first", "the stored title is unchanged"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_not_found_caught_inside_the_block_leaves_the_others_to_commit(
     store, session, seeded
 ):
@@ -464,6 +509,9 @@ async def test_a_not_found_caught_inside_the_block_leaves_the_others_to_commit(
     assert await stored_title(session, D) == "new", "the added root is stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_refused_change_caught_inside_the_block_does_not_claim_its_root(session, seeded):
     async with session.transaction() as t:
         with pytest.raises(InvalidIri):
@@ -515,6 +563,9 @@ async def test_a_nested_transaction_that_commits_first_conflicts_the_outer_one(s
     assert not await stored(session, C), "the outer add is not stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_sequence_of_transactions_each_uses_the_token_the_last_returned(session, seeded):
     token = seeded[A]
     for n in range(5):
@@ -562,6 +613,7 @@ async def test_a_conflict_on_the_tenant_root_names_the_tenant_iri(session, other
 # -- single-root methods keep their messages ------------------------------------------------------
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_single_root_conflict_messages_name_the_root_and_never_graph_or_version(
     session, other, seeded
 ):
@@ -578,6 +630,7 @@ async def test_single_root_conflict_messages_name_the_root_and_never_graph_or_ve
     assert str(stale_remove.value) == changed, "a remove of a root at another version"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_single_root_remove_of_a_missing_root_is_not_found_and_sends_nothing(
     store, session
 ):

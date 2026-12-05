@@ -22,6 +22,10 @@ from rdf_persistence.testkit import release_memory
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Services built from one schema file share one parse", confidence="medium"
+)
+
 PARTIAL = Path(__file__).parents[2] / "fixtures" / "library" / "partial.yaml"
 
 
@@ -147,6 +151,7 @@ CASES: dict[str, Callable[[Path], Outcome]] = {
 }
 
 
+@pytest.mark.spec("rp-service-api", "Services built from one schema file share one parse")
 @pytest.mark.parametrize("case", CASES.values(), ids=CASES.keys())
 def test_a_service_view_is_shared_exactly_while_the_file_content_is_the_same(
     case: Callable[[Path], Outcome], tmp_path: Path

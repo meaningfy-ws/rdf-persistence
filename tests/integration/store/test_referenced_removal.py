@@ -52,6 +52,10 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced"
+)
+
 ROUNDS = 20
 A1 = author_iri(1)
 A2 = author_iri(2)
@@ -147,6 +151,9 @@ async def stored(session: Session, iri: str) -> bool:
     return bool(await session.heads([iri]))
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_it1_a_referrer_removed_at_the_same_time_never_leaves_a_dangling_reference(
     store, database, rules, session
 ):
@@ -184,6 +191,9 @@ async def test_it1_a_referrer_removed_at_the_same_time_never_leaves_a_dangling_r
     print(f"IT-1 outcomes over {ROUNDS} rounds: {dict(counts)}")
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_it1b_concurrent_removals_of_a_referenced_author_are_all_refused(
     store, database, rules, session
 ):
@@ -215,6 +225,11 @@ def outcome_of(removal: BaseException | None, book: str) -> str:
     return "lost"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a referenced aggregate",
+)
 async def test_e1_a_removal_of_a_referenced_author_is_refused_naming_the_book(session):
     await put_author(session)
     await put_book(session, written_by=A1)
@@ -226,6 +241,11 @@ async def test_e1_a_removal_of_a_referenced_author_is_refused_naming_the_book(se
     assert await stored(session, A1), "the author stays"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a cascade whose only referrers go with it",
+)
 async def test_e7_a_cascade_deletes_a_collection_of_authors_and_its_members(session, as_ada):
     await put_author(session, A1)
     await put(session, shelf(S1).model_copy(update={"member_class": "Author", "has_part": [A1]}))
@@ -266,6 +286,9 @@ async def test_matrix_14_a_part_referring_to_its_own_root_is_no_referrer(session
     assert not await stored(session, A1), "its own part does not refuse the removal"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_another_author_stays_when_one_is_refused(session):
     """The refusal is of the referenced root only: an unreferenced author is removed."""
     await put_author(session, A1)

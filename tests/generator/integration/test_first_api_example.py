@@ -6,6 +6,8 @@ from typing import Any
 import pytest
 import yaml
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 EXAMPLE = Path(__file__).parents[3] / "examples" / "first-api"
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 TOY_MODULES = ("library_tenant.yaml", "books.yaml", "library_access.yaml")

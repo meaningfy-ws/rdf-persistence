@@ -6,6 +6,8 @@ from rdf_persistence.iris.domain import layout
 from rdf_persistence.iris.services import iris
 from rdf_persistence.schema.services.schema import IRIS_SCHEMA, PACKAGE_DIR, load_schema
 
+pytestmark = pytest.mark.spec("rp-iri-policy", confidence="medium")
+
 VIEW = load_schema(IRIS_SCHEMA)
 METAMODEL = load_schema(PACKAGE_DIR / "model" / "rp_core.yaml")
 

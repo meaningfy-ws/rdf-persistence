@@ -5,6 +5,8 @@ import pytest
 
 from rdf_persistence_generation.uml.models.definitions import has_note
 
+pytestmark = pytest.mark.spec(none="design decision S3|S4|S5")
+
 
 @pytest.mark.parametrize(
     ("note", "expected"),

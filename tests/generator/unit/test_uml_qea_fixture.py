@@ -7,6 +7,8 @@ import pytest
 
 from tests.generator.uml_qea import DDL, EA_COLUMNS, QeaBuilder
 
+pytestmark = pytest.mark.spec(none="test helper")
+
 PD3_TABLES = (
     "t_package",
     "t_object",

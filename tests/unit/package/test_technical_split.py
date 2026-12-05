@@ -29,6 +29,8 @@ from tests.import_contracts import (
     write_package,
 )
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 ROOT = Path(__file__).parents[3]
 PACKAGE = ROOT / "rdf_persistence"
 MODEL = PACKAGE / "model"
@@ -42,6 +44,7 @@ def _module_kind(path: Path) -> str | None:
     return (schema.get("annotations") or {}).get(KIND_KEY)
 
 
+@pytest.mark.spec("rp-generation", "Technical models are generated apart from domain models")
 def test_every_schema_under_model_technical_is_annotated_technical():  # TC-06
     schemas = sorted(TECHNICAL.rglob("*.yaml"))
     assert schemas, "the technical folder holds the service and wire schemas"
@@ -49,11 +52,13 @@ def test_every_schema_under_model_technical_is_annotated_technical():  # TC-06
     assert wrong == [], f"schemas under model/technical/ not annotated technical: {wrong}"
 
 
+@pytest.mark.spec("rp-generation", "Technical models are generated apart from domain models")
 def test_no_schema_directly_under_model_is_annotated_technical():  # TC-07
     wrong = [p.name for p in sorted(MODEL.glob("*.yaml")) if _module_kind(p) == TECHNICAL_KIND]
     assert wrong == [], f"domain schemas annotated technical: {wrong}"
 
 
+@pytest.mark.spec("rp-generation", "Technical models are generated apart from domain models")
 def test_the_service_models_generate_outside_the_domain():  # TC-08
     domain_generated = import_module("rdf_persistence.core.domain.generated")
     assert not (Path(domain_generated.__path__[0]) / "service").exists(), (
@@ -74,10 +79,16 @@ def _lint(tmp_path: Path, planted: dict[str, str]) -> tuple[int, list[str]]:
     return linted.code, linted.broken
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_the_scratch_layout_itself_keeps_every_contract(tmp_path):
     assert _lint(tmp_path, {}) == (0, [])
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Technical models are generated apart from domain models",
+    "a domain model imports a technical one",
+)
 def test_a_domain_module_importing_the_service_models_breaks_the_domain_contract(tmp_path):  # TC-09
     code, broken = _lint(
         tmp_path,
@@ -87,6 +98,9 @@ def test_a_domain_module_importing_the_service_models_breaks_the_domain_contract
     assert CONTRACT_DOMAIN in broken, broken
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an adapter imports a service"
+)
 def test_an_adapter_module_importing_the_service_models_breaks_the_adapters_contract(
     tmp_path,
 ):  # TC-10
@@ -98,6 +112,11 @@ def test_an_adapter_module_importing_the_service_models_breaks_the_adapters_cont
     assert CONTRACT_ADAPTERS in broken, broken
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Technical models are generated apart from domain models",
+    "a hand-written domain module imports a technical one",
+)
 def test_the_policy_free_layout_importing_the_service_models_breaks_the_domain_contract(
     tmp_path,
 ):  # TC-53
@@ -118,6 +137,11 @@ ADAPTER = "rdf_persistence.access.adapters.jwks"
 PLANT_ADAPTER = {"access/adapters/jwks.py": ""}
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Technical models are generated apart from domain models",
+    "a domain model imports a technical one",
+)
 @pytest.mark.parametrize(
     ("planted", "contract"),
     [
@@ -158,6 +182,15 @@ def test_a_domain_module_reaching_a_technical_model_indirectly_breaks_a_contract
     assert contract in broken, broken
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an entrypoint imports an adapter"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an entrypoint logs through telemetry"
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an adapter imports a service"
+)
 @pytest.mark.parametrize(
     ("planted", "contract"),
     [
@@ -195,6 +228,19 @@ def test_an_adapter_or_entrypoint_reaching_across_a_layer_breaks_a_layer_contrac
     assert contract in broken, broken
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "an entrypoint imports a technical model of an adapters layer",
+)
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "an entrypoint reaches an adapter through a service",
+)
+@pytest.mark.spec(
+    "rp-package-boundaries", "Layers import downward only", "an entrypoint logs through telemetry"
+)
 @pytest.mark.parametrize(
     "planted",
     [
@@ -226,6 +272,9 @@ def test_an_entrypoint_importing_a_generated_adapter_model_or_a_service_keeps_ev
     assert _lint(tmp_path, planted) == (0, [])
 
 
+@pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
 @pytest.mark.parametrize(
     "dotted",
     [
@@ -246,6 +295,7 @@ def test_an_old_import_path_is_a_module_not_found_error(dotted):
     assert "ModuleNotFoundError" in done.stderr, done.stderr[-300:]
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 def test_a_stale_toolkit_folder_stops_the_service_at_start(monkeypatch):
     """Row 6: the components are read at install, so the old place gives an error, never an empty document."""
     from rdf_persistence.api.entrypoints import openapi
@@ -280,6 +330,9 @@ SKIPPED_PARTS = {
 }
 
 
+@pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
 def test_no_live_file_still_names_an_old_path():
     """Found: questions.adoc and data-flows.adoc still named model/service/ (D-8).
 
@@ -444,6 +497,7 @@ def _lines(contract: configparser.SectionProxy, key: str) -> list[str]:
     return [line.strip() for line in contract.get(key, "").splitlines() if line.strip()]
 
 
+@pytest.mark.spec("rp-package-boundaries", "The library never imports the generator")
 def test_the_library_never_imports_the_generator():
     contract = _contract(CONTRACT_NEVER_IMPORTS_GENERATOR)
     assert contract["type"] == "forbidden"
@@ -531,6 +585,11 @@ WITHOUT_GENERATE_EXTRA_SOURCES = {
 }
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The generator is a sibling package installed with the library",
+    confidence="medium",
+)
 def test_what_runs_without_the_generate_extra_is_exactly_the_list_of_pd_8():
     """generator-package PD-8, D-27: a module added to or dropped from the list is a decision."""
     contract = _contract("works-without-the-generate-extra")
@@ -543,6 +602,7 @@ def test_what_runs_without_the_generate_extra_is_exactly_the_list_of_pd_8():
     ]
 
 
+@pytest.mark.spec("rp-package-boundaries", "The library never imports the generator")
 def test_the_runtime_layers_do_not_import_the_generator():
     """generator-package PD-8, D-27: ``runtime-without-extras`` forbids the generator's package."""
     forbidden = _lines(_contract("runtime-without-extras"), "forbidden_modules")
@@ -550,6 +610,7 @@ def test_the_runtime_layers_do_not_import_the_generator():
     assert "rdf_persistence.generation" not in forbidden, "the old generation package is gone"
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 @pytest.mark.parametrize(
     "name", ["event-bus-libraries-in-one-module", "sparql-parser-only-through-the-wrappers"]
 )

@@ -16,6 +16,10 @@ from rdf_persistence_generation.extensions.shacl import render as render_shapes
 from rdf_persistence_generation.generated.rp_generation import ConstraintKind
 from rdf_persistence_generation.testkit.conformance import Conformance
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 SHAPE_BASE = "https://example.org/ns/r#"
 
 SCHEMA = """

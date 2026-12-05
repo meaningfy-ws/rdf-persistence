@@ -11,7 +11,10 @@ from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.testkit import FakeStore, no_network  # noqa: F401  (fixture)
 from rdf_persistence.testkit.store_conformance import CASES, run_case
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", confidence="medium")
 
+
+@pytest.mark.spec("rp-testkit", "Consumers test without servers")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_fake_store_conforms(case, no_network):  # noqa: F811
     await run_case(case, FakeStore())
@@ -114,6 +117,7 @@ async def _settle() -> None:
         await asyncio.sleep(0)
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "two writers at one version")
 async def test_e3_a_held_call_waits_for_the_until_th_and_both_apply_in_arrival_order():
     store = await _store()
     async with store.hold("update", until=2):
@@ -130,6 +134,7 @@ async def test_e3_a_held_call_waits_for_the_until_th_and_both_apply_in_arrival_o
     )
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "a hold that never fills")
 async def test_e4_a_hold_that_never_fills_releases_its_waiter_and_fails_on_exit():
     store = await _store()
     with pytest.raises(AssertionError, match=r"hold\('update', until=2\) saw 1 call\(s\)"):
@@ -140,6 +145,7 @@ async def test_e4_a_hold_that_never_fills_releases_its_waiter_and_fails_on_exit(
             )
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "a hold that never fills")
 async def test_e4_a_call_after_the_timeout_does_not_fill_the_hold():
     store = await _store()
     with pytest.raises(AssertionError, match=r"hold\('update', until=2\) saw 1 call\(s\)"):
@@ -149,6 +155,7 @@ async def test_e4_a_call_after_the_timeout_does_not_fill_the_hold():
             assert store.sent("update") == [_insert("a"), _insert("b")], "the late call ran at once"
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "a hold left by an exception")
 @pytest.mark.parametrize("leave", ["raises", "cancelled"])
 async def test_e4b_a_hold_left_by_an_exception_releases_its_waiter_and_keeps_the_exception(leave):
     store = await _store()
@@ -176,6 +183,7 @@ async def test_e4b_a_hold_left_by_an_exception_releases_its_waiter_and_keeps_the
     assert store.sent("update") == [_insert("a")], "the waiting call was released and completed"
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "a mistaken hold")
 @pytest.mark.parametrize(
     ("operation", "until"), [("updte", 2), ("update", 0), ("update", -1)], ids=str
 )
@@ -188,6 +196,7 @@ async def test_e5_a_mistaken_hold_raises_before_any_call_waits(operation, until)
     assert store.sent("update") == [_insert("a")], "a call does not wait after the refused hold"
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes", "a mistaken hold")
 async def test_e6_a_second_hold_on_the_same_operation_is_refused_and_the_first_stays_usable():
     store = await _store()
     async with store.hold("update", until=1):
@@ -201,6 +210,7 @@ async def test_e6_a_second_hold_on_the_same_operation_is_refused_and_the_first_s
         await store.update("d", _insert("b"))
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes")
 async def test_e7_calls_after_the_until_th_do_not_wait():
     store = await _store()
     async with store.hold("update", until=2):
@@ -210,6 +220,7 @@ async def test_e7_calls_after_the_until_th_do_not_wait():
     assert store.sent("update") == [_insert(n) for n in "abc"], "the third call was not held"
 
 
+@pytest.mark.spec("rp-testkit", "A test can hold concurrent writes")
 async def test_e8_an_armed_fault_goes_to_the_first_call_released():
     store = await _store()
     store.on("update", StoreUnavailable("down"))

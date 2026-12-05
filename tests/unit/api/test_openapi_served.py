@@ -14,6 +14,8 @@ import pytest
 from tests.generator.unit.golden import REFRESH_VARIABLE
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
+
 GOLDEN = Path(__file__).parents[2] / "fixtures" / "library" / "golden" / "openapi" / "openapi.json"
 
 

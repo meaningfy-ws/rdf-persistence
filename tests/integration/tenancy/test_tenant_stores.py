@@ -28,6 +28,10 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, SETTINGS, TOY_SCHEMA, dune, library_slots, toy_mapper, toy_rules
 from tests.toy_service import drop_databases, unique_prefix
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "two tenants on two stores"
+)
+
 CREATOR = Principal(id=ADA)
 CLIENT_A = "client-a"
 ASK = "ASK { GRAPH $g { ?s ?p ?o } }"
@@ -91,6 +95,9 @@ async def test_tc36_each_book_is_on_its_own_server_only(world):
         await holds(world.d, db_a, book_a)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", "an orphan on another store"
+)
 async def test_tc37_a_sweep_drops_the_orphan_on_the_second_server_and_keeps_its_tenant(world):
     tenant, book = await made_with_book(world, CLIENT_A)
     kept = Iris(world.settings).resource_name(tenant)

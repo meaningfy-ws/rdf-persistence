@@ -15,12 +15,19 @@ from rdf_persistence.testkit.memory import CacheCounts, after_test
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A test worker releases memory between test modules", confidence="medium"
+)
+
 
 def live_kits() -> int:
     gc.collect()
     return sum(isinstance(o, ServiceKit) for o in gc.get_objects())
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test worker releases memory between test modules", "a library drops its caches"
+)
 def test_clear_caches_finds_a_cache_in_each_library() -> None:
     counts = clear_caches()
     assert counts["linkml_runtime"] >= 1, (
@@ -61,6 +68,9 @@ def test_release_empties_the_store_of_service_views_and_reports_their_count() ->
     assert release_memory()["service_views"] == 1, "only the view loaded since is counted"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test worker releases memory between test modules", "apps no test holds"
+)
 def test_release_leaves_no_service_kit_of_dropped_services() -> None:
     release_memory()  # a kit an earlier test left in a cache is not this test's
     before = live_kits()
@@ -110,6 +120,7 @@ def _item(module: object) -> SimpleNamespace:
 A, B = object(), object()
 
 
+@pytest.mark.spec("rp-testkit", "A test worker releases memory between test modules")
 @pytest.mark.parametrize(
     ("nextitem", "environ", "expected"),
     [
@@ -144,6 +155,9 @@ def test_after_test_never_fails_a_test() -> None:
     after_test(_item(A), None, clear=broken, release=broken, environ={})
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test worker releases memory between test modules", "apps no test holds"
+)
 def test_module_scoped_service_is_gone_after_the_modules_last_test(
     pytester: pytest.Pytester, tmp_path
 ) -> None:

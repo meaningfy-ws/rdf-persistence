@@ -11,8 +11,30 @@ from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from .toy_run import copy_toy, edit, generate, tree
 
+pytestmark = pytest.mark.spec("rp-generation", "Generated output is reproducible")
+SPEC_SCENARIOS = {
+    "A class may not set a slot that the toolkit fills": pytest.mark.spec(
+        "rp-generation",
+        "A consumer does not redefine what the toolkit fills",
+        "a command that sets the start time",
+    ),
+    "A class without a description is refused and nothing is written": pytest.mark.spec(
+        "rp-generation",
+        "Generation fails on missing IRIs, labels or definitions",
+        confidence="medium",
+    ),
+    "The generator writes every artefact of the toy library": pytest.mark.spec(
+        "rp-generation", "The generator has its own test pyramid"
+    ),
+}
+
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a schema changed without regenerating",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("generation.feature", "A schema changed without regenerating is reported as stale")

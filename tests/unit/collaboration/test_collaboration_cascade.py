@@ -69,6 +69,11 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+)
+
 DEFAULT_MAX_ROOTS = LimitSettings().max_roots  # the limit of a default mapper
 B1, B2, B3, B4, B9 = (book_iri(n) for n in (1, 2, 3, 4, 9))
 A1, A2 = (author_iri(n) for n in (1, 2))
@@ -118,6 +123,7 @@ async def deleting():
         yield session
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
 async def test_a_cascade_whose_member_a_delete_rule_refuses_is_refused_and_removes_nothing(
     deleting, collaboration
 ):  # TC-7, E13
@@ -137,6 +143,11 @@ async def put_book_by(session, iri: str, author: str) -> None:
     await cascade_put(session, dune(iri, chapters=1, written_by=author))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a plain delete",
+)
 async def test_a_plain_delete_keeps_the_members(guarded):  # TC-33
     await put_book(guarded, B1)
     await put_book(guarded, B2)
@@ -163,6 +174,11 @@ async def test_a_cascade_deletes_the_collection_and_all_its_members_in_one_reque
     assert await cascade_stored(guarded, B2), "a fiction book that nothing names stays"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a cascade refused for one member",
+)
 async def test_a_member_the_caller_may_not_delete_refuses_the_cascade_and_is_named(
     guarded, collaboration
 ):  # TC-35
@@ -247,6 +263,11 @@ async def test_a_rule_member_regenred_before_the_heads_fails_the_match_guard(
     assert await cascade_stored(guarded, B3), "and b3: nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a nested collection's member class changes during a cascade",
+)
 async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_a_conflict(
     toy_session, collaboration
 ):  # T3, D-2: pin, no race claimed
@@ -272,6 +293,11 @@ async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_
     assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a nested collection rewritten alike during a cascade",
+)
 async def test_a_nested_collection_rewritten_alike_after_the_read_is_a_conflict_at_the_newer_version(
     toy_session, collaboration, monkeypatch: pytest.MonkeyPatch
 ):  # T1, DEC-1, DEC-3: pin
@@ -313,6 +339,11 @@ async def test_a_nested_collection_rewritten_alike_after_the_read_is_a_conflict_
     assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a member removed after the cascade read it",
+)
 async def test_a_member_removed_after_the_cascade_read_it_is_a_conflict(
     guarded, collaboration
 ):  # T2, DEC-1, TC-36: pin
@@ -394,6 +425,11 @@ async def test_a_stale_version_of_the_collection_is_a_conflict(guarded, collabor
     assert await cascade_stored(guarded, B1), "and its book: nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a member removed before the cascade added its removal",
+)
 async def test_a_member_that_is_already_gone_is_skipped(guarded, collaboration):  # TC-40
     await put_book(guarded, B1)
     await put_book(guarded, B9)
@@ -404,6 +440,11 @@ async def test_a_member_that_is_already_gone_is_skipped(guarded, collaboration):
     assert not await cascade_stored(guarded, B1), "and the book that was still there"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a cascade over a referenced member",
+)
 async def test_a_member_that_something_outside_the_cascade_refers_to_refuses_the_whole_cascade(
     refusing, collaboration
 ):  # TC-8, E6
@@ -418,6 +459,7 @@ async def test_a_member_that_something_outside_the_cascade_refers_to_refuses_the
     assert await cascade_stored(refusing, A1), "and the author: nothing is deleted"
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named_in_a_cascade_refusal(
     refusing, collaboration
 ):  # TC-8, PD-9
@@ -439,6 +481,11 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named_in_a_
     assert await cascade_stored(refusing, A1), "the author is kept"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a cascade whose only referrers go with it",
+)
 async def test_a_member_that_only_the_collection_refers_to_is_deleted_with_it(
     refusing, collaboration
 ):  # TC-8, E7
@@ -451,6 +498,9 @@ async def test_a_member_that_only_the_collection_refers_to_is_deleted_with_it(
     )
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_a_refusing_member_already_gone_is_skipped(refusing, collaboration):  # TC-8
     await put_author(refusing, A1)
     await put_author(refusing, A2)
@@ -462,6 +512,11 @@ async def test_a_refusing_member_already_gone_is_skipped(refusing, collaboration
     assert not await cascade_stored(refusing, A1), "and the author that was still there"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a member removed before the cascade added its removal",
+)
 async def test_a_member_that_goes_after_the_heads_is_skipped_too(guarded, collaboration):
     await put_book(guarded, B1)
     await put_book(guarded, B4)
@@ -521,6 +576,11 @@ async def test_a_cascade_refusal_names_readable_members_and_counts_only_the_name
     assert "2 not readable" not in said, "nor counted: it is no member for this caller"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_the_room_check_gives_the_limit_and_no_member_count(toy_session, collaboration):
     members = [book_iri(n) for n in range(1, DEFAULT_MAX_ROOTS + 8)]
     await cascade_put(
@@ -559,6 +619,11 @@ async def test_the_tenant_root_is_never_cascaded(toy_session, collaboration):
     assert await toy_session.get_graph(TENANT), "the tenant root is kept"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_collection_that_is_not_an_aggregate_of_the_tenant_is_an_invalid_iri(
     toy_session, collaboration
 ):
@@ -566,6 +631,11 @@ async def test_a_collection_that_is_not_an_aggregate_of_the_tenant_is_an_invalid
         await as_ada(collaboration, toy_session).delete_cascade("https://elsewhere.org/s", "any")
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_shelf_and_its_new_books_in_one_commit_is_refused(guarded):  # D-6
     work = UnitOfWork(guarded, toy_mapper())
     work.add(dune(B1, chapters=1))
@@ -576,6 +646,7 @@ async def test_a_shelf_and_its_new_books_in_one_commit_is_refused(guarded):  # D
     assert not await cascade_stored(guarded, B1), "nor is the book: all or nothing"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_a_cascade_on_a_schema_without_the_module_is_a_lookup_error(toy_session):
     view = load_schema(TOY_SCHEMA.parent / "partial.yaml")
     build = Collaboration(

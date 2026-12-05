@@ -18,6 +18,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 )
 from rdf_persistence.iris.services.iris import Iris
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 BASE = "https://example.org/"
 FLAT = "{base}{tenant_id}/{type}/{id}"
 ROOTS = frozenset({"ontology-file", "book"})
@@ -67,6 +69,9 @@ OBJECT_ID = "a8f3k29dm4x1q"
 # -- the limits of the schema: 4 and 32 characters, a 20-character prefix -------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize("length", [4, 32])
 def test_ids_at_the_ends_of_the_allowed_length_round_trip_through_every_matcher(length):
     iris = flat(tenant_length=length, object_length=length)
@@ -90,6 +95,9 @@ def test_ids_at_the_ends_of_the_allowed_length_round_trip_through_every_matcher(
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_a_32_character_tenant_id_under_a_20_character_prefix_fits_a_bucket_name():
     longest = "a" * 20
     iris = Iris(settings(flat_policy(32, 32), prefix=longest))
@@ -100,6 +108,7 @@ def test_a_32_character_tenant_id_under_a_20_character_prefix_fits_a_bucket_name
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_the_default_uuid_tenant_under_a_20_character_prefix_fits_a_bucket_name():
     iris = Iris(settings(prefix="b" * 20))
     assert len(iris.resource_name(str(iris.mint_tenant()))) == 20 + len("-t-") + 32, (
@@ -165,6 +174,9 @@ def test_an_aggregate_iri_with_anything_after_its_id_is_not_an_aggregate(suffix)
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "One named graph per aggregate, at a derived IRI", confidence="medium"
+)
 def test_an_aggregate_graph_is_only_the_roots_slash_graph():
     iris = flat()
     tenant = str(iris.tenant(TENANT_ID))
@@ -212,6 +224,9 @@ def test_a_part_type_is_not_an_aggregate_type_and_an_aggregate_type_is_not_a_par
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_a_type_that_is_regex_syntax_matches_only_itself():
     iris = Iris(settings(flat_policy()), frozenset({"a.b", "c+d", "(x)"}), frozenset())
     tenant = str(iris.tenant(TENANT_ID))
@@ -229,6 +244,7 @@ def test_a_type_that_is_regex_syntax_matches_only_itself():
 
 # Reserved by membership in one set; one word per source of it: a layout word, a template literal,
 # a type, the deployment.
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("word", ["meta", "library", "ontology-file", "k3f9a2x"])
 def test_a_drawn_id_that_is_a_reserved_word_is_discarded_for_every_kind_of_id(word):
     iris = Iris(
@@ -250,6 +266,11 @@ def test_a_drawn_id_that_is_a_reserved_word_is_discarded_for_every_kind_of_id(wo
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_a_source_that_only_answers_reserved_words_gives_up_after_100_draws_and_says_so():
     calls: list[str] = []
 
@@ -263,6 +284,11 @@ def test_a_source_that_only_answers_reserved_words_gives_up_after_100_draws_and_
     assert len(calls) == 100, "the draw is retried exactly 100 times before giving up"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_an_alphabet_that_can_only_spell_a_reserved_word_fails_loudly_not_forever():
     one_letter = IdSpec(kind=IdKind.RANDOM, length=4, alphabet="m")
     policy = IriPolicy(tenant_template="{base}mmmm/{tenant_id}", tenant_id=one_letter)
@@ -271,6 +297,7 @@ def test_an_alphabet_that_can_only_spell_a_reserved_word_fails_loudly_not_foreve
         iris.mint_tenant()
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 def test_the_deployment_slug_is_never_an_id_even_when_the_policy_has_no_template_for_it():
     free = "12345678-1234-4234-8234-123456789abc"
     iris = Iris(settings(deployment="k3f9a2x"), id_source=scripted("k3f9a2x", free))
@@ -289,6 +316,9 @@ def both() -> Iris:
     return Iris(settings(policy))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_an_access_template_with_tenant_and_tenant_id_round_trips():
     iris = both()
     tenant = str(iris.tenant(TENANT_ID))
@@ -297,6 +327,9 @@ def test_an_access_template_with_tenant_and_tenant_id_round_trips():
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_an_access_iri_whose_two_tenant_variables_disagree_is_not_an_access_iri():
     iris = both()
     tenant = str(iris.tenant(TENANT_ID))
@@ -305,6 +338,9 @@ def test_an_access_iri_whose_two_tenant_variables_disagree_is_not_an_access_iri(
         iris.tenant_of_access(forged)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_an_access_iri_of_another_tenant_is_not_this_tenants_record():
     iris = both()
     mine, other = str(iris.tenant(TENANT_ID)), str(iris.tenant("q9y7j1n"))
@@ -319,6 +355,7 @@ def test_an_access_iri_of_another_tenant_is_not_this_tenants_record():
 # -- principals ------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize(
     "sub", ["a#b", "a/b", "a?b", "a b", "../x", "a%2Fb", "é", "a\nb", "", "x" * 2000]
 )
@@ -332,6 +369,7 @@ def test_a_subject_never_leaves_its_path_segment(sub):
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_a_subject_and_its_percent_encoding_are_two_principals():
     iris = flat()
     assert iris.principal("https://i", "a/b") != iris.principal("https://i", "a%2Fb"), (
@@ -342,6 +380,7 @@ def test_a_subject_and_its_percent_encoding_are_two_principals():
 # -- the frozen object and the settings -----------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_iris_cannot_be_changed_after_it_is_built():
     iris = flat()
     for name in ("settings", "root_types", "id_source", "_policy", "nested_parts"):
@@ -349,6 +388,7 @@ def test_iris_cannot_be_changed_after_it_is_built():
             setattr(iris, name, None)
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_the_settings_an_iris_was_built_from_cannot_change_what_it_mints():
     built = settings(flat_policy())
     iris = Iris(built, ROOTS, OWNED)
@@ -360,11 +400,13 @@ def test_the_settings_an_iris_was_built_from_cannot_change_what_it_mints():
     assert str(minted).startswith(BASE), "the minted IRI left the configured base"
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_building_an_iris_checks_the_policy_even_for_a_random_id_without_a_length():
     with pytest.raises((InvalidIri, ValidationError)):
         Iris(settings(IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM))))
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_template_with_deployment_and_no_slug_is_refused_at_build_time():
     policy = IriPolicy(tenant_template="{base}{deployment}/{tenant_id}")
     with pytest.raises(InvalidIri, match="deployment"):
@@ -374,6 +416,9 @@ def test_a_template_with_deployment_and_no_slug_is_refused_at_build_time():
 # -- the default policy ---------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize(
     "hostile",
     [
@@ -387,6 +432,9 @@ def test_a_default_tenant_id_is_a_lower_case_hyphenated_uuid_and_nothing_else(ho
         Iris(settings()).tenant(hostile)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_a_default_aggregate_iri_with_a_longer_nesting_is_not_an_aggregate():
     iris = Iris(settings())
     tenant = str(iris.tenant("12345678-1234-4234-8234-123456789abc"))
@@ -405,6 +453,9 @@ def test_a_default_aggregate_iri_with_a_longer_nesting_is_not_an_aggregate():
 # -- review decisions PD-12a to PD-12c ------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", confidence="medium"
+)
 @pytest.mark.parametrize(
     "slot, template",
     [
@@ -423,6 +474,9 @@ def test_an_access_meta_registry_or_principal_template_of_its_own_is_accepted(sl
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", confidence="medium"
+)
 @pytest.mark.parametrize("slot", ["access_template", "meta_template", "registry_template"])
 def test_the_default_value_of_an_access_meta_or_registry_template_is_accepted(slot):
     assert Iris(settings(IriPolicy(**{slot: getattr(IriPolicy(), slot)}))), (
@@ -439,6 +493,11 @@ def tiny(length: int) -> Iris:
 LENGTH, WORD = 4, "meta"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_a_reserved_word_is_not_a_tenant_id_when_matching():
     iris, word = tiny(LENGTH), WORD
     with pytest.raises(NotFound):
@@ -447,6 +506,11 @@ def test_a_reserved_word_is_not_a_tenant_id_when_matching():
         iris.tenant_id_of(f"{BASE}library/{word}")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_a_reserved_word_is_not_an_object_id_when_matching():
     iris, word = tiny(LENGTH), WORD
     tid = "p4x8k"[:LENGTH]
@@ -461,6 +525,7 @@ def test_a_reserved_word_is_not_an_object_id_when_matching():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_an_aggregate_graph_is_never_the_graph_of_the_access_record():
     iris = Iris(settings())
     tenant = str(iris.tenant("12345678-1234-4234-8234-123456789abc"))
@@ -471,11 +536,13 @@ def test_an_aggregate_graph_is_never_the_graph_of_the_access_record():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_an_aggregate_template_must_name_its_tenant():
     with pytest.raises(ValidationError, match="aggregate_template"):
         IriPolicy(aggregate_template="{base}{type}/{id}")
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 @pytest.mark.parametrize("slot", ["part_template", "loaded_graph_template"])
 def test_a_part_or_loaded_graph_template_must_name_a_tenant_or_a_root(slot):
     with pytest.raises(ValidationError, match=slot):

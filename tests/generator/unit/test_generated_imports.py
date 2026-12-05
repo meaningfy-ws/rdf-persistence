@@ -9,6 +9,10 @@ import rdf_persistence.core.domain.generated
 import rdf_persistence_generation.generated
 from tests.fixtures.library.domain import generated as toy_generated
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 PACKAGES = [
     rdf_persistence.core.domain.generated,
     rdf_persistence_generation.generated,

@@ -7,6 +7,12 @@ from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows imp
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, shelf_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references",
+    "A session lists the referrers of a resource",
+    "a referrer stored with two types",
+)
+
 VIEW = load_schema(TOY_SCHEMA)
 SHELF = shelf_iri(1)
 UNKNOWN = "https://elsewhere.org/ns#Thing"

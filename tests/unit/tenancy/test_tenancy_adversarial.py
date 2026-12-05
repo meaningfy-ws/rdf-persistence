@@ -22,6 +22,8 @@ from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, BOB, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A tenant has one label")
+
 IRIS = Iris(SETTINGS)
 CREATOR = Principal(id=ADA)
 BEN = Principal(id=BOB)
@@ -62,6 +64,7 @@ async def _both(tenancy, store, tenant: str) -> tuple[str, str]:
     return (await tenancy.get(tenant))[0].label, await _root_label(store, tenant)
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_renaming_an_unknown_tenant_is_not_found_and_writes_nothing(tenancy, store):
     writes = len(store.sent("update"))
     with pytest.raises(NotFound):
@@ -80,6 +83,7 @@ async def test_a_root_write_that_conflicts_leaves_the_record_and_the_root_alone(
     assert (await tenancy.get(summary.id))[1] == version, "the record's version is unmoved"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_a_rename_to_the_same_label_still_moves_the_record_version(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
     _, version = await tenancy.get(summary.id)
@@ -90,6 +94,7 @@ async def test_a_rename_to_the_same_label_still_moves_the_record_version(tenancy
     assert new != version, "a rename is a write of the record: the old version is spent"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_two_renames_in_a_row_each_need_the_version_the_last_answered(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
     _, version = await tenancy.get(summary.id)
@@ -137,11 +142,13 @@ def label_predicate() -> URIRef:
     return vocabulary.predicate("label")
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", "the root cannot change the label")
 async def test_vet_root_accepts_exactly_the_records_label(tenancy, label_predicate):
     summary = await tenancy.create("A", library_slots(), CREATOR)
     await tenancy.vet_root(summary.id, _label(label_predicate, summary.id, "A"), CREATOR)
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", "the root cannot change the label")
 @pytest.mark.parametrize(
     "labels", [(), ("A", "B"), ("B",), ("A", "A2")], ids=["none", "two", "other", "extra"]
 )
@@ -169,11 +176,13 @@ async def test_vet_root_does_not_take_another_subjects_label_for_the_roots(
         await tenancy.vet_root(summary.id, only_other, CREATOR)
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_vet_root_on_an_unknown_tenant_is_not_found(tenancy, label_predicate):
     with pytest.raises(NotFound):
         await tenancy.vet_root(f"{SETTINGS.base}libraries/nope", [], CREATOR)
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped")
 async def test_vet_root_refuses_a_language_tag_on_a_label(tenancy, label_predicate):
     """langstring-support DEC-4: a tag on a slot that is not lang_string is refused, never dropped."""
     summary = await tenancy.create("A", library_slots(), CREATOR)

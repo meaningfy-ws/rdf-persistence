@@ -10,7 +10,12 @@ from pydantic import ValidationError
 from rdf_persistence import Action, Grant, RoleLevel, StoredFile, TenantState
 from tests.unit.builders import grant, tenant_access
 
+pytestmark = pytest.mark.spec(
+    "rp-metamodel", "Access is modelled with an ODRL subset", confidence="medium"
+)
 
+
+@pytest.mark.spec("rp-metamodel", confidence="medium")
 @pytest.mark.parametrize(
     ("enum", "values"),
     [
@@ -24,11 +29,13 @@ def test_enum_has_exactly_the_schema_values(enum: type, values: set[str]) -> Non
     assert {member.value for member in enum} == values, f"{enum.__name__} drifted from the schema"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @pytest.mark.parametrize("state", ["active", "deleting"])
 def test_tenant_access_accepts_a_known_state(state: str) -> None:
     assert tenant_access(state=state).state == TenantState(state), "the state was not kept"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 def test_tenant_access_refuses_an_unknown_state() -> None:
     with pytest.raises(ValidationError):
         tenant_access(state="archived")
@@ -59,6 +66,7 @@ def test_grant_with_neither_role_nor_action_is_refused() -> None:
         grant(role=None)
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     "name",
     [
@@ -72,6 +80,7 @@ def test_database_name_of_the_tenant_naming_rule_is_accepted(name: str) -> None:
     assert tenant_access(database_name=name).database_name == name, "the name was not kept"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     "name",
     [
@@ -91,23 +100,27 @@ def test_database_name_outside_the_tenant_naming_rule_is_refused(name: str) -> N
         tenant_access(database_name=name)
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @pytest.mark.parametrize("label", ["", "x" * 201, "two\nlines", " ", " ."])
 def test_tenant_label_outside_the_pattern_is_refused(label: str) -> None:
     with pytest.raises(ValidationError, match="Invalid label format"):
         tenant_access(label=label)
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @pytest.mark.parametrize("label", ["x", "x" * 200])
 def test_tenant_label_inside_the_pattern_is_accepted(label: str) -> None:
     assert tenant_access(label=label).label == label, "the label was not kept"
 
 
+@pytest.mark.spec("rp-file-store", confidence="medium")
 @pytest.mark.parametrize("digest", ["abc", "G" * 64, "A" * 64])
 def test_stored_file_refuses_a_malformed_sha256(digest: str) -> None:
     with pytest.raises(ValidationError, match="Invalid sha256 format"):
         StoredFile(sha256=digest)
 
 
+@pytest.mark.spec("rp-file-store", confidence="medium")
 def test_stored_file_accepts_a_lowercase_hex_sha256() -> None:
     assert StoredFile(sha256="a" * 64).sha256 == "a" * 64, "the digest was not kept"
 

@@ -2,9 +2,19 @@
 
 import uuid
 
+import pytest
+
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec("rp-service-api", "A test can choose the ids the service draws")
 
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A test can choose the ids the service draws",
+    "a drawn tenant id clashes",
+    confidence="medium",
+)
 async def test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one() -> None:
     first, fresh = str(uuid.uuid4()), str(uuid.uuid4())
     draws = iter([first] * 5 + [fresh])  # one for the first create, four clashes, then fresh
@@ -29,6 +39,9 @@ async def test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang
     assert again.status_code == 200, "and the first is unharmed"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A test can choose the ids the service draws", confidence="medium"
+)
 async def test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error() -> None:
     """Shows today: only tenant ids are redrawn (PD-5); a second book given the first's id is a 5xx."""
     drawn: list[str] = []

@@ -16,6 +16,11 @@ from rdf_persistence_generation.uml.adapters.write import STAGING_PREFIX, write
 from tests.generator.unit.uml_cli_run import PREFIX, build_library, run
 from tests.generator.unit.uml_write_rows import ROOT, _loan, _report, _schemas, _write
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+)
+
 REPORT = f"{ROOT}.uml-report.txt"
 
 
@@ -86,6 +91,11 @@ def read_only(tmp_path: Path) -> Iterator[Path]:
 # --- a failure on the moves (matrix: disk error while moving, EXDEV; G-3, I-2) ------------------
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an interrupted write",
+)
 @pytest.mark.parametrize("position", [0, 1, -2, -1], ids=["first", "second", "last-file", "report"])
 def test_a_move_failing_at_a_position_leaves_no_report_names_the_target_and_reruns_clean(
     tmp_path: Path, previous_run: Path, position: int
@@ -124,6 +134,13 @@ def test_a_move_failing_at_a_position_leaves_no_report_names_the_target_and_reru
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an interrupted write",
+    confidence="medium",
+    part=True,
+)
 def test_files_moved_before_the_failure_stay_and_the_later_ones_are_absent(tmp_path: Path) -> None:
     """probe of PD-3 'files moved so far stay'."""
     converted = _loan()
@@ -143,6 +160,13 @@ def test_files_moved_before_the_failure_stay_and_the_later_ones_are_absent(tmp_p
     assert len(names) == 2, f"exactly the two files moved before the failure stay: {names}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an interrupted write",
+    confidence="medium",
+    part=True,
+)
 def test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_target(
     tmp_path: Path,
 ) -> None:
@@ -168,6 +192,11 @@ def test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_targe
 # --- a failure while dumping or staging (matrix: disk full or error while dumping or staging) ----
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_schema_that_cannot_be_dumped_changes_nothing_and_keeps_the_old_report(
     previous_run: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -187,6 +216,11 @@ def test_a_schema_that_cannot_be_dumped_changes_nothing_and_keeps_the_old_report
     assert _no_staging(previous_run), "the staging folder is removed"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_an_other_file_that_cannot_be_staged_changes_nothing(previous_run: Path) -> None:
     """probe of PD-3 'error while staging' (a file path under a name the schemas already used)."""
     before = _tree(previous_run)
@@ -198,6 +232,11 @@ def test_an_other_file_that_cannot_be_staged_changes_nothing(previous_run: Path)
     assert _no_staging(previous_run), "the staging folder is removed"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_stale_file_search_that_raises_is_an_output_error_and_changes_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -220,6 +259,13 @@ def test_a_stale_file_search_that_raises_is_an_output_error_and_changes_nothing(
 # --- an --out that cannot be used (matrix: --out cannot be created, is a file, or not writable) --
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+    confidence="medium",
+    part=True,
+)
 def test_an_out_inside_a_file_is_an_output_error_naming_it(tmp_path: Path) -> None:
     """probe of PD-3 '--out cannot be created' (a parent is a file)."""
     (tmp_path / "file").write_text("x", encoding="utf-8")
@@ -231,6 +277,13 @@ def test_an_out_inside_a_file_is_an_output_error_naming_it(tmp_path: Path) -> No
     assert raised.value.path == out, f"names --out: {raised.value.path}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+    confidence="medium",
+    part=True,
+)
 def test_a_dangling_symlink_as_out_is_an_output_error(tmp_path: Path) -> None:
     """probe of PD-3 '--out cannot be created' (a symlink to nowhere)."""
     out = tmp_path / "out"
@@ -243,6 +296,11 @@ def test_a_dangling_symlink_as_out_is_an_output_error(tmp_path: Path) -> None:
     assert not (tmp_path / "nowhere").exists(), "nothing created behind the link"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_symlink_to_a_folder_as_out_is_written_through_and_reruns_identically(
     tmp_path: Path,
 ) -> None:
@@ -276,6 +334,11 @@ def test_a_folder_in_the_place_of_the_report_is_an_output_error_and_changes_noth
     assert _no_staging(out), "the staging folder is removed"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+)
 def test_a_read_only_out_is_an_output_error_naming_out(read_only: Path) -> None:
     """found unwritable-out-names-staging: row 1 says <out>; the error names ``out/.uml-write-*``."""
     with pytest.raises(OutputError) as raised:
@@ -285,6 +348,11 @@ def test_a_read_only_out_is_an_output_error_naming_out(read_only: Path) -> None:
     assert list(read_only.iterdir()) == [], "nothing was written"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+)
 def test_the_command_exits_two_with_one_line_for_a_read_only_out(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -363,6 +431,11 @@ def test_a_previous_report_alone_is_replaced_and_the_run_equals_a_clean_run(
     assert _tree(out) == _tree(clean), "the old report leaves no trace"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_rerun_over_a_different_earlier_run_rewrites_every_written_file(tmp_path: Path) -> None:
     """probe of I-2: a run's own files are overwritten, whatever they held."""
     out = tmp_path / "out"
@@ -377,6 +450,13 @@ def test_a_rerun_over_a_different_earlier_run_rewrites_every_written_file(tmp_pa
     assert _tree(out) == _tree(clean), "byte-identical to a clean run"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an interrupted write",
+    confidence="medium",
+    part=True,
+)
 def test_a_failed_run_then_a_rerun_with_a_left_stale_file_reports_it_in_the_report(
     tmp_path: Path,
 ) -> None:

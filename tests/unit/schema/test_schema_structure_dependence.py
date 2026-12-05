@@ -13,6 +13,8 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence.schema.services.served_structure import whole_class_iris
 
+pytestmark = pytest.mark.spec("rp-metamodel", "A root may depend on another root")
+
 R = "https://example.org/ns/r#"
 
 HEAD = """
@@ -159,6 +161,9 @@ def test_an_abstract_annotated_base_gives_one_link_with_its_concrete_subclasses(
     ], "PD-2: the abstract Note is no part itself; one link lists Memo and Remark, sorted"
 
 
+@pytest.mark.spec(
+    "rp-metamodel", "A root may depend on another root", "a subclass is dependent too"
+)
 def test_a_concrete_subclass_of_an_annotated_root_is_a_part_of_the_same_link(
     tmp_path: Path,
 ) -> None:
@@ -183,6 +188,7 @@ def view_of(tmp_path: Path, schema: str) -> SchemaView:
     return load_schema(path)
 
 
+@pytest.mark.spec("rp-metamodel", "A root may depend on another root", confidence="medium")
 @pytest.mark.parametrize(
     ("schema", "name", "expected"),
     [
@@ -199,6 +205,7 @@ def test_concrete_class_names(tmp_path: Path, schema: str, name: str, expected: 
     )
 
 
+@pytest.mark.spec("rp-metamodel", "A root may depend on another root", confidence="medium")
 @pytest.mark.parametrize(
     ("links", "expected"),
     [

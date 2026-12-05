@@ -1,8 +1,16 @@
 """The toolkit's OpenAPI components sit with the generated service models of each served schema (TC-54)."""
 
+import pytest
+
 from rdf_persistence.api.services.components import served_folders
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Technical models are generated apart from domain models",
+    "a served group used by an adapter",
+)
+@pytest.mark.spec("rp-service-api", confidence="medium")
 def test_the_toolkit_components_files_are_found_under_the_generated_service_models():
     iris, persistence, migrations, access, tenancy, events, collaboration, service = (
         served_folders()

@@ -8,6 +8,10 @@ from rdflib import XSD, Literal
 
 from rdf_persistence.core.domain.lang_string import LangString
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A slot can hold language-tagged strings", confidence="medium"
+)
+
 
 class Book(BaseModel):
     title: LangString | None = None
@@ -43,6 +47,13 @@ REFUSED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "a value object becomes a tagged literal",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(("given", "expected"), ACCEPTED)
 @pytest.mark.parametrize("shape", ["single", "list"])
 def test_a_tagged_value_is_accepted_as_a_literal(given: Any, expected: Literal, shape: str) -> None:
@@ -53,6 +64,11 @@ def test_a_tagged_value_is_accepted_as_a_literal(given: Any, expected: Literal, 
     assert got.language == expected.language, "the tag is kept as given"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "an untagged value in a language-string field",
+)
 @pytest.mark.parametrize("given", REFUSED)
 @pytest.mark.parametrize("shape", ["single", "list"])
 def test_anything_else_is_refused_naming_the_field(given: Any, shape: str) -> None:
@@ -66,6 +82,13 @@ def test_anything_else_is_refused_naming_the_field(given: Any, shape: str) -> No
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "a value object becomes a tagged literal",
+    confidence="medium",
+    part=True,
+)
 def test_a_tag_is_kept_as_given() -> None:
     book = Book(titles=[_value_object("Dune", "FR")])
     assert book.titles[0].language == "FR", "no case change"
@@ -78,6 +101,12 @@ def test_the_python_dump_is_the_literal() -> None:
     assert dumped == literal, "the same literal"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "a value object becomes a tagged literal",
+    part=True,
+)
 def test_the_json_dump_is_the_value_object() -> None:
     book = Book(title=Literal("Dune", lang="en"), titles=[Literal("Dune", lang="FR")])
     assert book.model_dump(mode="json") == {

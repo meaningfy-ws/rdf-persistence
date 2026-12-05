@@ -20,6 +20,8 @@ from tests.tenancy_world import CREATOR, FILE_KEY, book, make_world
 from tests.toy import SETTINGS, library_slots, toy_mapper, toy_rules
 from tests.unit.activity_helpers import stored_graph
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A file aggregate can be removed with its blobs")
+
 
 @pytest.fixture
 async def world():
@@ -38,6 +40,9 @@ async def _keys(world) -> list[str]:
     return [b.file_key for b in await world.files.list_blobs(world.database)]
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A file aggregate can be removed with its blobs", "a scan's blob goes with it"
+)
 async def test_the_blob_goes_with_its_aggregate(world):
     await world.remove(world.scan, world.version)
     async with world.session() as s:
@@ -76,12 +81,18 @@ async def test_without_a_mapper_the_removal_is_a_plain_remove(world):  # D-11 g
     assert await world.blobs() == [], "the blob still goes"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A file aggregate can be removed with its blobs", "a shared blob stays"
+)
 async def test_a_blob_another_aggregate_names_stays(world):
     await world.commit(world.other, keys=["k1"])
     await world.remove(world.scan, world.version)
     assert await world.blobs() == ["k1"], "the blob another aggregate names stays"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A file aggregate can be removed with its blobs", "the object store fails"
+)
 async def test_a_failing_blob_delete_still_removes_the_aggregate_and_logs(world, caplog):
     world.files.on("delete", StoreUnavailable("down"))
     with caplog.at_level(logging.WARNING):
@@ -118,6 +129,7 @@ async def test_a_missing_aggregate_is_not_found(world):
         await world.remove(world.other, world.version)
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_tc27_a_tenant_on_another_store_is_removed_there_with_its_blobs():
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     iris = Iris(SETTINGS)

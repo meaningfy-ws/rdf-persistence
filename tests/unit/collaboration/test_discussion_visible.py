@@ -3,8 +3,14 @@
 import random
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.services.discussion import visible
+
+pytestmark = pytest.mark.spec(
+    "rp-discussion", "A thread shows only what the caller's roles may see"
+)
 
 TARGET = "https://example.org/libraries/6f1c0c1e/books/b1"
 T0 = datetime(2026, 11, 14, 9, tzinfo=UTC)

@@ -19,6 +19,12 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from tests.toy_service import TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
+
 ODD = ToolkitSettings(
     limits=LimitSettings(
         max_roots=7, max_document_nodes=33, max_manifest_bytes=2048, max_messages=9

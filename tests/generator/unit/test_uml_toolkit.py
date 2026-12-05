@@ -17,6 +17,8 @@ from rdf_persistence_generation.uml.services.context import Context
 from rdf_persistence_generation.uml.services.mixins import compose
 from tests.generator.uml_model import settings
 
+pytestmark = pytest.mark.spec("rp-uml-import", "The toolkit is reused, not redefined")
+
 PROV = "http://www.w3.org/ns/prov#"
 SKOS = "http://www.w3.org/2004/02/skos/core#"
 DCTERMS = "http://purl.org/dc/terms/"

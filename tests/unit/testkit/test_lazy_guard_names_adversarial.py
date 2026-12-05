@@ -5,6 +5,8 @@ import sys
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-testkit", "The model guards are public names of the testkit")
+
 LAZY = ["assert_isomorphic"]
 EAGER = [
     "assert_models_generated",
@@ -24,6 +26,11 @@ def test_each_guard_name_resolves_in_a_fresh_interpreter(name: str) -> None:
     assert done.returncode == 0, done.stderr.decode()
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "importing the testkit stays light",
+)
 @pytest.mark.parametrize("name", LAZY)
 def test_a_lazy_name_loads_nothing_until_it_is_touched(name: str) -> None:
     code = (
@@ -36,6 +43,9 @@ def test_a_lazy_name_loads_nothing_until_it_is_touched(name: str) -> None:
     assert done.returncode == 0, done.stderr.decode()
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The model guards are public names of the testkit", confidence="medium"
+)
 def test_a_lazy_name_is_kept_after_the_first_touch() -> None:
     import rdf_persistence.testkit as testkit
 

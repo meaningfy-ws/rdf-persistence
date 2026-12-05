@@ -4,6 +4,8 @@ import pytest
 
 from rdf_persistence.iris.services import iris
 
+pytestmark = pytest.mark.spec("rp-iri-policy", confidence="medium")
+
 REMOVED = (
     "_default_iris",
     "mint_tenant_iri",

@@ -2,10 +2,14 @@
 
 import logging
 
+import pytest
+
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.testkit import FakeStore
 from tests.toy_service import TENANT_BODY, ToyService
+
+pytestmark = pytest.mark.spec("rp-access", "Start-up reports grants that name undefined roles")
 
 UNADMINISTERED = "no grant administers the tenant"
 

@@ -12,6 +12,10 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The package declares its types", "one wheel, two packages"
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -29,6 +33,7 @@ def wheel(tmp_path_factory: pytest.TempPathFactory) -> zipfile.ZipFile:
     return zipfile.ZipFile(built)
 
 
+@pytest.mark.spec("rp-package-boundaries", "The package declares its types")
 def test_the_wheel_ships_the_py_typed_marker(wheel: zipfile.ZipFile) -> None:
     assert "rdf_persistence/py.typed" in wheel.namelist(), "the wheel lists the marker"
 
@@ -54,6 +59,7 @@ def test_the_wheel_ships_the_generator_as_a_sibling_package(wheel: zipfile.ZipFi
     assert not [n for n in names if n.startswith("rdf_persistence/generation/")], "the old folder"
 
 
+@pytest.mark.spec("rp-generation", "The generator is a sibling package installed with the library")
 @pytest.mark.parametrize(
     "script",
     [
@@ -71,6 +77,7 @@ def test_the_wheel_points_each_script_at_the_generator(wheel: zipfile.ZipFile, s
     assert script in lines, lines
 
 
+@pytest.mark.spec("rp-package-boundaries", "The package declares its types", "a typed consumer")
 @pytest.mark.slow
 def test_a_consumers_type_checker_reads_our_annotations(tmp_path: Path) -> None:  # T-1b
     consumer = tmp_path / "consumer.py"
@@ -101,6 +108,11 @@ SDK_FREE_IMPORTS = (
 )
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "The library traces through the OpenTelemetry API only",
+    "the package loads no SDK",
+)
 def test_importing_the_package_loads_no_opentelemetry_sdk_module() -> None:  # TC-17
     done = subprocess.run(
         [sys.executable, "-I", "-c", SDK_FREE_IMPORTS],
@@ -116,6 +128,9 @@ SHORT_FORMAT = re.compile(r'format="(nt|turtle|xml|json|json-ld|nquads)"')
 RETIRED_NAMES = re.compile(r"RDFLIB_|EVENT_STREAM")
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "RDF files load into a graph of their own", confidence="medium"
+)
 def test_no_rdflib_short_format_name_and_no_retired_constant_is_left_in_the_package() -> (
     None
 ):  # TC-44
@@ -131,6 +146,7 @@ def test_no_rdflib_short_format_name_and_no_retired_constant_is_left_in_the_pack
     )
 
 
+@pytest.mark.spec("rp-settings", "Settings can be read from the environment on request")
 def test_tc43_the_settings_extra_pins_pydantic_settings() -> None:  # PD-12
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 

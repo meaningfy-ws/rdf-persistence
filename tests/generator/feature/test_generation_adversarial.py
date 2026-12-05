@@ -18,6 +18,10 @@ from rdf_persistence.schema.services.schema_structure import generation_view
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import TOOLKIT_ROOTS
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Generated output is reproducible", confidence="medium"
+)
+
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 IGNORED = shutil.ignore_patterns("__pycache__", "generated", "web")
 RUN = "import sys; from rdf_persistence_generation.cli import main; sys.exit(main(sys.argv[1:]))"
@@ -41,6 +45,7 @@ def generate_in_a_process(folder: Path, seed: str) -> dict[str, bytes]:
     }
 
 
+@pytest.mark.spec("rp-generation", "The generator has its own test pyramid", confidence="medium")
 @pytest.mark.slow
 def test_every_activity_class_of_the_toy_gets_a_frame(tmp_path: Path) -> None:
     """An activity is read from the store and sent as a message: its frame is as needed as a root's."""

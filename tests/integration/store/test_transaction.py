@@ -36,6 +36,10 @@ from tests.integration.store.sessions import (
 )
 from tests.toy import MODULES, TOY_SCHEMA, dune, shelf, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically"
+)
+
 A, B, C = book(1), book(2), book(3)
 ENTRY = "ASK { GRAPH $registry { $graph ?p ?o } }"
 ANY_MARKER = "ASK { GRAPH $registry { ?m a $marker } }"
@@ -104,6 +108,11 @@ async def seeded(session) -> dict[str, str]:
     return {root: await session.add_graph(root, title(root, "first")) for root in (A, B)}
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "adds and a remove together",
+)
 async def test_it01_replace_add_and_remove_commit_together(store, database, session, seeded):
     async with session.transaction() as t:
         a2 = await t.replace_graph(A, title(A, "second"), seeded[A])
@@ -161,6 +170,11 @@ async def test_it04_of_twenty_concurrent_transactions_exactly_one_commits(
     assert not await a_marker_is_left(store, database), "no marker is left behind"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "one root changed meanwhile",
+)
 async def test_it03_a_unit_of_work_that_changes_a_and_adds_b_refuses_both_when_b_changed_meanwhile(
     store, database, session
 ):
@@ -189,6 +203,11 @@ async def test_it03_a_unit_of_work_that_changes_a_and_adds_b_refuses_both_when_b
     assert not await a_marker_is_left(store, database), "the marker was released"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "the reference changes before the commit",
+)
 async def test_it07_an_aggregate_a_rule_read_that_changed_meanwhile_refuses_the_commit(
     store, database, session
 ):  # aggregate-guards T6: the guard is a real version check in the store
@@ -219,6 +238,7 @@ async def test_it07_an_aggregate_a_rule_read_that_changed_meanwhile_refuses_the_
 COUNT_ENTRIES = "SELECT (COUNT(DISTINCT ?g) AS ?n) WHERE { GRAPH $registry { ?g $kind ?k } }"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 @pytest.mark.slow
 async def test_it06_a_commit_of_the_default_limit_of_new_books_is_one_update(
     store, database, session

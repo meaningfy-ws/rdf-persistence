@@ -14,6 +14,8 @@ import pytest
 
 import rdf_persistence_generation.uml as uml_package
 
+pytestmark = pytest.mark.spec(none="design decision PD-9")
+
 UML_DIR = Path(uml_package.__file__).parent
 EXEMPT = {"services/convert.py", "services/context.py"}
 CONTEXT_NAME = "ctx"
@@ -98,6 +100,7 @@ def _modules(root: Path) -> list[str]:
     return sorted(path.relative_to(root).as_posix() for path in root.rglob("*.py"))
 
 
+@pytest.mark.spec(none="design decision S6")
 def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
     (tmp_path / "pkg" / "sub").mkdir(parents=True)
     (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
@@ -117,6 +120,7 @@ def _context_parameters(source: str) -> list[str]:
     ]
 
 
+@pytest.mark.spec(none="design decision S3")
 @pytest.mark.parametrize(
     ("source", "count"),
     [("def f(ctx: Context): ...", 0), ("def f(c: Context): ...", 1)],
@@ -125,6 +129,7 @@ def test_the_name_check_flags_a_context_parameter_not_named_ctx(source: str, cou
     assert len(_context_parameters(source)) == count, f"{source!r} should give {count} offence(s)"
 
 
+@pytest.mark.spec(none="design decision S3")
 def test_every_context_parameter_is_named_ctx() -> None:
     found = [
         f"{name}: {arg}"

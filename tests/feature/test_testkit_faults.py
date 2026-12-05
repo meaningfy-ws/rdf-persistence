@@ -20,6 +20,20 @@ from rdf_persistence.testkit import wait_until_async
 from tests.scene import Scene
 from tests.toy_service import ADA, DUNE_BODY, ToyService, assert_problem
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A fault test can keep the relay out", "the request takes the armed fault"
+)
+SPEC_SCENARIOS = {
+    "Two writers at one version": pytest.mark.spec(
+        "rp-testkit", "A test can hold concurrent writes", "two writers at one version"
+    ),
+    "A change planted between a read and a write": pytest.mark.spec(
+        "rp-testkit",
+        "A test can plant a change between a read and a write",
+        "a change planted after a read",
+    ),
+}
+
 scenarios("testkit_faults.feature")
 
 RUNS = 20  # RISK-5: one pass could be right by luck

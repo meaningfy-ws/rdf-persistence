@@ -13,6 +13,12 @@ import pytest
 from rdf_persistence_generation.uml.entrypoints.cli import main as convert
 from tests.generator.uml_toy_library import PACKAGE, ROOT_NAME, draw
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks",
+    "The toy-library example runs as its tutorial shows it",
+    "the tutorial's drawing yields the example's model",
+)
+
 EXAMPLE = Path(__file__).parents[3] / "examples" / "toy-library"
 PREFIXES = EXAMPLE / "uml" / "prefixes.yaml"
 MODELS = EXAMPLE / "models"

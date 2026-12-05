@@ -22,8 +22,74 @@ from . import project_iri_steps, reset_lock_steps
 from .project_iri_steps import *  # noqa: F403  (the steps and fixtures of the second Rule)
 from .reset_lock_steps import *  # noqa: F403  (the steps and fixtures of the third Rule)
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
+SPEC_SCENARIOS = {
+    "A value schema holds a class converted from UML": pytest.mark.spec(
+        "rp-uml-import",
+        "A converted schema names the package it is generated into",
+        "a value target holds a converted class",
+    ),
+    "A model converted without a package is converted as before": pytest.mark.spec(
+        "rp-uml-import",
+        "A converted schema names the package it is generated into",
+        "no package in the settings file",
+    ),
+    "A package that is not a Python name is refused": pytest.mark.spec(
+        "rp-uml-import",
+        "A converted schema names the package it is generated into",
+        "a package that is not a dotted name",
+    ),
+    "A project that has not declared re-seeding cannot reset": pytest.mark.spec(
+        "rp-schema-migrations",
+        "A project that re-seeds may reset the lock at an unchanged version",
+        "a target that does not declare it re-seeds",
+    ),
+    "Two schemas of the project give one IRI to two different things": [
+        pytest.mark.spec(
+            "rp-generation",
+            "One IRI names one element across a project's targets",
+            "one class IRI in two value targets",
+        ),
+        pytest.mark.spec(
+            "rp-generation",
+            "One IRI names one element across a project's targets",
+            "a slot in one target and an enum value in another",
+        ),
+        pytest.mark.spec(
+            "rp-generation",
+            "One IRI names one element across a project's targets",
+            "one property with two ranges",
+        ),
+    ],
+    "Two classes of one schema on one IRI are refused": pytest.mark.spec(
+        "rp-generation",
+        "One IRI names one element across a project's targets",
+        "two classes on one IRI inside one target",
+    ),
+    "A schema both targets import counts once": pytest.mark.spec(
+        "rp-generation",
+        "One IRI names one element across a project's targets",
+        "a module shared by two targets",
+    ),
+    "One property under two names, both text, passes": pytest.mark.spec(
+        "rp-generation",
+        "One IRI names one element across a project's targets",
+        "one property under two names",
+    ),
+    "Technical schemas are not compared": pytest.mark.spec(
+        "rp-generation", "One IRI names one element across a project's targets", "technical modules"
+    ),
+}
+
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "the next run keeps the record",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("generation_across_targets.feature", "A later generation keeps the record")
@@ -31,6 +97,11 @@ def test_a_later_generation_keeps_the_record() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "two targets with migrations",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("generation_across_targets.feature", "Only the target that declares re-seeding is reset")
@@ -38,6 +109,16 @@ def test_only_the_target_that_declares_reseeding_is_reset() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a raised version",
+)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a target that keeps data",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario(
@@ -47,6 +128,11 @@ def test_the_reset_is_refused_where_it_could_hide_stored_data() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a rename at the same version with the flag",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("generation_across_targets.feature", "With the reset the rename is accepted and recorded")
@@ -54,6 +140,11 @@ def test_with_the_reset_the_rename_is_accepted_and_recorded() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a rename at the same version without the flag",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("generation_across_targets.feature", "Without the reset the rename is refused")
@@ -277,6 +368,7 @@ def _nothing_written(
 # --- E-3 ------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "A converted schema names the package it is generated into")
 def test_a_package_unlike_the_targets_fails_the_import_check(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

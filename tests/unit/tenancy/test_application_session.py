@@ -32,6 +32,10 @@ from tests.fixtures.library.domain.generated.templates import Template
 from tests.tenancy_world import CREATOR, make_world
 from tests.toy import ADA, SETTINGS, TITLE, access, dune, library, template, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant"
+)
+
 APP_DATABASE = application_database_name(SETTINGS.prefix)
 EXPECTED_REFUSAL_TENANT = "is an application aggregate and does not belong in a tenant database"
 EXPECTED_REFUSAL_APPLICATION = "is not an application aggregate"
@@ -87,6 +91,11 @@ async def add_tpl(world: SimpleNamespace) -> str:
 # -- TC-29, TC-30: the application session stores and reads application aggregates --------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "an application aggregate is not in any tenant",
+)
 async def test_an_application_aggregate_is_stored_in_the_application_database_only(world):
     assert world.created is True, "the fixture created the application database"
     iri = await add_tpl(world)
@@ -114,6 +123,11 @@ async def test_an_application_aggregate_is_stored_in_the_application_database_on
     assert held_in == [APP_DATABASE], "the graph is in the application database only"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "application writes are versioned",
+)
 async def test_two_units_of_work_on_one_application_aggregate_conflict(world):
     iri = await add_tpl(world)
     async with world.app() as first, world.app() as second:
@@ -174,6 +188,11 @@ def _object_of(world, make):
     return iri, obj
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a class in the wrong space",
+)
 @pytest.mark.parametrize("through", ["commit", "add_graph"])
 @pytest.mark.parametrize(("kind", "make", "words"), REFUSED)
 async def test_a_class_of_the_other_space_is_refused_and_nothing_is_sent(
@@ -192,6 +211,11 @@ async def test_a_class_of_the_other_space_is_refused_and_nothing_is_sent(
     assert world.store.sent("update") == sent, "no update was sent"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a root with no class",
+)
 async def test_a_root_with_no_type_is_refused_by_the_application_session(world):
     iri = world.tpl_iri()
     sent = list(world.store.sent("update"))
@@ -214,6 +238,11 @@ async def test_a_root_typed_with_an_application_and_a_tenant_class_is_refused(wo
     assert world.store.sent("update") == sent, "no update was sent"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "the application IRI is not an aggregate",
+)
 @pytest.mark.parametrize("where", ["application", "access"])
 async def test_an_application_class_at_the_application_or_its_access_record_is_refused(
     world, where
@@ -333,6 +362,9 @@ async def test_the_application_database_is_created_once(world):
     assert names == [APP_DATABASE], "there is one application database"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 async def test_an_application_session_on_a_database_never_created_fails_at_its_first_commit():
     made = await make_world(Iris(SETTINGS), SETTINGS)  # no ensure_application_database
     iri = str(made.iris.mint_aggregate(str(made.iris.application), "Template", "templates"))
@@ -372,6 +404,11 @@ def _without_application() -> tuple[FakeStore, Tenancy]:
     return store, tenancy
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a schema without application classes",
+)
 async def test_a_schema_with_no_application_class_creates_no_database():
     store, tenancy = _without_application()
     assert await tenancy.ensure_application_database() is False, "nothing was created"
@@ -389,6 +426,11 @@ def test_a_schema_with_no_application_class_has_no_application_session():
 # -- TC-38: the start-up sweep keeps the application database ------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "the sweep leaves the application database alone",
+)
 async def test_the_start_up_sweep_leaves_the_application_database_alone(world):
     """Regression guard (TC-38): passes on the code before this change too; it keeps the sweep honest."""
     iri = await add_tpl(world)
@@ -426,6 +468,9 @@ async def test_a_schema_with_no_application_class_refuses_nothing():
     assert len(stored), "the root is stored"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 async def test_the_sessions_tenancy_opens_for_itself_refuse_nothing(world):
     """Regression guard (TC-40): passes on the code before this change too."""
     created = await world.tenancy.create("Antwerp", {}, CREATOR)
@@ -449,6 +494,11 @@ async def stray(world) -> str:
     return iri
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a class moved to the application after it had data",
+)
 async def test_the_tenant_session_reads_and_removes_a_stray_application_graph(world, stray):
     async with world.tenant_session() as session:
         _, _, version = await session.get_graph(stray)
@@ -457,6 +507,11 @@ async def test_the_tenant_session_reads_and_removes_a_stray_application_graph(wo
             await session.get_graph(stray)
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a class moved to the application after it had data",
+)
 async def test_the_tenant_session_refuses_to_replace_a_stray_application_graph(world, stray):
     async with world.tenant_session() as session:
         _, _, version = await session.get_graph(stray)

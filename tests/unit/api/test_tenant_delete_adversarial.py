@@ -1,8 +1,12 @@
 """Tenant delete by a system role, attacked through the routes: which actions authorise it."""
 
+import pytest
+
 from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from tests.toy import ROLES
+
+pytestmark = pytest.mark.spec("rp-access", "Deleting a tenant is an administrative act")
 
 
 async def test_a_system_admin_with_read_only_cannot_delete_a_tenant(scene) -> None:

@@ -69,6 +69,10 @@ from tests.unit.collaboration.reading_helpers import (
     isbn_book_iri,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on the writes of any root"
+)
+
 TOY_NS = "https://example.org/ns/library#"
 SHAPES_NS = "https://example.org/ns/shapes#"
 SHELF = TOY_NS + "Shelf"
@@ -265,6 +269,9 @@ TYPED_RULES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer registers a rule for its generated class", "a typed rule"
+)
 @pytest.mark.slow
 @pytest.mark.parametrize(
     ("signature", "reported"), [pytest.param(s, r, id=k) for k, s, r in TYPED_RULES]
@@ -286,6 +293,12 @@ def test_a_rule_registers_for_its_class_with_no_cast_and_a_wrong_type_is_a_mypy_
         assert reported in out, f"mypy reports {reported}: {out}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer registers a rule for its generated class",
+    "a rule for another class",
+    confidence="medium",
+)
 @pytest.mark.slow
 def test_a_delete_rule_takes_the_class_as_old_and_another_class_is_a_mypy_error(tmp_path: Path):
     ok = (
@@ -304,6 +317,9 @@ def test_a_delete_rule_takes_the_class_as_old_and_another_class_is_a_mypy_error(
     assert "[arg-type]" in out, f"as an arg-type error: {out}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer registers a rule for its generated class", "a typed rule"
+)
 async def test_a_registered_rule_receives_the_class_as_new_and_the_key_is_its_name():  # TC-10
     root_class = type(shelf(shelf_iri(1)))
     seen: list[object] = []
@@ -320,6 +336,9 @@ async def test_a_registered_rule_receives_the_class_as_new_and_the_key_is_its_na
     assert isinstance(seen[0], root_class), "the rule received a Shelf as new"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer registers a rule for its generated class", confidence="medium"
+)
 def test_delete_rules_keys_the_rules_by_the_class_name():
     root_class = type(shelf(shelf_iri(1)))
 
@@ -371,6 +390,9 @@ class Marker:
         self.detail = detail
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("rule", "raised"),
     [(refuses_with_a_problem, RuleRefusal), (has_a_bug, RuntimeError)],
@@ -384,6 +406,9 @@ async def test_a_rule_refusal_passes_as_it_is_and_any_other_error_is_wrapped(
     assert type(caught.value) is raised, "RuleRefusal is not wrapped in RuntimeError"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 async def test_a_rule_refusal_carries_its_problem_and_its_detail_as_text():  # PD-5
     marker = Marker("isbn x is held")
     assert RuleRefusal(marker).problem is marker, "the problem is kept"
@@ -451,6 +476,7 @@ def test_a_root_typed_on_two_lines_with_no_rule_on_either_is_not_refused(
     assert validators.select("urn:s", [SHAPES_NS + "Shelf", SHAPES_NS + "Book"]) is None
 
 
+@pytest.mark.spec(none="design decision D-8")
 def test_a_root_typed_with_a_class_and_one_that_takes_it_as_a_mixin_is_still_refused(
     tmp_path: Path,
 ):  # D-8, S9: the validators' relation is is_a only
@@ -672,6 +698,7 @@ def refuses_the_label(old: Any, new: Any, who: Any, reader: Any) -> None:
         raise RuleRefusal(Marker("no bad labels"))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule refuses a write with its own problem")
 async def test_a_refused_unit_of_work_commit_raises_rule_refusal_and_writes_nothing():  # TC-8
     async with fake_session(
         tenant_iri=TENANT, guards=guarded({"Shelf": [refuses_the_label]})
@@ -900,6 +927,11 @@ async def add_book_on(session: Session, shelf_at: str, number: int = 1) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "a rule compares a referenced value",
+)
 @pytest.mark.parametrize(
     ("label", "refused"), [(FORBIDDEN, True), ("fine", False)]
 )  # T1: one table, the refusal and the pass
@@ -916,6 +948,11 @@ async def test_a_rule_reads_the_aggregate_a_reference_names_and_refuses_on_what_
         assert bool(await session.heads([book_iri(1)])) is not refused, "written only if accepted"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "a rule compares a referenced value",
+)
 async def test_the_reader_hands_over_the_stored_aggregate_as_its_model_with_tracking():  # T1
     seen: list[Any] = []
     async with guarded_session({"Book": [reading_the_shelf(seen)]}) as session:
@@ -924,6 +961,11 @@ async def test_the_reader_hands_over_the_stored_aggregate_as_its_model_with_trac
     assert (seen[0].label, seen[0].created is not None) == ("Shelf", True), "decoded, tracked"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "an unreadable reference",
+)
 @pytest.mark.parametrize(
     "case", ["not readable", "missing", "not an aggregate iri"]
 )  # T2, E1, E2, E3: three ways to be absent, one answer
@@ -940,6 +982,11 @@ async def test_an_aggregate_the_writer_may_not_read_or_that_is_not_there_is_none
     assert seen == [None], f"{case}: absent to the rule"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "a reference in the same transaction",
+)
 async def test_an_aggregate_added_earlier_in_the_unit_is_read_as_collected_with_no_guard():  # T4
     seen: list[Any] = []
     reads: list[str] = []
@@ -960,6 +1007,11 @@ async def test_an_aggregate_added_earlier_in_the_unit_is_read_as_collected_with_
     assert (seen[0].label, seen[0].created) == ("Shelf", None), "as written: no tracking"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "a reference removed in the same transaction",
+)
 async def test_an_aggregate_removed_earlier_in_the_unit_is_none_and_has_no_classes():  # T5
     seen: list[Any] = []
     classes: list[frozenset[str]] = []
@@ -978,6 +1030,11 @@ async def test_an_aggregate_removed_earlier_in_the_unit_is_none_and_has_no_class
     assert (seen, classes) == ([None], [frozenset()]), "the two reads agree: removed is absent"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "the reference changes before the commit",
+)
 async def test_a_book_read_then_changed_before_the_commit_fails_the_commit_naming_it():  # T6
     store = FakeStore()
     async with (
@@ -1000,6 +1057,7 @@ async def test_a_book_read_then_changed_before_the_commit_fails_the_commit_namin
         assert await session.heads([book_iri(1)]) == [], "nothing was written"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_a_read_that_clashes_with_a_guard_of_the_transaction_is_a_conflict_not_a_500():  # T6b
     async def reads_when_asked(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:
         if new.label == "reads":
@@ -1035,6 +1093,7 @@ async def test_a_read_that_clashes_with_a_guard_of_the_transaction_is_a_conflict
         assert shelf_iri(2) in caught.value.iris, "a 409 naming the member, not a RuntimeError"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_two_rules_reading_one_aggregate_read_the_store_once():  # T7
     async def second(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:
         await reader.aggregate(new.shelf)
@@ -1053,6 +1112,7 @@ async def test_two_rules_reading_one_aggregate_read_the_store_once():  # T7
     assert reads == [shelf_iri(1)], "the second read is the first one's copy"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_what_a_rule_does_to_the_aggregate_it_read_is_not_seen_by_the_next_read():  # E9
     seen: list[str] = []
 
@@ -1068,6 +1128,7 @@ async def test_what_a_rule_does_to_the_aggregate_it_read_is_not_seen_by_the_next
     assert seen == ["Shelf"], "each read is a copy"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_collected_triples_that_do_not_decode_are_a_runtime_error():  # T7b, E4
     author = author_iri(1)
     async with (
@@ -1079,6 +1140,7 @@ async def test_collected_triples_that_do_not_decode_are_a_runtime_error():  # T7
             await t.add_graph(book_iri(1), toy_mapper().to_triples(dune(book_iri(1), shelf=author)))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_a_stored_aggregate_that_does_not_decode_is_a_runtime_error():  # E4
     store = FakeStore()
     async with fake_session(store, tenant_iri=TENANT) as plain:
@@ -1091,6 +1153,7 @@ async def test_a_stored_aggregate_that_does_not_decode_is_a_runtime_error():  # 
 # The gaps the floor left out (aggregate-guards-test-gaps: TC-1 to TC-4)
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_a_read_after_the_unit_replaced_the_aggregate_gives_the_replaced_value():  # TC-1
     labels: list[str] = []
 
@@ -1112,6 +1175,7 @@ async def test_a_read_after_the_unit_replaced_the_aggregate_gives_the_replaced_v
     assert labels == ["Shelf", "next"], "the second rule reads the replacement, not the cached read"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_an_aggregate_removed_in_a_unit_cannot_be_added_back_in_it():  # TC-2, DEC-3
     async with guarded_session({}) as session:
         version = await stored_shelf(session, shelf_iri(1))
@@ -1123,6 +1187,7 @@ async def test_an_aggregate_removed_in_a_unit_cannot_be_added_back_in_it():  # T
                 )
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_an_aggregate_whose_types_name_no_single_root_class_is_none():  # TC-3, E5
     chapter = URIRef("http://purl.org/ontology/bibo/Chapter")
     triples = [(URIRef(shelf_iri(3)), RDF.type, chapter)]
@@ -1131,6 +1196,7 @@ async def test_an_aggregate_whose_types_name_no_single_root_class_is_none():  # 
         assert await reader.aggregate(shelf_iri(3)) is None, "Chapter is no root class"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule reads an aggregate its root references")
 async def test_an_aggregate_read_then_removed_by_the_unit_leaves_both_changes_in_the_commit():  # TC-4, E8
     seen: list[Any] = []
     async with guarded_session({"Book": [reading_the_shelf(seen)]}) as session:
@@ -1164,6 +1230,9 @@ async def held_isbn_rule(old: Any, new: Any, who: Any, reader: AggregateReader) 
         raise InvalidBody(f"isbn {new.isbn} is held by {holders[0]}")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("scope", "found"),
     [
@@ -1191,6 +1260,9 @@ async def test_find_returns_the_holder_only_inside_what_the_writer_may_read_in_t
         assert (await reader.find(Book, isbn=ISBN) == [holder]) is found, scope
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 async def test_find_keeps_the_order_of_the_store_and_leaves_out_what_does_not_match():  # TC-9
     async with finding_session(FakeStore()) as session:
         for n in (3, 1, 2):
@@ -1202,6 +1274,9 @@ async def test_find_keeps_the_order_of_the_store_and_leaves_out_what_does_not_ma
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", "a None value"
+)
 async def test_find_for_none_is_a_type_error_naming_the_slot_before_any_query():  # TC-9
     store = FakeStore()
     async with finding_session(store) as session:
@@ -1211,6 +1286,11 @@ async def test_find_for_none_is_a_type_error_naming_the_slot_before_any_query():
         assert seen == [], "refused before the store was asked"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "another aggregate holds the value",
+)
 async def test_a_rule_that_finds_a_holder_refuses_a_second_book_with_its_key():  # TC-9
     async with guarded_session({"Book": [held_isbn_rule]}, finding=True) as session:
         await add_isbn_book(session, 1, ISBN)
@@ -1220,6 +1300,11 @@ async def test_a_rule_that_finds_a_holder_refuses_a_second_book_with_its_key(): 
         assert len(await session.heads([isbn_book_iri(n) for n in (1, 2, 3)])) == 2, "1 and 3"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "the key moved away in the same transaction",
+)
 @pytest.mark.parametrize("keeps_the_key", [False, True])
 async def test_a_key_that_moves_within_one_unit_is_not_held_by_the_root_that_left_it(
     keeps_the_key: bool,
@@ -1249,6 +1334,9 @@ async def test_a_key_that_moves_within_one_unit_is_not_held_by_the_root_that_lef
         assert await session.heads([shelf_iri(1)]) == [], "the removal is committed"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize("value", [5, 0, 0.0, False])
 async def test_find_for_a_value_not_of_the_slots_type_is_bad_query_before_any_query(
     value: object,
@@ -1264,6 +1352,9 @@ async def test_find_for_a_value_not_of_the_slots_type_is_bad_query_before_any_qu
         assert seen == [], "refused before the store was asked"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("stored", "asked", "expected"),
     [("", "", [1]), ("x", "", []), ("", "x", [])],
@@ -1281,6 +1372,9 @@ async def test_find_for_an_empty_string_is_a_value_matched_exactly(
     assert found == [isbn_book_iri(n) for n in expected], f"{stored!r} asked as {asked!r}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("row", "call", "listings", "cause"),
     [
@@ -1308,6 +1402,9 @@ async def test_a_find_error_inside_a_rule_is_a_rule_bug_naming_the_rule_and_keep
     assert isinstance(caught.value.__cause__, cause), f"{row}: {caught.value.__cause__!r}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 async def test_find_for_a_dotted_keyword_is_bad_query_naming_it_before_any_query():  # F-1
     """a rule cannot probe an aggregate the writer may not read through a slot path (D-21)."""
     store = FakeStore()
@@ -1325,6 +1422,9 @@ class Counted(BaseModel):
     on: date | None = None
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("slot", "value", "accepted"),
     [
@@ -1344,6 +1444,7 @@ def test_find_values_are_validated_strictly(slot: str, value: object, accepted: 
             checked_find_values(Counted, slot, [value])
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 @pytest.mark.parametrize(
     ("row", "equals", "error", "match"),
     [
@@ -1370,11 +1471,15 @@ async def test_both_readers_refuse_a_find_by_the_helpers_order(
         assert seen == [], f"{row}: refused before the store was asked"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 def test_find_items_splits_each_value_into_its_items():
     items = find_items(Book, {"isbn": "a", "authors": ["x", "y"], "genre": (Genre.FICTION,)})
     assert items == {"isbn": ["a"], "authors": ["x", "y"], "genre": [Genre.FICTION]}, "per slot"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule finds the aggregates that hold a value")
 def test_a_find_for_a_huge_mistyped_value_is_a_bounded_bad_query():  # S5, worked example 2
     huge = "x" * 10_000
     with pytest.raises(BadQuery, match="count of Counted") as caught:
@@ -1382,6 +1487,12 @@ def test_a_find_for_a_huge_mistyped_value_is_a_bounded_bad_query():  # S5, worke
     assert len(str(caught.value)) < 300, "the message does not repeat the value"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "a long value of the wrong type (S5)",
+    part=True,
+)
 async def test_a_huge_mistyped_value_is_bounded_in_both_readers():  # S5
     huge = "x" * 10_000
     with pytest.raises(BadQuery) as fake_error:
@@ -1393,11 +1504,19 @@ async def test_a_huge_mistyped_value_is_bounded_in_both_readers():  # S5
         assert len(str(error.value)) < 300, "bounded"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A rule is unit-tested with the testkit's reader", "a dotted keyword (S4)"
+)
 async def test_a_dotted_keyword_is_bad_query_in_the_fake_too():  # DEC-6
     with pytest.raises(BadQuery, match=r"chapters\.label"):
         await FakeAggregateReader([], roots=[Book]).find(Book, **{"chapters.label": "x"})
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "the holder was removed in the same transaction",
+)
 async def test_a_rule_finds_no_holder_that_the_unit_removed_before_it_added_the_same_key():  # F-5
     first, second = isbn_book_iri(1), isbn_book_iri(2)
     async with guarded_session({"Book": [held_isbn_rule]}, finding=True) as session:

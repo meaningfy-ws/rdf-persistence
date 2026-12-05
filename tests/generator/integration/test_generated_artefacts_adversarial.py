@@ -6,6 +6,7 @@ refused them would refuse every stored aggregate, yet the cases would still pass
 
 from pathlib import Path
 
+import pytest
 import yaml
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -15,6 +16,10 @@ from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.schema.services.schema_structure import generation_view, is_bookkeeping
 from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.config import toolkit_roots
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "The generator has its own test pyramid", confidence="medium"
+)
 
 BOOK = Path(__file__).parents[2] / "fixtures" / "conformance" / "instances" / "book-minimal.yaml"
 

@@ -14,6 +14,10 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The library never imports the generator", confidence="medium"
+)
+
 REPO = Path(__file__).resolve().parents[3]
 GENERATOR = "rdf_persistence_generation"
 GENERATOR_TESTS = "tests/generator/"
@@ -110,6 +114,11 @@ def _tests_tree(root: Path, files: dict[str, str]) -> None:
         target.write_text(source, encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The library never imports the generator",
+    "a library test imports the generator",
+)
 @pytest.mark.parametrize(
     "source",
     [
@@ -174,6 +183,12 @@ def test_a_library_test_not_reaching_the_generator_is_left_alone(
     assert problems(tmp_path, frozenset()) == [], "the checker flagged a file that is not a user"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The library never imports the generator",
+    "a library test imports the generator",
+    confidence="medium",
+)
 def test_the_generators_own_tests_may_import_it(tmp_path: Path) -> None:
     """TC-27: ``tests/generator/`` is the generator's pyramid and is not read."""
     _tests_tree(tmp_path, {"tests/generator/unit/test_cli.py": f"import {GENERATOR}\n"})
@@ -181,6 +196,12 @@ def test_the_generators_own_tests_may_import_it(tmp_path: Path) -> None:
     assert problems(tmp_path, frozenset()) == [], "a generator test was flagged"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The library never imports the generator",
+    "a library test imports the generator",
+    confidence="medium",
+)
 def test_a_listed_tool_user_passes(tmp_path: Path) -> None:
     """TC-27: a file in ``TOOL_USERS`` that imports the generator raises nothing."""
     _tests_tree(tmp_path, {"tests/unit/services/test_thing.py": f"import {GENERATOR}\n"})
@@ -217,6 +238,11 @@ def test_tool_users_are_the_eleven_files_of_the_designs() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The library never imports the generator",
+    "a library test imports the generator",
+)
 def test_the_repository_tests_keep_the_two_pyramids_apart() -> None:
     """TC-28: no library test outside ``TOOL_USERS`` imports the generator, and no entry is stale."""
     assert problems(REPO, TOOL_USERS) == [], "the library tests and the generator's are mixed"

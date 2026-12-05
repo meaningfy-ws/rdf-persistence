@@ -70,6 +70,8 @@ from rdf_persistence.schema.services.vocabulary import (
     stamp_guard_terms,
 )
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
+
 GOLDEN = Path(__file__).parent / "golden" / "term_models_sparql.json"
 REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 EX = "https://example.org/"
@@ -213,6 +215,11 @@ def test_stamp_guard_terms_hold_the_stamps_the_schema_and_the_version_stamped():
     }
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generated field can hold a toolkit type",
+    "a raw string in a SPARQL term field",
+)
 @pytest.mark.parametrize("field", ["values", "registry", "p_kind", "aggregate", "excluded"])
 def test_a_term_model_refuses_a_raw_string(field):
     """TC-20: ``KeyHeldTerms(values="raw", ...)`` is a ``ValidationError``, for every field."""

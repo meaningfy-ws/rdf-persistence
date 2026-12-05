@@ -33,6 +33,10 @@ from tests.unit.api.iri_policy_helpers import (
     session_on,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
+
 PUT, DELETE = WriteMethod.PUT, WriteMethod.DELETE
 
 

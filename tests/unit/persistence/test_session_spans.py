@@ -14,6 +14,8 @@ from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import ADA, TENANT, TITLE, book_iri
 
+pytestmark = pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
+
 BOOK = book_iri(1)
 COMMIT = "rp.session.commit"
 
@@ -33,6 +35,9 @@ async def session() -> AsyncIterator[Session]:
         yield opened
 
 
+@pytest.mark.spec(
+    "rp-observability", "Store calls are traced with database conventions", "a commit's store call"
+)
 async def test_tc29_a_commit_is_one_span_with_the_tenant_database_and_the_store_update_inside(
     session, spans
 ):
@@ -54,6 +59,12 @@ async def test_tc30_a_commit_with_no_roots_opens_no_span(session, spans):
     assert [s for s in spans() if s.name == COMMIT] == [], "nothing to commit, no span"
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Store calls are traced with database conventions",
+    "a failing store call",
+    confidence="medium",
+)
 async def test_tc31_a_commit_that_raises_conflict_marks_its_span_with_the_error_type(
     session, spans
 ):

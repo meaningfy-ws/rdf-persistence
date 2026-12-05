@@ -20,6 +20,12 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit",
+    "A test can plant a change between a read and a write",
+    "a change planted after a read",
+)
+
 
 @pytest.fixture(scope="module")
 def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:

@@ -12,6 +12,8 @@ from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_SCHEMA
 from tests.unit.collaboration.collaboration_data import copy_schema, edit
 
+pytestmark = pytest.mark.spec("rp-workflow", "A service takes workflows already loaded")
+
 PARTIAL = TOY_SCHEMA.parent / "partial.yaml"
 RULES = AccessRules(load_role_definitions(ROLES))
 REVIEW = load_workflow(REVIEW_WORKFLOW)
@@ -25,11 +27,13 @@ def schema_copy(tmp_path: Path, old: str, new: str):
     return load_schema(folder / "library.yaml")
 
 
+@pytest.mark.spec("rp-workflow", "A service takes workflows already loaded", confidence="medium")
 def test_workflows_consistent_with_a_service_view_of_the_same_file_pass():
     given = Workflows([REVIEW], load_schema(TOY_SCHEMA), RULES)
     given.require_consistent(service_view(TOY_SCHEMA), RULES)  # no raise
 
 
+@pytest.mark.spec("rp-workflow", "A service takes workflows already loaded", confidence="medium")
 def test_it_reads_no_file(tmp_path):
     copy = tmp_path / "review.workflow.yaml"
     shutil.copy(REVIEW_WORKFLOW, copy)
@@ -38,6 +42,11 @@ def test_it_reads_no_file(tmp_path):
     given.require_consistent(service_view(TOY_SCHEMA), RULES)  # no raise, though the file is gone
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "A service takes workflows already loaded",
+    "a Workflows with a role the service lacks",
+)
 def test_a_role_the_given_rules_lack_is_refused():
     given = Workflows([REVIEW], load_schema(TOY_SCHEMA), RULES)
     without = AccessRules([d for d in load_role_definitions(ROLES) if d.role != "librarian"])
@@ -62,6 +71,9 @@ def test_a_class_only_in_the_given_workflows_is_refused():
     assert "review" in str(refused.value), "the given workflows map it to review"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A service takes workflows already loaded", "a Workflows over another schema"
+)
 def test_a_class_only_in_the_schema_is_refused():
     given = Workflows([REVIEW], load_schema(PARTIAL), RULES)
     with pytest.raises(InvalidWorkflow, match="Book") as refused:

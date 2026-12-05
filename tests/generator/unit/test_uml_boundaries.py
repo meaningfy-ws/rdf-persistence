@@ -27,6 +27,10 @@ from tests.generator.uml_model import (
 )
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
+)
+
 
 @pytest.mark.parametrize("object_type", ["Note", "Boundary"])
 def test_a_link_the_reader_skipped_to_a_note_or_boundary_does_not_stop_the_conversion(

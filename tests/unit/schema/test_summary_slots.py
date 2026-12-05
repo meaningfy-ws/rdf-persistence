@@ -8,6 +8,10 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import label_slots
 from rdf_persistence.schema.services.served_structure import lookup_slots, summary_slots
 
+pytestmark = pytest.mark.spec(
+    "rp-metamodel", "A class marks its summary and lookup slots", confidence="medium"
+)
+
 TOY = Path(__file__).parents[2] / "fixtures" / "library" / "library.yaml"
 VIEW = load_schema(TOY)
 
@@ -16,6 +20,7 @@ def _names(slots: list) -> list[str]:
     return [str(slot.name) for slot in slots]
 
 
+@pytest.mark.spec("rp-metamodel", "A class marks its summary and lookup slots")
 @pytest.mark.parametrize(
     ("cls", "summary", "lookup"),
     [

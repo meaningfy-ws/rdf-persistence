@@ -7,6 +7,8 @@ import pytest
 
 from tests.audit.spec_markers import MalformedMarkerError, MapRow, SpecMarker, marker_to_row
 
+pytestmark = pytest.mark.spec("rp-developer-checks", "Every test is mapped to what it serves")
+
 TEST = "tests/unit/x/test_store.py::test_a"
 
 
@@ -81,6 +83,11 @@ def test_marker_gives_its_row(marker: SpecMarker, expected: MapRow) -> None:
         "bad-confidence",
     ],
 )
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The scenario map is in step with the suite and the specs",
+    "a malformed marker",
+)
 def test_malformed_marker_gives_no_row(marker: SpecMarker, complaint: str) -> None:
     with pytest.raises(MalformedMarkerError, match=complaint):
         marker_to_row(marker, TEST)
@@ -116,6 +123,11 @@ def test_strict_markers_accepts_spec(pytestconfig: pytest.Config) -> None:
     assert "spec" in registered, "pytest.ini registers the spec marker"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every test is mapped to what it serves",
+    "a test's own marker replaces its module's default",
+)
 def test_own_marker_replaces_the_module_default(pytester: pytest.Pytester) -> None:
     records = _by_function(
         _collect(
@@ -158,6 +170,11 @@ def test_closest_of_class_and_module_wins(pytester: pytest.Pytester) -> None:
     assert records["TestBare::test_default"]["source"] == "module", "module source"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every test is mapped to what it serves",
+    "a test that serves several scenarios",
+)
 def test_several_markers_and_disagreeing_cases(pytester: pytest.Pytester) -> None:
     document = _collect(
         pytester,
@@ -207,6 +224,9 @@ def _collect_feature(pytester: pytest.Pytester, source: str) -> dict:
     return _collect(pytester, STEPS + source)
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every test is mapped to what it serves", "a generated feature test"
+)
 def test_scenario_table_marks_generated_tests_and_unknown_title_is_reported(
     pytester: pytest.Pytester,
 ) -> None:

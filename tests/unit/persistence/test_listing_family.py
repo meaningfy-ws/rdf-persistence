@@ -13,6 +13,10 @@ from rdf_persistence.schema.services.schema_structure import (
     listable_slots,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves"
+)
+
 SCHEMA = """
 id: https://example.org/family
 name: family
@@ -100,6 +104,16 @@ def test_a_family_slot_is_listable_when_every_class_that_has_it_agrees(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a slot a descendant hides is not filterable",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the class's own slot stays filterable",
+)
 @pytest.mark.parametrize(
     ("name", "kept"),
     [("kept", True), ("masked", False)],
@@ -113,6 +127,11 @@ def test_the_class_s_own_slot_stays_filterable(view: SchemaView, name: str, kept
         assert family[name].range == listable_slots(view, parent)[name].range, "typed by the class"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the class's own slot stays filterable",
+)
 def test_a_filter_and_a_sort_on_the_class_s_own_slot_are_typed_by_the_class(
     view: SchemaView,
 ) -> None:

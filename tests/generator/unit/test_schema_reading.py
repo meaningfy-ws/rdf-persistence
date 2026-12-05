@@ -20,6 +20,8 @@ from rdf_persistence_generation.schema_reading import (
     presence_alternatives,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 ROOT = Path(__file__).parents[3]
 METAMODEL = ROOT / "rdf_persistence" / "model" / "rp.yaml"
 
@@ -250,6 +252,7 @@ MIXED_IN = (
 )
 
 
+@pytest.mark.spec("rp-generation", "A slot over an abstract aggregate root is a reference")
 @pytest.mark.parametrize(
     ("slot", "holds_objects"),
     [
@@ -273,6 +276,7 @@ def test_the_runtime_view_reads_a_slot_over_an_abstract_root_as_a_reference(
     )
 
 
+@pytest.mark.spec("rp-metamodel", "A root may depend on another root")
 @pytest.mark.parametrize(
     ("schema", "name", "own", "inherited", "pointer"),
     [
@@ -390,6 +394,7 @@ def test_a_subclass_has_the_keyed_slots_it_inherits(tmp_path: Path) -> None:
     assert keyed(view, "Archive") == keyed(view, "Ledger"), "inherited slots are keyed too"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 def test_the_grants_of_an_access_record_are_keyed_in_the_metamodel() -> None:
     view = load_schema(METAMODEL)
     found = [
@@ -398,6 +403,7 @@ def test_the_grants_of_an_access_record_are_keyed_in_the_metamodel() -> None:
     assert found == [("grants", "grant_key")], "only the grants of an access record are keyed"
 
 
+@pytest.mark.spec("rp-generation", "A Python package name holds no keyword")
 @pytest.mark.parametrize(
     ("text", "expected"),
     [

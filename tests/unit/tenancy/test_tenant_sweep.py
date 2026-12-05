@@ -47,9 +47,16 @@ from tests.tenancy_world import (
 )
 from tests.toy import SETTINGS, TOY_SCHEMA, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium"
+)
+
 # -- the worked example ------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "Orphans inside a live tenant are removed", "a dry run changes nothing"
+)
 async def test_a_dry_run_reports_the_orphans_and_changes_nothing(world):
     before = await world.snapshot()
     report = await world.sweep()
@@ -65,6 +72,7 @@ async def test_a_dry_run_reports_the_orphans_and_changes_nothing(world):
     assert await world.snapshot() == before, "graphs, markers and blobs are as they were"
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 async def test_tc33_a_tenant_sweep_is_one_span_naming_the_tenant(world, spans):
     await world.sweep()
     (run,) = [s for s in spans() if s.name == "rp.tenant_sweep"]
@@ -72,6 +80,11 @@ async def test_tc33_a_tenant_sweep_is_one_span_naming_the_tenant(world, spans):
     assert run.attributes["rp.tenant.id"] == world.tenant, "the tenant"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Orphans inside a live tenant are removed",
+    "blobs stay unless their removal is asked for",
+)
 async def test_removing_loaded_graphs_leaves_the_blobs(world):
     report = await world.sweep(remove=True)
     assert not await world.holds(world.g2), "the orphan is gone"
@@ -87,6 +100,7 @@ async def test_removing_loaded_graphs_leaves_the_blobs(world):
     ], "the blobs stay"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_removing_blobs_leaves_the_loaded_graphs(world):
     report = await world.sweep(remove_blobs=True)
     assert [b.file_key for b in await world.files.list_blobs(world.database)] == ["k1", "k3"], (
@@ -97,6 +111,7 @@ async def test_removing_blobs_leaves_the_loaded_graphs(world):
     assert report.removed_blobs is True, "the blobs were removed"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_removing_both_keeps_what_a_commit_names_or_will_name(world):
     report = await world.sweep(remove=True, remove_blobs=True)
     assert report.loaded_graphs == [str(world.g2)], "the report names the orphaned loaded graph"
@@ -117,6 +132,7 @@ async def _version(opened, aggregate: str) -> str:
     return (await opened.get_graph(aggregate))[2]
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_the_grace_period_is_the_one_asked_for(world):
     report = await world.sweep(older_than=timedelta(minutes=2))
     assert report.older_than_seconds == 120, "the grace period is the one asked for"
@@ -136,6 +152,7 @@ async def test_a_sweep_twice_removes_nothing_the_second_time(world):
 # -- what is never a candidate -----------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_a_blob_named_by_any_graph_of_the_tenant_is_kept(world):
     await world.blob("k4", 3 * HOUR)
     await world.commit(book(world, 3, "scans"), keys=["k4"])
@@ -146,6 +163,7 @@ async def test_a_blob_named_by_any_graph_of_the_tenant_is_kept(world):
     )
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_the_tenant_graphs_and_aggregates_are_never_candidates(world):
     before = await world.snapshot()
     report = await world.sweep(remove=True, remove_blobs=True)
@@ -163,6 +181,11 @@ async def test_the_tenant_graphs_and_aggregates_are_never_candidates(world):
     assert report.loaded_graphs == [str(world.g2)], "only the orphan is reported"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Orphans inside a live tenant are removed",
+    "a blob of a removed aggregate is swept",
+)
 async def test_the_blob_of_a_scan_removed_through_the_session_is_swept(world):
     removed = book(world, 3, "scans")
     version = await world.commit(removed, keys=["k4"])
@@ -179,6 +202,7 @@ async def test_the_blob_of_a_scan_removed_through_the_session_is_swept(world):
     )
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_tc28_the_sweep_of_a_tenant_on_another_store_acts_on_that_store():
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     iris = Iris(SETTINGS)
@@ -255,6 +279,11 @@ async def root_world(world) -> tuple[URIRef, URIRef]:
     return kept, orphan
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Orphans inside a live tenant are removed",
+    "a root load is swept only when no commit owns it",
+)
 async def test_tc11_a_root_load_is_swept_only_when_no_commit_owns_it(world):
     kept, orphan = await root_world(world)
     report = await world.sweep(remove=True)
@@ -265,6 +294,7 @@ async def test_tc11_a_root_load_is_swept_only_when_no_commit_owns_it(world):
     assert await root_loads(world) == [kept], "only the owned root load remains"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_tc12_a_dry_run_reports_an_old_root_load_and_keeps_it(world):
     kept, orphan = await root_world(world)
     report = await world.sweep()
@@ -274,6 +304,7 @@ async def test_tc12_a_dry_run_reports_an_old_root_load_and_keeps_it(world):
     assert await world.holds(kept), "the owned root load is kept"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_tc13_a_young_root_load_is_kept(world):
     young = await world.load(world.tenant, timedelta(minutes=5))
     report = await world.sweep(remove=True)
@@ -281,6 +312,11 @@ async def test_tc13_a_young_root_load_is_kept(world):
     assert await world.holds(young), "the young root load is kept"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The tenant root's loaded graphs are registered",
+    "a rename keeps the root's loaded graph",
+)
 async def test_tc02_a_rename_keeps_the_roots_loaded_graph(world):
     kept, _ = await root_world(world)
     _, record_version = await world.tenancy.get(world.tenant)
@@ -289,6 +325,7 @@ async def test_tc02_a_rename_keeps_the_roots_loaded_graph(world):
     assert await world.holds(kept), "the rename keeps the root load"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_another_tenants_graphs_and_blobs_are_untouched(world):
     other = (await world.tenancy.create("Bruges", library_slots(), CREATOR)).id
     access, _ = await world.tenancy.get(other)
@@ -324,6 +361,7 @@ async def test_a_graph_with_no_marker_counts_as_old(world):
     assert str(unmarked) in report.loaded_graphs, "the graph without a marker is reported"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_a_commit_between_the_read_and_the_delete_keeps_the_graph(world):
     async def commit_g2():
         async with world.session() as opened:
@@ -374,6 +412,12 @@ async def test_an_old_marker_whose_graph_was_never_put_is_removed(world):
     assert not await world.marked(stale), "the stale marker is removed"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Orphans inside a live tenant are removed",
+    "work in flight is kept",
+    confidence="medium",
+)
 async def test_a_young_marker_whose_graph_is_not_there_yet_is_kept(world):
     world.store.on("put_graph", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
@@ -465,6 +509,7 @@ async def test_a_blob_the_store_refuses_is_skipped_and_the_sweep_goes_on(world, 
     assert records_of(caplog, "sweep-blob-skipped"), "the skipped blob is logged"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_each_removal_is_logged_with_its_step(world, caplog):
     with caplog.at_level(logging.INFO, logger="rdf_persistence.tenancy.services.tenant_sweep"):
         await world.sweep(remove=True, remove_blobs=True)
@@ -479,6 +524,7 @@ async def test_each_removal_is_logged_with_its_step(world, caplog):
     )
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_a_dry_run_logs_no_removal(world, caplog):
     with caplog.at_level(logging.INFO, logger="rdf_persistence.tenancy.services.tenant_sweep"):
         await world.sweep()
@@ -497,6 +543,9 @@ async def test_a_tenant_that_is_not_there_is_not_found(world):
         )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "Orphans inside a live tenant are removed", "a tenant being deleted is not swept"
+)
 async def test_a_tenant_being_deleted_is_refused_and_nothing_is_read(world):
     _, version = await world.tenancy.get(world.tenant)
     world.store.on("drop_dataset", StoreUnavailable("down"))

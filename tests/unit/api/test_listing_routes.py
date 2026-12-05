@@ -12,6 +12,8 @@ from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Pro
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem, principal_of
 from tests.unit.api.listing_shelf import Shelf
 
+pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
+
 PROBLEM_BAD_QUERY_SLUG = "bad-query"
 
 
@@ -20,6 +22,7 @@ async def shelf(service: ToyService, client: httpx.AsyncClient) -> Shelf:
     return await Shelf.set_up(service, client)
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", confidence="medium")
 async def test_a_listing_never_shows_the_books_of_another_tenant(shelf, client, service) -> None:
     other = await client.post("/libraries", json=TENANT_BODY, headers=shelf.headers("bob"))
     await client.post(
@@ -74,6 +77,7 @@ async def written_by(shelf: Shelf, name: str, *books: str) -> str:
     return author
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references", "one reference")
 async def test_a_filter_through_a_reference_lists_and_counts_the_books_of_that_author(
     shelf,
 ) -> None:
@@ -93,6 +97,16 @@ async def drafted(shelf: Shelf, label: str) -> None:
     assert created.status_code == 201, created.text
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "the status a read answered",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "the full IRI still matches",
+)
 @pytest.mark.parametrize(
     "status",
     ["review:draft", "https://example.org/ns/library/workflows/review/draft"],
@@ -106,6 +120,11 @@ async def test_a_status_filter_lists_and_counts_the_draft_book(shelf, status: st
     assert page.total == 6, "and counts it with the five preset books, all of them drafts"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "a string slot is not expanded",
+)
 async def test_a_string_slot_filter_is_read_as_written_not_expanded(shelf) -> None:
     """S1: a book labelled `review:draft` is listed by `label=review:draft` (DEC-2)."""
     await drafted(shelf, "review:draft")
@@ -114,6 +133,11 @@ async def test_a_string_slot_filter_is_read_as_written_not_expanded(shelf) -> No
     assert page.total == 1, "and counted"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "values matched as written",
+)
 @pytest.mark.parametrize("value", ["foo:bar", "urn:isbn:0441013597", "http://example.org/x"])
 async def test_a_status_value_that_is_no_known_status_is_matched_as_written(
     shelf, value: str
@@ -127,11 +151,19 @@ async def test_a_status_value_that_is_no_known_status_is_matched_as_written(
     assert page.total == 0, "and counts none"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter reads a compact IRI as a body does", "not an IRI"
+)
 async def test_a_status_value_that_is_not_an_iri_is_a_bad_query(shelf) -> None:
     """TC-3: a bare word is no IRI, so the filter is refused."""
     assert_problem(await shelf.page_of("workflow_status=draft"), 400, PROBLEM_BAD_QUERY_SLUG)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "an undeclared prefix round-trips",
+)
 async def test_a_reference_filter_matches_an_undeclared_prefix_as_written(shelf) -> None:
     """TC-3b: `foo:bar` stored as an IRI is listed and counted by the same text (DEC-5)."""
     body = {**DUNE_BODY, "label": "Sequel", "sequel_of": "foo:bar"}
@@ -144,6 +176,9 @@ async def test_a_reference_filter_matches_an_undeclared_prefix_as_written(shelf)
     assert page.total == 1, "and counted"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter reads a compact IRI as a body does", "at the end of a path"
+)
 async def test_a_status_filter_through_a_reference_lists_the_book_of_a_draft(shelf) -> None:
     """TC-4: the compact status expands at the end of a path (DEC-3)."""
     await drafted(shelf, "Draft")
@@ -158,6 +193,9 @@ async def test_a_status_filter_through_a_reference_lists_the_book_of_a_draft(she
     assert page.total == 1, "and counted"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a hidden referenced aggregate"
+)
 async def test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted(
     shelf,
 ) -> None:  # S4
@@ -189,6 +227,7 @@ async def test_a_prohibition_of_modify_leaves_the_book_in_the_listing(shelf) -> 
     )
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 async def test_the_tenant_listing_is_paged_by_iri_like_any_other(shelf, client) -> None:
     for name in ("Two", "Three"):
         await client.post(
@@ -226,6 +265,12 @@ async def dunes(service: ToyService, client: httpx.AsyncClient) -> Shelf:
 
 
 # TC-09a, TC-09c
+@pytest.mark.spec(
+    "rp-service-api", "Listings filter by a case-insensitive substring", "a substring in any case"
+)
+@pytest.mark.spec(
+    "rp-service-api", "Listings filter by a case-insensitive substring", "combined filters"
+)
 async def test_a_contains_filter_lists_the_books_whose_text_holds_it(dunes: Shelf) -> None:
     page = Page.model_validate((await dunes.page_of("label~=DUNE")).json())
     assert sorted(i["label"] for i in page.items) == ["Children of Dune", "Dune"], (
@@ -238,11 +283,20 @@ async def test_a_contains_filter_lists_the_books_whose_text_holds_it(dunes: Shel
 
 
 # TC-09b, TC-09d
+@pytest.mark.spec(
+    "rp-service-api", "Listings filter by a case-insensitive substring", "a non-string slot"
+)
+@pytest.mark.spec(
+    "rp-service-api", "Listings filter by a case-insensitive substring", "an empty text"
+)
 @pytest.mark.parametrize("query", ["published~=19", "label~=", "label~"])
 async def test_a_contains_filter_that_cannot_hold_is_a_bad_query(dunes: Shelf, query: str) -> None:
     assert_problem(await dunes.page_of(query), 400, PROBLEM_BAD_QUERY_SLUG)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters on an absent slot", "one absent, one present"
+)
 async def test_an_absent_filter_lists_the_books_with_no_value_and_counts_them(dunes: Shelf) -> None:
     withdrawn = await dunes.http.post(
         dunes.path,
@@ -261,6 +315,7 @@ async def test_an_absent_filter_lists_the_books_with_no_value_and_counts_them(du
 
 
 # E11, E13, E16
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot", "an unknown slot")
 @pytest.mark.parametrize("query", ["absent=nosuch", "absent=", "absent~=label", "absent=id"])
 async def test_an_absent_filter_that_names_no_listable_slot_is_a_bad_query(
     dunes: Shelf, query: str
@@ -268,6 +323,7 @@ async def test_an_absent_filter_that_names_no_listable_slot_is_a_bad_query(
     assert_problem(await dunes.page_of(query), 400, PROBLEM_BAD_QUERY_SLUG)
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", "an offset beyond the bound")
 async def test_an_offset_beyond_the_largest_whole_number_a_page_can_start_at_is_a_bad_query(
     dunes: Shelf,
 ) -> None:
@@ -275,6 +331,10 @@ async def test_an_offset_beyond_the_largest_whole_number_a_page_can_start_at_is_
 
 
 # TC-09e
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
+@pytest.mark.spec(
+    "rp-service-api", "A caller lists the tenants it may read", "a filter or a sort is refused"
+)
 async def test_the_tenant_listing_still_refuses_a_contains_filter(
     dunes: Shelf, client: httpx.AsyncClient
 ) -> None:

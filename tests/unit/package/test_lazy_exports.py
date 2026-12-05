@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
+
 ROOT = Path(__file__).parents[3]
 HEAVY = (
     "httpx",
@@ -68,6 +70,11 @@ def test_a_lazy_name_is_loaded_on_first_use_and_then_kept() -> None:
     subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer builds a workflow state IRI through the public API",
+    "the top-level import",
+)
 def test_state_iri_is_exported_from_the_top_level() -> None:
     import rdf_persistence
     from rdf_persistence import state_iri

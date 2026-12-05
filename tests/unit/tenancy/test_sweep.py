@@ -21,6 +21,10 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.logs import attributes, records_of
 from tests.toy import ADA, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", confidence="medium"
+)
+
 IRIS = Iris(SETTINGS)
 CREATOR = Principal(id=ADA)
 ORPHAN = "lib-t-" + "a" * 32
@@ -58,6 +62,9 @@ async def kept(tenancy):
     return await tenancy.create("Ghent", library_slots(), CREATOR)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep finishes interrupted work", "a crash during creation"
+)
 async def test_a_database_and_a_bucket_that_no_record_names_are_dropped(
     tenancy, store, files, kept
 ):
@@ -68,6 +75,7 @@ async def test_a_database_and_a_bucket_that_no_record_names_are_dropped(
     assert await files.list_buckets(ORPHAN) == [], "bucket"
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 async def test_tc33_the_sweep_is_one_span_with_the_orphan_drop_inside(files, spans):
     fake = FakeStore()
     traced_store = ToolkitStore(TracedStore(fake, "rdflib"))
@@ -92,6 +100,9 @@ async def test_tc33_the_sweep_is_one_span_with_the_orphan_drop_inside(files, spa
     assert drops[0].parent.span_id == run.context.span_id, "the drop is inside the sweep span"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep finishes interrupted work", "a crash during creation"
+)
 async def test_a_creation_that_stopped_before_the_record_leaves_only_the_kept_tenant_after_the_sweep(
     tenancy, store, files, kept
 ):
@@ -109,6 +120,9 @@ async def root_graph(store, tenant: str) -> Graph:
     return (await store.query(IRIS.resource_name(tenant), query)).graph
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep finishes interrupted work", "a crash during creation"
+)
 async def test_an_active_tenant_is_left_unchanged(tenancy, store, files, kept):
     name = IRIS.resource_name(kept.id)
     await files.put(name, "scan.pdf", b"%PDF")
@@ -125,6 +139,7 @@ async def test_an_active_tenant_is_left_unchanged(tenancy, store, files, kept):
     assert await files.get(name, "scan.pdf") == b"%PDF", "the blob is the same"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
 async def test_the_sweep_judges_by_the_database_name_the_record_stores(tenancy, store, files, kept):
     async with open_session(
         store, database=system_database_name(SETTINGS.prefix), tenant_iri=kept.id, principal=CREATOR
@@ -143,6 +158,7 @@ async def test_the_sweep_judges_by_the_database_name_the_record_stores(tenancy, 
     assert derived not in await store.list_datasets(), "what no record names is dropped"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work", confidence="medium")
 async def test_the_sweep_drops_nothing_when_it_had_to_create_the_system_database(
     store, files, caplog
 ):
@@ -165,6 +181,7 @@ async def test_the_sweep_drops_nothing_when_it_had_to_create_the_system_database
     assert "no access records" in caplog.text, "the operator is told why"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work", confidence="medium")
 async def test_the_sweep_drops_nothing_when_there_is_no_access_record_at_all(
     tenancy, store, files, caplog
 ):
@@ -178,6 +195,7 @@ async def test_the_sweep_drops_nothing_when_there_is_no_access_record_at_all(
     assert "no access records" in caplog.text, "the sweep says it found no access records"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
 @pytest.mark.parametrize("name", FOREIGN)
 async def test_a_name_without_the_tenant_prefix_is_never_touched(tenancy, store, files, name):
     await store.create_dataset(name)
@@ -187,6 +205,7 @@ async def test_a_name_without_the_tenant_prefix_is_never_touched(tenancy, store,
     assert name in await files.list_buckets(""), "bucket"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
 async def test_a_tenant_whose_deletion_stopped_is_finished(tenancy, store, files):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
     _, version = await tenancy.get(summary.id)
@@ -199,6 +218,7 @@ async def test_a_tenant_whose_deletion_stopped_is_finished(tenancy, store, files
     assert await files.list_buckets("") == [], "bucket"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_the_sweep_creates_the_system_database_on_a_first_start(store, files):
     made = Tenancy(
         store,
@@ -215,6 +235,7 @@ async def test_the_sweep_creates_the_system_database_on_a_first_start(store, fil
     )
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work", confidence="medium")
 async def test_a_second_sweep_changes_nothing(tenancy, store, files, kept):
     await store.create_dataset(ORPHAN)
     await sweep(tenancy, store, files, SETTINGS)
@@ -225,6 +246,7 @@ async def test_a_second_sweep_changes_nothing(tenancy, store, files, kept):
     )
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_each_orphan_drop_is_logged_with_the_name_as_structured_data(
     tenancy, store, files, kept, caplog
 ):
@@ -278,6 +300,9 @@ async def make_deleting(two, label: str, store: str) -> str:
     return IRIS.resource_name(summary.id)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", "an orphan on another store"
+)
 async def test_tc21_an_orphan_is_dropped_from_whichever_store_holds_it(two):
     held = IRIS.resource_name(two.tenant.id)
     await two.a.create_dataset(ORPHAN_A)
@@ -287,6 +312,11 @@ async def test_tc21_an_orphan_is_dropped_from_whichever_store_holds_it(two):
     assert await two.d.list_datasets() == ["lib-system"], "D drops its orphan"
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    "an orphan database dropped",
+)
 async def test_tc07_an_orphan_database_drop_is_one_constant_info_record_with_its_attributes(
     two, caplog
 ):
@@ -305,6 +335,9 @@ async def test_tc07_an_orphan_database_drop_is_one_constant_info_record_with_its
     }, "the name and the store are attributes, not text"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", "a store that is no longer wired"
+)
 async def test_tc22_unwired_stores_stop_the_sweep_before_anything_is_dropped(two):
     b, c = FakeStore(), FakeStore()
     full = wired(two.d, two.files, **{CLIENT_A: two.a, "client-b": b, "client-c": c})
@@ -333,6 +366,7 @@ async def test_tc23_a_new_system_database_skips_the_sweep_across_stores(caplog):
     assert "no access records" in caplog.text, "the operator is told why"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_tc24_a_deletion_is_finished_on_the_store_of_the_tenant(two):
     deleting = await make_deleting(two, "Mons", CLIENT_A)
     before = list(await two.d.list_datasets())
@@ -384,6 +418,7 @@ async def test_tc43_a_tenant_database_on_another_store_is_reported_and_left_alon
     assert name in await a.list_datasets(), "the database on A is left alone"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_pd13_the_sweep_reads_the_records_in_one_query_however_many_tenants_there_are(
     tenancy, store, files, kept
 ):

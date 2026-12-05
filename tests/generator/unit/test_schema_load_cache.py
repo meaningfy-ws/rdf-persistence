@@ -24,6 +24,8 @@ from rdf_persistence_generation.schema_cache import (
 
 from .golden import TOY
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 ROOT = "id: https://example.org/{n}\nname: {n}\nimports: [{imports}]\n{body}"
 LEAF_BODY = "classes:\n  Leaf:\n    description: {text}\n"
 
@@ -55,6 +57,11 @@ def _closure(root: Path) -> SchemaView:
     return view
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generation run parses each schema file once and never serves a stale parse",
+    "a second view of an unchanged import",
+)
 def test_a_second_view_of_an_unchanged_import_is_served_from_the_cache(tmp_path: Path) -> None:
     root = _write(tmp_path)
     loader = CountingLoader()
@@ -66,6 +73,11 @@ def test_a_second_view_of_an_unchanged_import_is_served_from_the_cache(tmp_path:
     assert parsed_once == 2, f"expected the root and its import to be parsed: {loader.paths}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generation run parses each schema file once and never serves a stale parse",
+    "an import edited during the run",
+)
 def test_a_file_whose_stat_changed_is_parsed_again(tmp_path: Path) -> None:
     root = _write(tmp_path)
     loader = CountingLoader()
@@ -79,6 +91,11 @@ def test_a_file_whose_stat_changed_is_parsed_again(tmp_path: Path) -> None:
     assert view.get_class("Leaf").description == "second, and longer", "the view saw stale content"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generation run parses each schema file once and never serves a stale parse",
+    "two views of one import",
+)
 def test_two_views_do_not_share_the_schemas_they_hold(tmp_path: Path) -> None:
     root = _write(tmp_path)
     with cached_schema_loads(SchemaLoadCache(), load=CountingLoader()):
@@ -102,6 +119,11 @@ def test_an_import_read_with_a_base_folder_is_kept_as_pickled_bytes_and_keeps_it
     assert str(second) == str(first), "the copy lost the file the import came from"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generation run parses each schema file once and never serves a stale parse",
+    "an edit between two runs",
+)
 def test_the_process_cache_lives_for_one_run_so_a_same_size_edit_is_seen_by_the_next(
     tmp_path: Path,
 ) -> None:  # F-3
@@ -122,6 +144,11 @@ def test_the_process_cache_lives_for_one_run_so_a_same_size_edit_is_seen_by_the_
     assert view.get_class("Leaf").description == "second", "the next run saw the stale parse"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generation run parses each schema file once and never serves a stale parse",
+    "outside a run",
+)
 def test_the_cache_is_off_outside_the_block(tmp_path: Path) -> None:
     root = _write(tmp_path)
     before = schemaview.load_schema_wrap
@@ -145,6 +172,7 @@ def _generate(folder: Path) -> dict[str, bytes]:
     }
 
 
+@pytest.mark.spec("rp-generation", "Generated output is reproducible")
 @pytest.mark.slow
 def test_generation_output_is_the_same_with_a_cold_and_a_warm_cache(tmp_path: Path) -> None:
     cold, warm = tmp_path / "cold", tmp_path / "warm"

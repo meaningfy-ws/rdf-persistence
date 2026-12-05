@@ -8,7 +8,11 @@ through a module attribute is found, and a ``roots`` in a comment or a string is
 import ast
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence_generation.config import GENERATOR_DIR
+
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
 
 FUNCTIONS = frozenset({"is_toolkit_schema", "apply_defaults", "generation_view"})
 KEYWORD = "roots"

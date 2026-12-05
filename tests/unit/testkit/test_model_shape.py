@@ -1,9 +1,12 @@
 """The model-shape test names a field by its slot or by its alias, as the generator did (D-52)."""
 
+import pytest
 from pydantic import BaseModel, Field
 
 from rdf_persistence.testkit.generated.rp_testkit import ClassShape, SlotShape
 from rdf_persistence.testkit.model_shape import model_shape_diff
+
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
 
 
 class Slotted(BaseModel):
@@ -43,6 +46,9 @@ def test_a_field_named_after_the_alias_still_matches() -> None:
     assert model_shape_diff(_shape("Aliased", "label", "title"), [Aliased]) == []
 
 
+@pytest.mark.spec(
+    "rp-generation", "A slot named by a Python keyword keeps its schema name on the wire"
+)
 def test_a_field_named_after_a_keyword_slot_matches_its_slot() -> None:
     """T3: neither "slot without a field" nor "field without a slot" for slot ``class``."""
     shape = [

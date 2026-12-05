@@ -1,5 +1,7 @@
 """The toolkit's own migration chain: the versions it holds and what its 2 to 3 migration does (collection-has-part TC-1)."""
 
+import pytest
+
 from rdf_persistence.iris.domain.layout import stamps_graph_iri
 from rdf_persistence.migrations.services.migrations import (
     chain_of,
@@ -8,6 +10,12 @@ from rdf_persistence.migrations.services.migrations import (
     versions,
 )
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
+
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Collections state their members with dct:hasPart",
+    "stored collections are migrated",
+)
 
 SECOND_TO_THIRD = TOOLKIT_MIGRATIONS / "2__3.yaml"
 STAMPS = stamps_graph_iri("https://example.org/")

@@ -18,6 +18,12 @@ from rdf_persistence_generation.steps import TYPESCRIPT_STEP, _toolkit_folder, _
 
 from .golden import ROOT_SCHEMA, TOY
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "The toolkit's TypeScript has one owner in a project",
+    "two TypeScript targets and an owner",
+)
+
 VALUE_SCHEMA = TOY / "values/loan_checks.yaml"
 TECHNICAL_SCHEMA = TOY / "services/loan_checks_response.yaml"
 DOMAIN_SCHEMA = TOY / ROOT_SCHEMA
@@ -172,6 +178,9 @@ def test_the_shared_modules_render_as_the_committed_owner_files() -> None:  # TC
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "The toolkit's TypeScript has one owner in a project", confidence="medium"
+)
 def test_the_shared_names_hold_the_modules_the_served_schemas_and_the_service_module() -> None:
     names = typescript._shared_names()
     assert typescript.SERVICE_MODULE in names, "the merged module is shared"
@@ -185,6 +194,9 @@ def test_the_owners_render_of_the_domain_schema_equals_the_plain_render() -> Non
     assert owner == today, "the domain schema's closure already holds the shared set"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The toolkit's TypeScript has one owner in a project", "one TypeScript target"
+)
 def test_without_a_toolkit_the_domain_render_is_the_committed_domain_tree() -> None:  # TC-3, R-6
     rendered = _files(
         DOMAIN_SCHEMA, OWNER_FOLDER, owners={VALUE_PACKAGE: VALUE_FOLDER}, toolkit=None
@@ -205,6 +217,9 @@ def _staged(staging: Path, run: Run) -> dict[str, str]:
     }
 
 
+@pytest.mark.spec(
+    "rp-generation", "The toolkit's TypeScript has one owner in a project", "one TypeScript target"
+)
 def test_one_typescript_target_with_the_key_writes_the_same_files_as_without(
     tmp_path: Path,
 ) -> None:  # TC-3, R-6
@@ -245,6 +260,11 @@ classes:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The toolkit's TypeScript has one owner in a project",
+    "a toolkit module outside the shared set",
+)
 def test_a_toolkit_module_outside_the_shared_set_is_written_and_exported(
     tmp_path: Path,
 ) -> None:  # TC-2, R-2
@@ -304,6 +324,9 @@ FOLDER_CASES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-generation", "The toolkit's TypeScript has one owner in a project", "one TypeScript target"
+)
 @pytest.mark.parametrize(("targets", "expected"), FOLDER_CASES)
 def test_the_toolkit_folder_of_a_run(
     targets: tuple[GenerationTarget, ...], expected: Path | None
@@ -313,6 +336,11 @@ def test_the_toolkit_folder_of_a_run(
     assert _typescript_owners(run) is not None, "owners stay computed as before"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The toolkit's TypeScript has one owner in a project",
+    "the owner's freshness inputs",
+)
 def test_a_target_with_the_key_lists_the_metamodel_files_as_inputs() -> None:  # TC-8
     path = "rdf_persistence/model/rp_collections.yaml"
     with_key = {e.path for e in current_inputs(_target(toolkit_typescript=True), TOY)}

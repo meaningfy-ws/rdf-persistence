@@ -4,6 +4,8 @@ import pytest
 
 from tests.import_contracts import broken_in, run_contracts, scratch_config
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
+
 KEYS = ("domain-pure", "adapters-of-themes-import-no-services-or-entrypoints")
 
 
@@ -64,6 +66,11 @@ PYLD_CONTRACT = "pyld-only-through-the-jsonld-module"
 PYLD_IMPORTS = "from pyld import jsonld\nfrom pyld.jsonld import JsonLdProcessor\n"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Concurrent requests never fail on the JSON-LD processor",
+    "a module that imports the processor itself",
+)
 @pytest.mark.parametrize(
     ("module", "source", "broken"),
     [

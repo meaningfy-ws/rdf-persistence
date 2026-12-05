@@ -11,6 +11,8 @@ from rdf_persistence.testkit import prohibit
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, ToyService, principal_of, store_scan
 
+pytestmark = pytest.mark.spec("rp-testkit", "A test prohibits one aggregate for one principal")
+
 OUTSIDE = "https://example.org/tenant/t2/job/j9"
 
 
@@ -49,6 +51,7 @@ async def test_the_target_is_the_aggregate_graph_or_the_tenant(
     assert answer == version, "the version answered is the record's new version"
 
 
+@pytest.mark.spec("rp-testkit", "A test prohibits one aggregate for one principal", "grants kept")
 async def test_the_grants_are_kept_when_another_aggregate_is_prohibited(scene: Scene) -> None:
     kit = scene.service.kit
     ada, rita, mia = principal_of(ADA), principal_of(RITA), principal_of("mia")
@@ -72,6 +75,9 @@ async def test_the_grants_are_kept_when_another_aggregate_is_prohibited(scene: S
     ), "both prohibitions are held"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test prohibits one aggregate for one principal", "a target outside the tenant"
+)
 async def test_a_target_outside_the_tenant_is_refused_and_the_record_is_unchanged(
     scene: Scene,
 ) -> None:

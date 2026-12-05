@@ -27,6 +27,209 @@ from tests.generator import uml_library
 from tests.generator.uml_library_stage2 import write_prefixes
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", "refused compositions"
+)
+SPEC_SCENARIOS = {
+    "A business identifier": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "a business identifier"
+    ),
+    "A connector's direction": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "a connector's direction",
+    ),
+    "A drawn workflow": pytest.mark.spec(
+        "rp-uml-import",
+        "Workflows drawn as state machines convert to workflow files",
+        "a drawn workflow",
+    ),
+    "An attribute typed as a language string converts": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "a language string",
+    ),
+    "A package with a root and a part": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "a package with a root and a part",
+    ),
+    "A root that is an activity": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "a root that is an activity"
+    ),
+    "A tagged value becomes an annotation": pytest.mark.spec(
+        "rp-uml-import",
+        "The toolkit is reused, not redefined",
+        "a tagged value becomes an annotation",
+    ),
+    "A tagged value outside the allowed values": pytest.mark.spec(
+        "rp-uml-import",
+        "The toolkit is reused, not redefined",
+        "a tagged value becomes an annotation",
+    ),
+    "An abstract class drawn with a stereotype": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "an abstract class drawn with a stereotype",
+    ),
+    "An element no rule maps": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "an element no rule maps",
+    ),
+    "An element without a note": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "an element without a note",
+    ),
+    "An enumeration with no literals": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "an enumeration with no literals",
+    ),
+    "An excluded package": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "an excluded package"
+    ),
+    "An undefined role": pytest.mark.spec(
+        "rp-uml-import",
+        "Workflows drawn as state machines convert to workflow files",
+        "an undefined role",
+    ),
+    "An unknown level": pytest.mark.spec(
+        "rp-uml-import",
+        "Role definitions drawn in UML convert to the roles file",
+        "an unknown level",
+    ),
+    "Multiplicity": pytest.mark.spec(
+        "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "multiplicity"
+    ),
+    "Packages that refer to each other": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "packages that refer to each other",
+    ),
+    "Stable output": pytest.mark.spec(
+        "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
+    ),
+    "Three roles": pytest.mark.spec(
+        "rp-uml-import", "Role definitions drawn in UML convert to the roles file", "three roles"
+    ),
+    "A book owns its chapters through a composition": pytest.mark.spec(
+        "rp-uml-import", "Aggregates are drawn as compositions", "a part is owned and inlined"
+    ),
+    "A check writes nothing": pytest.mark.spec(
+        "rp-uml-import", "The conventions check", "a check writes nothing"
+    ),
+    "A class that is not a root": pytest.mark.spec(
+        "rp-uml-import", "Roots are derived from the compositions", "what is not a root"
+    ),
+    "A clean model passes the check": pytest.mark.spec(
+        "rp-uml-import", "The conventions check", "a clean model"
+    ),
+    "A clearing transition on a workflow that is not assignable": pytest.mark.spec(
+        "rp-uml-import",
+        "A drawn workflow carries its assignee settings",
+        "a clearing transition on a workflow that is not assignable",
+    ),
+    "A collection of collections": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "a collection of collections"
+    ),
+    "A drawn «root» that disagrees with the compositions fails": pytest.mark.spec(
+        "rp-uml-import", "Roots are derived from the compositions", "a «root» that disagrees"
+    ),
+    "A layout change never changes what is stored together": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "a boundary moved in a layout pass",
+    ),
+    "A model drawn the old way and with compositions converts the same": pytest.mark.spec(
+        "rp-uml-import",
+        "Roots are derived from the compositions",
+        "«root» and compositions that agree",
+    ),
+    "A pointer must target a root": pytest.mark.spec(
+        "rp-uml-import", "Pointers target roots", "a pointer into another aggregate's part"
+    ),
+    "A role object and its Realisation": pytest.mark.spec(
+        "rp-uml-import",
+        "Role definitions drawn in UML convert to the roles file",
+        "a role object that realises its class",
+    ),
+    "A shelf count keeps its loaded reports in their own graphs": pytest.mark.spec(
+        "rp-uml-import", "A part stored in its own graph", "loaded reports of a shelf count"
+    ),
+    "A state machine the converter cannot place": pytest.mark.spec(
+        "rp-uml-import",
+        "A drawn workflow carries its assignee settings",
+        "a machine that owns no diagram",
+    ),
+    "A tenant root": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "a tenant root"
+    ),
+    "A wrong tag is a convention problem": pytest.mark.spec(
+        "rp-uml-import",
+        "A drawn workflow carries its assignee settings",
+        "a value that is not true or false",
+    ),
+    "An abstract root": pytest.mark.spec(
+        "rp-uml-import", "The toolkit is reused, not redefined", "an abstract root"
+    ),
+    "An aggregates diagram that shows an association": pytest.mark.spec(
+        "rp-uml-import", "The conventions check", "an aggregates diagram holding an association"
+    ),
+    "An association diagram that shows a composition": pytest.mark.spec(
+        "rp-uml-import", "The conventions check", "a composition on an association diagram"
+    ),
+    "An attribute typed as a plain literal is refused": pytest.mark.spec(
+        "rp-uml-import",
+        "A UML class model converts to toolkit-conformant LinkML",
+        "a plain literal",
+    ),
+    "Each convention fails the check": pytest.mark.spec(
+        "rp-uml-import", "The conventions check", "each convention fails the check"
+    ),
+    "Parts nest three deep": pytest.mark.spec(
+        "rp-uml-import", "Aggregates are drawn as compositions", "parts three deep"
+    ),
+    "Sections hold subsections, and a note sits under two wholes": pytest.mark.spec(
+        "rp-uml-import", "Aggregates are drawn as compositions", "recursive and shared part classes"
+    ),
+    "States drawn as children of the machine": pytest.mark.spec(
+        "rp-uml-import",
+        "A drawn workflow carries its assignee settings",
+        "states moved under the machine",
+    ),
+    "The direction a composition was drawn in does not matter": pytest.mark.spec(
+        "rp-uml-import", "Aggregates are drawn as compositions", "the composition drawn either way"
+    ),
+    "The machine's and the transition's settings reach the workflow file": pytest.mark.spec(
+        "rp-uml-import",
+        "A drawn workflow carries its assignee settings",
+        "an assignable workflow with a clearing transition",
+    ),
+    "The reference collection the conventions page prescribes passes the check": pytest.mark.spec(
+        "rp-uml-import",
+        "The conventions check",
+        "the reference collection pattern passes the check",
+    ),
+    "The report lists every root with its parts": pytest.mark.spec(
+        "rp-uml-import", "Roots are derived from the compositions", "the roots are reported"
+    ),
+    "Two owned roles and a reference to one part class": pytest.mark.spec(
+        "rp-uml-import", "Aggregates are drawn as compositions", "two roles to one part class"
+    ),
+    "One role drawn to two classes": pytest.mark.spec(
+        "rp-uml-import",
+        "One role of a class ranges over one class",
+        "one role drawn to two classes",
+    ),
+    "One association to an abstract parent": pytest.mark.spec(
+        "rp-uml-import",
+        "One role of a class ranges over one class",
+        "one association to an abstract parent",
+    ),
+}
+
 scenarios("uml_import.feature", "uml_langstring.feature")
 
 ROOT_NAME = "app"

@@ -58,6 +58,10 @@ from tests.generator.uml_model import (
 from tests.generator.unit.uml_role_rows import ROLE_ROWS
 from tests.generator.unit.uml_workflow_rows import WORKFLOW_ROWS
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
+
 Check = Callable[[Converted], None]
 
 
@@ -3458,6 +3462,61 @@ def test_a_unique_key_dumps_to_yaml_with_its_scope_and_nulls() -> None:
     assert "value: tenant" in text, text
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A subclass that narrows an inherited role keeps the narrowed multiplicity",
+    "an inherited 0..* role narrowed to 1",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A subclass that narrows an inherited role keeps the narrowed multiplicity",
+    "an inherited required role made optional",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A subclass that narrows an inherited role keeps the narrowed multiplicity",
+    "agreeing usages write no limit",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A redrawn role keeps its own cardinality bounds",
+    "an unbounded role under a single-valued ancestor",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A redrawn role keeps its own cardinality bounds",
+    "an inherited 2..* role redrawn as 1",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A redrawn role keeps its own cardinality bounds",
+    "an inherited 0..5 role redrawn as 0..1",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A redrawn role keeps its own cardinality bounds",
+    "an unbounded role under a bounded ancestor",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A redrawn role keeps its own cardinality bounds",
+    "an unrelated class may be unbounded",
+)
+@pytest.mark.spec("rp-uml-import", "A redrawn role keeps its own cardinality bounds")
+@pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "from a UML class tagged value"
+)
+@pytest.mark.spec(
+    "rp-uml-import", "One role of a class ranges over one class", "one role drawn to two classes"
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "One role of a class ranges over one class",
+    "one association to an abstract parent",
+)
 @pytest.mark.parametrize(
     "row", [pytest.param(row, id=f"{row.rule.value}: {row.case}") for row in ROWS]
 )
@@ -3465,6 +3524,7 @@ def test_a_rule_row(row: Row) -> None:
     row.check(run(row.uml, **row.overrides))  # each check states its own failure messages
 
 
+@pytest.mark.spec("rp-uml-import", "A redrawn role keeps its own cardinality bounds")
 def test_a_zero_minimum_cardinality_is_accepted_by_the_generators_and_constrains_nothing() -> None:
     """E18: Pydantic, SHACL and JSON Schema take ``minimum_cardinality: 0`` and add no bound."""
     out = run(_redrawn("2..*", "0..*"))
@@ -3507,6 +3567,7 @@ def _cited_rules() -> list[str]:
     return [f"R-{number}" for number in sorted(cited)]
 
 
+@pytest.mark.spec(none="tooling")
 @pytest.mark.parametrize("cited", _cited_rules())
 def test_every_cited_rule_has_a_row(cited: str) -> None:
     rows = [*ROWS, *ROLE_ROWS, *WORKFLOW_ROWS]  # the role and workflow rules keep their own tables
@@ -3515,6 +3576,7 @@ def test_every_cited_rule_has_a_row(cited: str) -> None:
     )
 
 
+@pytest.mark.spec(none="tooling")
 def test_the_cited_rules_are_read_from_the_descriptions() -> None:
     cited = _cited_rules()
     assert {"R-1", "R-15", "R-22", "R-25", "R-26", "R-27", "R-28", "R-29"} <= set(cited), (

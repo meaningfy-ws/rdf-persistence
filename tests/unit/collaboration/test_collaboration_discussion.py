@@ -73,6 +73,8 @@ from tests.toy import (
 from tests.unit.activity_helpers import stored_graph
 from tests.unit.collaboration.collaboration_data import has_entry
 
+pytestmark = pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
+
 B1, B2, B3 = (book_iri(n) for n in (1, 2, 3))
 S1 = shelf_iri(1)
 VIEW = load_schema(TOY_SCHEMA)
@@ -184,6 +186,7 @@ def before(store: FakeStore, operation: str, action, when: str = "") -> None:
     setattr(store, operation, wrapped)
 
 
+@pytest.mark.spec("rp-access", "Commenting is its own action", "a reviewer role")
 async def test_a_reviewer_comments_but_may_not_modify(rules, session, books):  # TC-49
     who = collab(rules, session, BOB, grants=[role("reviewer", who=BOB)])
     stored = await who.comment(B1, "see chapter 3")
@@ -192,6 +195,9 @@ async def test_a_reviewer_comments_but_may_not_modify(rules, session, books):  #
         rules.require(caller(principal=BOB), held(role("reviewer", who=BOB)), B1, Action.MODIFY)
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A comment can be posted on any aggregate", "a reader who may annotate"
+)
 async def test_a_comment_leaves_the_target_untouched_and_is_tracked(
     session, ada, books, now
 ):  # TC-50
@@ -209,6 +215,9 @@ async def test_a_comment_leaves_the_target_untouched_and_is_tracked(
     assert stored.created == now["t"], "and the session's clock the time"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A comment can be posted on any aggregate", "no annotate permission"
+)
 async def test_a_reader_may_not_comment_and_nothing_is_stored(rules, session, books):  # TC-51
     reader = collab(rules, session, BOB, grants=[role("reader", who=BOB)])
     with pytest.raises(Forbidden):
@@ -216,6 +225,7 @@ async def test_a_reader_may_not_comment_and_nothing_is_stored(rules, session, bo
     assert await comments_on(session, B1) == [], "no comment graph was written"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_comment_is_recorded_as_a_post_comment(ada, books, store):  # TC-90
     comment = await ada.comment(B1, "hi")
 
@@ -233,6 +243,7 @@ async def test_a_comment_is_recorded_as_a_post_comment(ada, books, store):  # TC
     assert Literal("hi") not in set(graph.objects()), "the text stays in the comment"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_reply_is_recorded_as_a_post_reply(ada, books, store):  # TC-91
     first = await ada.comment(B1, "hi")
     reply = await ada.comment(B1, "hello", reply_to=first)
@@ -248,6 +259,7 @@ async def test_a_reply_is_recorded_as_a_post_reply(ada, books, store):  # TC-91
     assert len(list(graph.subjects(RDF.type, v.POST_COMMENT))) == 2, "a reply is a post too"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_given_command_is_stored_with_the_target_it_is_for(ada, books, store):
     forged = PostComment(id=NEW_ACTIVITY, used_resource=B2, body_value="not stored")
 
@@ -259,6 +271,7 @@ async def test_a_given_command_is_stored_with_the_target_it_is_for(ada, books, s
     )
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_reply_command_without_a_parent_is_refused_and_nothing_is_stored(
     ada, books, store
 ):  # D-11 f
@@ -272,6 +285,7 @@ async def test_a_reply_command_without_a_parent_is_refused_and_nothing_is_stored
     assert await ada.thread(B1) == [], "no comment"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_comment_command_for_a_reply_is_refused(ada, books):  # D-11 f
     first = await ada.comment(B1, "hi")
     plain = PostComment(id=NEW_ACTIVITY, used_resource=B1)
@@ -282,6 +296,11 @@ async def test_a_comment_command_for_a_reply_is_refused(ada, books):  # D-11 f
     assert [c.id for c in await ada.thread(B1)] == [first], "no reply was stored"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "A thread shows only what the caller's roles may see",
+    "an audience the caller is not in",
+)
 async def test_a_comment_with_an_audience_is_seen_by_those_in_it_only(ada, bob, books):  # TC-52
     c = await ada.comment(B1, "for librarians", audience=["librarian"])
     assert await bob.thread(B1) == [], "a reader is not in the audience"
@@ -301,6 +320,7 @@ async def test_a_reply_names_its_parent_and_is_a_reply(ada, bob, books, now):  #
     assert parent.replies_to is None, "the parent names none"
 
 
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 async def test_a_reply_under_a_hidden_parent_is_hidden_too(ada, bob, books, now):  # TC-54
     hidden = await ada.comment(B1, "librarians only", audience=["librarian"])
     now["t"] += timedelta(minutes=1)
@@ -356,6 +376,9 @@ async def test_a_reference_is_checked_for_its_shape_and_not_for_existence(ada, b
     assert found.comment_references == [never_stored], "the reference is stored as given"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", confidence="medium"
+)
 async def test_removing_a_comment_keeps_its_replies_stored_and_hidden(session, ada, books):
     """Pinned (PD-30 item 10): a remove through a session takes the comments on its target, not the replies."""
     parent = await ada.comment(B1, "the parent")
@@ -381,11 +404,17 @@ async def test_an_annotation_the_application_wrote_takes_a_comment_but_a_comment
         await ada.comment(c, "a remark on a comment")
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate", confidence="medium")
 async def test_a_comment_on_a_missing_aggregate_is_not_found(ada, books):
     with pytest.raises(NotFound):
         await ada.comment(book_iri(9), "no one there")
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "Comments are found through what they reference",
+    "a comment that mentions another book",
+)
 async def test_a_comment_that_references_an_aggregate_is_one_of_its_referrers(ada, books):  # TC-58
     c = await ada.comment(B1, "see b2", references=[B2])
     [found] = (await ada.referrers(B2)).referrers or []
@@ -394,6 +423,9 @@ async def test_a_comment_that_references_an_aggregate_is_one_of_its_referrers(ad
     assert found.referrer_slot == "comment_references", "by the slot of its references"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_comment_outside_the_audience_is_counted_and_not_named(ada, bob, books):  # TC-59
     await ada.comment(B1, "see b2", audience=["librarian"], references=[B2])
     found = await bob.referrers(B2)
@@ -401,6 +433,9 @@ async def test_a_comment_outside_the_audience_is_counted_and_not_named(ada, bob,
     assert found.hidden_count == 1, "but the comment is counted"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_comment_on_an_aggregate_the_caller_may_not_read_is_counted_and_not_named(
     rules, session, ada, books
 ):  # TC-59a
@@ -417,6 +452,9 @@ async def test_a_comment_on_an_aggregate_the_caller_may_not_read_is_counted_and_
     assert found.hidden_count == 1, "but it is counted"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_the_replies_to_a_hidden_comment_are_counted_and_not_named(ada, bob, books):
     """PD-30 item 2: a reply refers to its parent by ``replies_to``, and is judged as a comment too."""
     hidden = await ada.comment(B1, "for librarians", audience=["librarian"])
@@ -426,6 +464,9 @@ async def test_the_replies_to_a_hidden_comment_are_counted_and_not_named(ada, bo
     assert found.hidden_count == 1, "and it is counted"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_comment_the_caller_sees_in_the_thread_is_listed_without_the_right_to_read_it(
     rules, session, ada, books
 ):
@@ -446,6 +487,9 @@ async def test_a_comment_the_caller_sees_in_the_thread_is_listed_without_the_rig
     assert found.hidden_count == 0, "and not a hidden one"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A thread shows only what the caller's roles may see", confidence="medium"
+)
 async def test_a_comment_removed_between_the_rows_and_the_comments_breaks_no_read(
     store, session, ada, books
 ):
@@ -460,6 +504,7 @@ async def test_a_comment_removed_between_the_rows_and_the_comments_breaks_no_rea
     assert kept in [r.referrer for r in found.referrers or []], "the comment that stayed is listed"
 
 
+@pytest.mark.spec("rp-reverse-references", "A session lists the referrers of a resource")
 async def test_the_comments_on_an_aggregate_are_not_its_referrers(session, ada, books):  # TC-60
     await ada.comment(B1, "one")
     await ada.comment(B1, "two", references=[B3])
@@ -469,6 +514,9 @@ async def test_the_comments_on_an_aggregate_are_not_its_referrers(session, ada, 
     assert found.hidden_count == 0, "and no comment is a hidden referrer"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", "deleting the target"
+)
 async def test_removing_an_aggregate_removes_the_comments_on_it_and_keeps_the_others(
     store, session, ada, books
 ):  # TC-61
@@ -480,6 +528,7 @@ async def test_removing_an_aggregate_removes_the_comments_on_it_and_keeps_the_ot
     assert [h.head_iri for h in await session.heads([on_b1])] == [on_b1], "the other stays"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
 async def test_removing_a_commented_root_runs_its_delete_rule_once_and_none_for_its_comments(
     rules, store, now
 ):  # TC-9, E18, D-8
@@ -511,6 +560,7 @@ async def test_removing_a_commented_root_runs_its_delete_rule_once_and_none_for_
     assert ran == [B1], "the book's rule ran once, and no rule ran for the comment record"
 
 
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 async def test_a_cascade_removes_the_comments_on_its_members(session, ada, books):  # D-7 item 4
     await put(session, shelf(S1).model_copy(update={"has_part": [B1]}))
     on_member = await ada.comment(B1, "on a member")
@@ -521,6 +571,7 @@ async def test_a_cascade_removes_the_comments_on_its_members(session, ada, books
     assert kept == [on_other], "the comment on the book that stays is untouched"
 
 
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 async def test_a_reference_to_a_removed_aggregate_stays(session, ada, books):
     c = await ada.comment(B1, "see b2", references=[B2])
     await session.remove(B2, await version(session, B2))
@@ -541,6 +592,7 @@ async def test_a_comment_races_the_removal_of_its_target_and_loses(
     assert await comments_on(session, B1) == [], "the comment was not stored"
 
 
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 @pytest.mark.slow  # 27 s alone, minutes on a hosted runner
 @pytest.mark.timeout(600)
 async def test_a_target_with_many_comments_is_removed_with_them_in_one_request(
@@ -569,6 +621,7 @@ async def test_a_target_with_many_comments_is_removed_with_them_in_one_request(
     assert await session.graphs_with(v.HAS_TARGET) == {}, "no stored root targets anything"
 
 
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 async def test_a_thread_is_oldest_first_and_ties_go_by_iri(ada, books, now):  # TC-64
     ids = []
     for minutes in (2, 1, 1):
@@ -580,11 +633,13 @@ async def test_a_thread_is_oldest_first_and_ties_go_by_iri(ada, books, now):  # 
     )
 
 
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 async def test_the_author_does_not_see_its_comment_outside_its_audience(bob, books):  # Q-1
     await bob.comment(B1, "for librarians", audience=["librarian"])
     assert await bob.thread(B1) == [], "the audience is a role bob does not hold"
 
 
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 async def test_a_thread_needs_read_on_the_aggregate(rules, session, books):
     outsider = collab(
         rules,
@@ -597,6 +652,7 @@ async def test_a_thread_needs_read_on_the_aggregate(rules, session, books):
         await outsider.thread(B2)
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 async def test_comments_on_a_schema_without_the_module_are_a_lookup_error(
     rules: AccessRules, session: Session, books: None
 ):
@@ -621,6 +677,7 @@ async def test_comments_on_a_schema_without_the_module_are_a_lookup_error(
     )  # T11
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate")
 @pytest.mark.parametrize(
     ("grants", "bans", "refusal"),
     [
@@ -639,6 +696,7 @@ async def test_roles_held_refuses_a_caller_who_may_not_read_as_the_thread_does(
         await who.roles_held(B1)
 
 
+@pytest.mark.spec("rp-access", "A caller learns the roles it holds on an aggregate")
 async def test_roles_held_answers_the_roles_in_scope_only(rules, session, books):  # T11
     grants = [
         role("reader", who=BOB),
@@ -653,6 +711,11 @@ async def test_roles_held_answers_the_roles_in_scope_only(rules, session, books)
 DEFINED = ["librarian", "reader", "reviewer", "proofreader", "admin", "app-editor"]
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "A caller learns the roles it holds on an aggregate",
+    "roles held decide the audience",
+)
 @settings(max_examples=25, deadline=None)
 @given(
     tenant_roles=st.sets(st.sampled_from(["librarian", "reviewer"])),

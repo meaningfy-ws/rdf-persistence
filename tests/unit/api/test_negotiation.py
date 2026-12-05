@@ -29,6 +29,10 @@ from rdf_persistence.core.domain.media import (
     TURTLE,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request"
+)
+
 # accept header, the representation served (None: nothing the service produces is acceptable)
 ACCEPT = [
     (None, JSON),
@@ -210,15 +214,18 @@ def test_a_route_that_takes_only_json_refuses_json_ld() -> None:
         request_media_type("application/ld+json", (JSON,))
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 def test_the_etag_is_the_version_in_quotes() -> None:
     assert etag_of("7f3a") == '"7f3a"', "RFC 9110: an entity tag is a quoted string"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 @pytest.mark.parametrize("header", ['"7f3a"', ' "7f3a" '])
 def test_if_match_names_the_version_it_expects(header) -> None:
     assert expected_version(header) == "7f3a", header
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a weak tag")
 def test_a_weak_tag_never_matches_in_expected_version() -> (
     None
 ):  # TC-13 (breaking: it was stripped)
@@ -226,6 +233,7 @@ def test_a_weak_tag_never_matches_in_expected_version() -> (
         expected_version('W/"7f3a"')
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 @pytest.mark.parametrize("header", ["7f3a", "*", '"v1", "v3"'])  # TC-21b
 def test_expected_version_refuses_what_it_cannot_read_without_a_read(header) -> None:
     with pytest.raises(PreconditionRequired, match="matched_version"):
@@ -243,23 +251,27 @@ class Current:
         return self.version
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_single_strong_tag_is_the_version_and_nothing_is_read() -> None:  # TC-12
     current = Current()
     assert await matched_version('"v3"', current) == "v3"
     assert current.calls == 0, "a single strong tag costs no read"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a weak tag")
 async def test_a_weak_tag_names_no_version() -> None:  # TC-13
     with pytest.raises(Conflict):
         await matched_version('W/"v3"', Current())
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "any version")
 async def test_a_star_matches_the_current_version() -> None:  # TC-14
     current = Current()
     assert await matched_version("*", current) == "v3"
     assert current.calls == 1
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a list of versions")
 @pytest.mark.parametrize("header", ['"v1", "v3"', '"v1",W/"v2" , "v3"', '"v1", , "v3"'])
 async def test_a_list_that_names_the_current_version_gives_it(header) -> None:  # TC-15, TC-21c
     current = Current()
@@ -267,6 +279,7 @@ async def test_a_list_that_names_the_current_version_gives_it(header) -> None:  
     assert current.calls == 1, "a list costs one read"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_list_that_does_not_name_the_current_version_is_a_conflict() -> None:  # TC-16
     with pytest.raises(Conflict, match="not one If-Match names"):
         await matched_version('"v1", "v2"', Current())
@@ -278,6 +291,7 @@ async def test_a_comma_inside_a_quoted_tag_does_not_split_it() -> None:
     assert current.calls == 0
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 @pytest.mark.parametrize("header", [None, "", "  ", "v3", '"v3', '*, "v3"'])
 async def test_a_missing_or_malformed_if_match_is_a_precondition_required(header) -> None:  # TC-17
     current = Current()
@@ -287,6 +301,7 @@ async def test_a_missing_or_malformed_if_match_is_a_precondition_required(header
 
 
 # Class: no usable If-Match; None and blank are the two operands of `(if_match or "").strip()`.
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 @pytest.mark.parametrize("header", [None, "  "])
 def test_an_update_without_if_match_is_a_precondition_required(header) -> None:
     with pytest.raises(PreconditionRequired):

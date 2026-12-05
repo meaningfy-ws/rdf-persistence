@@ -14,10 +14,15 @@ from rdf_persistence.core.domain.exceptions import NotAcceptable
 from rdf_persistence.core.domain.media import JSON, JSON_LD, NDJSON, TURTLE
 from rdf_persistence.persistence.services.generated.rp_persistence_services import KeysetPosition
 
+pytestmark = pytest.mark.spec("rp-catalogue", "The stream gives every match")
+
 A, B, C = ({"label": name} for name in "ABC")
 AFTER_B = KeysetPosition(after_root="https://ex.org/b")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", "a listing in NDJSON"
+)
 @pytest.mark.parametrize(
     ("accept", "summary", "served"),
     [
@@ -110,6 +115,7 @@ async def _line_of(item: dict) -> bytes:
     return line
 
 
+@pytest.mark.spec("rp-catalogue", "The stream gives every match", "a label holds a line separator")
 async def test_a_line_separator_in_a_label_is_escaped_and_reads_back_equal() -> None:  # D-2
     summary = {"label": "A B C"}
     line = await _line_of(summary)
@@ -131,6 +137,7 @@ async def test_a_client_that_went_away_is_not_sent_the_next_page() -> None:  # D
     )
 
 
+@pytest.mark.spec("rp-catalogue", "The stream gives every match", "the store fails mid-stream")
 async def test_a_store_failure_after_a_line_aborts_the_stream_and_is_logged(
     caplog: pytest.LogCaptureFixture,
 ) -> None:  # D-13, P-0010

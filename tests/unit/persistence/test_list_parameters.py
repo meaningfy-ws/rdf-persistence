@@ -9,6 +9,8 @@ from rdf_persistence.persistence.services.listing import Listings, list_request
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA
 
+pytestmark = pytest.mark.spec("rp-service-api", "A listing takes any of several IRIs")
+
 BASE = "https://example.org/books/"
 PREFIX = "ex:"
 
@@ -40,6 +42,7 @@ def test_id_is_read_as_the_iris_asked_for(params, iris) -> None:
     assert http_list_request(params, expand).iris == iris, "the distinct absolute IRIs, as sent"
 
 
+@pytest.mark.spec("rp-service-api", "A listing takes any of several IRIs", confidence="medium")
 def test_id_and_the_reserved_names_are_not_filters() -> None:
     request = http_list_request([*ids(f"{BASE}1"), ("genre", "fiction"), ("limit", "2")], expand)
     assert [f.slot for f in request.filters or []] == ["genre"], "only genre is a filter"
@@ -66,6 +69,7 @@ def test_what_id_cannot_mean_fields_twice_and_a_cursor_given_twice_or_with_an_of
         http_list_request(params, expand)
 
 
+@pytest.mark.spec("rp-service-api", "A listing pages by cursor")
 def test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_body_one() -> None:
     assert http_list_request([("fields", ""), ("cursor", "abc")], expand).cursor == "abc", (
         "a summary listing keeps the cursor as sent"
@@ -75,6 +79,7 @@ def test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_b
         http_list_request([("cursor", "abc")], expand)
 
 
+@pytest.mark.spec("rp-service-api", "A listing answers summaries on request")
 @pytest.mark.parametrize(
     ("params", "fields"),
     [
@@ -91,6 +96,9 @@ def test_fields_is_read_as_the_slots_asked_for(params, fields) -> None:  # D-8
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Reserved listing parameters bind HTTP listings only", "a slot named cursor"
+)
 def test_a_slot_named_cursor_is_still_filtered_by_a_find() -> None:  # RISK-7
     view = load_schema(TOY_SCHEMA)
     view.add_slot(SlotDefinition(name="cursor", range="string"))

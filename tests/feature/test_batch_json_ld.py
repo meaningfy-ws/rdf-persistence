@@ -26,6 +26,30 @@ from tests.toy_service import DUNE_BODY, ToyService, assert_problem
 from tests.unit.api.cascade_shelves import AUTHOR_BODY, SHELF_BODY, Shelves
 from tests.unit.api.write_transformer_scene import SwitchableRule, label_from_author, shape_of
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A batch operation carries a JSON-LD body",
+    "JSON-LD and JSON operations in one batch",
+)
+SPEC_SCENARIOS = {
+    "A book replaced as JSON-LD in a batch keeps its chapter": pytest.mark.spec(
+        "rp-service-api", "A batch operation carries a JSON-LD body", "a JSON-LD replace in a batch"
+    ),
+    "A change in an unknown format stops the batch": pytest.mark.spec(
+        "rp-service-api", "A batch operation carries a JSON-LD body", "an unknown content type"
+    ),
+    "A JSON-LD book in a batch gets its derived name": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "a JSON-LD batch operation of a transformed class",
+    ),
+    "A malformed JSON-LD change stops every change": pytest.mark.spec(
+        "rp-service-api",
+        "A batch operation carries a JSON-LD body",
+        "a malformed JSON-LD operation refuses the batch",
+    ),
+}
+
 scenarios("batch_json_ld.feature")
 
 POST, PUT = WriteMethod.POST, WriteMethod.PUT

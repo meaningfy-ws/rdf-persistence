@@ -14,6 +14,11 @@ from rdf_persistence.migrations.services.migrations import (
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+
 
 def test_the_chain_of_a_view_ends_at_the_schemas_version_and_names_its_id(tmp_path):
     view = load_schema(TOY_SCHEMA)

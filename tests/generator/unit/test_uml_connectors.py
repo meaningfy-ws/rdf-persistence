@@ -11,6 +11,8 @@ from rdf_persistence_generation.uml.models.ea_terms import (
 )
 from tests.generator import uml_model as um
 
+pytestmark = pytest.mark.spec(none="design decision S3|S4|S5")
+
 
 def _link(**fields: object) -> UmlLink:
     made = um.link(1, 10, 11, target_role="part")

@@ -31,6 +31,10 @@ from tests.unit.collaboration.assignees_world import (
 )
 from tests.unit.collaboration.collaboration_data import REVIEW, VIEW, version_of
 
+pytestmark = pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
+
 
 @pytest.fixture
 def world(tmp_path):
@@ -55,6 +59,14 @@ async def open_session(guards):
 NO_LEAVING_EDGE = [("in-draft", []), ("in-accepted", ["in_review", "accepted"])]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    "a reader without a role on the edges",
+)
 @pytest.mark.parametrize(
     ("path",), [(n[1],) for n in NO_LEAVING_EDGE], ids=[n[0] for n in NO_LEAVING_EDGE]
 )
@@ -109,6 +121,7 @@ async def test_a_principal_that_cannot_be_an_iri_is_refused(world, open_session,
     assert await assignees_of(session) == NONE, "nothing stored"
 
 
+@pytest.mark.spec("rp-workflow", "An assignable workflow gives its aggregates assignees")
 async def test_the_clearing_of_a_workflow_no_longer_assignable_is_still_allowed(
     world, open_session
 ):

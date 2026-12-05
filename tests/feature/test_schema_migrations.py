@@ -22,6 +22,19 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations",
+    "Each database records the schema version its data follows",
+    "a tenant behind the schema",
+)
+SPEC_SCENARIOS = {
+    "A new library records the versions the service runs": pytest.mark.spec(
+        "rp-schema-migrations",
+        "Each database records the schema version its data follows",
+        "a new tenant",
+    )
+}
+
 scenarios("schema_migrations.feature")
 
 LIBRARY_SCHEMA = "https://example.org/ns/library"

@@ -18,6 +18,10 @@ from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, assert_problem, body_of, nesting_shelf
 from tests.unit.api.subclass_issue import Issue, batch_graph_reads, store, stored_graph_reads
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A replace keeps the class of the aggregate it replaces"
+)
+
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
 
@@ -46,6 +50,11 @@ async def describe(issue: Issue) -> tuple[str, str | None, str]:
 # -- T1: a read (spec: a subclass read through its parent's path) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass read through its parent's path",
+)
 async def test_a_subclass_is_read_through_its_parents_path_as_itself(issue: Issue) -> None:
     response = await issue.read()
     assert response.status_code == 200, response.text
@@ -54,6 +63,11 @@ async def test_a_subclass_is_read_through_its_parents_path_as_itself(issue: Issu
     assert body.get("theme") == "snow", "it holds the subclass's own slot"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass read through its parent's path",
+)
 @pytest.mark.parametrize("media_type", [JSON_LD, TURTLE], ids=["json-ld", "turtle"])
 async def test_a_subclass_read_in_rdf_carries_its_type_and_theme(
     issue: Issue, media_type: str
@@ -69,6 +83,7 @@ async def test_a_subclass_read_in_rdf_carries_its_type_and_theme(
     assert Literal("snow") in set(graph.objects(URIRef(issue.iri))), "and carries its theme"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 async def test_json_ld_and_turtle_carry_the_same_triples(issue: Issue) -> None:
     ld = await issue.read(Accept=JSON_LD)
     ttl = await issue.read(Accept=TURTLE)
@@ -80,6 +95,9 @@ async def test_json_ld_and_turtle_carry_the_same_triples(issue: Issue) -> None:
 # -- T2: the listing (spec: the parent's listing) --
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves", "the parent's listing"
+)
 async def test_the_listing_of_the_parent_lists_the_subclass_as_itself(
     issue: Issue, plain: Issue
 ) -> None:
@@ -94,6 +112,7 @@ async def test_the_listing_of_the_parent_lists_the_subclass_as_itself(
     assert listing["total"] == 2, "the total counts both"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 async def test_a_filter_on_a_shared_slot_finds_the_subclass(issue: Issue) -> None:
     found = await issue.scene.http.get(
         f"{issue.scene.tenant}/magazines?label=Winter", headers=issue.scene.headers("ada")
@@ -101,6 +120,7 @@ async def test_a_filter_on_a_shared_slot_finds_the_subclass(issue: Issue) -> Non
     assert [item["id"] for item in found.json()["items"]] == [issue.iri], "the label finds it"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 async def test_the_listing_of_the_books_is_unchanged(issue: Issue) -> None:
     scene = issue.scene
     listing = (await scene.http.get(f"{scene.tenant}/books", headers=scene.headers("ada"))).json()
@@ -111,6 +131,11 @@ async def test_the_listing_of_the_books_is_unchanged(issue: Issue) -> None:
 # -- T3: a collection's member (spec: a member of a collection) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a member of a collection",
+)
 async def test_a_shelf_naming_the_subclass_lists_it_as_itself(issue: Issue) -> None:
     scene = issue.scene
     shelf = nesting_shelf("Issues", [issue.iri], member_class="Magazine", nests=False)
@@ -131,6 +156,11 @@ async def test_a_shelf_naming_the_subclass_lists_it_as_itself(issue: Issue) -> N
 # -- T6: a create (spec: a subclass created through its parent's path) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass created through its parent's path",
+)
 @pytest.mark.parametrize(
     ("media_type", "type_", "status", "kind"),
     [
@@ -163,6 +193,11 @@ async def test_a_create_through_the_magazines_path(
     assert read.json().get("type") == kind, "and it reads back as that class at its Location"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass created through its parent's path",
+)
 async def test_a_batch_creates_a_subclass_through_the_magazines_path(scene: Scene) -> None:
     operation = {
         "method": "POST",
@@ -186,6 +221,21 @@ async def test_a_batch_creates_a_subclass_through_the_magazines_path(scene: Scen
 # -- T7: a replace (spec: a replace keeps the class of the aggregate it replaces) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A replace keeps the class of the aggregate it replaces",
+    "a subclass replaced without type stays the subclass",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A replace keeps the class of the aggregate it replaces",
+    "a type naming another class of the family",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A replace keeps the class of the aggregate it replaces",
+    "the subclass's own slot without type",
+)
 @pytest.mark.parametrize(
     ("extra", "status", "kept_theme", "kept_label"),
     [
@@ -218,6 +268,11 @@ async def test_a_replace_of_a_plain_magazine_is_as_before(
     assert (await describe(plain))[0] == "Magazine", "it is still a magazine"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A replace keeps the class of the aggregate it replaces",
+    "a type naming another class of the family",
+)
 async def test_a_replace_of_a_plain_magazine_refuses_a_type_naming_another_class_of_the_family(
     plain: Issue,
 ) -> None:
@@ -235,6 +290,9 @@ async def test_a_replace_of_a_plain_magazine_refuses_a_type_naming_another_class
     assert (await describe(plain))[0] == "Magazine", "the magazine was not re-typed"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A replace keeps the class of the aggregate it replaces", "in a batch"
+)
 @pytest.mark.parametrize(
     ("extra", "status"),
     [
@@ -293,6 +351,7 @@ async def test_a_replace_opens_a_class_read_session_only_for_a_family(
     assert stored_graph_reads(scene, iri) - before == reads, "reads of the stored graph"
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 @pytest.mark.parametrize("size", [1, 10], ids=["one", "ten"])
 @pytest.mark.parametrize(
     ("route", "per_replace"),
@@ -350,6 +409,16 @@ async def ids_of(scene: Scene, query: str) -> list[str]:
     return [item["id"] for item in response.json()["items"]]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a filter on the subclass's own slot",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "absent on the subclass's own slot",
+)
 @pytest.mark.parametrize(
     ("query", "expected"),
     [
@@ -368,6 +437,11 @@ async def test_a_filter_on_the_subclass_slot_matches_only_what_has_it(
     assert found == [by_name[name] for name in expected], f"?{query}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a sort on the subclass's own slot",
+)
 async def test_a_sort_on_the_subclass_slot_puts_what_lacks_it_first(
     issue: Issue, plain: Issue
 ) -> None:

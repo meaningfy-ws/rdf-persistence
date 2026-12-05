@@ -16,6 +16,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.schema.services.vocabulary import ANNOTATION, HAS_TARGET
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
+
 FLAT_POLICY = IriPolicy(aggregate_template="{tenant}/{id}")
 JSON_LD = "application/ld+json"
 SHELF_BODY = {"label": "Shelf", "description": "A shelf.", "member_class": "Book"}

@@ -11,6 +11,8 @@ from tests.toy_service import principal_of
 from tests.unit.api.aggregates_with_scene import author_at, book_at, share_a_chapter
 from tests.unit.api.subclass_issue import store
 
+pytestmark = pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value")
+
 
 async def checked_for(scene: Scene, who: str = "ada") -> Authorised:
     tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
@@ -45,6 +47,7 @@ async def test_two_aggregates_sharing_a_subject_each_keep_it(scene) -> None:
         )
 
 
+@pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value", "the books of an author")
 async def test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order(scene) -> None:
     a, books = await library(scene)
     found = await read_books(scene, written_by=a)
@@ -52,6 +55,7 @@ async def test_the_books_of_an_author_are_answered_as_generated_books_in_iri_ord
     assert [book.id for book in found] == sorted(books[:2]), "b1 and b2, in IRI order; b3 is B's"
 
 
+@pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value", "a hidden book is left out")
 async def test_a_book_a_prohibition_hides_is_left_out(scene) -> None:
     a, books = await library(scene)
     await ban_reading(scene, books[1])
@@ -59,6 +63,7 @@ async def test_a_book_a_prohibition_hides_is_left_out(scene) -> None:
     assert [book.id for book in found] == [books[0]], "b1 only: b2 is hidden from the caller"
 
 
+@pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value", "an outsider is refused")
 async def test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book(scene) -> None:
     a, _ = await library(scene)
     outsider = (await checked_for(scene)).model_copy(update={"principal": principal_of("omar")})
@@ -69,6 +74,7 @@ async def test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book(
     assert seen == [], "no book is given"
 
 
+@pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value", "an unknown slot")
 async def test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class(scene) -> None:
     await library(scene)
     with pytest.raises(BadQuery, match=r"Book.*colour|colour.*Book"):

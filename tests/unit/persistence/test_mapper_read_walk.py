@@ -11,6 +11,8 @@ from rdf_persistence.schema.services import vocabulary as v
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note
 from tests.toy import ADA, book_iri, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-aggregate-store")
+
 IRI = book_iri(1)
 CHAPTER = URIRef("https://example.org/ns/library#chapter")
 NOTE = URIRef("https://example.org/ns/library#note")

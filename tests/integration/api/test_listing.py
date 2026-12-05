@@ -6,6 +6,8 @@ from rdflib import Dataset, URIRef
 from rdf_persistence import Page
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem
 
+pytestmark = pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
+
 LABELS = ["Dune", "Emma", "Ulysses", "Candide", "Beloved"]
 INJECTIONS = [
     '"} ; DROP ALL ; #',
@@ -23,6 +25,7 @@ async def library_of(toy: ToyService, http, who: str, labels: list[str]) -> str:
     return path
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", "a page of books")
 async def test_a_page_holds_the_third_and_fourth_books_by_iri_and_the_total(toy, client) -> None:
     path = await library_of(toy, client, "ada", LABELS)
     everything = (await client.get(path, headers=toy.bearer("ada"))).json()["items"]
@@ -35,6 +38,7 @@ async def test_a_page_holds_the_third_and_fourth_books_by_iri_and_the_total(toy,
     assert (page.total, page.limit, page.offset) == (5, 2, 2), "and the count of the whole listing"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 @pytest.mark.parametrize(
     ("query", "expected"),
     [
@@ -65,6 +69,11 @@ async def test_the_total_of_a_contains_page_counts_every_match_not_the_page(toy,
     assert page["total"] == 2, "the total counts both matches, not the one on the page"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Listings filter by a case-insensitive substring",
+    "an item matching on several values is listed once",
+)
 async def test_a_book_with_two_matching_values_is_listed_once_so_the_page_after_the_matches_is_empty(
     toy, client
 ) -> None:
@@ -84,6 +93,7 @@ async def test_a_book_with_two_matching_values_is_listed_once_so_the_page_after_
     assert page["total"] == 3, "and the total counts each book once"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot", "a multivalued slot")
 async def test_an_absent_filter_against_fuseki_lists_the_books_with_no_value_and_counts_them(
     toy, client
 ) -> None:
@@ -116,6 +126,7 @@ async def test_an_absent_filter_against_fuseki_lists_the_books_with_no_value_and
     assert (len(one["items"]), one["total"]) == (1, 2), "the total counts the whole listing"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references", "two references")
 async def test_a_filter_through_references_lists_and_counts_against_fuseki(toy, client) -> None:
     made = await client.post("/libraries", json=TENANT_BODY, headers=toy.bearer("ada"))
     tenant, headers = made.headers["location"], toy.bearer("ada")
@@ -163,6 +174,7 @@ async def test_a_filter_through_references_lists_and_counts_against_fuseki(toy, 
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot", "an unknown slot")
 @pytest.mark.parametrize("query", ["absent=nosuch", "absent="])  # E11, E13
 async def test_an_absent_filter_on_no_slot_is_a_bad_query_against_fuseki(
     toy, client, query
@@ -171,6 +183,9 @@ async def test_an_absent_filter_on_no_slot_is_a_bad_query_against_fuseki(
     assert_problem(await client.get(f"{path}?{query}", headers=toy.bearer("ada")), 400, "bad-query")
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("slot", ["label", "label~"])
 @pytest.mark.parametrize("value", INJECTIONS, ids=range(len(INJECTIONS)))
 async def test_an_injection_through_a_filter_matches_nothing_and_changes_nothing(
@@ -225,6 +240,9 @@ async def test_a_value_in_another_graph_does_not_make_an_aggregate_match(
     assert [book["label"] for book in real["items"]] == ["Dune"], "the real label still matches"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves", "the parent's listing"
+)
 async def test_the_magazines_listing_holds_a_special_issue_against_fuseki(
     toy, client, store, prefix
 ) -> None:
@@ -250,6 +268,9 @@ async def test_the_magazines_listing_holds_a_special_issue_against_fuseki(
     assert page["total"] == 2, "and the total counts it"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 async def test_an_injection_through_a_reference_filter_is_a_bad_query(toy, client) -> None:
     mine = await library_of(toy, client, "ada", ["Dune"])
     response = await client.get(

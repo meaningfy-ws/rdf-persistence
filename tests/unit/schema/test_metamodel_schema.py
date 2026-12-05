@@ -18,6 +18,8 @@ from rdf_persistence.schema.services.schema import API_ENTRYPOINTS_SCHEMA, load_
 from rdf_persistence.schema.services.schema_structure import is_internal, is_owned
 from tests.toy import ADA, book_iri, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-metamodel", confidence="medium")
+
 MODEL = Path(__file__).parents[3] / "rdf_persistence" / "model"
 LIBRARY = Path(__file__).parents[2] / "fixtures" / "library"
 AT = datetime(2026, 11, 14, tzinfo=UTC)
@@ -38,6 +40,7 @@ TRANSITION_FIELDS = {
 }
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset")
 @pytest.mark.parametrize(
     ("schema", "name", "class_uri"),
     [
@@ -50,6 +53,7 @@ def test_stored_rule_is_typed_as_its_odrl_class(schema: Path, name: str, class_u
     assert view.get_class(name).class_uri == class_uri, f"{name} is not typed {class_uri}"
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset", confidence="medium")
 @pytest.mark.parametrize("name", ["Grant", "Prohibition"])
 def test_rules_share_one_abstract_rule_class(name: str) -> None:
     view = load_schema(MODEL / "rp.yaml")
@@ -106,6 +110,9 @@ def test_an_activity_has_the_four_optional_slots_and_owns_its_parts() -> None:
         assert is_owned(slot), f"Activity.{name} is an owned list"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A consumer does not redefine what the toolkit fills", confidence="medium"
+)
 def test_the_session_writes_five_of_the_ten_toolkit_filled_slots() -> None:
     five = {
         "started_at_time",
@@ -148,6 +155,7 @@ def test_a_replace_with_one_generation_round_trips_through_the_mapper() -> None:
     )
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 def test_a_transition_has_its_fields_and_requires_only_the_aggregate_it_used() -> None:
     required = {
         name: field.is_required()

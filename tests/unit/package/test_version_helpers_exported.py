@@ -5,9 +5,16 @@ import pytest
 import rdf_persistence as r
 from rdf_persistence.api.entrypoints import negotiation
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer's route reads If-Match through the public API"
+)
+
 STRONG = '"v1"'
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer's route reads If-Match through the public API", "one strong tag"
+)
 @pytest.mark.parametrize(
     ("header", "outcome"),
     [

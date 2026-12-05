@@ -21,6 +21,10 @@ from tests.fixtures.library.domain.generated.books import (
 )
 from tests.toy import author_iri, book_iri, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "An owned part is read as the class it is stored as", confidence="medium"
+)
+
 LIB = "https://example.org/ns/library#"
 FORMAT = URIRef(f"{LIB}Format")
 PRINT = URIRef(f"{LIB}PrintFormat")
@@ -66,6 +70,11 @@ def retype(graph: Graph, node: URIRef, *types: URIRef) -> None:
         graph.add((node, RDF.type, kind))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An owned part is read as the class it is stored as",
+    "both kinds round-trip",
+)
 def test_both_kinds_of_format_round_trip_as_their_own_class() -> None:
     graph = toy_mapper().to_graph(a_book())
     back = read(graph)
@@ -92,10 +101,20 @@ def refused_naming(kind: URIRef) -> None:
         assert expected in text, f"the refusal names {expected}: {text}"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An owned part is read as the class it is stored as",
+    "a part typed only as the abstract class",
+)
 def test_a_part_typed_only_as_the_abstract_class_is_refused() -> None:
     refused_naming(FORMAT)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An owned part is read as the class it is stored as",
+    "a part typed outside the family",
+)
 def test_a_part_typed_outside_the_family_is_refused() -> None:
     refused_naming(NOTE)
 
@@ -124,6 +143,11 @@ slots:
     assert "Left and Right" in str(refused.value), "both classes that claim the IRI are named"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An owned part is read as the class it is stored as",
+    "a part with two types of the family",
+)
 def test_a_part_with_two_types_of_the_family_is_read_as_the_most_specific() -> None:
     chapter = new_part(
         Chapter, IRI, number=1, notes=[new_part(MarginNote, IRI, label="n", margin_side="left")]
@@ -137,6 +161,9 @@ def test_a_part_with_two_types_of_the_family_is_read_as_the_most_specific() -> N
     assert note.margin_side == "left", "its own slot is read"
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 def test_the_toys_shapes_accept_a_book_holding_both_kinds_of_format() -> None:  # RISK-3
     shapes = Graph().parse(SHAPES)
     conforms, _, text = validate_locked(toy_mapper().to_graph(a_book()), shapes)

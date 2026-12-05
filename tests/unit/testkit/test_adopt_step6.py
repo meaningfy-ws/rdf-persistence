@@ -13,6 +13,8 @@ import pytest
 
 from rdf_persistence.testkit import assert_public_imports
 
+pytestmark = pytest.mark.spec("rp-testkit", "The model guards are public names of the testkit")
+
 ROOT = Path(__file__).parents[3]
 GUIDE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "howto" / "generated-classes.adoc"
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -29,12 +31,22 @@ def step_6_test_model() -> str:
     return "\n\n".join(blocks)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "the guide's model guards pass the public-imports check",
+)
 def test_the_step_6_imports_are_public(tmp_path: Path) -> None:
     written = tmp_path / "test_model.py"
     written.write_text(step_6_test_model(), encoding="utf-8")
     assert_public_imports(written)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "an undocumented testkit module is still refused",
+)
 def test_a_testkit_module_import_is_refused_naming_file_line_and_module(tmp_path: Path) -> None:
     written = tmp_path / "test_model.py"
     written.write_text(
@@ -77,6 +89,9 @@ def test_the_guides_checks_pass_on_the_toy_library(
     guide_namespace[check]()
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The model guards are public names of the testkit", confidence="medium"
+)
 def test_the_guides_snapshot_check_needs_a_deliberate_refresh(
     guide_namespace: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:

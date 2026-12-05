@@ -21,6 +21,8 @@ from tests.scene import PROBLEMS, Scene, problem_of
 from tests.toy import SETTINGS
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of, store_scan
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
 ODRL = "http://www.w3.org/ns/odrl/2/"
 SECRET = "SECRET-FILE-KEY"
@@ -52,6 +54,9 @@ async def test_a_stored_file_key_is_in_no_representation_and_no_listing(scene, m
 # --- nodes the aggregate does not own ---------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_the_tenant_root_cannot_plant_an_aggregate_in_the_meta_graph(scene) -> None:
     root = await scene.http.get(scene.tenant, headers=scene.headers("ada", Accept=JSON_LD))
     planted = {
@@ -187,6 +192,9 @@ async def test_an_unexpected_error_is_a_500_problem_without_detail(service, clie
 # --- the Link header ----------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 async def test_the_link_header_does_not_follow_the_host_header(scene) -> None:
     response = await scene.http.get(scene.book, headers=scene.headers("ada", Host="evil.example"))
     link = response.headers["link"]
@@ -194,6 +202,14 @@ async def test_the_link_header_does_not_follow_the_host_header(scene) -> None:
     assert link.startswith(f"<{SETTINGS.base}context.jsonld>"), "built from the service's base"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "The JSON-LD context link is built from the service's base",
+    "a forged Host header",
+)
 async def test_the_link_header_of_a_listing_does_not_follow_the_host_header(scene) -> None:
     response = await scene.http.get(
         f"{scene.tenant}/books", headers=scene.headers("ada", Host="evil.example")
@@ -201,6 +217,14 @@ async def test_the_link_header_of_a_listing_does_not_follow_the_host_header(scen
     assert "evil.example" not in response.headers["link"], response.headers["link"]
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "The JSON-LD context link is built from the service's base",
+    "a mounted service",
+)
 async def test_the_link_header_includes_the_prefix_the_service_is_mounted_under() -> None:
     toy = ToyService(mount="/v1")
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
@@ -246,6 +270,7 @@ async def test_a_record_the_service_cannot_decode_is_a_500_without_detail(scene)
 # --- the IRIs of a path -------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize(
     "aggregate_id",
     [
@@ -267,6 +292,7 @@ async def test_an_aggregate_id_that_is_no_uuid_is_a_404_before_any_store_call(
     assert before == {op: len(store.sent(op)) for op in before}, "the store was not asked"
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 async def test_a_tenant_id_that_is_no_uuid_is_a_404_before_any_store_call(scene) -> None:
     store = scene.service.store
     before = len(store.sent("query"))
@@ -275,6 +301,7 @@ async def test_a_tenant_id_that_is_no_uuid_is_a_404_before_any_store_call(scene)
     assert before == len(store.sent("query")), "the store was not asked"
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_create_naming_an_iri_in_the_tenant_is_refused_and_nothing_is_there(scene) -> None:
     chosen = str(uuid4())
     response = await scene.http.post(
@@ -303,6 +330,7 @@ async def queries_of_a_listing(scene: Scene, tenants: int) -> int:
     return len(store.sent("query")) - before
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_listing_tenants_costs_the_same_queries_however_many_there_are(scene) -> None:
     few = await queries_of_a_listing(scene, 1)
     many = await queries_of_a_listing(scene, 4)

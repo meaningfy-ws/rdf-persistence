@@ -20,6 +20,8 @@ from rdf_persistence.events.adapters.generated.settings.rp_events_settings impor
 from tests.perf.store import catalogue_fixture as fx
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
+pytestmark = pytest.mark.spec("rp-catalogue", confidence="medium")
+
 PAGE_MEDIAN_MS = 300  # DEC-9: a summary page of 100 (the spike met it: 156 ms p95)
 # DEC-10 applied (D-22): the spike's (g) median, 871 ms, times 1.2; DEC-9 asks 1,000 ms.
 STREAM_MEDIAN_MS = 1045
@@ -116,6 +118,7 @@ async def catalogue(store: FusekiStore, toy) -> Served:
     return await serve(store, toy, fx.CLASSES)
 
 
+@pytest.mark.spec("rp-catalogue", "The reads meet their targets", "a page of summaries")
 async def test_a_summary_page_of_100_has_a_median_within_300_ms(books: Served, record_property):
     async def page() -> None:
         answer = await books.http.get(
@@ -128,6 +131,7 @@ async def test_a_summary_page_of_100_has_a_median_within_300_ms(books: Served, r
     assert timing.median <= PAGE_MEDIAN_MS, f"median {timing.median:.0f} ms of a page of 100"
 
 
+@pytest.mark.spec("rp-catalogue", "The reads meet their targets", "the whole class streamed")
 async def test_the_stream_of_all_1226_has_a_median_within_the_budget(
     books: Served, record_property
 ):

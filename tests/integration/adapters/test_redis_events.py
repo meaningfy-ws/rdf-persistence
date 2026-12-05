@@ -25,6 +25,8 @@ from rdf_persistence.testkit.event_bus_conformance import (
 )
 from tests.logs import attributes, records_of
 
+pytestmark = pytest.mark.spec("rp-events", confidence="medium")
+
 NODE_MAX_ENTRIES = "stream-node-max-entries"
 
 
@@ -44,6 +46,9 @@ class RedisPair:
         await bus.start(Inbox())
 
 
+@pytest.mark.spec(
+    "rp-events", "Events reach the bus at least once, in order per aggregate", confidence="medium"
+)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_redis_bus_conforms(redis, toolkit, case):
     await run_case(case, RedisPair(redis, toolkit, claim_idle_seconds=0.5), poll_seconds=0.05)
@@ -90,6 +95,7 @@ async def _has(inbox: Inbox, count: int) -> bool:
     return len(inbox.got) >= count
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 def test_the_redis_bus_takes_no_per_value_keyword_beside_its_events_group():  # TC-39, DEC-5
     with pytest.raises(TypeError, match="stream"):
         RedisEventBus("redis://localhost", deployment="d", stream="x")  # type: ignore[call-arg]
@@ -153,6 +159,9 @@ async def test_a_trim_that_fails_does_not_fail_the_publish(
     )
 
 
+@pytest.mark.spec(
+    "rp-observability", "The application can trace the event broker", "a traced event"
+)
 async def test_tc28_the_broker_middleware_links_a_publish_to_its_receive(redis, toolkit, spans):
     stream = f"rp-events-{uuid.uuid4().hex[:8]}"
     bus = RedisEventBus(
@@ -178,6 +187,7 @@ async def test_tc28_the_broker_middleware_links_a_publish_to_its_receive(redis, 
     assert Replace.model_validate_json(body) == BODY, "and the body"
 
 
+@pytest.mark.spec("rp-events", "Incoming events reach the message bus", confidence="medium")
 async def test_a_message_without_a_valid_envelope_is_dropped_with_a_warning(
     redis, toolkit, caplog
 ):  # TC-22

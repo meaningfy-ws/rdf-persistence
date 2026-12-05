@@ -14,6 +14,34 @@ from rdf_persistence import GrantSet
 from tests.toy import SETTINGS
 from tests.toy_service import ADA, TENANT_BODY, ToyService, assert_problem, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "a caller with a creator role",
+)
+SPEC_SCENARIOS = {
+    "nobody creates a tenant by default": pytest.mark.spec(
+        "rp-access",
+        "Creating a tenant is closed until the consumer names who may",
+        "nobody creates a tenant by default",
+    ),
+    "a caller without a creator role": pytest.mark.spec(
+        "rp-access",
+        "Creating a tenant is closed until the consumer names who may",
+        "a caller without a creator role",
+    ),
+    "creation opened on purpose": pytest.mark.spec(
+        "rp-access",
+        "Creating a tenant is closed until the consumer names who may",
+        "creation opened on purpose",
+    ),
+    "a restore route uses the same rule": pytest.mark.spec(
+        "rp-access",
+        "Creating a tenant is closed until the consumer names who may",
+        "a restore route uses the same rule",
+    ),
+}
+
 scenarios("tenant_creation.feature")
 
 RESTORE_ROUTE = "/restore-library"

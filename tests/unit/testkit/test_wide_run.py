@@ -2,6 +2,10 @@
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "The testkit stops a wide run on one process outside make"
+)
+
 MESSAGE = (
     "{n} tests on one process outside make. Narrow to one test file, or run make test-changed; "
     "RP_WIDE_RUN=1 runs it anyway."

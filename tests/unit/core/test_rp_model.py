@@ -12,6 +12,8 @@ from rdf_persistence import IdKind, IdSpec, Principal, Problem, RpModel, TenantA
 from tests.fixtures.library.domain.generated.books import Book
 from tests.unit.builders import ALICE, tenant_access
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 # The generated domain modules of the five domain packages, one per theme (domain-model-per-theme DEC-1).
 DOMAIN_MODULES = (
     "rdf_persistence.core.domain.generated.rp_core",
@@ -79,17 +81,20 @@ def test_refused_assignment_leaves_the_value_unchanged() -> None:
     assert model.name == "x", "a refused assignment must not change the model"
 
 
+@pytest.mark.spec("rp-metamodel", confidence="medium")
 def test_metamodel_class_refuses_an_unknown_field() -> None:
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         Principal(id=ALICE, nickname="al")  # type: ignore[call-arg]
 
 
+@pytest.mark.spec("rp-metamodel", confidence="medium")
 def test_metamodel_class_refuses_an_invalid_assignment() -> None:
     access = tenant_access()
     with pytest.raises(ValidationError):
         access.state = "archived"  # type: ignore[assignment]
 
 
+@pytest.mark.spec("rp-metamodel", confidence="medium")
 def test_missing_required_field_is_refused() -> None:
     with pytest.raises(ValidationError, match="database_name"):
         TenantAccess(id=ALICE, label="Acme", state="active")  # type: ignore[call-arg]
@@ -126,6 +131,7 @@ class Sub(Plain):
 READ_BODY = json.loads((Path(__file__).parent / "read_body_book.json").read_text())
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
 @pytest.mark.parametrize(
     ("cls", "type_name", "refused"),
     [
@@ -150,6 +156,7 @@ def test_a_class_takes_a_type_equal_to_its_own_name_only(
         assert model.name == "x", "the other fields are read"
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
 def test_a_class_with_a_type_field_keeps_it() -> None:
     problem = Problem.model_validate({"type": "https://example.org/p", "title": "t", "status": 400})
     assert problem.type == "https://example.org/p", "the field holds the value, whatever it is"
@@ -161,6 +168,9 @@ class _OutsideAnswer(RpModel):
     key: str
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A read body goes back unchanged", confidence="medium", part=True
+)
 def test_a_class_that_allows_extra_fields_keeps_a_foreign_type() -> None:
     answer = _OutsideAnswer.model_validate({"type": "serviceaccount", "key": "pem"})
     assert answer.model_extra == {"type": "serviceaccount"}, "an outside answer's type is its own"
@@ -185,6 +195,11 @@ class _MarkedHolder(RpModel):
     parts: list[_Marked] = []
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a dump validates back as the same member",
+)
 @pytest.mark.parametrize(
     ("model", "dumped"),
     [
@@ -204,12 +219,14 @@ def test_only_a_marked_class_dumps_its_type(model: RpModel, dumped: dict) -> Non
     assert json.loads(model.model_dump_json()) == dumped, "the JSON dump is the same"
 
 
+@pytest.mark.spec("rp-generation", "A slot over a class family is typed as its concrete classes")
 def test_an_unmarked_class_keeps_its_serialization_schema() -> None:  # DD-7
     schema = Plain.model_json_schema(mode="serialization")
     assert schema["type"] == "object", "the object schema, not the empty one"
     assert set(schema["properties"]) == {"name"}, "its fields, and no type"
 
 
+@pytest.mark.spec("rp-generation", "A slot over a class family is typed as its concrete classes")
 def test_a_marked_class_serialization_schema_lists_its_fields_and_its_type() -> None:  # DD-7
     schema = _Marked.model_json_schema(mode="serialization")
     assert schema["type"] == "object", "the object schema, not the empty one"
@@ -221,11 +238,17 @@ def test_a_marked_class_serialization_schema_lists_its_fields_and_its_type() -> 
     )
 
 
+@pytest.mark.spec("rp-generation", "A slot over a class family is typed as its concrete classes")
 def test_a_class_with_a_type_field_keeps_its_own_type_in_the_schema() -> None:  # DD-7
     schema = _MarkedWithType.model_json_schema(mode="serialization")
     assert schema["properties"]["type"]["default"] == "own", "the field's own type is untouched"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a dump validates back as the same member",
+)
 def test_a_marked_part_dumps_its_type_inside_its_holder_and_under_exclude_none() -> None:  # D-13
     holder = _MarkedHolder(part=_Marked(), parts=[_Marked(name="y")])
     assert holder.model_dump(exclude_none=True) == {
@@ -237,12 +260,14 @@ def test_a_marked_part_dumps_its_type_inside_its_holder_and_under_exclude_none()
     )
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged", confidence="medium")
 def test_a_part_type_is_checked_by_the_part_class() -> None:
     chapter = {"id": "https://example.org/c1", "type": "Book"}
     with pytest.raises(ValidationError, match="a Chapter cannot be typed 'Book'"):
         Book.model_validate({**READ_BODY, "chapters": [chapter]})
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged", confidence="medium")
 def test_the_input_dict_still_holds_its_type() -> None:
     body = dict(READ_BODY)
     Book.model_validate(body)
@@ -250,6 +275,12 @@ def test_the_input_dict_still_holds_its_type() -> None:
     assert body["chapters"][0]["type"] == "Chapter", "nor are its parts"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A read body goes back unchanged",
+    "the generated class takes a read body",
+    part=True,
+)
 def test_a_read_body_validates_as_its_class() -> None:
     book = Book.model_validate(READ_BODY)
     assert isinstance(book, Book), "a Book"

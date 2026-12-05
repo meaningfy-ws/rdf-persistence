@@ -11,6 +11,12 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    "a holder stored as a class and its parent",
+)
+
 TENANT = "https://example.org/data/library/t1"
 
 

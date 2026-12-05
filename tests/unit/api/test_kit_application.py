@@ -16,6 +16,10 @@ from tests.scene import Scene
 from tests.toy import SETTINGS
 from tests.toy_service import ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant"
+)
+
 APP_DATABASE = application_database_name(SETTINGS.prefix)
 
 
@@ -30,6 +34,11 @@ def calls_to(store: FakeStore) -> dict[str, int]:
 # -- TC-43 to TC-45: require_application ----------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Application data is decided by global roles",
+    "a tenant owner is not an application editor",
+)
 async def test_tc43_a_tenant_owner_without_a_global_role_is_forbidden_and_no_store_call_is_made(
     scene: Scene,
 ) -> None:
@@ -42,6 +51,7 @@ async def test_tc43_a_tenant_owner_without_a_global_role_is_forbidden_and_no_sto
     assert calls_to(store) == before, "the check reads no grant and calls no store"
 
 
+@pytest.mark.spec("rp-access", "Application data is decided by global roles")
 async def test_tc44_a_caller_with_a_global_role_gets_the_application_as_target_and_no_grants(
     scene: Scene,
 ) -> None:
@@ -56,6 +66,7 @@ async def test_tc44_a_caller_with_a_global_role_gets_the_application_as_target_a
     assert access.principal == principal_of("eve"), "the caller, for a domain service"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 @pytest.mark.parametrize(
     "header",
     [None, "Basic YWRhOnB3", "Bearer not-a-token"],

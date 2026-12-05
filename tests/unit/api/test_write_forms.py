@@ -9,6 +9,12 @@ from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 from tests.unit.api.write_transformer_scene import label_from_author
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A create or replace body asks only what the client sends",
+    "a derived slot with no transformer",
+)
+
 
 @pytest.fixture(scope="module")
 def derived_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:

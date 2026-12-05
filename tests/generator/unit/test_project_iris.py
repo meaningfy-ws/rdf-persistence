@@ -14,6 +14,12 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.checks.project_iris import iri_index, project_iri_problems
 from rdf_persistence_generation.generated.rp_generation import HardRule
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "a module shared by two targets",
+)
+
 NS = "http://example.org/"
 HINT = ": give each its own IRI, or import one module from the other"
 
@@ -189,6 +195,39 @@ def _views(tmp_path: Path, case: Case):
     return [load_schema(paths[root]) for root in case.roots]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "one class IRI in two value targets",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "two classes on one IRI inside one target",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "a module shared by two targets",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "a slot in one target and an enum value in another",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "one property under two names",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "One IRI names one element across a project's targets",
+    "one property with two ranges",
+)
+@pytest.mark.spec(
+    "rp-generation", "One IRI names one element across a project's targets", "technical modules"
+)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
 def test_project_iri_check_refuses_a_clash_once_and_passes_the_rest(
     case: Case, tmp_path: Path

@@ -17,6 +17,8 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import ISSUER
 
+pytestmark = pytest.mark.spec("rp-identity", confidence="medium")
+
 NOW = 1_700_000_000.0
 DEFAULT_LEEWAY_SECONDS = JwksSettings().leeway_seconds
 PAST_LEEWAY = (
@@ -47,6 +49,7 @@ def public_pem(signer: TokenSigner) -> bytes:
     )
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_a_valid_token_gives_the_caller_with_the_principal_from_sub(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -56,6 +59,7 @@ async def test_a_valid_token_gives_the_caller_with_the_principal_from_sub(
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 async def test_the_subject_is_percent_encoded_in_the_principal(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -113,6 +117,7 @@ async def test_the_roles_claim_is_configurable(signer: TokenSigner) -> None:
     assert (await verifier.verify(token)).global_roles == ["staff"], "the configured claim is read"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_an_audience_list_containing_ours_is_accepted(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -196,6 +201,7 @@ def make_invalid(name: str, signer: TokenSigner) -> str:
     return builders[name]()
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 @pytest.mark.parametrize("name", INVALID_TOKENS)
 async def test_an_invalid_token_is_refused(
     name: str, signer: TokenSigner, verifier: TokenVerifier
@@ -204,12 +210,14 @@ async def test_an_invalid_token_is_refused(
         await verifier.verify(make_invalid(name, signer))
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token", "an expired token")
 async def test_an_expired_token(signer: TokenSigner, verifier: TokenVerifier) -> None:
     """Spec scenario "an expired token": the request is refused as unauthenticated."""
     with pytest.raises(InvalidToken, match="expired"):
         await verifier.verify(signer.issue(expires_in=-PAST_LEEWAY))
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_hs256_is_refused_for_its_algorithm(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -217,6 +225,7 @@ async def test_hs256_is_refused_for_its_algorithm(
         await verifier.verify(forge_hs256(signer))
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_alg_none_with_a_known_kid_is_refused_for_its_algorithm(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -225,6 +234,7 @@ async def test_alg_none_with_a_known_kid_is_refused_for_its_algorithm(
         await verifier.verify(token)
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token", confidence="medium")
 async def test_an_error_message_carries_no_text_of_the_token(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:
@@ -244,6 +254,7 @@ async def test_an_error_message_carries_no_text_of_the_token(
         assert len(str(caught.value)) < 80, "and short"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token", confidence="medium")
 async def test_a_token_refused_by_pyjwt_chains_its_message_as_the_cause(
     signer: TokenSigner, verifier: TokenVerifier
 ) -> None:

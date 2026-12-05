@@ -9,6 +9,8 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import BOOK, GENERATED, TENANT, TOY_SCHEMA, encoded
 
+pytestmark = pytest.mark.spec("rp-service-api", "A plain JSON part is typed by the class it names")
+
 VIEW = load_schema(TOY_SCHEMA)
 ABSTRACT = "a Format is abstract: name one of DigitalFormat, PrintFormat"
 OUTSIDE = "a Format cannot be typed"
@@ -38,6 +40,11 @@ async def _parse(documents: Documents, part: dict, media_type: str):
 
 
 # Each rule has its refusals and its acceptance in one table: plain JSON and JSON-LD alike (D-5).
+@pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "a part without a type over an abstract range",
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD])
 @pytest.mark.parametrize(
     ("part", "message"),
@@ -58,6 +65,9 @@ async def test_a_part_is_refused_by_the_first_check_it_fails(
         await _parse(documents, part, media_type)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A plain JSON part is typed by the class it names", "a typed part"
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD])
 @pytest.mark.parametrize(
     ("part", "expected"),

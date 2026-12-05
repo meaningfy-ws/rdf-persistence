@@ -3,10 +3,15 @@
 from datetime import UTC, datetime
 
 import httpx
+import pytest
 
 from tests.fixtures.library.domain.generated.books_activities import Review
 from tests.scene import Scene
 from tests.toy_service import body_of
+
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 
 STARTED = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
 
@@ -42,6 +47,9 @@ def invalidation(activity: str, at_time: str) -> dict:
     }
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The contract is published", "the service keeps to its document"
+)
 async def test_two_invalidations_of_one_entity_are_answered_without_an_id(
     scene: Scene, client: httpx.AsyncClient
 ) -> None:

@@ -9,6 +9,10 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from tests.toy import BIBO, TOY_SCHEMA
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Unique keys hold across the aggregates of a tenant"
+)
+
 R = "https://example.org/ns/r#"
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
 
@@ -150,6 +154,9 @@ def test_a_key_counts_absent_values_exactly_when_nulls_are_declared_not_inequal(
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Unique keys hold across the aggregates of a tenant", confidence="medium"
+)
 def test_a_system_database_root_and_an_unscoped_key_give_no_entry(tmp_path: Path) -> None:
     assert keys_of(tmp_path, SYSTEM_AND_UNSCOPED) == [], (
         "a key across aggregates is for the tenant databases, and the annotation tells the kinds apart"

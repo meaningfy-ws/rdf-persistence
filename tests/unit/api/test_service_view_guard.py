@@ -22,6 +22,13 @@ from tests.scene import Scene
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import DUNE_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "Services built from one schema file share one parse",
+    confidence="medium",
+    part=True,
+)
+
 
 def fingerprint(view: SchemaView) -> tuple[int, str]:
     """``view.modifications`` and a sha256 over the YAML of every module of the closure, in key order."""
@@ -93,6 +100,9 @@ async def drive_the_scene(scene: Scene, streams: set[asyncio.Task]) -> None:
     await kit.restore_tenant(io.BytesIO(archive.getvalue()), "https://example.org/people/bob")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Services built from one schema file share one parse", "a service in use"
+)
 async def test_a_kit_in_use_leaves_the_view_it_shares_as_it_found_it(
     service: ToyService, scene: Scene, streams: set[asyncio.Task]
 ) -> None:

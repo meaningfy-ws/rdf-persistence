@@ -4,6 +4,10 @@ import pytest
 
 from rdf_persistence.events.services.events import context_link
 
+pytestmark = pytest.mark.spec(
+    "rp-events", "Events reach the bus at least once, in order per aggregate"
+)
+
 
 @pytest.mark.parametrize(
     ("public_url", "prefix", "link"),

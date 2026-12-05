@@ -37,6 +37,10 @@ from tests.unit.collaboration.reading_helpers import (
     isbn_book_iri,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer rule learns that a hidden aggregate refers to the root it guards"
+)
+
 S1, S2, S4 = shelf_iri(1), shelf_iri(2), shelf_iri(4)
 B1, B2, B3 = (isbn_book_iri(n) for n in (1, 2, 3))  # b1, b2 on s1; b3 on s2
 ISSUE = f"{TENANT}/magazines/{UUID(int=1)}"  # a SpecialIssue, derived from Magazine, description s1
@@ -74,6 +78,36 @@ def reader_for(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a hidden aggregate refers to the root",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "only readable referrers",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a hidden referrer by another slot or of another class",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a hidden referrer of a derived class",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a referrer changed earlier in the same unit of work",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "the hidden referrer was removed in the same transaction",
+)
 @pytest.mark.parametrize(
     ("case", "cls", "slot", "root", "hidden", "removed", "collected", "expected"),
     [
@@ -106,6 +140,11 @@ async def test_the_call_answers_whether_a_hidden_aggregate_refers_to_the_root(  
         assert await reader.any_hidden_referrer(cls, slot) is expected, case
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a slot that cannot hold the root",
+)
 @pytest.mark.parametrize(
     ("case", "cls", "slot", "error", "message"),
     [
@@ -126,6 +165,16 @@ async def test_the_call_refuses_what_find_refuses_before_any_query(  # T2
         assert seen == [], f"{case}: refused before the store was asked"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "a write with no caller",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    "no caller still refuses an unknown slot",
+)
 @pytest.mark.parametrize(("slot", "error"), [("shelf", None), ("nope", BadQuery)])
 async def test_with_no_caller_the_answer_is_false_and_the_slot_is_still_checked(  # T2
     slot: str, error: type[Exception] | None
@@ -164,6 +213,11 @@ async def test_a_rule_on_a_reader_with_no_root_is_a_rule_bug_naming_the_rule(): 
         assert "guards no root" in str(caught.value.__cause__), "chained to the reader's error"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "A write rule learns of hidden aggregates only what refers to its own root",
+    "the question is about the guarded root only",
+)
 def test_the_protocol_method_takes_no_root_and_no_value():  # T7
     parameters = list(inspect.signature(AggregateReader.any_hidden_referrer).parameters)
     assert parameters == ["self", "cls", "slot"], "the root is bound at construction (DEC-1)"
@@ -185,6 +239,11 @@ def _transformers(session: Session, root: str) -> AggregateReader:
     ).reader(session, root=root)
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "A write rule learns of hidden aggregates only what refers to its own root",
+    "the question is about the guarded root only",
+)
 @pytest.mark.parametrize("build", [_validators, _deletes, _transformers])
 @pytest.mark.parametrize(("root", "expected"), [(S1, True), (S4, False)])
 async def test_each_registrys_reader_answers_for_the_root_it_was_bound_to(  # T7

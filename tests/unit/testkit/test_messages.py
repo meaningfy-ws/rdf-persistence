@@ -4,9 +4,13 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
+
 from rdf_persistence.messaging.services.messagebus import MessageBus, Work, _name
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Replace
 from rdf_persistence.testkit import RecordingObserver
+
+pytestmark = pytest.mark.spec("rp-testkit")
 
 NOW = datetime(2026, 11, 15, 10, 0, tzinfo=UTC)
 

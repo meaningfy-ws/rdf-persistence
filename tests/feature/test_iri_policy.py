@@ -17,6 +17,28 @@ from rdf_persistence.iris.services.iris import draw_id
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy_service import DUNE_BODY, EXAMPLE_POLICY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
+SPEC_SCENARIOS = {
+    "A path id of the wrong form is not found": pytest.mark.spec(
+        "rp-iri-policy",
+        "Only IRIs the policy would mint are accepted",
+        "a path id of the wrong form",
+    ),
+    "A restart under another activity template is refused": pytest.mark.spec(
+        "rp-iri-policy", "Activities follow the activity template", "a changed activity template"
+    ),
+    "Under an activity template, every activity lives under its tenant": pytest.mark.spec(
+        "rp-iri-policy",
+        "Activities follow the activity template",
+        "transitions and comments still find their activity",
+    ),
+    "Without an activity template, an activity is a urn:uuid": pytest.mark.spec(
+        "rp-iri-policy",
+        "Without a policy, IRIs are today's",
+        "an activity under the default policy",
+    ),
+}
+
 scenarios("iri_policy.feature")
 
 BASE = "https://example.org/library/"

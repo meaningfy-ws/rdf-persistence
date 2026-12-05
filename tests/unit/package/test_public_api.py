@@ -8,6 +8,8 @@ import pytest
 import rdf_persistence
 from rdf_persistence.core.domain import generated
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", "Consumers use the public API only")
+
 INDEXED_NAMES = [
     "RpModel",
     "InvalidIri",

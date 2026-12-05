@@ -19,6 +19,10 @@ from rdf_persistence_generation.extensions.shacl_constraints import (
 
 from .golden import ROOT_SCHEMA, TOY, assert_matches_golden
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 CONTACT = """
 id: https://example.org/ns/contact
 name: contact

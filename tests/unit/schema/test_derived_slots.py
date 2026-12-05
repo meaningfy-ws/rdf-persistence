@@ -7,6 +7,10 @@ import pytest
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import derived_slots, write_form
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", confidence="medium"
+)
+
 SCHEMA = """
 id: https://example.org/ns/derived
 name: derived
@@ -49,6 +53,11 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A class names the slots its writes derive",
+    "a subclass carries its parent's derived slots",
+)
 @pytest.mark.parametrize(
     ("name", "expected"),
     [

@@ -82,6 +82,11 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+)
+
 B1, B2, B3, B4, B5, B6, B9 = (book_iri(n) for n in (1, 2, 3, 4, 5, 6, 9))
 S1, S2, A, B, C = (
     shelf_iri(n) for n in (51, 52, 53, 54, 55)
@@ -185,6 +190,11 @@ async def test_a_cascade_too_large_leaves_everything_and_no_marker(toy_session, 
     assert not await marker_left(toy_session), "no commit marker"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_store_failure_on_the_update_leaves_everything_and_no_marker(
     guarded, collaboration
 ):
@@ -197,6 +207,11 @@ async def test_a_store_failure_on_the_update_leaves_everything_and_no_marker(
     assert not await marker_left(guarded), "no commit marker"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_store_failure_on_a_read_leaves_everything(guarded, collaboration):
     ver = await shelve(guarded, B1, B2)
     old = await heads_of(guarded, [S1, B1, B2])
@@ -496,6 +511,11 @@ async def test_a_prohibition_of_delete_on_one_member_refuses_the_cascade_even_fo
     assert await cascade_stored(guarded, S1), "nothing is deleted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_caller_who_sees_nothing_of_the_collection_is_told_it_is_not_found(
     guarded, collaboration
 ):
@@ -683,6 +703,11 @@ async def test_named_and_rule_members_count_once_each_against_the_limit(toy_sess
     assert not await cascade_stored(toy_session, S1), "the same books named and matched count once"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_rule_member_that_is_the_collection_itself_is_not_counted_twice(
     toy_session, collaboration
 ):  # a shelf of shelves whose rule matches every shelf, itself included
@@ -697,6 +722,11 @@ async def test_a_rule_member_that_is_the_collection_itself_is_not_counted_twice(
     assert not any([await cascade_stored(toy_session, i) for i in (S1, A, B)]), "all three are gone"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_cascade_of_something_that_is_not_a_collection_is_bad_query(guarded, collaboration):
     await put_book(guarded, B1)
     with pytest.raises(BadQuery):
@@ -704,12 +734,22 @@ async def test_a_cascade_of_something_that_is_not_a_collection_is_bad_query(guar
     assert await cascade_stored(guarded, B1), "the book is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_cascade_of_a_missing_collection_is_not_found(guarded, collaboration):
     with pytest.raises(NotFound):
         await as_ada(collaboration, guarded).delete_cascade(S2, "anything")
 
 
 # Class: a collection IRI that is none of the tenant's; one per kind (another tenant's, malformed, the tenant root).
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "collection",
     [
@@ -775,6 +815,11 @@ async def through_session_add(session, model) -> None:
 
 
 # Class: a write path; session add delegates to the transaction's, so it is the same lines.
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class",
+)
 @pytest.mark.parametrize(
     "write",
     [through_transaction_add, through_unit_of_work_add],
@@ -804,6 +849,9 @@ async def replace_by_unit_of_work(session, model, ver) -> None:
     await work.commit()
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 @pytest.mark.parametrize(
     "replace",
     [replace_by_session, replace_by_transaction, replace_by_unit_of_work],
@@ -821,6 +869,9 @@ async def test_every_write_path_refuses_a_replace_that_turns_a_valid_collection_
     assert await version(guarded, S1) == ver, "the stored collection is as it was"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_replace_that_drops_the_member_class_into_a_part_class_is_refused(guarded):
     await cascade_put(guarded, a_shelf(S1))
     ver = await version(guarded, S1)
@@ -830,6 +881,9 @@ async def test_a_replace_that_drops_the_member_class_into_a_part_class_is_refuse
 
 
 # Class: a member class that is no served root; the collection class itself, a mixin, a part, none.
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 @pytest.mark.parametrize("member_class", ["ReferenceCollection", "Described", "Chapter", "NoSuch"])
 async def test_a_member_class_that_is_not_a_served_root_is_refused(guarded, member_class):
     with pytest.raises(InvalidBody, match=member_class):
@@ -837,18 +891,25 @@ async def test_a_member_class_that_is_not_a_served_root_is_refused(guarded, memb
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_collection_of_its_own_class_is_saved_with_collections_in_it(guarded):
     await other_shelf(guarded)
     await through_session_add(guarded, a_shelf(S1, member_class="Shelf", has_part=[S2]))
     assert await cascade_stored(guarded, S1), "a shelf of shelves"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_collection_that_names_itself_is_refused_until_it_is_stored(guarded):  # D-6
     with pytest.raises(InvalidBody, match=S1):
         await through_session_add(guarded, a_shelf(S1, member_class="Shelf", has_part=[S1]))
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_collection_that_names_itself_on_replace_is_saved(guarded):
     await cascade_put(guarded, a_shelf(S1, member_class="Shelf"))
     await replace_by_session(
@@ -857,6 +918,9 @@ async def test_a_collection_that_names_itself_on_replace_is_saved(guarded):
     assert await cascade_stored(guarded, S1), "it is stored, and now names itself"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_root_typed_with_a_collection_class_and_another_is_guarded_as_a_collection(guarded):
     await other_shelf(guarded)
     triples = [*toy_mapper().to_triples(bad_shelf()), (URIRef(S1), RDF.type, BOOK_CLASS)]
@@ -865,6 +929,11 @@ async def test_a_root_typed_with_a_collection_class_and_another_is_guarded_as_a_
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_root_typed_with_the_other_class_first_is_guarded_all_the_same(guarded):
     await other_shelf(guarded)
     triples = [(URIRef(S1), RDF.type, BOOK_CLASS), *toy_mapper().to_triples(bad_shelf())]
@@ -893,6 +962,11 @@ def undecodable():
     ]
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 @pytest.mark.parametrize("triples", undecodable())
 async def test_a_collection_whose_triples_do_not_decode_is_refused_with_a_toolkit_error(
     guarded, triples
@@ -903,6 +977,9 @@ async def test_a_collection_whose_triples_do_not_decode_is_refused_with_a_toolki
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 @pytest.mark.parametrize(
     "extra",
     [
@@ -918,6 +995,9 @@ async def test_raw_triples_the_mapper_never_writes_are_stored_by_the_guard(guard
     )
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_members_given_as_literals_are_refused_and_nothing_is_stored(guarded):
     triples = [*shelf_triples(), (URIRef(S1), URIRef(HAS_PART_P), Literal("just text"))]
     with pytest.raises(PersistenceError):
@@ -925,6 +1005,9 @@ async def test_members_given_as_literals_are_refused_and_nothing_is_stored(guard
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_member_that_is_a_blank_node_is_refused_and_nothing_is_stored(guarded):
     triples = [*shelf_triples(), (URIRef(S1), URIRef(HAS_PART_P), BNode("b"))]
     with pytest.raises(PersistenceError):
@@ -932,6 +1015,9 @@ async def test_a_member_that_is_a_blank_node_is_refused_and_nothing_is_stored(gu
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_member_of_another_tenant_is_an_invalid_iri(guarded):
     other = book_iri(1).replace(TENANT, OTHER_TENANT)
     with pytest.raises(InvalidIri, match=OTHER_TENANT):
@@ -939,6 +1025,9 @@ async def test_a_member_of_another_tenant_is_an_invalid_iri(guarded):
     assert not await cascade_stored(guarded, S1), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_member_of_this_tenant_that_exists_only_in_another_database_is_not_stored(guarded):
     async with fake_session(FakeStore(), tenant_iri=TENANT) as elsewhere:
         await put_book(elsewhere, B1)
@@ -947,6 +1036,11 @@ async def test_a_member_of_this_tenant_that_exists_only_in_another_database_is_n
     assert not await cascade_stored(guarded, S1), "the guard asks this tenant's database only"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 @pytest.mark.slow
 async def test_hundreds_of_members_cost_one_heads_query(guarded):
     iris = await books_through_one_transaction(guarded, 300)
@@ -956,6 +1050,9 @@ async def test_hundreds_of_members_cost_one_heads_query(guarded):
     assert len(heads_queries) == 1, "one heads query for the 300 members"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_refused_collection_in_a_transaction_with_valid_changes_writes_nothing(guarded):
     await other_shelf(guarded)
     sent = len(guarded._scope.store.sent("update"))
@@ -967,6 +1064,9 @@ async def test_a_refused_collection_in_a_transaction_with_valid_changes_writes_n
     assert len(guarded._scope.store.sent("update")) == sent, "no request was sent"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_refused_collection_first_in_a_transaction_writes_nothing(guarded):
     await other_shelf(guarded)
     with pytest.raises(InvalidBody, match=S2):
@@ -976,6 +1076,11 @@ async def test_a_refused_collection_first_in_a_transaction_writes_nothing(guarde
     assert not await cascade_stored(guarded, B1), "the valid book is not stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_refused_collection_the_caller_catches_in_a_transaction_can_be_corrected(guarded):
     await other_shelf(guarded)
     async with guarded.transaction() as transaction:
@@ -985,6 +1090,11 @@ async def test_a_refused_collection_the_caller_catches_in_a_transaction_can_be_c
     assert await cascade_stored(guarded, S1), "the corrected shelf is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_guarded_session_costs_a_book_write_no_extra_query_even_in_a_transaction():
     counts = []
     for guard in (None, guards()):
@@ -995,6 +1105,11 @@ async def test_a_guarded_session_costs_a_book_write_no_extra_query_even_in_a_tra
     assert counts[0] == counts[1], "no query more"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_collection_with_no_member_and_no_rule_costs_no_heads_query(guarded):
     await through_session_add(guarded, a_shelf(S1))
     assert not [q for q in guarded._scope.store.sent("query") if HEADS in q], (
@@ -1010,6 +1125,7 @@ def said_in(found: MemberList, *iris: str) -> list[str]:
     return [i for i in iris if i in text or uuid_of(i) in text]
 
 
+@pytest.mark.spec("rp-reference-collections", "Membership can be given by a stored rule")
 async def test_members_names_nothing_of_a_hidden_member_in_any_field(guarded, collaboration):
     await shelve(guarded, B1, B2)
     found = await as_bob(collaboration, guarded, B2).members(S1)
@@ -1017,12 +1133,14 @@ async def test_members_names_nothing_of_a_hidden_member_in_any_field(guarded, co
     assert found.hidden_count == 1, "it is counted"
 
 
+@pytest.mark.spec("rp-reference-collections", "Membership can be given by a stored rule")
 async def test_a_hidden_member_both_named_and_matched_is_counted_once(guarded, collaboration):
     await shelve(guarded, B2, rule=cascade_poetry())
     found = await as_bob(collaboration, guarded, B2).members(S1)
     assert found.hidden_count == 1, "one IRI, counted once"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_hidden_member_reached_by_two_collections_of_a_deep_read_is_counted_once(
     guarded, collaboration
 ):
@@ -1036,6 +1154,7 @@ async def test_a_hidden_member_reached_by_two_collections_of_a_deep_read_is_coun
     assert found.hidden_count == 1, "b2 once, though two shelves hold it"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_diamond_of_collections_lists_the_shared_members_once(guarded, collaboration):
     await put_book(guarded, B1)
     await cascade_put(guarded, a_shelf(C, member_class="Book", has_part=[B1]))
@@ -1046,6 +1165,7 @@ async def test_a_diamond_of_collections_lists_the_shared_members_once(guarded, c
     assert found.member_iris == sorted([A, B, C, B1]), "c and b1 once each"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_deep_read_through_a_collection_that_lists_itself_ends(guarded, collaboration):
     await put_book(guarded, B1)
     await cascade_put(guarded, a_shelf(A, member_class="Book", has_part=[B1]))
@@ -1057,6 +1177,7 @@ async def test_a_deep_read_through_a_collection_that_lists_itself_ends(guarded, 
     assert found.member_iris == sorted([S1, A, B1]), "itself, its shelf and the book"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_long_chain_of_collections_is_read_to_the_end(guarded, collaboration):
     shelves = [shelf_iri(100 + n) for n in range(30)]
     await put_book(guarded, B1)
@@ -1067,6 +1188,7 @@ async def test_a_long_chain_of_collections_is_read_to_the_end(guarded, collabora
     assert found.member_iris == sorted([*shelves[1:], B1]), "every level, and the book"
 
 
+@pytest.mark.spec("rp-reference-collections", "Collections can contain collections")
 async def test_a_deep_read_of_a_collection_of_books_does_not_open_a_book(guarded, collaboration):
     await shelve(guarded, B1)
     found = await as_ada(collaboration, guarded).members(S1, deep=True)
@@ -1075,6 +1197,7 @@ async def test_a_deep_read_of_a_collection_of_books_does_not_open_a_book(guarded
 
 # Class: a rule value with metacharacters (the escaping is the library's); one per escape the
 # library makes (all of them at once, a quote, a backslash).
+@pytest.mark.spec("rp-reference-collections", "Membership can be given by a stored rule")
 @pytest.mark.parametrize("value", [EVIL, '"', "\\"], ids=["evil", "quote", "backslash"])
 async def test_a_rule_value_with_metacharacters_matches_only_what_equals_it(
     toy_session, collaboration, value
@@ -1089,6 +1212,12 @@ async def test_a_rule_value_with_metacharacters_matches_only_what_equals_it(
     assert await cascade_stored(toy_session, S1), "nothing was dropped"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
+@pytest.mark.spec(
+    "rp-reference-collections", "A membership rule names slots of the member class only"
+)
 async def test_a_rule_value_that_is_not_a_value_of_its_slot_is_stored_data_invalid(
     toy_session, collaboration
 ):
@@ -1099,6 +1228,9 @@ async def test_a_rule_value_that_is_not_a_value_of_its_slot_is_stored_data_inval
 
 
 # Class: a rule slot the listing does not accept; hostile text, a real slot that is not listable.
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 @pytest.mark.parametrize("slot", [EVIL, "chapters", "written_by.label"])  # D-13: no path
 async def test_a_rule_slot_the_listing_does_not_accept_is_stored_data_invalid(
     toy_session, collaboration, slot
@@ -1109,6 +1241,7 @@ async def test_a_rule_slot_the_listing_does_not_accept_is_stored_data_invalid(
         await as_ada(collaboration, toy_session).members(S1)
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_a_stored_member_class_that_is_no_longer_served_is_stored_data_invalid(
     toy_session, collaboration
 ):
@@ -1119,17 +1252,20 @@ async def test_a_stored_member_class_that_is_no_longer_served_is_stored_data_inv
         await as_ada(collaboration, toy_session).members(S1)
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_members_of_a_non_collection_is_bad_query(guarded, collaboration):
     await put_book(guarded, B1)
     with pytest.raises(BadQuery):
         await as_ada(collaboration, guarded).members(B1)
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_members_of_a_missing_iri_is_not_found(guarded, collaboration):
     with pytest.raises(NotFound):
         await as_ada(collaboration, guarded).members(S2)
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_members_of_the_tenant_root_is_not_a_crash(toy_session, collaboration):
     await cascade_put(toy_session, library())
     with pytest.raises(BadQuery):
@@ -1137,6 +1273,7 @@ async def test_members_of_the_tenant_root_is_not_a_crash(toy_session, collaborat
 
 
 # Class: an IRI that is none of the tenant's; malformed, another tenant's.
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 @pytest.mark.parametrize("iri", ["not an iri", OTHER_TENANT])
 async def test_members_of_an_iri_that_is_not_one_of_the_tenant_is_a_toolkit_error(
     guarded, collaboration, iri
@@ -1145,6 +1282,9 @@ async def test_members_of_an_iri_that_is_not_one_of_the_tenant_is_a_toolkit_erro
         await as_ada(collaboration, guarded).members(iri)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_an_aggregate_with_a_rule_triple_but_no_collection_class_does_not_break_collections_of(
     toy_session, collaboration
 ):  # PD-7: one CONSTRUCT of every graph whose root has rp:membershipRule
@@ -1156,6 +1296,11 @@ async def test_an_aggregate_with_a_rule_triple_but_no_collection_class_does_not_
     assert found.member_iris == [S1], "a stray triple on a book hides no real collection"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collaboration lists the collections a resource belongs to",
+    confidence="medium",
+)
 async def test_a_bad_rule_of_one_collection_of_the_class_fails_collections_of_for_everyone(
     toy_session, collaboration
 ):  # pinned, a robustness finding: S2's rule breaks the question about B1 for every caller
@@ -1167,6 +1312,9 @@ async def test_a_bad_rule_of_one_collection_of_the_class_fails_collections_of_fo
         await as_ada(collaboration, toy_session).collections_of(B1)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_a_bad_collection_the_caller_may_not_read_is_not_named_when_collections_of_fails(
     toy_session, collaboration
 ):  # PD-27 item 4
@@ -1181,6 +1329,9 @@ async def test_a_bad_collection_the_caller_may_not_read_is_not_named_when_collec
     )
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_a_collection_of_another_class_with_a_bad_rule_does_not_fail_collections_of(
     toy_session, collaboration
 ):
@@ -1191,6 +1342,9 @@ async def test_a_collection_of_another_class_with_a_bad_rule_does_not_fail_colle
     assert found.member_iris is None, "a shelf of scans cannot hold a book"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_collections_of_an_aggregate_with_two_types_lists_the_collections_of_both(
     toy_session, collaboration
 ):
@@ -1208,6 +1362,9 @@ async def test_collections_of_an_aggregate_with_two_types_lists_the_collections_
     assert found.member_iris == [S1, S2], "it is a book and a scan"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_collections_of_names_nothing_of_a_hidden_holder(guarded, collaboration):
     await shelve(guarded, B1)
     await cascade_put(guarded, a_shelf(S2, has_part=[B1]))
@@ -1217,6 +1374,9 @@ async def test_collections_of_names_nothing_of_a_hidden_holder(guarded, collabor
     assert found.hidden_count == 1, "s2 is counted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_a_collection_holding_by_name_and_by_rule_is_one_hidden_holder(
     guarded, collaboration
 ):
@@ -1225,6 +1385,9 @@ async def test_a_collection_holding_by_name_and_by_rule_is_one_hidden_holder(
     assert found.hidden_count == 1, "the same collection, counted once"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_collections_of_a_hidden_aggregate_is_refused_without_a_leak(guarded, collaboration):
     await shelve(guarded, B2)
     with pytest.raises((Forbidden, NotFound)) as refused:
@@ -1233,6 +1396,9 @@ async def test_collections_of_a_hidden_aggregate_is_refused_without_a_leak(guard
 
 
 # Class: an IRI that is no aggregate; malformed, a graph IRI.
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 @pytest.mark.parametrize("iri", ["not an iri", graph_of(B1)])
 async def test_collections_of_an_iri_that_is_not_an_aggregate_is_invalid_iri(
     guarded, collaboration, iri
@@ -1241,6 +1407,9 @@ async def test_collections_of_an_iri_that_is_not_an_aggregate_is_invalid_iri(
         await as_ada(collaboration, guarded).collections_of(iri)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_collections_of_a_missing_aggregate_is_an_empty_list(guarded, collaboration):
     # pinned: like referrers, only access is checked, not existence
     found = await as_ada(collaboration, guarded).collections_of(B9)
@@ -1252,6 +1421,9 @@ async def test_collections_of_a_missing_aggregate_is_an_empty_list(guarded, coll
 
 
 # Class: an IRI SPARQL cannot take; one per check (a forbidden character, the empty one).
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", confidence="medium"
+)
 @pytest.mark.parametrize("hostile", [EVIL, ""], ids=["evil", "empty"])
 async def test_heads_of_a_hostile_iri_raises_a_sparql_error_and_runs_nothing(guarded, hostile):
     await put_book(guarded, B1)
@@ -1260,12 +1432,14 @@ async def test_heads_of_a_hostile_iri_raises_a_sparql_error_and_runs_nothing(gua
     assert await cascade_stored(guarded, B1), "nothing was dropped"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_names_a_repeated_iri_once(guarded):
     await put_book(guarded, B1)
     found = await guarded.heads([B1, B1, B1])
     assert [h.head_iri for h in found] == [B1], "one head"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_of_an_aggregate_with_two_types_lists_both_types(guarded):
     iri = book_iri(8)
     await guarded.add_graph(
@@ -1275,6 +1449,7 @@ async def test_heads_of_an_aggregate_with_two_types_lists_both_types(guarded):
     assert found[0].head_types == sorted([str(BOOK_CLASS), str(SCAN_CLASS)]), "both, sorted"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_has_the_access_record_but_not_the_tenant_root(toy_session):
     # pinned: the tenant root is not an Aggregate entry of the registry, the access record is
     await cascade_put(toy_session, library())
@@ -1283,12 +1458,14 @@ async def test_heads_has_the_access_record_but_not_the_tenant_root(toy_session):
     assert [h.head_iri for h in found] == [f"{TENANT}/access"], "only the access record"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_of_a_graph_iri_a_part_and_a_loose_iri_are_none(guarded):
     await put_book(guarded, B1)
     asked = [graph_of(B1), f"{B1}/parts/{UUID(int=1)}", "https://example.org/x"]
     assert await guarded.heads(asked) == [], "none is a registered aggregate"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 @pytest.mark.slow
 async def test_heads_of_hundreds_of_iris_is_one_query(guarded):
     # 400 is twice the listing PAGE (200): one query still serves more IRIs than a page holds.
@@ -1303,6 +1480,7 @@ async def test_heads_of_hundreds_of_iris_is_one_query(guarded):
     assert len(guarded._scope.store.sent("query")) == queries + 1, "in one query"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_in_iri_order_whatever_the_order_asked(guarded):
     for iri in (B3, B1, B2):
         await put_book(guarded, iri)
@@ -1310,6 +1488,7 @@ async def test_heads_in_iri_order_whatever_the_order_asked(guarded):
     assert [h.head_iri for h in found] == [B1, B2, B3], "sorted by IRI"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_heads_with_no_iris_sends_no_query(guarded):
     queries = len(guarded._scope.store.sent("query"))
     assert await guarded.heads([]) == [], "asking for no IRIs finds no heads"
@@ -1326,6 +1505,9 @@ def book_conditions(genre: str = "poetry"):
     return plan.target, plan.conditions or []
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 async def test_matches_is_exact_about_the_class(guarded):
     await cascade_put(guarded, a_shelf(S1))
     ancestor = str(load_schema(TOY_SCHEMA).get_uri("ReferenceCollection", expand=True))
@@ -1333,6 +1515,9 @@ async def test_matches_is_exact_about_the_class(guarded):
     assert await guarded.matches(S1, str(SHELF_CLASS), []), "but it is exactly a shelf"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("genre", "asked", "expected"),
     [
@@ -1348,12 +1533,18 @@ async def test_matches_holds_every_condition_or_none(guarded, genre, asked, expe
     assert await guarded.matches(B1, target, conditions) is expected, "the same test as find"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 async def test_matches_of_a_missing_aggregate_is_false(guarded):
     target, conditions = book_conditions()
     assert not await guarded.matches(B9, target, conditions), "nothing to match"
 
 
 # Class: an IRI the policy does not mint; malformed, a graph IRI.
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 @pytest.mark.parametrize("iri", ["not an iri", graph_of(B1)])
 async def test_matches_of_an_iri_the_policy_does_not_mint_is_invalid_iri(guarded, iri):
     target, conditions = book_conditions()
@@ -1362,6 +1553,9 @@ async def test_matches_of_an_iri_the_policy_does_not_mint_is_invalid_iri(guarded
 
 
 # Class: a class IRI SPARQL cannot take; one per check (a forbidden character, the empty one).
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", confidence="medium"
+)
 @pytest.mark.parametrize("hostile", [EVIL, ""])
 async def test_matches_of_a_hostile_class_iri_raises_a_sparql_error(guarded, hostile):
     await put_book(guarded, B1)
@@ -1370,11 +1564,19 @@ async def test_matches_of_a_hostile_class_iri_raises_a_sparql_error(guarded, hos
     assert await cascade_stored(guarded, B1), "nothing was dropped"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 async def test_matches_is_false_for_an_aggregate_of_another_class(guarded):
     await cascade_put(guarded, a_shelf(S1))
     assert not await guarded.matches(S1, str(BOOK_CLASS), []), "a shelf is not a book"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_require_match_with_no_condition_guards_only_the_class(guarded):
     await put_book(guarded, B1)
     await put_book(guarded, B2)
@@ -1384,6 +1586,11 @@ async def test_require_match_with_no_condition_guards_only_the_class(guarded):
     assert not await cascade_stored(guarded, B1), "it commits when B2 is a book"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_require_match_with_a_wrong_class_fails_the_commit_and_names_no_one(guarded):
     await put_book(guarded, B1)
     await cascade_put(guarded, a_shelf(S1))
@@ -1395,6 +1602,11 @@ async def test_require_match_with_a_wrong_class_fails_the_commit_and_names_no_on
     assert await cascade_stored(guarded, B1), "b1 is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_the_same_iri_matched_twice_is_guarded_twice_without_joining(guarded):
     await put_book(guarded, B1, Genre.POETRY)
     await put_book(guarded, B2)
@@ -1406,6 +1618,11 @@ async def test_the_same_iri_matched_twice_is_guarded_twice_without_joining(guard
     assert not await cascade_stored(guarded, B2), "both guards hold: it commits"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_two_match_guards_where_one_fails_fail_the_commit(guarded):
     await put_book(guarded, B1, Genre.POETRY)
     await put_book(guarded, B2)
@@ -1419,6 +1636,11 @@ async def test_two_match_guards_where_one_fails_fail_the_commit(guarded):
     assert await cascade_stored(guarded, B3), "all or nothing"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_match_guard_on_an_iri_with_a_change_in_the_transaction(guarded):
     await put_book(guarded, B1, Genre.POETRY)
     target, conditions = book_conditions()
@@ -1441,6 +1663,11 @@ async def test_a_match_guard_on_an_iri_with_no_change_races_with_a_regenre(guard
     assert await cascade_stored(guarded, B1), "b1 is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_match_guard_after_the_transaction_ended_is_refused(guarded):
     await put_book(guarded, B1)
     async with guarded.transaction() as transaction:
@@ -1449,12 +1676,22 @@ async def test_a_match_guard_after_the_transaction_ended_is_refused(guarded):
         transaction._require_match(B1, str(BOOK_CLASS), [])
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_match_guard_of_an_iri_the_policy_does_not_mint_is_invalid_iri(guarded):
     with pytest.raises(InvalidIri):
         async with guarded.transaction() as transaction:
             transaction._require_match("not an iri", str(BOOK_CLASS), [])
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_match_guard_alone_sends_nothing(guarded):
     await put_book(guarded, B1)
     sent = len(guarded._scope.store.sent("update"))

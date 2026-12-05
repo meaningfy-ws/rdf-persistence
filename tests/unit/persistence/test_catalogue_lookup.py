@@ -12,6 +12,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.session import Session
 from tests.toy import AUTHOR, BOOK_CLASS, author_iri, book_iri
 
+pytestmark = pytest.mark.spec("rp-catalogue", "Lookup finds aggregates across types by text")
+
 TERM = URIRef("https://example.org/ns/library#Term")
 ROWS = [
     LookupRow(class_iri=str(c), row_predicate=str(p), row_kind=k)
@@ -44,6 +46,11 @@ def numbers(roots: list[URIRef]) -> list[int]:
     return [next(n for n in range(1, 100) if book_iri(n) == str(root)) for root in roots]
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "exact, then prefix, then the rest",
+)
 async def test_the_groups_come_in_rank_order_each_by_its_lowest_label_value_then_by_iri(
     toy_session,
 ):
@@ -69,6 +76,11 @@ async def test_the_groups_come_in_rank_order_each_by_its_lowest_label_value_then
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "ordered by the lowest label value",
+)
 @pytest.mark.parametrize(
     ("text", "expected"),
     [("o", [1, 3, 2]), ("BIBLIO", [3])],
@@ -96,6 +108,11 @@ async def test_a_lookup_with_no_match_answers_nothing(toy_session):  # S2-5
     assert found == [], "no root: not the one unbound row an aggregate query gives on no match"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "an exact IRI outside the types asked",
+)
 @pytest.mark.parametrize(
     ("text", "types", "hide", "exact", "expected"),
     [

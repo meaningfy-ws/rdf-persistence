@@ -6,6 +6,8 @@ import pytest
 
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers")
+
 
 def test_a_socket_connect_fails(no_network):  # noqa: F811
     with pytest.raises(RuntimeError, match="network"):

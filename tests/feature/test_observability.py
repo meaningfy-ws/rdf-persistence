@@ -32,6 +32,50 @@ from tests.logs import attributes, records_of
 from tests.toy import dune, toy_mapper
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    "a tenant's migration fails",
+)
+SPEC_SCENARIOS = {
+    "A commit's store call is a child of the commit": pytest.mark.spec(
+        "rp-observability",
+        "Store calls are traced with database conventions",
+        "a commit's store call",
+    ),
+    "A store that does not answer fails the read and marks its span": pytest.mark.spec(
+        "rp-observability",
+        "Store calls are traced with database conventions",
+        "a failing store call",
+    ),
+    "A book's text never appears in a trace": pytest.mark.spec(
+        "rp-observability",
+        "Store calls are traced with database conventions",
+        "tenant data stays out of spans",
+    ),
+    "A commit, its store calls and its observer are one trace": pytest.mark.spec(
+        "rp-observability", "The toolkit's own work is traced", "one request, one trace"
+    ),
+    "A relay round holds one span per tenant": pytest.mark.spec(
+        "rp-observability", "The toolkit's own work is traced", "a relay round"
+    ),
+    "A database no tenant owns is dropped and logged once": pytest.mark.spec(
+        "rp-observability",
+        "Log records carry a constant message and conventional attributes",
+        "an orphan database dropped",
+    ),
+    "An event whose body is invalid is logged without its values": pytest.mark.spec(
+        "rp-observability",
+        "Log records carry a constant message and conventional attributes",
+        "an invalid incoming event",
+    ),
+    "An incoming event that exceeds the message limit is reported once": pytest.mark.spec(
+        "rp-observability",
+        "Log records carry a constant message and conventional attributes",
+        "the message limit reached through an incoming event",
+    ),
+}
+
 scenarios("observability.feature")
 
 RP = "https://meaningfy.ws/ns/rdf-persistence"

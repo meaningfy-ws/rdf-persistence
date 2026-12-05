@@ -23,6 +23,8 @@ from rdf_persistence.files.domain.generated.rp_files import BlobEntry
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 from tests.logs import attributes, records_of
 
+pytestmark = pytest.mark.spec("rp-file-store", confidence="medium")
+
 REGION = "garage"
 BUCKET, KEY, URL = "b", "k", "http://s3.test"
 
@@ -50,6 +52,7 @@ CALLS = {
 }
 
 
+@pytest.mark.spec("rp-file-store", "Files are kept byte for byte, per tenant, over S3")
 @pytest.mark.parametrize(
     ("operation", "code", "expected"),
     [
@@ -72,6 +75,11 @@ async def test_an_s3_error_code_maps_to_the_toolkit_error(s3, operation, code, e
         await call(files)
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    confidence="medium",
+)
 async def test_a_code_the_adapter_does_not_map_is_logged_at_debug(s3, caplog):  # TC-21
     files, stubber = s3
     stubber.add_client_error("get_object", service_error_code="AccessDenied", http_status_code=403)
@@ -86,6 +94,11 @@ async def test_a_code_the_adapter_does_not_map_is_logged_at_debug(s3, caplog):  
     assert attributes(record) == {"rp.step": "file-store-refused", "error.type": "AccessDenied"}
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    confidence="medium",
+)
 async def test_a_mapped_code_is_not_logged(s3, caplog):  # TC-21
     files, stubber = s3
     stubber.add_client_error("get_object", service_error_code="NoSuchBucket", http_status_code=404)
@@ -122,6 +135,7 @@ async def test_a_connection_failure_is_store_unavailable(s3, error):
         await files.list_buckets("")
 
 
+@pytest.mark.spec("rp-file-store", "Files are kept byte for byte, per tenant, over S3")
 async def test_get_returns_the_body_bytes(s3):
     files, stubber = s3
     stubber.add_response(
@@ -214,6 +228,7 @@ ORDINARY_KEYS = ["a..b", "..x", "x/..y/z", "folder/ä b+c.bin"]
 
 # Class: one per call site of checked_blob_key: put, get and delete each call it on their own, so
 # each is tried once ("../x"); every form stays on put (they are different security probes).
+@pytest.mark.spec("rp-file-store", "Files are kept byte for byte, per tenant, over S3")
 @pytest.mark.parametrize(
     ("operation", "key"),
     [("put", key) for key in BAD_KEYS] + [("get", "../x"), ("delete", "../x")],
@@ -233,6 +248,7 @@ async def test_a_key_that_climbs_or_holds_a_control_character_is_refused_before_
     stubber.assert_no_pending_responses()
 
 
+@pytest.mark.spec("rp-file-store", "Files are kept byte for byte, per tenant, over S3")
 @pytest.mark.parametrize("key", ORDINARY_KEYS)
 async def test_a_key_with_dots_inside_a_segment_is_a_key(s3, key):
     files, stubber = s3
@@ -250,6 +266,11 @@ async def test_a_bucket_name_boto_refuses_is_the_callers_error_not_an_outage(no_
         await files.put(bucket, KEY, b"x")
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 def test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read_with_three_attempts():
     config = S3FileStore("http://s3.test", "id", "secret", REGION)._client.meta.config
     assert config.connect_timeout == 5, "connecting waits five seconds"
@@ -258,6 +279,11 @@ def test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read_with
     assert config.retries["total_max_attempts"] == 4, "three attempts, as it always was"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 def test_the_client_is_configured_from_the_http_settings_given():
     """TC-29: the boto3 client's config has the group's timeouts and attempts."""
     settings = HttpSettings(connect_timeout_seconds=2, read_timeout_seconds=9, max_attempts=5)

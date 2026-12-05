@@ -10,6 +10,8 @@ from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
 from tests.scene import Scene, ban_reading
 from tests.toy_service import DUNE_BODY, principal_of
 
+pytestmark = pytest.mark.spec("rp-catalogue", "Lookup finds aggregates across types by text")
+
 
 async def made(scene: Scene, rp_path: str, label: str, **more: Any) -> str:
     """The IRI of an aggregate of ``rp_path`` created with the label ``label`` and the slots ``more``."""
@@ -46,6 +48,11 @@ def labels(page) -> list[str]:
     return [shown(item.label) for item in page.items]
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "exact, then prefix, then the rest",
+)
 async def test_exact_then_prefix_then_the_rest_and_each_group_alphabetical(scene) -> None:
     for label in ("Children of Atlas", "Atlas Messiah", "Atlas Encyclopedia", "Atlas", "Emma"):
         await made(scene, "books", label)
@@ -62,6 +69,7 @@ async def test_the_limit_stops_the_answer_after_the_best_ones(scene) -> None:
     assert labels(page) == ["Atlas", "Atlas Messiah"], "the best two"
 
 
+@pytest.mark.spec("rp-catalogue", "Lookup finds aggregates across types by text", "across types")
 async def test_the_aggregates_of_every_type_are_answered_with_their_type_and_path(scene) -> None:
     book = await made(scene, "books", "Atlas")
     author = await made(scene, "authors", "Atlas Fan Club")
@@ -75,6 +83,9 @@ async def test_the_aggregates_of_every_type_are_answered_with_their_type_and_pat
     ], "the book (an equal label), then the author, each with its class and path"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", "narrowed to a type"
+)
 async def test_a_lookup_narrowed_to_a_type_answers_that_type_only(scene) -> None:
     await made(scene, "books", "Atlas")
     await made(scene, "authors", "Atlas Fan Club")
@@ -86,6 +97,11 @@ async def test_a_type_that_is_no_served_path_is_refused_naming_it(scene) -> None
         await looked_up(scene, "atlas", "gadgets")
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "an IRI in another case does not match exactly",
+)
 @pytest.mark.parametrize(
     ("form", "answered"),
     [
@@ -112,6 +128,7 @@ async def test_the_iri_matches_exactly_in_full_or_as_a_path_id_and_never_in_part
     assert ([item.iri for item in page.items] == [iri]) is answered, f"{form}: {text}"
 
 
+@pytest.mark.spec("rp-catalogue", "Lookup finds aggregates across types by text", "the IRI first")
 async def test_the_iri_comes_before_a_label_that_holds_the_id(scene) -> None:
     iri = await made(scene, "books", "Emma")
     ident = iri.rsplit("/", 1)[1]
@@ -121,18 +138,31 @@ async def test_the_iri_comes_before_a_label_that_holds_the_id(scene) -> None:
     assert len(page.items) == 2, "the book labelled with the id follows"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", "the IRI in full or compact"
+)
 async def test_a_compact_iri_is_expanded_into_the_candidates(scene) -> None:
     lookups = scene.service.kit.lookups
     candidates = lookups.candidates(scene.tenant_iri, "lib:Atlas", lookups.scope(None))
     assert "https://example.org/ns/library#Atlas" in candidates, "the full IRI the context gives"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "an exact IRI outside the types asked",
+)
 async def test_the_iri_of_an_aggregate_outside_the_types_asked_is_not_answered(scene) -> None:
     author = await made(scene, "authors", "Emma")
     assert (await looked_up(scene, author, "books")).items == [], "an author, asked in books"
     assert labels(await looked_up(scene, author, "authors")) == ["Emma"], "in its own type"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "the IRI of a comment is not answered",
+)
 async def test_the_iri_of_a_comment_is_not_answered(scene) -> None:
     kit = scene.service.kit
     held = GrantSet.model_validate(
@@ -150,6 +180,9 @@ async def test_the_iri_of_a_comment_is_not_answered(scene) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", "every label value in the item"
+)
 async def test_a_label_in_two_languages_is_shown_whole_and_found_in_either(scene) -> None:
     await made(
         scene,
@@ -168,6 +201,9 @@ async def test_a_label_in_two_languages_is_shown_whole_and_found_in_either(scene
         ], f"every value of the label, tags included, found by {text!r}"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", "a marked lookup slot"
+)
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -199,6 +235,11 @@ async def test_a_marked_slot_adds_to_the_labels_and_an_unmarked_one_is_not_read(
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "What the caller may not read is neither listed nor counted",
+    "a hidden book in the lookup",
+)
 async def test_a_book_a_prohibition_hides_is_not_answered_and_nothing_is_counted(scene) -> None:
     await made(scene, "books", "Atlas")
     hidden = await made(scene, "books", "Atlas Messiah")
@@ -253,6 +294,9 @@ async def test_a_hit_deleted_between_the_reads_is_dropped_and_a_relabelled_one_s
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("text", "limit"),
     [("", 20), ("x" * 201, 20), ("atlas", 0), ("atlas", 201)],

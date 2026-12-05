@@ -37,6 +37,10 @@ from rdf_persistence_generation.uml.services.aggregates.pointers import check_po
 from rdf_persistence_generation.uml.services.shapes import OWNED, Usage, shape_of
 from tests.generator import uml_model as um
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A part stored in its own graph", confidence="medium"
+)
+
 DIRECTED = "Source -> Destination"
 BIDIRECTIONAL = "Bi-Directional"
 OWN_GRAPH = "own graph"
@@ -256,6 +260,7 @@ def sections() -> Drawing:
     return drawing
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", "parts three deep")
 def test_a_tree_of_depth_three_gives_one_root_and_its_parts_in_order() -> None:
     drawing = shelf_and_books()
     found = drawing.derive()
@@ -273,6 +278,13 @@ def test_a_tree_of_depth_three_gives_one_root_and_its_parts_in_order() -> None:
     ), "the lines come in a stable order"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "stable output",
+    confidence="medium",
+    part=True,
+)
 def test_the_result_does_not_depend_on_the_order_of_the_records() -> None:
     forward = shelf_and_books()
     backward = shelf_and_books()
@@ -282,6 +294,9 @@ def test_the_result_does_not_depend_on_the_order_of_the_records() -> None:
     assert forward.derive() == backward.derive(), "a second run is byte-identical"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", "recursive and shared part classes"
+)
 def test_recursive_sections_under_two_tops_are_one_aggregate_each() -> None:
     drawing = sections()
     found = drawing.derive()
@@ -305,6 +320,9 @@ def test_recursive_sections_under_two_tops_are_one_aggregate_each() -> None:
     }, "a recursion is shown once"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", "recursive and shared part classes"
+)
 def test_one_part_class_under_two_wholes_of_one_top_is_accepted() -> None:
     drawing = Drawing()
     for label in ("Book", "Chapter", "Note"):
@@ -320,6 +338,7 @@ def test_one_part_class_under_two_wholes_of_one_top_is_accepted() -> None:
     assert len([row for row in found.part_of or [] if drawing.label(row.part_id) == "Note"]) == 2
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", "refused compositions")
 def test_a_cycle_no_top_enters_is_refused_naming_its_classes() -> None:
     drawing = Drawing()
     for label in ("Alpha", "Beta"):
@@ -338,6 +357,13 @@ def test_a_cycle_no_top_enters_is_refused_naming_its_classes() -> None:
     ), f"the cycle is named: {problems(found)}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Aggregates are drawn as compositions",
+    "refused compositions",
+    confidence="medium",
+    part=True,
+)
 def test_the_recursion_alone_is_a_cycle_no_root_reaches() -> None:
     drawing = Drawing()
     drawing.cls("Section")
@@ -348,6 +374,7 @@ def test_the_recursion_alone_is_a_cycle_no_root_reaches() -> None:
     ]
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", "refused compositions")
 def test_a_part_class_no_top_reaches_is_refused_naming_it_and_its_wholes() -> None:
     drawing = Drawing()
     drawing.cls("Container", abstract=True)
@@ -359,6 +386,7 @@ def test_a_part_class_no_top_reaches_is_refused_naming_it_and_its_wholes() -> No
     ], "an abstract whole with no concrete class below it is no top"
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", "what is not a root")
 def test_what_is_not_a_root() -> None:
     drawing = shelf_and_books()
     drawing.cls("Work", abstract=True)
@@ -377,6 +405,13 @@ def test_what_is_not_a_root() -> None:
     assert problems(found) == [], "none of these is a problem"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Roots are derived from the compositions",
+    "the roots are reported",
+    confidence="medium",
+    part=True,
+)
 def test_the_tenant_root_with_parts_gets_a_root_line() -> None:
     drawing = Drawing()
     drawing.cls("Tenant", tenant=True, package=ACCESS_PACKAGE)
@@ -389,6 +424,7 @@ def test_the_tenant_root_with_parts_gets_a_root_line() -> None:
     assert reach(drawing, found) == {"Member": {"Tenant"}}
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions")
 def test_part_ness_is_inherited_from_a_concrete_part_and_from_an_abstract_one() -> None:
     drawing = Drawing()
     for label in ("Book", "Chapter", "Appendix", "Item", "Note"):
@@ -409,6 +445,7 @@ def test_part_ness_is_inherited_from_a_concrete_part_and_from_an_abstract_one() 
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 def test_an_abstract_whole_with_two_concrete_roots_reaches_its_part_from_both() -> None:
     drawing = Drawing()
     for label in ("Work", "Book", "Periodical", "Chapter"):
@@ -436,6 +473,7 @@ def _packages_and_tags(
     return packages, [UmlTaggedValue(owner_id=owner, name=tag, tag_value=value)]
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("tag", "value", "owner", "expected"),
     [
@@ -487,6 +525,9 @@ def _access_root() -> Drawing:
 AGREE = {"model 2 «root» stereotypes agree with the derived roots; drop them"}
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Roots are derived from the compositions", "a «root» that disagrees"
+)
 @pytest.mark.parametrize(
     ("build", "expected_problems", "expected_lines"),
     [
@@ -555,6 +596,7 @@ def _not_generated_under_not_generated() -> Drawing:
     return drawing
 
 
+@pytest.mark.spec("rp-uml-import", "A part stored in its own graph")
 @pytest.mark.parametrize(
     ("build", "expected_problems", "left_inside"),
     [
@@ -592,6 +634,7 @@ def test_own_graph_compositions(
     assert sorted(drawing.label(each) for each in found.left_inside_ids or []) == left_inside
 
 
+@pytest.mark.spec("rp-uml-import", "A part stored in its own graph")
 def test_an_own_graph_part_gives_a_tree_row_but_no_owned_slot_and_no_part_in_the_line() -> None:
     drawing = _counting()
     found = drawing.derive()
@@ -600,6 +643,13 @@ def test_an_own_graph_part_gives_a_tree_row_but_no_owned_slot_and_no_part_in_the
     assert report(found, ReportKind.ROOT) == {"ShelfCount no parts"}, "example 2"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A part stored in its own graph",
+    "loaded reports of a shelf count",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("own", "expected"),
     [(True, {"ShelfCount.countReport"}), (False, set())],
@@ -654,6 +704,7 @@ def test_a_generalisation_between_two_classes_inside_an_own_graph_is_refused_onc
     ], "the child end names the generalisation once"
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", confidence="medium")
 def test_the_module_kind_the_pass_reads_is_the_generated_enum_value() -> None:
     """D-13 W4: the tag name and the default kind are the metamodel's, not a second copy."""
     packages = [
@@ -728,6 +779,7 @@ def _technical_part() -> Drawing:
     return drawing
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", "refused compositions")
 @pytest.mark.parametrize(
     ("build", "expected"),
     [
@@ -852,6 +904,7 @@ def _drawn_bidirectional_from_the_part() -> Drawing:
     return drawing
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions")
 @pytest.mark.parametrize(
     ("build", "expected_problems", "expected_owned"),
     [
@@ -914,6 +967,7 @@ def test_the_association_beside_a_composition(
     assert owned(drawing, found) == expected_owned, "the owned ends are the matched associations"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("build", "named"),
     [
@@ -932,6 +986,7 @@ def test_a_role_where_one_candidate_makes_it_unneeded_is_a_composition_named_lin
     ), "PD-2: a role the single candidate makes unneeded is presentation"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("note", "expected"),
     [
@@ -952,6 +1007,9 @@ def test_a_note_on_a_composition_is_a_composition_named_line(
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", "two roles to one part class"
+)
 def test_two_owned_roles_to_one_part_class_beside_an_internal_reference() -> None:
     drawing = Drawing()
     for label in ("Book", "Section"):
@@ -967,6 +1025,7 @@ def test_two_owned_roles_to_one_part_class_beside_an_internal_reference() -> Non
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 def test_a_composition_under_a_not_generated_whole_needs_no_association() -> None:
     drawing = Drawing()
     drawing.gone("Report")
@@ -1033,6 +1092,7 @@ SECTION_REFUSED = [
 ROLE_SPLIT = ["[boundary_owned] hasPart: role hasPart is owned on Book and a pointer on Reader"]
 
 
+@pytest.mark.spec("rp-uml-import", "Pointers target roots")
 @pytest.mark.parametrize(
     ("build", "expected"),
     [
@@ -1122,6 +1182,7 @@ def test_a_class_left_inside_an_own_graph_is_not_checked_for_its_root_path(
     assert clashes == expected, f"the rp_path problems of {out.problem_texts()}"
 
 
+@pytest.mark.spec("rp-uml-import", "Pointers target roots", confidence="medium")
 def test_a_pointer_refused_for_its_target_is_not_refused_again_for_its_role() -> None:
     drawing = _library()
     drawing.point("Book", "cites", "Section", owned=True)

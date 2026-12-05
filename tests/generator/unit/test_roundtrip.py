@@ -20,6 +20,10 @@ from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.roundtrip import round_trip
 from rdf_persistence_generation.testkit.strategies import IRI_BASE, _part, aggregate
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 ROOT = Path(__file__).parents[3]
 HIERARCHY_SCHEMA = Path(__file__).parents[1] / "fixtures" / "hierarchy" / "hier_books.yaml"
 TOY_SCHEMA = ROOT / "tests" / "fixtures" / "library" / "library.yaml"
@@ -43,6 +47,11 @@ def test_a_toy_aggregate_survives_json_rdf_and_a_frame(
     round_trip(toy, data.draw(aggregate(toy, class_name)), class_name)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The aggregate strategy draws what the class accepts",
+    "a reference collection's member class",
+)
 @pytest.mark.parametrize(
     ("class_name", "slot", "expected_type", "expected_value"),
     [
@@ -67,6 +76,9 @@ def test_the_strategy_draws_a_slot_as_the_class_uses_it(
     round_trip(toy, drawn, class_name)
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The aggregate strategy draws what the class accepts", confidence="medium"
+)
 @given(data=st.data())
 def test_the_strategy_draws_a_lang_string_as_a_tagged_literal(data: st.DataObject) -> None:
     """Book.titles is a multivalued lang_string: each item is a lower-case tagged ``Literal``."""
@@ -95,6 +107,11 @@ def test_a_backslash_followed_by_r_in_text_is_not_read_as_a_carriage_return() ->
     round_trip(toy, book, "Book")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot named by a Python keyword keeps its schema name on the wire",
+    "A part's `class` slot is written and read",
+)
 def test_a_book_whose_note_sets_a_keyword_named_slot_survives_json_rdf_and_a_frame() -> None:
     """T2: the note's ``class`` slot (field ``class_``) crosses the graph and the frame."""
     toy = opened(TOY_SCHEMA)
@@ -130,6 +147,7 @@ def test_an_owned_slot_over_a_family_draws_every_member(member: str) -> None:  #
     assert found["type"] == member, "the strategy meets this member, never only the abstract range"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_the_strategies_name_hypothesis_when_it_is_missing() -> None:
     code = "import sys; sys.modules['hypothesis'] = None\nimport rdf_persistence_generation.testkit.strategies"
     run = subprocess.run(
@@ -138,6 +156,12 @@ def test_the_strategies_name_hypothesis_when_it_is_missing() -> None:
     assert "needs hypothesis" in run.stderr, f"the error does not name the dependency: {run.stderr}"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "importing the testkit stays light",
+    confidence="medium",
+)
 @pytest.mark.slow
 def test_the_testkit_and_the_round_trip_do_not_import_hypothesis() -> None:
     code = (

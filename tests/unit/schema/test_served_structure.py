@@ -8,9 +8,14 @@ import pytest
 import rdf_persistence
 from rdf_persistence.schema.services import schema_structure, served_structure
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
+
 MOVED = ("iri_types", "aggregate_keys")
 
 
+@pytest.mark.spec("rp-package-boundaries", "Consumers use the public API only")
 def test_the_facade_gives_the_functions_of_served_structure():  # TC-1.4-1
     for name in MOVED:
         assert getattr(rdf_persistence, name) is getattr(served_structure, name), name
@@ -31,6 +36,9 @@ def test_another_moved_name_is_an_import_error():  # TC-1.4-3
         exec("from rdf_persistence.schema.services.schema_structure import summary_slots", {})
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The library never imports the generator", confidence="medium"
+)
 def test_the_structure_module_imports_the_served_one_only_inside_getattr():  # TC-1.4-5
     tree = ast.parse(Path(schema_structure.__file__).read_text())
     top = [

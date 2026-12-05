@@ -49,6 +49,8 @@ from tests.unit.tenancy.tenancy_helpers import (
     wired,
 )
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
+
 ASK = "ASK { GRAPH $g { ?s ?p ?o } }"
 
 
@@ -77,6 +79,9 @@ def test_tc03_a_record_written_without_a_store_name_decodes_with_none() -> None:
 # -- PD-3: what the constructor refuses ------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("stores", "named"),
     [
@@ -104,6 +109,9 @@ def test_tc05_a_store_name_or_object_the_tenancy_cannot_route_is_refused_naming_
         )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 def test_tc06_the_stores_are_every_wired_name_with_default_first(world):
     assert list(world.tenancy.stores().items()) == [
         (DEFAULT_STORE, world.d),
@@ -114,6 +122,9 @@ def test_tc06_the_stores_are_every_wired_name_with_default_first(world):
 # -- PD-4: routing a tenant ------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "an existing record"
+)
 async def test_tc07_a_record_without_a_store_name_is_on_default_and_costs_one_query(world):
     tenant = await made_on(world)
     other = cold(world)
@@ -139,6 +150,9 @@ async def test_tc09_a_record_naming_a_store_that_is_not_wired_is_refused_naming_
         await cold(world, **{CLIENT_A: world.a}).store_of(tenant)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 async def test_tc10_a_tenant_without_a_record_has_no_store_name(world):
     with pytest.raises(NotFound):
         await world.tenancy.store_name_of(str(Iris(SETTINGS).mint_tenant()))
@@ -147,6 +161,9 @@ async def test_tc10_a_tenant_without_a_record_has_no_store_name(world):
 # -- PD-5: sessions on the tenant's store ----------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "two tenants on two stores"
+)
 async def test_tc11_a_session_writes_on_the_store_of_its_tenant(world):
     tenant = await made_on(world, CLIENT_A)
     iris = Iris(SETTINGS, *TYPES)
@@ -166,6 +183,12 @@ async def test_tc11_a_session_writes_on_the_store_of_its_tenant(world):
         assert isinstance(read, Book), "the book reads back through the session"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Each database records the schema version its data follows",
+    "a tenant behind the schema",
+    confidence="medium",
+)
 async def test_tc12_a_tenant_behind_is_refused_at_the_call_before_any_read(world):
     tenant = await made_on(world, CLIENT_A)
     world.tenancy.set_aside([tenant])
@@ -224,6 +247,11 @@ async def test_tc14_a_tenant_made_on_a_store_has_its_database_there_and_its_reco
     assert record.store_name == CLIENT_A, "the record names the store"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's database may live on another wired store",
+    "a store that is not wired at create",
+)
 async def test_tc15_a_store_that_is_not_wired_refuses_before_anything_is_drawn_or_made():
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     tenancy = wired(d, files, **{CLIENT_A: a})  # no id to draw: a draw would fail
@@ -236,12 +264,20 @@ async def test_tc15_a_store_that_is_not_wired_refuses_before_anything_is_drawn_o
     assert await tenancy.tenants() == [], "no record"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's database may live on another wired store",
+    "a new tenant id is free on every store",
+)
 async def test_tc16_an_id_whose_database_exists_on_another_store_is_drawn_again(world):
     await world.a.create_dataset(PREFIX + IDS[0].replace("-", ""))
     tenant = await made_on(world)
     assert tenant.endswith(IDS[1]), "the first id is taken on A, so the second is drawn"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 async def test_tc40_a_store_that_is_down_stops_a_create_on_another_before_it_makes_anything(world):
     world.a.on("list_datasets", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
@@ -253,6 +289,11 @@ async def test_tc40_a_store_that_is_down_stops_a_create_on_another_before_it_mak
 # -- PD-8: deletion --------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant's database may live on another wired store",
+    "deletion on the tenant's store",
+)
 async def test_tc17_a_tenant_is_dropped_from_its_own_store_and_forgotten(world):
     tenant = await made_on(world, CLIENT_A)
     record, version = await world.tenancy.get(tenant)
@@ -266,6 +307,9 @@ async def test_tc17_a_tenant_is_dropped_from_its_own_store_and_forgotten(world):
         await world.tenancy.store_name_of(tenant)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 async def test_tc18_a_deletion_whose_database_is_already_gone_finishes(world):
     tenant = await made_on(world, CLIENT_A)
     record, version = await world.tenancy.get(tenant)
@@ -298,6 +342,7 @@ def drawn_name(world: SimpleNamespace, tenant_id: str) -> str:
     )
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_pd14_a_create_that_conflicts_on_the_bucket_keeps_the_other_tenants_bucket_and_files(
     world,
 ):
@@ -314,6 +359,7 @@ async def test_pd14_a_create_that_conflicts_on_the_bucket_keeps_the_other_tenant
     assert world.files.sent("delete_bucket") == [], "no bucket drop was sent"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database")
 async def test_pd12_a_create_that_fails_after_the_database_drops_it_and_the_bucket_it_made(
     world, caplog
 ):
@@ -329,6 +375,7 @@ async def test_pd12_a_create_that_fails_after_the_database_drops_it_and_the_buck
     assert "create-cleanup" not in steps, "a drop that worked is not warned about"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_pd12_a_create_cleanup_that_fails_too_is_logged_and_the_original_error_is_raised(
     world, caplog
 ):

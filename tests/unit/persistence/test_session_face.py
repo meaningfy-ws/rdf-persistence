@@ -12,6 +12,12 @@ import pytest
 
 from rdf_persistence.persistence.services.session import Session, Transaction, open_session
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries",
+    "A session's concerns live in their own modules behind one face",
+    "the face keeps its members",
+)
+
 REQ = "<required>"
 P = "POSITIONAL_OR_KEYWORD"
 K = "KEYWORD_ONLY"
@@ -249,6 +255,9 @@ def test_the_face_is_the_recorded_literal(subject, expected):
     assert differences(face_of(subject), expected) == [], "the public face of the session moved"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
+)
 def test_session_records_34_public_members():
     """Accept: 34 ``Session`` members, ``__init__`` apart."""
     assert len([n for n in SESSION_FACE if n != "__init__"]) == 34, "the literal lost a member"

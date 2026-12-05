@@ -51,6 +51,12 @@ from tests.migration_helpers import (
 )
 from tests.toy import ADA, BOB, TENANT
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Collections state their members with dct:hasPart",
+    "stored collections are migrated",
+)
+
 
 def isbns(data: Dataset, graph: URIRef) -> set[str]:
     return {str(o) for _, p, o in data.graph(graph) if p == ISBN}
@@ -63,6 +69,9 @@ def stamped(data: Dataset) -> dict[str, str]:
 # -- TC-51: an older dump is migrated in memory ------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 def test_a_pending_migration_moves_the_data_the_stamp_and_the_tokens(lib_chain, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
     migrate_dataset(data, [(RP, toolkit_chain), (LIB, lib_chain)], STAMPS)
@@ -73,6 +82,9 @@ def test_a_pending_migration_moves_the_data_the_stamp_and_the_tokens(lib_chain, 
     assert str(TOKEN) not in tokens, "a migration with steps renews the token"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 def test_a_chain_of_two_pending_migrations_applies_both_in_order(three, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
     migrate_dataset(data, [(RP, toolkit_chain), (LIB, three)], STAMPS)
@@ -80,6 +92,9 @@ def test_a_chain_of_two_pending_migrations_applies_both_in_order(three, toolkit_
     assert stamped(data)[LIB] == "3", "the stamp is at the last version"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 def test_only_the_migrations_after_the_stamp_are_applied(three, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "2"), isbn=MID_ISBN)
     data.graph(BOOK).add((BOOK, OLD_ISBN, Literal("old")))
@@ -88,6 +103,9 @@ def test_only_the_migrations_after_the_stamp_are_applied(three, toolkit_chain):
     assert data.graph(BOOK).value(BOOK, OLD_ISBN) == Literal("old"), "the first did not"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 def test_a_dump_at_the_running_versions_is_left_as_it_is(lib_chain, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "2"), isbn=ISBN)
     before = set(data.quads())
@@ -95,6 +113,11 @@ def test_a_dump_at_the_running_versions_is_left_as_it_is(lib_chain, toolkit_chai
     assert set(data.quads()) == before, "no update was applied: not even the tokens changed"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 def test_loaded_graphs_and_registry_graphs_are_left_alone(lib_chain, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
     migrate_dataset(data, [(RP, toolkit_chain), (LIB, lib_chain)], STAMPS)
@@ -107,6 +130,11 @@ def test_loaded_graphs_and_registry_graphs_are_left_alone(lib_chain, toolkit_cha
 # -- TC-52: a dump that cannot be read as a version of the chains is refused ------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("statements", "named"),
     [
@@ -136,6 +164,11 @@ def test_a_stamps_graph_that_is_not_one_version_per_chain_is_refused(
         assert text in str(caught.value), f"the reason names {text}"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    confidence="medium",
+)
 def test_a_statement_in_the_stamps_graph_that_is_not_a_stamp_is_refused(lib_chain, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
     data.graph(STAMPS).add((URIRef(LIB), URIRef("urn:p"), Literal("1")))
@@ -146,6 +179,9 @@ def test_a_statement_in_the_stamps_graph_that_is_not_a_stamp_is_refused(lib_chai
 # -- TC-53: a migration that fails on the dataset ----------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 def test_a_migration_that_fails_on_the_dataset_is_refused_naming_it(tmp_path, toolkit_chain):
     failing = MigrationStep(
         title="a pattern rdflib cannot run",
@@ -163,6 +199,11 @@ def test_a_migration_that_fails_on_the_dataset_is_refused_naming_it(tmp_path, to
 # -- PD-25: what a stamp is, how a refusal reads, what escapes ---------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "stamp_literal",
     [Literal("1", lang="en"), Literal("1", datatype=XSD.string), Literal(1)],
@@ -176,6 +217,7 @@ def test_a_stamp_that_is_not_a_plain_literal_is_refused(lib_chain, toolkit_chain
         migrate_dataset(data, [(RP, toolkit_chain), (LIB, lib_chain)], STAMPS)
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_a_long_value_from_the_dump_is_cut_in_the_reason(lib_chain, toolkit_chain):
     long = "urn:" + "x" * 500
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"))
@@ -200,6 +242,11 @@ class Unstamping(Dataset):
         self.graph(STAMPS).remove((None, None, None))
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_a_request_that_leaves_the_stamp_where_it_was_is_refused_as_going_backwards(
     lib_chain, toolkit_chain
 ):
@@ -211,6 +258,11 @@ def test_a_request_that_leaves_the_stamp_where_it_was_is_refused_as_going_backwa
     assert f"1__2 of {LIB}" in str(caught.value), "the reason names the migration"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_a_request_that_removes_the_stamp_is_refused_as_leaving_none(lib_chain, toolkit_chain):
     data = dataset(stamp(RP, "1"), stamp(LIB, "1"), kind=Unstamping)
     with pytest.raises(InvalidBody, match="there is no stamp") as caught:
@@ -229,6 +281,7 @@ class Failing(Dataset):
         raise self.error
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 @pytest.mark.parametrize(
     "error", [RecursionError("deep"), MemoryError("full")], ids=["recursion", "memory"]
 )
@@ -240,6 +293,7 @@ def test_what_is_not_the_requests_fault_escapes_as_it_is(lib_chain, toolkit_chai
         migrate_dataset(data, [(RP, toolkit_chain), (LIB, lib_chain)], STAMPS)
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_a_defect_in_our_own_request_text_escapes_and_is_not_blamed_on_the_dump(toolkit_chain):
     """A schema id SPARQL cannot carry reaches the request builder, which refuses it as a defect of ours."""
     schema = "https://ex.org/a b"
@@ -450,6 +504,11 @@ def tokens_of(data: Dataset, iri: URIRef = RECORD) -> set[str]:
     return {str(o) for o in data.graph(graph).objects(graph, v.VERSION)}
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a role renamed",
+)
 def test_t1_a_rename_changes_the_role_of_every_grant_that_names_it_and_nothing_else():
     before: Held = {
         (ADA, TENANT, "librarian"),
@@ -477,6 +536,11 @@ def test_t1_a_rename_changes_the_role_of_every_grant_that_names_it_and_nothing_e
     assert parts_of(data) == parts, "the grant parts are the same nodes: renamed in place"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a role dropped",
+)
 def test_t2_a_drop_deletes_the_grants_naming_the_role_with_their_parts_and_keeps_the_others():
     before: Held = {
         (ADA, TENANT, "librarian"),
@@ -502,6 +566,11 @@ def test_t2_a_drop_deletes_the_grants_naming_the_role_with_their_parts_and_keeps
         assert not list(graph.triples((part, None, None))), "a dropped part leaves no triple"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a rename that meets an existing grant",
+)
 @pytest.mark.parametrize(
     ("pairs", "before", "after"),
     [
@@ -533,6 +602,11 @@ def test_t3_a_rename_onto_a_grant_that_exists_leaves_one_and_only_for_the_same_a
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "two roles merged into one",
+)
 def test_t3b_a_merge_leaves_one_grant_and_the_record_decodes():
     before: Held = {(BOB, TENANT, "reader"), (BOB, TENANT, "viewer"), (ADA, TENANT, "viewer")}
     data = system_database((RECORD, TENANT, before))
@@ -542,6 +616,11 @@ def test_t3b_a_merge_leaves_one_grant_and_the_record_decodes():
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    confidence="medium",
+)
 def test_t3b_the_operations_in_another_order_would_leave_a_duplicate():
     """The negative control of T3b: the order of ``_operations`` is what the merge relies on (D-4)."""
     data = system_database((RECORD, TENANT, {(BOB, TENANT, "reader"), (BOB, TENANT, "viewer")}))
@@ -560,6 +639,9 @@ def test_t3b_the_operations_in_another_order_would_leave_a_duplicate():
         decoded(data)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A migration renames or drops a role in the stored grants"
+)
 def test_t3c_a_rename_applies_to_grants_at_every_level():
     before: Held = {(BOB, TENANT, "reader"), (BOB, BOOK_GRAPH, "reader")}
     data = system_database((RECORD, TENANT, before))
@@ -569,6 +651,11 @@ def test_t3c_a_rename_applies_to_grants_at_every_level():
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a second run",
+)
 def test_t4_the_same_migration_sent_twice_changes_nothing_the_second_time():
     data = system_database((RECORD, TENANT, {(BOB, TENANT, "reader"), (BOB, TENANT, "guest")}))
     roles = renames(("reader", "member"), drop=["guest"])
@@ -579,6 +666,9 @@ def test_t4_the_same_migration_sent_twice_changes_nothing_the_second_time():
     assert set(data.quads()) == once, "the stamp guard matches nothing the second time"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A migration renames or drops a role in the stored grants"
+)
 def test_t5_a_migration_that_is_not_for_the_system_database_has_no_effect_on_grants(
     tmp_path, toolkit_chain
 ):
@@ -598,6 +688,9 @@ def test_t5_a_migration_that_is_not_for_the_system_database_has_no_effect_on_gra
     assert stamped(data) == {RP: "1", LIB: "2"}, "the stamp moved"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A migration renames or drops a role in the stored grants"
+)
 def test_t7_a_grant_only_migration_changes_the_version_token_of_the_access_record():
     data = system_database(
         (RECORD, TENANT, {(BOB, TENANT, "reader")}),
@@ -609,6 +702,11 @@ def test_t7_a_grant_only_migration_changes_the_version_token_of_the_access_recor
         assert tokens_of(data, iri) != {str(ACCESS_TOKEN)}, "and it is a new one"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    confidence="medium",
+)
 def test_a_migration_with_no_matching_grant_still_moves_the_stamp_and_leaves_the_grants():
     data = system_database((RECORD, TENANT, {(BOB, TENANT, "librarian")}))
     sent(data, renames(("reader", "member"), drop=["guest"]))

@@ -27,6 +27,46 @@ from tests.toy_service import (
 )
 from tests.unit.api.listing_shelf import Shelf
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue",
+    "What the caller may not read is neither listed nor counted",
+    "another tenant's book",
+)
+SPEC_SCENARIOS = {
+    "A lookup answers the book and then the author with their wire keys": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves a lookup across types",
+        "a lookup across books and authors",
+    ),
+    "A repeated type narrows the lookup to those types": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "narrowed to two types"
+    ),
+    "A text outside 1 to 200 characters is refused": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "an empty text"
+    ),
+    "A text of 201 characters is refused and one of 200 is answered": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "a text too long"
+    ),
+    "A type that is no served path is refused naming it": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "an unknown type"
+    ),
+    "A limit outside 1 to 200 or not a number is refused": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "a limit out of range"
+    ),
+    "A lookup answers the first 20 when no limit is given": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "the default limit"
+    ),
+    "A lookup is JSON only": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "a lookup in JSON-LD"
+    ),
+    "An outsider is refused as a listing refuses it": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "an outsider"
+    ),
+    "A book the caller may not read is not answered and nothing is counted": pytest.mark.spec(
+        "rp-service-api", "The router serves a lookup across types", "a hidden match"
+    ),
+}
+
 scenarios("catalogue_lookup.feature")
 
 LOGINS = {"Ada": ADA, "Rita": RITA, "Omar": OMAR}

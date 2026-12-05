@@ -1,7 +1,12 @@
 """Garage starts, is bootstrapped, and answers S3 calls with the created key."""
 
 import boto3
+import pytest
 from botocore.config import Config
+
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "Adapters are tested against real containers", confidence="medium"
+)
 
 
 def test_garage_lists_buckets_with_the_created_key(garage) -> None:

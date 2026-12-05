@@ -32,6 +32,10 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import fake_session
 from tests.toy import BOOK_CLASS, TENANT, TOY_SCHEMA, book_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping"
+)
+
 KEY = URIRef("urn:attack:key")
 TEXTS = ["a", "b", 'q"uote', "new\nline", "back\\slash", "é", "😀", "10", "9", "", "b "]
 DATES = [date(2020, 1, 1), date(2020, 1, 2), date(2021, 6, 30), date(1999, 12, 31)]
@@ -315,6 +319,7 @@ ROOT = book_iri(1)
 STAMP = {"version": 1, "fingerprint": "f" * 16}
 
 
+@pytest.mark.spec("rp-service-api", "A listing pages by cursor")
 @pytest.mark.parametrize(
     "text",
     [

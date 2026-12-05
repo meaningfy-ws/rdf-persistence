@@ -25,6 +25,8 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import TITLE, TOY_SCHEMA
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "An aggregate's loaded graphs can be listed")
+
 BOOK = URIRef("http://purl.org/ontology/bibo/Book")
 FLAT = "{base}{tenant_id}/{type}/{id}"
 
@@ -120,6 +122,7 @@ OUTSIDE_THE_CONTENT = [
 ]
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize("bad", OUTSIDE_THE_CONTENT)
 async def test_add_refuses_a_loaded_graph_outside_the_aggregate_before_any_request(
     session, store, bad
@@ -129,6 +132,7 @@ async def test_add_refuses_a_loaded_graph_outside_the_aggregate_before_any_reque
     assert (store.sent("query"), store.sent("update")) == ([], []), "the store was not touched"
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize("bad", OUTSIDE_THE_CONTENT)
 async def test_replace_refuses_a_loaded_graph_outside_the_aggregate_before_any_request(
     session, store, bad
@@ -141,6 +145,7 @@ async def test_replace_refuses_a_loaded_graph_outside_the_aggregate_before_any_r
     assert await registered_loaded(store) == set(LOADED), "and nothing changed"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_removing_an_aggregate_cannot_empty_the_graph_of_another(session, store):
     victim = OTHER
     await session.add_graph(victim, [(URIRef(victim), TITLE, Literal("victim"))])
@@ -156,6 +161,7 @@ async def test_remove_unregisters_the_loaded_graphs_with_the_aggregate(session, 
     assert await registered_loaded(store) == set(), "no entry survives the aggregate"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_graph_with_blank_nodes_is_stored_once_with_skolem_iris(session):
     part = BNode("part")
     triples = [(URIRef(ROOT), TITLE, part), (part, TITLE, Literal("x"))]
@@ -171,6 +177,7 @@ async def test_a_graph_with_blank_nodes_is_stored_once_with_skolem_iris(session)
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_remove_drops_the_triples_of_the_loaded_graphs_it_owned(session, store):
     for graph in LOADED:
         await store.put_graph(FAKE_DATABASE, graph, Graph().parse(data=LOADED_TTL, format="turtle"))
@@ -202,6 +209,7 @@ async def test_replace_with_an_empty_list_empties_all_of_them(session, store):
     assert [g for g in LOADED if await has_triples(store, g)] == [], "none is left"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_a_stale_replace_leaves_the_loaded_graphs_alone(session, store):
     await store.put_graph(FAKE_DATABASE, LOADED[0], Graph().parse(data=LOADED_TTL, format="turtle"))
     await session.add_graph(ROOT, [], loaded_graphs=LOADED[:1])
@@ -210,6 +218,7 @@ async def test_a_stale_replace_leaves_the_loaded_graphs_alone(session, store):
     assert await has_triples(store, LOADED[0]), "the guard protects the loaded graph too"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused", confidence="medium")
 async def test_two_concurrent_adds_of_one_iri_give_one_success_and_one_conflict(store):
     gate = asyncio.Barrier(2)
     original = store.update
@@ -241,6 +250,7 @@ NOT_MINTED = [
 ]
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize("bad", NOT_MINTED)
 @pytest.mark.parametrize("call", ["add_graph", "replace_graph", "loaded_graph"])
 async def test_a_commit_refuses_an_aggregate_iri_that_was_not_minted_before_any_request(
@@ -254,6 +264,7 @@ async def test_a_commit_refuses_an_aggregate_iri_that_was_not_minted_before_any_
     assert (store.sent("query"), store.sent("update")) == ([], []), "the store was not touched"
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 async def test_an_aggregate_cannot_pose_as_a_loaded_graph_of_another_and_be_removed_with_it(
     session, store
 ):
@@ -263,6 +274,7 @@ async def test_an_aggregate_cannot_pose_as_a_loaded_graph_of_another_and_be_remo
     assert await registered_loaded(store) == set(), "nothing is registered under the root"
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize(
     "bad",
     [
@@ -293,6 +305,9 @@ async def _load(session, aggregate: str) -> URIRef:
     return await session.load_graph(aggregate, LOADED_TTL.encode(), rdf_format=RdfFormat.TURTLE)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "The tenant root's loaded graphs are registered", "a root load comes back"
+)
 async def test_tc01_a_root_load_comes_back_in_a_new_session(store):
     async with fake_session(store, tenant_iri=TENANT) as first:
         loaded = await _load(first, TENANT)
@@ -307,6 +322,11 @@ async def test_tc01_a_root_load_comes_back_in_a_new_session(store):
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The tenant root's loaded graphs are registered",
+    "a replace that drops a root load empties it",
+)
 async def test_tc03_a_root_replace_with_an_empty_list_empties_its_load(session, store):
     loaded = await _load(session, TENANT)
     version = await _root_with(session, [loaded])
@@ -315,6 +335,7 @@ async def test_tc03_a_root_replace_with_an_empty_list_empties_its_load(session, 
     assert not await has_triples(store, loaded), "the emptied loaded graph holds no triples"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc04_removing_the_root_empties_its_loads_and_their_entries(session, store):
     loaded = await _load(session, TENANT)
     version = await _root_with(session, [loaded])
@@ -331,6 +352,7 @@ async def _root_and_book(session) -> tuple[URIRef, URIRef, str, str]:
     return mine, theirs, root_version, book_version
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc05_a_root_replace_with_an_empty_list_leaves_a_books_loads(session, store):
     _, theirs, root_version, _ = await _root_and_book(session)
     await session.replace_graph(TENANT, ROOT_TRIPLES, root_version, loaded_graphs=[])
@@ -338,6 +360,7 @@ async def test_tc05_a_root_replace_with_an_empty_list_leaves_a_books_loads(sessi
     assert await has_triples(store, theirs), "the book's loaded graph still holds its triples"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc06_a_books_replace_and_remove_leave_the_roots_loads(session, store):
     mine, _, _, book_version = await _root_and_book(session)
     book_version = await session.replace_graph(ROOT, [], book_version, loaded_graphs=[])
@@ -346,6 +369,7 @@ async def test_tc06_a_books_replace_and_remove_leave_the_roots_loads(session, st
     assert await has_triples(store, mine), "the root's loaded graph still holds its triples"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc07_a_root_replace_without_a_list_keeps_both_sets(session, store):
     mine, theirs, root_version, _ = await _root_and_book(session)
     await session.replace_graph(TENANT, ROOT_TRIPLES, root_version)
@@ -353,6 +377,7 @@ async def test_tc07_a_root_replace_without_a_list_keeps_both_sets(session, store
     assert await session.loaded_graphs(ROOT) == [theirs], "the book keeps its own loaded graph"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc08_a_root_commit_cannot_claim_a_books_load_under_a_flat_policy(store):
     settings = ServiceSettings(
         base="https://example.org/",
@@ -382,6 +407,7 @@ async def test_tc08_a_root_commit_cannot_claim_a_books_load_under_a_flat_policy(
         assert await session.loaded_graphs(book) == [theirs], "the book keeps its own loaded graph"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The tenant root's loaded graphs are registered")
 async def test_tc10_the_root_gets_no_aggregate_entry_and_joins_no_listing(store):
     listings = Listings(load_schema(TOY_SCHEMA))
     async with fake_session(store, tenant_iri=TENANT, listings=listings) as session:

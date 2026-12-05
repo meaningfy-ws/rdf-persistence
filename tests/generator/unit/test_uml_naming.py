@@ -18,6 +18,10 @@ from rdf_persistence_generation.uml.models.naming import (
     title_for,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
+)
+
 FILE_PREFIXES = {"lib": "https://example.org/ns/library#", "dct": "http://purl.org/dc/terms/"}
 METAMODEL_PREFIXES = {
     "dcterms": "http://purl.org/dc/terms/",
@@ -25,6 +29,9 @@ METAMODEL_PREFIXES = {
 }
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("written", "expected"),
     [
@@ -109,6 +116,9 @@ def test_a_class_name_that_breaks_the_pattern_is_a_problem(name: str) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_the_name_patterns_are_the_linters() -> None:
     """The lint step's ``standard_naming`` rule (default config) is the one the checks repeat."""
     patterns = StandardNamingRule.PATTERNS

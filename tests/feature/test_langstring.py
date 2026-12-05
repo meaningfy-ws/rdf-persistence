@@ -36,6 +36,54 @@ from tests.scene import Scene
 from tests.toy import TITLE, toy_mapper
 from tests.toy_service import DUNE_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "a plain-JSON write of value objects",
+    part=True,
+)
+SPEC_SCENARIOS = {
+    "A language on a detail that has none is refused, not dropped": pytest.mark.spec(
+        "rp-service-api", "A language tag is never dropped", "a tagged literal in a string slot"
+    ),
+    "A model may not turn an inherited plain text into a language string": pytest.mark.spec(
+        "rp-generation",
+        "A language-string slot keeps one range and stays out of unique keys",
+        "a range narrowed to a language string",
+    ),
+    "A title needs a well-formed language": pytest.mark.spec(
+        "rp-generation",
+        "A slot can hold language-tagged strings",
+        "an untagged value in a language-string field",
+    ),
+    "A title stored without a language is refused, not guessed": pytest.mark.spec(
+        "rp-service-api",
+        "A language tag is never dropped",
+        "an untagged literal in a language-string slot",
+    ),
+    "A title with a malformed language is refused": pytest.mark.spec(
+        "rp-service-api", "A language tag is never dropped", "a malformed language tag in a write"
+    ),
+    "Changing another detail of the book keeps its titles' languages": pytest.mark.spec(
+        "rp-service-api", "A language tag is never dropped", "a read-modify-write keeps the tags"
+    ),
+    "Every format shows each title with its language": pytest.mark.spec(
+        "rp-service-api",
+        "A language tag is never dropped",
+        "every format shows each title with its language",
+    ),
+    "Titles cannot be filtered on": pytest.mark.spec(
+        "rp-service-api",
+        "A language tag is never dropped",
+        "a listing filter on a language-string slot",
+    ),
+    "Titles cannot make a book unique": pytest.mark.spec(
+        "rp-generation",
+        "A language-string slot keeps one range and stays out of unique keys",
+        "a language string in a unique key",
+    ),
+}
+
 scenarios("langstring.feature")
 
 ADA = principal_of("ada")

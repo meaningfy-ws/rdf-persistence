@@ -44,6 +44,10 @@ from tests.unit.tenancy.tenancy_helpers import (
     wired,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
+
 OLD = URIRef("https://example.org/ns/library#old")
 NEW = URIRef("https://example.org/ns/library#new")
 RP_STORE_NAME = "https://meaningfy.ws/ns/rdf-persistence#storeName"
@@ -90,6 +94,7 @@ async def erase_store_name(world: SimpleNamespace, tenant: str) -> None:
 # -- a failure in the middle of a create on A ------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 @pytest.mark.parametrize("failing_update", [0, 1], ids=["the stamp", "the root"])
 async def test_a_create_on_a_that_fails_after_the_database_leaves_no_record_and_drops_it_from_a(
     world, failing_update
@@ -103,6 +108,7 @@ async def test_a_create_on_a_that_fails_after_the_database_leaves_no_record_and_
     assert len(await world.files.list_buckets(PREFIX)) == 1, "only the survivor's bucket is left"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_a_create_whose_record_write_fails_on_d_leaves_a_database_on_a_that_the_sweep_drops(
     world,
 ):
@@ -161,6 +167,7 @@ async def test_a_create_that_loses_the_race_for_an_id_leaves_no_database_on_a_th
 # -- two instances over the same stores -------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_a_cold_instance_serves_and_deletes_what_another_created_on_a(world):
     tenant = await made_on(world, CLIENT_A)
     other = cold(world, **{CLIENT_A: world.a})
@@ -191,6 +198,7 @@ async def test_an_instance_that_cached_a_tenant_deleted_by_another_answers_datab
     )
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_the_sweep_of_a_cold_instance_finishes_a_deletion_another_instance_stopped_on_a(
     world,
 ):
@@ -230,6 +238,9 @@ async def test_a_finish_deletion_on_an_instance_that_lost_the_store_changes_noth
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", "a store that is no longer wired"
+)
 async def test_the_sweep_of_an_instance_that_does_not_wire_a_store_stops_before_changing_anything(
     world,
 ):
@@ -254,6 +265,7 @@ async def test_the_sweep_of_an_instance_that_does_not_wire_a_store_stops_before_
 # -- RISK-5: a record that lost its store name -------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_a_record_that_lost_its_store_name_is_reported_and_its_database_on_a_survives_the_sweep(
     world, caplog
 ):
@@ -284,6 +296,7 @@ async def test_a_tenant_whose_store_name_was_erased_answers_not_found_on_a_sessi
             await session.get_graph(tenant)
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_a_deleting_record_that_lost_its_store_name_is_finished_on_d_and_its_database_on_a_goes_with_the_next_sweep(
     world,
 ):
@@ -311,6 +324,7 @@ async def test_a_deleting_record_that_lost_its_store_name_is_finished_on_d_and_i
 # -- what the sweep does and does not touch -----------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_the_no_records_guard_sees_a_tenant_resource_that_is_only_on_a(world):
     leftover = PREFIX + "leftover"
     await world.a.create_dataset(leftover)
@@ -322,6 +336,7 @@ async def test_the_no_records_guard_sees_a_tenant_resource_that_is_only_on_a(wor
     assert len(world.a.sent("drop_dataset")) == before, "nothing is dropped on the other store"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_a_database_without_the_tenant_prefix_is_never_dropped_on_any_store(world):
     await made_on(world)  # a live tenant: orphans are judged
     for store in (world.d, world.a):
@@ -341,6 +356,7 @@ async def test_a_database_without_the_tenant_prefix_is_never_dropped_on_any_stor
         )
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_an_orphan_that_shares_the_name_of_a_recorded_database_on_the_other_store_is_kept(
     world,
 ):
@@ -356,6 +372,9 @@ async def test_an_orphan_that_shares_the_name_of_a_recorded_database_on_the_othe
     assert name in world.d._datasets, "the recorded database on the default store is kept"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep covers every wired store", "an orphan on another store"
+)
 async def test_the_sweep_drops_an_orphan_on_each_store_and_only_the_orphans(world):
     live_d, live_a = await made_on(world), await made_on(world, CLIENT_A)
     names = {(await world.tenancy.get(t))[0].database_name for t in (live_d, live_a)}
@@ -369,6 +388,7 @@ async def test_the_sweep_drops_an_orphan_on_each_store_and_only_the_orphans(worl
     )
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep covers every wired store")
 async def test_a_sweep_whose_store_is_down_changes_nothing_on_the_other_store(world):
     await made_on(world)
     orphan = PREFIX + "orphand"
@@ -445,6 +465,11 @@ def test_a_caller_that_changes_what_stores_answers_does_not_change_the_wiring():
 # -- restore and migrate -----------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The system and application databases stay on the default store",
+    confidence="medium",
+)
 async def test_migrate_tenants_sets_aside_the_tenant_on_a_store_that_is_down_and_migrates_the_others(
     world, tmp_path
 ):
@@ -461,6 +486,11 @@ async def test_migrate_tenants_sets_aside_the_tenant_on_a_store_that_is_down_and
     assert world.tenancy.behind == {on_a}, "the instance remembers the set-aside tenant"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The system and application databases stay on the default store",
+    confidence="medium",
+)
 async def test_migrate_tenants_on_an_instance_that_does_not_wire_a_store_stops_with_the_tenant_not_set_aside(
     world, tmp_path
 ):
@@ -472,6 +502,11 @@ async def test_migrate_tenants_on_an_instance_that_does_not_wire_a_store_stops_w
     assert tenant not in narrow.behind, "the tenant is not set aside when the store is not wired"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The system and application databases stay on the default store",
+    "migrations on each store",
+)
 async def test_every_tenant_is_migrated_on_its_own_store_and_not_on_the_other(world, tmp_path):
     await made_on(world)
     await made_on(world, CLIENT_A)

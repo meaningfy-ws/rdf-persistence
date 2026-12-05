@@ -69,6 +69,8 @@ from tests.unit.collaboration.collaboration_data import (
     version_of,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
+
 ELSEWHERE = "https://elsewhere.org/b"
 REVIEW = load_workflow(REVIEW_WORKFLOW)
 DRAFT, IN_REVIEW, ACCEPTED = (state_iri(REVIEW, s) for s in ("draft", "in_review", "accepted"))
@@ -82,6 +84,11 @@ def a_shelf(n: int = 1, **slots):
     return shelf(shelf_iri(n)).model_copy(update=slots)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a shelf of books",
+)
 async def test_a_collection_of_stored_books_is_saved_and_its_members_are_untouched():  # TC-15
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, dune(book_iri(1)), dune(book_iri(2)))
@@ -106,6 +113,14 @@ BAD_BODY = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A membership rule names slots of the member class only",
+    "a rule through a reference",
+)
 @pytest.mark.parametrize(("slots", "named"), BAD_BODY)
 async def test_a_collection_that_breaks_a_rule_is_refused_naming_it_and_not_stored(slots, named):
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -116,6 +131,11 @@ async def test_a_collection_that_breaks_a_rule_is_refused_naming_it_and_not_stor
             await session.get_graph(shelf_iri(1))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class",
+)
 async def test_every_member_that_is_not_of_the_class_is_named():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, dune(book_iri(1)), a_shelf(2))
@@ -126,6 +146,9 @@ async def test_every_member_that_is_not_of_the_class_is_named():
         assert book_iri(1) not in str(refused.value), "b1 is a member of the class"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_member_the_tenant_does_not_mint_is_an_invalid_iri():  # TC-18
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         with pytest.raises(InvalidIri, match=ELSEWHERE):
@@ -134,6 +157,9 @@ async def test_a_member_the_tenant_does_not_mint_is_an_invalid_iri():  # TC-18
             await session.get_graph(shelf_iri(1))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Collections can contain collections", confidence="medium"
+)
 @pytest.mark.parametrize(
     "slots",
     [
@@ -150,6 +176,11 @@ async def test_a_valid_rule_or_collection_of_collections_is_saved(slots):
         assert await version_of(session, shelf_iri(1)), "the shelf is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_a_session_without_guards_checks_nothing():  # TC-22
     async with fake_session(tenant_iri=TENANT) as session:
         await save(session, a_shelf(2))
@@ -157,6 +188,9 @@ async def test_a_session_without_guards_checks_nothing():  # TC-22
         assert await version_of(session, shelf_iri(1)), "the shelf of shelves is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A reference collection holds typed references it does not own"
+)
 async def test_a_replace_of_a_collection_is_guarded_like_an_add():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, dune(book_iri(1)), a_shelf(2))
@@ -170,6 +204,7 @@ async def test_a_replace_of_a_collection_is_guarded_like_an_add():
         assert await version_of(session, shelf_iri(1)) == kept, "the shelf is as it was"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_a_book_through_a_guarded_session_costs_no_extra_query():
     queries = []
     for guarded in (None, guards()):
@@ -180,6 +215,11 @@ async def test_a_book_through_a_guarded_session_costs_no_extra_query():
     assert queries[0] == queries[1], "the same number of queries with and without guards"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 async def test_the_guard_leaves_a_non_collection_untouched():
     triples = list(toy_mapper().to_triples(dune(book_iri(1))))
     async with fake_session(tenant_iri=TENANT) as session:
@@ -190,6 +230,11 @@ async def test_the_guard_leaves_a_non_collection_untouched():
         assert prepared == triples, "the triples of a book are written as they are"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A write guard's context checks what it is given",
+    "a context built by hand refuses an absence guard",
+)
 async def test_a_member_class_change_through_a_context_built_by_hand_is_a_programming_error():  # T7
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, a_shelf(1))
@@ -202,6 +247,11 @@ async def test_a_member_class_change_through_a_context_built_by_hand_is_a_progra
             await guards().prepare(session, shelf_iri(1), triples, stored, None, context=context)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    confidence="medium",
+)
 def test_the_classes_of_a_member_class_are_it_and_its_descendants():  # PD-27: no root subclass in the toy
     view = load_schema(TOY_SCHEMA)
     lib = "https://example.org/ns/library#"
@@ -231,18 +281,29 @@ async def replace_as(session, book: Book, *, allowing: str | None = None) -> Non
         await t.replace_graph(str(book.id), toy_mapper().to_triples(book), version)
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a new book starts in draft",
+)
 async def test_a_book_added_without_a_status_starts_in_the_initial_state():  # TC-76
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
         assert await status_of(session) == DRAFT, "the initial state is set"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_added_in_the_initial_state_is_kept_there():
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book(DRAFT))
         assert await status_of(session) == DRAFT, "the initial state passes"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_added_in_another_state_is_refused_and_not_stored():  # TC-77
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         with pytest.raises(Forbidden, match="only by a transition"):
@@ -251,6 +312,11 @@ async def test_a_book_added_in_another_state_is_refused_and_not_stored():  # TC-
             await session.get_graph(book_iri(1))
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 async def test_a_replace_in_another_state_is_refused_and_the_book_stays():  # TC-78
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -266,6 +332,9 @@ async def save_over(session, **slots) -> None:
     await work.commit()
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_replace_without_a_status_keeps_the_stored_one():  # TC-79
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -275,6 +344,9 @@ async def test_a_replace_without_a_status_keeps_the_stored_one():  # TC-79
         assert stored.label == "Dune II", "the rest of the write is applied"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_replace_that_repeats_the_stored_state_passes():
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -282,6 +354,11 @@ async def test_a_replace_that_repeats_the_stored_state_passes():
         assert await status_of(session) == DRAFT, "the state is unchanged"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_a_transaction_that_allows_the_state_may_set_it():  # TC-80
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -289,6 +366,11 @@ async def test_a_transaction_that_allows_the_state_may_set_it():  # TC-80
         assert await status_of(session) == ACCEPTED, "the allowed state is set"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_a_transaction_allows_one_state_for_one_book_only():
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -297,6 +379,9 @@ async def test_a_transaction_allows_one_state_for_one_book_only():
         assert await status_of(session) == DRAFT, "another state than the allowed one is refused"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_transaction_without_the_allowance_refuses_a_state_change():  # TC-80a
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         await save(session, a_book())
@@ -305,6 +390,11 @@ async def test_a_transaction_without_the_allowance_refuses_a_state_change():  # 
         assert await status_of(session) == DRAFT, "the book stays in draft"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_a_transaction_that_has_ended_takes_no_allowance():
     async with fake_session(tenant_iri=TENANT, guards=guards(workflows=True)) as session:
         async with session.transaction() as t:
@@ -324,12 +414,20 @@ PUBLIC_CALLS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 @pytest.mark.parametrize("call", PUBLIC_CALLS, ids=lambda c: c.__qualname__)
 def test_no_public_argument_allows_a_state(call):  # TC-80a
     names = set(inspect.signature(call).parameters)
     assert not {n for n in names if "state" in n or "allow" in n}, f"{names} lets a caller set one"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_stored_book_with_no_state_stays_without_one_until_a_transition():  # PD-22
     store = FakeStore()
     async with fake_session(store, tenant_iri=TENANT) as plain:
@@ -343,6 +441,11 @@ async def test_a_stored_book_with_no_state_stays_without_one_until_a_transition(
         assert await status_of(session) == IN_REVIEW, "the first transition sets a state"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_a_stored_state_the_workflow_no_longer_lists_stays_readable_and_writable():  # PD-22
     gone = state_iri(REVIEW, "archived")
     store = FakeStore()
@@ -373,12 +476,14 @@ async def rename_shelf(session) -> None:
 # TC-81. PD-31 item 1: the workflow of a replace is that of the stored root, so a replace of any
 # class costs one read in a service with workflows. Before, a shelf cost none (the class of the
 # written triples decided); an add cost none and a book's replace one, as now.
+@pytest.mark.spec("rp-workflow", confidence="medium")
 async def test_a_replace_of_any_class_costs_one_more_read_when_workflows_are_configured():
     plain = await queries_of(guards(), a_shelf(), then=rename_shelf)
     flowing = await queries_of(guards(workflows=True), a_shelf(), then=rename_shelf)
     assert flowing == plain + 1, "a shelf is read once more, for its stored types and state"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 async def test_an_add_costs_no_extra_query_and_a_book_replace_one_small_select():
     assert await queries_of(guards(workflows=True), a_book()) == await queries_of(
         guards(), a_book()
@@ -390,6 +495,7 @@ async def test_an_add_costs_no_extra_query_and_a_book_replace_one_small_select()
     assert flowing == plain + 1, "a replace reads the stored types and state once"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 async def test_a_service_with_no_workflow_loaded_costs_no_extra_query():
     rules = AccessRules(load_role_definitions(ROLES))
     nothing = Workflows([], SchemaView(SchemaDefinition(id="https://x.org/s", name="s")), rules)
@@ -464,6 +570,9 @@ ADD_ROWS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize(("written", "states", "expected"), ADD_ROWS)
 async def test_the_decision_table_of_an_add(flows, written, states, expected):
     triples = triples_of(written, states)
@@ -503,6 +612,9 @@ REPLACE_ROWS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize(
     ("stored", "held", "written", "states", "allowed", "expected"), REPLACE_ROWS
 )
@@ -575,6 +687,7 @@ def loan_book(number: int, description: str = "shelved", **slots: str) -> Book:
     return dune(book_iri(number), **slots).model_copy(update={"description": description})
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root", "a refused delete")
 @pytest.mark.parametrize(
     ("description", "refused"),
     [(ON_LOAN, True), ("shelved", False)],
@@ -611,6 +724,9 @@ async def test_a_rule_of_a_parent_class_runs_for_a_derived_root(key: str, refuse
         assert bool(await session.heads([MAGAZINE])) is refused, "stored only if refused"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer refuses the delete of a root", "a refusal inside a cascade"
+)
 async def test_a_refusal_inside_a_cascade_refuses_the_whole_commit_and_removes_nothing():  # T11
     async with deleting_session({"Book": [not_while_on_loan]}) as session:
         await save(session, shelf(shelf_iri(1)), loan_book(1), loan_book(2, ON_LOAN))
@@ -701,6 +817,7 @@ async def test_a_conflict_or_a_store_error_from_a_rule_passes_as_it_is(error: ty
             await session.remove(book_iri(1), await version_of(session, book_iri(1)))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root", "a bad key")
 @pytest.mark.parametrize(
     ("key", "reason"),
     [

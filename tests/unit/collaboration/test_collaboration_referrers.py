@@ -29,6 +29,10 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource"
+)
+
 B1, B2, B3, B4 = (book_iri(n) for n in (1, 2, 3, 4))
 S1, S2, S9 = shelf_iri(1), shelf_iri(2), shelf_iri(9)
 
@@ -56,6 +60,11 @@ def refs(found: ReferrerList) -> list[tuple[str, str, str]]:
     return [(r.referrer, r.referrer_class, r.referrer_slot) for r in found.referrers or []]
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A session lists the referrers of a resource",
+    "two books on the same shelf",
+)
 async def test_a_resource_lists_the_aggregates_that_point_at_it_by_slot(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     await put_book(toy_session, B2, shelf=S1)
@@ -67,6 +76,11 @@ async def test_a_resource_lists_the_aggregates_that_point_at_it_by_slot(toy_sess
     assert found.hidden_count == 0, "ada may read both"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "a hidden referrer",
+)
 async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(
     toy_session, collaboration
 ):
@@ -81,6 +95,9 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(
 B2_ABOUT, B3_SEQUEL = (B2, "Book", "about"), (B3, "Book", "sequel_of")
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", "narrowed by slot"
+)
 @pytest.mark.parametrize(
     ("narrow", "expected"),
     [
@@ -113,6 +130,11 @@ async def test_a_class_and_a_slot_keep_only_the_referrers_that_match(
     assert found.hidden_count == 0, "ada may read all"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "narrowing does not change the hidden count",
+)
 @pytest.mark.parametrize(
     "narrow", [{}, {"slot": "sequel_of"}, {"class_name": "Shelf"}], ids=["none", "slot", "class"]
 )
@@ -134,6 +156,9 @@ async def test_without_narrowing_a_part_that_refers_names_its_aggregate(toy_sess
     assert refs(found) == [(B2, "Book", "about"), (B3, "Book", "sequel_of")], "sorted by referrer"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_referrer_that_refers_by_two_slots_is_listed_twice_and_hidden_once(
     toy_session, collaboration
 ):
@@ -148,6 +173,9 @@ async def test_a_referrer_that_refers_by_two_slots_is_listed_twice_and_hidden_on
     assert theirs.hidden_count == 1, "counted once, whatever its slots"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", "an unused resource"
+)
 async def test_an_unused_resource_gives_an_empty_result(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     found = await as_ada(collaboration).referrers(S9)
@@ -160,6 +188,9 @@ async def test_an_iri_the_policy_does_not_mint_is_refused(collaboration):
         await as_ada(collaboration).referrers("https://elsewhere.org/x")
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 @pytest.mark.parametrize(
     "narrow", [{"slot": "nope"}, {"class_name": "Nope"}], ids=["unknown slot", "unknown class"]
 )
@@ -177,6 +208,9 @@ async def test_a_caller_prohibited_from_reading_the_resource_is_forbidden(
         await collaboration(caller(principal=BOB), access).referrers(S1)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_the_tracking_statements_of_a_graph_are_not_referrers(collaboration):
     async with fake_session(tenant_iri=TENANT, principal=Principal(id=S1)) as session:
         await put_book(session, B1)  # its graph names s1 as its creator
@@ -185,6 +219,9 @@ async def test_the_tracking_statements_of_a_graph_are_not_referrers(collaboratio
     assert found.hidden_count == 0, "and not a hidden referrer either"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_a_link_is_dropped_only_for_the_class_a_dependent_pair_names():
     view = load_schema(TOY_SCHEMA)
     book = URIRef(view.get_uri(view.get_class("Book"), expand=True))

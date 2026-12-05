@@ -13,6 +13,8 @@ from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 
 from .golden import TOY
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 SINGLE = """
 [tool.rp-generate]
 schema = "m.yaml"
@@ -39,6 +41,7 @@ def read(tmp_path: Path, toml: str | None, *flags: str) -> list[GenerationTarget
     return read_targets(project, build_parser().parse_args(flags))
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_a_table_is_one_target(tmp_path: Path) -> None:
     (target,) = read(tmp_path, SINGLE)
     assert target == GenerationTarget(
@@ -46,6 +49,7 @@ def test_a_table_is_one_target(tmp_path: Path) -> None:
     ), "the table did not become one target"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_an_array_of_tables_is_one_target_per_entry(tmp_path: Path) -> None:
     targets = read(tmp_path, SEVERAL)
     assert [t.package for t in targets] == [
@@ -55,6 +59,7 @@ def test_an_array_of_tables_is_one_target_per_entry(tmp_path: Path) -> None:
     assert targets[1].python == "out/b", "a key of the second entry was lost"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_a_flag_overrides_the_only_entry(tmp_path: Path) -> None:
     (target,) = read(tmp_path, SINGLE, "--package", "other.pkg", "--diagrams-out", "docs")
     assert (target.package, target.diagrams) == ("other.pkg", "docs"), "flags did not apply"
@@ -63,6 +68,7 @@ def test_a_flag_overrides_the_only_entry(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_flags_alone_make_a_target_when_there_is_no_table(tmp_path: Path) -> None:
     (target,) = read(tmp_path, None, "--schema", "m.yaml", "--package", "p.domain.generated")
     assert target == GenerationTarget(schema_file="m.yaml", package="p.domain.generated"), (
@@ -107,6 +113,7 @@ def test_the_components_are_written_unless_an_entry_switches_them_off(tmp_path: 
     assert (default.openapi, quiet.openapi) == (True, False), "on by default, off by the entry"
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 def test_the_regenerate_command_is_read_from_its_toml_key(tmp_path: Path) -> None:
     (named,) = read(tmp_path, SINGLE + 'regenerate-command = "make generate-models"\n')
     (unnamed,) = read(tmp_path, SINGLE)
@@ -121,6 +128,11 @@ def test_a_regenerate_command_that_is_not_a_string_is_an_error_naming_the_toml_k
         read(tmp_path, SINGLE + "regenerate-command = 3\n")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "an entry that still declares its kind",
+)
 @pytest.mark.parametrize("literal", ['"domain"', '"technical"', '"access"', "1", "[]"])
 def test_an_entry_that_declares_a_kind_is_refused_naming_the_key(
     tmp_path: Path, literal: str
@@ -130,11 +142,17 @@ def test_an_entry_that_declares_a_kind_is_refused_naming_the_key(
         read(tmp_path, SINGLE + f"kind = {literal}\n")
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_kind_spelt_target_kind_is_refused_naming_the_key(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="target_kind"):
         read(tmp_path, SINGLE + 'target_kind = "technical"\n')
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a target without a kind"
+)
 def test_the_toy_librarys_table_declares_no_kind() -> None:
     """Spec "a target without a kind": the table is read, and the model has no kind to hold."""
     targets = read_targets(TOY / "pyproject.toml")
@@ -143,6 +161,9 @@ def test_the_toy_librarys_table_declares_no_kind() -> None:
     assert not any(hasattr(t, "target_kind") for t in targets), "a target still holds a kind"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
 def test_reseeds_is_read_from_its_toml_key_and_is_no_flag(tmp_path: Path) -> None:
     (declared,) = read(tmp_path, SINGLE + "reseeds = true\n")
     (silent,) = read(tmp_path, SINGLE)
@@ -178,6 +199,7 @@ def test_a_regenerate_command_that_is_blank_multiline_or_backticked_is_refused(
         read(tmp_path, SINGLE + f"regenerate-command = {json.dumps(command)}\n")
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 def test_make_generate_models_is_an_accepted_regenerate_command(tmp_path: Path) -> None:
     (target,) = read(tmp_path, SINGLE + 'regenerate-command = "make generate-models"\n')
     assert target.regenerate_command == "make generate-models", "a plain command was refused"
@@ -192,6 +214,7 @@ def test_the_regenerate_command_flag_is_refused_by_the_parser(
     assert "--regenerate-command" in capsys.readouterr().err, "the flag is not named"
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 def test_each_row_of_several_entries_keeps_its_own_regenerate_command(tmp_path: Path) -> None:
     first, second = read(
         tmp_path,
@@ -203,6 +226,9 @@ def test_each_row_of_several_entries_keeps_its_own_regenerate_command(tmp_path: 
     assert (first.regenerate_command, second.regenerate_command) == ("x", None), "rows mixed up"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_row_with_the_aliased_keys_sets_the_fields(tmp_path: Path) -> None:
     """TC-45: `regenerate-command` is the model's own alias; `schema` too (D-52)."""
     (target,) = read(tmp_path, SINGLE + 'regenerate-command = "make g"\n')
@@ -214,6 +240,9 @@ def test_a_row_with_the_aliased_keys_sets_the_fields(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_schema_is_an_alias_and_kind_is_none_not_entries_of_a_key_map() -> None:
     """TC-45: `schema` is the alias of `schema_file` (D-52), not a key map; `kind` is no key at all (TC-01c)."""
     aliases = {name: field.alias for name, field in GenerationTarget.model_fields.items()}
@@ -222,6 +251,9 @@ def test_schema_is_an_alias_and_kind_is_none_not_entries_of_a_key_map() -> None:
     assert not hasattr(config, "FIELD_OF_TOML_KEY"), "the key map outlived the aliases"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_row_naming_a_field_whose_alias_differs_is_refused_with_todays_text(
     tmp_path: Path,
 ) -> None:
@@ -233,6 +265,9 @@ def test_a_row_naming_a_field_whose_alias_differs_is_refused_with_todays_text(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_bad_regenerate_command_names_the_alias_not_the_field(tmp_path: Path) -> None:
     """TC-47: the message names the TOML key `regenerate-command`."""
     with pytest.raises(ConfigError) as refused:
@@ -289,6 +324,7 @@ TOOLKIT_OWNER_CASES = [
 ]
 
 
+@pytest.mark.spec("rp-generation", "The toolkit's TypeScript has one owner in a project")
 @pytest.mark.parametrize(("toml", "words"), TOOLKIT_OWNER_CASES)
 def test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries(
     tmp_path: Path, toml: str, words: list[str] | None
@@ -304,18 +340,27 @@ def test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries(
     assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project file"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", "the docs flag")
 def test_t13_docs_out_sets_the_docs_folder_of_the_only_entry(tmp_path: Path) -> None:
     (target,) = read(tmp_path, SINGLE, "--docs-out", "pages")
     assert target.docs == "pages", "the flag did not set docs"
     assert (target.schema_file, target.typescript) == ("m.yaml", "web"), "other keys kept"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Each artefact goes to its declared place",
+    "the reference fragments from the table",
+    confidence="medium",
+    part=True,
+)
 def test_t13_docs_is_read_from_its_toml_key(tmp_path: Path) -> None:
     toml = '[tool.rp-generate]\nschema = "m.yaml"\npackage = "p.domain.generated"\ndocs = "pages"\n'
     (target,) = read(tmp_path, toml)
     assert target.docs == "pages", "the docs key was not read"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="--docs-out"):
         read(tmp_path, SEVERAL, "--docs-out", "pages")

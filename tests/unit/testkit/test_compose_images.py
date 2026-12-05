@@ -9,6 +9,8 @@ import yaml
 
 import rdf_persistence.testkit.containers as containers_package
 
+pytestmark = pytest.mark.spec("rp-developer-checks", "The checks give the same answer on every run")
+
 _COMPOSE = Path(containers_package.__file__).parent / "compose.yaml"
 _DIGEST_REFERENCE = r"^[^@\s]+@sha256:[0-9a-f]{64}$"
 _DIGEST = "a" * 64
@@ -42,6 +44,9 @@ services:
 )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The checks give the same answer on every run", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("compose", "expected"),
     [

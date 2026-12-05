@@ -10,7 +10,16 @@ from rdf_persistence.migrations.services.migrations import (
 )
 from tests.unit.migrations.migration_steps import SCHEMA, put, refused
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder"
+)
 
+
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_files_form_one_line_in_order(tmp_path):  # TC-20
     put(tmp_path, "2", "3")
     put(tmp_path, "1", "2")
@@ -20,10 +29,18 @@ def test_files_form_one_line_in_order(tmp_path):  # TC-20
     assert steps == [("1", "2"), ("2", "3")], "the migrations in order"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_with_no_file_the_chain_is_the_current_version_alone(tmp_path):  # TC-20
     assert load_chain(tmp_path, SCHEMA, "1") == (("1",), ()), "one version, no migration"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_the_lock_file_and_other_files_are_ignored(tmp_path):
     put(tmp_path, "1", "2")
     (tmp_path / "schema.lock.json").write_text("{}", encoding="utf-8")
@@ -35,6 +52,9 @@ def test_a_missing_folder_is_refused_naming_it(tmp_path):
     assert "nowhere" in refused(tmp_path / "nowhere", "1"), "the folder is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", "a chain that forks"
+)
 @pytest.mark.parametrize(
     ("first", "second", "current"),
     [
@@ -77,6 +97,9 @@ def test_a_file_leaving_the_current_version_is_refused(tmp_path):  # TC-21
     assert "2__3.yaml" in refused(tmp_path, "2"), "the file leaving the current version is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", "a chain that forks"
+)
 def test_two_files_for_one_step_are_refused_naming_both(tmp_path):  # TC-21
     put(tmp_path, "1", "2")
     put(tmp_path, "1", "2", name="1__2_again.yaml")
@@ -98,11 +121,17 @@ def test_a_file_name_that_differs_from_its_fields_is_refused(tmp_path):
     assert "one_to_two.yaml" in refused(tmp_path, "2"), "the misnamed file is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_the_name_writes_each_odd_character_as_underscore(tmp_path):
     put(tmp_path, "1.0/beta", "2", name="1.0_beta__2.yaml")
     assert load_chain(tmp_path, SCHEMA, "2")[0] == ("1.0/beta", "2"), "the fields are the truth"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("old", "new", "name"),
     [
@@ -123,6 +152,11 @@ def test_a_file_that_fails_its_checks_is_refused_naming_file_and_step(tmp_path):
     assert "draft" in message, "the step is named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_first_version_of_a_chain(tmp_path):
     put(tmp_path, "1", "2")
     put(tmp_path, "2", "3")
@@ -130,6 +164,11 @@ def test_the_first_version_of_a_chain(tmp_path):
     assert first_version(chain) == "1", "the oldest version"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_migrations_pending_from_a_version(tmp_path):
     put(tmp_path, "1", "2")
     put(tmp_path, "2", "3")
@@ -140,5 +179,10 @@ def test_the_migrations_pending_from_a_version(tmp_path):
     assert pending_from(chain, "9") is None, "a version the chain does not know"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_first_version_of_a_chain_with_no_file_is_the_current_one():
     assert first_version((("4",), ())) == "4", "a chain of one"

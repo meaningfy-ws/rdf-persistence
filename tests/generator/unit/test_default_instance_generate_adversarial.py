@@ -13,6 +13,8 @@ import pytest
 
 from rdf_persistence_generation.cli import main
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 HEAD = """id: https://example.org/ns/{name}
 name: {name}
 title: {name}

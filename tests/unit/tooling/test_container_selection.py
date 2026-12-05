@@ -4,6 +4,8 @@ import pytest
 
 from tests.conftest import TESTS_ROOT_DIR, markers_for_path
 
+pytestmark = pytest.mark.spec("rp-generation", "The generator has its own test pyramid")
+
 ROOT = TESTS_ROOT_DIR.as_posix()
 
 

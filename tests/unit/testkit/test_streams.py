@@ -17,6 +17,8 @@ from fastapi.responses import StreamingResponse
 from rdf_persistence.api.entrypoints.service import LIFESPAN_STARTED
 from rdf_persistence.testkit import OpenedStream, StreamEvent, open_event_stream
 
+pytestmark = pytest.mark.spec("rp-testkit", "The testkit opens a tenant's event stream in-process")
+
 GENERATED_MODULE = "rdf_persistence.testkit.generated.rp_testkit"
 URL = "http://test/books/rp-events"
 SSE = b"text/event-stream"
@@ -127,12 +129,22 @@ async def test_header_names_are_lower_case_and_a_repeated_name_is_joined() -> No
     assert opened.headers["set-cookie"] == "a=1, b=2"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "the server ends the stream early",
+)
 async def test_a_stream_the_server_ends_early_returns_the_events_so_far() -> None:
     app = serving(b"id: 1\n\n", ends=True)
     opened = await open_event_stream(app, URL, events=3, timeout=3.0)
     assert [e.id for e in opened.events] == ["1"], "fewer than asked, no TimeoutError"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "an app that fails after the head",
+)
 async def test_an_app_that_raises_after_the_head_returns_what_came() -> None:
     async def failing_late(scope, receive, send) -> None:
         await send(head())
@@ -271,6 +283,11 @@ class Lifespan:
             return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "the lifespan runs only when it is not running",
+)
 async def test_the_lifespan_is_entered_and_left_once_when_the_flag_is_absent() -> None:
     plain = Lifespan()
     opened = await open_event_stream(plain.app, URL, events=1, timeout=3.0)
@@ -278,6 +295,11 @@ async def test_the_lifespan_is_entered_and_left_once_when_the_flag_is_absent() -
     assert opened.events == [StreamEvent(data="1:-")], "the request ran inside the lifespan"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "the lifespan runs only when it is not running",
+)
 async def test_the_lifespan_is_not_entered_when_the_flag_says_it_runs() -> None:
     plain = Lifespan()
     setattr(plain.app.state, LIFESPAN_STARTED, True)
@@ -292,6 +314,11 @@ async def test_the_state_the_lifespan_yields_reaches_the_request() -> None:
     assert opened.events == [StreamEvent(data="1:v")]
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "a lifespan start-up longer than the timeout",
+)
 async def test_a_lifespan_start_up_longer_than_the_timeout_does_not_raise() -> None:
     """215-W2b: the lifespan is entered outside ``timeout``, so a slow start-up is not a timeout.
 

@@ -1,11 +1,15 @@
 """``ServiceKit.aggregates_with`` against Fuseki: the read by slot value keeps a shared subject in each aggregate (RISK-11)."""
 
+import pytest
+
 from rdf_persistence.access.domain.generated.rp_access import Action
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy_service import ToyService
 from tests.unit.api.aggregates_with_scene import author_at, book_at, share_a_chapter
 
 from .conftest import make_tenant
+
+pytestmark = pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value")
 
 
 async def test_two_books_sharing_a_chapter_each_keep_it_against_fuseki(toy: ToyService, client):

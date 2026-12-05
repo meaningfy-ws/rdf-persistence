@@ -38,6 +38,10 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
+
 B1, B2, B3 = (book_iri(n) for n in (1, 2, 3))
 S1 = shelf_iri(1)
 VIEW = load_schema(TOY_SCHEMA)
@@ -106,6 +110,9 @@ async def test_the_readable_referrers_are_those_the_caller_may_read(rules, sessi
     assert await ada.readable_referrers(S1, rows) == {B1, B2}, "ada may read both"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "the client follows a referrer"
+)
 async def test_a_listed_referrer_carries_the_address_it_is_served_at(ada, session):  # E9
     await put_book(session, B1, shelf=S1)
 
@@ -117,6 +124,11 @@ async def test_a_listed_referrer_carries_the_address_it_is_served_at(ada, sessio
     assert f"{TENANT}/{row.referrer_rp_path}/{row.referrer_id}" == B1, "together they are its IRI"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_no_rows_have_no_readable_referrers(ada):
     assert await ada.readable_referrers(S1, []) == set()
 
@@ -133,6 +145,11 @@ async def test_a_comment_seen_in_its_thread_is_readable_and_one_not_seen_is_not(
     assert unseen in await ada.readable_referrers(B2, rows), "the audience sees its own"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_a_comment_is_not_readable_by_a_right_to_read_it_as_an_aggregate(
     rules, session, ada
 ):  # PD-9: judged by its thread, not by may

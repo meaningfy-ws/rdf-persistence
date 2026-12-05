@@ -30,6 +30,29 @@ from tests.toy_service import (
     principal_of,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "a deep read of three levels"
+)
+SPEC_SCENARIOS = {
+    "A member deleted since it was named is left out": pytest.mark.spec(
+        "rp-service-api", "The router serves a collection's members", "a deleted member"
+    ),
+    "A plain read lists what the shelf itself holds": pytest.mark.spec(
+        "rp-service-api", "The router serves a collection's members", "a shelf's own members"
+    ),
+    "Reading the members needs the right to read the shelf": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves a collection's members",
+        "the read right on the collection",
+    ),
+    "The counts are those of the whole walk on every page": pytest.mark.spec(
+        "rp-service-api", "The router serves a collection's members", "paging after the walk"
+    ),
+    "What the reader may not read is counted, never shown": pytest.mark.spec(
+        "rp-service-api", "The router serves a collection's members", "a hidden member", part=True
+    ),
+}
+
 scenarios("collection_members.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader

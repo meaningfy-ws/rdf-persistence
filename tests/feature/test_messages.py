@@ -64,6 +64,68 @@ from tests.toy import (
 )
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "A command goes to the nearest handler", "a standard command without a handler"
+)
+SPEC_SCENARIOS = {
+    "A change in batches records one activity per batch": pytest.mark.spec(
+        "rp-messages",
+        "A command's record carries only its own statements",
+        "a batched unit of work",
+    ),
+    "A change that adds one book and removes another is one plain activity": pytest.mark.spec(
+        "rp-messages",
+        "Every commit records one activity with its PROV events",
+        "a commit of mixed changes",
+    ),
+    "A command cannot be recorded twice": pytest.mark.spec(
+        "rp-messages", "Activity records are kept", "a reused activity IRI"
+    ),
+    "A command that keeps sending itself is stopped": pytest.mark.spec(
+        "rp-messages", "Messages raised while handling stay bounded", "a loop"
+    ),
+    "A command that names another principal is refused": pytest.mark.spec(
+        "rp-messages", "The toolkit fills the provenance of a command", "a forged principal"
+    ),
+    "A command's record cannot state facts about another resource": pytest.mark.spec(
+        "rp-messages",
+        "A command's record carries only its own statements",
+        "a statement about another resource",
+    ),
+    "A commit that looked like a conflict is recorded but not announced": pytest.mark.spec(
+        "rp-messages",
+        "One message per commit reaches observers along the class hierarchy",
+        "a false conflict",
+    ),
+    "A failing observer does not stop the next one": pytest.mark.spec(
+        "rp-messages",
+        "One message per commit reaches observers along the class hierarchy",
+        "a failing observer",
+    ),
+    "A refused change leaves no record": pytest.mark.spec(
+        "rp-messages", "Every commit records one activity with its PROV events", "a refused commit"
+    ),
+    "A removed book keeps its record": pytest.mark.spec(
+        "rp-messages", "Activity records are kept", "a removed book"
+    ),
+    "A replaced book is recorded as one replacement": pytest.mark.spec(
+        "rp-messages", "Every commit records one activity with its PROV events", "a generic replace"
+    ),
+    "A used-up record cannot serve a second change": pytest.mark.spec(
+        "rp-messages", "A command's record carries only its own statements", "a spent record"
+    ),
+    "An approval without its own handler is run as a transition": pytest.mark.spec(
+        "rp-messages",
+        "A command goes to the nearest handler",
+        "an extension without its own handler",
+    ),
+    "An observer of transitions hears an approval": pytest.mark.spec(
+        "rp-messages",
+        "One message per commit reaches observers along the class hierarchy",
+        "a specialised transition",
+    ),
+}
+
 scenarios("messages.feature")
 
 VIEW = load_schema(TOY_SCHEMA)

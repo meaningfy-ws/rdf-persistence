@@ -8,6 +8,8 @@ from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.domain.exceptions import Forbidden
 from tests.toy import caller
 
+pytestmark = pytest.mark.spec("rp-access", "Application data is decided by global roles")
+
 DEFINITIONS = [
     RoleDefinition(role="admin", level=RoleLevel.SYSTEM, actions=[Action.READ]),
     RoleDefinition(role="app-editor", level=RoleLevel.SYSTEM, actions=[Action.READ, Action.MODIFY]),

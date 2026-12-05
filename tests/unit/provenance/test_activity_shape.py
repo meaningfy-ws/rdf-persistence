@@ -26,6 +26,10 @@ from tests.unit.activity_helpers import (
     with_class_iris_expanded,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events"
+)
+
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
 BOOK_CLASS = "https://example.org/ns/library#Book"
 A = "urn:uuid:7a1e1d6e-2f0b-4c57-9a52-2f2f5d1f6a10"
@@ -134,12 +138,14 @@ def test_tc11_the_mapper_writes_the_same_graph_but_the_ancestor_type(model: Acti
     assert_isomorphic(without_ancestor_type(model, stored(model)), mapped(model))
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 @EVERY_ACTIVITY
 def test_tc12_the_json_of_the_model_expands_to_the_mapped_graph(model: Activity) -> None:
     graph = toy().graph_of(model, type(model).__name__)
     assert_isomorphic(mapped(model), graph)
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 @EVERY_ACTIVITY
 def test_tc13_the_framed_graph_compacts_to_the_model_once_compact_iris_are_expanded(
     model: Activity,
@@ -161,6 +167,9 @@ def test_tc17_a_generation_without_an_entity_class_has_no_such_triple() -> None:
     assert list(graph.triples((None, URIRef(f"{RP}entityClass"), None))) == [], "no entityClass"
 
 
+@pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events", confidence="medium"
+)
 def test_the_vocabulary_names_the_pd3_terms() -> None:
     assert {
         str(t)

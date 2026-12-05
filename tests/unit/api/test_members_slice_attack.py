@@ -29,6 +29,10 @@ from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
 )
 from tests.unit.collaboration.collaboration_data import cascade_put
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
+
 WATCHED = "members-watched"
 
 

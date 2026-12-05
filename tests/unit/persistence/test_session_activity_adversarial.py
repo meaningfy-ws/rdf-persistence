@@ -75,6 +75,10 @@ from tests.unit.activity_helpers import (
     ticking,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events"
+)
+
 Y = "urn:uuid:5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c002"
 EVE = "https://example.org/people/eve"
 ALL_QUADS = "SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } }"
@@ -182,6 +186,9 @@ async def test_commit_too_large_sends_nothing_and_records_nothing(store, session
     assert await activities(store) == [], "no activity"
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", "a batched unit of work"
+)
 async def test_batches_record_one_activity_per_batch_and_a_failed_batch_none(store, session):
     # PD-8: a batch is its own transaction. After a failure, the stored roots and the records agree.
     unit = UnitOfWork(session, toy_mapper_limited(2))
@@ -227,6 +234,11 @@ async def test_a_remove_of_a_root_another_writer_removed_records_and_publishes_n
         )
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    "a false conflict",
+)
 async def test_an_overwritten_commit_is_recorded_not_published_and_conflicts(store):
     # Error matrix: applied, but the confirming ASK is false -> recorded and not published.
     hook = Hook()
@@ -247,6 +259,7 @@ async def test_an_overwritten_commit_is_recorded_not_published_and_conflicts(sto
         assert hook.calls == [], "nothing was published"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_an_overtaken_commit_that_applied_is_published_with_the_activity_it_recorded(store):
     # D-6 a: publish exactly what is recorded.
     hook = Hook()
@@ -256,6 +269,7 @@ async def test_an_overtaken_commit_that_applied_is_published_with_the_activity_i
     assert ours[0].id in [a.id for a in await activities(store)], "and it is stored"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_an_overtaken_commit_of_a_session_that_does_not_record_is_not_published(
     store, caplog
 ):
@@ -289,6 +303,7 @@ async def test_a_served_commit_overwritten_before_the_ask_still_names_its_graph_
         assert X in [a.id for a in await activities(store)], "and the record exists"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_a_commit_serving_an_id_taken_while_the_first_request_ran_writes_nothing(store):
     # PD-8, race: between the first commit's update and its ASK, a second commit serves the same id.
     async with opened(store) as session, opened(store) as other:
@@ -312,6 +327,7 @@ async def test_a_commit_serving_an_id_taken_while_the_first_request_ran_writes_n
         assert [a.id for a in await activities(store)].count(X) == 1, "one record of X"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_two_served_commits_with_one_id_at_once_let_exactly_one_win(store):
     async with opened(store) as one, opened(store) as two:
         results = await asyncio.gather(
@@ -330,6 +346,7 @@ async def test_two_served_commits_with_one_id_at_once_let_exactly_one_win(store)
 # -- the id guard and its diagnosis ----------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_a_served_commit_of_a_taken_id_leaves_the_whole_dataset_as_it_was(store, session):
     # PD-8: nothing at all (no aggregate graph, no registry entry, no key).
     async with opened(store, keys=KEYS) as keyed:
@@ -340,6 +357,7 @@ async def test_a_served_commit_of_a_taken_id_leaves_the_whole_dataset_as_it_was(
         assert await quads(store) == before, "not a statement more or less"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_a_taken_id_and_a_stale_version_report_the_stale_version(store, session):
     v1 = await session.add_graph(B1, book(B1))
     await session.replace_graph(B1, book(B1), v1, served=served())
@@ -379,6 +397,7 @@ async def test_an_id_with_text_that_could_change_the_request_sends_nothing(store
     assert await quads(store) == before, "nothing stored"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_ids_that_are_not_a_urn_uuid_are_refused_before_a_transaction_opens(store, session):
     for bad in (B1, TENANT, str(PROVENANCE), "URN:UUID:" + X[9:], "", "urn:uuid"):
         with pytest.raises(ValueError, match="urn:uuid"):
@@ -465,6 +484,7 @@ async def test_a_replace_of_a_root_with_several_types_invalidates_the_first_sort
 # -- forgery and unchecked input ----------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "The toolkit fills the provenance of a command")
 async def test_the_session_overwrites_the_slots_it_fills_on_a_command_that_carries_them(
     store, session
 ):
@@ -489,6 +509,11 @@ async def test_the_session_overwrites_the_slots_it_fills_on_a_command_that_carri
     assert found.ended_at_time.year == 2026, "its times"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "A command's record carries only its own statements",
+    "a statement about another resource",
+)
 async def test_a_served_with_statements_about_another_subject_writes_none_of_them(store, session):
     # PD-3 / PD-8: a Served is the command's own statements; the activity and its parts are the
     # only subjects of the provenance graph.
@@ -511,6 +536,7 @@ async def test_a_served_with_statements_about_another_subject_writes_none_of_the
     )
 
 
+@pytest.mark.spec("rp-messages", "The toolkit fills the provenance of a command")
 async def test_a_served_with_a_session_filled_statement_cannot_add_a_second_principal(
     store, session
 ):
@@ -523,6 +549,7 @@ async def test_a_served_with_a_session_filled_statement_cannot_add_a_second_prin
     assert {*stored.objects(URIRef(X), v.ASSOCIATED_WITH)} == {URIRef(ADA)}, "ADA only"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_a_served_with_odd_types_still_records_the_standard_class_it_names(store, session):
     # Served.types is unchecked text the caller names; pin what lands, so a change is seen.
     types = [URIRef("https://example.org/x/Odd"), v.ACTIVITY]
@@ -539,6 +566,7 @@ async def test_a_huge_served_triple_list_commits_whole_or_not_at_all(store, sess
     assert len([*stored.objects(URIRef(X), URIRef("https://example.org/x/n"))]) == 1500, "all kept"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_a_command_class_the_schema_does_not_know_is_refused_as_not_an_activity():
     # Mapper.served: "Raises ValueError: command is no activity".
     class Stranger(Activity):
@@ -553,11 +581,15 @@ async def test_a_command_whose_id_is_an_aggregate_iri_is_refused_by_the_mapper()
         toy_mapper().served(Add(id=B1))
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_a_served_whose_id_is_urn_uuid_but_no_uuid_is_refused():
     with pytest.raises(ValueError, match="uuid"):
         Served(Add(id="urn:uuid:not-a-uuid"), [], [v.ADD, v.ACTIVITY])
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_served_given_to_a_session_that_neither_records_nor_has_a_hook_is_refused(store):
     async with opened(store, record_activities=False) as session:
         with pytest.raises(ValueError, match="records activities"):
@@ -573,6 +605,9 @@ def test_the_types_of_an_activity_class_come_from_the_metamodel():
         v.activity_types("Principal")
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", "a spent record"
+)
 async def test_a_served_is_spent_by_a_refused_commit_and_a_retry_needs_a_new_one(store, session):
     v1 = await session.add_graph(B1, book(B1))
     await session.replace_graph(B1, book(B1), v1)
@@ -588,6 +623,9 @@ async def test_a_served_is_spent_by_a_refused_commit_and_a_retry_needs_a_new_one
 # -- the hook -----------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_hook_that_is_cancelled_lets_the_cancellation_through_and_the_commit_stands(store):
     async def cancelled(activity, session) -> None:
         raise asyncio.CancelledError
@@ -599,6 +637,9 @@ async def test_a_hook_that_is_cancelled_lets_the_cancellation_through_and_the_co
         assert (await session.get_graph(B1))[2], "and so was the book"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_hook_that_commits_on_its_own_session_is_recorded_and_published_once_each(store):
     calls: list[str] = []
 
@@ -615,6 +656,9 @@ async def test_a_hook_that_commits_on_its_own_session_is_recorded_and_published_
     )
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_hook_that_changes_its_activity_changes_neither_the_record_nor_the_command(store):
     seen: list[Activity] = []
 
@@ -633,6 +677,9 @@ async def test_a_hook_that_changes_its_activity_changes_neither_the_record_nor_t
     assert command.activity.was_associated_with is None, "and no principal"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_slow_hook_holds_up_its_own_commit_and_no_other_writer(store):
     entered, release = asyncio.Event(), asyncio.Event()
 
@@ -650,6 +697,9 @@ async def test_a_slow_hook_holds_up_its_own_commit_and_no_other_writer(store):
     assert len(await activities(store)) == 2, "both commits recorded"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_hook_failure_is_logged_with_the_activity_iri_and_the_next_commit_is_published(
     store, caplog
 ):
@@ -672,6 +722,7 @@ async def test_a_hook_failure_is_logged_with_the_activity_iri_and_the_next_commi
 # -- isolation ----------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_the_provenance_graph_is_in_no_listing_no_referrer_no_head_no_key_scan(store):
     async with opened(store, listings=Listings(load_schema(TOY_SCHEMA))) as session:
         await _isolation(store, session)
@@ -692,6 +743,7 @@ async def _isolation(store: FakeStore, session: Session) -> None:
     assert B1 not in await session.find(Book), "the removed book is not found"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 @pytest.mark.parametrize("graph", [str(PROVENANCE), f"{PROVENANCE}/.well-known/genid/1"])
 async def test_the_provenance_graph_cannot_be_written_as_an_aggregate(store, session, graph):
     await session.add_graph(B1, book(B1))
@@ -701,6 +753,7 @@ async def test_the_provenance_graph_cannot_be_written_as_an_aggregate(store, ses
     assert await quads(store) == before, "nothing changed"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_a_sweep_that_removes_everything_old_keeps_the_provenance_graph():
     world = await make_world(Iris(SETTINGS), SETTINGS)
     provenance = world.iris.provenance(world.tenant)
@@ -711,6 +764,9 @@ async def test_a_sweep_that_removes_everything_old_keeps_the_provenance_graph():
     assert len(before) >= 2, "there was something to keep"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_session_that_does_not_record_still_hands_its_hook_the_activity(store):
     # PD-9 / PD-10: the hook is independent of the record.
     hook = Hook()
@@ -728,6 +784,7 @@ async def test_a_session_that_does_not_record_does_not_guard_the_id(store):
     assert len(await stored_graph(store, PROVENANCE)) == 0, "no guard, no record"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_the_provenance_graph_of_one_tenant_never_receives_another_tenants_activity(store):
     other_tenant = "https://example.org/libraries/other"
     b = f"{other_tenant}/books/00000000-0000-0000-0000-000000000001"

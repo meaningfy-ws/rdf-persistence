@@ -14,6 +14,10 @@ from rdf_persistence import Page
 from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.listing_shelf import Shelf
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping", confidence="medium"
+)
+
 CLASS_LOOP = "class"
 BAD_QUERY = "bad-query"
 IRI_ORDER = ("Dune", "Emma", "Ulysses", "Candide", "Beloved")
@@ -49,6 +53,7 @@ class TestListingCursor:
             pages.append(await self.page(shelf, f"{query}&cursor={pages[-1].next_cursor}"))
         return pages, [item["label"] for page in pages for item in page.items]
 
+    @pytest.mark.spec("rp-service-api", "A listing pages by cursor", "two pages by cursor")
     async def test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit(
         self, shelf: Shelf
     ) -> None:
@@ -70,10 +75,16 @@ class TestListingCursor:
         assert walked == await shelf.labels("fields=&limit=5&sort=-label"), "the one page's order"
         assert sorted(walked) == sorted(IRI_ORDER), "every book, none twice"
 
+    @pytest.mark.spec(
+        "rp-service-api", "A listing pages by cursor", "a full-body listing has no cursor"
+    )
     async def test_a_full_body_listing_carries_no_cursor(self, shelf: Shelf) -> None:
         answer = (await shelf.page_of("limit=3")).json()
         assert "next_cursor" not in answer, "the page holds b1 to b3 as full bodies and no cursor"
 
+    @pytest.mark.spec(
+        "rp-service-api", "A listing pages by cursor", "the same query in another order"
+    )
     async def test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor(
         self, shelf: Shelf
     ) -> None:
@@ -83,6 +94,7 @@ class TestListingCursor:
         )
         assert len(later.items) == 1, "the third fiction book follows"
 
+    @pytest.mark.spec("rp-service-api", "A listing pages by cursor", "a cursor from another query")
     @pytest.mark.parametrize(
         "query",
         [

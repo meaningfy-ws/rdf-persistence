@@ -8,7 +8,10 @@ from rdf_persistence.core.domain.exceptions import Conflict, NotFound, StoreUnav
 from rdf_persistence.testkit import FakeFileStore, no_network  # noqa: F401  (fixture)
 from rdf_persistence.testkit.file_store_conformance import CASES, run_case
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", confidence="medium")
 
+
+@pytest.mark.spec("rp-testkit", "Consumers test without servers")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_fake_file_store_conforms(case, no_network):  # noqa: F811
     await run_case(case, FakeFileStore())

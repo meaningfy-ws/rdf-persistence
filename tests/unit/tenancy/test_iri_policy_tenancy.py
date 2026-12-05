@@ -7,6 +7,7 @@ their own. Nothing is read or written at the default ``{tenant}/access|meta|regi
 import re
 from uuid import uuid4
 
+import pytest
 from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -30,6 +31,8 @@ from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, BOB, ROLES, caller, library_slots, toy_mapper, toy_rules
+
+pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 
 BASE = "https://example.org/"
 CREATOR = Principal(id=ADA)
@@ -74,6 +77,9 @@ async def tenancy_of(store: FakeStore, iris: Iris) -> Tenancy:
     return made
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", "the consumer's tenant"
+)
 async def test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_policy():
     store, iris = FakeStore(), Iris(SETTINGS)
     tenancy = await tenancy_of(store, iris)

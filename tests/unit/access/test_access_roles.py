@@ -13,6 +13,8 @@ from rdf_persistence.access.services.access import AccessRules, load_role_defini
 from rdf_persistence.core.domain.exceptions import InvalidGrant, InvalidRoleDefinition, UnknownRole
 from tests.toy import ROLES, TENANT, ban, book_iri, direct, graph_of, role
 
+pytestmark = pytest.mark.spec("rp-access", confidence="medium")
+
 BOOK = book_iri(1)
 BOOK_GRAPH = graph_of(BOOK)
 FOREIGN = "https://example.org/libraries/22222222-2222-4222-8222-222222222222"
@@ -69,6 +71,9 @@ def test_an_invalid_role_file_is_refused_and_the_error_names_the_entry(
         assert fragment in str(raised.value), f"the error should name {fragment!r}"
 
 
+@pytest.mark.spec(
+    "rp-access", "A caller learns the roles it holds on an aggregate", "a role name with a comma"
+)
 @pytest.mark.parametrize(
     ("name", "refused"),
     [("reader", False), ("app-editor", False), ("a,b", True), (",", True), ("a, b", True)],
@@ -105,6 +110,11 @@ print(definitions[0].role)
 """
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "The role definitions file is read as UTF-8 and refused whole when it cannot be",
+    "a non-ASCII role",
+)
 def test_a_non_ascii_role_is_read_as_utf8_whatever_the_locale(tmp_path):
     path = tmp_path / "roles.yaml"
     path.write_bytes("- {role: rédacteur, level: tenant, actions: [read]}\n".encode())
@@ -122,6 +132,11 @@ def test_a_non_ascii_role_is_read_as_utf8_whatever_the_locale(tmp_path):
     assert done.stdout.decode().strip() == "rédacteur", "the role keeps its accent"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "The role definitions file is read as UTF-8 and refused whole when it cannot be",
+    "bytes that are not UTF-8",
+)
 def test_bytes_that_are_not_utf8_are_an_invalid_role_definition(tmp_path):
     path = tmp_path / "roles.yaml"
     path.write_bytes(b"- {role: \xff, level: tenant, actions: [read]}\n")
@@ -130,6 +145,11 @@ def test_bytes_that_are_not_utf8_are_an_invalid_role_definition(tmp_path):
     assert "roles.yaml" in str(raised.value), "the error names the file"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "The role definitions file is read as UTF-8 and refused whole when it cannot be",
+    "a key given twice",
+)
 def test_a_key_given_twice_is_an_invalid_role_definition(tmp_path):
     path = tmp_path / "roles.yaml"
     path.write_text("- {role: a, role: b, level: tenant, actions: [read]}\n", encoding="utf-8")
@@ -227,6 +247,9 @@ def test_the_unknown_role_error_names_the_role():
         rules().validate_grants(grant_set(role("archivist")), TENANT)
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 def test_an_aggregate_role_is_granted_on_an_aggregate_graph_and_not_on_the_tenant(tmp_path):
     rules_with_curator = with_aggregate_roles(tmp_path)
     rules_with_curator.validate_grants(grant_set(role("curator", BOOK_GRAPH)), TENANT)
@@ -283,6 +306,9 @@ UNDEFINED_ROLES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-access", "Start-up reports grants that name undefined roles", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("given", "expected"),
     [(g, e) for _, g, e in UNDEFINED_ROLES],
@@ -304,6 +330,9 @@ ADMINISTERED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-access", "Start-up reports grants that name undefined roles", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("given", "expected"),
     [(g, e) for _, g, e in ADMINISTERED],

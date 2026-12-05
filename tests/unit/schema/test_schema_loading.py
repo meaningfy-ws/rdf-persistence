@@ -12,6 +12,8 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import apply_defaults
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 LIBRARY = Path(__file__).parents[2] / "fixtures" / "library"
 MODEL = Path(__file__).parents[3] / "rdf_persistence" / "model"
 

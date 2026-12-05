@@ -18,6 +18,12 @@ from tests.fixtures.library.domain.generated.books import StudyShelf
 from tests.toy import TENANT, TOY_SCHEMA, book_iri, dune, shelf_iri, toy_mapper
 from tests.unit.collaboration.collaboration_data import as_ada, guards, save, version_of
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a collection stored as a class and its parent is read as the class",
+)
+
 VIEW = load_schema(TOY_SCHEMA)
 CLASSES = collection_classes(VIEW)
 HOLDER = shelf_iri(1)

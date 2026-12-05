@@ -21,6 +21,8 @@ from rdf_persistence_generation.pipeline import Run, generate, render_step, stag
 
 from .golden import MANIFEST, project, read_manifest
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 VALID_PATHS = ["a.py", "a/b/c.py", ".hidden/x", "rdf_persistence/model/rp.yaml", "a..b/c", "..x"]
 INVALID_PATHS = ["", "/a", "../a", "a/../b", "a/..", "C:/a", "a\\b", "a//b", "./a", "a/", "."]
 INVALID_PATHS += ["s.yaml\n", "a\x00b", "a\tb", "a\x1fb", "a\x7fb", "\ra"]  # control characters
@@ -252,12 +254,18 @@ def test_the_generators_toolkit_roots_count_both_packages(folder: Path, expected
     assert is_toolkit_schema(folder, roots=TOOLKIT_ROOTS) is expected, f"{folder}"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The library never imports the generator", confidence="medium"
+)
 def test_the_library_alone_knows_only_itself() -> None:
     """TC-12 (PD-5): the library never names the generator."""
     assert is_toolkit_schema(PACKAGE_DIR / "model") is True, "the library's own schemas"
     assert is_toolkit_schema(GENERATOR_DIR / "model") is False, "the library knows no generator"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_every_served_schema_is_an_input_of_a_target_that_renders_typescript(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -297,6 +305,10 @@ def _side_files(folder: Path) -> None:
         (folder / name).write_text("[]\n", encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+)
 def test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows(
     tmp_path: Path,
 ) -> None:
@@ -309,6 +321,9 @@ def test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+)
 def test_t12_the_roles_files_are_those_beside_the_schema(tmp_path: Path) -> None:
     from rdf_persistence_generation import config
 
@@ -317,6 +332,11 @@ def test_t12_the_roles_files_are_those_beside_the_schema(tmp_path: Path) -> None
     assert names == ["m.roles.yaml", "other.roles.yaml"], "sorted, beside the schema only"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+    confidence="medium",
+)
 def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> None:
     from rdf_persistence_generation import config
 
@@ -325,6 +345,11 @@ def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> N
     assert config.WORKFLOWS_FOLDER == "workflows/", "the workflow folder keeps its slash"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+    part=True,
+)
 def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(
     tmp_path: Path,
 ) -> None:

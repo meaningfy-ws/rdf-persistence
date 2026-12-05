@@ -65,6 +65,8 @@ from tests.unit.collaboration.assignees_world import (
 )
 from tests.unit.collaboration.collaboration_data import REVIEW, VIEW, combined, version_of
 
+pytestmark = pytest.mark.spec("rp-workflow", "Losing read access releases an assignment")
+
 B1, B2 = book_iri(1), book_iri(2)
 REFUSED = "Refused"
 STEP = "rp.step"
@@ -187,6 +189,9 @@ CONFLICTS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "a root that keeps conflicting"
+)
 @pytest.mark.parametrize(
     ("conflicts", "left", "warnings"), [c[1:] for c in CONFLICTS], ids=[c[0] for c in CONFLICTS]
 )
@@ -240,6 +245,11 @@ async def test_a_retry_that_finds_nothing_to_release_stores_no_record_and_warns_
 # -- T3: what leaves a root, what skips it, what stops the release -----------------------------------
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Losing read access releases an assignment",
+    "the store goes away during the release",
+)
 async def test_a_store_that_is_gone_aborts_the_release_and_marks_the_span(
     store, world, spans, caplog
 ):  # T3
@@ -304,6 +314,9 @@ NOT_REFUSALS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-observability", "The toolkit's own work is traced", "a release that leaves an aggregate"
+)
 @pytest.mark.parametrize("error", [r[1] for r in REFUSALS], ids=[r[0] for r in REFUSALS])
 async def test_a_root_the_validator_refuses_is_left_and_the_next_is_released(
     store, world, spans, caplog, error
@@ -395,6 +408,7 @@ def refusing_by_label() -> tuple[AggregateValidators, list[bool]]:
     return AggregateValidators(VIEW, {"Book": [rule]}, TOY_SCHEMA.parent), on
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced", confidence="medium")
 async def test_two_refused_roots_are_both_left_and_the_span_names_the_first(
     store, world, spans, caplog
 ):  # T3, D-5: every root left is warned, the span's error.type is the first one's
@@ -417,6 +431,9 @@ async def test_two_refused_roots_are_both_left_and_the_span_names_the_first(
         ), "named for the first root left, not the last"
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 async def test_the_warning_has_no_traceback_and_no_tenant_data(store, world, spans, caplog):
     # rp-observability: a validator's text can quote tenant data; neither log nor span may carry it
     validators, armed = refusing_by_label()
@@ -457,6 +474,9 @@ async def test_a_key_conflict_leaves_the_root_without_a_retry(store, world, capl
         assert [r.__dict__.get("rp.resource") for r in warned(caplog)] == [B1], "the root is named"
 
 
+@pytest.mark.spec(
+    "rp-observability", "The toolkit's own work is traced", "a release that leaves nothing"
+)
 async def test_a_clean_release_leaves_a_span_with_no_error(store, world, spans):  # T3
     async with tenant(store, world) as session:
         await seeded(world, session, B1)
@@ -472,6 +492,9 @@ async def test_a_clean_release_leaves_a_span_with_no_error(store, world, spans):
 # -- T4, T5 ------------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Losing read access releases an assignment", "a workflow no longer assignable"
+)
 async def test_a_workflow_no_longer_assignable_still_has_its_assignees_released(store, world):  # T4
     async with tenant(store, world) as session:
         await seeded(world, session, B1)
@@ -482,6 +505,14 @@ async def test_a_workflow_no_longer_assignable_still_has_its_assignees_released(
         assert await assignees_of(session, B1) == frozenset({P2}), "the assignee who lost read goes"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "An assignee may read the aggregate", "a reader through a token role only"
+)
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignee may read the aggregate",
+    "a token-role reader who took the work is released",
+)
 async def test_a_reader_by_a_token_role_alone_is_refused_when_added_and_released_when_held(
     store, world
 ):  # T5

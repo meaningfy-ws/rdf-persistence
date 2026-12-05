@@ -10,12 +10,24 @@ model changed on purpose (collection-has-part, PD-10). The content is proved by 
 
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", "the combined shapes"
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "v0_6_0"
 GENERATED = ROOT / "rdf_persistence" / "core" / "domain" / "generated"
 LOCK = ROOT / "rdf_persistence" / "model" / "migrations" / "schema.lock.json"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Each domain module is generated in its theme",
+    "the combined shapes",
+    confidence="medium",
+)
 def test_the_combined_set_holds_the_four_artefact_kinds_in_core():
     assert (GENERATED / "shapes.ttl").is_file(), "the combined shapes stay in core"
     assert (GENERATED / "context.jsonld").is_file(), "the combined JSON-LD context stays in core"

@@ -9,6 +9,10 @@ from pydantic import ValidationError
 from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 
+pytestmark = pytest.mark.spec(
+    "rp-settings", "Settings can be read from the environment on request", confidence="medium"
+)
+
 
 def test_a_misspelt_group_is_ignored_and_the_default_stays() -> None:
     """The how-to says `RP_HTP__READ_TIMEOUT_SECONDS` is ignored without a message."""

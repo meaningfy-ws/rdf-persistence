@@ -16,6 +16,39 @@ from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import AUDIENCE, ISSUER
 from tests.toy_service import TENANT_BODY, ToyService, assert_problem
 
+pytestmark = pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a key published without its algorithm",
+)
+SPEC_SCENARIOS = {
+    "A shared-secret algorithm in the configuration": pytest.mark.spec(
+        "rp-identity",
+        "The token verifier follows the provider's signing algorithm",
+        "a shared-secret algorithm in the configuration",
+    ),
+    "A small clock skew": pytest.mark.spec(
+        "rp-identity",
+        "The token verifier follows the provider's signing algorithm",
+        "a small clock skew",
+    ),
+    "A token whose algorithm is not its key's": pytest.mark.spec(
+        "rp-identity",
+        "The token verifier follows the provider's signing algorithm",
+        "a token whose algorithm is not its key's",
+    ),
+    "An algorithm the library does not implement yet": pytest.mark.spec(
+        "rp-identity",
+        "The token verifier follows the provider's signing algorithm",
+        "an algorithm the library does not implement yet",
+    ),
+    "The provider rotates to another asymmetric key type": pytest.mark.spec(
+        "rp-identity",
+        "The token verifier follows the provider's signing algorithm",
+        "the provider rotates to another asymmetric key type",
+    ),
+}
+
 scenarios("token_algorithms.feature")
 
 KID = "provider-key"

@@ -43,6 +43,10 @@ from tests.unit.activity_helpers import (
     stored_graph,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events"
+)
+
 
 def shape(activity: Activity) -> dict:
     """The activity as plain values, parts compared without order (PD-4)."""
@@ -125,6 +129,11 @@ async def test_tc25_a_transaction_of_two_adds_records_one_add_with_two_generatio
     ), "one generation each"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "Every commit records one activity with its PROV events",
+    "a commit of mixed changes",
+)
 async def test_tc26_a_mixed_transaction_records_one_plain_activity(store, session):
     v1 = await session.add_graph(B1, book(B1))
     async with session.transaction() as transaction:
@@ -144,6 +153,9 @@ async def test_tc26_a_mixed_transaction_records_one_plain_activity(store, sessio
 # -- TC-27, TC-28: nothing is recorded when nothing is written ------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events", "a refused commit"
+)
 async def test_tc27_a_refused_replace_leaves_the_provenance_graph_as_it_was(store, session):
     v1 = await session.add_graph(B1, book(B1))
     await session.replace_graph(B1, book(B1), v1)
@@ -172,6 +184,7 @@ async def test_tc28_a_transaction_that_only_requires_a_graph_sends_nothing(store
 # -- TC-29 to TC-31, TC-40c: a served command -----------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "The toolkit fills the provenance of a command")
 async def test_tc29_a_served_command_is_the_activity_and_the_session_overwrites_its_principal(
     store, session
 ):
@@ -188,6 +201,7 @@ async def test_tc29_a_served_command_is_the_activity_and_the_session_overwrites_
     assert {*stored.objects(URIRef(X), RDF.type)} == {v.REPLACE, v.ACTIVITY}, "its types"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept", "a reused activity IRI")
 async def test_tc30_a_second_commit_under_the_same_activity_iri_is_a_conflict_naming_it(
     store, session
 ):
@@ -202,6 +216,7 @@ async def test_tc30_a_second_commit_under_the_same_activity_iri_is_a_conflict_na
     assert [a.id for a in await activities(store)].count(X) == 1, "one activity X"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_tc31_a_served_command_serves_one_transaction_and_the_second_sends_nothing(
     store, session
 ):
@@ -254,6 +269,9 @@ async def test_tc33_a_tenant_is_created_in_the_tenant_database_only_as_far_as_ac
 # -- TC-34 to TC-36: the hook ---------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_tc34_the_hook_gets_the_stored_record_and_the_session_once_after_the_commit(store):
     hook = Hook()
     async with opened(store, on_commit=hook) as session:
@@ -267,6 +285,9 @@ async def test_tc34_the_hook_gets_the_stored_record_and_the_session_once_after_t
     assert shape(replace) == shape(stored), "equal to the record read through the mapper"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_tc35_a_hook_that_raises_is_logged_and_the_commit_stands(store, caplog):
     async def failing(activity: Activity, session: Session) -> None:
         raise RuntimeError("hook broke")
@@ -285,6 +306,9 @@ async def test_tc35_a_hook_that_raises_is_logged_and_the_commit_stands(store, ca
     assert "hook broke" in str(record.exc_info[1]), "the hook's"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_tc36_a_refused_commit_does_not_call_the_hook(store):
     hook = Hook()
     async with opened(store, on_commit=hook) as session:
@@ -296,6 +320,9 @@ async def test_tc36_a_refused_commit_does_not_call_the_hook(store):
     assert len(hook.calls) == calls, "no call for the refused commit"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_hook_is_not_called_when_the_request_failed_in_the_store(store):
     hook = Hook()
     async with opened(store, on_commit=hook) as session:
@@ -352,6 +379,7 @@ async def test_tc39_a_replace_of_the_tenant_root_records_the_tenant_iri_as_the_e
     assert [e[0] for e in events(replace.invalidations)] == [TENANT], "invalidated too"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept")
 async def test_tc40_a_restored_tenant_carries_the_activities_of_the_original():
     world = await make_world(Iris(SETTINGS), SETTINGS, BASE_STAMPS)
     for _ in range(2):  # with the creation of the tenant, three activities
@@ -382,6 +410,9 @@ async def test_tc40_a_restored_tenant_carries_the_activities_of_the_original():
     )
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_tc40a_a_root_with_no_type_has_no_entity_class_and_the_hook_gets_a_valid_model(store):
     hook = Hook()
     async with opened(store, on_commit=hook) as session:
@@ -454,6 +485,11 @@ def shelving(note: str = "top shelf") -> Served:
     return toy_mapper().served(ShelveBooks(id=COMMAND_ID, shelf_note=note))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "a commit under an activity template",
+)
 async def test_a_commit_under_an_activity_template_records_its_activity_under_the_tenant(store):
     placed = f"{TENANT}/activity/{UUID_OF_COMMAND}"
     hook = Hook()
@@ -482,6 +518,7 @@ async def test_a_commit_under_an_activity_template_records_its_activity_under_th
     assert named == {placed}, "every generation names the placed IRI as its activity"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 async def test_every_invalidation_of_a_placed_activity_names_it(store):
     placed = f"{TENANT}/activity/{UUID_OF_COMMAND}"
     async with opened(store, iris=placing()) as session:
@@ -495,6 +532,7 @@ async def test_every_invalidation_of_a_placed_activity_names_it(store):
     assert {p.activity for p in parts} == {placed}, "each part names the placed IRI"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 async def test_a_commit_without_a_command_records_an_activity_under_the_template(store):
     async with opened(store, iris=placing()) as session:
         await session.add_graph(B1, book(B1))
@@ -504,6 +542,7 @@ async def test_a_commit_without_a_command_records_an_activity_under_the_template
     assert {p.activity for p in activity.generations} == {activity.id}, "the parts name it"
 
 
+@pytest.mark.spec("rp-messages", "Activity records are kept", "a reused activity IRI")
 async def test_a_second_commit_of_the_same_served_command_is_refused_as_today(store):
     served = shelving()
     async with opened(store, iris=placing()) as session:
@@ -519,6 +558,7 @@ async def test_a_second_commit_of_the_same_served_command_is_refused_as_today(st
     assert served.activity.id == COMMAND_ID, "the served command is never changed"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 async def test_session_activity_iri_is_what_the_commit_records(store):
     async with opened(store, iris=placing()) as session:
         expected = session.activity_iri(COMMAND_ID)
@@ -529,6 +569,7 @@ async def test_session_activity_iri_is_what_the_commit_records(store):
         assert session.activity_iri(expected) == expected, "a placed IRI stays itself"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 @pytest.mark.parametrize(
     "given",
     [
@@ -546,6 +587,9 @@ async def test_session_activity_iri_refuses_a_foreign_activity(store, given):
             session.activity_iri(given)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Without a policy, IRIs are today's", "an activity under the default policy"
+)
 async def test_without_a_template_the_activity_is_the_command_id(store):
     async with opened(store) as session:
         assert session.activity_iri(COMMAND_ID) == COMMAND_ID, "the default policy changes nothing"
@@ -554,6 +598,9 @@ async def test_without_a_template_the_activity_is_the_command_id(store):
     assert (await only_activity(store)).id == COMMAND_ID, "recorded as the command's id"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The activity template is checked", "a hand-made aggregate at an activity IRI"
+)
 async def test_a_hand_made_aggregate_at_an_activity_iri_is_refused(store):
     iri = f"{TENANT}/activity/{UUID_OF_COMMAND}"
     async with opened(store, iris=placing()) as session:

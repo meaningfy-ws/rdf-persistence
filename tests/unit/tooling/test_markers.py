@@ -8,6 +8,8 @@ import pytest
 from tests import conftest
 from tests.conftest import TESTS_ROOT_DIR, markers_for_path, pytest_collection_modifyitems
 
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="medium")
+
 ROOT = TESTS_ROOT_DIR.as_posix()
 
 
@@ -32,6 +34,7 @@ def test_directory_row_gives_every_marker(directory: str, expected: set[str]) ->
     )
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="low")
 def test_every_test_file_has_a_row_in_the_path_table() -> None:
     unmarked = sorted(
         path.relative_to(TESTS_ROOT_DIR).as_posix()
@@ -76,6 +79,7 @@ def test_hook_adds_each_marker_to_the_item() -> None:
     assert added == ["integration", "store", "files"], "the hook adds each marker to the item"
 
 
+@pytest.mark.spec("rp-developer-checks", "The fast lane leaves out slow tests")
 def test_the_slow_marker_is_registered_and_not_slow_deselects_it(pytester: pytest.Pytester) -> None:
     """Under the repo's own pytest.ini (--strict-markers), `slow` is known and `-m` leaves it out."""
     ini = (TESTS_ROOT_DIR.parent / "pytest.ini").read_text(encoding="utf-8")
@@ -92,6 +96,11 @@ def _ini() -> str:
     return (TESTS_ROOT_DIR.parent / "pytest.ini").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A test cannot hang the checks",
+    "a test that never returns, in a parallel lane",
+)
 def test_a_test_past_its_timeout_fails_naming_itself_and_the_next_test_runs(
     pytester: pytest.Pytester,
 ) -> None:
@@ -110,6 +119,11 @@ def test_a_test_past_its_timeout_fails_naming_itself_and_the_next_test_runs(
     result.stdout.fnmatch_lines(["*FAILED*test_hangs*"])
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A test cannot hang the checks",
+    "a test that never returns, in a serial run",
+)
 def test_a_serial_run_fails_the_test_past_its_timeout_naming_it_and_the_next_test_runs(
     pytester: pytest.Pytester,
 ) -> None:
@@ -129,6 +143,7 @@ def test_a_serial_run_fails_the_test_past_its_timeout_naming_it_and_the_next_tes
     result.stdout.fnmatch_lines(["*FAILED*test_hangs*"])
 
 
+@pytest.mark.spec("rp-developer-checks", "A test cannot hang the checks")
 def test_a_test_past_its_timeout_does_not_replace_the_xdist_worker(
     pytester: pytest.Pytester,
 ) -> None:
@@ -150,6 +165,11 @@ def test_a_test_past_its_timeout_does_not_replace_the_xdist_worker(
     assert "replacing crashed worker" not in output, f"the worker was replaced: {output}"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Property-based tests are derandomised in CI on every worker",
+    "a property test on any worker",
+)
 @pytest.mark.parametrize("workers", [(), ("-n", "2")], ids=["serial", "two-workers"])
 def test_the_hypothesis_profile_is_derandomized_under_ci(
     pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch, workers: tuple[str, ...]

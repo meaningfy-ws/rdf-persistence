@@ -15,6 +15,8 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.integration.tenancy.file_stores import FAKE_FILES_ONLY
 from tests.toy import ADA, BOB, ban, direct, graph_of, library_slots, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-access")
+
 # FAKE_FILES_ONLY on each test: the access load reads the system database; no test touches files
 
 
@@ -38,6 +40,7 @@ async def test_another_principal_loads_the_state_and_no_rules(tenancy, store, se
     ), "an outsider sees the state and nothing else"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", confidence="medium")
 @FAKE_FILES_ONLY
 async def test_a_tenant_that_was_never_created_is_not_found(tenancy, store, settings):
     with pytest.raises(NotFound):
@@ -49,6 +52,7 @@ async def test_a_tenant_that_was_never_created_is_not_found(tenancy, store, sett
         )
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 @FAKE_FILES_ONLY
 async def test_a_direct_grant_and_a_prohibition_of_the_caller_load_and_another_principals_do_not(
     tenancy, store, settings

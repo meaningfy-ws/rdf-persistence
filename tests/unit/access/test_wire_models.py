@@ -9,7 +9,13 @@ import ast
 from importlib import import_module
 from pathlib import Path
 
+import pytest
+
 from tests.unit.layout_table import PACKAGE, PLACED, ROOT
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models"
+)
 
 WIRE_PACKAGE = "rdf_persistence.access.adapters.generated"
 WIRE_MODULE = f"{WIRE_PACKAGE}.rp_access_adapters"
@@ -33,6 +39,9 @@ def _classes_declared_under_domains() -> dict[str, list[str]]:
     return found
 
 
+@pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", confidence="medium"
+)
 def test_the_placement_table_lists_the_zitadel_records_and_the_token_claims() -> None:
     assert {"JwtClaims", "DiscoveryDocument", "BadRequestMeans", "ZitadelUser"} <= WIRE_CLASSES, (
         "PLACED names the wire classes of the access adapters"
@@ -40,6 +49,10 @@ def test_the_placement_table_lists_the_zitadel_records_and_the_token_claims() ->
     assert len(WIRE_CLASSES) > 30, "all the Zitadel records are named, not a sample"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Technical models are generated apart from domain models", "a wire record"
+)
+@pytest.mark.spec("rp-generation", "Technical models are generated apart from domain models")
 def test_every_wire_class_is_generated_in_the_access_adapters_package() -> None:
     module = import_module(WIRE_MODULE)
 
@@ -54,6 +67,12 @@ def test_every_wire_class_is_generated_in_the_access_adapters_package() -> None:
     assert elsewhere == [], f"generated in another module, only imported here: {elsewhere}"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "Layers import downward only",
+    "a domain module imports a technical model",
+    confidence="medium",
+)
 def test_no_domain_package_declares_a_wire_class() -> None:
     assert _classes_declared_under_domains() == {}, "a wire class sits in a domain folder"
 

@@ -2,9 +2,20 @@
 
 import threading
 
+import pytest
+
 from tests.pyld_race import RACE_TIMEOUT, WORKER_NAME, race
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks", "The checks give the same answer on every run", confidence="medium"
+)
 
+
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The checks give the same answer on every run",
+    "the frame race on a slow runner",
+)
 def test_a_thread_still_running_at_the_deadline_is_reported_with_where_it_waits() -> None:
     released = threading.Event()
     try:

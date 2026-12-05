@@ -3,11 +3,17 @@
 The session itself checks nothing with it: the reader of the collaboration layer does.
 """
 
+import pytest
+
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.testkit import FakeStore
 from tests.tenancy_world import CREATOR, NOW, make_world
 from tests.toy import SETTINGS
+
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on the writes of any root"
+)
 
 TENANT = "https://example.org/libraries/6f1c0c1e"
 

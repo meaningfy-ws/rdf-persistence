@@ -20,6 +20,10 @@ from tests.toy import graph_of
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem, principal_of
 from tests.unit.collaboration.collaboration_data import annotation
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced"
+)
+
 BASE = "https://example.org/library/"
 AUTHOR_BODY = {"label": "Herbert", "description": "An author."}
 
@@ -89,6 +93,11 @@ def named(body: InUseProblem) -> list[tuple[str, str, str]]:
     return [(r.referrer, r.referrer_class, r.referrer_slot) for r in body.referrers or []]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "the in-use problem",
+)
 async def test_a_book_that_refers_to_the_author_refuses_its_deletion(service, client):  # E1
     lib = await library(service, client)
     b1 = await lib.book(written_by=lib.author)
@@ -101,6 +110,11 @@ async def test_a_book_that_refers_to_the_author_refuses_its_deletion(service, cl
     assert await lib.exists(lib.author), "the author is still there"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "only an unreadable referrer",
+)
 async def test_a_referrer_the_caller_may_not_read_is_counted_not_named(service, client):  # E2
     lib = await library(service, client)
     b2 = await lib.book(written_by=lib.author)
@@ -115,6 +129,9 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_not_named(service, 
     assert await lib.exists(lib.author), "the author is still there"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", "no referrer"
+)
 async def test_an_author_nothing_refers_to_is_deleted(service, client):  # E3
     lib = await library(service, client)
 
@@ -124,6 +141,9 @@ async def test_an_author_nothing_refers_to_is_deleted(service, client):  # E3
     assert not await lib.exists(lib.author), "the author is gone"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", "opt-in only"
+)
 async def test_a_book_another_book_is_the_sequel_of_is_still_deleted(service, client):  # E4
     lib = await library(service, client)
     b0 = await lib.book()
@@ -160,6 +180,9 @@ async def test_a_comment_on_the_author_goes_with_it(service, client):  # E9
         assert not await session.heads([comment]), "the comment went with the author"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "the client follows a referrer"
+)
 async def test_a_named_referrer_carries_the_address_it_is_served_at(service, client):  # E9 (ctg)
     lib = await library(service, client)
     b1 = await lib.book(written_by=lib.author)
@@ -175,6 +198,9 @@ async def test_a_named_referrer_carries_the_address_it_is_served_at(service, cli
     assert found.status_code == 200, f"the address built from the fields is served: {found.text}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "the client follows a referrer"
+)
 async def test_the_listing_of_referrers_carries_the_address_it_is_served_at(
     service, client
 ):  # E9 (ctg)
@@ -193,6 +219,9 @@ async def test_the_listing_of_referrers_carries_the_address_it_is_served_at(
     assert served.status_code == 200, f"the address built from the fields is served: {served.text}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "an unfiltered refusal still names nobody"
+)
 async def test_an_unfiltered_in_use_names_nobody_and_locates_nobody(service, client):  # E14
     lib = await library(service, client)
     await lib.book(written_by=lib.author)
@@ -212,6 +241,11 @@ async def test_an_unfiltered_in_use_names_nobody_and_locates_nobody(service, cli
     assert asked == [], "nothing is located when nobody is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "a stale delete stays a version conflict",
+)
 async def test_a_stale_version_is_a_conflict_not_in_use_even_with_a_referrer(service, client):
     lib = await library(service, client)
     await lib.book(written_by=lib.author)
@@ -227,6 +261,11 @@ async def _kit_remove(service, lib: Library, **options) -> None:
     await service.kit.remove_with_files(lib.tenant, "ada", lib.author, version, **options)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_the_kit_removal_without_readable_refuses_with_an_unfiltered_error(service, client):
     # D-10: the handler answers such an error naming nobody (test_problems)
     lib = await library(service, client)
@@ -239,6 +278,9 @@ async def test_the_kit_removal_without_readable_refuses_with_an_unfiltered_error
     assert await lib.exists(lib.author), "the author is still there"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_the_kit_removal_with_readable_names_only_what_it_lets_through(service, client):
     # D-10
     lib = await library(service, client)

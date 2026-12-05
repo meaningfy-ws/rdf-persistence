@@ -39,6 +39,10 @@ from tests.toy import TENANT, book_iri, dune, graph_of, toy_mapper_limited
 from tests.unit.activity_helpers import BIBO, BOOK, ISBN, KEYS, TITLE
 from tests.unit.activity_helpers import isbn_book as book
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Unique keys hold across the aggregates of a tenant"
+)
+
 A, B, C, D, E = (book_iri(n) for n in (1, 2, 3, 4, 5))
 OTHER_TENANT = "https://example.org/libraries/other"
 LONG_ISBN = "9780441172719"
@@ -133,6 +137,11 @@ async def test_a_key_conflict_is_a_conflict(session):
         await session.add_graph(B, book(B, "1"))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a replace keeps its own key",
+)
 async def test_tc11_a_replace_keeps_its_own_key_or_changes_it(session):
     version = await session.add_graph(A, book(A, "1"))
     version = await session.replace_graph(A, book(A, "1", title="again"), version)
@@ -142,6 +151,11 @@ async def test_tc11_a_replace_keeps_its_own_key_or_changes_it(session):
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a replace takes another aggregate's key",
+)
 async def test_tc12_a_replace_taking_another_key_is_refused_and_changes_nothing(store, session):
     await session.add_graph(A, book(A, "1"))
     version_b = await session.add_graph(B, book(B, "2"))
@@ -155,6 +169,11 @@ async def test_tc12_a_replace_taking_another_key_is_refused_and_changes_nothing(
     assert not await holds_isbn(store, B, "1"), "B took nothing"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a removed aggregate frees its key",
+)
 async def test_tc13_a_removed_aggregate_frees_its_key(session):
     version = await session.add_graph(A, book(A, "1"))
     await session.remove(A, version)
@@ -162,6 +181,11 @@ async def test_tc13_a_removed_aggregate_frees_its_key(session):
     assert await stored(session, B), "B holds the value A freed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "one commit moves a key and removes its holder",
+)
 async def test_tc14_one_transaction_removes_the_holder_and_adds_the_key(session):
     version = await session.add_graph(A, book(A, "1"))
     async with session.transaction() as t:
@@ -181,6 +205,11 @@ async def test_tc15_one_transaction_swaps_two_keys(session):
     assert (await session.get_graph(B))[0].value(URIRef(B), ISBN) == Literal("1"), "B holds 1"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "two changes of one commit claim one key",
+)
 async def test_tc16_two_changes_of_one_key_in_one_transaction_send_nothing(store, session):
     sent = len(store.sent("update"))
     with pytest.raises(KeyConflict) as refused:
@@ -193,6 +222,11 @@ async def test_tc16_two_changes_of_one_key_in_one_transaction_send_nothing(store
     assert not await stored(session, C), "C was not stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "absent keys never conflict",
+)
 async def test_tc17_books_without_isbn_never_clash(session):
     await session.add_graph(A, book(A))
     await session.add_graph(B, book(B))
@@ -200,6 +234,11 @@ async def test_tc17_books_without_isbn_never_clash(session):
     assert await stored(session, B), "both stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a version conflict is not a key conflict",
+)
 async def test_tc18_a_stale_replace_that_also_clashes_is_a_plain_conflict(session, other):
     version_a = await session.add_graph(A, book(A, "1"))
     await session.add_graph(B, book(B, "2"))
@@ -218,6 +257,11 @@ async def test_tc19_a_loaded_graph_holding_the_value_is_no_holder(session):
     assert await stored(session, B), "B was stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "the same key in two tenants",
+)
 async def test_tc20_the_same_value_in_another_tenant_is_stored(store, session):
     other_book = f"{OTHER_TENANT}/books/{UUID(int=1)}"
     await session.add_graph(A, book(A, "1"))
@@ -255,6 +299,7 @@ async def test_tc23_a_session_without_keys_enforces_none(store):
         assert await stored(unkeyed, B), "both stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
 def test_tc24_a_hostile_value_appears_only_as_an_escaped_literal():
     claim = claims_of(KEYS, B, book(B, HOSTILE))[0]
     registry = DEFAULT_IRIS.registry(TENANT)
@@ -365,6 +410,11 @@ async def seeded(store: FakeStore) -> None:
         await unkeyed.add_graph(C, book(C, "2"))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Existing key duplicates can be reported",
+    "a key declared over duplicates",
+)
 async def test_tc40_the_report_names_the_roots_that_share_a_key_value(store, session):
     await seeded(store)
     sent = len(store.sent("update"))
@@ -374,6 +424,7 @@ async def test_tc40_the_report_names_the_roots_that_share_a_key_value(store, ses
     assert len(store.sent("update")) == sent, "the report changed nothing in the store"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_tc41_no_duplicates_is_an_empty_report(session):
     await session.add_graph(A, book(A, "1"))
     await session.add_graph(B, book(B, "2"))
@@ -381,6 +432,7 @@ async def test_tc41_no_duplicates_is_an_empty_report(session):
     assert await session.key_duplicates() == [], "distinct ISBNs, and no ISBN claims nothing"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_tc41_a_session_without_keys_reports_nothing_and_asks_nothing(store):
     await seeded(store)
     async with opened(store, keys=()) as unkeyed:
@@ -389,6 +441,7 @@ async def test_tc41_a_session_without_keys_reports_nothing_and_asks_nothing(stor
         assert len(store.sent("query")) == queries, "the store was not asked"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_tc42_a_replace_keeping_a_duplicate_is_refused_until_it_changes_the_value(
     store, session
 ):
@@ -400,6 +453,7 @@ async def test_tc42_a_replace_keeping_a_duplicate_is_refused_until_it_changes_th
     assert await session.key_duplicates() == [], "A left the value, so B holds it alone"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_the_report_counts_aggregates_of_this_tenant_and_type_only(store, session):
     other_book = f"{OTHER_TENANT}/books/{UUID(int=1)}"
     ttl = f'<{B}> a <{BOOK}> ; <{ISBN}> "1" .'
@@ -416,6 +470,7 @@ async def test_the_report_counts_aggregates_of_this_tenant_and_type_only(store, 
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_values_of_one_text_but_another_language_are_separate_entries_in_root_order(store):
     async with opened(store, keys=()) as unkeyed:
         for iri, isbn in ((B, Literal("1", lang="en")), (A, Literal("1", lang="en"))) + (
@@ -430,6 +485,7 @@ async def test_values_of_one_text_but_another_language_are_separate_entries_in_r
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_a_root_with_two_values_for_a_key_slot_appears_once_per_value(store):
     async with opened(store, keys=()) as unkeyed:
         await unkeyed.add_graph(A, book(A, "1", "2"))
@@ -441,6 +497,7 @@ async def test_a_root_with_two_values_for_a_key_slot_appears_once_per_value(stor
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_the_report_is_ordered_by_key_then_values_with_composite_keys(store):
     both = AggregateKey(
         key_name="a_title_isbn_key", root_class=str(BOOK), key_predicates=[str(TITLE), str(ISBN)]
@@ -457,6 +514,7 @@ async def test_the_report_is_ordered_by_key_then_values_with_composite_keys(stor
         ], "by key name, then by the values in key order; the values are lexical forms"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 def test_the_report_query_parses_and_names_the_registry_and_the_class():
     registry = DEFAULT_IRIS.registry(TENANT)
     text = duplicates_query(KEYS[0], registry)
@@ -524,24 +582,46 @@ async def test_ex1_an_absence_another_root_shares_is_a_key_conflict(store, title
     assert not await has_entry(store, B), "B has no registry entry"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a present value differs",
+)
 async def test_ex2_a_present_value_differs_from_an_absence(titles):
     await titles.add_graph(A, titled(A, "Dune"))
     await titles.add_graph(B, titled(B, "Dune", "Messiah"))
     assert await stored(titles, B), "Dune / Messiah is not Dune / -"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a present value differs",
+    confidence="medium",
+)
 async def test_a_present_value_of_another_slot_differs_from_an_absence(titles):
     await titles.add_graph(A, titled(A, "Dune"))
     await titles.add_graph(B, titled(B, "Emma"))
     assert await stored(titles, B), "Emma / - is not Dune / -"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "an empty value is not an absence",
+)
 async def test_ex3_an_empty_value_is_not_an_absence(titles):
     await titles.add_graph(A, titled(A, "Dune"))
     await titles.add_graph(B, titled(B, "Dune", ""))
     assert await stored(titles, B), "Dune / empty is not Dune / -"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "an empty value is not an absence",
+    confidence="medium",
+)
 async def test_an_absence_is_not_an_empty_value_either_way(titles):
     await titles.add_graph(A, titled(A, "Dune", ""))
     await titles.add_graph(B, titled(B, "Dune"))
@@ -574,6 +654,12 @@ async def test_ex6_a_root_goes_from_a_value_to_an_absence_and_back(titles):
     assert await stored(titles, A), "its own root never clashes with itself"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "two changes of one commit claim one key",
+    confidence="medium",
+)
 async def test_two_changes_of_one_absence_in_one_transaction_send_nothing(store, titles):
     sent = len(store.sent("update"))
     with pytest.raises(KeyConflict) as refused:
@@ -614,6 +700,11 @@ async def test_every_slot_absent_allows_one_root_of_the_type(titles):
     assert refused.value.iris == (B,), "PD-11: at most one root lacks every key value"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a version conflict is not a key conflict",
+)
 async def test_a_stale_replace_that_also_clashes_on_an_absence_is_a_plain_conflict(store, titles):
     version_a = await titles.add_graph(A, titled(A, "Dune", "Messiah"))
     await titles.add_graph(B, titled(B, "Dune"))
@@ -624,6 +715,11 @@ async def test_a_stale_replace_that_also_clashes_on_an_absence_is_a_plain_confli
     assert type(refused.value) is Conflict, "the version comes first, not a KeyConflict"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a key without the option behaves as before",
+)
 async def test_a_key_without_the_option_claims_nothing_for_an_absent_slot(store):
     async with opened(store, keys=(UNCOUNTED,)) as plain:
         assert claims_of([UNCOUNTED], A, titled(A, "Dune")) == [], "no claim, as before"
@@ -635,6 +731,9 @@ async def test_a_key_without_the_option_claims_nothing_for_an_absent_slot(store)
         assert all("key_graph" not in str(u) for u in updates), "no key guard was sent"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Unique keys hold across the aggregates of a tenant", confidence="medium"
+)
 def test_a_key_without_the_option_still_refuses_two_values():
     with pytest.raises(InvalidBody):
         claims_of([UNCOUNTED], A, titled(A, "Dune", "x", "y"))
@@ -658,6 +757,7 @@ def test_the_guard_of_an_absent_slot_nests_the_absence_in_the_graph_block():
     prepareQuery(diagnosis([claim], registry, [URIRef(A)]))
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 def test_the_duplicates_query_of_a_counting_key_defaults_an_absent_slot_to_the_marker():
     text = duplicates_query(TITLE_SUBTITLE, DEFAULT_IRIS.registry(TENANT))
     prepareQuery(text)
@@ -666,6 +766,11 @@ def test_the_duplicates_query_of_a_counting_key_defaults_an_absent_slot_to_the_m
     assert f"<{MARKER_TEXT}>" in text, "the marker is the default"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Existing key duplicates can be reported",
+    "duplicates that share an absence",
+)
 async def test_the_report_names_the_shared_absence_by_the_marker_text(store):
     async with opened(store, keys=()) as unkeyed:
         await unkeyed.add_graph(A, titled(A, "Dune"))
@@ -681,6 +786,7 @@ async def test_the_report_names_the_shared_absence_by_the_marker_text(store):
         ], "the absent slot shows as the marker's IRI text"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_a_part_holding_a_slot_predicate_hides_no_absence_from_the_report(store):
     """The part has a title the root lacks; the root's absence must still be reported."""
 
@@ -698,6 +804,7 @@ async def test_a_part_holding_a_slot_predicate_hides_no_absence_from_the_report(
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "Existing key duplicates can be reported")
 async def test_a_replace_keeping_a_shared_absence_is_refused_until_fixed(store, titles):
     async with opened(store, keys=()) as unkeyed:
         await unkeyed.add_graph(A, titled(A, "Dune"))
@@ -729,6 +836,11 @@ ISBN_DUPLICATES = (
 )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a key without the option behaves as before",
+)
 def test_g4_the_text_of_a_key_without_the_option_is_unchanged():
     registry = DEFAULT_IRIS.registry(TENANT)
     (claim,) = claims_of(KEYS, B, book(B, "1"))

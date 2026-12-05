@@ -7,6 +7,10 @@ import pytest
 
 from tests.conftest import TESTS_ROOT_DIR
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks", "A test cannot hang the checks", "a timeout mark where none is allowed"
+)
+
 MAX_TIMEOUT = 600
 # The one test that carries a timeout mark without being `slow` (D-12): the race's own watchdog,
 # RACE_TIMEOUT, must report a stuck thread before pytest stops it.
@@ -133,6 +137,12 @@ def test_each_timeout_rule_has_its_case(
     assert found == ([] if expected is None else [expected]), "the violations are those of the rule"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A test cannot hang the checks",
+    "a whole-pipeline test on a loaded runner",
+    confidence="medium",
+)
 def test_the_repository_tests_pass_the_timeout_rules() -> None:
     found: list[str] = []
     for path in sorted(TESTS_ROOT_DIR.rglob("*.py")):

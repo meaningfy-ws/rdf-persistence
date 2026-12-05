@@ -11,6 +11,8 @@ from rdf_persistence_generation.problems import format_problem
 from .checks import hard_check_problems as problems_of
 from .golden import Breaker
 
+pytestmark = pytest.mark.spec("rp-metamodel", "A class marks its summary and lookup slots")
+
 BOOK_SLOTS = (
     "    slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]\n"
 )
@@ -88,6 +90,9 @@ def test_a_summary_slot_named_like_a_summary_key_is_refused(
     assert bool(_named(problems, name)) is refused, f"slot {name}: refused={refused}: {problems}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Reserved listing parameters bind HTTP listings only", confidence="medium"
+)
 @pytest.mark.parametrize(("name", "warned"), [("cursor", True), ("fields", True), ("shade", False)])
 def test_a_listable_slot_named_like_a_reserved_parameter_is_warned_about(
     break_toy: Breaker, name: str, warned: bool
@@ -102,6 +107,9 @@ def test_a_listable_slot_named_like_a_reserved_parameter_is_warned_about(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Reserved listing parameters bind HTTP listings only", confidence="medium"
+)
 def test_a_warning_is_printed_and_does_not_fail_the_run(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
 ) -> None:

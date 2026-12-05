@@ -17,6 +17,12 @@ from tests.unit.collaboration.collaboration_data import (
     put_book,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
+
 B0, B1, B2 = (book_iri(n) for n in (10, 11, 12))
 L1, L2, L3 = (shelf_iri(n) for n in (11, 12, 13))
 
@@ -43,6 +49,11 @@ async def three_levels(session) -> None:
     await collections_put(session, nesting(L1, B0, L2))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a nested collection",
+)
 async def test_a_deep_read_lists_the_items_of_every_level_and_no_sub_collection(
     guarded, collaboration
 ):
@@ -67,6 +78,11 @@ async def test_a_deep_read_counts_an_unreadable_item_of_the_second_level(guarded
     assert found.hidden_count == 1, "b1 is counted once"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a hidden level",
+)
 async def test_a_deep_read_counts_an_unreadable_sub_collection_and_does_not_enter_it(
     guarded, collaboration
 ):
@@ -87,12 +103,20 @@ async def test_an_item_named_at_two_levels_is_listed_and_counted_once(guarded, c
     assert hidden.hidden_count == 1, "and counted once when unreadable"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collaboration lists the collections a resource belongs to"
+)
 async def test_collections_of_a_sub_collection_gives_its_parent(guarded, collaboration):
     await three_levels(guarded)
     found = await as_ada(collaboration, guarded).collections_of(L2)
     assert found.member_iris == [L1], "the shelf that nests it"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_cascade_of_a_nesting_shelf_deletes_the_sub_shelf_and_keeps_its_books(
     guarded, collaboration
 ):
@@ -108,6 +132,12 @@ async def test_a_cascade_of_a_nesting_shelf_deletes_the_sub_shelf_and_keeps_its_
     assert await cascade_stored(guarded, B1), "the book of the sub-shelf stays"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a deep read lists no sub-collections",
+    confidence="medium",
+)
 async def test_a_deep_read_refuses_a_stored_nested_shelf_of_another_member_class(
     toy_session, collaboration
 ):

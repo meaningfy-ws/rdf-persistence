@@ -17,6 +17,8 @@ from tests.scene import NIL, Scene, problem_of
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import SCAN_BODY, ToyService, principal_of, store_scan
 
+pytestmark = pytest.mark.spec("rp-service-api", "Some roots are written only through a session")
+
 PACKAGE = "writelib"
 LIBRARY = TOY_SCHEMA.parent
 TAG = "      rp_path: scans\n"
@@ -65,6 +67,11 @@ async def scan_path(scene: Scene) -> str:
     return f"{scene.tenant}/scans/{scan.id.rsplit('/', 1)[-1]}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Some roots are written only through a session",
+    "a stored file cannot be rewritten by a client",
+)
 @pytest.mark.parametrize("method", ["POST", "PUT", "DELETE"])
 async def test_the_generic_writes_of_a_scan_answer_405_and_leave_it_unchanged(
     scene: Scene, method: str
@@ -87,6 +94,11 @@ async def test_the_generic_writes_of_a_scan_answer_405_and_leave_it_unchanged(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Some roots are written only through a session",
+    "a stored file cannot be rewritten by a client",
+)
 async def test_a_scan_and_the_scan_listing_are_still_read(scene: Scene) -> None:
     member = await scan_path(scene)
     assert (await scene.http.get(member, headers=scene.headers("ada"))).status_code == 200, (
@@ -138,6 +150,9 @@ async def shed_service(shed_project: tuple[Path, Any]) -> AsyncIterator[ToyServi
         yield toy
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Some roots are written only through a session", "any root can opt in"
+)
 @pytest.mark.slow
 def test_an_annotated_root_is_described_by_its_reads_only(shed_project) -> None:
     schema, package = shed_project
@@ -153,6 +168,11 @@ def test_an_annotated_root_is_described_by_its_reads_only(shed_project) -> None:
 # --- T-8: the consumer's route writes it -----------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Some roots are written only through a session",
+    "the consumer's route writes it",
+)
 @pytest.mark.slow
 async def test_a_session_adds_replaces_and_removes_a_shed_each_with_a_new_version(
     shed_service: ToyService, shed_project: tuple[Path, Any]

@@ -19,6 +19,10 @@ from rdf_persistence_generation.uml.adapters.qea import read_qea
 from rdf_persistence_generation.uml.adapters.qea.database import TABLE_COLUMNS
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
+)
+
 ROOT = "MODEL/library"
 
 
@@ -182,6 +186,7 @@ def _run_state(*variables: tuple[str, str]) -> str:
     return "".join(f"@VAR;Variable={name};Value={value};Op==;@ENDVAR;" for name, value in variables)
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_an_object_reads_into_a_record_with_its_classifier_and_run_values(tmp_path):
     builder, ids = build_library(tmp_path)
     role_definition = builder.cls(ids["library"], "rp:RoleDefinition")
@@ -203,6 +208,7 @@ def test_an_object_reads_into_a_record_with_its_classifier_and_run_values(tmp_pa
     ], "its RunState blocks are copied as written, in order, unvalidated"
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["library"], "bare", 0, None)
@@ -212,6 +218,7 @@ def test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent(tmp_pat
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 @pytest.mark.parametrize(
     ("run_state", "rest"),
     [
@@ -237,12 +244,18 @@ def test_an_object_keeps_the_text_outside_its_run_state_blocks(tmp_path, run_sta
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_an_object_outside_the_subtree_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["other"], "elsewhere", 0, _run_state(("role", "owner")))
     assert as_model(read(builder)).uml_objects == [], "only the converted subtree is read"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "an element no rule maps",
+)
 def test_an_association_class_is_a_no_rule_problem(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.association(ids["book"], ids["chapter"], role="lib:x", card="1", sub_type="Class")
@@ -292,6 +305,9 @@ def test_a_memo_tag_takes_its_text_from_the_notes(tmp_path):
     ], "the memo tag's text is its notes"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "an access package"
+)
 def test_a_package_carries_its_own_object_and_that_object_s_tags_are_read(tmp_path):
     builder, ids = build_library(tmp_path)
     library_element = builder.package_element(ids["library"])
@@ -353,6 +369,9 @@ def test_an_outside_class_carries_the_columns_the_reader_copies(tmp_path):
     assert ghost.ea_guid == f"{{GUID-{ids['ghost']}}}", "the GUID is copied"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_an_association_to_a_class_in_an_excluded_package_names_it_too(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.attribute(ids["folio"], "lib:leaf", "xsd:string")
@@ -424,6 +443,11 @@ def test_an_exclude_path_that_matches_no_package_is_a_usage_error(tmp_path):
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "a missing model file",
+)
 @pytest.mark.parametrize("kind", ["absent", "folder"])
 def test_a_missing_path_is_named_as_missing(tmp_path, kind):
     path = tmp_path / "absent.qea"
@@ -434,6 +458,13 @@ def test_a_missing_path_is_named_as_missing(tmp_path, kind):
     assert error.value.message == f"{path}: no such file", error.value.message
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "a read error",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.skipif(os.geteuid() == 0, reason="root reads any file")
 def test_an_unreadable_file_is_a_read_error(tmp_path):
     builder, _ = build_library(tmp_path)
@@ -447,6 +478,11 @@ def test_an_unreadable_file_is_a_read_error(tmp_path):
     assert error.value.message == f"{path} cannot be read: Permission denied", error.value.message
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "a read error",
+)
 def test_a_corrupt_page_is_a_read_error_not_a_traceback(tmp_path):
     builder, _ = build_library(tmp_path)
     path = builder.finish()
@@ -471,6 +507,11 @@ def _wal_model(tmp_path: Path) -> Path:
     return path
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "no side files",
+)
 def test_reading_a_wal_model_leaves_no_side_files(tmp_path):
     path = _wal_model(tmp_path)
     before = path.read_bytes()
@@ -480,6 +521,11 @@ def test_reading_a_wal_model_leaves_no_side_files(tmp_path):
     assert path.read_bytes() == before, "the reader changed the file"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_wal_model_with_a_wal_file_is_read(tmp_path):
     path = _wal_model(tmp_path)
     holder = sqlite3.connect(path)
@@ -495,6 +541,11 @@ def test_a_wal_model_with_a_wal_file_is_read(tmp_path):
     assert notes == ["edited"], f"the reader missed the -wal content: {notes}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "a view in place of a table",
+)
 @pytest.mark.parametrize("kind", ["view", "trigger", "index"])
 def test_a_view_named_like_a_table_is_refused(tmp_path, kind):
     builder, _ = build_library(tmp_path)
@@ -551,6 +602,7 @@ def test_a_missing_column_is_named_with_its_table(tmp_path):
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_a_missing_run_state_column_is_named_with_its_table(tmp_path):
     builder, _ = build_library(tmp_path)
     path = builder.finish()
@@ -612,6 +664,11 @@ def test_the_database_is_opened_read_only(tmp_path, monkeypatch):
 # --- connectors the reader does not map (D-17) -------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "an element no rule maps",
+)
 def test_an_unknown_connector_type_touching_a_class_is_a_no_rule_problem(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.connector("Realisation", ids["book"], ids["chapter"])
@@ -621,6 +678,9 @@ def test_an_unknown_connector_type_touching_a_class_is_a_no_rule_problem(tmp_pat
     ], f"an unknown connector type touching a converted class is a problem: {lines}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_an_unknown_connector_type_away_from_every_converted_class_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     ids["other_stray"] = builder.cls(ids["other"], "lib:Other")
@@ -629,6 +689,9 @@ def test_an_unknown_connector_type_away_from_every_converted_class_is_not_read(t
     assert not model.uml_links, "a connector between two outside classes is not a link"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 @pytest.mark.parametrize("object_type", ["Note", "Boundary", "Text", "Package"])
 def test_a_connector_to_a_note_boundary_text_or_package_is_skipped(tmp_path, object_type):
     builder, ids = build_library(tmp_path)
@@ -651,6 +714,7 @@ DRAWINGS = [
 ]
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions")
 @pytest.mark.parametrize("part_to_whole", DRAWINGS)
 def test_a_composition_reads_its_whole_from_the_diamond_end(tmp_path, part_to_whole):
     builder, ids = build_library(tmp_path)
@@ -664,6 +728,7 @@ def test_a_composition_reads_its_whole_from_the_diamond_end(tmp_path, part_to_wh
     assert not model.uml_links, "a composition is a record of its own, not a link"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 @pytest.mark.parametrize("sub_type", ["Strong", "Weak", None])
 def test_subtype_is_not_read(tmp_path, sub_type):
     builder, ids = build_library(tmp_path)
@@ -722,6 +787,7 @@ REFUSED_AGGREGATIONS = [
 ]
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", "refused compositions")
 @pytest.mark.parametrize(("drawing", "expected"), REFUSED_AGGREGATIONS)
 def test_an_aggregation_without_one_diamond_end_is_refused(tmp_path, drawing, expected):
     builder, ids = build_library(tmp_path)
@@ -729,6 +795,7 @@ def test_an_aggregation_without_one_diamond_end_is_refused(tmp_path, drawing, ex
     assert as_problems(read(builder)) == [expected], "exactly this problem, naming the connector"
 
 
+@pytest.mark.spec("rp-uml-import", "A part stored in its own graph")
 @pytest.mark.parametrize(
     ("stereotype", "own_graph"),
     [("own graph", True), ("Own Graph", True), (" own graph ", True), (None, False), ("x", False)],
@@ -743,6 +810,7 @@ def test_own_graph_is_read_from_the_stereotype(tmp_path, stereotype, own_graph):
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 @pytest.mark.parametrize("part_to_whole", DRAWINGS)
 def test_a_composition_role_is_the_one_at_the_part_end(tmp_path, part_to_whole):
     builder, ids = build_library(tmp_path)
@@ -751,6 +819,7 @@ def test_a_composition_role_is_the_one_at_the_part_end(tmp_path, part_to_whole):
     assert composition.role == "lib:parts", "the role is read at the part's end, whichever way"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions")
 def test_a_composition_end_outside_the_subtree_is_listed(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.aggregation(ids["book"], ids["stray"])
@@ -763,6 +832,7 @@ def test_a_composition_end_outside_the_subtree_is_listed(tmp_path):
     ], "the composition is kept"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 def test_a_composition_between_two_outside_classes_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     other = builder.cls(ids["other"], "lib:Other")
@@ -775,6 +845,7 @@ def test_a_composition_between_two_outside_classes_is_not_read(tmp_path):
 # --- Realisation of an Object (PD-11, A-20) ----------------------------------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 @pytest.mark.parametrize("spelling", ["Realisation", "Realization"])
 @pytest.mark.parametrize("from_target", [False, True], ids=["from_object", "from_class"])
 def test_a_realisation_from_an_object_is_read_as_realised(tmp_path, from_target, spelling):
@@ -788,6 +859,9 @@ def test_a_realisation_from_an_object_is_read_as_realised(tmp_path, from_target,
     assert not model.uml_links, "a Realisation is never a link"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 def test_two_realisations_are_both_read_sorted(tmp_path):
     builder, ids = build_library(tmp_path)
     obj = builder.object_(ids["library"], "librarian", None)
@@ -797,6 +871,9 @@ def test_two_realisations_are_both_read_sorted(tmp_path):
     assert read_object.realised_ids == sorted([ids["book"], ids["chapter"]]), "both, by id"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 def test_an_object_with_no_realisation_has_none(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["library"], "librarian", ids["book"])
@@ -804,6 +881,9 @@ def test_an_object_with_no_realisation_has_none(tmp_path):
     assert not read_object.realised_ids, "no Realisation, nothing realised"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 def test_a_realisation_from_a_class_stays_a_problem(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["library"], "librarian", None)
@@ -813,6 +893,9 @@ def test_a_realisation_from_a_class_stays_a_problem(tmp_path):
     ], "only an Object may realise"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 @pytest.mark.parametrize(
     "package", ["rare", "other"], ids=["excluded_package", "outside_the_subtree"]
 )
@@ -825,6 +908,9 @@ def test_an_object_not_converted_is_skipped_with_its_realisation(tmp_path, packa
     assert not model.uml_links, "and its Realisation is no link and no problem (A-20)"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+)
 def test_a_realisation_to_a_target_outside_the_subtree_is_kept(tmp_path):
     builder, ids = build_library(tmp_path)
     obj = builder.object_(ids["library"], "librarian", None)
@@ -839,6 +925,7 @@ def test_a_realisation_to_a_target_outside_the_subtree_is_kept(tmp_path):
 # --- PD-7, PD-18: a boundary is read by name and package, no geometry ----------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_the_reader_reads_no_geometry(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.boundary(diagram=1, package=ids["library"], name="Aggregate: Book")
@@ -871,6 +958,7 @@ def _boundary_with_a_stereotype(builder, ids):
     return builder.boundary(diagram=1, package=ids["library"], stereotype="legend")
 
 
+@pytest.mark.spec("rp-uml-import", "Roots are derived from the compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("draw", "listed"),
     [
@@ -925,6 +1013,7 @@ def build_loan(
     return builder, ids
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_statechart_reads_into_one_chart_with_its_nodes_and_flows(tmp_path):
     builder, ids = build_loan(tmp_path)
     model = as_model(read(builder))
@@ -957,6 +1046,9 @@ def test_a_statechart_reads_into_one_chart_with_its_nodes_and_flows(tmp_path):
     assert not model.uml_state_flows[0].uml_tagged_values, "the Initial flow has no tags"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A model without roles or workflows converts as before", confidence="medium"
+)
 def test_state_machine_rows_leave_the_classes_and_links_as_they_were(tmp_path):
     builder, _ = build_loan(tmp_path)
     model = as_model(read(builder))
@@ -964,6 +1056,7 @@ def test_state_machine_rows_leave_the_classes_and_links_as_they_were(tmp_path):
     assert not model.uml_links, "a StateFlow is no link"
 
 
+@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
 def test_a_model_with_no_state_machine_reads_no_state_records(tmp_path):
     builder, _ = build_library(tmp_path)
     model = as_model(read(builder))
@@ -974,12 +1067,14 @@ def test_a_model_with_no_state_machine_reads_no_state_records(tmp_path):
     ) == (True, True, True), "nothing drawn, nothing read"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_diagram_that_is_not_a_statechart_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.diagram("class view", ids["library"], "Logical", [ids["book"]])
     assert len(as_model(read(builder)).uml_statecharts) == 1, "only the Statechart is read"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_statechart_outside_the_subtree_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     away = builder.state(ids["other"], "away")
@@ -989,6 +1084,7 @@ def test_a_statechart_outside_the_subtree_is_not_read(tmp_path):
     assert model.uml_state_nodes in (None, []), "nor are its states"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_an_empty_statechart_in_a_converted_package_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.statechart("placeholder", ids["library"], [])
@@ -998,6 +1094,7 @@ def test_an_empty_statechart_in_a_converted_package_is_not_read(tmp_path):
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_statechart_in_an_excluded_package_showing_converted_states_is_read(tmp_path):
     builder, ids = build_library(tmp_path)
     start = builder.state(ids["library"], "Start", ntype=INITIAL_NTYPE)
@@ -1013,6 +1110,7 @@ def test_a_statechart_in_an_excluded_package_showing_converted_states_is_read(tm
     ), "the diagram is selected by the converted nodes it shows, not by its package (C2)"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_statechart_in_a_sibling_package_showing_converted_states_is_read(tmp_path):
     builder, ids = build_library(tmp_path)
     requested = builder.state(ids["library"], "requested")
@@ -1023,6 +1121,7 @@ def test_a_statechart_in_a_sibling_package_showing_converted_states_is_read(tmp_
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_state_node_of_another_kind_is_still_read_with_its_type(tmp_path):
     builder, ids = build_library(tmp_path)
     final = builder.state(ids["library"], "End", ntype=4)
@@ -1032,6 +1131,7 @@ def test_a_state_node_of_another_kind_is_still_read_with_its_type(tmp_path):
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     away = builder.state(ids["other"], "away")
@@ -1041,6 +1141,7 @@ def test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem(tmp_
     ], "a StateFlow leaving the subtree is a problem naming its ends"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_state_flow_between_two_outside_states_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     left, right = builder.state(ids["other"], "left"), builder.state(ids["other"], "right")
@@ -1048,6 +1149,7 @@ def test_a_state_flow_between_two_outside_states_is_not_read(tmp_path):
     assert len(as_model(read(builder)).uml_state_flows) == 2, "a flow away from the subtree is not"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_substate_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.state(ids["library"], "inner", parent=ids["requested"])
@@ -1059,6 +1161,7 @@ def test_a_substate_is_a_no_rule_problem(tmp_path):
 # --- the StateMachine that owns a Statechart (D-1, DEC-5) ---------------------------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "A drawn workflow carries its assignee settings")
 def test_a_machine_owning_a_statechart_gives_its_name_and_its_tags_sorted(tmp_path):
     builder, ids = build_loan(tmp_path, machine={"zeta": "1", "assignable": "true"})
     (chart,) = as_model(read(builder)).uml_statecharts
@@ -1069,6 +1172,9 @@ def test_a_machine_owning_a_statechart_gives_its_name_and_its_tags_sorted(tmp_pa
     ], "its tags are the machine's t_objectproperties rows, sorted by name"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A drawn workflow carries its assignee settings", confidence="medium"
+)
 def test_a_machine_in_a_sibling_package_still_gives_its_name_and_tags(tmp_path):
     builder, ids = build_library(tmp_path)
     requested = builder.state(ids["library"], "requested")
@@ -1082,6 +1188,7 @@ def test_a_machine_in_a_sibling_package_still_gives_its_name_and_tags(tmp_path):
     ), "the machine is read wherever it sits, as the diagram is"
 
 
+@pytest.mark.spec("rp-uml-import", "A drawn workflow carries its assignee settings")
 def test_a_statechart_owned_by_no_machine_has_no_machine_name_and_no_tags(tmp_path):
     builder, _ = build_loan(tmp_path)
     (chart,) = as_model(read(builder)).uml_statecharts
@@ -1089,6 +1196,9 @@ def test_a_statechart_owned_by_no_machine_has_no_machine_name_and_no_tags(tmp_pa
     assert not chart.uml_tagged_values, "no machine, no tags"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A drawn workflow carries its assignee settings", confidence="medium"
+)
 def test_a_machine_tagged_with_nothing_gives_its_name_and_no_tags(tmp_path):
     builder, _ = build_loan(tmp_path, machine={})
     (chart,) = as_model(read(builder)).uml_statecharts
@@ -1096,6 +1206,12 @@ def test_a_machine_tagged_with_nothing_gives_its_name_and_no_tags(tmp_path):
     assert not chart.uml_tagged_values, "an untagged machine has no tags"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn workflow carries its assignee settings",
+    "states moved under the machine",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("under", "expected"),
     [
@@ -1114,6 +1230,12 @@ def test_a_state_under_the_machine_is_not_a_substate_but_under_a_state_it_is(
     assert problems == expected, f"a state under {under}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn workflow carries its assignee settings",
+    "states moved under the machine",
+    part=True,
+)
 def test_the_states_drawn_as_children_of_the_machine_are_still_the_charts_nodes(tmp_path):
     builder, ids = build_loan(tmp_path, machine={}, children=True)
     (chart,) = as_model(read(builder)).uml_statecharts
@@ -1147,6 +1269,13 @@ def _machine_of_another_package_owning_nothing(builder, ids):
     builder.state_machine("Loan", ids["other"])
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn workflow carries its assignee settings",
+    "a machine that owns no diagram",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("draw", "expected"),
     [
@@ -1186,6 +1315,7 @@ def test_a_misdrawn_machine_is_a_no_rule_problem_and_a_sound_one_is_not(tmp_path
     assert problems == expected, "the machine's problem line, or none"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_state_owning_operations_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.operation(ids["approved"], "entry")
@@ -1194,6 +1324,7 @@ def test_a_state_owning_operations_is_a_no_rule_problem(tmp_path):
     ], "a state that owns t_operation rows is a problem naming it"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 @pytest.mark.parametrize(
     ("change", "what"),
     [
@@ -1217,6 +1348,7 @@ def test_a_state_flow_with_a_construct_the_converter_does_not_know_is_a_no_rule_
     ], "the flow is refused, naming it and the construct"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_memo_connector_tag_takes_its_text_from_the_notes(tmp_path):
     builder, ids = build_library(tmp_path)
     first, second = builder.state(ids["library"], "a"), builder.state(ids["library"], "b")
@@ -1255,6 +1387,7 @@ def _no_row(builder, diagram, connector):
     return None
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 @pytest.mark.parametrize(
     ("write_row", "hidden"),
     [
@@ -1276,6 +1409,7 @@ def test_a_connector_is_hidden_only_by_a_row_of_its_own_diagram_that_says_so(
     )
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_hidden_row_of_a_connector_with_an_end_off_the_diagram_is_not_kept(tmp_path):
     builder, ids = build_shelf(tmp_path)
     diagram = builder.diagram("shelf", ids["library"], "Logical", [ids["book"]])
@@ -1284,6 +1418,7 @@ def test_a_hidden_row_of_a_connector_with_an_end_off_the_diagram_is_not_kept(tmp
     assert not found.hidden_connector_ids, "the connector is not shown anyway: nothing to hide"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_diagram_is_read_by_its_members_its_package_and_its_type(tmp_path):
     builder, ids = build_shelf(tmp_path)
     note = builder.cls(ids["library"], "a note", object_type="Note")
@@ -1301,6 +1436,7 @@ def test_a_diagram_is_read_by_its_members_its_package_and_its_type(tmp_path):
     )
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 @pytest.mark.parametrize(
     ("diagram_type", "package", "read_back"),
     [
@@ -1318,6 +1454,7 @@ def test_only_a_class_diagram_of_a_converted_package_is_read(
     assert bool(found) is read_back, f"{diagram_type} in {package}: read {read_back}"
 
 
+@pytest.mark.spec("rp-uml-import", "Aggregates are drawn as compositions", confidence="medium")
 @pytest.mark.parametrize(
     ("written", "read_back"), [("Holds.", "Holds."), (None, None), ("  ", None)]
 )
@@ -1328,17 +1465,20 @@ def test_a_composition_carries_the_note_written_on_its_connector(tmp_path, writt
     assert found.note == read_back, f"note {written!r}"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_model_with_no_diagram_reads_no_diagram(tmp_path):
     builder, _ = build_shelf(tmp_path)
     assert not as_model(read(builder)).uml_diagrams, "nothing drawn, nothing read"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_the_diagram_tables_are_read_by_their_ids_only():
     assert TABLE_COLUMNS["t_diagramlinks"] == ("DiagramID", "ConnectorID", "Hidden"), (
         "no geometry, no style: membership and visibility only (PD-12)"
     )
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_missing_diagram_links_table_is_named(tmp_path):
     builder, _ = build_shelf(tmp_path)
     path = builder.finish()

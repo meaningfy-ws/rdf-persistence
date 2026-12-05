@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="medium")
+
 _SPEC = importlib.util.spec_from_file_location(
     "check_docs", Path(__file__).resolve().parents[3] / "docs/tools/check_docs.py"
 )
@@ -19,6 +21,7 @@ _SPEC.loader.exec_module(check_docs)
 _TERM = "M" + "WB"
 
 
+@pytest.mark.spec("rp-package-boundaries", "The toolkit depends on no consumer")
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -38,6 +41,11 @@ def test_forbidden_in_reports_whole_word_terms(tmp_path, monkeypatch, text, expe
     assert len(errors) == expected, errors
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The toolkit depends on no consumer",
+    "a consumer term in an architecture page",
+)
 @pytest.mark.parametrize(
     ("folder", "reported"),
     [("reference", True), ("background", False)],
@@ -56,6 +64,7 @@ def test_forbidden_terms_are_read_in_every_page_but_the_background(
     assert bool(errors) is reported, f"{folder}: reported={reported}, errors {errors}"
 
 
+@pytest.mark.spec("rp-package-boundaries", "The toolkit depends on no consumer")
 def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
     monkeypatch.setattr(check_docs, "ROOT", tmp_path)
     for rel in ["rdf_persistence/a.py", "tests/b.yaml", "tests/__pycache__/c.py", "docs/d.py"]:
@@ -69,6 +78,7 @@ def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.spec("rp-package-boundaries", "The toolkit depends on no consumer")
 @pytest.mark.parametrize(
     ("rel", "scanned"),
     [
@@ -102,6 +112,11 @@ def _testkit_with_page(tmp_path, monkeypatch, page_text):
     page.write_text(page_text)
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The testing checklist names only public helpers",
+    "a helper the testkit does not export",
+)
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -120,6 +135,7 @@ def test_testkit_names_must_be_exported_or_a_submodule(tmp_path, monkeypatch, te
     assert all("some_helper" in e for e in errors), "each error names the helper"
 
 
+@pytest.mark.spec("rp-developer-checks", "The testing checklist names only public helpers")
 def test_a_testkit_without_all_is_reported_as_such_not_as_every_name_unexported(
     tmp_path, monkeypatch
 ):
@@ -143,12 +159,18 @@ def _repo_with_pin(tmp_path, monkeypatch, pinned: str, served: list[str]):
         (tmp_path / "docs" / f"antora-playbook{i}.yml").write_text(f"mermaid_library_url: {url}\n")
 
 
+@pytest.mark.spec("rp-developer-checks", "The docs' diagrams render with the site's mermaid")
 def test_playbooks_serving_the_pinned_mermaid_pass(tmp_path, monkeypatch):
     _repo_with_pin(tmp_path, monkeypatch, "12.3.0", ["12.3.0", "12.3.0"])
 
     assert check_docs.check_mermaid_pin() == [], "pinned playbooks pass"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The docs' diagrams render with the site's mermaid",
+    "a playbook loads another mermaid",
+)
 @pytest.mark.parametrize("other", ["10", "12.3.1", "12"])
 def test_a_playbook_serving_another_mermaid_fails(tmp_path, monkeypatch, other):
     _repo_with_pin(tmp_path, monkeypatch, "12.3.0", ["12.3.0", other])
@@ -156,6 +178,7 @@ def test_a_playbook_serving_another_mermaid_fails(tmp_path, monkeypatch, other):
     assert len(check_docs.check_mermaid_pin()) == 1, "exactly one playbook is reported"
 
 
+@pytest.mark.spec("rp-developer-checks", "The docs' diagrams render with the site's mermaid")
 def test_a_makefile_without_a_mermaid_pin_fails(tmp_path, monkeypatch):
     _repo_with_pin(tmp_path, monkeypatch, "12.3.0", ["12.3.0"])
     (tmp_path / "Makefile").write_text("all:\n")
@@ -165,6 +188,7 @@ def test_a_makefile_without_a_mermaid_pin_fails(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "The docs' diagrams render with the site's mermaid")
 def test_mermaid_markdown_holds_every_block_of_every_page(tmp_path, monkeypatch):
     monkeypatch.setattr(check_docs, "MODULE", tmp_path)
     page = tmp_path / "pages" / "a.adoc"
@@ -204,6 +228,8 @@ def _site(tmp_path, monkeypatch, pages: dict[str, str], nav: str = "") -> None:
     (tmp_path / "nav.adoc").write_text(nav)
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+@pytest.mark.spec("rp-developer-checks", "Every docs link resolves to a page and an anchor")
 @pytest.mark.parametrize(
     ("title", "expected"),
     [
@@ -222,6 +248,12 @@ def test_section_ids_follow_asciidoctor_defaults():
     assert check_docs.section_id("1. Install", "_", "_") == "_1_install", "Asciidoctor's default"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs link resolves to a page and an anchor",
+    "a link through an alias",
+)
 def test_resolving_links_pass(tmp_path, monkeypatch):
     _site(
         tmp_path,
@@ -250,6 +282,12 @@ def test_repeated_titles_get_numbered_ids(tmp_path, monkeypatch):
     assert check_docs.check_links() == [], "the second title's id ends in -2"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs link resolves to a page and an anchor",
+    "a link to a moved section",
+)
 @pytest.mark.parametrize(
     ("text", "missing"),
     [
@@ -279,6 +317,11 @@ def _site_with_partials(tmp_path, monkeypatch, pages: dict[str, str], partials: 
 _TAGGED = "// tag::a[]\n[[in_a]]x\n// end::a[]\n// tag::b[]\n[[in_b]]y\n// end::b[]\n"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs link resolves to a page and an anchor",
+    "an anchor defined in an included partial",
+)
 @pytest.mark.parametrize(
     ("include", "partial", "link", "failures"),
     [
@@ -303,6 +346,11 @@ def test_links_resolve_through_included_partials(
     assert len(check_docs.check_links()) == failures, "the anchors the include brings in"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs link resolves to a page and an anchor",
+    "a broken link inside a partial",
+)
 def test_a_broken_link_inside_a_partial_names_the_page(tmp_path, monkeypatch):
     _site_with_partials(
         tmp_path,
@@ -318,6 +366,12 @@ def test_a_broken_link_inside_a_partial_names_the_page(tmp_path, monkeypatch):
     assert "nowhere.adoc" in errors[0], "the target is named"
 
 
+@pytest.mark.spec("rp-developer-checks", "Every docs partial is included", "a partial nobody shows")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs partial is included",
+    "a partial included through another partial",
+)
 @pytest.mark.parametrize(
     ("partials", "unused"),
     [
@@ -342,10 +396,13 @@ def test_every_partial_must_be_included(tmp_path, monkeypatch, partials, unused)
     assert all(f"partials/{name}" in e for name, e in zip(unused, errors, strict=True)), errors
 
 
+@pytest.mark.spec("rp-developer-checks", "Every docs partial is included")
 def test_the_real_tree_has_no_unused_partial():
     assert check_docs.check_partials_used() == [], "every partial on develop is included"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+@pytest.mark.spec("rp-developer-checks", "Every docs link resolves to a page and an anchor")
 def test_a_broken_link_in_the_nav_is_reported(tmp_path, monkeypatch):
     _site(tmp_path, monkeypatch, {"a.adoc": "= A\n"}, nav="* xref:a.adoc#nope[A]\n")
 
@@ -381,6 +438,11 @@ def _spec_link_errors(tmp_path, monkeypatch, link: str, files: dict[str, str] | 
     return check_docs.check_spec_links()
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "a link the archive left one level too deep",
+)
 @pytest.mark.parametrize(
     ("link", "broken"),
     [
@@ -400,6 +462,7 @@ def test_a_too_deep_spec_link_is_reported(tmp_path, monkeypatch, link, broken):
     ), "the file and the target are named"
 
 
+@pytest.mark.spec("rp-developer-checks", "Relative links in the living specs resolve")
 def test_a_link_to_a_folder_is_reported(tmp_path, monkeypatch):
     errors = _spec_link_errors(tmp_path, monkeypatch, "[a](../../../docs)")
 
@@ -409,6 +472,11 @@ def test_a_link_to_a_folder_is_reported(tmp_path, monkeypatch):
     ), "a link naming no file is reported with the file and the target"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "links that are not checked",
+)
 @pytest.mark.parametrize(
     "link",
     [
@@ -425,6 +493,7 @@ def test_links_that_are_not_checked_pass(tmp_path, monkeypatch, link):
     assert errors == [], "a URL, an anchor and a link inside code are not checked"
 
 
+@pytest.mark.spec("rp-developer-checks", "Relative links in the living specs resolve")
 @pytest.mark.parametrize(
     ("link", "target", "files", "broken"),
     [
@@ -454,6 +523,11 @@ def test_a_titled_link_and_a_target_with_parentheses_are_read_like_any_other(
 _DEEP = "[d](../../../../docs/a.adoc#sec) and `[k](../../x.md)`\n"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "the fixer repairs the depth",
+)
 def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, monkeypatch):
     spec = _specs(tmp_path, monkeypatch, {"docs/a.adoc": "", "openspec/specs/rp-x/spec.md": _DEEP})
 
@@ -470,6 +544,11 @@ def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, mon
     assert check_docs.check_spec_links() == [], "the fixed link resolves"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "the fixer repairs the depth",
+)
 def test_fix_spec_links_rewrites_a_link_after_a_code_span(tmp_path, monkeypatch):
     spec = _specs(
         tmp_path,
@@ -488,6 +567,7 @@ def test_fix_spec_links_rewrites_a_link_after_a_code_span(tmp_path, monkeypatch)
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "Relative links in the living specs resolve")
 def test_fix_spec_links_keeps_the_title_of_a_link(tmp_path, monkeypatch):
     spec = _specs(
         tmp_path,
@@ -506,6 +586,11 @@ def test_fix_spec_links_keeps_the_title_of_a_link(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "a link the fixer cannot place",
+)
 @pytest.mark.parametrize(
     ("files", "target"),
     [
@@ -528,6 +613,11 @@ def test_fix_spec_links_leaves_a_link_with_no_or_several_targets(
     assert spec.read_text() == link, "the link is left as it was"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "the fixer repairs the depth",
+)
 @pytest.mark.parametrize("kind", ["outside the root", "absolute"])
 def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
     tmp_path, monkeypatch, kind
@@ -555,6 +645,11 @@ def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
         assert spec.read_text() == link, "an absolute link is left as it was"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Relative links in the living specs resolve",
+    "a link the fixer cannot place",
+)
 def test_main_fix_spec_links_exits_one_when_a_link_is_left(tmp_path, monkeypatch, capsys):
     _specs(tmp_path, monkeypatch, {"openspec/specs/rp-x/spec.md": "[d](../../../gone.md)\n"})
     monkeypatch.setattr(check_docs.sys, "argv", ["check_docs.py", "--fix-spec-links"])
@@ -600,6 +695,21 @@ _CUT_ABOVE_VERSION = _SOUND_CHANGELOG.replace(
 )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The CHANGELOG has a section for the released version",
+    "a release merged without the cut",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The CHANGELOG has a section for the released version",
+    "a section with two Added headings",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The CHANGELOG has a section for the released version",
+    "a changelog cut at the release",
+)
 @pytest.mark.parametrize(
     ("changelog", "fragment"),
     [
@@ -678,6 +788,11 @@ def _include_errors(tmp_path, monkeypatch, line: str, app: str | None = _APP, li
     return check_docs.check_includes()
 
 
+@pytest.mark.spec("rp-developer-checks", "Every docs include resolves", "a renamed tag")
+@pytest.mark.spec("rp-developer-checks", "Every docs include resolves", "a missing file")
+@pytest.mark.spec(
+    "rp-developer-checks", "Every docs include resolves", "an include shown as syntax"
+)
 @pytest.mark.parametrize(
     ("line", "app", "fragment"),
     [
@@ -721,6 +836,7 @@ def test_an_include_must_resolve_to_a_file_and_its_tags(tmp_path, monkeypatch, l
         assert "example$toy-library/" in errors[0], "the target is named"
 
 
+@pytest.mark.spec("rp-developer-checks", "Every docs include resolves", "includes in step")
 def test_an_include_through_a_symlinked_folder_passes(tmp_path, monkeypatch):
     errors = _include_errors(
         tmp_path, monkeypatch, "include::example$toy-library/app.py[tag=service]", linked=True
@@ -743,6 +859,12 @@ _PIN_LINE = (
 )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The first tutorial names the current release", "a pin left behind"
+)
+@pytest.mark.spec(
+    "rp-developer-checks", "The first tutorial names the current release", "a pin in step"
+)
 @pytest.mark.parametrize(
     ("pyproject", "expected"),
     [
@@ -773,6 +895,31 @@ def _page(*attributes: str) -> str:
     return "\n".join(["= A page", ":description: what it says", *attributes]) + "\n\nBody.\n"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "a page without a quadrant",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "a quadrant outside the five",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "a product page without a date",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "a date in the future or malformed",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "the old marker",
+)
 @pytest.mark.parametrize(
     ("text", "named"),
     [
@@ -810,6 +957,11 @@ def test_a_page_with_a_bad_tag_fails_naming_the_page_and_the_attribute(text, nam
     assert all(name in errors[0] for name in named), errors
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "Every docs page states its quadrant and when it was checked",
+    "an archive page without a date",
+)
 @pytest.mark.parametrize(
     "text",
     [
@@ -823,6 +975,9 @@ def test_a_page_with_good_tags_passes(text):
     assert check_docs.page_tag_errors(Path("planted.adoc"), text, _TODAY) == []
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every docs page states its quadrant and when it was checked"
+)
 def test_the_default_today_is_the_day_of_the_run_anywhere_on_earth(tmp_path, monkeypatch):
     class _Clock(datetime):
         @classmethod
@@ -838,6 +993,9 @@ def test_the_default_today_is_the_day_of_the_run_anywhere_on_earth(tmp_path, mon
     assert check_docs.check_page_tags() == [], "a page dated the day ahead of UTC passes"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Every docs page states its quadrant and when it was checked"
+)
 @pytest.mark.parametrize("folder", ["reference", "howto", "background"])
 def test_a_product_page_without_tags_fails_the_run(tmp_path, monkeypatch, folder):
     monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
@@ -940,6 +1098,7 @@ _OWED_CASES = [
 ]
 
 
+@pytest.mark.spec("rp-developer-checks", "A change cannot be archived without the pages it owes")
 @pytest.mark.parametrize(
     ("register", "nav", "page", "folders", "expected"),
     [case[1:] for case in _OWED_CASES],

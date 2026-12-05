@@ -21,6 +21,12 @@ import pytest
 import rdf_persistence
 from tests.unit.layout_table import MOVED_MODULES, turned_on_classes, turned_on_pairs
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    confidence="medium",
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = ROOT / "tests" / "fixtures" / "public-surface.json"
 REFRESH = "RP_REFRESH_SNAPSHOT"
@@ -116,6 +122,11 @@ def refreshed_on_request() -> None:
         _write(current_snapshot(rdf_persistence, turned_on_pairs(), turned_on_classes()))
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "the public names",
+)
 def test_the_snapshot_holds_the_names_of_the_public_surface():
     """TC-03: 153 names, the very set of ``__all__``."""
     snapshot = _snapshot()
@@ -125,6 +136,11 @@ def test_the_snapshot_holds_the_names_of_the_public_surface():
     assert len(rdf_persistence.__all__) == NAMES, "__all__ gained or lost a name"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "the public names",
+)
 def test_every_public_name_is_the_object_at_its_layout_home():
     """TC-03: each name resolves, through the lazy map, to the object of its module in ``LAYOUT``."""
     problems = surface_problems(
@@ -134,6 +150,9 @@ def test_every_public_name_is_the_object_at_its_layout_home():
     assert problems == [], "the public surface moved:\n" + "\n".join(problems)
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
 def test_a_name_of_a_moved_generated_module_is_the_same_object_at_its_theme():
     """TC-02 (domain-model-per-theme): only the home module changes; the snapshot keeps the old path."""
     snapshot = _snapshot()
@@ -193,12 +212,24 @@ def _pairs(package: ModuleType, *moves: tuple[str, str]) -> tuple[tuple[str, str
     return tuple((f"{package.__name__}.{old}", f"{package.__name__}.{new}") for old, new in moves)
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "the public names",
+    confidence="medium",
+)
 def test_a_package_that_matches_its_snapshot_has_no_problem(build):
     package = build({"__init__": INIT_LAZY % "lower", "lower": LOWER})
 
     assert surface_problems(package, {"Thing": f"{package.__name__}.lower"}, ()) == []
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "the public names",
+    confidence="medium",
+)
 def test_a_name_missing_from_the_snapshot_or_from_all_is_named(build):
     package = build({"__init__": INIT_LAZY % "lower", "lower": LOWER})
 

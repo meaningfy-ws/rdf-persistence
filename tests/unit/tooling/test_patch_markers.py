@@ -19,6 +19,10 @@ import re
 import tokenize
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
+
 ROOT = Path(__file__).resolve().parents[3]
 TEST_FOLDERS = ["tests/unit", "tests/generator/unit"]
 TOOLKIT_PACKAGES = ("rdf_persistence", "rdf_persistence_generation")

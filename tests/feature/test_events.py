@@ -45,6 +45,35 @@ from tests.tenancy_world import make_world
 from tests.toy import MODULES, SETTINGS, TOY_SCHEMA, toy_mapper
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-events",
+    "A committed change is pending publication atomically",
+    "a restore publishes nothing again",
+)
+SPEC_SCENARIOS = {
+    "A crash between commit and publish": pytest.mark.spec(
+        "rp-events",
+        "Events reach the bus at least once, in order per aggregate",
+        "a crash between commit and publish",
+    ),
+    "A hidden aggregate": pytest.mark.spec(
+        "rp-events", "Server-sent events respect access", "a hidden aggregate"
+    ),
+    "A stale write records nothing": pytest.mark.spec(
+        "rp-events",
+        "A committed change is pending publication atomically",
+        "a stale write records nothing",
+    ),
+    "Events of one aggregate arrive in order": pytest.mark.spec(
+        "rp-events",
+        "Events reach the bus at least once, in order per aggregate",
+        "events of one aggregate arrive in order",
+    ),
+    "Resuming a stream": pytest.mark.spec(
+        "rp-events", "Server-sent events respect access", "resuming a stream"
+    ),
+}
+
 scenarios("events.feature")
 
 DEPLOYMENT = "deployment-a"

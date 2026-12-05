@@ -14,6 +14,8 @@ from rdf_persistence.persistence.services.session import open_session
 from tests.integration.tenancy.file_stores import FAKE_FILES_ONLY
 from tests.toy import ADA, library_slots
 
+pytestmark = pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset")
+
 ODRL = Namespace("http://www.w3.org/ns/odrl/2/")
 RP = Namespace("https://meaningfy.ws/ns/rdf-persistence#")
 CREATOR = Principal(id=ADA)
@@ -27,6 +29,7 @@ async def access_graph(store, settings, tenant: str):
     return graph
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", "create then delete")
 async def test_create_then_delete_leaves_no_database_no_bucket_and_no_record(
     tenancy, store, files, settings
 ):
@@ -44,6 +47,7 @@ async def test_create_then_delete_leaves_no_database_no_bucket_and_no_record(
         await tenancy.get(summary.id)
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
 async def test_a_label_the_record_refuses_creates_no_database_and_no_bucket(
     tenancy, store, files, settings
 ):
@@ -54,6 +58,7 @@ async def test_a_label_the_record_refuses_creates_no_database_and_no_bucket(
     assert await files.list_buckets(prefix) == [], "buckets"
 
 
+@pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work", confidence="medium")
 async def test_finish_deletion_leaves_an_active_tenant_whole(tenancy, store, files, settings):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
     name = Iris(settings).resource_name(summary.id)
@@ -63,6 +68,7 @@ async def test_finish_deletion_leaves_an_active_tenant_whole(tenancy, store, fil
     assert await files.list_buckets(name) == [name], "bucket"
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset", "a grant is ODRL")
 @FAKE_FILES_ONLY
 async def test_a_grant_is_an_odrl_permission_of_the_creator_on_the_tenant(tenancy, store, settings):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
@@ -90,6 +96,7 @@ async def test_the_access_record_owns_the_grant(tenancy, store, settings):
 ASK_CITY = "ASK { GRAPH ?g { ?s <http://schema.org/addressLocality> '%s' } }"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database")
 @FAKE_FILES_ONLY
 async def test_a_tenant_database_holds_only_its_own_root_object(tenancy, store, settings):
     ghent = await tenancy.create("Ghent", library_slots("Ghent"), CREATOR)

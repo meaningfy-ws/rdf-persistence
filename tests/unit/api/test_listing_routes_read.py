@@ -16,6 +16,8 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
 from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.listing_shelf import BOOKS, PROBLEM_BAD_QUERY, Shelf, unordered
 
+pytestmark = pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
+
 CLASS_LOOP = "class"
 
 
@@ -55,6 +57,7 @@ class TestReadOnlyListing:
 
     # --- the page -----------------------------------------------------------------------------------
 
+    @pytest.mark.spec("rp-service-api", "Listings are filtered and paged", "a page of books")
     async def test_a_page_holds_the_third_and_fourth_books_by_iri_with_the_total(
         self, shelf: Shelf
     ) -> None:
@@ -124,6 +127,7 @@ class TestReadOnlyListing:
 
     # --- representations ----------------------------------------------------------------------------
 
+    @pytest.mark.spec("rp-service-api", "Plain JSON by default, RDF serialisations on request")
     async def test_json_items_come_without_context_and_the_link_header_leads_to_it(
         self, shelf: Shelf
     ) -> None:
@@ -134,6 +138,7 @@ class TestReadOnlyListing:
         assert "context.jsonld" in response.headers["link"], "as for a read"
         assert "@context" not in response.json()["items"][0], "the JSON items carry no context"
 
+    @pytest.mark.spec("rp-service-api", "Plain JSON by default, RDF serialisations on request")
     async def test_json_ld_items_carry_their_context(self, shelf: Shelf) -> None:
         response = await shelf.page_of("limit=2", **{"Accept": JSON_LD})
         items = response.json()["items"]
@@ -142,6 +147,11 @@ class TestReadOnlyListing:
         )
         assert all("@context" in item for item in items), "each item is a document on its own"
 
+    @pytest.mark.spec(
+        "rp-service-api",
+        "Plain JSON by default, RDF serialisations on request",
+        confidence="medium",
+    )
     async def test_a_listing_cannot_be_turtle(self, shelf: Shelf) -> None:
         response = await shelf.page_of(**{"Accept": TURTLE})
         problem = assert_problem(response, 406, "not-acceptable")  # a listing is not a document
@@ -175,6 +185,9 @@ class TestReadOnlyListing:
         assert problem.title == PROBLEM_BAD_QUERY, "the fixed title"
         assert len(await shelf.labels()) == 5, "the store is unchanged"
 
+    @pytest.mark.spec(
+        "rp-aggregate-store", "SPARQL is never built by concatenating input", confidence="medium"
+    )
     async def test_a_hostile_filter_value_is_just_a_value(self, shelf: Shelf) -> None:
         response = await shelf.page_of("label=%22%7D+%3B+DROP+ALL+%3B+%23")
         assert response.status_code == 200, response.text
@@ -184,6 +197,7 @@ class TestReadOnlyListing:
 
     # --- who sees what ------------------------------------------------------------------------------
 
+    @pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
     async def test_a_reader_lists_and_an_outsider_does_not_see_the_tenant(
         self, shelf: Shelf
     ) -> None:
@@ -192,15 +206,18 @@ class TestReadOnlyListing:
             "an outsider gets 404 for the tenant"
         )
 
+    @pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
     async def test_a_global_reader_lists_the_books_of_any_tenant(self, shelf: Shelf) -> None:
         response = await shelf.http.get(shelf.path, headers=shelf.headers("root", "admin"))
         assert response.json()["total"] == 5, "the global reader sees the five books of the tenant"
 
+    @pytest.mark.spec("rp-identity", "Every request carries a valid token")
     async def test_a_listing_without_a_token_is_a_401(self, shelf: Shelf) -> None:
         assert (await shelf.http.get(shelf.path)).status_code == 401, (
             "a listing without a token is refused with 401"
         )
 
+    @pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", confidence="medium")
     async def test_a_listing_of_a_tenant_that_does_not_exist_is_a_404(self, shelf: Shelf) -> None:
         response = await shelf.http.get(
             "/libraries/00000000-0000-4000-8000-000000000000/books", headers=shelf.headers()
@@ -209,6 +226,10 @@ class TestReadOnlyListing:
 
     # --- the tenants --------------------------------------------------------------------------------
 
+    @pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
+    @pytest.mark.spec(
+        "rp-service-api", "A caller lists the tenants it may read", "a filter or a sort is refused"
+    )
     @pytest.mark.parametrize(
         "query", ["limit=0", "limit=201", "offset=-1", "limit=x", "sort=label", "label=Ghent"]
     )

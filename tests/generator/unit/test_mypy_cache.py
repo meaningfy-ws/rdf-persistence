@@ -11,6 +11,10 @@ import pytest
 
 from rdf_persistence_generation.checks.importable import MYPY_CACHES, _mypy_cache
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "The type check's cache stays bounded", "a project in no git repository"
+)
+
 
 def _git(*args: str, cwd: Path) -> None:
     subprocess.run(
@@ -54,6 +58,9 @@ def test_a_cache_is_kept_only_for_a_project_in_a_repository(tmp_path, caches, ma
     assert len(left) == int(kept), f"the user's cache folder holds one cache at most, not {left}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The type check's cache stays bounded", "two worktrees of one repository"
+)
 def test_the_worktrees_of_one_repository_share_one_cache(tmp_path, caches):
     main = _repository(tmp_path / "main")
     _git("worktree", "add", "-q", "-b", "other", str(tmp_path / "other"), cwd=main)

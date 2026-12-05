@@ -2,8 +2,12 @@
 
 import inspect
 
+import pytest
+
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from tests.unit.api.iri_policy_helpers import TenancyDouble
+
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
 
 
 def shape(function) -> list[tuple[str, object, object]]:

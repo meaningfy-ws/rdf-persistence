@@ -58,6 +58,8 @@ from tests.unit.api.cascade_shelves import (
 )
 from tests.unit.api.write_transformer_scene import ISBN, label_from_author, scene_with
 
+pytestmark = pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
+
 INDEX = "operation-index"
 POST, PUT, DELETE = WriteMethod.POST, WriteMethod.PUT, WriteMethod.DELETE
 
@@ -211,6 +213,11 @@ def refused(answer: httpx.Response, status: int, slug: str, index: str | None) -
 
 
 # --- the scenarios of the requirement -----------------------------------------------------------
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "a book moves between two shelves",
+)
 async def test_a_book_moves_between_two_shelves(library: Library) -> None:
     answer = await library.send(*library.move())
 
@@ -228,6 +235,11 @@ async def test_a_book_moves_between_two_shelves(library: Library) -> None:
     assert await library.holds(library.a) == [], "a names none"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "one stale version refuses all",
+)
 async def test_a_stale_version_refuses_all(library: Library) -> None:
     changed = await library.scene.http.put(
         library.shelves.url(library.a),
@@ -243,6 +255,11 @@ async def test_a_stale_version_refuses_all(library: Library) -> None:
     same(before, await library.stored(), "the refused batch")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "one forbidden operation refuses all",
+)
 async def test_a_forbidden_operation_refuses_all(library: Library) -> None:
     await library.allow_bob(library.b)
     before = await library.stored()
@@ -253,6 +270,11 @@ async def test_a_forbidden_operation_refuses_all(library: Library) -> None:
     same(before, await library.stored(), "the refused batch")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "an invalid body in one operation",
+)
 async def test_an_invalid_body_names_its_operation(library: Library) -> None:
     untitled = {k: v for k, v in DUNE_BODY.items() if k != "label"}
 
@@ -269,6 +291,11 @@ async def test_an_invalid_body_names_its_operation(library: Library) -> None:
     assert listing.json()["total"] == 2, "no book was created: the scene's and b1"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "a cycle made across two operations",
+)
 async def test_a_cycle_across_two_operations_is_refused(scene: Scene) -> None:
     shelves = Shelves(scene)
     x = await shelves.made("shelves", body_of(nesting_shelf()))
@@ -297,6 +324,9 @@ async def test_a_cycle_across_two_operations_is_refused(scene: Scene) -> None:
     same(before, await shelves.stored(x, y), "the refused batch")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", "one aggregate twice"
+)
 async def test_an_aggregate_written_twice_is_refused_at_its_second_operation(
     library: Library,
 ) -> None:
@@ -319,6 +349,11 @@ async def holder(scene: Scene) -> tuple[Library, str, str]:
     return library, h, a1
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "unlink and delete in one batch",
+)
 async def test_unlink_and_delete_in_one_batch_is_in_use(holder: tuple[Library, str, str]) -> None:
     library, h, a1 = holder
     before = await library.shelves.stored(h, a1)
@@ -336,6 +371,9 @@ async def test_unlink_and_delete_in_one_batch_is_in_use(holder: tuple[Library, s
     same(before, await library.shelves.stored(h, a1), "the refused batch")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", "unlink, then delete"
+)
 async def test_unlink_then_delete_succeeds(holder: tuple[Library, str, str]) -> None:
     library, h, a1 = holder
 
@@ -358,6 +396,9 @@ async def small(scene_of_small: Scene) -> Library:
     return await library_of(Shelves(scene_of_small))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", "too many operations"
+)
 async def test_more_operations_than_max_roots_are_refused_whole(small: Library) -> None:
     answer = await small.send(*(op(POST, "books", body=DUNE_BODY) for _ in range(3)))
 
@@ -507,6 +548,9 @@ async def test_a_commit_refusal_carries_the_index_only_when_it_names_a_write(
 
 
 # --- probes of the batch the scenarios leave open (PD-11 to PD-13, RISK-1, RISK-4) ---------------
+@pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events", confidence="medium"
+)
 async def test_a_batch_is_one_activity_for_all_its_writes(scene: Scene) -> None:
     """Probe of PD-12 step 2, the provenance graph: one commit, one activity naming every write."""
     shelves = Shelves(scene)
@@ -522,6 +566,9 @@ async def test_a_batch_is_one_activity_for_all_its_writes(scene: Scene) -> None:
     assert await recorded(scene) == before + 1, "one activity for the two writes"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 async def test_a_rule_refusal_at_the_second_operation_writes_nothing_and_names_it() -> None:
     """Probe of PD-13, RISK-1: a consumer rule refuses in the commit pass; the first create is collected, not stored."""
     async with serving(
@@ -559,6 +606,7 @@ async def test_a_create_naming_the_iri_a_later_create_gets_is_judged_as_the_sing
         assert await books(scene) == 1, "the book of the batch was not created"
 
 
+@pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type")
 async def test_two_creates_with_the_same_key_are_a_key_conflict_naming_an_operation() -> None:
     """Probe of the matrix row "a key clash between two operations"."""
     async with serving() as scene:
@@ -589,6 +637,9 @@ async def test_the_index_does_not_reach_the_next_request(scene: Scene) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
 async def test_a_body_too_large_is_refused_without_an_index() -> None:
     """Probe of the matrix row "body too large": ``read_model`` refuses before any operation is read."""
     async with serving(max_body_bytes=2000) as scene:
@@ -617,6 +668,9 @@ async def test_a_body_of_another_class_is_refused_with_its_index(
     assert await books(scene) == before, "the first book was not created"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("rp_path", "status", "slug"),
     [
@@ -666,6 +720,11 @@ def shape_of(graph: Graph, iri: str) -> Graph:
     return shaped
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A batch operation carries a JSON-LD body",
+    "JSON-LD and JSON operations in one batch",
+)
 async def test_json_ld_and_json_operations_share_a_batch(library: Library) -> None:
     scene, shelves = library.scene, library.shelves
     author = {"type": "Author", **AUTHOR_BODY}
@@ -691,6 +750,9 @@ async def test_json_ld_and_json_operations_share_a_batch(library: Library) -> No
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A batch operation carries a JSON-LD body", "a JSON-LD replace in a batch"
+)
 async def test_a_json_ld_replace_keeps_the_part_it_names(scene: Scene) -> None:
     shelves = Shelves(scene)
     made = await shelves.made(
@@ -715,6 +777,11 @@ async def test_a_json_ld_replace_keeps_the_part_it_names(scene: Scene) -> None:
     assert again.json()["chapters"][0]["id"] == part, "the chapter keeps its IRI"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD batch operation of a transformed class",
+)
 async def test_a_json_ld_operation_of_a_transformed_class_is_derived() -> None:
     async with scene_with([label_from_author]) as (scene, author):
         body = {"type": "Book", "description": "A planet.", "isbn": ISBN, "written_by": author}
@@ -729,6 +796,11 @@ async def test_a_json_ld_operation_of_a_transformed_class_is_derived() -> None:
         assert got.json()["label"] == f"{ISBN} by Frank Herbert", "stored with the derived label"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A batch operation carries a JSON-LD body",
+    "a malformed JSON-LD operation refuses the batch",
+)
 async def test_a_malformed_json_ld_operation_refuses_the_batch(scene: Scene) -> None:
     stray = {"id": f"{scene.tenant_iri}/books/{A_UUID}", "type": "Book", "label": "Other"}
     body = {"@context": scene.service.kit.documents.context, "@graph": [{**DUNE_BODY}, stray]}
@@ -740,6 +812,7 @@ async def test_a_malformed_json_ld_operation_refuses_the_batch(scene: Scene) -> 
     assert await books(scene) == 1, "nothing was created beside the scene's own book"
 
 
+@pytest.mark.spec("rp-service-api", "A batch operation carries a JSON-LD body")
 async def test_a_delete_with_a_content_type_is_refused_with_its_index(library: Library) -> None:
     before = await library.stored()
     delete = op(DELETE, "shelves", iri=library.b, if_match=library.b_version)
@@ -752,6 +825,7 @@ async def test_a_delete_with_a_content_type_is_refused_with_its_index(library: L
     same(before, await library.stored(), "the refused batch")
 
 
+@pytest.mark.spec("rp-service-api", "A batch operation carries a JSON-LD body")
 async def test_json_ld_without_a_context_is_refused_with_its_index(scene: Scene) -> None:
     bare = WriteOperation(method=POST, rp_path="books", body=DUNE_BODY, content_type=JSON_LD)
 
@@ -761,6 +835,9 @@ async def test_json_ld_without_a_context_is_refused_with_its_index(scene: Scene)
     assert await books(scene) == 1, "nothing was created beside the scene's own book"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A batch operation carries a JSON-LD body", "an unknown content type"
+)
 async def test_an_unknown_content_type_is_refused_without_an_index(scene: Scene) -> None:
     text = json.dumps(
         {

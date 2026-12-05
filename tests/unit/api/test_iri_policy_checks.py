@@ -40,6 +40,8 @@ from tests.unit.api.iri_policy_helpers import (
     session_on,
 )
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 
 @pytest.fixture
 async def store():
@@ -71,6 +73,7 @@ async def test_an_iri_the_policy_would_not_mint_is_refused_and_nothing_is_sent(s
     assert store.sent("query") == [], "the store was not reached"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ownership does not depend on IRI nesting")
 async def test_a_flat_aggregate_is_accepted_though_it_is_not_under_the_tenant_iri(store):
     iri = book(1)
     assert not iri.startswith(f"{TENANT}/"), "the premise: flat objects are beside the tenant"
@@ -80,6 +83,11 @@ async def test_a_flat_aggregate_is_accepted_though_it_is_not_under_the_tenant_ir
 # -- "a loaded graph of another aggregate" --------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Only IRIs the policy would mint are accepted",
+    "a loaded graph of another aggregate",
+)
 async def test_a_loaded_graph_another_aggregate_owns_is_refused_and_nothing_is_written(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
@@ -89,6 +97,11 @@ async def test_a_loaded_graph_another_aggregate_owns_is_refused_and_nothing_is_w
     assert len(store.sent("update")) == updates, "no update was sent"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Only IRIs the policy would mint are accepted",
+    "a loaded graph of another aggregate",
+)
 async def test_a_replace_naming_a_loaded_graph_of_another_aggregate_is_refused(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
@@ -107,6 +120,7 @@ async def test_the_aggregate_that_owns_a_loaded_graph_may_keep_naming_it(store):
     await session.replace_graph(book(1), [], version, loaded_graphs=[loaded(1)])
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 async def test_a_session_without_loaded_graphs_asks_the_registry_nothing(store):
     session = session_on(store)
     await session.add_graph(book(1), [])
@@ -116,6 +130,7 @@ async def test_a_session_without_loaded_graphs_asks_the_registry_nothing(store):
 # -- "a flat object" end to end -------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 async def test_a_loaded_graph_is_minted_flat_and_registered_by_the_next_commit(store):
     session = session_on(store)
     graph = await session.load_graph(book(1), TTL, rdf_format=RdfFormat.NTRIPLES)
@@ -141,6 +156,11 @@ async def test_a_create_naming_a_part_is_refused_and_nothing_is_written(aggregat
     assert store.sent("update") == [], "nothing was written"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Only IRIs the policy would mint are accepted",
+    "a body that names another aggregate's part",
+)
 async def test_a_replace_naming_a_part_of_another_aggregate_is_refused_and_nothing_is_written(
     aggregates, store
 ):
@@ -201,12 +221,14 @@ def rules() -> AccessRules:
     return AccessRules(load_role_definitions(ROLES), iris=IRIS)
 
 
+@pytest.mark.spec("rp-iri-policy", "Ownership does not depend on IRI nesting", confidence="medium")
 def test_a_grant_on_the_graph_of_a_flat_aggregate_validates():
     rules().validate_grants(
         GrantSet(grants=[direct(Action.MODIFY, str(graph_iri(book(1))), str(ADA.id))]), TENANT
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Ownership does not depend on IRI nesting", confidence="medium")
 @pytest.mark.parametrize(
     "target",
     [f"{TENANT}/graph", f"{BASE}p4x8k2m/chapter/{1:013d}/graph", f"{BASE}p4x8k2m/book/{1:013d}"],
@@ -219,6 +241,7 @@ def test_a_grant_on_what_is_not_an_aggregate_graph_is_refused(target):
         )
 
 
+@pytest.mark.spec("rp-iri-policy", "Ownership does not depend on IRI nesting", confidence="medium")
 def test_the_check_scopes_a_flat_aggregate_by_its_graph():
     graph = str(graph_iri(book(1)))
     access = held(direct(Action.READ, graph, str(ADA.id))).model_copy(update={"tenant": TENANT})
@@ -230,6 +253,7 @@ def test_the_check_scopes_a_flat_aggregate_by_its_graph():
 # -- PD-12h: the aggregate IRI of a route ---------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_the_aggregate_iri_of_a_route_is_the_policys_for_its_class_not_its_path(aggregates):
     """``books`` is the path, ``book`` the ``{type}`` the flat template writes."""
     assert aggregates.iri_of(TENANT, "books", f"{1:013d}") == book(1), (

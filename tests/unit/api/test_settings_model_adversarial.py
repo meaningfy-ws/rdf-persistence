@@ -20,6 +20,12 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
+
 # PD-6's table, written out here by hand: each value is the one the replaced code used.
 OLD_DEFAULTS = {
     "http": {  # _http.py 5.0 / 30.0, s3.py (5, 30, 3)
@@ -78,6 +84,9 @@ GROUPS = {
 }
 
 
+@pytest.mark.spec(
+    "rp-settings", "Deployment values are generated settings with today's defaults", "the defaults"
+)
 def test_every_default_is_the_value_the_replaced_code_used() -> None:
     """Invariant: PD-6's table, held apart from the model; a drifted value or a slot added or dropped fails."""
     held = ToolkitSettings().model_dump()

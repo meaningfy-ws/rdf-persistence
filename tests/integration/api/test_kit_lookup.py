@@ -1,8 +1,14 @@
 """``ServiceKit.lookup`` against Fuseki: the two reads give each hit its type, its path and its label (catalogue-port D-14, D-17)."""
 
+import pytest
+
 from tests.toy_service import DUNE_BODY, ToyService
 
 from .conftest import make_tenant
+
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "Lookup finds aggregates across types by text", "every label value in the item"
+)
 
 
 async def test_a_book_and_a_term_are_found_with_their_labels_as_a_summary_shows_them(

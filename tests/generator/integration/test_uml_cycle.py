@@ -20,6 +20,12 @@ from rdf_persistence_generation.cli import main as generate
 from rdf_persistence_generation.uml.entrypoints.cli import main as uml2linkml
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "packages that refer to each other",
+)
+
 PACKAGE = "cycle_app"
 ROOT_NAME = "app"
 LIBRARY = "MODEL/library"  # the subtree package by its path
@@ -156,6 +162,11 @@ def test_the_converted_cycle_generates_and_the_package_imports(
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "packages of different kinds that refer to each other",
+)
 def test_a_converted_cycle_between_kinds_is_refused_by_the_boundary_check(
     project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

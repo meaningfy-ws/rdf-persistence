@@ -31,6 +31,10 @@ from tests.unit.activity_helpers import (
     stored_graph,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events", confidence="medium"
+)
+
 REVIEW_CLASS = "https://example.org/ns/library#Review"
 STARTED = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
 REVIEW_IRI = f"{TENANT}/reviews/{UUID(int=1)}"

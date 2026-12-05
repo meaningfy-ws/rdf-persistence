@@ -13,6 +13,8 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from tests.toy import ROLES, SETTINGS
 from tests.toy_service import EXAMPLE_POLICY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 CONSUMER_BASE = "https://example.org/library/"
 
 
@@ -44,6 +46,9 @@ async def test_a_wrong_form_aggregate_id_is_a_404_and_the_store_is_untouched_by_
     assert len(service.store.sent("query")) == asked, "no query went to the store"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", "a path id of the wrong form"
+)
 @pytest.mark.parametrize(
     "tenant_id", ["P4X8K2M", "p4x8k2", "p4x8k2mm", "6f1c0c1e-0000-4000-8000-000000000000"]
 )
@@ -72,6 +77,7 @@ async def test_a_wrong_form_aggregate_id_is_a_404_under_the_consumers_policy(con
     assert len(consumer.store.sent("query")) == asked, "no query went to the store"
 
 
+@pytest.mark.spec("rp-iri-policy")
 async def test_the_kit_hands_one_policy_to_every_service_it_wires(consumer) -> None:
     kit = consumer.kit
     assert kit.iris.settings.iri_policy == EXAMPLE_POLICY, "the kit holds the example policy"
@@ -100,6 +106,7 @@ async def test_a_wrong_form_id_to_require_aggregate_is_not_found(consumer) -> No
         )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_with_iris_keeps_the_permits_and_changes_the_policy() -> None:
     rules = AccessRules(load_role_definitions(ROLES))
     other = Iris(DEFAULT_IRIS.settings.model_copy(update={"base": "https://other.invalid/"}))
@@ -110,6 +117,7 @@ def test_with_iris_keeps_the_permits_and_changes_the_policy() -> None:
     assert rebound._permits == rules._permits, "rebinding keeps the permits"
 
 
+@pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
 async def test_start_up_refuses_a_changed_policy_over_the_same_store() -> None:
     first = ToyService(iri_policy=EXAMPLE_POLICY)
     async with first.app.router.lifespan_context(first.app):
@@ -120,6 +128,7 @@ async def test_start_up_refuses_a_changed_policy_over_the_same_store() -> None:
             pass
 
 
+@pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
 async def test_start_up_names_a_changed_access_template_before_the_sweep_reads_the_records() -> (
     None
 ):
@@ -138,11 +147,17 @@ async def test_start_up_names_a_changed_access_template_before_the_sweep_reads_t
 PEOPLE = IriPolicy(principal_template="{base}people/{sub}")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Principals are minted by the service's policy",
+    "a verifier left on the default policy",
+)
 def test_install_refuses_a_verifier_that_mints_principals_by_another_policy() -> None:
     with pytest.raises(InvalidIri, match="principal"):
         ToyService(iri_policy=PEOPLE)
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_install_accepts_a_verifier_built_with_the_kits_policy() -> None:
     settings = SETTINGS.model_copy(update={"iri_policy": PEOPLE})
     ToyService(iri_policy=PEOPLE, verifier_iris=Iris(settings))

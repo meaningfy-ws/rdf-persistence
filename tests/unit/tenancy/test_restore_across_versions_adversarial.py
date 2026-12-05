@@ -53,6 +53,10 @@ from tests.migration_helpers import chain_of, migration, rename
 from tests.tenancy_world import make_world
 from tests.toy import SETTINGS, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
+
 STAMPS_GRAPH = stamps_graph_iri(SETTINGS.base)
 STAMP = str(v.DATA_SCHEMA_VERSION)
 NEXT_TOOLKIT_VERSION = str(
@@ -115,6 +119,11 @@ def with_manifest_version(data: bytes, version: str | None) -> bytes:
     return edited(data, MANIFEST, change)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump whose manifest disagrees with its stamp",
+)
 async def test_a_manifest_ahead_of_the_stamp_is_refused_so_no_migration_can_be_skipped(
     aged, chains
 ):
@@ -125,6 +134,11 @@ async def test_a_manifest_ahead_of_the_stamp_is_refused_so_no_migration_can_be_s
     assert "'1'" in reason, "the reason names both versions"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump whose manifest disagrees with its stamp",
+)
 async def test_a_manifest_behind_the_stamp_is_refused_so_no_migration_can_run_twice(
     stamped, chains
 ):
@@ -222,6 +236,11 @@ async def test_a_tenant_with_no_stamp_dumps_no_version_and_that_dump_is_refused_
 # -- 3. the chain does not reach, or fails half way --------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump from an unknown version",
+)
 async def test_a_dump_older_than_the_first_version_of_the_chain_is_refused(aged, tmp_path):
     short = chain_pair(tmp_path, migration(LIBRARY_SCHEMA, "2", "3"), last="3")
     data = await dumped(aged, view=at_version("3"))
@@ -229,6 +248,11 @@ async def test_a_dump_older_than_the_first_version_of_the_chain_is_refused(aged,
     assert "'2', '3'" in reason, "the reason names the versions the service has"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump from an unknown version",
+)
 async def test_a_dump_ahead_of_the_service_is_refused_and_creates_nothing(stamped, tmp_path):
     behind = chain_pair(tmp_path, last="1")
     data = await dumped(stamped, view=at_version("2"))
@@ -312,6 +336,11 @@ async def test_the_toolkits_chain_runs_before_the_libraries_and_both_move_the_da
 # -- 4. round trips --------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "restoring an older dump",
+)
 async def test_a_dump_before_and_a_dump_after_the_upgrade_restore_to_the_same_data(aged, chains):
     view = at_version("2")
     before = await dumped(aged, view=view)

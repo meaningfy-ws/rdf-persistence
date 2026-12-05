@@ -7,6 +7,8 @@ import pytest
 
 import rdf_persistence_generation.uml as uml_package
 
+pytestmark = pytest.mark.spec(none="tooling")
+
 UML_DIR = Path(uml_package.__file__).parent
 HOME = "ea_terms"
 EA_TERMS = {
@@ -56,12 +58,14 @@ def test_the_home_defines_every_term() -> None:
     assert defined >= EA_TERMS, f"ea_terms.py lacks {sorted(EA_TERMS - defined)}"
 
 
+@pytest.mark.spec(none="design decision S6")
 def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
     (tmp_path / "pkg" / "sub").mkdir(parents=True)
     (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
     assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
 
 
+@pytest.mark.spec(none="design decision S4")
 def test_the_collector_reads_a_tuple_target() -> None:
     assert _defined_at_module_level(ast.parse("A, B = 0, 1")) == {"A", "B"}, (
         "a tuple target is missed"

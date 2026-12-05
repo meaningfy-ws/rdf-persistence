@@ -28,6 +28,10 @@ from rdf_persistence_generation.testkit.conformance import (
 
 from .terms import terms_of
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 ROOT = Path(__file__).parents[3]
 METAMODEL = ROOT / "rdf_persistence" / "model" / "rp.yaml"
 TOY = ROOT / "tests" / "fixtures" / "library" / "library.yaml"
@@ -99,6 +103,11 @@ def test_used_kinds_are_read_from_the_schema(schema: Path, expected: set[Constra
     assert used_kinds(schema) == expected, "the kinds read from SchemaView drifted"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "classes and shapes agree on a declared rule",
+)
 def test_a_grant_with_both_a_role_and_an_action_is_refused_by_class_and_shape() -> None:
     conformance = Conformance.of(METAMODEL)
     both = {**GRANT_BASE, "role": "admin", "action": "read"}
@@ -166,6 +175,9 @@ def test_run_lists_the_verdict_and_the_coverage_problems_together(tmp_path: Path
     assert len(problems) == 2, f"a wrong verdict and a coverage gap expected, got {problems}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 def test_a_schema_that_no_rp_generate_entry_generates_is_refused(tmp_path: Path) -> None:
     lonely = tmp_path / "lonely.yaml"
     lonely.write_text("id: https://example.org/lonely\nname: lonely\n", encoding="utf-8")
@@ -205,12 +217,18 @@ def test_an_internal_slot_adds_no_constraint_kind() -> None:
     assert K.REQUIRED not in thing.used_kinds(), "an internal slot is no public requirement"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A unique key across aggregates is declared with its scope",
+    "in-aggregate keys are unchanged",
+)
 def test_a_key_across_aggregates_is_no_unique_keys_constraint() -> None:
     """TC-03: the scoped key of Book has no validator and no shape; Grant's in-aggregate key keeps both."""
     assert K.UNIQUE_KEYS not in Conformance.of(TOY).class_kinds("Book"), "isbn_key is scoped"
     assert K.UNIQUE_KEYS in Conformance.of(METAMODEL).class_kinds("Grant"), "grant_key is not"
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 def test_a_key_across_aggregates_is_no_keyed_slot_validator_or_shape() -> None:
     """TC-03: no slot holding Books is keyed by isbn_key, and nothing generated mentions it."""
     toy = load_schema(TOY)
@@ -243,6 +261,7 @@ def test_a_key_across_aggregates_is_no_keyed_slot_validator_or_shape() -> None:
     ), "Grant's key is still a keyed slot"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_load_cases_makes_the_instance_paths_absolute_through_replaced(tmp_path: Path) -> None:
     """TC-52: a row's `valid` and `invalid` paths are joined to the cases file's folder."""
     cases = tmp_path / "cases.yaml"
@@ -255,6 +274,7 @@ def test_load_cases_makes_the_instance_paths_absolute_through_replaced(tmp_path:
     assert case.invalid == [str(tmp_path / "no.yaml")], "the invalid path is not absolute"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_a_misspelt_field_given_to_replaced_is_refused() -> None:
     """TC-52: `model_copy(update=...)` ignored it; `replaced` validates."""
     problem = CheckProblem(schema_file="a.yaml", step="load", message="m")

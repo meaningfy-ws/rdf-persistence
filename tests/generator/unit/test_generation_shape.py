@@ -2,10 +2,16 @@
 
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence.testkit.model_shape import model_shape_diff
 from rdf_persistence.testkit.shape_snapshot import class_shapes
 from rdf_persistence_generation.config import toolkit_roots
 from tests.metamodel import METAMODEL_PACKAGE, generated_models
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 
 ROOT = Path(__file__).parents[3]
 GENERATION = ROOT / "rdf_persistence_generation" / "model" / "rp_generation.yaml"

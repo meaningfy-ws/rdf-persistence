@@ -1,5 +1,6 @@
 """The generic routes and the kit against comments (rp-discussion): no route for them, and a removal drops them."""
 
+import pytest
 from fastapi.routing import iter_route_contexts
 from rdflib import Literal, URIRef
 
@@ -8,7 +9,12 @@ from tests.scene import PROBLEMS, problem_of
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 from tests.unit.collaboration.collaboration_data import OA, RP, SECRET, annotation, stored
 
+pytestmark = pytest.mark.spec(
+    "rp-discussion", "A thread shows only what the caller's roles may see"
+)
 
+
+@pytest.mark.spec("rp-discussion", "Comments are found through what they reference")
 async def test_the_kit_remove_with_files_drops_the_comments():
     toy = ToyService()
     async with toy.app.router.lifespan_context(toy.app), toy.client() as client:

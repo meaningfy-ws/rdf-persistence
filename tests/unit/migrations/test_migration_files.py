@@ -28,6 +28,10 @@ from tests.unit.migrations.migration_steps import (
     write,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+
 
 def refusal(tmp_path: Path, *steps: MigrationStep) -> str:
     with pytest.raises(InvalidMigration) as refused:
@@ -78,6 +82,11 @@ def test_a_where_pattern_may_read_the_toolkits_own_predicates(tmp_path):  # PD-2
 # -- TC-11, one test per refusal -----------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "an unresolved draft",
+)
 def test_an_unresolved_step_is_refused_naming_file_and_step(tmp_path):
     draft = step(
         title="drop shelf", unresolved="what replaces it?", where_pattern=f"?s {SHELF} ?o ."
@@ -302,6 +311,11 @@ def test_a_step_leaves_the_stamps_graph_alone():
     assert f"FILTER (?rp_graph != <{STAMPS}>)" in step_op, "the stamps graph is filtered out"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 def test_a_step_leaves_loaded_graphs_alone():
     step_op = operations(migration_request(migration(rename()), STAMPS))[0]
     loaded = v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]
@@ -355,6 +369,11 @@ def test_the_loaded_graph_exclusion_gives_the_result_of_the_filter_it_replaced()
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 def test_a_step_leaves_registry_graphs_alone():
     step_op = operations(migration_request(migration(rename()), STAMPS))[0]
     guard = f"FILTER NOT EXISTS {{ GRAPH ?rp_graph {{ ?rp_entry <{v.REGISTRY_KIND}> ?rp_kind }} }}"

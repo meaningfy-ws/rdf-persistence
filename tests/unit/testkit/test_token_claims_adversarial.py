@@ -12,6 +12,8 @@ import pytest
 
 from rdf_persistence.testkit.tokens import AUDIENCE, ISSUER, ORG_DOMAIN, ORG_ID, TokenSigner
 
+pytestmark = pytest.mark.spec("rp-testkit", confidence="medium")
+
 NOW = 1_700_000_000.0
 SIGNER = TokenSigner(clock=lambda: NOW)
 ROLES_CLAIM = SIGNER.roles_claim

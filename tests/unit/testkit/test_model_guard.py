@@ -8,11 +8,20 @@ import pytest
 from rdf_persistence.testkit.guards import SCANNED_LAYERS, assert_models_generated
 from tests.unit.layout_table import TURNED_ON
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 REPO = Path(__file__).resolve().parents[3]
 GENERATOR = "rdf_persistence_generation"
 CONTROL = REPO / "test-control" / "rdf_persistence_test_control"  # the test-control package (DD-8)
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a hand-written domain class",
+)
 def test_hand_written_domain_class_fails_the_guard_and_names_it(tmp_path):
     shutil.copytree(
         REPO / "rdf_persistence",
@@ -120,11 +129,19 @@ THEME_LAYERS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 @pytest.mark.parametrize("theme", sorted(TURNED_ON))
 def test_the_library_layers_name_every_turned_on_theme(theme):
     assert theme in LIBRARY_LAYERS
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a hand-written domain class",
+)
 @pytest.mark.parametrize(("theme", "layer"), THEME_LAYERS)
 def test_a_hand_written_record_in_a_theme_layer_is_caught_by_the_library_layers(
     tmp_path, theme, layer

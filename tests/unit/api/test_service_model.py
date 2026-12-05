@@ -21,6 +21,8 @@ from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated import rp_api_entrypoints
 from tests.unit.builders import ALICE, TENANT, grant, tenant_access
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 BASE = "https://example.org/"
 
 
@@ -35,28 +37,33 @@ def settings(**changes: str | int | list[str]) -> ServiceSettings:
     return ServiceSettings(**{**fields, **changes})
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 def test_the_roles_claim_has_no_default_because_it_names_the_consumers_project() -> None:
     fields = settings().model_dump(exclude={"roles_claim"})
     with pytest.raises(ValidationError, match="roles_claim"):
         ServiceSettings(**fields)
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 def test_an_empty_roles_claim_is_refused() -> None:
     with pytest.raises(ValidationError, match="Invalid roles_claim format"):
         settings(roles_claim="")
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("prefix", ["l", "lib", "a1b2", "a" * 20])
 def test_a_lower_case_prefix_of_at_most_20_characters_is_accepted(prefix: str) -> None:
     assert settings(prefix=prefix).prefix == prefix, "the prefix was not kept"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("prefix", ["", "Lib", "1lib", "a" * 21, "li-b"])
 def test_any_other_prefix_is_refused(prefix: str) -> None:
     with pytest.raises(ValidationError, match="Invalid prefix format"):
         settings(prefix=prefix)
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     "base", ["https://example.org/", "http://x/", "https://example.org/rp/v1/"]
 )
@@ -64,6 +71,7 @@ def test_a_base_ending_in_a_slash_is_accepted(base: str) -> None:
     assert settings(base=base).base == base, "the base was not kept"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     "base",
     ["", "https://example.org", "ftp://example.org/", "https:///", "example.org/", "http://x/\n"],
@@ -73,11 +81,13 @@ def test_a_base_that_is_not_an_http_iri_ending_in_a_slash_is_refused(base: str) 
         settings(base=base)
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("segment", ["tenants", "t", "my-tenants", "t1"])
 def test_a_lower_case_url_segment_names_the_tenants(segment: str) -> None:
     assert settings(tenant_segment=segment).tenant_segment == segment, "the segment was not kept"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("segment", ["", "Tenants", "1t", "a/b", "a b", "-t", "tenants\n", "t_1"])
 def test_any_other_tenant_segment_is_refused(segment: str) -> None:
     with pytest.raises(ValidationError, match="Invalid tenant_segment format"):
@@ -90,12 +100,16 @@ def test_the_creator_role_is_not_empty() -> None:
         settings(creator_role="")
 
 
+@pytest.mark.spec("rp-access", "Creating a tenant is closed until the consumer names who may")
 def test_the_tenant_creator_roles_default_to_nobody_and_keep_what_is_given() -> None:
     assert settings().tenant_creator_roles is None, "the default must name no role"
     kept = settings(tenant_creator_roles=["*"]).tenant_creator_roles
     assert kept == ["*"], "the wildcard was not kept"
 
 
+@pytest.mark.spec(
+    "rp-access", "Creating a tenant is closed until the consumer names who may", confidence="medium"
+)
 def test_the_tenant_creator_roles_are_read_from_the_environment_as_json() -> None:
     environ = {
         "RP_BASE": BASE,
@@ -109,6 +123,7 @@ def test_the_tenant_creator_roles_are_read_from_the_environment_as_json() -> Non
     assert read.tenant_creator_roles == ["founder"], "the environment list was not read"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("prefix", ["lib\n"])
 def test_a_prefix_with_a_trailing_newline_is_refused(prefix: str) -> None:
     with pytest.raises(ValidationError, match="Invalid prefix format"):
@@ -122,21 +137,25 @@ def test_settings_require_what_has_no_default(missing: str) -> None:
         ServiceSettings.model_validate(fields)
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 def test_a_verified_caller_has_a_principal_and_global_roles() -> None:
     caller = VerifiedCaller(principal=ALICE, global_roles=["admin"])
     assert (caller.principal, caller.global_roles) == (ALICE, ["admin"]), "the caller was not kept"
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 def test_a_verified_caller_needs_a_principal() -> None:
     with pytest.raises(ValidationError, match="principal"):
         VerifiedCaller()
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 def test_a_tenant_create_body_takes_any_root() -> None:
     body = TenantCreate(label="Acme", root=["anything", {"goes": 1}])
     assert body.root == ["anything", {"goes": 1}], "the root must be kept as given"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @pytest.mark.parametrize("missing", ["label", "root"])
 def test_a_tenant_create_body_needs_a_label_and_a_root(missing: str) -> None:
     fields = {"label": "Acme", "root": {}}
@@ -145,6 +164,7 @@ def test_a_tenant_create_body_needs_a_label_and_a_root(missing: str) -> None:
         TenantCreate(**fields)
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 def test_a_tenant_summary_holds_the_state_of_the_tenant() -> None:
     summary = TenantSummary(id=TENANT, label="Acme", state="deleting")
     assert summary.state == TenantState.DELETING, "the state must be a tenant state"
@@ -152,17 +172,20 @@ def test_a_tenant_summary_holds_the_state_of_the_tenant() -> None:
         TenantSummary(id=TENANT, label="Acme", state="archived")
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 def test_a_label_update_needs_a_label() -> None:
     assert LabelUpdate(label="New").label == "New", "the label was not kept"
     with pytest.raises(ValidationError, match="label"):
         LabelUpdate()
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 def test_a_grant_set_accepts_distinct_grants() -> None:
     grants = [grant(), grant(role="viewer"), grant(role=None, action="read")]
     assert len(GrantSet(grants=grants).grants or []) == 3, "distinct grants were refused"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 @pytest.mark.parametrize("direct", [False, True], ids=["by role", "by action"])
 def test_a_grant_set_refuses_a_duplicate_grant(direct: bool) -> None:
     make = (lambda: grant(role=None, action="read")) if direct else grant
@@ -170,6 +193,7 @@ def test_a_grant_set_refuses_a_duplicate_grant(direct: bool) -> None:
         GrantSet(grants=[make(), make()])
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 def test_a_grant_set_builds_grants_from_data() -> None:
     body = GrantSet.model_validate(
         {"grants": [{"assignee": ALICE, "target": TENANT, "role": "editor"}]}
@@ -221,6 +245,7 @@ def test_a_problem_kind_needs_all_three(missing: str) -> None:
         ProblemKind(**fields)
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_service_module_declares_only_its_own_classes() -> None:
     declared = {
         n
@@ -242,6 +267,7 @@ LABEL_BOUNDARIES = {
 LABEL_BOUNDARY = pytest.mark.parametrize("build", LABEL_BOUNDARIES.values(), ids=LABEL_BOUNDARIES)
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @LABEL_BOUNDARY
 # One label per class of the pattern: one character, several characters, the 200 limit, interior spaces.
 @pytest.mark.parametrize("label", ["A", "Acme", "x" * 200, "a" + " " * 198 + "b"])
@@ -249,6 +275,7 @@ def test_a_tenant_label_of_1_to_200_characters_is_accepted(build, label: str) ->
     assert build(label).label == label, "the label was not kept"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 @LABEL_BOUNDARY
 @pytest.mark.parametrize(
     "label",
@@ -282,11 +309,13 @@ def test_a_body_bound_below_one_byte_is_refused() -> None:
         settings(max_body_bytes=0)
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_restore_may_hold_a_gibibyte_unless_the_settings_say_otherwise() -> None:
     assert settings().max_restore_bytes == 1024**3, "the default bound of a restore archive"
     assert settings(max_restore_bytes=4096).max_restore_bytes == 4096, "the consumer's bound"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_restore_bound_below_one_byte_is_refused() -> None:
     with pytest.raises(ValidationError, match="max_restore_bytes"):
         settings(max_restore_bytes=0)
@@ -307,6 +336,9 @@ def tenant_dump(**changes: object) -> TenantDump:
     return TenantDump(**fields)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", confidence="medium"
+)
 def test_a_tenant_dump_manifest_round_trips_through_its_json() -> None:
     manifest = tenant_dump(schema_version="2")
     again = TenantDump.model_validate_json(manifest.model_dump_json())
@@ -316,6 +348,9 @@ def test_a_tenant_dump_manifest_round_trips_through_its_json() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", confidence="medium"
+)
 def test_a_tenant_dump_may_leave_out_the_schema_version_only() -> None:
     assert tenant_dump().schema_version is None, "the schema version is optional"
     for name in [

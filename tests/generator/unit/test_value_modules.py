@@ -20,6 +20,10 @@ from rdf_persistence_generation.checks.hard import hard_problems
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, HardRule, TargetKind
 from rdf_persistence_generation.problems import format_problem
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A value module generates never-stored domain values"
+)
+
 VALUE_PACKAGE = "scratch.domain.generated.values"
 HEADER = """id: https://example.org/ns/{name}
 name: {name}
@@ -133,6 +137,11 @@ def rule_lines(problems: list[str], rule: BoundaryRule | HardRule) -> list[str]:
     return [p for p in problems if f"[{rule.value}]" in p]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A value module generates never-stored domain values",
+    "a value module in the domain layer",
+)
 def test_e1_a_value_module_in_a_domain_target_has_no_problem(tmp_path: Path) -> None:
     """E1 and E11: value classes that are neither roots nor owned pass; the target is a domain one."""
     root = write(tmp_path, "val", module("val", "value", VALUE_BODY, python_package=VALUE_PACKAGE))
@@ -171,6 +180,9 @@ def test_e2_a_value_module_is_generated_into_the_domain_folder_only(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A value module generates never-stored domain values", confidence="medium"
+)
 def test_e2_the_value_hint_is_given_only_for_a_target_with_a_value_module(tmp_path: Path) -> None:
     root = write(tmp_path, "dom", module("dom", "domain", "classes: {}\n"))
     view = load_schema(root)
@@ -186,6 +198,7 @@ def test_e2_the_value_hint_is_given_only_for_a_target_with_a_value_module(tmp_pa
     )
 
 
+@pytest.mark.spec("rp-package-boundaries", "The domain layer may import a value module")
 @pytest.mark.parametrize("slot_range", ["Status", "string"], ids=["value-enum", "plain-string"])
 def test_e3_e10_a_domain_module_imports_a_value_module_and_uses_its_enum(
     tmp_path: Path, slot_range: str
@@ -203,6 +216,11 @@ def test_e3_e10_a_domain_module_imports_a_value_module_and_uses_its_enum(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A value module generates never-stored domain values",
+    "a technical module reuses the value classes",
+)
 def test_e4_a_technical_module_imports_the_value_classes_it_does_not_regenerate(
     tmp_path: Path,
 ) -> None:
@@ -231,6 +249,11 @@ slots:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A value module generates never-stored domain values",
+    "a value module imports a technical module",
+)
 @pytest.mark.parametrize(
     ("kind", "extra"),
     [("technical", TECH_BODY), ("access", TECH_BODY)],
@@ -270,6 +293,11 @@ slots:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A value module generates never-stored domain values",
+    "a value class declared as a root",
+)
 @pytest.mark.parametrize(
     ("mixins", "annotations", "named"),
     [
@@ -319,6 +347,9 @@ def test_e8_e9_a_stored_class_never_holds_a_value_class(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A value module generates never-stored domain values", confidence="medium"
+)
 def test_e15_a_stored_slot_over_a_technical_class_is_reported_once_as_holding(
     tmp_path: Path,
 ) -> None:
@@ -402,6 +433,7 @@ def test_e13_a_stored_class_extending_a_value_class_is_refused(
     assert bool(holding) is held, f"{lines!r}: holding {holding} in {problems}"
 
 
+@pytest.mark.spec("rp-generation", "A target's kind is derived from its modules")
 @pytest.mark.parametrize(
     ("other_kind", "mixed"),
     [("technical", True), ("domain", False), ("value", False)],

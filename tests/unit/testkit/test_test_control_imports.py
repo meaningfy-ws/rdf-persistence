@@ -6,6 +6,10 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit"
+)
+
 TESTKIT = Path(__file__).resolve().parents[3] / "test-control" / "rdf_persistence_test_control"
 GENERATED = "rdf_persistence.testkit.generated.rp_testkit"
 

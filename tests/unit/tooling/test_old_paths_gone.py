@@ -11,6 +11,12 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "The generator is a sibling package installed with the library",
+    confidence="medium",
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 OLD_FOLDER = "rdf_persistence/generation"
 OLD_MODULE = "rdf_persistence.generation"
@@ -75,6 +81,9 @@ def test_the_old_folders_are_gone(folder: str) -> None:
     assert left == [], f"{folder} still holds {[p.name for p in left][:5]}"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "Check timings come from a repeatable profile", confidence="medium"
+)
 def test_the_durations_file_names_only_tests_that_exist() -> None:
     """Found: the shard balancer's file lists test ids of files that were moved or deleted."""
     durations = json.loads((ROOT / ".test_durations").read_text(encoding="utf-8"))

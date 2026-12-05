@@ -17,6 +17,10 @@ from rdf_persistence.persistence.services.dependence import (
 )
 from rdf_persistence.schema.services import vocabulary as v
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
+
 EX = "https://example.org/"
 REGISTRY = URIRef(f"{EX}registry")
 AUDIT, SPECIAL_AUDIT, OTHER = (URIRef(f"{EX}{n}") for n in ("Audit", "SpecialAudit", "Other"))
@@ -61,6 +65,7 @@ def holds(data: Dataset, guard: str) -> bool:
     return bool(data.query(f"ASK {{ {guard} }}").askAnswer)
 
 
+@pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
 @pytest.mark.parametrize(
     ("triples", "expected"),
     [
@@ -84,6 +89,7 @@ def test_pointed_whole(triples, expected) -> None:
             pointed_whole(str(R1), triples, LINKS[0])
 
 
+@pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
 @pytest.mark.parametrize(
     ("aggregates", "allowed"),
     [
@@ -102,6 +108,11 @@ def test_whole_guard(aggregates, allowed) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
 def test_whole_guards_carry_their_index() -> None:
     first, second = (whole_guard(graph_of(A1), A1, LINKS[0], n) for n in (0, 3))
     assert "?wv0" in first, "the first guard names its variables with 0"
@@ -136,6 +147,7 @@ def test_discovery_query_limit_is_max_plus_one() -> None:
     assert len(rows) == 2, "one row more than the limit, so the caller sees it passed"
 
 
+@pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
 def test_discovery_query_is_filled_with_terms() -> None:
     hostile = URIRef(EX + "x> } DROP ALL #")
     with pytest.raises(SparqlError):
@@ -195,6 +207,11 @@ def test_late_part_roots_query_names_the_roots_with_a_late_part() -> None:
     assert str(graph_of(R2)) in query, "the removed graphs are filtered"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
 def test_holding_wholes_query_names_the_wholes_that_hold() -> None:
     data = store((A1, AUDIT, 1, None), (A2, OTHER, 1, None), (R1, RESULT, 1, A1))
     unversioned = URIRef(f"{EX}A3")  # of a whole class, its graph holds no ``rp:version`` triple

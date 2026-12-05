@@ -8,6 +8,8 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.scene import Scene, ban_reading, use_roles
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI")
+
 
 def authorization(scene: Scene, who: str, *roles: str) -> str:
     return scene.headers(who, *roles)["Authorization"]
@@ -57,6 +59,11 @@ async def test_a_tenant_authorised_gets_the_other_aggregate_as_the_target(scene)
     assert answer.caller_access == checked.caller_access, "the access is the one held, not reloaded"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer authorises a further aggregate by IRI",
+    "authorise a member of a batch",
+)
 async def test_an_aggregate_authorised_gets_the_other_aggregate_as_the_target(scene) -> None:
     other = await another_book(scene)
     checked = await on_book(scene)
@@ -88,6 +95,11 @@ async def test_authorise_reads_no_store(scene) -> None:
     assert (len(store.sent("query")), len(store.sent("update"))) == asked, "no store call"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer authorises a further aggregate by IRI",
+    "a prohibited member is refused",
+)
 async def test_a_prohibition_on_the_target_forbids_it(scene) -> None:
     other = await another_book(scene)
     await ban_reading(scene, other)
@@ -113,6 +125,11 @@ async def test_a_caller_who_sees_nothing_of_the_target_gets_a_not_found(scene) -
         scene.service.kit.authorise(checked, scene.book_iri, Action.READ)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer authorises a further aggregate by IRI",
+    "an aggregate of another tenant",
+)
 async def test_an_aggregate_of_another_tenant_is_a_not_found(scene) -> None:
     foreign = await book_of_another_tenant(scene)
     checked = await on_tenant(scene)
@@ -127,6 +144,11 @@ async def test_an_iri_that_is_no_aggregate_of_the_tenant_is_a_not_found(scene) -
             scene.service.kit.authorise(checked, iri, Action.READ)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer authorises a further aggregate by IRI",
+    "an application authorisation",
+)
 async def test_an_application_authorised_is_a_value_error_naming_its_origin(scene) -> None:
     kit = scene.service.kit
     checked = await kit.require_application(authorization(scene, ADA, "admin"), Action.READ)

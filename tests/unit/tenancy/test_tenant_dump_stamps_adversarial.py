@@ -10,6 +10,8 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenant_move import check_graphs, rewrite
 from tests.toy import SETTINGS
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
+
 BASE = SETTINGS.base
 STAMPS_GRAPH = stamps_graph_iri(BASE)
 
@@ -45,6 +47,9 @@ def test_a_graph_that_only_looks_like_the_stamps_graph_is_refused(lookalike):
         )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", confidence="medium"
+)
 def test_a_schema_id_holding_the_source_tenants_id_is_not_rewritten_by_the_move():
     """Changed for PD-24.1: a restore now refuses a stamp of a foreign schema, so this attacks ``rewrite`` itself."""
     old_id, new_id = "k3f9a2", "z8y7x6"

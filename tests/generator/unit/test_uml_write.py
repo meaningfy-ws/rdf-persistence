@@ -39,6 +39,10 @@ from .uml_write_rows import (
     _write,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
+)
+
 ROLES_FILE = f"{ROOT}.roles.yaml"
 
 
@@ -66,6 +70,9 @@ def test_the_report_is_sorted_and_prints_kinds_with_a_dash(tmp_path: Path) -> No
     assert text == "no-note\tlib:Book\tno note\nnot-generated\tlib:Shelf\tstereotype\n", repr(text)
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
+)
 def test_a_second_run_is_byte_identical(tmp_path: Path) -> None:
     write(_schemas(), _report(), tmp_path, ROOT)
     first = _files(tmp_path)
@@ -169,6 +176,9 @@ def _two_roles() -> Converted:
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", "three roles"
+)
 def test_the_roles_file_is_written_sorted_and_read_back_by_the_loader(tmp_path: Path) -> None:
     converted = _two_roles()
 
@@ -185,6 +195,9 @@ def test_the_roles_file_is_written_sorted_and_read_back_by_the_loader(tmp_path: 
     assert loaded == [(e["role"], e["level"], e["actions"]) for e in expected], loaded
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A model without roles or workflows converts as before", "nothing drawn"
+)
 def test_no_role_object_writes_no_roles_file_and_no_files_are_returned(tmp_path: Path) -> None:
     converted = _drawn()
 
@@ -194,6 +207,7 @@ def test_no_role_object_writes_no_roles_file_and_no_files_are_returned(tmp_path:
     assert not (tmp_path / ROLES_FILE).exists(), "no roles file"
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_a_second_run_with_roles_is_byte_identical(tmp_path: Path) -> None:
     _write(_two_roles(), tmp_path)
     first = {file.name: file.read_bytes() for file in sorted(tmp_path.iterdir())}
@@ -204,6 +218,7 @@ def test_a_second_run_with_roles_is_byte_identical(tmp_path: Path) -> None:
     assert ROLES_FILE in first, "the roles file is among them"
 
 
+@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
 def test_a_stray_roles_file_is_left_unreported_when_no_role_is_drawn(tmp_path: Path) -> None:
     (tmp_path / "hand.roles.yaml").write_text("- role: x\n", encoding="utf-8")
     plain = _drawn()
@@ -215,6 +230,7 @@ def test_a_stray_roles_file_is_left_unreported_when_no_role_is_drawn(tmp_path: P
     assert (tmp_path / "hand.roles.yaml").read_text(encoding="utf-8") == "- role: x\n", "kept"
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_another_roots_roles_file_is_stale_when_roles_are_drawn(tmp_path: Path) -> None:
     (tmp_path / "old.roles.yaml").write_text("[]\n", encoding="utf-8")
 
@@ -229,12 +245,14 @@ def test_another_roots_roles_file_is_stale_when_roles_are_drawn(tmp_path: Path) 
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_the_roles_file_this_run_writes_is_not_stale_on_a_rerun(tmp_path: Path) -> None:
     _write(_two_roles(), tmp_path)
 
     assert _write(_two_roles(), tmp_path) == [], "its own roles file is not stale"
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_a_staged_file_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -288,6 +306,11 @@ workflow_transitions:
 """
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Workflows drawn as state machines convert to workflow files",
+    "a drawn workflow",
+)
 def test_the_workflow_file_is_written_as_the_design_example_and_read_back(tmp_path: Path) -> None:
     converted = _loan()
 
@@ -299,6 +322,7 @@ def test_the_workflow_file_is_written_as_the_design_example_and_read_back(tmp_pa
     assert sorted(converted.files) == [ROLES_FILE, WORKFLOW_FILE], "roles and workflow are files"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_second_run_with_a_workflow_is_byte_identical(tmp_path: Path) -> None:
     _write(_loan(), tmp_path)
     first = {str(file): file.read_bytes() for file in sorted(tmp_path.rglob("*")) if file.is_file()}
@@ -311,6 +335,7 @@ def test_a_second_run_with_a_workflow_is_byte_identical(tmp_path: Path) -> None:
     assert str(tmp_path / WORKFLOW_FILE) in first, "the workflow file is among them"
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_the_new_workflow_moves_in_beside_the_files_already_in_the_folder(tmp_path: Path) -> None:
     (tmp_path / "workflows").mkdir()
     (tmp_path / "workflows" / "x.workflow.yaml").write_text("keep: me\n", encoding="utf-8")
@@ -330,12 +355,14 @@ def test_the_new_workflow_moves_in_beside_the_files_already_in_the_folder(tmp_pa
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_the_workflow_this_run_writes_is_not_stale_on_a_rerun(tmp_path: Path) -> None:
     _write(_loan(), tmp_path)
 
     assert _write(_loan(), tmp_path) == [], "its own workflow file is not stale"
 
 
+@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
 def test_a_workflow_file_in_the_folder_is_unreported_when_no_workflow_is_drawn(
     tmp_path: Path,
 ) -> None:
@@ -348,6 +375,7 @@ def test_a_workflow_file_in_the_folder_is_unreported_when_no_workflow_is_drawn(
     assert "stale-file" not in (tmp_path / "lib.uml-report.txt").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_staged_workflow_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -381,6 +409,11 @@ def _full_disk_on_the_second_move():
     return move, calls
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an interrupted write",
+)
 def test_a_failed_move_leaves_no_report_and_names_the_file(tmp_path: Path) -> None:
     clean = tmp_path / "clean"
     write(_schemas(), _report(), clean, ROOT)
@@ -402,6 +435,10 @@ def test_a_failed_move_leaves_no_report_and_names_the_file(tmp_path: Path) -> No
     assert _files(out) == _files(clean), "a re-run writes the bytes of a clean run"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+)
 def test_staging_happens_inside_out(tmp_path: Path) -> None:
     out = tmp_path / "out"
     seen: list[Path] = []
@@ -418,6 +455,10 @@ def test_staging_happens_inside_out(tmp_path: Path) -> None:
     assert sorted(path.name for path in tmp_path.iterdir()) == ["out"], "nothing beside out"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+)
 def test_a_left_staging_folder_is_reported_not_deleted(tmp_path: Path) -> None:
     left = tmp_path / f"{write_module.STAGING_PREFIX}abc123"
     left.mkdir()
@@ -431,6 +472,11 @@ def test_a_left_staging_folder_is_reported_not_deleted(tmp_path: Path) -> None:
     assert (left / "lib_books.yaml").exists(), "and never deleted"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+)
 def test_an_output_folder_that_is_a_file_is_an_output_error(tmp_path: Path) -> None:
     out = tmp_path / "out"
     out.write_text("not a folder", encoding="utf-8")
@@ -476,6 +522,11 @@ def _staged_files(*workflows: str) -> dict[str, str]:
     return files
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Workflows drawn as state machines convert to workflow files",
+    confidence="medium",
+)
 def test_the_start_up_check_refuses_a_staged_workflow(tmp_path: Path) -> None:
     out = tmp_path / "out"
     schema = _root_schema(_class("First", "loan"), _class("Second", "return"))
@@ -505,6 +556,7 @@ def _module(name: str, other: str, klass_: ClassDefinition) -> SchemaDefinition:
     )
 
 
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_the_start_up_check_loads_modules_that_import_each_other(tmp_path: Path) -> None:
     """RISK-6: ``load_schema`` follows a cyclic import to the classes of both modules."""
     out = tmp_path / "out"
@@ -524,6 +576,11 @@ def test_the_start_up_check_loads_modules_that_import_each_other(tmp_path: Path)
     assert list(out.iterdir()) == [], "nothing was moved and no staging folder is left"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    confidence="medium",
+)
 def test_a_refusal_naming_a_file_names_it_under_out(tmp_path: Path) -> None:
     out = tmp_path / "out"
     schema = _root_schema(_class("Lonely", "missing"))
@@ -538,6 +595,7 @@ def test_a_refusal_naming_a_file_names_it_under_out(tmp_path: Path) -> None:
     assert ".uml-write-" not in text, f"no staging path: {text}"
 
 
+@pytest.mark.spec("rp-uml-import", "A converted schema names the package it is generated into")
 @pytest.mark.parametrize(
     ("python_package", "expected"),
     [("app.domain", "app.domain"), (None, None)],
@@ -554,6 +612,9 @@ def test_the_python_package_setting_annotates_the_root_and_every_module(
         assert (found.value if found else None) == expected, f"{name}: {schema.annotations}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A model without roles or workflows converts as before", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("files", "loaded"),
     [

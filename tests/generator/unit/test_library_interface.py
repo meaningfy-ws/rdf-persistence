@@ -15,6 +15,10 @@ import rdf_persistence_generation
 from rdf_persistence_generation import library_interface as interface
 from rdf_persistence_generation.library_interface import LIBRARY, is_allowed
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The generator imports the library only across its interface"
+)
+
 GENERATOR_ROOT = Path(rdf_persistence_generation.__file__).parent
 SESSION = "rdf_persistence.persistence.services.session"
 
@@ -146,6 +150,11 @@ def _tree(root: Path, files: dict[str, str]) -> Path:
     return package
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The generator imports the library only across its interface",
+    "the conformance testkit",
+)
 @pytest.mark.parametrize(
     ("case", "importer", "module", "expected"),
     [
@@ -181,6 +190,11 @@ def test_is_allowed(case: str, importer: str, module: str, expected: bool) -> No
     assert is_allowed(importer, module) is expected, f"{case}: {importer} -> {module}"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The generator imports the library only across its interface",
+    "an import outside the interface",
+)
 @pytest.mark.parametrize(
     ("case", "source", "expected"),
     [
@@ -244,6 +258,11 @@ def test_scan_refuses_a_reexported_name(
     assert texts == [f"checks/x.py:1 imports fxlib.reader.{name} defined in fxlib.session"], case
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The generator imports the library only across its interface",
+    "a renamed library module",
+)
 def test_a_module_the_interface_names_must_exist() -> None:
     gone = "rdf_persistence.schema.services.gone"
     assert missing_modules((*interface.READING, gone)) == [gone], (
@@ -309,6 +328,7 @@ def test_the_moved_names_import_from_schema_reading() -> None:
     assert callable(keyed_slots), "TC-1.3-2: keyed_slots"
 
 
+@pytest.mark.spec("rp-package-boundaries", "The library never imports the generator")
 def test_schema_structure_refers_to_no_moved_name() -> None:
     tree = _parse(STRUCTURE)
     used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}

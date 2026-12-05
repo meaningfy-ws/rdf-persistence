@@ -10,6 +10,8 @@ from rdf_persistence.core.domain.exceptions import (
     PrefixTaken,
 )
 
+pytestmark = pytest.mark.spec("rp-prefix-registry", "A declaration is checked on write")
+
 
 @pytest.mark.parametrize("field", ["prefix_name", "namespace_iri"])
 def test_an_invalid_declaration_is_an_invalid_body_that_names_its_field(field: str) -> None:

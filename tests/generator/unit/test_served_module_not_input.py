@@ -2,8 +2,16 @@
 
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.manifest import current_inputs
+
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "The manifest records the library's reading interface",
+    "a library-only schema helper changes",
+)
 
 TOY = Path(__file__).resolve().parents[2] / "fixtures" / "library"
 

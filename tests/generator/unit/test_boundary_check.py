@@ -28,6 +28,8 @@ from .checks import API_MODULE, add_api_module
 from .checks import boundary_problems as problems_of
 from .golden import ROOT_SCHEMA, TOY, Breaker
 
+pytestmark = pytest.mark.spec("rp-generation", "A target's kind is derived from its modules")
+
 MODEL_DIR = Path(__file__).parents[3] / "rdf_persistence"
 METAMODEL = MODEL_DIR / "model" / "rp.yaml"
 GENERATION_MODEL = MODEL_DIR.parent / "rdf_persistence_generation" / "model" / "rp_generation.yaml"
@@ -176,10 +178,12 @@ def plant(break_toy: Breaker, edits: tuple[Edit, ...]) -> Path:
     return root
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations")
 def test_the_toy_library_passes(toy_copy: Path) -> None:
     assert problems_of(toy_copy / ROOT_SCHEMA) == [], "the toy library must pass its boundary check"
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 @pytest.mark.parametrize("name", ["ApproveBook", "ShelveBooks", "Activity", "Transition"])
 @pytest.mark.slow
 def test_the_toy_generates_a_frame_for_each_activity_class(generated_toy: Path, name: str) -> None:
@@ -187,17 +191,22 @@ def test_the_toy_generates_a_frame_for_each_activity_class(generated_toy: Path, 
     assert (generated_toy / f"{name}.frame.jsonld").is_file(), f"no frame for {name}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A stored class does not point at a consumer activity", confidence="medium"
+)
 def test_the_stored_module_does_not_import_the_activities_module() -> None:
     """P-0001: the static module never imports the activities one."""
     books = (TOY / "books.yaml").read_text(encoding="utf-8")
     assert "books_activities" not in books, "books.yaml must not import its activities module"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations")
 @pytest.mark.parametrize("root", [METAMODEL, GENERATION_MODEL], ids=["metamodel", "generation"])
 def test_the_toolkits_own_schemas_pass(root: Path) -> None:
     assert problems_of(root) == [], f"{root.name} must pass the boundary check"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations")
 @pytest.mark.parametrize("fault", FAULTS, ids=lambda f: f"{f.rule}-{f.element}-{len(f.edits)}")
 def test_a_planted_fault_is_reported_with_its_rule_and_element(
     break_toy: Breaker, fault: Fault
@@ -210,17 +219,24 @@ def test_a_planted_fault_is_reported_with_its_rule_and_element(
         assert any(word in p for p in matching), f"{word!r} is not named in {matching}"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations")
 @pytest.mark.parametrize("edits", PASSING)
 def test_an_allowed_variant_passes(break_toy: Breaker, edits: tuple[Edit, ...]) -> None:
     assert problems_of(plant(break_toy, edits)) == [], "this variant is allowed"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations", confidence="medium")
 def test_every_rule_has_a_row_in_the_table() -> None:
     # target_kind is a rule of the target (its kind and its folder), not of a module: tested below by its own cases
     rules = set(BoundaryRule) - {BoundaryRule.TARGET_KIND}
     assert {f.rule for f in FAULTS} == rules, "a boundary rule has no planted fault"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Generation fails on boundary violations",
+    "a domain module imports the access module",
+)
 @pytest.mark.slow
 def test_a_domain_module_importing_the_access_module_names_both_modules(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
@@ -238,6 +254,7 @@ def test_a_domain_module_importing_the_access_module_names_both_modules(
     assert sorted(p.name for p in root.parent.iterdir()) == before, "outputs were touched"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on boundary violations")
 def test_check_mode_runs_the_boundary_check(break_toy: Breaker) -> None:
     root = break_toy("books.yaml", NOTES_OWNED, NOTES_REFERENCED)
     assert main(["--project", str(root.parent / "pyproject.toml"), "--check"]) == 1, (
@@ -245,6 +262,11 @@ def test_check_mode_runs_the_boundary_check(break_toy: Breaker) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A technical module may hold shapes that are never stored",
+    "an API shape in a technical module",
+)
 @pytest.mark.slow
 def test_a_class_of_a_technical_module_needs_no_owning_root(tmp_path: Path) -> None:
     """A target of technical modules only (PD-2: a mixed target is refused, so not beside the toy's)."""
@@ -262,6 +284,11 @@ def test_a_class_of_a_technical_module_needs_no_owning_root(tmp_path: Path) -> N
     assert "class Account(" in py.read_text(encoding="utf-8"), "Account is not in api.py"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A technical module may hold shapes that are never stored",
+    "the same class in a domain module",
+)
 @pytest.mark.parametrize("kind", ["domain", "access"])
 def test_a_class_of_a_domain_or_access_module_still_needs_an_owning_root(
     toy_copy: Path, kind: str
@@ -272,6 +299,7 @@ def test_a_class_of_a_domain_or_access_module_still_needs_an_owning_root(
     ), f"a {kind} class that nothing owns must still be refused"
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_domain_class_owned_only_by_a_technical_class_is_refused(toy_copy: Path) -> None:
     holder = API_MODULE.format(kind="technical").replace(
         "imports:\n  - linkml:types\n", "imports:\n  - linkml:types\n  - lost\n"
@@ -348,12 +376,18 @@ def add_terms_module(toy: Path, extra: str) -> Path:
     return root
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_class_slot_of_a_technical_module_has_no_reference_problem(toy_copy: Path) -> None:
     """D-49: a technical class is never stored, so `Terms.items` ranging over `Term` is no reference."""
     found = [p for p in problems_of(add_terms_module(toy_copy, "")) if "[reference]" in p]
     assert found == [], "the reference rule applies to stored classes only"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The REFERENCE problem names its fixes",
+    "a nested response class without owned",
+)
 def test_the_reference_problem_names_its_fixes(toy_copy: Path) -> None:
     root = add_terms_module(toy_copy, "")
     terms = toy_copy / "terms.yaml"
@@ -372,6 +406,7 @@ def test_the_reference_problem_names_its_fixes(toy_copy: Path) -> None:
         assert fix in found[0], f"{fix!r} is not named in {found[0]}"
 
 
+@pytest.mark.spec("rp-generation", "The REFERENCE problem names its fixes", "with owned")
 def test_an_owned_slot_of_a_technical_module_has_no_reference_problem(toy_copy: Path) -> None:
     owned = "        annotations:\n          owned: true\n"
     found = [p for p in problems_of(add_terms_module(toy_copy, owned)) if "[reference]" in p]
@@ -440,6 +475,9 @@ def test_a_target_whose_modules_are_all_technical_derives_technical(tmp_path: Pa
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a target of both kinds"
+)
 @pytest.mark.parametrize("side_kind", ["domain", "access"])
 def test_a_target_of_technical_and_other_modules_is_refused_naming_the_technical_one(
     tmp_path: Path, side_kind: str
@@ -453,6 +491,11 @@ def test_a_target_of_technical_and_other_modules_is_refused_naming_the_technical
     assert "a target generates one kind" in found[0], f"the rule is not stated: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a target of both kinds with two technical modules",
+)
 def test_a_target_of_several_technical_modules_beside_a_domain_one_names_them_joined(
     tmp_path: Path,
 ) -> None:
@@ -475,6 +518,9 @@ def test_a_target_of_several_technical_modules_beside_a_domain_one_names_them_jo
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_mixed_target_derives_domain(tmp_path: Path) -> None:
     """PD-1: ``technical`` only when every own module is technical."""
     assert derived_of(kind_folder(tmp_path, "domain")) == TargetKind.DOMAIN, (
@@ -482,6 +528,9 @@ def test_a_mixed_target_derives_domain(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a target of both kinds"
+)
 def test_the_boundary_step_reports_a_mixed_target_once_and_no_folder_problem(
     toy_copy: Path,
 ) -> None:
@@ -515,6 +564,11 @@ def unannotated_module_folder(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a consumer's settings without the annotation",
+)
 def test_a_module_without_the_annotation_derives_domain(tmp_path: Path) -> None:
     """Spec "a consumer's settings without the annotation": no ``module_kind`` is no technical module."""
     folder = unannotated_module_folder(tmp_path)
@@ -522,6 +576,11 @@ def test_a_module_without_the_annotation_derives_domain(tmp_path: Path) -> None:
     assert mixed_problems_of(folder) == [], "one kind of module is no mix"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a consumer's settings without the annotation",
+)
 def test_the_boundary_step_on_a_module_without_the_annotation_names_the_annotation_to_add(
     tmp_path: Path,
 ) -> None:
@@ -553,6 +612,11 @@ def write_project(toy: Path, package: str) -> Path:
     return project
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a consumer's settings without the annotation",
+)
 def test_a_domain_target_in_a_technical_layer_fails_naming_target_package_and_kind_and_writes_nothing(
     toy_copy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -576,6 +640,9 @@ def test_a_domain_target_in_a_technical_layer_fails_naming_target_package_and_ki
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a target of both kinds"
+)
 def test_a_target_of_both_kinds_fails_naming_the_target_and_the_technical_module_and_writes_nothing(
     toy_copy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -619,6 +686,16 @@ def test_a_toolkit_target_in_the_folder_its_kind_allows_has_no_problem(
     assert folder_problems_of(TOOLKIT_FOLDER, package, kind) == [], "the folder fits the kind"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a technical target pointed at a domain folder",
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a domain target in an adapters folder",
+)
 @pytest.mark.parametrize(
     ("kind", "package"),
     [
@@ -652,6 +729,9 @@ def test_a_domain_target_in_a_technical_layer_of_the_toolkit_names_the_annotatio
     assert "; if its modules are technical, annotate them module_kind: technical" in found[0], found
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_technical_target_in_the_domain_layer_does_not_name_the_annotation() -> None:
     found = folder_problems_of(
         TOOLKIT_FOLDER, "rdf_persistence.access.domain.generated", TargetKind.TECHNICAL
@@ -663,6 +743,12 @@ def test_a_technical_target_in_the_domain_layer_does_not_name_the_annotation() -
 # TC-01a: the consumer rows of the error matrix. A consumer's folder is the toy's: no theme check.
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a package with no layer at all"
+)
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a consumer's own layout"
+)
 @pytest.mark.parametrize("package", ["app.generated", "p", "generated"])
 @pytest.mark.parametrize("kind", [TargetKind.DOMAIN, TargetKind.TECHNICAL])
 def test_a_consumer_package_without_a_layer_before_generated_is_refused(
@@ -677,6 +763,9 @@ def test_a_consumer_package_without_a_layer_before_generated_is_refused(
     assert f"a {kind.value} target's package ends in" in found[0], f"the kind is not named: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a consumer's own themes"
+)
 @pytest.mark.parametrize(
     ("kind", "package"),
     [
@@ -692,6 +781,11 @@ def test_a_consumer_package_in_the_layer_of_its_kind_has_no_problem(
     assert folder_problems_of(TOY, package, kind) == [], "the layer fits the kind"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a consumer's settings without the annotation",
+)
 def test_a_consumer_domain_target_in_a_technical_layer_names_the_annotation() -> None:
     """Spec "a consumer's settings without the annotation": the derived kind is named, the fix too."""
     found = folder_problems_of(TOY, "app.services.generated", TargetKind.DOMAIN)
@@ -709,6 +803,11 @@ def test_a_consumer_technical_target_in_the_domain_layer_is_refused() -> None:
 LIBRARY = "rdf_persistence"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a technical target under no theme",
+)
 @pytest.mark.parametrize(
     ("kind", "package"),
     [
@@ -733,12 +832,14 @@ def test_a_toolkit_target_whose_segment_before_the_layer_is_no_theme_is_named(
     assert f"a {kind.value} target" in found[0], f"the target kind is not named: {found}"
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_themes_are_the_package_folders_of_the_library_but_the_testkit() -> None:
     """One source for the theme list: the subpackages of ``rdf_persistence``, the testkit apart."""
     assert {"core", "access", "api", "messaging"} <= toolkit_themes()
     assert not {"testkit", "model", "domain", "adapters"} & toolkit_themes()
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_themes_of_the_check_are_the_themes_of_the_changed_files_mapper() -> None:
     """A folder added or dropped without the mapper (or the reverse) fails here."""
     from tests.changed import THEMES
@@ -754,6 +855,9 @@ def test_the_testkit_and_the_generator_packages_are_exempt(package: str) -> None
     assert folder_problems_of(TOOLKIT_FOLDER, package, TargetKind.TECHNICAL) == []
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 @pytest.mark.parametrize(
     "package",
     [
@@ -790,6 +894,9 @@ def test_the_toolkit_targets_derive_domain_for_the_metamodel_and_technical_for_t
     assert sum(k == TargetKind.TECHNICAL for k in derived.values()) == 20, f"{derived}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 @pytest.mark.slow
 def test_the_boundary_step_passes_a_technical_target_in_the_api_entrypoints_generated_package() -> (
     None
@@ -821,6 +928,11 @@ def test_the_toolkit_targets_pass_the_boundary_step_on_the_theme_layout(tmp_path
     assert generate(targets, REPO, (steps.BOUNDARY_STEP,), check=True) == []
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a technical target pointed at a domain folder",
+)
 @pytest.mark.slow
 def test_the_boundary_step_names_the_target_whose_package_is_edited_to_a_domain_folder(
     tmp_path: Path,
@@ -842,6 +954,11 @@ def test_the_boundary_step_names_the_target_whose_package_is_edited_to_a_domain_
     assert PYPROJECT.read_text(encoding="utf-8") == text, "the real pyproject.toml is untouched"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A target's kind is derived from its modules",
+    "a technical target pointed at a domain folder",
+)
 @pytest.mark.slow
 def test_the_boundary_step_refuses_a_technical_target_in_a_domain_folder_naming_it() -> None:
     """TC-72, second half: the check is wired into the step."""

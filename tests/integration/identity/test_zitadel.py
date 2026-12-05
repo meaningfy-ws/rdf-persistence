@@ -22,6 +22,8 @@ from rdf_persistence.testkit.exceptions import TokenRefusedError
 from rdf_persistence.testkit.identity_conformance import CASES, run_case
 from rdf_persistence.testkit.zitadel import ADMIN_ROLE, access_token, create_machine_user
 
+pytestmark = pytest.mark.spec("rp-identity", "Accounts are administered through the identity port")
+
 
 @pytest.fixture
 async def verifier(zitadel_project, toolkit):
@@ -67,6 +69,7 @@ async def test_zitadel_conforms(case, identity, account):
     await run_case(case, identity, account.user_id)
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token", "a service account")
 async def test_a_live_token_is_verified_to_the_principal_of_its_account(
     verifier, zitadel_project, account
 ):
@@ -77,6 +80,7 @@ async def test_a_live_token_is_verified_to_the_principal_of_its_account(
     assert caller.global_roles == [], "an account without grants holds no role"
 
 
+@pytest.mark.spec("rp-identity", confidence="medium")
 async def test_the_admin_principal_holds_the_admin_role_in_its_verified_token(
     verifier, zitadel_project
 ):
@@ -85,6 +89,7 @@ async def test_the_admin_principal_holds_the_admin_role_in_its_verified_token(
     assert caller.global_roles == [ADMIN_ROLE], "the admin principal holds the admin role"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_a_token_for_another_audience_is_refused_by_the_live_issuers_keys(
     zitadel_project, account, toolkit
 ):
@@ -101,6 +106,9 @@ async def test_a_token_for_another_audience_is_refused_by_the_live_issuers_keys(
             await other.verify(access_token(zitadel_project, account))
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", "disable an account"
+)
 async def test_a_disabled_service_account_is_refused_a_token_until_it_is_enabled(
     identity, zitadel_project, account
 ):
@@ -132,6 +140,9 @@ async def test_a_global_role_shows_in_a_fresh_token_until_it_is_removed(
     assert ADMIN_ROLE not in await roles_in(verifier, zitadel_project, account), "removed"
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_the_states_of_a_live_zitadels_users_are_all_known_states(
     identity, zitadel_project, account
 ):  # RISK-2: an unknown state would make every account read answer 503
@@ -162,6 +173,9 @@ async def test_the_states_of_a_live_zitadels_users_are_all_known_states(
     assert len(await identity.list_accounts()) == len(users), "the adapter reads the same users"
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_an_unknown_role_or_account_is_not_found(identity, account):
     with pytest.raises(NotFound):
         await identity.grant_global_role(account.user_id, "nosuch")

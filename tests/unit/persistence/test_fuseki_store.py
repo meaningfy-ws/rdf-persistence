@@ -21,6 +21,8 @@ from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.testkit import assert_isomorphic
 from tests.logs import attributes, records_of
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 URL = "http://fuseki.test:3030"
 EX = "http://example.org/"
 RESULTS_JSON = "application/sparql-results+json"
@@ -47,6 +49,11 @@ def reply(status: int = 200, content: bytes = b"", content_type: str = "text/pla
     return httpx.Response(status, content=content, headers={"content-type": content_type})
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_store_waits_as_its_http_settings_say():
     """TC-28: a read timeout of 7 seconds, the connect timeout left at its default of 5."""
     store = FusekiStore(
@@ -287,6 +294,11 @@ async def test_a_refused_query_carries_a_fixed_message_and_the_body_only_in_the_
     )
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    confidence="medium",
+)
 async def test_a_refused_query_logs_one_debug_record_with_the_status_and_the_body(caplog):  # TC-19
     body = "Parse error: SELECT secret-token-in-the-query"
     store, _ = store_answering(reply(400, body.encode()))

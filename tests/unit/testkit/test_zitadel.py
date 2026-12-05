@@ -24,6 +24,10 @@ from rdf_persistence.testkit.zitadel import (
     token_scopes,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "Adapters are tested against real containers", confidence="medium"
+)
+
 JWT_BEARER_GRANT = "urn:ietf:params:oauth:grant-type:jwt-bearer"
 ISSUER = "http://zitadel.test"
 NOW = 1_800_000_000.0

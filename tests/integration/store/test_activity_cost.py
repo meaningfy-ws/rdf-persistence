@@ -27,6 +27,10 @@ from rdf_persistence.provenance.services.provenance import ID_PREFIX, activity_t
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy import ADA, TENANT, book_iri, dune, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-messages", "Every commit records one activity with its PROV events"
+)
+
 PRELOADED = 20_000
 PER_UPDATE = 2_000
 REPLACES = 200

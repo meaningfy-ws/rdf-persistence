@@ -9,6 +9,8 @@ from rdf_persistence.access.services.access import AccessRules, load_role_defini
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.toy import ROLES, TENANT, ban, book_iri, caller, direct, graph_of, held, role
 
+pytestmark = pytest.mark.spec("rp-access", confidence="medium")
+
 BOOK_B = book_iri(1)
 OTHER_BOOK = book_iri(2)
 BOOK_B_GRAPH = graph_of(BOOK_B)
@@ -82,6 +84,7 @@ def test_the_table_has_a_row_for_every_caller_and_a_cell_for_every_column():
     assert {(who, column) for who in EXPECTED for column in EXPECTED[who]} == set(CELLS), "cells"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 @pytest.mark.parametrize(("who", "column"), CELLS, ids=[f"{w}|{c}" for w, c in CELLS])
 def test_each_cell_of_the_matrix(who: str, column: str):
     rules = AccessRules(load_role_definitions(ROLES))

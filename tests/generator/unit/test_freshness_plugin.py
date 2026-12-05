@@ -19,6 +19,8 @@ from tests.generator.unit.golden import (
     make_project,
 )
 
+pytestmark = pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
+
 CONFTEST = 'pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]\n'
 
 
@@ -47,6 +49,11 @@ def test_a_fresh_project_lets_the_tests_run(session: pytest.Pytester) -> None:
     session.runpytest().assert_outcomes(passed=1)
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a schema changed without regenerating",
+)
 @pytest.mark.slow
 def test_a_schema_changed_without_regenerating_stops_the_session_before_any_test(
     session: pytest.Pytester,
@@ -96,6 +103,11 @@ def stop_text(session: pytest.Pytester) -> str:
     return result.stdout.str()
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "an application that names its own command",
+)
 @pytest.mark.slow
 def test_an_entry_names_its_own_command_in_the_hint(session: pytest.Pytester) -> None:
     (session.path / "pyproject.toml").write_text(PYPROJECT + NAMED, encoding="utf-8")
@@ -143,6 +155,9 @@ def test_a_stale_project_and_a_configuration_error_hint_only_the_stale_command(
     assert DEFAULT_HINT in text, "the stale project's command is not hinted"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", "a configuration error"
+)
 @pytest.mark.slow
 def test_a_configuration_error_beside_a_fresh_project_stops_the_session_without_a_hint(
     session: pytest.Pytester,
@@ -155,6 +170,9 @@ def test_a_configuration_error_beside_a_fresh_project_stops_the_session_without_
     assert "to regenerate" not in text, "a fresh project and an error suggest regenerating"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", "a configuration error"
+)
 @pytest.mark.slow
 def test_a_non_string_command_stops_the_session_naming_the_toml_key(
     session: pytest.Pytester,
@@ -165,6 +183,11 @@ def test_a_non_string_command_stops_the_session_naming_the_toml_key(
     assert "to regenerate" not in text, "a configuration error suggests regenerating"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check runs once per parallel session",
+    "a fresh tree on several workers",
+)
 def test_an_xdist_worker_does_not_check_again() -> None:
     """The controller checked before any worker started (PD-7), so a worker returns at once."""
 
@@ -180,6 +203,11 @@ def test_an_xdist_worker_does_not_check_again() -> None:
     freshness.pytest_sessionstart(Session())  # type: ignore[arg-type]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check runs once per parallel session",
+    "a stale tree on several workers",
+)
 @pytest.mark.slow
 def test_a_stale_project_on_several_workers_stops_the_session_once(
     session: pytest.Pytester,
@@ -220,6 +248,11 @@ if os.environ.get("RP_FAKE_LINKML"):
 )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check runs once per parallel session",
+    "a fresh tree on several workers",
+)
 @pytest.mark.slow
 def test_a_fresh_project_on_several_workers_is_checked_once(session: pytest.Pytester) -> None:
     session.makeconftest(COUNTING_CONFTEST)
@@ -273,6 +306,12 @@ def other_linkml(_: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(FAKE_LINKML, "0.0.1")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check is skipped when nothing it reads changed",
+    "nothing changed",
+    part=True,
+)
 @pytest.mark.slow
 @pytest.mark.parametrize(
     ("change", "checks"),
@@ -293,6 +332,12 @@ def test_the_check_runs_only_when_something_it_reads_changed(
     assert checks_run(warm) == checks, f"wrong number of full checks after: {change.__name__}"  # type: ignore[attr-defined]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check is skipped when nothing it reads changed",
+    "an input changed",
+    part=True,
+)
 @pytest.mark.slow
 def test_a_stale_tree_still_stops_a_session_with_a_snapshot(warm: pytest.Pytester) -> None:
     (warm.path / "m.yaml").write_text(SCHEMA + "# changed\n", encoding="utf-8")
@@ -301,6 +346,7 @@ def test_a_stale_tree_still_stops_a_session_with_a_snapshot(warm: pytest.Pyteste
     result.stdout.fnmatch_lines(["*generated code is not fresh*", "*m.yaml*"])
 
 
+@pytest.mark.spec("rp-generation", "The freshness check is skipped when nothing it reads changed")
 @pytest.mark.slow
 def test_a_failed_check_writes_no_snapshot(session: pytest.Pytester) -> None:
     (session.path / "m.yaml").write_text(SCHEMA + "# changed\n", encoding="utf-8")
@@ -308,6 +354,7 @@ def test_a_failed_check_writes_no_snapshot(session: pytest.Pytester) -> None:
     assert not (session.path / SNAPSHOT).exists(), "a failed check wrote a snapshot"
 
 
+@pytest.mark.spec("rp-generation", "The freshness check is skipped when nothing it reads changed")
 @pytest.mark.slow
 def test_a_corrupt_snapshot_runs_the_check_and_is_replaced(warm: pytest.Pytester) -> None:
     (warm.path / SNAPSHOT).write_text("{not json", encoding="utf-8")

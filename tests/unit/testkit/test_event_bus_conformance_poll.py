@@ -5,6 +5,8 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import pytest
+
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.adapters.ports import Receive
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -12,6 +14,12 @@ from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, bootstrap
 from rdf_persistence.testkit.event_bus_conformance import (
     a_message_reaches_every_started_bus,
     run_case,
+)
+
+pytestmark = pytest.mark.spec(
+    "rp-testkit",
+    "The event-bus conformance kit polls at a caller's interval",
+    "a fast poll on a slow-delivering bus",
 )
 
 DELIVERY_DELAY_SECONDS = 0.1
@@ -71,6 +79,9 @@ async def test_a_fast_poll_ends_a_delivery_case_before_one_default_interval():
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The event-bus conformance kit polls at a caller's interval", "the default"
+)
 async def test_a_case_run_without_poll_seconds_polls_every_default_interval():
     started = time.monotonic()
     await run_case(a_message_reaches_every_started_bus, DelayedPair())

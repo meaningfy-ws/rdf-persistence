@@ -17,6 +17,12 @@ from rdf_persistence.testkit.store_conformance import (
     triple_text,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
+
 # The write goes to $graph; the guard reads $other, a graph the request does not write.
 GUARD_READS_OTHER = """
 INSERT { GRAPH $graph { $s $p $o } }
@@ -28,6 +34,9 @@ WHERE { FILTER NOT EXISTS { GRAPH $other { $s $p ?seen } } }
 """
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_fuseki_conforms(case, store):
     await run_case(case, store)

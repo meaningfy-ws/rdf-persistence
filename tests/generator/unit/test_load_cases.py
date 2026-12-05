@@ -7,6 +7,10 @@ import yaml
 
 from rdf_persistence_generation.testkit.conformance import load_cases
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "The generator's test helpers live with the generator", confidence="medium"
+)
+
 
 def test_load_cases_resolves_paths_and_leaves_absent_lists_empty(tmp_path: Path) -> None:
     """Tries a row with no valid/invalid, one with an absolute path, and a refused extra key."""

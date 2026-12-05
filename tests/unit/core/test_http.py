@@ -7,6 +7,8 @@ from rdf_persistence.core.adapters._http import HttpAdapter
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import PersistenceError
 
+pytestmark = pytest.mark.spec(none="design decision PD-28a")
+
 
 class ProbeUnavailableError(PersistenceError):
     """The error this test adapter raises when its server cannot be reached."""
@@ -43,6 +45,11 @@ async def test_a_transport_error_becomes_the_adapters_unavailable_error() -> Non
             await probe.request("GET", "/ping")
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read() -> None:
     """TC-25 at the adapter: no group given, the client waits as the toolkit always did."""
     async with probe_answering(lambda _r: httpx.Response(200)) as probe:
@@ -51,6 +58,11 @@ async def test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_rea
     assert timeout.read == 30.0, "reading waits thirty seconds"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_timeouts_come_from_the_http_settings_given() -> None:
     """TC-28 (the base of FusekiStore): the client's timeout is built from the group."""
     probe = Probe(
@@ -102,6 +114,11 @@ def retry_transports(calls, retries: int) -> list[httpx.AsyncHTTPTransport]:
     return [transport for kwargs, transport in calls if kwargs == {"retries": retries}]
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An HTTP adapter tries a connection again",
+    "the attempts follow the setting",
+)
 @pytest.mark.parametrize("attempts", [1, 3, 5])
 async def test_a_client_without_a_transport_mounts_a_retrying_one(
     attempts: int, no_proxy_environment: None, transport_calls: list
@@ -115,6 +132,11 @@ async def test_a_client_without_a_transport_mounts_a_retrying_one(
     assert mounted is built[0], "the client sends through that transport"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An HTTP adapter tries a connection again",
+    "a store that stays unreachable",
+)
 async def test_a_connection_that_cannot_be_opened_is_unavailable(
     no_proxy_environment: None,
 ) -> None:
@@ -124,6 +146,11 @@ async def test_a_connection_that_cannot_be_opened_is_unavailable(
             await probe.request("GET", "/ping")
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An HTTP adapter tries a connection again",
+    "a request that reached the server is not sent again",
+)
 async def test_a_given_transport_is_used_as_given(
     no_proxy_environment: None, transport_calls: list
 ) -> None:
@@ -142,6 +169,9 @@ async def test_a_given_transport_is_used_as_given(
     assert not retry_transports(transport_calls, 2), "no retrying transport was built"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An HTTP adapter tries a connection again", "an environment proxy is kept"
+)
 async def test_an_environment_proxy_is_kept(
     monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list
 ) -> None:
@@ -157,6 +187,7 @@ async def test_an_environment_proxy_is_kept(
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "An HTTP adapter tries a connection again")
 async def test_a_no_proxy_host_without_a_proxy_is_retried(
     monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list
 ) -> None:
@@ -169,6 +200,7 @@ async def test_a_no_proxy_host_without_a_proxy_is_retried(
     assert chosen is built[0], "the NO_PROXY host goes through the retrying transport"
 
 
+@pytest.mark.spec("rp-aggregate-store", "An HTTP adapter tries a connection again")
 @pytest.mark.parametrize("name", ["ALL_PROXY", "all_proxy"])
 async def test_an_all_proxy_is_not_replaced_by_the_retrying_mount(
     name: str, monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list

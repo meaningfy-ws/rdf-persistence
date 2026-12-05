@@ -30,6 +30,39 @@ from tests.toy_service import (
     principal_of,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    "a collection that names and selects",
+)
+SPEC_SCENARIOS = {
+    "Each holder says where to read it and how it holds": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves the collections that hold an aggregate",
+        "by name and by rule",
+    ),
+    "A holder the reader may not read is counted, never shown": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves the collections that hold an aggregate",
+        "a hidden holder",
+    ),
+    "Every page tells the same counts": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves the collections that hold an aggregate",
+        "pages keep their counts",
+    ),
+    "Something that is no book has no book's collections": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves the collections that hold an aggregate",
+        "no aggregate of the route's class",
+    ),
+    "Only paging is taken": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves the collections that hold an aggregate",
+        "a refused query",
+    ),
+}
+
 scenarios("collections_of_route.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader

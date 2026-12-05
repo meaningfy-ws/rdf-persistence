@@ -12,6 +12,10 @@ from rdf_persistence_generation.cli import main
 
 from .golden import SCHEMA, project
 
+pytestmark = pytest.mark.spec(
+    "rp-metamodel", "Instances of aggregate roots and owned classes are described"
+)
+
 INHERITED_ROOT = SCHEMA.replace(
     """  Thing:
     title: Thing
@@ -35,6 +39,11 @@ INHERITED_ROOT = SCHEMA.replace(
 )
 
 
+@pytest.mark.spec(
+    "rp-metamodel",
+    "Instances of aggregate roots and owned classes are described",
+    "a root and its subclass need no description",
+)
 def test_a_root_inheriting_from_an_abstract_root_builds_without_a_description(
     tmp_path: Path,
 ) -> None:

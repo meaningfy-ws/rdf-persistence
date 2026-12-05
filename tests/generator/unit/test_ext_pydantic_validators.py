@@ -21,6 +21,10 @@ from rdf_persistence_generation.extensions.pydantic_split import render as rende
 
 from .golden import Breaker, assert_matches_golden
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 PREFIXES = """
 prefixes: {v: "https://example.org/ns/v#", linkml: "https://w3id.org/linkml/"}
 default_prefix: v
@@ -124,6 +128,7 @@ def models(generated: Path) -> ModuleType:
     return importlib.import_module(f"{PACKAGE}.validators")
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_the_generated_validators_match_the_golden_files(tmp_path: Path) -> None:
     # A fresh folder: ``generated`` is imported by other tests, which leaves a ``__pycache__`` in it.
     assert_matches_golden("pydantic_validators", _generate_into(tmp_path))
@@ -266,6 +271,7 @@ UNSUPPORTED = [
 ]
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 @pytest.mark.parametrize(("rule", "message"), UNSUPPORTED)
 def test_a_condition_the_validators_cannot_express_is_a_generation_error(
     tmp_path: Path, rule: str, message: str
@@ -290,6 +296,7 @@ NONE_OF = """    none_of:
 """
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 @pytest.mark.parametrize("check", [[], ["--check"]], ids=["generate", "check"])
 @pytest.mark.parametrize(
     ("rule", "snippet"), [("rules", RULES), ("all_of", ALL_OF), ("none_of", NONE_OF)]
@@ -312,12 +319,14 @@ def test_a_schema_using_an_unsupported_rule_makes_rp_generate_exit_1_naming_the_
     assert not (root.parent / "generated").exists(), "nothing may be written when a check fails"
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_a_unique_key_over_a_slot_the_items_lack_is_a_generation_error(tmp_path: Path) -> None:
     schema = SCHEMA.replace("unique_key_slots: [name, tag]", "unique_key_slots: [name, nothing]")
     with pytest.raises(SchemaGenerationError, match=r"Ledger.*entry_key.*nothing"):
         render(tmp_path, schema)
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_a_unique_key_name_that_is_not_an_identifier_is_refused(tmp_path: Path) -> None:
     (tmp_path / "validators.yaml").write_text(
         SCHEMA.replace("entry_key:", "entry-key:"), encoding="utf-8"
@@ -356,6 +365,7 @@ def planted(where: str, snippet: str) -> tuple[str, str]:
 
 
 # One place per rule (one class); the places differ in the loop that reads them, so they are spread.
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 @pytest.mark.parametrize(
     ("rule", "where"),
     [
@@ -379,6 +389,7 @@ def test_an_unsupported_rule_on_a_slot_fails_the_run_naming_the_slot_and_the_rul
     )
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_a_union_of_ranges_on_a_slot_is_supported_because_classes_and_shapes_render_it(
     break_toy: Breaker,
 ) -> None:

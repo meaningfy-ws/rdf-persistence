@@ -15,6 +15,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.tenancy.services.tenant_move import check_graphs, glued_templates, rewrite
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
+
 OLD = "9f1e6c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b"
 NEW = "4c2b7d9e-1a2b-4c3d-9e4f-5a6b7c8d9e0f"
 BOOK = "book"
@@ -145,6 +147,9 @@ def flat_settings() -> ServiceSettings:
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", "a flat IRI policy"
+)
 def test_under_the_flat_policy_the_aggregate_part_and_loaded_graph_take_the_new_id():
     iris = iris_of(flat_settings())
     tenant = str(iris.tenant(FLAT_OLD))
@@ -234,6 +239,7 @@ def test_an_aggregate_under_the_users_path_moves_as_graph_subject_and_object():
 # -- TC-09: policies that glue the id ---------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 @pytest.mark.parametrize(
     ("templates", "expected"),
     [
@@ -286,6 +292,7 @@ def minted_graphs(iris: Iris, tenant: str) -> list[URIRef]:
     ]
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_every_graph_the_policy_mints_for_the_tenant_passes_the_check():
     iris = iris_of()
     tenant = str(iris.tenant(NEW))
@@ -298,6 +305,7 @@ def test_every_graph_the_policy_mints_for_the_tenant_passes_the_check():
     check_graphs(source, tenant, iris)
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_quad_in_the_stamps_graph_passes_the_check():
     """schema-migrations PD-15, TC-34: a dump of a stamped tenant holds the stamps graph."""
     iris = iris_of()
@@ -311,6 +319,7 @@ def test_a_quad_in_the_stamps_graph_passes_the_check():
     check_graphs(dataset_of(stamp), tenant, iris)
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_graph_beside_the_stamps_graph_is_still_refused():
     iris = iris_of()
     other = URIRef(f"{SETTINGS.base}toolkit/schema-stamps-two")
@@ -319,6 +328,7 @@ def test_a_graph_beside_the_stamps_graph_is_still_refused():
         check_graphs(source, str(iris.tenant(NEW)), iris)
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_quad_in_the_provenance_graph_passes_the_check():
     """message-bus PD-5, TC-08."""
     iris = iris_of()
@@ -341,6 +351,7 @@ def test_a_provenance_quad_moves_its_graph_and_object_but_not_its_subject():
     }, "graph and object move to the new tenant, the activity subject stays"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 @pytest.mark.parametrize("which", [0, 3, -1], ids=["meta", "loaded", "provenance"])
 def test_a_graph_of_another_tenant_is_refused_naming_it(which):
     iris = iris_of()
@@ -350,6 +361,7 @@ def test_a_graph_of_another_tenant_is_refused_naming_it(which):
         check_graphs(source, str(iris.tenant(NEW)), iris)
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
 def test_a_quad_in_the_default_graph_is_refused():
     iris = iris_of()
     source = Dataset()

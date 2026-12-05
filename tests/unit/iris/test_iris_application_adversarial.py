@@ -34,6 +34,8 @@ from rdf_persistence.iris.services.iris import (
     policy_differences,
 )
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
+
 BASE = "https://ex.org/"
 DEPLOYMENT = "dep1"
 UUID_TEXT = "0b9d3c52-6f0e-4a5b-8f21-3c7d9e1a4b60"
@@ -225,6 +227,11 @@ def _shaped_like_a_tenant() -> Iris:
     return _iris(policy, _seeded(3))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The application space has its own IRI",
+    "the application's aggregates would read as tenants",
+)
 def test_an_application_that_is_the_tenants_parent_path_with_a_tenant_shaped_aggregate_is_refused() -> (
     None
 ):
@@ -396,6 +403,9 @@ def test_a_tenant_whose_id_starts_like_the_application_is_not_the_application() 
 # -- 2. the application never reads as a tenant -----------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "the application IRI is not a tenant"
+)
 @INVARIANTS
 @example((FLAT, 0))  # the flat policy is always drawn, whatever the derandomised draws hold
 @given(ACCEPTED)
@@ -418,6 +428,9 @@ def test_the_application_is_never_a_tenant_under_any_accepted_policy(
         iris.tenant(APPLICATION_ID)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "the application IRI is not a tenant"
+)
 def test_the_application_is_no_tenant_when_the_text_carries_it() -> None:
     """Fails if the refusal compares a ``URIRef`` where it must compare the text. The ``URIRef`` case
     is that of ``test_the_application_is_never_a_tenant_under_any_accepted_policy``."""
@@ -429,6 +442,11 @@ def test_the_application_is_no_tenant_when_the_text_carries_it() -> None:
         iris.tenant_of_access(str(iris.access(iris.application)))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_a_tenant_id_of_three_characters_is_not_in_the_schema() -> None:
     """Fails if the model lets an id be as short as ``app``, the premise of PD-3's refusal of ``A``."""
     for length in (0, 1, 2, 3):
@@ -794,6 +812,9 @@ def test_another_application_template_differs_in_that_field_alone() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", confidence="medium"
+)
 @pytest.mark.parametrize(
     "policy",
     [
@@ -816,6 +837,9 @@ def test_the_effective_policy_applied_twice_is_the_effective_policy(
     assert effective_policy(once, cfg) == once, "applied twice, the same"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", confidence="medium"
+)
 def test_the_effective_policy_applied_twice_keeps_a_base_that_holds_a_variable() -> None:
     """Fails if writing the base in lets a second pass fill a variable the base itself spells."""
     cfg = _settings(base="https://ex.org/{deployment}/")

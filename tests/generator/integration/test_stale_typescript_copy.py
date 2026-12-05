@@ -11,6 +11,12 @@ import pytest
 
 from rdf_persistence_generation.cli import main
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A module another target writes as TypeScript is imported, not copied",
+    "the old copy is removed",
+)
+
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 OWNER_LINE = 'typescript = "web/src/domain/generated/values"\n'
 COPY = Path("web/src/services/generated/loan_checks.ts")

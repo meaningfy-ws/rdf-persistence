@@ -15,6 +15,12 @@ from rdf_persistence_generation.generated.rp_generation import UmlLink, UmlModel
 from tests.generator.uml_accept import generator_problems
 from tests.generator.uml_model import Converted, composition, klass, link, model, run
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import",
+    "An «own graph» composition to a generated part converts to a dependent root",
+    "a generated «own graph» part",
+)
+
 AUDIT, RESULT = 20, 21
 MODULE = "app_library"
 POINTER = "of_audit"
@@ -154,6 +160,12 @@ def test_a_generated_own_graph_part(uml: UmlModel, check: Callable[[Converted], 
     check(run(uml))
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "An «own graph» composition to a generated part converts to a dependent root",
+    "a generated «own graph» part",
+    part=True,
+)
 def test_rp_generate_accepts_the_converted_schema(tmp_path: Path) -> None:
     """The lint, the boundary check and the dependence check of ``rp-generate`` find nothing to refuse."""
     found = generator_problems(run(drawn(pointer(), listing())), tmp_path)

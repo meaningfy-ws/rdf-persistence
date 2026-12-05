@@ -10,6 +10,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus
 from rdf_persistence.testkit.event_bus_conformance import CASES, run_case
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", confidence="medium")
+
 
 class FakePair:
     """Two buses on one broker; the fake fails a bus by flagging it."""

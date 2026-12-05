@@ -16,6 +16,8 @@ import pytest
 
 from rdf_persistence_generation.generated import rp_generation
 
+pytestmark = pytest.mark.spec(none="design decision PD-19a")
+
 PASSES = [
     ("rdf_persistence_generation.uml.services.aggregates.derivation", "package_kinds"),
     ("rdf_persistence_generation.uml.services.aggregates.derivation", "derive_aggregates"),
@@ -68,6 +70,7 @@ def _empty(hint: Any) -> Any:
     return hint()
 
 
+@pytest.mark.spec(none="design decision D-6")
 def test_a_listed_pass_that_no_module_defines_fails_and_is_named() -> None:
     module = "rdf_persistence_generation.uml.services.aggregates.derivation"
     named = f"{module}.no_such_pass is listed but not found"

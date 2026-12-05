@@ -26,6 +26,8 @@ from tests.unit.api.write_transformer_scene import (
     scene_with,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes")
+
 INDEX = "operation-index"
 POST, PUT = WriteMethod.POST, WriteMethod.PUT
 
@@ -91,6 +93,13 @@ async def test_a_json_ld_replace_of_a_subclass_runs_the_rule_of_its_parent_key()
         assert (type(old).__name__, old.label) == ("Magazine", "M:d1"), "old is the stored Magazine"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A read body goes back unchanged",
+    "a type of another class",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize("media", ["json", "json-ld"])
 async def test_a_replace_naming_an_unrelated_class_is_refused_before_any_rule(media: str) -> None:
     """Probe of the matrix row "a body's type names an unrelated class" under a parent key."""
@@ -129,6 +138,13 @@ def returning(value: Any) -> Any:
     return if_written_by(lambda old, body: value)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a transformer sets a slot the class does not have",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     "value",
     [{"id": "x"}, "label"],
@@ -267,6 +283,7 @@ async def test_a_json_ld_body_with_a_remote_context_calls_no_rule() -> None:
         assert seen.calls == [], "refused before any rule"
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped", confidence="medium")
 async def test_a_language_tag_on_a_plain_slot_is_never_a_500() -> None:
     """Probe of the matrix row "a language tag on a slot that is no language string"."""
     async with scene_with([label_from_author]) as (scene, author):
@@ -280,6 +297,13 @@ async def test_a_language_tag_on_a_plain_slot_is_never_a_500() -> None:
         assert response.status_code in (201, 422), response.text
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD replace keeps its named parts",
+    confidence="medium",
+    part=True,
+)
 async def test_a_json_ld_replace_keeps_a_part_named_by_a_prefix() -> None:
     """Probe of RISK-9: the part id arrives compacted under a prefix."""
     async with scene_with([label_from_author]) as (scene, author):
@@ -362,6 +386,12 @@ async def test_a_refusal_of_a_rule_in_a_batch_names_its_operation(
         assert await count(scene) == before, "nothing written"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "an author the writer may not read",
+    part=True,
+)
 async def test_a_writer_who_may_not_read_the_author_derives_nothing_in_a_batch_either() -> None:
     """Probe of RISK-1: the batch's reader hides what the writer may not read."""
     async with scene_with([label_from_author]) as (scene, author):
@@ -375,6 +405,9 @@ async def test_a_writer_who_may_not_read_the_author_derives_nothing_in_a_batch_e
         assert await count(scene) == before, "nothing written"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule reads an aggregate its root references", confidence="medium"
+)
 async def test_a_rule_does_not_see_an_aggregate_created_earlier_in_its_batch() -> None:
     """Probe of DEC-6: the reader is a snapshot of what is stored; the batch's own creates are not."""
     queue: list[str] = []

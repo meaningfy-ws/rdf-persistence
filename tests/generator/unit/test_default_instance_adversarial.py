@@ -13,6 +13,12 @@ from rdf_persistence_generation.generated.rp_generation import HardRule
 from .checks import DEFAULT_INSTANCE_SCHEMA
 from .checks import hard_check_problems as problems_of
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
+
 SCHEMA = DEFAULT_INSTANCE_SCHEMA.format(name_required="false", name_default="")
 RULE = f"[{HardRule.DEFAULT_INSTANCE.value}]"
 INHERITED = SCHEMA.replace(

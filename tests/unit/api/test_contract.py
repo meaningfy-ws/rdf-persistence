@@ -21,6 +21,10 @@ from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, always_held, fixed_refusal
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The contract is published", "the service keeps to its document"
+)
+
 CHECKS: list[CheckFunction] = [
     not_a_server_error,
     status_code_conformance,
@@ -144,6 +148,11 @@ def delete_conflict(toy: ToyService, rp_path: str) -> dict[str, Any]:
     return toy.app.openapi()["paths"][path]["delete"]["responses"]["409"]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "the contract",
+)
 def test_the_delete_of_a_refusing_class_documents_the_in_use_problem(toy: ToyService) -> None:
     """TC-10: ``DELETE /authors/{id}`` 409 is an ``InUseProblem``; a class that does not refuse keeps ``Problem``."""
     in_use = "#/components/schemas/InUseProblem"
@@ -195,6 +204,13 @@ def _refused_call(
     return response
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.slow
 def test_the_refusing_toy_keeps_to_its_document_on_create(refusing: ToyService) -> None:
     """TC-4: the generated create cases of a toy with a registered refusal class validate against its document.
@@ -204,6 +220,12 @@ def test_the_refusing_toy_keeps_to_its_document_on_create(refusing: ToyService) 
     assert run_contract(refusing, path=REFUSING_BOOKS, method="POST") == 1
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 @pytest.mark.parametrize(("isbn", "status"), REFUSALS)
 def test_a_refused_create_conforms_to_the_widened_problem(
     refusing: ToyService, isbn: str, status: int
@@ -215,6 +237,13 @@ def test_a_refused_create_conforms_to_the_widened_problem(
     assert response.status_code == status, f"the rule refuses isbn {isbn}: {response.text}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    confidence="medium",
+    part=True,
+)
 def test_a_refused_create_does_not_conform_to_the_unwidened_problem(
     refusing: ToyService,
 ) -> None:
@@ -234,6 +263,12 @@ def test_a_refused_create_does_not_conform_to_the_unwidened_problem(
         )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 @pytest.mark.parametrize(("isbn", "status"), REFUSALS)
 def test_a_refused_replace_conforms_to_the_widened_problem(
     refusing: ToyService, isbn: str, status: int
@@ -245,6 +280,9 @@ def test_a_refused_replace_conforms_to_the_widened_problem(
     assert response.status_code == status, f"the rule refuses isbn {isbn}: {response.text}"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 def test_a_refused_replace_of_an_author_conforms_to_the_widened_problem() -> None:
     """PD-11: a rule registered for ``Author`` that refuses every write answers a replace with a 409 the document lists."""
     store = FakeStore()
@@ -284,6 +322,7 @@ def test_a_refused_replace_of_an_author_conforms_to_the_widened_problem() -> Non
     case.validate_response(response, checks=[response_schema_conformance], headers=headers)
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published")
 @pytest.mark.slow
 def test_the_context_route_answers_the_media_type_it_documents(toy: ToyService) -> None:
     """The context route is documented as JSON-LD, as it answers (found by TC-63's run)."""

@@ -20,6 +20,31 @@ from rdf_persistence.testkit.tokens import file_key
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem, principal_of
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A test signer's key can be kept in a file", confidence="medium"
+)
+SPEC_SCENARIOS = {
+    "a review story over the generic route": pytest.mark.spec(
+        "rp-service-api",
+        "The router moves an aggregate along its workflow",
+        "a reviewer who may not edit accepts the book",
+    ),
+    "a move back needs its comment": pytest.mark.spec(
+        "rp-service-api",
+        "The router moves an aggregate along its workflow",
+        "a required comment missing",
+    ),
+    "a stale ETag": pytest.mark.spec(
+        "rp-service-api", "The router moves an aggregate along its workflow", "a stale version"
+    ),
+    "a client signs with the shared key file": pytest.mark.spec(
+        "rp-testkit",
+        "A test signer's key can be kept in a file",
+        "a server and a client in two processes",
+        confidence="medium",
+    ),
+}
+
 scenarios("toy_service_without_workarounds.feature")
 
 ADA, RITA = "ada", "rita"

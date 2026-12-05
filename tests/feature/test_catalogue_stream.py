@@ -31,6 +31,59 @@ from tests.toy_service import (
 )
 from tests.unit.api.listing_shelf import Shelf
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping", "sorted by an enum"
+)
+SPEC_SCENARIOS = {
+    "A stream holds every match in order": pytest.mark.spec(
+        "rp-service-api", "A listing streams every match as NDJSON", "all fiction books"
+    ),
+    "A stream holds the slots asked for": pytest.mark.spec(
+        "rp-service-api", "A listing streams every match as NDJSON", "chosen slots"
+    ),
+    "A stream of nothing is empty": pytest.mark.spec(
+        "rp-catalogue", "The stream gives every match", "nothing matches"
+    ),
+    "A stream refuses what pages a listing": pytest.mark.spec(
+        "rp-service-api", "A listing streams every match as NDJSON", "paging parameters"
+    ),
+    "A stream refuses a filter the listing refuses": pytest.mark.spec(
+        "rp-service-api", "A listing streams every match as NDJSON", "a bad filter"
+    ),
+    "The stream equals the pages of a cursor walk": pytest.mark.spec(
+        "rp-catalogue", "The stream gives every match", "the stream equals the cursor pages"
+    ),
+    "A store failure on the first page is a problem response": pytest.mark.spec(
+        "rp-service-api",
+        "A listing streams every match as NDJSON",
+        "the database is gone before the first line",
+    ),
+    "A store failure after the first page aborts the stream": pytest.mark.spec(
+        "rp-catalogue", "The stream gives every match", "the store fails mid-stream"
+    ),
+    "A route that is no aggregate listing refuses NDJSON": pytest.mark.spec(
+        "rp-service-api",
+        "A listing streams every match as NDJSON",
+        "a collection's members in NDJSON",
+    ),
+    "A book the caller may not read is neither streamed nor walked": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "a hidden book in the stream",
+    ),
+    "A book of another library is neither streamed nor walked": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "another tenant's book",
+    ),
+    "An outsider is refused as a listing refuses it": pytest.mark.spec(
+        "rp-catalogue", "What the caller may not read is neither listed nor counted", "an outsider"
+    ),
+    "A line separator in a label is escaped and reads back": pytest.mark.spec(
+        "rp-catalogue", "The stream gives every match", "a label holds a line separator"
+    ),
+}
+
 scenarios("catalogue_stream.feature")
 
 LOGINS = {"Ada": ADA, "Rita": RITA, "Omar": OMAR}

@@ -8,6 +8,8 @@ from rdf_persistence import Action
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from tests.toy import ROLES, TENANT, ban, book_iri, caller, direct, graph_of, held, role
 
+pytestmark = pytest.mark.spec("rp-access", "Commenting is its own action")
+
 B1 = book_iri(1)
 B2 = book_iri(2)
 REVIEWER = "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
@@ -43,6 +45,7 @@ def test_a_direct_annotate_permission_implies_read(rules: AccessRules) -> None:
     assert not rules.may(who, access, B1, Action.MODIFY), "and nothing else"
 
 
+@pytest.mark.spec("rp-access", "Commenting is its own action", confidence="medium")
 def test_annotate_is_the_last_action_so_the_order_of_the_others_is_kept() -> None:
     assert list(Action)[-1] == Action.ANNOTATE, "annotate was added at the end"
     assert [a.value for a in Action][:4] == ["read", "modify", "delete", "administer"], (
@@ -50,6 +53,9 @@ def test_annotate_is_the_last_action_so_the_order_of_the_others_is_kept() -> Non
     )
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A thread shows only what the caller's roles may see", confidence="medium"
+)
 def test_the_roles_of_a_caller_are_its_grants_in_scope_and_its_global_roles(
     rules: AccessRules,
 ) -> None:
@@ -63,6 +69,7 @@ def test_the_roles_of_a_caller_are_its_grants_in_scope_and_its_global_roles(
     assert rules.roles(who, only_reader, B2) == {"reader", "admin"}, "b1's role is not b2's"
 
 
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 def test_a_token_role_counts_only_where_the_roles_file_defines_it_at_system_level(
     rules: AccessRules,
 ) -> None:
@@ -73,6 +80,9 @@ def test_a_token_role_counts_only_where_the_roles_file_defines_it_at_system_leve
     )
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 def test_a_direct_grant_has_no_role_and_a_tenant_target_sees_tenant_grants_only(
     rules: AccessRules,
 ) -> None:
@@ -81,6 +91,9 @@ def test_a_direct_grant_has_no_role_and_a_tenant_target_sees_tenant_grants_only(
 
 
 # Class: a defined role; one per level (reader: tenant, owner: aggregate, admin: system), and the undefined one.
+@pytest.mark.spec(
+    "rp-discussion", "A thread shows only what the caller's roles may see", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("role_name", "defined"),
     [("reader", True), ("owner", True), ("admin", True), ("nobody", False)],
@@ -89,6 +102,9 @@ def test_a_role_is_defined_at_any_level(rules: AccessRules, role_name: str, defi
     assert rules.defines(role_name) is defined, f"{role_name} is {'' if defined else 'not '}defined"
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 def test_prohibits_tells_a_ban_on_the_aggregate_or_the_tenant_from_none(rules: AccessRules) -> None:
     """TC-44a"""
     who = caller()

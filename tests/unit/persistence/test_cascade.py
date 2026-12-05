@@ -22,6 +22,8 @@ from tests.unit.persistence.dependent_helpers import (
     RESULT,
 )
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Deleting a whole deletes its dependent parts")
+
 REGISTRY = URIRef("https://example.org/registry")
 
 
@@ -65,6 +67,9 @@ def cascaded(may_read) -> Cascade:
     return cascade
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("kind", "whole", "expected_whole"),
     [
@@ -82,6 +87,7 @@ def test_note_part(kind, whole, expected_whole):
         assert cascade.whole_of(R1) == expected_whole, "the whole the part points to is kept"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
 def test_note_part_without_pointer_is_refused():
     with pytest.raises(InvalidBody):
         cascade_of().note_part(R1, triples_of(R1, RESULT))

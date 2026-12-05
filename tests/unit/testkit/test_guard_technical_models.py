@@ -4,6 +4,10 @@ import pytest
 
 from rdf_persistence.testkit.guards import assert_models_generated
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 PKG = "fakepkg"
 HAND_WRITTEN = (
     "from rdf_persistence.core.domain.base import RpModel\n\n\nclass X(RpModel):\n    pass\n"
@@ -71,6 +75,9 @@ LAZY_INIT = (
 )
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 def test_a_class_extending_a_service_model_through_the_lazy_top_level_name_is_named(tmp_path):
     """Found: a subclass reached through a now-lazy top-level name went unseen (D-7).
 

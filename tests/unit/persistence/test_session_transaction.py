@@ -25,6 +25,10 @@ from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT, TITLE, book_iri, graph_of
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically"
+)
+
 A, B, C, D = (book_iri(n) for n in (1, 2, 3, 4))
 LOADED_TTL = '<https://example.org/b> <http://purl.org/dc/terms/title> "Dune" .'
 ENTRY = "ASK { GRAPH $registry { $graph ?p ?o } }"
@@ -120,6 +124,11 @@ async def test_tc01_replace_add_and_remove_commit_together(store, session, seede
     assert len(store.sent("update")) == 3, "two seeds and one request for the transaction"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "one root changed meanwhile",
+)
 async def test_tc02_a_replaced_root_changed_meanwhile_refuses_everything(
     store, session, other, seeded
 ):
@@ -138,6 +147,11 @@ async def test_tc02_a_replaced_root_changed_meanwhile_refuses_everything(
     assert not await a_marker_is_left(store), "the failed commit leaves no marker"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "an add over an existing root",
+)
 async def test_tc03_adding_an_existing_root_refuses_the_whole_transaction(session, seeded):
     with pytest.raises(Conflict) as refused:
         async with session.transaction() as t:
@@ -157,6 +171,9 @@ async def test_tc04_removing_a_root_changed_meanwhile_conflicts(session, other, 
     assert await stored(session, B), "the root stays stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", "a root twice"
+)
 async def test_tc05_a_second_change_on_one_root_raises_at_once_and_sends_nothing(
     store, session, seeded
 ):
@@ -211,6 +228,11 @@ async def test_tc09_an_empty_transaction_sends_nothing(store, session):
     assert store.sent("update") == [], "the empty transaction sent no update"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "the store fails during the request",
+)
 async def test_tc10_a_failing_store_update_leaves_the_store_unchanged(store, session, seeded):
     store.on("update", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
@@ -261,6 +283,11 @@ async def test_tc12a_removes_only_are_never_a_success_after_a_failed_confirmatio
     assert await stored(session, B), "the root stays stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "removing what is already removed",
+)
 async def test_removing_a_root_that_another_writer_removed_meanwhile_is_a_success(
     store, session, other, seeded
 ):
@@ -403,6 +430,7 @@ async def typed(session) -> dict[str, str]:
     }
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_match_guard_that_holds_lets_the_commit_through(session, typed):
     async with session.transaction() as t:
         await t.remove(A, typed[A])
@@ -410,6 +438,7 @@ async def test_a_match_guard_that_holds_lets_the_commit_through(session, typed):
     assert not await stored(session, A), "the removal goes through when the guard holds"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_match_guard_that_fails_refuses_the_commit_and_writes_nothing(
     store, session, typed
 ):
@@ -429,6 +458,7 @@ def containing(text: str) -> list[Condition]:
     return [Condition(predicate=str(TITLE), value=text, contains=True)]
 
 
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 async def test_a_contains_match_guard_that_holds_lets_the_commit_through(session, typed):
     async with session.transaction() as t:
         await t.remove(A, typed[A])
@@ -436,6 +466,7 @@ async def test_a_contains_match_guard_that_holds_lets_the_commit_through(session
     assert not await stored(session, A), "the removal goes through when the substring is held"
 
 
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 async def test_a_contains_match_guard_that_fails_refuses_the_commit_and_writes_nothing(
     store, session, typed
 ):
@@ -451,6 +482,7 @@ async def test_a_contains_match_guard_that_fails_refuses_the_commit_and_writes_n
     assert not await a_marker_is_left(store), "the failed guard leaves no marker"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_the_class_of_a_match_guard_must_be_the_class_of_the_aggregate(session, typed):
     with pytest.raises(Conflict):
         async with session.transaction() as t:
@@ -459,6 +491,7 @@ async def test_the_class_of_a_match_guard_must_be_the_class_of_the_aggregate(ses
     assert await stored(session, A), "the guarded root stays stored when the class does not match"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_two_match_guards_of_one_transaction_do_not_join(session, typed):
     async with session.transaction() as t:
         await t.remove(A, typed[A])
@@ -469,6 +502,7 @@ async def test_two_match_guards_of_one_transaction_do_not_join(session, typed):
     assert not await stored(session, B), "the second guarded root is not stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_match_guard_after_the_block_ended_raises(session, typed):
     async with session.transaction() as t:
         await t.remove(A, typed[A])
@@ -479,6 +513,7 @@ async def test_a_match_guard_after_the_block_ended_raises(session, typed):
 # -- _require_present: a guard that the aggregate still exists (collaboration PD-15) ---------------
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_present_guard_that_holds_lets_the_commit_through(session, seeded):
     async with session.transaction() as t:
         t._require_present(A)
@@ -486,6 +521,7 @@ async def test_a_present_guard_that_holds_lets_the_commit_through(session, seede
     assert await stored(session, C), "a is there, so the commit went through"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_present_guard_on_a_removed_root_refuses_the_commit_and_names_it(
     store, session, other, seeded
 ):
@@ -501,6 +537,7 @@ async def test_a_present_guard_on_a_removed_root_refuses_the_commit_and_names_it
     assert not await a_marker_is_left(store), "and no commit marker is left"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_two_present_guards_of_one_transaction_do_not_join(session, seeded):
     async with session.transaction() as t:
         t._require_present(A)
@@ -509,6 +546,7 @@ async def test_two_present_guards_of_one_transaction_do_not_join(session, seeded
     assert await stored(session, C), "both are there: two guards hold side by side"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_present_guard_after_the_block_ended_raises(session, seeded):
     async with session.transaction() as t:
         await t.add_graph(C, title(C, "new"))
@@ -535,6 +573,7 @@ async def dropping(store) -> AsyncIterator[Session]:
         yield s
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_remove_drops_the_graph_and_entry_of_each_dependent_and_nothing_else(
     store, dropping, seeded
 ):
@@ -557,6 +596,7 @@ async def test_a_remove_drops_the_graph_and_entry_of_each_dependent_and_nothing_
     assert not await stored(dropping, A), "the removed root itself is gone"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_many_dependents_go_in_the_one_request_of_the_remove(store, dropping, seeded):
     for n in range(30, 40):
         await dropping.add_graph(book_iri(n), annotation(book_iri(n), NOTE, LINK, A))
@@ -567,6 +607,7 @@ async def test_many_dependents_go_in_the_one_request_of_the_remove(store, droppi
     assert left == [], "no dependent is left"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_remove_without_pairs_is_the_request_it_always_was(store, session, seeded):
     await session.add_graph(C, annotation(C, NOTE, LINK, A))
     await session.remove(A, seeded[A])
@@ -591,6 +632,9 @@ async def test_a_remove_without_pairs_is_the_request_it_always_was(store, sessio
 # -- _rely_on: a guard may rely on the version of a graph it read (nested-collections 1.3) ----------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_relied_on_graph_replaced_meanwhile_refuses_the_commit_and_names_it(
     store, session, other, seeded
 ):
@@ -605,6 +649,9 @@ async def test_a_relied_on_graph_replaced_meanwhile_refuses_the_commit_and_names
     assert not await a_marker_is_left(store), "and no commit marker is left"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_relied_on_graph_removed_meanwhile_refuses_the_commit_and_names_it(
     session, other, seeded
 ):
@@ -617,6 +664,9 @@ async def test_a_relied_on_graph_removed_meanwhile_refuses_the_commit_and_names_
     assert str(refused.value) == f"{A} was removed by someone else since it was read", "removed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_a_relied_on_graph_that_did_not_change_lets_the_commit_through(session, seeded):
     async with session.transaction() as t:
         t._rely_on(A, seeded[A])
@@ -624,6 +674,9 @@ async def test_a_relied_on_graph_that_did_not_change_lets_the_commit_through(ses
     assert await stored(session, C), "a is as it was read"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_relying_twice_on_one_version_adds_one_guard(session, seeded):
     async with session.transaction() as t:
         t._rely_on(A, seeded[A])
@@ -631,6 +684,9 @@ async def test_relying_twice_on_one_version_adds_one_guard(session, seeded):
         assert len(t._guards) == 1, "the second call is a no-op"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_relying_on_two_versions_of_one_graph_is_a_conflict_naming_it(session, seeded):
     async with session.transaction() as t:
         t._rely_on(A, seeded[A])
@@ -640,6 +696,9 @@ async def test_relying_on_two_versions_of_one_graph_is_a_conflict_naming_it(sess
     assert "changed by someone else since it was read" in str(refused.value)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_relying_after_the_block_ended_raises(session, seeded):
     async with session.transaction() as t:
         await t.add_graph(C, title(C, "new"))
@@ -664,6 +723,7 @@ class Recording:
         self.removals.append((iri, if_version, frozenset(context.removed)))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
 async def test_a_remove_asks_the_guard_before_it_collects_anything(store, seeded):  # T17
     guard = Recording()
     async with (
@@ -679,6 +739,9 @@ async def test_a_remove_asks_the_guard_before_it_collects_anything(store, seeded
         assert not await after.heads([A, B]), "and the removals were committed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Several aggregates of one tenant commit atomically", confidence="medium"
+)
 async def test_the_context_holds_the_triples_collected_earlier_in_the_transaction(store, seeded):
     guard = Recording()
     async with (

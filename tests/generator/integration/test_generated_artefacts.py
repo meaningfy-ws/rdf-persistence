@@ -25,6 +25,10 @@ from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.testkit.conformance import Conformance, load_cases
 from rdf_persistence_generation.testkit.roundtrip import without_framing
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "The generator has its own test pyramid", confidence="medium"
+)
+
 ROOT = Path(__file__).parents[3]
 CASES = ROOT / "tests" / "fixtures" / "conformance" / "cases.yaml"
 INTEGRATION = Path(__file__).parent
@@ -92,6 +96,11 @@ def _verdict(fresh: Fresh, class_name: str, file: Path) -> tuple[bool, set[str]]
     return conforms, named
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The generator has its own test pyramid",
+    "fresh shapes judge the conformance cases",
+)
 @pytest.mark.parametrize(("kind", "class_name", "file"), _rows("valid"))
 def test_a_valid_instance_conforms_to_the_fresh_shapes(
     fresh: Fresh, kind: str, class_name: str, file: Path
@@ -100,6 +109,11 @@ def test_a_valid_instance_conforms_to_the_fresh_shapes(
     assert conforms, f"the fresh shapes refuse a valid {kind} instance of {class_name}: {named}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The generator has its own test pyramid",
+    "fresh shapes judge the conformance cases",
+)
 @pytest.mark.parametrize(("kind", "class_name", "file"), _rows("invalid"))
 def test_an_invalid_instance_does_not_conform_and_the_report_names_the_kind(
     fresh: Fresh, kind: str, class_name: str, file: Path
@@ -124,6 +138,7 @@ def test_the_toy_cases_cover_every_kind_the_report_is_asserted_on() -> None:
 BOOK = {"id": "https://example.org/library/b1", "label": "Dune", "description": "A desert planet."}
 
 
+@pytest.mark.spec("rp-generation", "The generator has its own test pyramid")
 def test_a_book_body_expands_to_the_schema_predicates_and_frames_back_to_itself(
     fresh: Fresh,
 ) -> None:
@@ -156,6 +171,7 @@ def run_tsc(files: list[Path], path: str | None = None) -> None:
     assert done.returncode == 0, f"tsc failed:\n{done.stdout}{done.stderr}"
 
 
+@pytest.mark.spec("rp-generation", "The generator has its own test pyramid")
 @pytest.mark.slow
 def test_the_fresh_typescript_compiles_strictly(fresh_toy: Path) -> None:
     files = sorted((fresh_toy / "web" / "src" / "domain" / "generated").glob("*.ts"))
@@ -168,6 +184,9 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(tmp_path: Path) -> 
         run_tsc([], path=str(tmp_path))
 
 
+@pytest.mark.spec(
+    "rp-generation", "The identifier keeps its JSON-LD term", "the toolkit's API context"
+)
 @pytest.mark.parametrize(
     ("context_file", "batch_terms"),
     [

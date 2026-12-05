@@ -16,6 +16,8 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy_service import DUNE_BODY, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do")
+
 ROOT_BODY = {"label": "Ghent", "description": "d", "city": "c"}
 # who -> (subject, global roles); mia is the member [read, modify, delete] of everyone_has_a_role
 WHO: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -168,6 +170,12 @@ async def test_a_direct_modify_grant_lists_read_and_modify_and_both_work(scene) 
     assert await _probe(scene, "mia", scene.tenant, "read") == 200, "read works"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Access is decided per tenant and per aggregate",
+    "a permission on one aggregate only",
+    confidence="medium",
+)
 async def test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant(scene) -> None:
     grants = GrantSet(
         grants=[
@@ -187,6 +195,7 @@ async def test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant(scen
     assert listing.items == [], "the listing agrees with the tenant read: nothing"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_prohibition_aimed_at_another_book_leaves_this_book_alone(scene) -> None:
     other = await scene.http.post(
         f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers("ada")
@@ -202,6 +211,10 @@ async def test_a_prohibition_aimed_at_another_book_leaves_this_book_alone(scene)
     assert await _probe(scene, "mia", scene.book, "modify") == 200, "and modify works on this one"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
+@pytest.mark.spec(
+    "rp-service-api", "A caller lists the tenants it may read", "an outsider sees nothing"
+)
 async def test_a_prohibition_of_read_on_the_tenant_refuses_the_read_and_the_listing_hides_it(
     scene,
 ) -> None:
@@ -246,6 +259,12 @@ async def test_the_tenant_listing_answers_the_same_items_whatever_the_accept(sce
     assert bodies[0]["items"][0]["allowed_actions"] == ["read", "modify"], "mia"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
+@pytest.mark.spec(
+    "rp-service-api",
+    "A caller lists the tenants it may read",
+    "a tenant being deleted is not listed",
+)
 async def test_a_tenant_being_deleted_is_gone_from_the_listing_and_the_read(
     service, client
 ) -> None:

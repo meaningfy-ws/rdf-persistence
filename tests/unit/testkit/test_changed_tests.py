@@ -36,6 +36,10 @@ from rdf_persistence_test_control.selection_data import (
     worktree_lock,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
+
 SEED_HINT = "no test selection data in this worktree: run make test-seed"
 APP_FOLDER = "tests/unit/app/"
 EXTRA_FOLDER = "tests/extra/"
@@ -122,6 +126,7 @@ def _arguments(paths, workers=4):
     return [i.arguments for i in _plan(paths, False, workers=workers).invocations]
 
 
+@pytest.mark.spec("rp-testkit", "A project queues and selects its tests with the testkit")
 @pytest.mark.parametrize(
     ("changed", "paths", "hints", "reasons"),
     [
@@ -153,6 +158,11 @@ def test_select_follows_the_classifier(changed, paths, hints, reasons):
     assert got == _selection(paths, hints, reasons), f"the selection of {changed}"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_missing_folder_falls_back_with_a_reason_that_names_it():
     got = select([APP_FILE], lambda path: False, CLASSIFIER)
 
@@ -162,12 +172,22 @@ def test_a_missing_folder_falls_back_with_a_reason_that_names_it():
     assert "make test-fast" in got.fallback_reasons[0], "the reason names the lane"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_missing_file_is_dropped_without_a_reason():
     got = select([ROOT_FILE], lambda path: False, CLASSIFIER)
 
     assert got == _selection(), "a deleted file selects nothing"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_fallback_reason_is_kept_per_path():
     got = _select([APP_FILE, "Makefile", "uv.lock"])
 
@@ -184,18 +204,34 @@ def test_a_selection_has_the_fields_of_the_generated_model():
     assert isinstance(_select([APP_FILE]), ChangedSelection), "the generated model, not a dataclass"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 def test_a_folder_runs_in_parallel():
     assert _arguments([APP_FILE]) == [_folder_run([APP_FOLDER], 4)], "the workers of the call"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 def test_a_file_runs_on_one_process():
     assert _arguments([ROOT_FILE], 6) == [_folder_run([ROOT_FILE], 0)], "one process for files"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_folder_takes_the_worker_count():
     assert _arguments([APP_FILE], 6) == [_folder_run([APP_FOLDER], 6)], "the count is a parameter"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A project queues and selects its tests with the testkit",
+    "a project's own classifier",
+)
 def test_a_project_classifier_runs_its_folder_with_the_layout_and_hints_at_the_seed():
     """The rp-testkit scenario: src/app/x.py changed, no selection data."""
     got = _plan([APP_FILE])
@@ -205,6 +241,11 @@ def test_a_project_classifier_runs_its_folder_with_the_layout_and_hints_at_the_s
     assert got.fallback_reasons == [], "no fallback"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_the_seed_hint_is_the_published_constant():
     assert NO_DATA_HINT == SEED_HINT, "the hint of stage 1"
 
@@ -291,6 +332,11 @@ def test_the_workers_of_the_plan_are_a_parameter():
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 @pytest.mark.parametrize("has_data", [True, False])
 def test_a_plan_called_twice_is_the_same(has_data):
     paths = [APP_FILE, DOC_FILE, EXTRA_FILE]
@@ -298,6 +344,11 @@ def test_a_plan_called_twice_is_the_same(has_data):
     assert _plan(paths, has_data) == _plan(paths, has_data), "no state between calls"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_lone_deleted_test_file_gives_no_invocation():
     assert _plan([ROOT_FILE], False, existing=lambda _: False).invocations == [], "no run"
 
@@ -347,6 +398,9 @@ def feature_repo(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 def test_the_listing_holds_committed_uncommitted_untracked_deleted_and_both_sides_of_a_rename(
     feature_repo,
 ):
@@ -367,6 +421,11 @@ def test_the_listing_holds_committed_uncommitted_untracked_deleted_and_both_side
     ], "committed, uncommitted, untracked, deleted and both sides of the rename"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "name",
     ["src/app/café.py", "src/app/two words.py", "src/app/tab\there.py"],
@@ -382,6 +441,12 @@ def test_a_path_git_would_quote_is_listed_as_it_is(feature_repo, name):
     assert "edited.py" in listed, "a tracked change is still listed"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    "no changed path",
+    part=True,
+)
 def test_the_listing_is_empty_on_the_base_branch_with_a_clean_tree(feature_repo):
     _git(feature_repo, "checkout", "develop")
 
@@ -444,6 +509,7 @@ PUBLIC_NAMES = {
 }
 
 
+@pytest.mark.spec("rp-testkit", "A project queues and selects its tests with the testkit")
 @pytest.mark.parametrize("module", sorted(PUBLIC_NAMES))
 def test_each_module_declares_the_public_names_of_pd_14(module):
     imported = importlib.import_module(f"rdf_persistence_test_control.{module}")
@@ -491,6 +557,9 @@ def _changed(repo: Path, *files: str) -> None:
         _write(repo, name, "x")
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 @pytest.mark.parametrize(
     ("files", "code", "stderr_part"),
     [
@@ -603,6 +672,9 @@ def test_the_layouts_default_workers_apply_when_none_is_set(feature_repo):
     assert runner.calls == [_testmon_run(2, extra=False, layout=NO_EXTRA)], "2, the layout's count"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 def test_pytest_changed_n_sets_the_workers_and_pytest_n_is_ignored(feature_repo, monkeypatch):
     _changed(feature_repo, APP_FILE)
     monkeypatch.setenv("PYTEST_CHANGED_N", "6")
@@ -614,6 +686,9 @@ def test_pytest_changed_n_sets_the_workers_and_pytest_n_is_ignored(feature_repo,
     assert runner.calls == [_testmon_run(workers=6)], "PYTEST_CHANGED_N wins, PYTEST_N is ignored"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 @pytest.mark.parametrize(
     ("outcome", "message", "seed_hint"),
     [
@@ -637,6 +712,11 @@ def test_the_selection_data_outcome_decides_the_plan_and_its_message(
     assert (SEED_HINT in err) is seed_hint, f"the seed hint for {outcome}"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_hint_goes_to_stderr_and_is_not_a_fallback(feature_repo, capsys):
     _changed(feature_repo, CONTAINER_TEST)
     runner = Runner()
@@ -648,6 +728,11 @@ def test_a_hint_goes_to_stderr_and_is_not_a_fallback(feature_repo, capsys):
     assert runner.calls == [], "nothing is run"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_a_fallback_reason_runs_nothing(feature_repo):
     _changed(feature_repo, "Makefile", APP_FILE)
     runner = Runner()
@@ -658,6 +743,11 @@ def test_a_fallback_reason_runs_nothing(feature_repo):
     assert runner.calls == [], "the runner is not called"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner prints its hints before its fallback reasons",
+    "a package file changed without selection data",
+)
 def test_a_fallback_still_prints_the_hints_first(feature_repo, capsys):
     """PD-5: the seed hint comes before the reasons, and the exit stays 75."""
     _changed(feature_repo, "Makefile", APP_FILE)
@@ -671,6 +761,7 @@ def test_a_fallback_still_prints_the_hints_first(feature_repo, capsys):
     assert runner.calls == [], "nothing is run"
 
 
+@pytest.mark.spec("rp-testkit", "A bad worker count is a usage error", "a bad count")
 @pytest.mark.parametrize("value", ["abc", "0", "-1", "2.5", " ", "1e2"])
 def test_a_bad_worker_count_is_a_usage_error_before_any_git_call(
     tmp_path, monkeypatch, capsys, value
@@ -688,6 +779,9 @@ def test_a_bad_worker_count_is_a_usage_error_before_any_git_call(
     assert runner.calls == [], "nothing is run"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 @pytest.mark.parametrize("value", ["1", "6", "16"])
 def test_a_good_worker_count_is_taken(feature_repo, monkeypatch, value):
     _changed(feature_repo, APP_FILE)
@@ -770,6 +864,7 @@ SHA = "a" * 40
 SHA256 = "b" * 64
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 @pytest.mark.parametrize(
     ("content", "expected"),
     [
@@ -804,6 +899,12 @@ def test_seed_commit_reads_only_a_full_lower_case_hex_sha(tmp_path, content, exp
     assert seed_commit(tmp_path) == expected, f"{content!r}"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A fallback path counts only if it changed since the seed",
+    "no seed commit",
+    part=True,
+)
 def test_an_unreadable_commit_file_is_no_commit(tmp_path):
     (tmp_path / ".testmondata.commit").mkdir()  # reading a directory raises OSError
 
@@ -814,6 +915,7 @@ MAKE_HINT = "Makefile: unchanged since the seed; its selection data covers it"
 LIB_FILE = "src/lib/y.py"  # visible to testmon, classified as a fallback by the fake
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 @pytest.mark.parametrize(
     ("changed", "has_data", "since_seed", "invocations", "hints", "reasons"),
     [
@@ -882,6 +984,7 @@ def test_the_plan_with_since_seed_of_a_worked_example(
     assert got.fallback_reasons == reasons, "the fallback reasons"
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 def test_select_sets_aside_a_reason_of_a_path_unchanged_since_the_seed_and_keeps_the_rest():
     got = select(
         ["Makefile", "docs/page.adoc"], lambda _: True, CLASSIFIER, since_seed=["docs/page.adoc"]
@@ -892,6 +995,9 @@ def test_select_sets_aside_a_reason_of_a_path_unchanged_since_the_seed_and_keeps
     assert got.paths == ["tests/unit/test_docs.py"], "the paths of the classifier stay"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A fallback path counts only if it changed since the seed", confidence="medium"
+)
 def test_select_still_reports_a_folder_that_does_not_exist_under_since_seed():
     got = select([APP_FILE], lambda p: p != APP_FOLDER, CLASSIFIER, since_seed=[])
 
@@ -927,6 +1033,7 @@ class MakefileFallback:
         return path.endswith(".py")
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 @pytest.mark.parametrize(
     ("later_makefile_edit", "code", "runs"),
     [(False, 0, 1), (True, FALLBACK_EXIT, 0)],
@@ -958,6 +1065,7 @@ def test_main_sets_aside_a_fallback_of_a_file_unchanged_since_the_seed(
     assert ("Makefile: unchanged since the seed" in err) is not later_makefile_edit, "the hint"
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 def test_main_ignores_the_commit_when_the_data_is_not_sound(tmp_path, monkeypatch, capsys):
     _repo_with_a_seeded_makefile_change(tmp_path)
     _write(tmp_path, "src/x.py", "edited\n")
@@ -976,6 +1084,9 @@ def test_main_ignores_the_commit_when_the_data_is_not_sound(tmp_path, monkeypatc
     assert "unchanged since the seed" not in capsys.readouterr().err, "no hint"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A fallback path counts only if it changed since the seed", "no seed commit"
+)
 def test_main_hints_when_the_seeds_commit_cannot_be_read(tmp_path, monkeypatch, capsys):
     _repo_with_a_seeded_makefile_change(tmp_path)
     (tmp_path / ".testmondata.commit").write_text(f"{SHA}\n")  # not in this repository
@@ -996,6 +1107,7 @@ def test_main_hints_when_the_seeds_commit_cannot_be_read(tmp_path, monkeypatch, 
     assert f"cannot read the seed's commit {SHA}: " in err, "the hint names the commit"
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 def test_changed_since_lists_against_the_commit_itself(feature_repo):
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=feature_repo, check=True, capture_output=True, text=True
@@ -1008,6 +1120,9 @@ def test_changed_since_lists_against_the_commit_itself(feature_repo):
     assert listed == ["edited.py", "untracked.py"], "the branch's own commit is not in the list"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A fallback path counts only if it changed since the seed", confidence="medium"
+)
 def test_changed_since_an_unknown_commit_is_a_git_error(feature_repo):
     with pytest.raises(GitError):
         changed_since(SHA)

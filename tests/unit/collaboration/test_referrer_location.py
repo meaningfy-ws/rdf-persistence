@@ -8,6 +8,10 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, book_iri, shelf_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "a referrer that cannot be located"
+)
+
 VIEW = load_schema(TOY_SCHEMA)
 BOOK = book_iri(1)
 BOOK_ID = BOOK.rsplit("/", 1)[1]

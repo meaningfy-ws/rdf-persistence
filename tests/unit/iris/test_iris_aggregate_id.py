@@ -5,6 +5,8 @@ import pytest
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from tests.toy import TENANT, book_iri
 
+pytestmark = pytest.mark.spec("rp-service-api", "A referrer says where to read it")
+
 OTHER_TENANT = "https://example.org/libraries/0a0a0a0a"
 MINTED = DEFAULT_IRIS.mint_aggregate(TENANT, cls_type="", rp_path="books")
 

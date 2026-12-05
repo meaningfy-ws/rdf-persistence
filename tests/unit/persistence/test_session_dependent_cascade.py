@@ -42,6 +42,10 @@ from tests.unit.persistence.dependent_helpers import (
 )
 from tests.unit.persistence.referrer_helpers import StubRefusal
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
+
 FINDING, OF_RESULT, CITES = (
     URIRef(LIB + name) for name in ("Finding", "of_result", "cites_finding")
 )
@@ -85,6 +89,11 @@ async def store():
     return await new_store()
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a whole with parts on two levels",
+)
 async def test_removing_the_whole_removes_every_part_in_one_request_and_one_activity(store):
     hook = Hook()
     async with opened(store, links=LINKS, on_commit=hook) as session:
@@ -103,6 +112,13 @@ async def test_removing_the_whole_removes_every_part_in_one_request_and_one_acti
         assert sorted(i.entity for i in activity.invalidations or []) == sorted([A1, R1, R2, F1])
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a unit of work that removes a whole and one of its parts",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(("max_roots", "refused"), [(4, False), (3, True)], ids=["exact", "over"])
 async def test_each_root_counts_once_against_max_roots(store, max_roots, refused):
     """A1 and R2 removed by the caller, R1 and F1 found: four roots, R2 not counted twice (A-7)."""
@@ -132,6 +148,7 @@ async def test_a_cascade_of_four_roots_sends_one_no_late_part_guard(store):
         assert request.count("VALUES ?lroot") == 1, "one guard for the four removed roots (D-11)"
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced", confidence="medium")
 async def test_the_cascade_is_a_span_inside_the_commit_that_names_no_part(store, spans):
     async with opened(store, links=LINKS) as session:
         tree = await seeded(session)
@@ -160,6 +177,11 @@ def audit_links() -> tuple[DependenceLink, ...]:
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a unit of work that removes a whole and one of its parts",
+)
 @pytest.mark.parametrize(("max_roots", "refused"), [(4, False), (3, True)], ids=["exact", "over"])
 async def test_each_root_counts_once_against_max_roots_through_the_unit_of_work(
     store, max_roots, refused
@@ -196,6 +218,9 @@ async def test_each_root_counts_once_against_max_roots_through_the_unit_of_work(
             assert stored == [False] * 4, "each root removed once, the parts found with them"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", "above the limit"
+)
 async def test_a_whole_with_three_parts_over_a_limit_of_three_is_too_large(store):
     async with opened(store, max_roots=3) as session:
         a1 = await session.add_graph(A1, audit(A1))
@@ -241,6 +266,12 @@ async def add_under_cascaded_part(transaction, tree):
     await transaction.add_graph(F9, finding(F9, R1))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part added under a whole the cascade reaches",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("write", "named"),
     [
@@ -265,6 +296,11 @@ async def test_a_part_written_under_a_removed_whole_is_a_conflict_unsent(store, 
 
 
 # --- the existing referrer pre-checks see the cascaded removals --------------------------------
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a link to a part the cascade removes",
+)
 async def test_a_referrer_added_in_the_commit_of_a_cascaded_part_is_in_use(store):
     refusal = StubRefusal(refusing=frozenset({FINDING}))
     async with opened(store, links=LINKS, removals=refusal) as session:
@@ -279,6 +315,11 @@ async def test_a_referrer_added_in_the_commit_of_a_cascaded_part_is_in_use(store
         assert await is_stored(session, F1), "nothing was removed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a refusing part referred to from outside",
+)
 async def test_a_stored_referrer_of_a_cascaded_part_refuses_the_delete(store):
     refusal = StubRefusal(refusing=frozenset({FINDING}))
     async with opened(store, links=LINKS, removals=refusal) as session:
@@ -292,6 +333,7 @@ async def test_a_stored_referrer_of_a_cascaded_part_refuses_the_delete(store):
         assert await is_stored(session, R2), "nothing was removed"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Deleting a whole deletes its dependent parts")
 async def test_a_comment_added_on_a_cascaded_part_is_a_conflict_unsent(store):
     pair = ((v.ANNOTATION, v.HAS_TARGET),)
     async with opened(store, links=LINKS, dependent_records=pair) as session:
@@ -310,6 +352,7 @@ async def test_a_comment_added_on_a_cascaded_part_is_a_conflict_unsent(store):
 
 
 # --- parts that change between the discovery and the send (PD-7, PD-11, D-3) -------------------
+@pytest.mark.spec("rp-aggregate-store", "Deleting a whole deletes its dependent parts")
 async def test_a_part_removed_after_discovery_is_a_conflict_naming_the_whole(store):
     async with opened(store, links=LINKS) as session, opened(store, "ben", links=LINKS) as other:
         tree = await seeded(session)
@@ -324,6 +367,11 @@ async def test_a_part_removed_after_discovery_is_a_conflict_naming_the_whole(sto
         assert await is_stored(session, A1), "nothing was removed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part written during the delete",
+)
 @pytest.mark.parametrize(
     ("late", "triples"),
     [

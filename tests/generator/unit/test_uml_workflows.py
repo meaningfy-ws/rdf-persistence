@@ -45,6 +45,10 @@ from .uml_workflow_rows import (
     _uml,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to workflow files"
+)
+
 
 @pytest.mark.parametrize("row", [pytest.param(r, id=r.case) for r in WORKFLOW_ROWS])
 def test_a_workflow_row(row: WorkflowRow) -> None:
@@ -86,6 +90,11 @@ def test_a_curie_name_gives_the_expanded_iri_and_the_local_name() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn workflow carries its assignee settings",
+    "an assignable workflow with a clearing transition",
+)
 def test_the_assignee_example_is_the_file_it_yields() -> None:
     """The worked example of the design: the machine ``Loan`` tagged, one transition clearing, one not."""
     nodes = (
@@ -138,6 +147,12 @@ def test_the_assignee_example_is_the_file_it_yields() -> None:
     ), "the keys in the library's field order, assignable last, a false value left out"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Workflows drawn as state machines convert to workflow files",
+    "a drawn workflow",
+    confidence="medium",
+)
 def test_the_design_example_is_the_workflow_it_yields() -> None:
     nodes = (
         initial(INITIAL),

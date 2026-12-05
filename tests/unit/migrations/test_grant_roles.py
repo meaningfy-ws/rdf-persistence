@@ -19,6 +19,10 @@ from rdf_persistence.migrations.services.migrations import load_migration, migra
 from rdf_persistence.schema.services import vocabulary as v
 from tests.unit.migrations.migration_steps import FILE, SCHEMA, STAMPS, rename
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "A migration renames or drops a role in the stored grants"
+)
+
 HEADER = f"schema_id: {SCHEMA}\nfrom_version: '1'\nto_version: '2'\n"
 ROLE = str(v.ROLE)
 
@@ -99,6 +103,11 @@ def test_a_file_with_only_grant_roles_loads_and_its_request_parses(tmp_path, bod
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a contradictory file",
+)
 @pytest.mark.parametrize(
     ("body", "named"),
     [
@@ -137,6 +146,11 @@ def test_a_file_that_contradicts_itself_is_refused_naming_the_file(tmp_path, bod
     assert named in refusal(tmp_path, body), "the message says what is wrong"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "body",
     [
@@ -178,6 +192,11 @@ def test_a_grant_only_migration_without_the_flag_moves_only_the_stamp():
     assert count(migration_request(migration, STAMPS)) == 1, "the stamp move alone, and no rotation"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    confidence="medium",
+)
 def test_a_request_with_the_flag_and_no_grant_roles_is_as_without_it():
     migration = with_roles(None, rename())
     assert migration_request(migration, STAMPS, grants=True) == migration_request(
@@ -235,6 +254,11 @@ def test_every_grant_operation_keeps_the_stamp_guard_and_the_graph_exclusions():
         assert '"1"' in op, "the from_version stamp guards the operation"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "name",
     ['a" } ; DROP ALL ; { "', "a\\", "line\nbreak", "café", "'; DELETE WHERE { ?s ?p ?o } #"],

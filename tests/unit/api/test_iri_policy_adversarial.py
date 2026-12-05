@@ -36,6 +36,8 @@ from tests.unit.api.iri_policy_helpers import (
     session_on,
 )
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 CHAPTER = URIRef("http://purl.org/ontology/bibo/Chapter")
 BOOK = URIRef("http://purl.org/ontology/bibo/Book")
 OTHER_TENANT = str(IRIS.tenant("q9y7j1n"))
@@ -112,6 +114,9 @@ async def test_a_loaded_graph_the_policy_would_not_mint_is_refused_and_nothing_i
     await nothing_reached(store)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_naming_the_same_loaded_graph_twice_is_not_an_error_and_registers_it_once(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1), loaded(1)])
@@ -120,6 +125,9 @@ async def test_naming_the_same_loaded_graph_twice_is_not_an_error_and_registers_
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_a_loaded_graph_of_a_removed_aggregate_is_free_for_another(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
@@ -128,6 +136,9 @@ async def test_a_loaded_graph_of_a_removed_aggregate_is_free_for_another(store):
     await session.add_graph(book(2), [], loaded_graphs=[loaded(1)])
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_a_loaded_graph_an_aggregate_dropped_is_free_for_another(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
@@ -136,6 +147,9 @@ async def test_a_loaded_graph_an_aggregate_dropped_is_free_for_another(store):
     await session.add_graph(book(2), [], loaded_graphs=[loaded(1)])
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_a_replace_that_names_no_loaded_graphs_keeps_the_registered_ones(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
@@ -149,6 +163,9 @@ async def test_a_replace_that_names_no_loaded_graphs_keeps_the_registered_ones(s
 # -- bodies under a flat part template ------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_a_chapter_cannot_take_the_iri_of_its_own_graph(aggregates, store):
     iri = await create(aggregates, body({"number": 1}))
     updates = len(store.sent("update"))
@@ -259,6 +276,11 @@ async def test_a_replace_naming_the_stored_part_of_a_deleted_aggregate_is_refuse
         await replace(aggregates, second, body({"id": orphan, "number": 1}))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    confidence="medium",
+)
 async def test_remove_takes_readable_and_may_read_by_keyword_only(aggregates):  # 252-d
     iri = await create(aggregates, one_book())
     _, _, version = await aggregates.read(TENANT, ADA, iri, BOOK_CLASS)
@@ -266,6 +288,7 @@ async def test_remove_takes_readable_and_may_read_by_keyword_only(aggregates):  
         await aggregates.remove(TENANT, ADA, iri, version, BOOK_CLASS, None)
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 async def test_the_create_of_a_blank_node_part_mints_beside_the_root_in_the_tenant_by_the_part_type(
     aggregates,
 ):
@@ -282,6 +305,7 @@ async def test_the_create_of_a_blank_node_part_mints_beside_the_root_in_the_tena
 # -- with_iris ------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_rules_bound_to_a_policy_leave_the_original_rules_on_the_default_policy():
     original = AccessRules(load_role_definitions(ROLES))
     flat_graph = str(graph_iri(book(1)))
@@ -294,6 +318,7 @@ def test_rules_bound_to_a_policy_leave_the_original_rules_on_the_default_policy(
     assert original._iris is DEFAULT_IRIS, "the original rules keep the default policy"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_rebinding_twice_does_not_stack_and_does_not_reach_back():
     original = AccessRules(load_role_definitions(ROLES))
     first = original.with_iris(IRIS)

@@ -24,6 +24,8 @@ from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-discussion", confidence="medium")
+
 BOOKS = 5000
 REMOVES = 5
 MAX_RATIO = 3

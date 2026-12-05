@@ -16,6 +16,12 @@ from tests.feature import holder_steps
 from tests.feature.holder_steps import ADA, World
 from tests.toy_service import EXAMPLE_POLICY, assert_problem, body_of, dune_book, nesting_shelf
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "a part without a type over an abstract range",
+)
+
 # The world fixture and the steps the other holder features share, registered as fixtures of this module too.
 globals().update(
     {name: fixture for name, fixture in vars(holder_steps).items() if name.startswith("pytestbdd_")}
@@ -42,6 +48,11 @@ def draft() -> Iterator[Draft]:
     yield Draft()
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "a read then a replace keeps both kinds",
+)
 @scenario(FEATURE, "A read then a replace keeps both kinds of format and of note")
 def test_a_read_then_a_replace_keeps_both_kinds_of_format_and_of_note():
     """A book read as plain JSON is replaced by that body and reads back the same."""
@@ -57,26 +68,45 @@ def test_a_linked_data_format_typed_only_as_a_format_is_refused():
     """A JSON-LD part typed as the abstract class alone answers the same."""
 
 
+@pytest.mark.spec("rp-service-api", "A plain JSON part is typed by the class it names")
 @scenario(FEATURE, "A format that names a kind of note is refused")
 def test_a_format_that_names_a_kind_of_note_is_refused():
     """A class outside the format's family is refused as it always was."""
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A plain JSON part is typed by the class it names", "a typed part"
+)
 @scenario(FEATURE, "A format that names its kind is stored as that kind")
 def test_a_format_that_names_its_kind_is_stored_as_that_kind():
     """A typed part is stored, and reads back as its class."""
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "the refusal does not depend on the IRI policy",
+)
 @scenario(FEATURE, "The refusal is the same when a part's IRI names its kind")
 def test_the_refusal_is_the_same_when_a_part_iri_names_its_kind():
     """Under a policy whose part IRIs carry the kind, an untyped part is refused all the same."""
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass with a path of its own created through its parent's path",
+)
 @scenario(FEATURE, "A study shelf is created only at its own path")
 def test_a_study_shelf_is_created_only_at_its_own_path():
     """A study shelf through the shelves' path is refused, alone, in a batch or in linked data; a special shelf is accepted."""
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A plain JSON part is typed by the class it names",
+    "a plain JSON read of a part stored as the abstract class",
+)
 @scenario(FEATURE, "A plain JSON read of a part stored as the abstract class is refused")
 def test_a_plain_json_read_of_a_part_stored_as_the_abstract_class_is_refused():
     """Plain JSON refuses the stored part as the mapper does; linked data shows it as stored (DD-21)."""

@@ -19,6 +19,8 @@ from rdf_persistence.core.domain import sparql_parsing
 from rdf_persistence.persistence.services import jsonld
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(none="design decision D-6")
+
 RUNS = 5
 SIZES = (1, 10, 100, 1000)
 RULE_SIZE = 100

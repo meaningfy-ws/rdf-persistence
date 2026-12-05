@@ -14,6 +14,8 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import ISSUER
 
+pytestmark = pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+
 ROLES = ["editor"]
 
 

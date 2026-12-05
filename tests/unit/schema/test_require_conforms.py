@@ -6,6 +6,10 @@ from rdflib import RDF, Graph, Namespace
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.schema.services.shacl import load_warm_shapes, require_conforms
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Shape validation is a library capability", "a body without its title"
+)
+
 EX = Namespace("urn:example:")
 SHAPES = """
 @prefix ex: <urn:example:> .
