@@ -191,7 +191,27 @@ Asked: what outside could change, who is hurt, what we do, what we accept (R-000
 
 ## Delivery decisions
 
-None yet. D-6 (ii), if needed, is recorded here with the owner's answer.
+D-6 (ii), if needed, is recorded here with the owner's answer.
+
+### D-9
+
+A shard that dies before pytest writes its durations copies nothing (developer, 2026-12-05,
+Q-B3-4). With `STORE_DURATIONS` set, the lane touches `temp/durations/.<name>.start` before pytest
+and copies `.test_durations` only when it is newer than that marker. Without it, a crashed shard
+would copy the whole restored file, and its old values could overwrite fresher ones merged before
+it. Task 1.2 carries it; the open issue it came from is closed.
+
+### D-10
+
+Re-check at stage start (task 0.2, `develop` at `9e2de5aa6`, 2026-12-05). B1 is merged
+(`generator.yaml`, `GENERATOR_SPLITS = 3`, `test-generator-ci` split by count, the timeout rule of
+`tests/unit/tooling/test_timeouts.py`), and this delta already copies B1's text of the CI
+requirement, so no rebase edit was needed. Drift folded in: the `test_lanes.py` checks the tasks
+cite moved to `:131` (every lane's recipe) and `:229` (the `not slow` check). The schedule saves its
+durations cache under `main`; pull requests into `develop` read caches of their base and of the
+default branch, so D-2 holds. Shards split on durations recorded locally, while GitHub's runner ran
+the generator tests about 4 times slower (B1 D-15): the ratio between tests, not their size, sets
+the split.
 
 ## Open Questions
 
