@@ -575,4 +575,6 @@ Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
 - **Checker (stage 1 part two):** `result: checker items=6 met=5 unmet=1`. Unmet: the scenario
   "never more than the user" (an agent whose ceiling allows `modify`, acting for a `reader`, is
   refused a replace) has no test of its own; the marked test proves the user-first order on other
-  rows. Taken to the owner.
+  rows. The owner chose to add the row (2026-12-05): `test_policy.py`, "agent allowed modify,
+  for a reader: the user's forbidden". Also after the last `make check-all`, the served TypeScript
+  golden gained the generated `Visibility` interface (`make refresh-served-golden`, DD-19).
