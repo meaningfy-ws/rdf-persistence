@@ -626,3 +626,16 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
 - **DD-25 D-4's `CommitChange` and `ChangeKind` are LinkML** (DD-19, P-0007): in
   `model/technical/persistence/rp_persistence_services.yaml`, generated beside the persistence
   services' other models; `scope_guard.py` holds only the `ScopeGuard` protocol.
+- **DD-26 0.2 closed: D-6 against the code** (lead; [evidence/stage-2-d6-sites.md](evidence/stage-2-d6-sites.md)
+  holds the corrected sites, which briefs cite instead of D-6's line numbers). Decided on what
+  changed: `Aggregates.read` (`aggregates.py:193`, unchecked today, reached by the GET read, the
+  version reader and the re-read after a transition) takes `guard` like its siblings and its three
+  router callers pass `guard(caller, access)`; `Tenancy.vet_root` stays system reach (a validator's
+  read of the root a checked replace is writing, as D-4's "system paths after a checked entry
+  point"); `ServiceKit.collaboration` passes `guard` where `_collaboration` passes `may_read` today
+  (same effect as D-6's `checked_session`); `ServiceKit.application_session` joins the named
+  system reach (incoming events only); `release_assignees_everywhere` opens no session of its own
+  any more (D-6's `:937` row is void); D-6's "`tenancy.py:739`" means `Tenancy`'s own system
+  sessions (`get`, `_records`, `:955`), which stay system reach; D-8's "`self._kit.readable_by`"
+  is `sse.py`'s local closure over `kit.policy.may` (`:89`), already the policy. The `rg` of
+  2.4's acceptance names `kit.py:440`, not `:430`.
