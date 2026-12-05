@@ -26,8 +26,8 @@ pytestmark = pytest.mark.spec(
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "a reference page edited by hand",
+    "Stale or edited generated output is detected",
+    "a generated file edited by hand",
 )
 @pytest.mark.slow
 @pytest.mark.timeout(600)
@@ -38,8 +38,8 @@ def test_a_reference_page_edited_by_hand_is_reported() -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "a roles file changed after generation",
+    "Roles and workflows are generated from the model",
+    "a generated policy file edited by hand",
 )
 @pytest.mark.slow
 @pytest.mark.timeout(600)
@@ -48,11 +48,7 @@ def test_a_role_added_without_regenerating_is_reported_as_stale() -> None:
     pass
 
 
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "a workflow file changed after generation",
-)
+@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "A workflow changed without regenerating is reported as stale")
@@ -60,11 +56,7 @@ def test_a_workflow_changed_without_regenerating_is_reported_as_stale() -> None:
     pass
 
 
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "an invalid roles file",
-)
+@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario(
@@ -75,11 +67,7 @@ def test_an_invalid_policy_in_the_model_stops_generation_and_nothing_is_written(
     pass
 
 
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "an invalid workflow file",
-)
+@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario(

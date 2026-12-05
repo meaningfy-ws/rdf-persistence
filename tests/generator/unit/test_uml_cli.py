@@ -88,7 +88,7 @@ def test_a_package_with_no_class_or_enumeration_exits_one_and_writes_nothing(tmp
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing(
     tmp_path, capsys, monkeypatch
 ):

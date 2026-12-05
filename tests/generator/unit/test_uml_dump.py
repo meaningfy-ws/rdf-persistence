@@ -11,11 +11,13 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
 from rdf_persistence_generation.uml.models.dump import yaml_text
 
 pytestmark = pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file"
+    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy"
 )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true():
     workflow = Workflow(
         id="https://example.org/workflows/loan",

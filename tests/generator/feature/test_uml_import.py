@@ -40,7 +40,7 @@ SPEC_SCENARIOS = {
     ),
     "A drawn workflow": pytest.mark.spec(
         "rp-uml-import",
-        "Workflows drawn as state machines convert to workflow files",
+        "Workflows drawn as state machines convert to the schema's workflows",
         "a drawn workflow",
     ),
     "An attribute typed as a language string converts": pytest.mark.spec(
@@ -91,12 +91,12 @@ SPEC_SCENARIOS = {
     ),
     "An undefined role": pytest.mark.spec(
         "rp-uml-import",
-        "Workflows drawn as state machines convert to workflow files",
+        "Workflows drawn as state machines convert to the schema's workflows",
         "an undefined role",
     ),
     "An unknown level": pytest.mark.spec(
         "rp-uml-import",
-        "Role definitions drawn in UML convert to the roles file",
+        "Role definitions drawn in UML convert to the schema's policy",
         "an unknown level",
     ),
     "Multiplicity": pytest.mark.spec(
@@ -111,7 +111,9 @@ SPEC_SCENARIOS = {
         "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
     ),
     "Three roles": pytest.mark.spec(
-        "rp-uml-import", "Role definitions drawn in UML convert to the roles file", "three roles"
+        "rp-uml-import",
+        "Role definitions drawn in UML convert to the schema's policy",
+        "three roles",
     ),
     "A book owns its chapters through a composition": pytest.mark.spec(
         "rp-uml-import", "Aggregates are drawn as compositions", "a part is owned and inlined"
@@ -151,7 +153,7 @@ SPEC_SCENARIOS = {
     ),
     "A role object and its Realisation": pytest.mark.spec(
         "rp-uml-import",
-        "Role definitions drawn in UML convert to the roles file",
+        "Role definitions drawn in UML convert to the schema's policy",
         "a role object that realises its class",
     ),
     "A shelf count keeps its loaded reports in their own graphs": pytest.mark.spec(

@@ -307,7 +307,7 @@ def _side_files(folder: Path) -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows(
     tmp_path: Path,
@@ -322,7 +322,7 @@ def test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows
 
 
 @pytest.mark.spec(
-    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
 )
 def test_t12_the_roles_files_are_those_beside_the_schema(tmp_path: Path) -> None:
     from rdf_persistence_generation import config
@@ -334,7 +334,7 @@ def test_t12_the_roles_files_are_those_beside_the_schema(tmp_path: Path) -> None
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     confidence="medium",
 )
 def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> None:
@@ -347,7 +347,7 @@ def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> N
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     part=True,
 )
 def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(

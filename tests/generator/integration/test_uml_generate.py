@@ -397,6 +397,11 @@ def test_the_shelf_count_generates_with_its_loaded_graph_slots_as_uri(
     assert count.count_report == iri, "the slot holds an IRI"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a schema with roles and a workflow",
+)
 def test_rp_generate_writes_the_roles_and_workflow_files_from_the_converted_annotations(
     tmp_path: Path,
 ) -> None:

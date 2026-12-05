@@ -399,7 +399,7 @@ def test_t6_an_abstract_root_says_its_subclasses_are_roots(staged: Path) -> None
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "a class under a workflow",
 )
 def test_t7_the_workflow_of_book(staged: Path) -> None:
@@ -413,7 +413,7 @@ def test_t7_the_workflow_of_book(staged: Path) -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
 )
 def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Path) -> None:
@@ -422,7 +422,7 @@ def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Pat
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
     part=True,
 )
@@ -622,8 +622,8 @@ def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path)
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "a workflow with no file",
+    "The reference shows a class's workflow and the roles from the model",
+    "a workflow with no definition",
 )
 def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
     thing = section(small, "m", "Thing", "tst")
@@ -632,7 +632,7 @@ def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
 
 
 @pytest.mark.spec(
-    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
 )
 def test_t8_no_roles_file_means_no_roles_table(small: Path) -> None:
     assert "== Roles" not in page(small, "m"), "no roles file, no table"
@@ -646,8 +646,7 @@ def broken(folder: Path, staging: Path) -> Path:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "an invalid workflow file",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing(
     broken: Path, staging: Path
@@ -660,7 +659,7 @@ def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, staging: Path) -> None:
     write(broken, "workflows/bad.workflow.yaml", INVALID_WORKFLOW)
@@ -670,7 +669,7 @@ def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, stag
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
     broken: Path, staging: Path
@@ -701,8 +700,7 @@ def test_t11_a_target_without_docs_writes_no_page(tmp_path: Path) -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "an invalid roles file",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, staging: Path) -> None:
     write(broken, "m.roles.yaml", "- {role: editor, level: planet, actions: [read]}\n")
@@ -712,7 +710,7 @@ def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, stagin
 
 
 @pytest.mark.spec(
-    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
 )
 def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Path) -> None:
     write(broken, "a.roles.yaml", ROLES)
@@ -727,8 +725,7 @@ def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Pa
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "no access module",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t16_without_an_access_module_the_root_module_holds_only_the_roles(
     folder: Path, staging: Path
@@ -744,7 +741,7 @@ def test_t16_without_an_access_module_the_root_module_holds_only_the_roles(
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
     confidence="medium",
     part=True,

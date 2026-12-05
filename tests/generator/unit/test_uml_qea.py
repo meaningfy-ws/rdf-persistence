@@ -186,7 +186,7 @@ def _run_state(*variables: tuple[str, str]) -> str:
     return "".join(f"@VAR;Variable={name};Value={value};Op==;@ENDVAR;" for name, value in variables)
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_an_object_reads_into_a_record_with_its_classifier_and_run_values(tmp_path):
     builder, ids = build_library(tmp_path)
     role_definition = builder.cls(ids["library"], "rp:RoleDefinition")
@@ -208,7 +208,7 @@ def test_an_object_reads_into_a_record_with_its_classifier_and_run_values(tmp_pa
     ], "its RunState blocks are copied as written, in order, unvalidated"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["library"], "bare", 0, None)
@@ -218,7 +218,7 @@ def test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent(tmp_pat
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 @pytest.mark.parametrize(
     ("run_state", "rest"),
     [
@@ -244,7 +244,7 @@ def test_an_object_keeps_the_text_outside_its_run_state_blocks(tmp_path, run_sta
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_an_object_outside_the_subtree_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     builder.object_(ids["other"], "elsewhere", 0, _run_state(("role", "owner")))
@@ -602,7 +602,7 @@ def test_a_missing_column_is_named_with_its_table(tmp_path):
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_a_missing_run_state_column_is_named_with_its_table(tmp_path):
     builder, _ = build_library(tmp_path)
     path = builder.finish()
@@ -845,7 +845,7 @@ def test_a_composition_between_two_outside_classes_is_not_read(tmp_path):
 # --- Realisation of an Object (PD-11, A-20) ----------------------------------------------------
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 @pytest.mark.parametrize("spelling", ["Realisation", "Realization"])
 @pytest.mark.parametrize("from_target", [False, True], ids=["from_object", "from_class"])
 def test_a_realisation_from_an_object_is_read_as_realised(tmp_path, from_target, spelling):
@@ -860,7 +860,9 @@ def test_a_realisation_from_an_object_is_read_as_realised(tmp_path, from_target,
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 def test_two_realisations_are_both_read_sorted(tmp_path):
     builder, ids = build_library(tmp_path)
@@ -872,7 +874,9 @@ def test_two_realisations_are_both_read_sorted(tmp_path):
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 def test_an_object_with_no_realisation_has_none(tmp_path):
     builder, ids = build_library(tmp_path)
@@ -882,7 +886,9 @@ def test_an_object_with_no_realisation_has_none(tmp_path):
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 def test_a_realisation_from_a_class_stays_a_problem(tmp_path):
     builder, ids = build_library(tmp_path)
@@ -894,7 +900,9 @@ def test_a_realisation_from_a_class_stays_a_problem(tmp_path):
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 @pytest.mark.parametrize(
     "package", ["rare", "other"], ids=["excluded_package", "outside_the_subtree"]
@@ -909,7 +917,9 @@ def test_an_object_not_converted_is_skipped_with_its_realisation(tmp_path, packa
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 def test_a_realisation_to_a_target_outside_the_subtree_is_kept(tmp_path):
     builder, ids = build_library(tmp_path)
@@ -1013,7 +1023,9 @@ def build_loan(
     return builder, ids
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_statechart_reads_into_one_chart_with_its_nodes_and_flows(tmp_path):
     builder, ids = build_loan(tmp_path)
     model = as_model(read(builder))
@@ -1067,14 +1079,18 @@ def test_a_model_with_no_state_machine_reads_no_state_records(tmp_path):
     ) == (True, True, True), "nothing drawn, nothing read"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_diagram_that_is_not_a_statechart_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.diagram("class view", ids["library"], "Logical", [ids["book"]])
     assert len(as_model(read(builder)).uml_statecharts) == 1, "only the Statechart is read"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_statechart_outside_the_subtree_is_not_read(tmp_path):
     builder, ids = build_library(tmp_path)
     away = builder.state(ids["other"], "away")
@@ -1084,7 +1100,9 @@ def test_a_statechart_outside_the_subtree_is_not_read(tmp_path):
     assert model.uml_state_nodes in (None, []), "nor are its states"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_an_empty_statechart_in_a_converted_package_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.statechart("placeholder", ids["library"], [])
@@ -1094,7 +1112,9 @@ def test_an_empty_statechart_in_a_converted_package_is_not_read(tmp_path):
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_statechart_in_an_excluded_package_showing_converted_states_is_read(tmp_path):
     builder, ids = build_library(tmp_path)
     start = builder.state(ids["library"], "Start", ntype=INITIAL_NTYPE)
@@ -1110,7 +1130,9 @@ def test_a_statechart_in_an_excluded_package_showing_converted_states_is_read(tm
     ), "the diagram is selected by the converted nodes it shows, not by its package (C2)"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_statechart_in_a_sibling_package_showing_converted_states_is_read(tmp_path):
     builder, ids = build_library(tmp_path)
     requested = builder.state(ids["library"], "requested")
@@ -1121,7 +1143,9 @@ def test_a_statechart_in_a_sibling_package_showing_converted_states_is_read(tmp_
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_state_node_of_another_kind_is_still_read_with_its_type(tmp_path):
     builder, ids = build_library(tmp_path)
     final = builder.state(ids["library"], "End", ntype=4)
@@ -1131,7 +1155,9 @@ def test_a_state_node_of_another_kind_is_still_read_with_its_type(tmp_path):
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     away = builder.state(ids["other"], "away")
@@ -1141,7 +1167,9 @@ def test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem(tmp_
     ], "a StateFlow leaving the subtree is a problem naming its ends"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_state_flow_between_two_outside_states_is_not_read(tmp_path):
     builder, ids = build_loan(tmp_path)
     left, right = builder.state(ids["other"], "left"), builder.state(ids["other"], "right")
@@ -1149,7 +1177,9 @@ def test_a_state_flow_between_two_outside_states_is_not_read(tmp_path):
     assert len(as_model(read(builder)).uml_state_flows) == 2, "a flow away from the subtree is not"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_substate_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.state(ids["library"], "inner", parent=ids["requested"])
@@ -1315,7 +1345,9 @@ def test_a_misdrawn_machine_is_a_no_rule_problem_and_a_sound_one_is_not(tmp_path
     assert problems == expected, "the machine's problem line, or none"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_state_owning_operations_is_a_no_rule_problem(tmp_path):
     builder, ids = build_loan(tmp_path)
     builder.operation(ids["approved"], "entry")
@@ -1324,7 +1356,9 @@ def test_a_state_owning_operations_is_a_no_rule_problem(tmp_path):
     ], "a state that owns t_operation rows is a problem naming it"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 @pytest.mark.parametrize(
     ("change", "what"),
     [
@@ -1348,7 +1382,9 @@ def test_a_state_flow_with_a_construct_the_converter_does_not_know_is_a_no_rule_
     ], "the flow is refused, naming it and the construct"
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_memo_connector_tag_takes_its_text_from_the_notes(tmp_path):
     builder, ids = build_library(tmp_path)
     first, second = builder.state(ids["library"], "a"), builder.state(ids["library"], "b")

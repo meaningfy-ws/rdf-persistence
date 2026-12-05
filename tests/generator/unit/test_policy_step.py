@@ -67,6 +67,11 @@ def _run(folder: Path) -> list[str]:
     return format_problems(generate([TARGET], folder, (POLICY_STEP,), check=False)).splitlines()
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a schema with roles and a workflow",
+)
 def test_a_model_with_both_annotations_gets_its_two_files(tmp_path: Path) -> None:
     """TC-2.2-1."""
     assert _run(_project(tmp_path, BOTH)) == [], "the run succeeds"
@@ -96,6 +101,11 @@ def test_a_model_with_both_annotations_gets_its_two_files(tmp_path: Path) -> Non
     }, "an absent comment_required is not written"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a schema with roles and a workflow",
+)
 def test_the_files_load_with_the_library_and_are_manifest_outputs(tmp_path: Path) -> None:
     """TC-2.2-2."""
     folder = _project(tmp_path, BOTH)
@@ -126,6 +136,11 @@ def test_the_files_load_with_the_library_and_are_manifest_outputs(tmp_path: Path
         ),
     ],
 )
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a transition with an undefined role",
+)
 def test_a_file_the_library_refuses_fails_the_run_naming_the_annotation(
     tmp_path: Path, body: str, named: tuple[str, ...]
 ) -> None:
@@ -136,6 +151,11 @@ def test_a_file_the_library_refuses_fails_the_run_naming_the_annotation(
     assert not list((tmp_path / "gen").iterdir()), "nothing is moved into place"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a generated policy file edited by hand",
+)
 def test_a_generated_file_edited_by_hand_is_named_by_the_check(tmp_path: Path) -> None:
     """TC-2.2-5."""
     folder = _project(tmp_path, BOTH)
@@ -145,6 +165,7 @@ def test_a_generated_file_edited_by_hand_is_named_by_the_check(tmp_path: Path) -
     assert f"edited by hand: {REVIEW}" in found, f"the file is named: {found}"
 
 
+@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
 def test_a_model_without_the_annotations_writes_no_behaviour_file(tmp_path: Path) -> None:
     """TC-2.2-6."""
     assert _run(_project(tmp_path)) == [], "the run succeeds"

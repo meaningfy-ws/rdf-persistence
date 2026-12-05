@@ -293,7 +293,7 @@ def test_the_outputs_a_manifest_in_out_records_are_not_stale(tmp_path: Path) -> 
     assert added == [], f"files the generator wrote are not stale: {added}"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_a_staged_file_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -509,7 +509,7 @@ def _with_behaviour(schema: SchemaDefinition, *workflows: str) -> SchemaDefiniti
 
 @pytest.mark.spec(
     "rp-uml-import",
-    "Workflows drawn as state machines convert to workflow files",
+    "Workflows drawn as state machines convert to the schema's workflows",
     confidence="medium",
 )
 def test_the_start_up_check_refuses_a_staged_workflow(tmp_path: Path) -> None:
@@ -541,7 +541,9 @@ def _module(name: str, other: str, klass_: ClassDefinition) -> SchemaDefinition:
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_the_start_up_check_loads_modules_that_import_each_other(tmp_path: Path) -> None:
     """RISK-6: ``load_schema`` follows a cyclic import to the classes of both modules."""
     out = tmp_path / "out"

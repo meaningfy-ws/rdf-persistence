@@ -68,6 +68,9 @@ def _problems(path: Path, recorded: frozenset[Path] = frozenset()) -> list[str]:
     return [f"{p.element}: {p.message}" for p in found]
 
 
+pytestmark = pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
+
+
 def test_policy_of_reads_the_roles_of_the_root_schema(tmp_path: Path) -> None:
     """TC-2.1-1."""
     policy = policy_of(load_schema(_root(tmp_path, POLICY)))
@@ -148,6 +151,11 @@ def test_an_annotation_on_an_imported_module_is_refused_and_not_read(tmp_path: P
         pytest.param(WORKFLOWS, "review.workflow.yaml", "rp_workflows", id="workflow file beside"),
         pytest.param(WORKFLOWS, "workflows/review.workflow.yaml", "rp_workflows", id="workflows/"),
     ],
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "an annotation and a hand-written file",
 )
 def test_a_hand_written_file_of_the_same_kind_is_refused(
     tmp_path: Path, body: str, file: str, kept: str

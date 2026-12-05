@@ -46,7 +46,7 @@ from .uml_workflow_rows import (
 )
 
 pytestmark = pytest.mark.spec(
-    "rp-uml-import", "Workflows drawn as state machines convert to workflow files"
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
 )
 
 
@@ -152,7 +152,7 @@ def test_the_assignee_example_is_the_file_it_yields() -> None:
 
 @pytest.mark.spec(
     "rp-uml-import",
-    "Workflows drawn as state machines convert to workflow files",
+    "Workflows drawn as state machines convert to the schema's workflows",
     "a drawn workflow",
     confidence="medium",
 )

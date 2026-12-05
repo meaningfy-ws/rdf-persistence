@@ -14,6 +14,11 @@ ROLES = "library.roles.yaml"
 WORKFLOW = "review.workflow.yaml"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "a schema with roles and a workflow",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_the_toy_with_its_roles_and_workflow_as_annotations_generates_the_two_files(

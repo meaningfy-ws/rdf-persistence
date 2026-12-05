@@ -36,7 +36,7 @@ from .uml_role_rows import (
 )
 
 pytestmark = pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file"
+    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy"
 )
 
 

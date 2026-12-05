@@ -142,6 +142,11 @@ def run_library(tmp_path: Path, body: str) -> Path:
     return staging / "diagrams"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow and the roles from the model",
+    "the state diagram",
+)
 def test_a_workflow_of_the_annotations_is_drawn_as_a_state_diagram(tmp_path: Path) -> None:
     """TC-2.3-3."""
     diagram = run_library(tmp_path, REVIEW) / "workflows" / "review.mmd"
@@ -154,5 +159,8 @@ def test_a_workflow_of_the_annotations_is_drawn_as_a_state_diagram(tmp_path: Pat
     ), "the initial state, then one line per transition"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
+)
 def test_a_schema_with_no_workflow_writes_no_workflow_diagram(tmp_path: Path) -> None:
     assert not (run_library(tmp_path, "") / "workflows").exists(), "no workflows, no folder"

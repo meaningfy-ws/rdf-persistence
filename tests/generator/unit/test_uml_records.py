@@ -157,7 +157,9 @@ def test_a_diagram_carries_membership_only() -> None:
 
 
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", confidence="medium"
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    confidence="medium",
 )
 def test_an_object_holds_the_classes_it_realises() -> None:
     """PD-11: `UmlObject.realised_ids` is multivalued and absent by default."""
