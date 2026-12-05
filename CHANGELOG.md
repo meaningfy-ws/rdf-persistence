@@ -10,6 +10,26 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **Every access decision goes through `AccessPolicy`** (`enforcement-in-the-core`, stage 1, D-1,
+  DEC-1, DEC-7). A token whose `act` claim names a service agent the policy file does not list is
+  refused (403); before, the agent was ignored and had the user's full rights. A listed agent is
+  allowed at most what both its user and its ceiling allow, on every route, workflow move and
+  change of assignees.
+- **The collaboration services take the policy** (stage 1, D-1). `Collaboration`, `Transitions`,
+  `Assignments`, `Discussion`, `PrefixRegistry`, `ReferenceCollections`, `Lookups` and
+  `Tenancy.visible_tenants` take `policy: AccessPolicy` where they took `rules: AccessRules`.
+  Migration: `rules=rules` becomes `policy=AccessPolicy.from_rules(rules)`, or pass `kit.policy`.
+  `AccessRules.readable_slots` is removed; call `AccessPolicy.readable_slots` (DD-11).
+
+### Added
+- **The access policy** (`enforcement-in-the-core`, stage 1, D-1, D-9). `AccessPolicy` decides
+  for a user and the agent acting for it; `Visibility` says what a listing may show. A role with
+  `relation: assignee` counts only for the aggregate's assignees and never for reading.
+  `ServiceKit.policy` holds the policy (`kit.rules` returns its role table), `ServiceKit.caller_of`
+  rebuilds a caller with its agent, and `install_service(rules=...)` takes a path to a policy file
+  with `agents`, an `AccessRules` or an `AccessPolicy`.
+
 ### Changed
 - **`persistence/services/session.py` is split further** (`split-the-session`, stage 3); `Session`
   and `open_session` and every root name are unchanged; these deep paths moved:
