@@ -51,12 +51,12 @@ def _write(converted: Converted, out: Path, report: list[ReportLine] | None = No
 
 
 def _loan() -> Converted:
-    """The design's concrete example: the diagram ``lib:loan`` and the roles it names."""
+    """The design's concrete example: the diagram ``lib:loan``, the two roles it names and a third."""
     roles = tuple(
         object_(
             40 + n, name, ROLE_DEFINITION, ("role", name), ("level", "tenant"), ("actions", "read")
         )
-        for n, name in enumerate(("librarian", "reader"))
+        for n, name in enumerate(("librarian", "reader", "auditor"))
     )
     nodes = (
         initial(INITIAL),

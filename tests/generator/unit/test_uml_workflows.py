@@ -70,15 +70,16 @@ def test_a_class_tagged_with_a_workflow_and_no_statechart_converts_as_today() ->
     assert out.klass("app_library", "Book").annotations["workflow"].value == "x"
 
 
-def test_a_diagram_changes_no_schema() -> None:
+def test_a_diagram_changes_only_the_root_annotations() -> None:
     drawn = run(_loan(), **OVERRIDES)
     bare = run(
         model(klass(BOOK, "lib:Book"), klass(ROLE_DEFINITION, "rp:RoleDefinition")), **OVERRIDES
     )
     assert drawn.problems == [], drawn.problem_texts()
-    assert {n: yaml_dumper.dumps(s) for n, s in drawn.schemas.items()} == {
-        n: yaml_dumper.dumps(s) for n, s in bare.schemas.items()
-    }, "the workflows are not part of the schemas"
+    modules = lambda c: {n: yaml_dumper.dumps(s) for n, s in list(c.schemas.items())[1:]}  # noqa: E731
+    assert modules(drawn) == modules(bare), "the modules are the same"
+    root = next(iter(drawn.schemas.values()))
+    assert "rp_workflows" in root.annotations, "the workflow is an annotation of the root"
 
 
 def test_a_curie_name_gives_the_expanded_iri_and_the_local_name() -> None:
@@ -124,27 +125,29 @@ def test_the_assignee_example_is_the_file_it_yields() -> None:
     )
     out = run(_uml(nodes, flows, (chart,)), **OVERRIDES)
     assert out.problems == [], out.problem_texts()
-    assert out.files["workflows/loan.workflow.yaml"] == (
-        f"id: {LIBRARY}loan\n"
-        "workflow_name: loan\n"
-        "workflow_states:\n"
-        "- approved\n"
-        "- refused\n"
-        "- requested\n"
-        "initial_state: requested\n"
-        "workflow_transitions:\n"
-        "- from_state: requested\n"
-        "  to_state: approved\n"
-        "  transition_roles:\n"
-        "  - librarian\n"
-        "- from_state: requested\n"
-        "  to_state: refused\n"
-        "  transition_roles:\n"
-        "  - librarian\n"
-        "  comment_required: true\n"
-        "  clears_assignees: true\n"
-        "assignable: true\n"
-    ), "the keys in the library's field order, assignable last, a false value left out"
+    assert out.annotation_value("rp_workflows") == [
+        {
+            "id": f"{LIBRARY}loan",
+            "workflow_name": "loan",
+            "workflow_states": ["approved", "refused", "requested"],
+            "initial_state": "requested",
+            "workflow_transitions": [
+                {
+                    "from_state": "requested",
+                    "to_state": "approved",
+                    "transition_roles": ["librarian"],
+                },
+                {
+                    "from_state": "requested",
+                    "to_state": "refused",
+                    "transition_roles": ["librarian"],
+                    "comment_required": True,
+                    "clears_assignees": True,
+                },
+            ],
+            "assignable": True,
+        }
+    ], "the workflow as plain data, a false value left out"
 
 
 @pytest.mark.spec(

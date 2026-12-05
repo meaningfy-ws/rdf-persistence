@@ -642,3 +642,15 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   same `Workflow`. The roles file keeps `exclude_none` only. The writing side lives in its own
   module `behaviour_files.py` (`render_files`, `load_back`, `write_behaviour`), apart from
   `model_behaviour.py`'s reading (P-0059); `LOADERS` gains `policy_file` there (DD-13).
+- **DD-15 (2.4, lead; departs from tasks.md "No test is removed").** D-8's function is `convert`
+  (`uml/services/convert.py`), not `assemble`. Eight UML tests asserted behaviour this change's
+  `rp-uml-import` delta REMOVES (the converter writing roles and workflow files, a stray file left
+  unreported, "the file this run writes is not stale on a rerun", the new workflow file moving in
+  beside others); each idea is now held by a TC-2.4 row (written-file cases → TC-2.4-1 and -5;
+  stale cases → TC-2.4-6 and -7) or a renamed test (`…_byte_identical`, `…_only_the_root_annotations`),
+  so they were removed, not rewritten. The write-time check moved to
+  `uml/adapters/staged_behaviour.py` (Xenon rank) and now loads roles with `load_policy` (DD-11's
+  refusals apply to EA models too); `write.py` reads `<out>/rp-manifest.json` itself, since the
+  converter has no `GenerationTarget`. The lead reworded three steps of `uml_import.feature`
+  (`lead-fixed: 2.4-feature-wording`): "the roles file", "the file workflows/loan.workflow.yaml"
+  became the root schema's policy and workflow, as the delta's scenarios say.

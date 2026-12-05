@@ -211,7 +211,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.3-3 | toy schema with `review` | `workflows/review.mmd` = `stateDiagram-v2` / `[*] --> draft` / `draft --> in_review : librarian` / `in_review --> accepted : reviewer` / `in_review --> draft : reviewer (comment)` |
   | TC-2.3-4 | a class annotated `workflow: intake`, no such workflow | shows `intake` by name; run succeeds (as today) |
 
-- [ ] 2.4 The converter writes annotations ([D-8](design.md#d-8), DEC-7), after 2.3. Layer:
+- [x] 2.4 The converter writes annotations ([D-8](design.md#d-8), DEC-7), after 2.3. Layer:
   generator (UML services, writer). Files: `uml/services/convert.py:224-233`, `uml/services/roles.py`
   (`roles_file_text` replaced by the annotation value), `uml/services/workflows/entries.py`,
   `uml/adapters/write.py:59-68` (`_stale_files` always reports old roles and workflow files, D-8)
@@ -312,6 +312,9 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the deprecated hand-written files path (D-7: `config.workflow_files`, `roles_files`,
   their manifest inputs, the warning) in the next minor release after this one.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
+- [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
+  fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
+  radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.
 - [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
   the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
   `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the

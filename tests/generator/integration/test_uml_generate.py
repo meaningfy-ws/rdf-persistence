@@ -18,6 +18,7 @@ from linkml_runtime.dumpers import yaml_dumper
 from pydantic import ValidationError
 from rdflib import RDF, SH, Graph, Literal, Namespace, URIRef
 
+from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.checks.importable import type_problems
 from rdf_persistence_generation.config import read_targets
@@ -27,9 +28,11 @@ from rdf_persistence_generation.steps import (
     BOUNDARY_STEP,
     HARD_STEP,
     LINT_STEP,
+    POLICY_STEP,
     RULES_STEP,
     STEPS,
 )
+from rdf_persistence_generation.uml.adapters.write import write
 from rdf_persistence_generation.uml.entrypoints.cli import main as uml2linkml
 from tests.generator import uml_library
 from tests.generator.uml_model import (
@@ -49,6 +52,7 @@ from tests.generator.uml_model import (
     run,
     tag,
 )
+from tests.generator.unit.uml_write_rows import ROOT, _loan
 
 pytestmark = pytest.mark.spec(
     "rp-generation",
@@ -391,3 +395,29 @@ def test_the_shelf_count_generates_with_its_loaded_graph_slots_as_uri(
         id="https://example.org/ns/library#count-1", label="A count", count_report=iri
     )
     assert count.count_report == iri, "the slot holds an IRI"
+
+
+def test_rp_generate_writes_the_roles_and_workflow_files_from_the_converted_annotations(
+    tmp_path: Path,
+) -> None:
+    """TC-2.4-2, D-8: the converter writes no roles or workflow file; the policy step writes both from the root schema."""
+    converted = _loan()
+    project = tmp_path / "project"
+    write(list(converted.schemas.values()), converted.report, project, ROOT)
+    (project / "pyproject.toml").write_text(
+        PYPROJECT.replace("library.yaml", f"{ROOT}.yaml"), encoding="utf-8"
+    )
+    (project / PACKAGE / "domain").mkdir(parents=True)
+
+    problems = generate(
+        read_targets(project / "pyproject.toml"), project, (POLICY_STEP,), check=False
+    )
+
+    folder = project / PACKAGE / "domain" / "generated"
+    assert problems == [], "the policy step accepts the converted annotations"
+    assert [each.role for each in load_policy(folder / f"{ROOT}.roles.yaml").roles] == [
+        "auditor",
+        "librarian",
+        "reader",
+    ], "load_policy reads the three roles"
+    assert (folder / "workflows" / "loan.workflow.yaml").is_file(), "and the loan workflow file"

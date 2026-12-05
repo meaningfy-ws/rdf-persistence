@@ -5,7 +5,9 @@ The generic library model: packages ``model`` (the subtree root), ``library``, `
 """
 
 from dataclasses import dataclass
+from typing import Any
 
+from jsonasobj2 import JsonObj, as_dict  # type: ignore[import-untyped]
 from linkml_runtime.linkml_model import (
     ClassDefinition,
     EnumDefinition,
@@ -319,6 +321,15 @@ def settings(**overrides: object) -> UmlSettings:
     return UmlSettings(**values)
 
 
+def _plain(value: Any) -> Any:
+    """``value`` with each ``JsonObj`` (LinkML's form of an annotation's mapping) made a ``dict``, recursively."""
+    if isinstance(value, JsonObj):
+        return {key: _plain(item) for key, item in as_dict(value).items()}
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    return value
+
+
 @dataclass(frozen=True)
 class Converted:
     """What one conversion returned, with the accessors the rows read."""
@@ -327,6 +338,10 @@ class Converted:
     report: list[ReportLine]
     problems: list[CheckProblem]
     files: dict[str, str]
+
+    def annotation_value(self, tag: str) -> Any:
+        """The value of the root schema's annotation ``tag`` as plain data; the root is the first schema (D-8)."""
+        return _plain(next(iter(self.schemas.values())).annotations[tag].value)
 
     def klass(self, module: str, name: str) -> ClassDefinition:
         return self.schemas[module].classes[name]

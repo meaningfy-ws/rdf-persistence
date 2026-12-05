@@ -180,11 +180,11 @@ def test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_targe
             converted.report,
             out,
             ROOT,
-            files=converted.files,
-            move=_failing_move(lambda _, target: target.parent.name == "workflows", errno.EXDEV),
+            files={"sub/other.txt": "x"},
+            move=_failing_move(lambda _, target: target.parent.name == "sub", errno.EXDEV),
         )
 
-    assert raised.value.path == out / "workflows" / "loan.workflow.yaml", raised.value.path
+    assert raised.value.path == out / "sub" / "other.txt", raised.value.path
     assert raised.value.reason == os.strerror(errno.EXDEV), raised.value.reason
     assert not (out / REPORT).exists(), "no report"
 

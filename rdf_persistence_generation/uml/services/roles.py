@@ -9,16 +9,17 @@ action at all, is refused here too, naming the object.
 from collections import defaultdict
 from collections.abc import Sequence
 
+from linkml_runtime.linkml_model.meta import Annotation
 from pydantic import ValidationError
 
 from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
 from rdf_persistence_generation.generated.rp_generation import (
+    GenerationAnnotation,
     ReportKind,
     UmlModel,
     UmlObject,
     UmlRule,
 )
-from rdf_persistence_generation.uml.models.dump import yaml_text
 from rdf_persistence_generation.uml.services.context import Context
 
 TOOLKIT_CLASS = (
@@ -30,9 +31,17 @@ ACTION_SEPARATOR = ","
 ACTIONS_VARIABLE = "actions"
 
 
-def roles_file_text(entries: Sequence[RoleDefinition]) -> str:
-    """PD-6: the entries, in the given order, as the YAML list the library's loader reads."""
-    return yaml_text(list(entries))
+def policy_annotation(entries: Sequence[RoleDefinition]) -> dict[str, Annotation]:
+    """D-8: the entries, in the given order, as the root schema's ``rp_policy`` (``{roles: [...]}``); none without entries.
+
+    The value is plain data, the form the policy step dumps (``exclude_none``), so ``rp-generate``
+    writes the roles file from it. EA draws no agent and no relation (DD-11).
+    """
+    if not entries:
+        return {}
+    tag = GenerationAnnotation.RP_POLICY.value
+    roles = [each.model_dump(mode="json", exclude_none=True) for each in entries]
+    return {tag: Annotation(tag=tag, value={"roles": roles})}
 
 
 def role_entries(ctx: Context, model: UmlModel) -> list[RoleDefinition]:
