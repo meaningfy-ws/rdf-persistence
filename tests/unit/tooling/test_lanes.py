@@ -21,6 +21,7 @@ LANES = [
     "test-unit-ci",
     "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -38,6 +39,7 @@ PARALLEL_LANES = [
     "test-unit-ci",
     "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -130,7 +132,7 @@ def test_the_library_lanes_leave_the_generators_tests_to_their_own_lane() -> Non
     """generator-package PD-10, TC-29, TC-30: the pyramids are measured apart."""
     recipes = {lane: expanded("\n".join(recipe_of(lane))) for lane in LANES}
 
-    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-durations"):
+    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-feature-ci", "test-durations"):
         assert re.search(r"--ignore=.*?/tests/generator\s", recipes[lane] + " "), (
             f"{lane} collects tests/generator"
         )
@@ -172,6 +174,7 @@ LANES_WITHOUT_CONTAINERS = [
     "test-unit-ci",
     "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -523,6 +526,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
         "types",
         "architecture",
         "spec-docs-generation",
+        "feature-shard",
         "feature",
         "example",
     ]

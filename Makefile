@@ -89,6 +89,9 @@ SHARD_FLAGS = --splits $(SPLITS) --group $(GROUP) --splitting-algorithm least_du
 # The PR generator workflow splits the generator's tests by count (no durations yet) into
 # GENERATOR_SPLITS groups; its matrix lists 1..GENERATOR_SPLITS.
 GENERATOR_SPLITS = 3
+# The PR workflow splits the feature tests into FEATURE_SPLITS groups balanced by the durations; its
+# matrix lists 1..FEATURE_SPLITS, and `make coverage-combine-feature` checks the 50 % floor once.
+FEATURE_SPLITS = 3
 
 # The tests `make profile-tests` times; narrow it, e.g. to the lane without the slow tests.
 PROFILE_MARK ?= unit or feature
@@ -191,7 +194,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-generator-ci coverage-combine-generator test-durations
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -287,6 +290,16 @@ test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % co
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml --cov-fail-under=50
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
+
+test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (PR workflow "feature-shard")
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests $(GROUP)$(END_BUILD_PRINT)"
+	@ COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
+
+coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence
+	@ COVERAGE_FILE=.coverage.feature uv run coverage combine
+	@ COVERAGE_FILE=.coverage.feature uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage-feature.xml
+	@ COVERAGE_FILE=.coverage.feature uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=50
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"

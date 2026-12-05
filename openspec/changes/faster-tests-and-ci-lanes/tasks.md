@@ -29,7 +29,7 @@ nightly; locally in `make test-feature` as before.
   file; the gates logged in [evidence/clarity-gate.md](evidence/clarity-gate.md) (planner,
   2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005). If the developer
   overrules an answer, the decision it feeds is re-opened before stage 1.
-- [ ] 0.2 Branch `feat/faster-tests-and-ci-lanes` from `develop`; re-read
+- [x] 0.2 (lead, 2026-12-05: branch `feat/faster-tests-and-ci-lanes-1`, drift in [D-10](design.md#d-10); scenarios signed off, Q-B3-4) Branch `feat/faster-tests-and-ci-lanes` from `develop`; re-read
   [inputs/recheck.md](inputs/recheck.md) on it; `make reindex` (lead). Check that B1 has merged
   (`generator.yaml` on `develop`); if not, 1.4's generator part waits (DEC-8). Accept: facts still
   hold, a drifted one folded in first.
@@ -64,7 +64,10 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
     `test-generator` add `--store-durations --clean-durations`, and their pytest line keeps the exit
     code and copies whatever pytest wrote, pass or fail:
     `<pytest …>; rc=$$?; mkdir -p temp/durations; cp .test_durations temp/durations/$(STORE_DURATIONS).json; exit $$rc`.
-    Unset: the line is as today.
+    Unset: the line is as today. [D-9](design.md#d-9): the line first touches
+    `temp/durations/.$(STORE_DURATIONS).start`, and the `cp` runs only when `.test_durations` is
+    newer than it (`[ .test_durations -nt <marker> ] && cp …`), so a shard whose pytest died copies
+    nothing.
   - `durations-combine`: fails "no durations" when `temp/durations/` holds no `.json`; else
     `jq -s add .test_durations temp/durations/*.json > temp/durations.merged && mv temp/durations.merged .test_durations`
     (later files win, so fresh values replace old ones and tests no shard reported keep theirs),
@@ -87,8 +90,9 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.2-c | base `{"a": 1, "c": 5}`; files `{"a": 2}`, `{"b": 3}` | `{"a": 2, "b": 3, "c": 5}` |
   | 1.2-d | a shard whose pytest fails (a planted failing test, `STORE_DURATIONS=x`) | `temp/durations/x.json` written, make exits non-zero |
   | 1.2-e | empty `temp/durations/` | `durations-combine` fails "no durations", `.test_durations` unchanged |
+  | 1.2-f | `STORE_DURATIONS=x`, pytest exits without writing `.test_durations` (D-9) | no `temp/durations/x.json`, make exits non-zero |
 
-- [ ] 1.3 Feature shards ([D-3](design.md#d-3), DEC-3). Files: `Makefile`, `.github/workflows/ci.yaml`,
+- [x] 1.3 Feature shards ([D-3](design.md#d-3), DEC-3). Files: `Makefile`, `.github/workflows/ci.yaml`,
   `tests/unit/tooling/test_lanes.py`, `tests/unit/tooling/test_ci_workflows.py` (new). Make:
   - `FEATURE_SPLITS = 3`; `test-feature-ci` = `test-feature`'s selection and 50 % floor, with
     `COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP))`,
@@ -155,7 +159,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.5-b | `paths-ignore` with `tests/**` | red, naming it |
   | 1.5-c | `docs.yaml` without `check-spec` | red |
 
-- [ ] 1.6 The Redis pin ([D-8](design.md#d-8), DEC-9). Files:
+- [x] 1.6 (`redis:8.12`; a service reusing a locally built image is exempt, like `fuseki-b`) The Redis pin ([D-8](design.md#d-8), DEC-9). Files:
   `rdf_persistence/testkit/containers/compose.yaml`, `tests/unit/testkit/test_compose_images.py`
   (new). The digest of the newest `redis:8.x` tag at 8.4 or later, read with
   `docker buildx imagetools inspect redis:<tag>`, the tag in a comment. Test first: every `image`
@@ -253,10 +257,8 @@ Todos the owner sees (R-0012): each says what is to be done and why.
   `module-size-and-layers`' size guard.
 - [ ] R-3 and R-4 (F-P7-003, F-P7-004): revisit once B2's per-test scenario markers make the map
   exact enough to name a survivor at `high` (DEC-2, Q-11, Q-12).
-- [ ] Task 1.2, error row "A shard stops before writing": if pytest dies before writing its
-  durations, the copy picks up the whole cached file and its old values override fresher ones
-  from shards merged earlier. Touch a marker before pytest and copy only when `.test_durations`
-  is newer (fresh gate, run 3); the data degrades a little, no test is lost.
+- [x] Task 1.2, error row "A shard stops before writing": folded into task 1.2 as
+  [D-9](design.md#d-9) (developer, 2026-12-05, Q-B3-4).
 - [ ] F-P7-009: after stage 2, confirm alone the non-slow tests still at 2 s or more (test-suite-care
   W-2) before any `slow` mark; the 2026-11-22 data was taken under load.
 - [ ] Feature-tier fixtures: if 1.1 shows the feature lane's set-up share above 15 %, shape the
@@ -268,7 +270,7 @@ Todos the owner sees (R-0012): each says what is to be done and why.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [ ] 1.3 ∥ [ ] 1.6 · [ ] 1.2 ∥ [ ] 1.5 · [ ] 1.4 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [x] 1.3 ∥ [x] 1.6 · [ ] 1.2 ∥ [ ] 1.5 · [ ] 1.4 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 
