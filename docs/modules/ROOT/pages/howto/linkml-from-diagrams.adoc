@@ -1,0 +1,138 @@
+= Draw the model from the LinkML schema
+:description: Work LinkML-first: edit the schema, run rp-generate, open the Mermaid class diagrams it writes, revise, and let rp-generate --check refuse a stale or hand-edited diagram.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
+
+_How do I see my LinkML model as diagrams, and keep them true?_
+
+Here the LinkML schema is the only thing you edit: `rp-generate` draws the class diagrams from it, so they never drift from the model. This page works on the `first-api` project that xref:tutorials/first-api.adoc[Your first API] built, and takes about ten minutes. If you draw the model in Enterprise Architect instead, see xref:howto/uml-to-linkml.adoc[Generate the LinkML schema from a UML model].
+
+You need the project of the tutorial with `uv sync` run, and `rp-generate` generated once (step 3 of the tutorial). Run every command in `first-api/`.
+
+[#diagrams-key]
+== 1. Ask for the diagrams
+
+`rp-generate` writes diagrams only when the project names a folder for them. In the `[tool.rp-generate]` table of `pyproject.toml`, which the tutorial wrote as
+
+[source,toml]
+----
+include::example$first-api/pyproject.toml[tag=generate]
+----
+
+add one line, `diagrams`:
+
+[source,toml]
+----
+diagrams = "docs/model"
+----
+
+The path is relative to `pyproject.toml`, and `rp-generate` creates the folder.
+
+[#first-run]
+== 2. Generate
+
+[source,shell]
+----
+uv run rp-generate
+----
+
+It prints `rp-generate: generated 1 target(s), no problems` and writes `docs/model/library.mmd`, one Mermaid file for each module of the schema (here one, `library`). `--check` does not notice a newly added `diagrams` key, so run the full command once after adding it.
+
+[#open]
+== 3. Open the diagram
+
+`docs/model/library.mmd` is a Mermaid class diagram in plain text. Open it in any Mermaid viewer: an editor with a Mermaid preview, or a page that renders a `mermaid` code block. It reads:
+
+----
+classDiagram
+    class Book {
+        <<root>>
+        +List~string~ authors
+    }
+    class Library {
+        <<root>>
+    }
+    class LibraryAccess {
+        <<root>>
+    }
+    class TenantAccess
+    TenantAccess <|-- LibraryAccess
+----
+
+`<<root>>` marks an aggregate root. Each slot of a class is a line, with its type.
+
+[#edit]
+== 4. Revise the model
+
+Give a book an ISBN. In `models/library.yaml`, add `isbn` to the slots of `Book`:
+
+[source,yaml]
+----
+    slots: [authors, isbn]
+----
+
+and define the slot under `slots:`, beside `authors`, with a title, a description and an IRI as the tutorial asks for every slot:
+
+[source,yaml]
+----
+  isbn:
+    title: ISBN
+    description: The International Standard Book Number of the book.
+    slot_uri: bibo:isbn
+    range: string
+----
+
+[#stale]
+== 5. See the diagram go stale
+
+Before you regenerate, ask whether the generated files still match the model:
+
+[source,shell]
+----
+uv run rp-generate --check
+----
+
+It writes nothing. It exits 1 and prints
+
+----
+stale input: models/library.yaml (changed)
+run `rp-generate` to regenerate, then commit the result
+----
+
+The same happens when the toolkit or `linkml` is upgraded under you. Run the generator:
+
+[source,shell]
+----
+uv run rp-generate
+----
+
+Open `docs/model/library.mmd` again: `Book` now lists `+string isbn` under `+List~string~ authors`. Run `uv run rp-generate --check`: it prints `rp-generate: checked 1 target(s), no problems` and exits 0. Go back to step 4 for the next edit.
+
+[#by-hand]
+== 6. Never edit a diagram
+
+A diagram you change in the file is not the model, and the next run overwrites it. `--check` says so. Add a line to `docs/model/library.mmd` by hand and run it:
+
+[source,shell]
+----
+uv run rp-generate --check
+----
+
+It exits 1 and prints
+
+----
+edited by hand: docs/model/library.mmd
+run `rp-generate` to regenerate, then commit the result
+----
+
+Run `uv run rp-generate` and your line is gone. To change a diagram, change the schema.
+
+[#guard]
+== 7. Keep the diagrams in step
+
+The diagrams are not in the project's `.gitignore`, so commit `docs/model/` with the schema, and run `uv run rp-generate --check` in your tests, in CI or as a pre-commit hook, so a schema change that is not regenerated fails the build: xref:howto/generated-classes.adoc#guard[Guard the model in your tests] shows how. Set `regenerate-command` in the table (for example `"make generate"`) and the second line of the message names that command.
+
+== Where next
+
+* xref:howto/generate.adoc#outputs[What rp-generate writes] lists every other file it generates, and xref:howto/generate.adoc#check[Check without writing] the check in full.
+* xref:reference/rp-generate.adoc#exit-codes[The exit codes] of `rp-generate`.
