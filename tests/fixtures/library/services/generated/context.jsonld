@@ -60,6 +60,15 @@
          "@type": "@id",
          "@id": "rp:afterRoot"
       },
+      "agent": {
+         "@type": "@id",
+         "@id": "rp:agent"
+      },
+      "agents": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:agents"
+      },
       "assignable": {
          "@id": "rp:assignable"
       },
@@ -629,6 +638,13 @@
             "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
          }
       },
+      "relation": {
+         "@id": "rp:relation",
+         "@type": "@vocab",
+         "@context": {
+            "assignee": "https://meaningfy.ws/ns/rdf-persistence#assigneeOf"
+         }
+      },
       "released_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -658,6 +674,11 @@
       },
       "role": {
          "@id": "rp:role"
+      },
+      "roles": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:roles"
       },
       "root": {
          "@type": "@id",
@@ -795,6 +816,9 @@
       "Add": {
          "@id": "rp:Add"
       },
+      "AgentCeiling": {
+         "@id": "rp:AgentCeiling"
+      },
       "AggregateHead": {
          "@id": "rp:AggregateHead"
       },
@@ -923,6 +947,9 @@
       },
       "Policy": {
          "@id": "ODRL:Set"
+      },
+      "PolicyDocument": {
+         "@id": "rp:PolicyDocument"
       },
       "PostComment": {
          "@id": "rp:PostComment"

@@ -13,15 +13,13 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from types import SimpleNamespace
 
 from rdflib import RDF, Graph
 from rdflib.namespace import Namespace
 
-from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.shacl import warm_up
 from rdf_persistence.core.domain.sparql import checked_group
 from rdf_persistence.core.domain.sparql_parsing import prepare_query
+from rdf_persistence.schema.services.shacl import validate_warm, warm_up
 from rdf_persistence.tenancy.services.migration_runner import migrate_dataset
 from rdf_persistence.testkit.fakes import FakeStore
 from tests.migration_helpers import (
@@ -71,7 +69,9 @@ def _shapes() -> None:
     thing = Graph()
     for node in (EX.a, EX.b, EX.c):
         thing.add((node, RDF.type, EX.Thing))
-    Documents._check(SimpleNamespace(shapes=SHAPES), thing)  # type: ignore[arg-type]
+    scratch = Graph()
+    scratch += SHAPES  # pyshacl adds to the shapes it is given; the threads share SHAPES
+    validate_warm(thing, scratch)
 
 
 def _migration() -> None:

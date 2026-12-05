@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "e3f5b0003e844f45a62af2b1e0871e0b104718ae36c181dc9ea737c6a9304167"
+      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -35,11 +35,11 @@
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_callers.yaml",
-      "sha256": "a0a98cdf31b8118599f09e4a5dbba8628f2cf5a9799565a3ecd7e942752de25c"
+      "sha256": "3cf7b6445402ad12176ef5fdaddedfd5a604d7e64275a26c8ee5194181f7e9d1"
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "18f833626fe68e81bb1f9ba84af00f99012c52020da83b429adce76cad2a259e"
+      "sha256": "e55a38a7cd9949d79be379e5c6b028f3bcf22d5a426be3f7476cdf2856f076e9"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -479,7 +479,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/roles.py",
-      "sha256": "dc3d6dece281289ebcf0cee4f2b5cfababd6dbe127b52ef1b6bf24281fdb7c6b"
+      "sha256": "a8cbae7e63ce21d2d690f3ece7098814137184422da33168eb7e117a08074869"
     },
     {
       "path": "rdf_persistence_generation/uml/services/schemas.py",

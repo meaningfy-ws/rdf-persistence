@@ -30,9 +30,12 @@ from pydantic import (
 )
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    AgentCeiling,
     Grant,
     Policy,
+    PolicyDocument,
     Prohibition,
+    RelationCondition,
     RoleDefinition,
     RoleLevel,
     Rule
@@ -79,6 +82,7 @@ linkml_meta = None
 class VerifiedCaller(ConfiguredBaseModel):
     "What a token verifier returns for a valid token, the principal and its global roles."
     principal: str = _Field(default=..., title="Principal", description="The user account the token identifies.")
+    agent: _Optional[str] = _Field(default=None, title="Agent", description="The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller\u0027s principal (from the token\u0027s `act` claim, absent when the principal acts for itself).")
     global_roles: _Optional[list[str]] = _Field(default=None, title="Global roles", description="The system-level roles the token grants the principal.")
 
 

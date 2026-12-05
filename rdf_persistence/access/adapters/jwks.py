@@ -22,6 +22,7 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     JwtClaims,
 )
 from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
+from rdf_persistence.access.adapters.jwt_claims import UNUSABLE_SUBJECTS, actor_subject, roles_of
 from rdf_persistence.access.adapters.ports import EpochClock, PrincipalIris
 from rdf_persistence.core.adapters._http import HttpAdapter
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
@@ -37,8 +38,6 @@ DISCOVERY_PATH = "/.well-known/openid-configuration"
 SIGNATURE_USE = "sig"
 VERIFY_OPERATION = "verify"
 REQUIRED_CLAIMS = ("exp", "sub")
-# A principal IRI ending in one of these is empty or a dot segment, which IRI normalisation resolves away (PD-14h).
-UNUSABLE_SUBJECTS = ("", ".", "..")
 
 
 def _checked_algorithms(algorithms: Collection[str]) -> Collection[str]:
@@ -130,7 +129,9 @@ class JwksTokenVerifier(HttpAdapter):
         jwk = await self._key_for(kid)
         claims = self._decode(token, self._bound_key(jwk, algorithm), algorithm)
         return VerifiedCaller(
-            principal=self._principal(claims.sub), global_roles=self._roles(claims)
+            principal=self._principal(claims.sub),
+            agent=self._agent(claims),
+            global_roles=roles_of(claims, self._roles_claim),
         )
 
     def _header(self, token: str) -> tuple[str, str]:
@@ -195,11 +196,10 @@ class JwksTokenVerifier(HttpAdapter):
     def _principal(self, subject: str) -> str:
         return str(self._iris.principal(self._issuer, subject))
 
-    def _roles(self, claims: JwtClaims) -> list[str]:
-        claim = (claims.model_extra or {}).get(self._roles_claim)
-        if isinstance(claim, Mapping | list):
-            return [str(role) for role in claim]
-        return []
+    def _agent(self, claims: JwtClaims) -> str | None:
+        """The principal of the ``act`` claim's subject, or ``None`` if the token has no ``act``."""
+        subject = actor_subject(claims)
+        return None if subject is None else self._principal(subject)
 
     async def _key_for(self, kid: str) -> Mapping[str, object]:
         if self._is_stale() or kid not in self._keys:

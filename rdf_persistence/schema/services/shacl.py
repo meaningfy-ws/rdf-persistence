@@ -22,14 +22,17 @@ import hashlib
 from functools import lru_cache
 from pathlib import Path
 
+import anyio.to_thread
 from pyshacl import validate
 from rdflib import RDF, SH, Graph, URIRef
 from rdflib.namespace import Namespace
 from rdflib.term import Node
 
 from rdf_persistence.core.domain import sparql_parsing
+from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.media import TURTLE
 
+MAX_MESSAGES = 5
 _WARM = Namespace("urn:rdf-persistence:warm-up:")
 _INSTANCES = 2  # one focus node and several take different paths through the generated queries
 
@@ -116,3 +119,31 @@ def validate_warm(data: Graph, shapes: Graph) -> Validation:
     Returns ``(conforms, report graph, report text)``. ``shapes`` is added to, so pass a copy.
     """
     return _validate(data, shapes)
+
+
+def _local(name: Node | None) -> str:
+    return str(name).rsplit("#", 1)[-1].rsplit("/", 1)[-1] if name is not None else "the body"
+
+
+def _messages(report: Graph) -> str:
+    """The distinct ``slot: message`` lines of a validation report, the first few."""
+    lines = dict.fromkeys(
+        f"{_local(report.value(r, SH.resultPath))}: {report.value(r, SH.resultMessage)}"
+        for r in report.subjects(SH.resultMessage, None)
+    )
+    return "; ".join(list(lines)[:MAX_MESSAGES])
+
+
+async def require_conforms(graph: Graph, shapes: Graph) -> None:
+    """Check ``graph`` against ``shapes`` that ``warm_up`` has seen, in a worker thread.
+
+    ``shapes`` is not changed: the validation runs on a copy, as requests share the one graph.
+
+    Raises:
+        InvalidBody: A shape is violated; the message names the slots.
+    """
+    scratch = Graph()
+    scratch += shapes  # pyshacl adds to the graph it is given
+    conforms, report, _ = await anyio.to_thread.run_sync(validate_warm, graph, scratch)
+    if not conforms:
+        raise InvalidBody(_messages(report))

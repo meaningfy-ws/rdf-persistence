@@ -75,6 +75,7 @@ class Gate:
         """The one place an ``Authorised`` is built, so the caller's global roles are never left out."""
         return Authorised(
             principal=caller.principal,
+            agent=caller.agent,
             caller_access=access,
             checked_target=target,
             global_roles=caller.global_roles,

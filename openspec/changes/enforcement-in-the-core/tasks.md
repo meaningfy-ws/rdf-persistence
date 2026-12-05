@@ -37,7 +37,9 @@ No test is removed.
 - [x] 0.1 The lead's choices of inputs/qa.md folded into proposal.md, design.md and this file;
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
-- [ ] 0.2 Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
+- [ ] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
+  drift in design.md DD-3; open: B4's stages 2 to 4 and D-4's table, before stage 2.)
+  Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
   (`open_schema_session`, `tenant_creator_roles` present) and, before stage 2, B4's stages 2 to 4
   (`session_scope.py`, `aggregate_reads.py`, `commit_request.py`, `commit_state.py` present); re-read
   [inputs/recheck.md](inputs/recheck.md) and D-4's table against B4's delivered code and fold a
@@ -49,7 +51,7 @@ No test is removed.
 
 Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave D: 1.4. Wave E: 1.6.
 
-- [ ] 1.1 The policy file ([D-2](design.md#d-2), DEC-6, DEC-8). Layer: domain model (generated)
+- [x] 1.1 The policy file ([D-2](design.md#d-2), DEC-6, DEC-8). Layer: domain model (generated)
   and access services. Files: `rdf_persistence/model/rp_access.yaml` (`PolicyDocument`,
   `AgentCeiling`, `RelationCondition`, `RoleDefinition.relation`) and its regenerated code; new
   `rdf_persistence/access/services/policy_file.py` (`load_policy`); `access.py`
@@ -68,7 +70,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.1-6 | agent with empty `actions` | `InvalidRoleDefinition` |
   | TC-1.1-7 | `relation: author` | `InvalidRoleDefinition` (not in the enum) |
 
-- [ ] 1.2 The caller's agent ([D-3](design.md#d-3), DEC-7), after 1.1. Layer: technical model,
+- [x] 1.2 The caller's agent ([D-3](design.md#d-3), DEC-7), after 1.1. Layer: technical model,
   adapter. Files: the access callers model (`VerifiedCaller.agent`) and its regenerated code;
   `rdf_persistence/access/adapters/jwks.py`; `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`Authorised.agent`, also a generation input) and its regenerated code;
@@ -121,7 +123,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application)\("
   rdf_persistence/` finds calls only inside `rdf_persistence/access/services/policy.py`; every
   existing access test green unchanged (stage rule).
-- [ ] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
+- [x] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
   `rdf_persistence/schema/services/shacl.py` (moved, plus `require_conforms`),
   `rdf_persistence/api/services/documents.py`, `rdf_persistence/core/domain/sparql_parsing.py`
   (docstring), `rdf_persistence/testkit/guards.py` (import), `tests/unit/schema/test_shacl.py`
@@ -308,7 +310,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [ ] 1.5 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

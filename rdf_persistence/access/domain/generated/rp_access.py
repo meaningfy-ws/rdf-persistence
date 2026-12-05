@@ -39,6 +39,12 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class RelationCondition(str, _Enum):
+    "The relations of a caller to an object that a role can require."
+    ASSIGNEE = "assignee"
+    "The caller is the assignee of the object."
+
+
 class Action(str, _Enum):
     "The actions a rule can name."
     READ = "read"
@@ -114,6 +120,7 @@ class RoleDefinition(ConfiguredBaseModel):
     role: str = _Field(default=..., title="Role", description="The name of a role, matched against the application\u0027s role definitions.")
     level: RoleLevel = _Field(default=..., title="Level", description="Where the role applies.")
     actions: list[Action] = _Field(default=..., title="Actions", description="The actions the role permits.")
+    relation: _Optional[RelationCondition] = _Field(default=None, title="Relation", description="The relation of the caller to the object that a role of this definition requires; absent, the role applies whatever the relation.")
 
     @field_validator("role")
     def pattern_role(cls, v):
@@ -129,6 +136,18 @@ class RoleDefinition(ConfiguredBaseModel):
         return v
 
 
+class AgentCeiling(ConfiguredBaseModel):
+    "The most an agent may do, whatever its principal may do; it never widens a principal\u0027s access."
+    agent: str = _Field(default=..., title="Agent", description="The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller\u0027s principal (from the token\u0027s `act` claim, absent when the principal acts for itself).")
+    actions: list[Action] = _Field(default=..., title="Actions", description="The actions the role permits.")
+
+
+class PolicyDocument(ConfiguredBaseModel):
+    "The one policy file an application supplies, the role definitions and the agent ceilings."
+    roles: _Optional[list[RoleDefinition]] = _Field(default=None, title="Roles", description="The role definitions of the policy file.")
+    agents: _Optional[list[AgentCeiling]] = _Field(default=None, title="Agents", description="The agent ceilings of the policy file.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 Policy.model_rebuild()
@@ -136,3 +155,5 @@ Rule.model_rebuild()
 Grant.model_rebuild()
 Prohibition.model_rebuild()
 RoleDefinition.model_rebuild()
+AgentCeiling.model_rebuild()
+PolicyDocument.model_rebuild()

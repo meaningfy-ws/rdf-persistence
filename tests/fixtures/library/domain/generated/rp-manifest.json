@@ -35,7 +35,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "e3f5b0003e844f45a62af2b1e0871e0b104718ae36c181dc9ea737c6a9304167"
+      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -75,11 +75,11 @@
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_callers.yaml",
-      "sha256": "a0a98cdf31b8118599f09e4a5dbba8628f2cf5a9799565a3ecd7e942752de25c"
+      "sha256": "3cf7b6445402ad12176ef5fdaddedfd5a604d7e64275a26c8ee5194181f7e9d1"
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "18f833626fe68e81bb1f9ba84af00f99012c52020da83b429adce76cad2a259e"
+      "sha256": "e55a38a7cd9949d79be379e5c6b028f3bcf22d5a426be3f7476cdf2856f076e9"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -519,7 +519,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/roles.py",
-      "sha256": "dc3d6dece281289ebcf0cee4f2b5cfababd6dbe127b52ef1b6bf24281fdb7c6b"
+      "sha256": "a8cbae7e63ce21d2d690f3ece7098814137184422da33168eb7e117a08074869"
     },
     {
       "path": "rdf_persistence_generation/uml/services/schemas.py",
@@ -721,7 +721,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "54398a445361cd23aa83dd5a5e305707c2d76b39611e3f9fe5a3be97eebaa628"
+      "sha256": "43c656072d27079ad11fcbec94149352c1a9378c6f641588ed0533cd5b04b6f4"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
@@ -781,7 +781,7 @@
     },
     {
       "path": "domain/generated/library.py",
-      "sha256": "415124b3c60c27c49e39af87e9b4f2938c50747fa61f260cf0a25fcba8a7f8aa"
+      "sha256": "724abeb4c37b72b4b752668447e72a8065ff478245b90411edc755081016da1d"
     },
     {
       "path": "domain/generated/library_access.py",
@@ -793,7 +793,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "ffde677ef1d0b812875e4330dfc2a9c51ec7859c5e696cbf8515e2e478b547ea"
+      "sha256": "53d3963d2086f722e7fe20488a67021d4266e138fa7cc265238fc7831e8ce74e"
     },
     {
       "path": "domain/generated/scans.py",
@@ -801,7 +801,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "d33104fbfc7ef6942afb215758b962d13a41761a0a82bf310cffb0f1a8af2f33"
+      "sha256": "f8dd5b9c4ec1f05cf8d4f30f4c6d18132bef908d3d60a5087a143d04d8b12ba8"
     },
     {
       "path": "domain/generated/templates.py",
@@ -837,7 +837,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_access.ts",
-      "sha256": "b61ccec91ece112d78c724e84fc99f9964c0fd0a726eb6429508ab940faf85e5"
+      "sha256": "5b0318f5ef33297eec18d9036ad340cb19508343ced58bd58e07b8e59fab2a49"
     },
     {
       "path": "web/src/domain/generated/rp_collections.ts",
@@ -865,7 +865,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "f45312f085a94ac64f218c4b52f38af7feac90ea07f0496f0bbef17262f09c59"
+      "sha256": "15bb13a81abb7e0876c46e669bd75d66b4071c30d19cfe30a52ba2ff33b64996"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

@@ -55,6 +55,7 @@ classes:
     class_uri: rp:Authorised
     slots:
       - principal
+      - agent
       - caller_access
       - checked_target
       - global_roles

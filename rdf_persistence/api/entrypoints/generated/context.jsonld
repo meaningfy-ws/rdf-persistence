@@ -59,6 +59,15 @@
          "@type": "@id",
          "@id": "afterRoot"
       },
+      "agent": {
+         "@type": "@id",
+         "@id": "agent"
+      },
+      "agents": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "agents"
+      },
       "assignable": {
          "@id": "assignable"
       },
@@ -592,6 +601,13 @@
          "@container": "@set",
          "@id": "referrers"
       },
+      "relation": {
+         "@id": "relation",
+         "@type": "@vocab",
+         "@context": {
+            "assignee": "https://meaningfy.ws/ns/rdf-persistence#assigneeOf"
+         }
+      },
       "released_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -621,6 +637,11 @@
       },
       "role": {
          "@id": "role"
+      },
+      "roles": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "roles"
       },
       "root": {
          "@type": "@id",
@@ -758,6 +779,9 @@
       "Add": {
          "@id": "Add"
       },
+      "AgentCeiling": {
+         "@id": "AgentCeiling"
+      },
       "AggregateHead": {
          "@id": "AggregateHead"
       },
@@ -874,6 +898,9 @@
       },
       "Policy": {
          "@id": "ODRL:Set"
+      },
+      "PolicyDocument": {
+         "@id": "PolicyDocument"
       },
       "PostComment": {
          "@id": "PostComment"

@@ -35,9 +35,12 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    AgentCeiling,
     Grant,
     Policy,
+    PolicyDocument,
     Prohibition,
+    RelationCondition,
     RoleDefinition,
     RoleLevel,
     Rule
@@ -218,6 +221,7 @@ class LabelUpdate(TenantLabelled):
 class Authorised(ConfiguredBaseModel):
     "What a route\u0027s access check settled: the caller\u0027s principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller."
     principal: str = _Field(default=..., title="Principal", description="The user account the token identifies.")
+    agent: _Optional[str] = _Field(default=None, title="Agent", description="The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller\u0027s principal (from the token\u0027s `act` claim, absent when the principal acts for itself).")
     caller_access: CallerAccess = _Field(default=..., title="Caller access", description="The caller\u0027s access to the tenant, as the access check loaded it.")
     checked_target: str = _Field(default=..., title="Checked target", description="The IRI of the tenant or aggregate the access check was made on, which the route acts on.")
     global_roles: _Optional[list[str]] = _Field(default=None, title="Global roles", description="The system-level roles the token grants the principal.")

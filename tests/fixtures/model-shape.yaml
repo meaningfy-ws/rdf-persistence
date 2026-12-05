@@ -72,6 +72,16 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: AgentCeiling
+  slots:
+  - name: actions
+    required: true
+    multivalued: true
+    range: Action
+  - name: agent
+    required: true
+    multivalued: false
+    range: uri
 - class_name: AggregateHead
   slots:
   - name: head_iri
@@ -344,6 +354,10 @@
     range: datetime
 - class_name: Authorised
   slots:
+  - name: agent
+    required: false
+    multivalued: false
+    range: uri
   - name: caller_access
     required: true
     multivalued: false
@@ -1673,6 +1687,16 @@
     range: string
 - class_name: Policy
   slots: []
+- class_name: PolicyDocument
+  slots:
+  - name: agents
+    required: false
+    multivalued: true
+    range: AgentCeiling
+  - name: roles
+    required: false
+    multivalued: true
+    range: RoleDefinition
 - class_name: PostComment
   slots:
   - name: body_value
@@ -2151,6 +2175,10 @@
     required: true
     multivalued: false
     range: RoleLevel
+  - name: relation
+    required: false
+    multivalued: false
+    range: RelationCondition
   - name: role
     required: true
     multivalued: false
@@ -2862,6 +2890,10 @@
     range: uri
 - class_name: VerifiedCaller
   slots:
+  - name: agent
+    required: false
+    multivalued: false
+    range: uri
   - name: global_roles
     required: false
     multivalued: true

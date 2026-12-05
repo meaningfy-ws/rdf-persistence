@@ -57,6 +57,15 @@
          "@type": "@id",
          "@id": "prov:activity"
       },
+      "agent": {
+         "@type": "@id",
+         "@id": "rp:agent"
+      },
+      "agents": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:agents"
+      },
       "algorithm": {
          "@id": "algorithm"
       },
@@ -397,6 +406,13 @@
          "@type": "xsd:date",
          "@id": "dcterms:issued"
       },
+      "relation": {
+         "@id": "rp:relation",
+         "@type": "@vocab",
+         "@context": {
+            "assignee": "https://meaningfy.ws/ns/rdf-persistence#assigneeOf"
+         }
+      },
       "released_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -414,6 +430,11 @@
       },
       "role": {
          "@id": "rp:role"
+      },
+      "roles": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:roles"
       },
       "root_class": {
          "@type": "@id",
@@ -571,6 +592,9 @@
       "Add": {
          "@id": "rp:Add"
       },
+      "AgentCeiling": {
+         "@id": "rp:AgentCeiling"
+      },
       "AggregateKey": {
          "@id": "rp:AggregateKey"
       },
@@ -688,6 +712,9 @@
       },
       "Policy": {
          "@id": "ODRL:Set"
+      },
+      "PolicyDocument": {
+         "@id": "rp:PolicyDocument"
       },
       "PostComment": {
          "@id": "rp:PostComment"

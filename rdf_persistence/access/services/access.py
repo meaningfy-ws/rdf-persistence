@@ -32,10 +32,10 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleLevel,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
+from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     InvalidGrant,
-    InvalidRoleDefinition,
     NotFound,
     SparqlError,
     StoredDataInvalid,
@@ -43,7 +43,6 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.sparql import fill, term
-from rdf_persistence.core.services.yaml_files import read_yaml
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.mapper import Mapper, generated_models
@@ -72,7 +71,6 @@ CONSTRUCT { $record ?p ?o . ?rule ?rule_p ?rule_o } WHERE {
 # Every action other than read implies read at the same scope (PD-9).
 _IMPLY_READ = frozenset(Action) - {Action.READ}
 ACTIONS = tuple(Action)  # the schema's order, which is the order a read lists them in
-_ROLE_KEY = "role"  # the key of a role definition that names the role
 
 
 def load_role_definitions(path: Path) -> list[RoleDefinition]:
@@ -81,39 +79,10 @@ def load_role_definitions(path: Path) -> list[RoleDefinition]:
     Raises:
         InvalidRoleDefinition: The file cannot be read, is not UTF-8, is not YAML, is nested too
             deeply, gives a key twice, is not a list, an entry is invalid (no actions included), or
-            a role is defined twice at one level; the message names the file and the entry.
+            a role is defined twice at one level; the message names the file and the entry. The
+            file may also be a mapping (``load_policy``); only its roles are returned.
     """
-    data = read_yaml(path, "role definitions", InvalidRoleDefinition)
-    if not isinstance(data, list):
-        raise InvalidRoleDefinition(f"{path} must hold a list of role definitions")
-    definitions: dict[tuple[RoleLevel, str], RoleDefinition] = {}
-    for number, entry in enumerate(data, start=1):
-        definition = _definition(path, number, entry)
-        key = (RoleLevel(definition.level), definition.role)
-        if key in definitions:
-            raise InvalidRoleDefinition(
-                f"{path}: entry {number} (role {definition.role!r}) is defined twice at level "
-                f"{key[0].value}"
-            )
-        definitions[key] = definition
-    return list(definitions.values())
-
-
-def _definition(path: Path, number: int, entry: object) -> RoleDefinition:
-    if not isinstance(entry, dict):
-        raise InvalidRoleDefinition(f"{path}: entry {number} is not a mapping: {entry!r}")
-    named = f" (role {entry[_ROLE_KEY]!r})" if _ROLE_KEY in entry else ""
-    try:
-        definition = RoleDefinition.model_validate(entry)
-    except ValidationError as error:
-        problems = "; ".join(
-            f"{'.'.join(map(str, e['loc']))}: {e['msg']} (got {e['input']!r})"
-            for e in error.errors()
-        )
-        raise InvalidRoleDefinition(f"{path}: entry {number}{named}: {problems}") from error
-    if not definition.actions:
-        raise InvalidRoleDefinition(f"{path}: entry {number}{named}: actions must not be empty")
-    return definition
+    return load_policy(path).roles or []
 
 
 def _level(target: str, tenant: str) -> RoleLevel:

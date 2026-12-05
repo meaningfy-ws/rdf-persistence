@@ -2,6 +2,22 @@
 
 The access model of the metamodel, an ODRL subset: policies, permissions (grants), prohibitions, the actions they name, and the role definitions an application supplies.
 
+[#rp_AgentCeiling]
+== AgentCeiling
+
+The most an agent may do, whatever its principal may do; it never widens a principal's access.
+
+[horizontal]
+IRI:: `rp:AgentCeiling`
+Aggregate role:: none
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`agent` |`rp:agent` |`uri` |1 |The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).
+|`actions` |`rp:permits` |<<rp_Action,Action>> |1..* |The actions the role permits.
+|===
+
 [#rp_Grant]
 == Grant
 
@@ -27,6 +43,22 @@ A set of permissions and prohibitions.
 [horizontal]
 IRI:: `ODRL:Set`
 Aggregate role:: abstract
+
+[#rp_PolicyDocument]
+== PolicyDocument
+
+The one policy file an application supplies, the role definitions and the agent ceilings.
+
+[horizontal]
+IRI:: `rp:PolicyDocument`
+Aggregate role:: none
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`roles` |`rp:roles` |<<rp_RoleDefinition,RoleDefinition>> |* |The role definitions of the policy file.
+|`agents` |`rp:agents` |<<rp_AgentCeiling,AgentCeiling>> |* |The agent ceilings of the policy file.
+|===
 
 [#rp_Prohibition]
 == Prohibition
@@ -59,6 +91,7 @@ Aggregate role:: none
 |`role` |`rp:role` |`string` |1 |The name of a role, matched against the application's role definitions.
 |`level` |`rp:level` |<<rp_RoleLevel,RoleLevel>> |1 |Where the role applies.
 |`actions` |`rp:permits` |<<rp_Action,Action>> |1..* |The actions the role permits.
+|`relation` |`rp:relation` |<<rp_RelationCondition,RelationCondition>> |0..1 |The relation of the caller to the object that a role of this definition requires; absent, the role applies whatever the relation.
 |===
 
 [#rp_Rule]
@@ -94,6 +127,20 @@ IRI:: `rp:Action`
 |`delete` |`ODRL:delete` |Delete an object.
 |`administer` |`rp:administer` |Change the grants of a tenant.
 |`annotate` |`ODRL:annotate` |Add a comment to an object without changing it.
+|===
+
+[#rp_RelationCondition]
+== RelationCondition
+
+The relations of a caller to an object that a role can require.
+
+[horizontal]
+IRI:: `rp:RelationCondition`
+
+[cols="2,2,4",options="header"]
+|===
+|Value |Meaning |Description
+|`assignee` |`rp:assigneeOf` |The caller is the assignee of the object.
 |===
 
 [#rp_RoleLevel]

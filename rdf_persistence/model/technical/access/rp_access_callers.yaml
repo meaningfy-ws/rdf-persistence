@@ -33,6 +33,7 @@ classes:
     class_uri: rp:VerifiedCaller
     slots:
       - principal
+      - agent
       - global_roles
     slot_usage:
       principal:

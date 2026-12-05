@@ -29,9 +29,12 @@ from pydantic import (
 )
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    AgentCeiling,
     Grant,
     Policy,
+    PolicyDocument,
     Prohibition,
+    RelationCondition,
     RoleDefinition,
     RoleLevel,
     Rule

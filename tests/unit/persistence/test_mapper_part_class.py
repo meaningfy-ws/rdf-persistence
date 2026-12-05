@@ -6,10 +6,10 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.api.services.shacl import validate_locked
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.mapper import new_part
 from rdf_persistence.persistence.services.part_class import PartClasses
+from rdf_persistence.schema.services.shacl import validate_locked
 from tests.fixtures.library.domain.generated.books import (
     Book,
     Chapter,

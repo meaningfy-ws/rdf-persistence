@@ -53,6 +53,34 @@
       "title": "Action",
       "type": "string"
     },
+    "AgentCeiling": {
+      "additionalProperties": false,
+      "description": "The most an agent may do, whatever its principal may do; it never widens a principal's access.",
+      "properties": {
+        "actions": {
+          "description": "The actions the role permits.",
+          "items": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "type": "array"
+        },
+        "agent": {
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent",
+        "actions"
+      ],
+      "title": "AgentCeiling",
+      "type": "object"
+    },
     "CallerAccess": {
       "additionalProperties": false,
       "description": "What the access check needs to know about one caller in one tenant: the tenant's state, and the grants and prohibitions of the access record that name the caller.",
@@ -176,6 +204,32 @@
       "title": "Policy",
       "type": "object"
     },
+    "PolicyDocument": {
+      "additionalProperties": false,
+      "description": "The one policy file an application supplies, the role definitions and the agent ceilings.",
+      "properties": {
+        "agents": {
+          "description": "The agent ceilings of the policy file.",
+          "items": {
+            "$ref": "#/components/schemas/AgentCeiling"
+          },
+          "type": "array"
+        },
+        "roles": {
+          "description": "The role definitions of the policy file.",
+          "items": {
+            "$ref": "#/components/schemas/RoleDefinition"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "title": "PolicyDocument",
+      "type": "object"
+    },
     "Prohibition": {
       "additionalProperties": false,
       "description": "The ODRL prohibition that forbids an assignee an action on a target; it wins over any permission.",
@@ -207,6 +261,14 @@
       "title": "Prohibition",
       "type": "object"
     },
+    "RelationCondition": {
+      "description": "The relations of a caller to an object that a role can require.",
+      "enum": [
+        "assignee"
+      ],
+      "title": "RelationCondition",
+      "type": "string"
+    },
     "RoleDefinition": {
       "additionalProperties": false,
       "description": "What a role may do and where it applies. An application supplies its role definitions as data; they are not stored.",
@@ -221,6 +283,10 @@
         "level": {
           "$ref": "#/components/schemas/RoleLevel",
           "description": "Where the role applies."
+        },
+        "relation": {
+          "$ref": "#/components/schemas/RelationCondition",
+          "description": "The relation of the caller to the object that a role of this definition requires; absent, the role applies whatever the relation."
         },
         "role": {
           "description": "The name of a role, matched against the application's role definitions.",
@@ -423,6 +489,11 @@
       "additionalProperties": false,
       "description": "What a token verifier returns for a valid token, the principal and its global roles.",
       "properties": {
+        "agent": {
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
+          "format": "uri",
+          "type": "string"
+        },
         "global_roles": {
           "description": "The system-level roles the token grants the principal.",
           "items": {
