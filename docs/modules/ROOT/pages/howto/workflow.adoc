@@ -28,7 +28,7 @@ review. That review is only an example: any states and transitions work the same
 == Write the workflow in the schema
 
 Write each workflow as one item of the annotation `rp_workflows` in the root schema, with its
-explicit `tag` and `value`. The toy's is in `models/library.yaml`:
+explicit `tag` and `value`. The toy's is in `examples/toy-library/models/library.yaml`:
 
 [source,yaml]
 ----
@@ -36,14 +36,14 @@ annotations:
   rp_workflows:
     tag: rp_workflows
     value:
-      - id: https://example.org/ns/library/workflows/review
+      - id: https://example.org/ns/library#review
         workflow_name: review
-        workflow_states: [draft, in_review, accepted]
+        workflow_states: [accepted, draft, in_review]
         initial_state: draft
         workflow_transitions:
           - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
-          - {from_state: in_review, to_state: accepted, transition_roles: [librarian]}
-          - {from_state: in_review, to_state: draft, transition_roles: [librarian], comment_required: true}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [reviewer], comment_required: true}
 ----
 
 `rp-generate` checks the annotation, then writes one file per workflow,

@@ -29,10 +29,8 @@ annotations:
     tag: rp_policy
     value:
       roles:
-        - {role: admin, level: system, actions: [read]}
         - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
-        - {role: reader, level: tenant, actions: [read]}
-        - {role: app-editor, level: system, actions: [read, modify]}
+        - {role: reviewer, level: tenant, actions: [read]}
 ----
 
 A role that may change but not administer a tenant is one more entry; the toy has none. Extended
