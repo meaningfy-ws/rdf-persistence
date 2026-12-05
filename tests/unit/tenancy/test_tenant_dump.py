@@ -791,6 +791,51 @@ async def test_tc15d_a_cancelled_restore_waits_for_the_head_then_closes_the_tar(
     assert await state_of(world) == before, "no database or bucket is left"
 
 
+async def test_tc15g_a_restore_cancelled_in_a_blob_step_drops_its_database_and_bucket(
+    world, monkeypatch
+):
+    await world.files.put(world.database, "k2", b"second")  # two blobs: one step after the first
+    data = await dumped(world)
+    before = await state_of(world)
+    src = _Source(data)
+    closes: list[bool] = []
+    _spy_tar_close(monkeypatch, closes)
+    real_put = world.files.put
+
+    async def putting(bucket, key, payload):
+        await anyio.lowlevel.checkpoint()  # a real put suspends: a pending cancellation lands here
+        await real_put(bucket, key, payload)
+
+    monkeypatch.setattr(world.files, "put", putting)  # X2
+    real_blobs = tenant_dump_module._blobs
+
+    def held_after_the_first_blob(*args):
+        for index, item in enumerate(real_blobs(*args)):
+            yield item
+            if index == 0:  # the thread step that reads the second blob
+                src.entered.set()
+                assert src.release.wait(10), "the test releases the blob step"
+
+    monkeypatch.setattr(tenant_dump_module, "_blobs", held_after_the_first_blob)  # X2
+    scopes: list[anyio.CancelScope] = []
+
+    async def run() -> None:
+        with anyio.CancelScope() as scope:
+            scopes.append(scope)
+            await _restored_from(world, src)
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(run)
+        assert await anyio.to_thread.run_sync(src.entered.wait, 10), "a blob step is reading"
+        scopes[0].cancel()
+        for _ in range(3):
+            await anyio.lowlevel.checkpoint()  # let the cancellation reach the restore
+        src.release.set()
+    assert scopes[0].cancelled_caught, "the cancellation propagated out of the restore"
+    assert closes == [True], "the tar was closed once"
+    assert await state_of(world) == before, "no database or bucket is left"
+
+
 async def test_tc15e_tenancy_restore_refuses_blobs_that_are_not_an_async_iterable(world):
     parsed = Dataset()
     parsed.parse(data=await world.store.export_quads(world.database), format="nquads")

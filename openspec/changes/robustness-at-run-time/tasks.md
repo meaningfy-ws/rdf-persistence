@@ -247,6 +247,11 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   about 1.3 s at 100 chapters, with SHACL under 1 % of it (task 1.1, DD-4). Why: the cost grows
   far faster than the size, and DEC-4's rules, read at 100 chapters, do not see it; the fake
   store's own parsing may be the cause, so measure against Fuseki before opening a change.
+- [ ] The stage-1 review findings under the floor, R-1, R-2 and R-6 to R-10 (design.md, Stage 1
+  review findings): sharpen TC-1.4c, TC-1.4d and TC-1.5f, move TC-1.2c to
+  `tests/integration/network/`, mark the perf test's patches `# X2`, fold TC-1.4b, split the
+  stream `Then`. Why: each test passes today but proves less than its row says, or breaks a
+  testing-checklist rule; the full review at the end of the EPIC re-reads them.
 - [ ] A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
   the figure is in `evidence/measurements.md`.
 - [ ] Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4

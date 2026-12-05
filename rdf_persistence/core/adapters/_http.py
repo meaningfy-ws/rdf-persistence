@@ -28,18 +28,27 @@ def json_body(body: BaseModel | None) -> dict[str, Any]:
     return {"content": content, "headers": {CONTENT_TYPE: JSON}}
 
 
-def _retrying_mounts(
+def _retrying_arguments(
     transport: httpx.AsyncBaseTransport | None, http: HttpSettings
-) -> dict[str, httpx.AsyncBaseTransport] | None:
-    """The ``all://`` mount that retries a connection, or none.
+) -> dict[str, Any]:
+    """The client arguments (``transport`` or ``mounts``) that make it retry a connection, or none.
 
-    It is a mount, not ``transport=``, so that httpx still reads ``HTTP_PROXY`` and ``HTTPS_PROXY``
-    (more specific mounts win). ``ALL_PROXY`` claims the same ``all://`` key, so it is left alone
-    (``getproxies`` is the source httpx reads the proxies from). A given transport is used as given.
+    A given transport is used as given. With no ``http``, ``https`` or ``all`` proxy in ``getproxies``
+    (the source httpx reads the proxies from) there is no environment proxy to lose, so the retrying
+    transport is the client's ``transport=``: httpx mounts each ``NO_PROXY`` host at the client's base
+    transport, which would otherwise not retry. With an ``http`` or ``https`` proxy it is the ``all://``
+    mount, so that httpx still reads ``HTTP_PROXY`` and ``HTTPS_PROXY`` (more specific mounts win).
+    ``ALL_PROXY`` claims the same ``all://`` key, so it is left alone.
     """
-    if transport is not None or ALL_PROXY_SCHEME in getproxies():
-        return None
-    return {ALL_URLS: httpx.AsyncHTTPTransport(retries=http.max_attempts - 1)}
+    if transport is not None:
+        return {}
+    proxies = getproxies()
+    if ALL_PROXY_SCHEME in proxies:
+        return {}
+    retrying = httpx.AsyncHTTPTransport(retries=http.max_attempts - 1)
+    if proxies.keys() & {"http", "https"}:
+        return {"mounts": {ALL_URLS: retrying}}
+    return {"transport": retrying}
 
 
 class HttpAdapter:
@@ -67,8 +76,7 @@ class HttpAdapter:
             base_url=base_url,
             auth=auth,
             headers=headers,
-            transport=transport,
-            mounts=_retrying_mounts(transport, http),
+            **({"transport": transport} | _retrying_arguments(transport, http)),
             timeout=httpx.Timeout(http.read_timeout_seconds, connect=http.connect_timeout_seconds),
         )
 

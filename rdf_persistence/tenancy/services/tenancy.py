@@ -579,7 +579,7 @@ class Tenancy:
         to it (``tenant_move.rewrite``), refuses graphs the IRI policy does not mint for it and a root that does not
         decode or that a root validator refuses, all before anything is created. The new tenant's label is the
         root's. ``blobs`` is read one item at a time, as each is put. Once the database exists, any failure up to
-        the vanished check (``blobs`` raising included) drops the database and, if this call created it, the bucket as
+        the vanished check (``blobs`` raising, or a cancellation, included) drops the database and, if this call created it, the bucket as
         far as it can (a failed drop is logged, step ``restore-cleanup``, and left to the start-up sweep) and raises
         the original error. The
         record is written after that: if its write fails, the database and the bucket stay for the start-up sweep.
@@ -626,8 +626,11 @@ class Tenancy:
                 raise PersistenceError(
                     "the new tenant's database or bucket vanished during the restore"
                 )
-        except Exception:
-            await self._drop_made(tenant, name, target, "restore-cleanup", bucket_made=bucket_made)
+        except BaseException:  # a cancellation too; shielded, a cancelled scope refuses awaits
+            with anyio.CancelScope(shield=True):
+                await self._drop_made(
+                    tenant, name, target, "restore-cleanup", bucket_made=bucket_made
+                )
             raise
         await self._add_root(self._system, tenant, creator, record, store=self._store)
         self._store_names[tenant] = store

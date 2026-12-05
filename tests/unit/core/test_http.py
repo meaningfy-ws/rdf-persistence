@@ -157,6 +157,18 @@ async def test_an_environment_proxy_is_kept(
     )
 
 
+async def test_a_no_proxy_host_without_a_proxy_is_retried(
+    monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list
+) -> None:
+    """TC-1.2g: ``NO_PROXY`` alone must not send a host to httpx's own transport, which does not retry."""
+    monkeypatch.setenv("NO_PROXY", "store.example")
+    async with Probe(base_url="https://store.example", http=HttpSettings(max_attempts=3)) as probe:
+        built = retry_transports(transport_calls, 2)
+        chosen = probe.client._transport_for_url(httpx.URL("https://store.example/x"))
+    assert len(built) == 1, "one transport was built with retries of max_attempts - 1"
+    assert chosen is built[0], "the NO_PROXY host goes through the retrying transport"
+
+
 @pytest.mark.parametrize("name", ["ALL_PROXY", "all_proxy"])
 async def test_an_all_proxy_is_not_replaced_by_the_retrying_mount(
     name: str, monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list

@@ -359,3 +359,35 @@ DEC-6 and DEC-2 as written.
   would run it before `migrate_dataset`; the code before this change ran it after. The order is
   kept: one thread step, `_migrated`, migrates and then drops the plumbing, so a migration that
   rewrites a plumbing predicate cannot leave one behind. `_head` stops at `_check_stamp_agrees`.
+- **DD-6** (lead, stage 1 review). The stage is reviewed in one pass of L2 and L3 (rule P-0005),
+  with the dump and restore thread steps named as the recorded risk; the full review (L1, L2, L3
+  apart; L4 and L5 together) runs once, at the end of the EPIC.
+
+### Stage 1 review findings (L2+L3, 10 findings)
+
+The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
+
+- **R-3** (Critical) A restore cancelled while it reads a blob leaves its database and bucket:
+  `Tenancy.restore` cleans up on `Exception` only, and the blob reads are now thread steps after
+  both exist. Fix: clean up on any `BaseException`, shielded; a test that cancels during a blob
+  step.
+- **R-4** (Critical, lead-fixed) The upgrade note and the rp-catalogue scenario wrote the raw
+  U+2028 and U+2029 where the escape was meant, saying the opposite of the code.
+- **R-5** (Critical) httpx mounts each `NO_PROXY` host at the base transport even when no proxy is
+  set, so those hosts got no retry. Fix: with no `http`, `https` or `all` proxy in `getproxies()`,
+  the retrying transport is the client's `transport=` (there is no environment proxy to lose);
+  with one, the `all://` mount as D-1 says. A test with `NO_PROXY` set and no proxy. Done:
+  `_retrying_arguments` in `_http.py` picks `transport=` or the mount by `getproxies()`, and
+  TC-1.2g holds a `NO_PROXY` host on the retrying transport.
+
+Under the floor (not fixed in this stage; a todo each in Open issues):
+
+- **R-1** TC-1.4d's `after_release >= 1` does not prove the shielded close ran (count
+  `TarFile.__exit__` calls instead).
+- **R-2** TC-1.4c's `match=END` matches "unexpected end of data" too; assert the missing end blocks.
+- **R-6** TC-1.2c connects to `127.0.0.1:1` in the unit tier; loopback tests belong in
+  `tests/integration/network/`.
+- **R-7** `test_write_costs.py` patches the two locks and `validate_warm` without the `# X2` marker.
+- **R-8** TC-1.5f does not check that the blob generator closes before the tar.
+- **R-9** TC-1.4b repeats the member order TC-1.4a and an older test already prove.
+- **R-10** One `Then` of the stream feature asserts three things.

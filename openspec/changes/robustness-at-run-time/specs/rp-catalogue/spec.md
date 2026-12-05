@@ -32,5 +32,5 @@ splitting on any line terminator reads the same lines.
 #### Scenario: a label holds a line separator
 - **GIVEN** a book whose label holds the character U+2028
 - **WHEN** a client streams the books
-- **THEN** the stream holds one line per book, the character written as the escape ` `
+- **THEN** the stream holds one line per book, the character written as its JSON escape (a backslash, `u` and the four hex digits), not raw
 - **AND** the book's line parses to its label with the character
