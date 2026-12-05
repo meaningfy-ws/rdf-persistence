@@ -33,10 +33,6 @@ xref:howto/index.adoc[how-to guides]. The `rp-generate` usage and the public Pyt
 |The Make targets of the repository |`make help`, and xref:develop/index.adoc#make-targets[Make targets]
 |===
 
-== The `rp-generate` command
-
-include::partial$reference/rp-generate-usage.adoc[]
-
 [#exports]
 == What a consumer imports
 

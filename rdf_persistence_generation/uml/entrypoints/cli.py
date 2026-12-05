@@ -51,37 +51,68 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=PROG, description="Convert an Enterprise Architect .qea model to LinkML schemas."
     )
-    parser.add_argument("qea", type=Path, help="the Enterprise Architect .qea (SQLite) file")
-    parser.add_argument("--package", required=True, help="the package to convert: a name or a path")
-    parser.add_argument("--prefixes", required=True, type=Path, help="the prefixes YAML file")
+    parser.add_argument("qea", type=Path, help="the `.qea` file; required")
     parser.add_argument(
-        "--out", type=Path, help="the folder to write into (required unless --check is given)"
+        "--package",
+        required=True,
+        help=(
+            "the package to convert, with its subpackages: a name, or a path from the model's "
+            "root package (`MODEL/library`) when the name is ambiguous; required"
+        ),
+    )
+    parser.add_argument(
+        "--prefixes",
+        required=True,
+        type=Path,
+        help="the prefixes file (step 1 of the how-to); required",
+    )
+    parser.add_argument(
+        "--out", type=Path, help="the folder to write into; required unless `--check` is given"
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="convert and print the conventions the model breaks; write nothing",
+        help=(
+            "convert and report, write nothing; prints the convention lines the model breaks on "
+            "standard output and exits 1 when there is one, 0 when there is none"
+        ),
     )
     parser.add_argument(
-        "--root-name", default=DEFAULT_ROOT_NAME, help="the root schema's name (default: app)"
+        "--root-name",
+        default=DEFAULT_ROOT_NAME,
+        help=(
+            "the root schema's name (default `app`); it is also the prefix of every module file "
+            "and of the report"
+        ),
     )
     parser.add_argument(
         "--exclude-package",
         action="append",
         default=[],
         metavar="PATH",
-        help="a package path to leave out with its subtree; repeatable",
+        help=(
+            "a package path to leave out with its subtree; repeatable; a connector that reaches "
+            "an excluded package makes no slot (`excluded-link` in the report)"
+        ),
     )
     parser.add_argument(
         "--default-mixins",
         default=DEFAULT_MIXINS,
-        help="the mixins of a root class and its labelled parts, comma separated",
+        help=(
+            "the toolkit mixins of a root and of its parts, comma separated (default "
+            "`Described,Tracked`); a name that is not a toolkit class is a model problem (exit 1)"
+        ),
     )
     parser.add_argument(
         "--not-generated",
         action="append",
         metavar="STEREOTYPE",
-        help="a stereotype whose classes are not generated; repeatable (default: loaded graph)",
+        help=(
+            "a stereotype whose classes and enumerations are not generated; repeatable; the "
+            "default is `loaded graph`, and naming one or more replaces it, so name "
+            "`loaded graph` again to keep it; quote a stereotype with a space: "
+            '`--not-generated "loaded graph"`'
+        ),
     )
     return parser
 

@@ -1,9 +1,12 @@
 """docs/tools/reference.py writes the public API and the rp-generate usage, and --check fails on a
 stale copy (documentation-improvements DEC-6)."""
 
+import argparse
 import importlib.util
 import types
 from pathlib import Path
+
+from rdf_persistence_generation.uml.entrypoints.cli import build_parser as uml_build_parser
 
 _SPEC = importlib.util.spec_from_file_location(
     "reference", Path(__file__).resolve().parents[3] / "docs/tools/reference.py"
@@ -36,8 +39,34 @@ def test_the_api_table_has_a_row_per_name_with_its_first_sentence():
     ], "one row per name, sorted without case, with its kind and first sentence"
 
 
-def test_the_usage_is_the_parsers_help():
-    assert "--check" in reference.cli_usage(), "the rp-generate options are listed"
+def test_the_options_table_has_a_row_for_a_positional_and_a_default_metavar():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("qea", help="the file")
+    parser.add_argument("--out", help="the folder")
+
+    table = reference.options_table(parser)
+
+    rows = [line for line in table.splitlines() if line.startswith("|`")]
+    assert rows[1:] == ["|`qea` |the file", "|`--out OUT` |the folder"], (
+        "positional and option rows"
+    )
+
+
+def test_the_uml2linkml_table_has_every_option_of_the_old_table():
+    table = reference.options_table(uml_build_parser())
+
+    for option in (
+        "qea",
+        "--package",
+        "--prefixes",
+        "--out",
+        "--check",
+        "--root-name",
+        "--exclude-package",
+        "--default-mixins",
+        "--not-generated",
+    ):
+        assert f"|`{option}" in table, f"{option} is in the table"
 
 
 def test_the_problem_table_has_every_kind_with_its_status_and_description():
@@ -50,8 +79,10 @@ def test_the_problem_table_has_every_kind_with_its_status_and_description():
 
 
 def test_check_fails_on_a_stale_partial_and_passes_once_written(tmp_path, monkeypatch):
-    monkeypatch.setattr(reference, "PARTIALS", tmp_path)
-    (tmp_path / "public-api.adoc").write_text("stale\n")
+    monkeypatch.setattr(reference, "ROOT", tmp_path)
+    stale = tmp_path / "docs/modules/ROOT/partials/reference/public-api.adoc"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("stale\n")
 
     assert reference.main(["--check"]) == 1, "a stale partial fails the check"
     assert reference.main([]) == 0, "writing succeeds"

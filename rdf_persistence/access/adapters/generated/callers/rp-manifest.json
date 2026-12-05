@@ -283,7 +283,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "41a03e16f253e6789450765cb147148e646cc4de316a5675ad7a6e8d0cea476c"
+      "sha256": "79df8732f9f8962d6f9bc4d539c216062e73dc4dd0b9041e6637c055aa550182"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
