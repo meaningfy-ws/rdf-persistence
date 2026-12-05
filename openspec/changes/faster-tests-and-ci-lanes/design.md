@@ -236,6 +236,36 @@ Under the floor (not fixed in this change):
 - **S1 to S4:** duplication across the three workflow-test modules, the repeated restore step, the
   repeated feature selection, and a literal `3` in a job-name check.
 
+### D-13
+
+The full review (2026-12-05) ran once, after stage 1, because stage 2 was struck (D-11). L1 found 3
+Suggestions, L2 found 3, L3 found 2, and L4 with L5 found 1 Warning and 11 Suggestions. None was
+Critical, so there is no second fix pass. L2 confirmed that the fix commit closed W1, W2, W5 and W7.
+
+The lead fixed two as light chores: the stale `make help` text of `test-feature` (L2-S1), and the
+docs sentence on unreported ids, which held for the nightly but not for the local refresh (L4-S6).
+
+Under the floor (not fixed in this change):
+
+- **L4-W1.** The floor job is skipped, not failed, when a shard fails. A required check on it alone
+  would pass. `develop` requires no check today, and the failing shard is red.
+- **L1-S1.** `STORE_DURATIONS` reaches the shell unquoted. CI passes only fixed words.
+- **L1-S2, L4-S2.** Save the cache only from `develop` or the schedule. The cache holds balance
+  data, never code.
+- **L2-S2, L4-S3.** Add `github.run_attempt` to the cache key, so a re-run saves its durations.
+- **L2-S3.** The nightly cache keeps the ids of vanished tests. pytest-split ignores them, and a
+  committed local refresh clears them.
+- **L3-S1.** Extend the thin-workflow check to `generator.yaml` and `docs.yaml`.
+- **L3-S2.** Guard for `jq` in `durations-combine`.
+- **L4-S1.** Pin third-party actions by SHA.
+- **L4-S4, L4-S5.** The marker's edge cases. An interrupted refresh is restored by hand, as
+  `testing.adoc` now says.
+- **L4-S7.** Files left in `temp/`.
+- **L4-S11.** The Redis pin has no update path; it needs re-reading by hand.
+- **L5 S8 to S10.** A composite restore action, a reusable feature-shard workflow, and shared
+  feature flags.
+- **L1-S3.** Spine-only PRs skip `check-version` and `check-map`. This is D-4's accepted trade-off.
+
 ### D-10
 
 Re-check at stage start (task 0.2, `develop` at `9e2de5aa6`, 2026-12-05). B1 is merged

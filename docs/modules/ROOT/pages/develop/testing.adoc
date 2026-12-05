@@ -130,7 +130,10 @@ keeps its cached value) and saves the result to the Actions cache for the next r
 PR gate's included. It runs after a failed lane too, and it fails, saving nothing, when no lane
 wrote a file. CI never commits the file. To refresh the committed `.test_durations` by hand, run
 `make test-durations`: it runs the unit (not slow), feature and generator lanes with
-`STORE_DURATIONS`, then `make durations-combine`. Do it when the shards drift apart.
+`STORE_DURATIONS`, then `make durations-combine`. Do it when the shards drift apart. Unlike the
+nightly, which keeps the ids of tests that no longer exist, the local refresh drops them, so it also
+clears the cached file's stale ids once committed. If a lane fails, the target restores the file it
+started from; if you interrupt it, copy `temp/durations.base` back yourself.
 
 `make check-example` runs the toy-library example of the tutorial
 xref:tutorials/toy-service.adoc[From a UML model to a running service] as a reader would: it syncs

@@ -299,7 +299,7 @@ durations-combine: ## Merge temp/durations/*.json onto .test_durations (later fi
 	@ jq -s add .test_durations temp/durations/*.json > temp/durations.merged && mv temp/durations.merged .test_durations
 	@ echo "$$(jq length .test_durations) test ids in .test_durations"
 
-test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (CI job "feature")
+test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (the PR gate runs it in shards: test-feature-ci)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml --cov-fail-under=50
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
