@@ -22,6 +22,9 @@ its user's rights") say otherwise. No test covers it; task 1.4's `rg` pattern la
 the kit calls it; tests for an unlisted and a read-only agent; widen the `rg`. Verified by the
 split-the-session lead: `kit.py:622` reads `self.rules.require_tenant_creation(caller, ...)`.
 
+**Owner's decision (2026-12-05):** this change's next task, before its stage 2: recorded in its
+design.md and fixed by its lead, with the CHANGELOG's "on every route" made true.
+
 ## Warnings
 
 - L2 W2: `router.py:331-333` sets `Held-Roles` / `Allowed-Actions` from `policy.roles` /

@@ -284,7 +284,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
   `architecture/data-flows.adoc:336`, `:647`, `architecture/api.adoc:434` (the module that now
   holds the named symbol). Accept: `make check-docs` green (checker); no other page names a moved
   symbol under `session.py` (Grep).
-- [ ] 4.5 Close stage 4 (lead): as "Each stage ends", plus `make test-containers` once (RISK-3:
+- [x] 4.5 Close stage 4 (lead): as "Each stage ends", plus `make test-containers` once (RISK-3:
   the request reaches a real Fuseki unchanged), and `session.py` stays listed with its final
   ceiling (RISK-4).
 - [ ] 4.6 After merge (lead): hand design.md's [The seam for B5](design.md#the-seam-for-b5) to the
@@ -334,7 +334,7 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [x] 3.1
-  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [ ] 4.5 · [ ] 4.6
+  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
 

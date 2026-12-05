@@ -164,6 +164,24 @@ design.md's "The seam for B5".
 - `rp-aggregate-store`: ADDED "A session reaches its store through one scope" and "A session reads
   listings through the catalogue it is given".
 
+## Reconciliation
+
+What was built against this shape (P-0004), stage by stage:
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the request text | #826 | the face test; `stored_triples`, `write_request` | five stage-1 constants and helpers were missing from the CHANGELOG list until stage 4 (DD-5, L4 S) |
+| 2 the scope | #837 | `guard_port`, `session_scope` (`SessionScope`, `CommitRules`); the catalogue keyword and `Catalogue.construct`; the scope test | `SESSION_LOGGER` dropped for `getLogger(__name__)` and the injected `log` (DD-9) |
+| 3 the session's parts | #844 | `find_filters`, `aggregate_reads`, `outbox`, `loaded_graphs`; `session.py` 1,438 | none beyond DD-4's ceiling raises |
+| 4 the transaction | #849 | `commit_state` (`Ledger`), `commit_refusals`, `commit_request`, `transaction`; `session.py` 626, the face only | the parts' private names made public (DD-10); `transaction.py` needed three more cuts beyond D-1's fallback (DD-13); `collaboration-layers` ignores the same four type-hint edges (DD-14); `CommitRequest` takes `remove_read` (DD-12); `Transaction` still reads six private attributes of `Session` (a todo: D-8 pins its constructor) |
+
+What Changes, Capabilities and Impact below hold as delivered, with these additions: `Session`
+keeps a private `_log` for the commit request (DD-14); the CHANGELOG lists every deep path that
+left `session.py` (stage 4's entry adds those stages 1 to 3 missed). The spec deltas are true of
+the code; each ADDED scenario has a scenario-map row (two added at the epic review, L2-W1).
+Promised and not delivered: nothing; the epic review's structural findings (the transaction's
+hold on the session, the ledger's bookkeeping spread over three modules) are tasks.md open issues.
+
 ## Impact
 
 `rdf_persistence/persistence/services/` (one module split into thirteen; `catalogue.py` gains one
