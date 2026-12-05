@@ -1,4 +1,4 @@
-"""The selection data's swap and check (agent-test-control PD-6, PD-7): `rdf_persistence/testkit/selection_data.py`.
+"""The selection data's swap and check (agent-test-control PD-6, PD-7): `test-control/rdf_persistence_test_control/selection_data.py`.
 
 Real SQLite files in `tmp_path`, in WAL mode like testmon's. The worktree lock is proved with a real
 child process: no sleeps, the child signals readiness on its stdout pipe and the swap prints a
@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.testkit import selection_data as testmon_data
 from rdf_persistence.testkit.generated.rp_testkit import SelectionDataOutcome
-from rdf_persistence.testkit.run_queue import lock_path
-from rdf_persistence.testkit.selection_data import (
+from rdf_persistence_test_control import selection_data as testmon_data
+from rdf_persistence_test_control.run_queue import lock_path
+from rdf_persistence_test_control.selection_data import (
     CHECK_EXIT,
     DAMAGED_MESSAGE,
     MESSAGES,
@@ -145,7 +145,7 @@ def test_swap_waits_for_a_shared_holder_and_swaps_once_it_is_gone(tmp_path: Path
     try:
         assert holder.stdout.readline().strip() == "ready", "the holder has the shared lock"
         swapper = subprocess.Popen(
-            [PYTHON, "-m", "rdf_persistence.testkit.selection_data", "swap", "0"],
+            [PYTHON, "-m", "rdf_persistence_test_control.selection_data", "swap", "0"],
             cwd=tmp_path,
             env=cli_env(),
             stderr=subprocess.PIPE,
@@ -225,7 +225,7 @@ def test_check_command_prints_the_message_and_exits_with_the_outcome(tmp_path: P
     (tmp_path / ".testmondata").write_bytes(os.urandom(4096))
 
     done = subprocess.run(
-        [PYTHON, "-m", "rdf_persistence.testkit.selection_data", "check"],
+        [PYTHON, "-m", "rdf_persistence_test_control.selection_data", "check"],
         cwd=tmp_path,
         env=cli_env(),
         capture_output=True,

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.testkit import changed_tests
 from rdf_persistence.testkit.generated.rp_testkit import ChangedSelection, SelectionDataOutcome
+from rdf_persistence_test_control import changed_tests
 from tests import changed
 from tests.changed import LAYOUT, OUTSIDE_THEMES, THEMES
 

@@ -38,7 +38,7 @@ from rdf_persistence.testkit.generated.rp_testkit import (
     ChangedTestsPlan,
     SelectionDataOutcome,
 )
-from rdf_persistence.testkit.selection_data import (
+from rdf_persistence_test_control.selection_data import (
     MESSAGES,
     SEED_COMMIT,
     check,

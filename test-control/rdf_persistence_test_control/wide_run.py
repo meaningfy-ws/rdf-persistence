@@ -2,7 +2,7 @@
 
 A consumer project enables it in its root conftest::
 
-    pytest_plugins = ["rdf_persistence.testkit.wide_run"]
+    pytest_plugins = ["rdf_persistence_test_control.wide_run"]
 
 and may set the limit in its ini file (default 300)::
 

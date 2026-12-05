@@ -2,7 +2,7 @@
 section *Test control for your project*.
 
 Run from the repository root as
-``uv run python -m rdf_persistence.testkit.selection_data swap <pytest-exit-code>`` or
+``uv run python -m rdf_persistence_test_control.selection_data swap <pytest-exit-code>`` or
 ``... check``. ``swap`` moves ``.testmondata.seed`` over ``.testmondata`` after a seed run that
 ended with pytest's exit 0 or 1, under the exclusive worktree lock; any other exit deletes the seed
 files. ``check`` exits 0 for sound data and a distinct code, with a message, for each other
@@ -398,7 +398,7 @@ def main(argv: Sequence[str], root: Path | None = None) -> int:
             return CHECK_EXIT[outcome]
         case _:
             print(
-                "usage: python -m rdf_persistence.testkit.selection_data swap <pytest-exit-code> | check"
+                "usage: python -m rdf_persistence_test_control.selection_data swap <pytest-exit-code> | check"
                 " | restore | seed -- <command...>",
                 file=sys.stderr,
             )

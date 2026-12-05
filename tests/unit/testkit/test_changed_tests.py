@@ -10,8 +10,15 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from rdf_persistence.testkit import changed_tests
-from rdf_persistence.testkit.changed_tests import (
+from rdf_persistence.testkit.generated.rp_testkit import (
+    ChangedSelection,
+    ChangedTestsLayout,
+)
+from rdf_persistence.testkit.generated.rp_testkit import (
+    SelectionDataOutcome as Outcome,
+)
+from rdf_persistence_test_control import changed_tests
+from rdf_persistence_test_control.changed_tests import (
     FALLBACK_EXIT,
     NO_DATA_HINT,
     NO_TESTS_EXIT,
@@ -23,14 +30,11 @@ from rdf_persistence.testkit.changed_tests import (
     seed_commit,
     select,
 )
-from rdf_persistence.testkit.generated.rp_testkit import (
-    ChangedSelection,
-    ChangedTestsLayout,
+from rdf_persistence_test_control.selection_data import (
+    DAMAGED_MESSAGE,
+    PACKAGES_MESSAGE,
+    worktree_lock,
 )
-from rdf_persistence.testkit.generated.rp_testkit import (
-    SelectionDataOutcome as Outcome,
-)
-from rdf_persistence.testkit.selection_data import DAMAGED_MESSAGE, PACKAGES_MESSAGE, worktree_lock
 
 SEED_HINT = "no test selection data in this worktree: run make test-seed"
 APP_FOLDER = "tests/unit/app/"
@@ -442,7 +446,7 @@ PUBLIC_NAMES = {
 
 @pytest.mark.parametrize("module", sorted(PUBLIC_NAMES))
 def test_each_module_declares_the_public_names_of_pd_14(module):
-    imported = importlib.import_module(f"rdf_persistence.testkit.{module}")
+    imported = importlib.import_module(f"rdf_persistence_test_control.{module}")
 
     assert set(imported.__all__) == PUBLIC_NAMES[module], f"{module}.__all__ is PD-14's list"
     assert len(imported.__all__) == len(PUBLIC_NAMES[module]), "no name twice"

@@ -21,9 +21,10 @@ def test_testkit_root_does_not_import_testcontainers() -> None:
     [
         "rdf_persistence.testkit.streams",
         "rdf_persistence.api.entrypoints.service",
-        "rdf_persistence.testkit.run_queue",
-        "rdf_persistence.testkit.selection_data",
-        "rdf_persistence.testkit.changed_tests",
+        "rdf_persistence_test_control.run_queue",
+        "rdf_persistence_test_control.selection_data",
+        "rdf_persistence_test_control.changed_tests",
+        "rdf_persistence_test_control.wide_run",
     ],
 )
 def test_testkit_root_does_not_load_the_module(module: str) -> None:

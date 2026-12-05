@@ -10,6 +10,7 @@ from tests.unit.layout_table import TURNED_ON
 
 REPO = Path(__file__).resolve().parents[3]
 GENERATOR = "rdf_persistence_generation"
+CONTROL = REPO / "test-control" / "rdf_persistence_test_control"  # the test-control package (DD-8)
 
 
 def test_hand_written_domain_class_fails_the_guard_and_names_it(tmp_path):
@@ -93,10 +94,10 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/mapper.py:_Walk",
     # stdlib only, so a consumer runs them without the toolkit's dependencies
     # (test_test_control_imports.py; test-queue-core-slots D-6): no generated model can be imported
-    "rdf_persistence/testkit/run_queue.py:Demand",
-    "rdf_persistence/testkit/run_queue.py:_Admission",
-    "rdf_persistence/testkit/run_queue.py:_Plan",
-    "rdf_persistence/testkit/run_queue.py:_Settings",
+    "rdf_persistence_test_control/run_queue.py:Demand",
+    "rdf_persistence_test_control/run_queue.py:_Admission",
+    "rdf_persistence_test_control/run_queue.py:_Plan",
+    "rdf_persistence_test_control/run_queue.py:_Settings",
     "rdf_persistence/testkit/reaper.py:Stack",
     # holds a ClassDefinition and rdflib triples, one planned write of write_all
     # (generic-api-collection-routes PD-12)
@@ -155,12 +156,17 @@ def test_this_repo_has_no_hand_written_model_or_generated_artefact_outside_gener
     assert_models_generated(
         REPO / GENERATOR, roots=[REPO / GENERATOR], layers=("",), allow=HAND_WRITTEN
     )
+    assert_models_generated(CONTROL, roots=[CONTROL], layers=("",), allow=HAND_WRITTEN)
 
 
 def test_every_hand_written_type_in_the_allow_list_still_exists_and_is_flagged_without_it():
     """An entry that names nothing is dead weight; drop it when the type is generated or gone."""
     flagged = ""
-    for package, layers in (("rdf_persistence", LIBRARY_LAYERS), (REPO / GENERATOR, ("",))):
+    for package, layers in (
+        ("rdf_persistence", LIBRARY_LAYERS),
+        (REPO / GENERATOR, ("",)),
+        (CONTROL, ("",)),
+    ):
         try:  # the library has no entry left since Conformance moved: nothing may be flagged there
             assert_models_generated(package, roots=[], layers=layers)
         except AssertionError as err:

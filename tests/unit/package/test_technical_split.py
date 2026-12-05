@@ -22,7 +22,11 @@ from tests.import_contracts import (
     CONTRACT_DOMAIN,
     CONTRACT_ENTRYPOINTS,
     CONTRACT_RUNTIME,
+    LINT_IMPORTS,
+    broken_in,
     lint_scratch,
+    scratch_config,
+    write_package,
 )
 
 ROOT = Path(__file__).parents[3]
@@ -446,6 +450,60 @@ def test_the_library_never_imports_the_generator():
     assert _lines(contract, "source_modules") == ["rdf_persistence"]
     assert _lines(contract, "forbidden_modules") == [GENERATOR_PACKAGE]
     assert _lines(contract, "ignore_imports") == [], "the contract ignores an edge"
+
+
+# --- the test control contract of robustness-at-run-time (D-7, DD-9) --------------------------------
+
+CONTRACT_NEVER_IMPORTS_TEST_CONTROL = "library-never-imports-the-test-control"
+TEST_CONTROL_PACKAGE = "rdf_persistence_test_control"
+
+
+def _lint_the_test_control(tmp_path: Path, package: str, source: str) -> list[str]:
+    """The contracts broken when ``package`` has a module with ``source``, on three scratch packages."""
+    for name in ("rdf_persistence", GENERATOR_PACKAGE, TEST_CONTROL_PACKAGE):
+        write_package(tmp_path, {"__init__.py": ""}, root_package=name)
+    write_package(tmp_path, {"module.py": source}, root_package=package)
+    config = scratch_config((CONTRACT_NEVER_IMPORTS_TEST_CONTROL,))
+    config["importlinter"]["root_packages"] = (
+        f"\nrdf_persistence\n{GENERATOR_PACKAGE}\n{TEST_CONTROL_PACKAGE}"
+    )
+    path = tmp_path / "scratch.importlinter"
+    with path.open("w", encoding="utf-8") as handle:
+        config.write(handle)
+    done = subprocess.run(
+        [str(LINT_IMPORTS), "--config", path.name],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return broken_in(done.stdout, (CONTRACT_NEVER_IMPORTS_TEST_CONTROL,))
+
+
+@pytest.mark.parametrize(
+    ("package", "source", "broken"),
+    [
+        ("rdf_persistence", "import json\n", False),
+        ("rdf_persistence", f"import {TEST_CONTROL_PACKAGE}\n", True),
+        (GENERATOR_PACKAGE, f"from {TEST_CONTROL_PACKAGE} import run_queue\n", True),
+        (TEST_CONTROL_PACKAGE, "from rdf_persistence import module\n", False),
+    ],
+    ids=[
+        "library-clean",
+        "library-plants-the-control",
+        "generator-plants-the-control",
+        "control-imports-library",
+    ],
+)
+def test_the_library_never_imports_the_test_control(tmp_path, package, source, broken):
+    assert _lint_the_test_control(tmp_path, package, source) == (
+        [CONTRACT_NEVER_IMPORTS_TEST_CONTROL] if broken else []
+    ), f"{package} with `{source.strip()}`: the contract is {'broken' if broken else 'kept'}"
+
+
+def test_the_test_control_contract_ignores_no_edge():
+    contract = _contract(CONTRACT_NEVER_IMPORTS_TEST_CONTROL)
+    assert _lines(contract, "ignore_imports") == [], "DD-9: the shims' ignores come with the shims"
 
 
 WITHOUT_GENERATE_EXTRA_SOURCES = {

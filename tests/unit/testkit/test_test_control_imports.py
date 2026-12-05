@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-TESTKIT = Path(__file__).resolve().parents[3] / "rdf_persistence" / "testkit"
+TESTKIT = Path(__file__).resolve().parents[3] / "test-control" / "rdf_persistence_test_control"
 GENERATED = "rdf_persistence.testkit.generated.rp_testkit"
 
 # Per module: the non-stdlib modules it may import, and whether each is allowed only inside a function.
 ALLOWED: dict[str, dict[str, bool]] = {
     "run_queue": {},
     "selection_data": {"testmon": True, GENERATED: False},
-    "changed_tests": {GENERATED: False, "rdf_persistence.testkit.selection_data": False},
+    "changed_tests": {GENERATED: False, "rdf_persistence_test_control.selection_data": False},
 }
 
 

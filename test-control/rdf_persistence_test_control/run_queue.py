@@ -1,12 +1,12 @@
 """Queue heavy test runs on the machine and size their workers.
 
-Run as ``uv run python -m rdf_persistence.testkit.run_queue -- <command...>``: shares the machine's
+Run as ``uv run python -m rdf_persistence_test_control.run_queue --<command...>``: shares the machine's
 core slots (files under the folder of ``$XDG_CACHE_HOME/meaningfy/pytest.lock``, or of
 ``TEST_QUEUE=<path>``; ``TEST_QUEUE=off`` for none), takes the working folder's lock, replaces the
 argument ``@workers`` by the worker count, and execs the command with the folder and slot
 descriptors inherited, so they live exactly as long as the command's process. Knobs:
 ``TEST_QUEUE_SLOTS``, ``TEST_QUEUE_MB``, ``TEST_QUEUE_CORES``, ``PYTEST_WORKER_MB``.
-``python -m rdf_persistence.testkit.run_queue --workers`` prints the count. See the how-to
+``python -m rdf_persistence_test_control.run_queue --workers`` prints the count. See the how-to
 ``howto/test.adoc``, section *Test control for your project*.
 """
 
@@ -347,7 +347,7 @@ def main(  # noqa: PLR0913 - the config boundary's four seams, as the tests inje
     command = list(argv[1:] if argv[:1] == ["--"] else argv)
     if not command:
         print(
-            "usage: python -m rdf_persistence.testkit.run_queue [--workers | -- <command...>]",
+            "usage: python -m rdf_persistence_test_control.run_queue [--workers | -- <command...>]",
             file=sys.stderr,
         )
         return USAGE_EXIT
