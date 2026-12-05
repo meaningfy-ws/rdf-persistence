@@ -360,6 +360,8 @@ def _value_text(value: object) -> str:
         return "none"
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
+    if isinstance(value, bool):  # as TOML and environment variables write it (DD-6 C-1)
+        return str(value).lower()
     if isinstance(value, str):
         return f"`{value}`"
     return repr(value)

@@ -193,7 +193,7 @@ def test_the_model_table_has_a_row_per_field_with_its_alias_and_flag():
     ("field", "text"),
     [
         (Field(default=3), "3"),
-        (Field(default=True), "True"),
+        (Field(default=True), "true"),
         (Field(default="x"), "`x`"),
         (Field(default=["a", "b"]), "a, b"),
         (Field(), "required"),
