@@ -183,23 +183,32 @@ Each is a todo: what is to be done, and why.
   three spec deltas: signed off on 2026-12-01.
 - [x] **Owner confirms the GitNexus pre-approval** (preamble): HIGH or CRITICAL pre-approved on
   2026-12-01 for in-repository importers, for this change only.
-- [ ] **#629**: when stage 1 merges, comment which items this change closed (the six contracts,
+- [x] **#629** (posted after stage 1): when stage 1 merges, comment which items this change closed (the six contracts,
   the signature test, the packaging test), that the `uml-layers` pin already existed
   (`test_uml_passes_pure.py::test_only_services_import_adapters_never_the_reverse`), and that the
   rest goes to the review-floor sweep. Why: DEC-5 splits the issue.
 - [ ] **Review-floor sweep**: the lead checks that its change takes #629's counting test, Structure
   and Docs items (`models/dump.py` included). Why: DEC-5 leaves them there; unclaimed, they are lost.
-- [ ] **Follow-up issues F1 to F7** ([design.md#follow-ups](design.md#follow-ups)): open one issue
+  Checked 2026-12-05: `review-floor-sweep` (archived 2026-12-02) explicitly left #629 out (its
+  proposal, No-gos), so these converter items (`uml/`) are unclaimed; #629 stays open and holds them.
+  To do: give them a change of their own (SMALL, the converter), or fold them into the next change
+  that edits `uml/`.
+- [x] **Follow-up issues F1 to F7** ([design.md#follow-ups](design.md#follow-ups)): open one issue
   each, in DEC-7's order (confirmed by the owner on 2026-12-01). Why: #630 asks for "one or more
-  OpenSpec changes"; this change installs the list they empty.
+  OpenSpec changes"; this change installs the list they empty. Done 2026-12-05: F1 and F2 are the
+  planned changes `split-the-session` (B4) and `split-the-api-kit` (B6); F3 to F7 are #818 to #822.
+  #695 and #698, which the backlog had folded here, were commented to F3 (#818) and B6.
 - [ ] **Consumer trace (D-12)**: tell the first consumer's maintainers the release that carries
   stage 3: `JwksTokenVerifier`'s `iris` is required (they already pass it) and the moved deep
-  paths. Why: RISK-2, RISK-6.
+  paths. Why: RISK-2, RISK-6. The note is drafted (2026-12-05); the owner chooses its channel and
+  sends it with the release that carries stage 3 (the first after 0.30.0).
 - [ ] **skillery-feedback (optional)**: cosmic-python places abstractions in `adapters/`, this
   repository keeps Protocols in `services/` (DEC-9; already noted as S8-S4 of
   `uml-converter-followups`). Why: the skill and the repository disagree.
-- [ ] **#630**: when stage 3 merges, comment the follow-up issue numbers and let the PR close it.
-- [ ] **`tenant-prefix-registry`'s structure debt** (its full review, under the floor; archived
+- [x] **#630**: when stage 3 merges, comment the follow-up issue numbers and let the PR close it.
+  Done 2026-12-05: commented and closed by the lead (the PR referenced it without closing it).
+- [x] **`tenant-prefix-registry`'s structure debt** (carried by `split-the-api-kit`, B6, whose
+  PLAN names `prefix_routes.py`, `read_model` and `declares_prefixes`) (its full review, under the floor; archived
   `2026-12-02-tenant-prefix-registry`, `design.md` DD-12, DD-13): when `router.py` and `openapi.py`
   are split, move `read_model` out of `router.py` so `api/entrypoints/prefix_routes.py` imports it at
   the top (today a local import hides a cycle); make public, or move into the split's route-docs
