@@ -39,3 +39,5 @@ Each finding was checked against the PLAN or the repository before it was fixed.
 | 7 | `scenario-map` recipe and `--base` | 1.3 names the recipe; 2.2 drops `--base` |
 | 8 | Tasks not deep-linked; "a copy" vague | tasks link each D-n; 1.4 runs on `tmp_path` copies only |
 | 9 | One worked example | Example 2 (feature table and a kept hand row) |
+
+Scenarios signed off by the owner, 2026-12-05 (delta spec and design.md TC-1 to TC-12).
