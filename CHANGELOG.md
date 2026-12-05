@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-05
+
 ### Added
 - **`rp-uml2linkml --compare FOLDER`, a drift check for CI** (`generator-boundary`, stage 3, D-9,
   DEC-8). It converts, writes nothing and prints `missing`, `changed` or `extra` with the path of
@@ -35,6 +37,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `READ_STORED`, `READ_ROOT_VALUES`, `READ_ROOT_TEXTS`, `READ_NAMED_KEYS`, `READ_GRAPHS_WITH`, `MATCHES` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.outbox.<name>` for `READ_ACTIVITIES`, `READ_PENDING`, `READ_RELAYED`, `READ_RELAYED_AT`, `MARK_ACTIVITY` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.loaded_graphs.<name>` for `MARK_LOAD`, `OWNED_ELSEWHERE`, `READ_LOADED` (moved in stage 3, not listed then)
+
+### Deprecated
+- **The hand-written roles and workflow files beside the schema are read until 0.35.0**, not
+  0.34.0 as 0.33.0 announced (`generator-boundary`): the removal of that path, and of the
+  `schema_structure` shim, did not land in this release. Move their content into the
+  annotations before 0.35.0.
 
 ### Fixed
 - **Security: creating a tenant is bounded by the agent's ceiling** (`enforcement-in-the-core`,
@@ -1929,7 +1937,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...v0.31.0

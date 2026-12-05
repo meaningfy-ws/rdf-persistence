@@ -237,7 +237,7 @@ Never edit these files: change the annotation and generate again.
 *Hand-written files (deprecated).* A root schema without the annotation, with a hand-written
 `<root name>.roles.yaml` or `*.workflow.yaml` beside it (or `workflows/*.workflow.yaml`), is still
 read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. The files are
-read until 0.34.0; move their content into the annotation before then. With the annotation and a
+read until 0.35.0; move their content into the annotation before then. With the annotation and a
 hand-written file of the same kind beside the schema, the run fails and names both: delete the file.
 
 [#reference]
