@@ -250,6 +250,8 @@ def remove_parts(
 def registry_entries(
     tenant: str, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
 ) -> list[RegistryEntry]:
+    """The registry entries a commit of the root ``iri`` writes: its graph's (unless the root is the
+    tenant's, whose graph is meta) and one per graph loaded for it."""
     loaded = [
         RegistryEntry(graph=str(g), kind=RegistryKind.LOADED_GRAPH, owned_by=iri)
         for g in loaded_graphs

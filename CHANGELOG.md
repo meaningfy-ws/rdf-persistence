@@ -10,6 +10,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- **`persistence/services/session.py` holds only the face** (`split-the-session`, stage 4):
+  `Session` and `open_session`, and every root name, are unchanged. These deep paths moved:
+  - `rdf_persistence.persistence.services.session.Transaction` → `rdf_persistence.persistence.services.transaction.Transaction`
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.write_request.<name>` for `START`, `RELEASE`, `REPLACE`, `REMOVE`, `CONFIRM`, `ID_TAKEN`, `READ_VERSIONS` (moved in stage 1, not listed then)
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.stored_triples.<name>` for `commit_marker_triples`, `marker_triples` (moved in stage 1, not listed then)
+  - `rdf_persistence.persistence.services.session.Node` → `rdf_persistence.persistence.services.guard_port.Node` (moved in stage 2, not listed then)
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `READ_STORED`, `READ_ROOT_VALUES`, `READ_ROOT_TEXTS`, `READ_NAMED_KEYS`, `READ_GRAPHS_WITH`, `MATCHES` (moved in stage 3, not listed then)
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.outbox.<name>` for `READ_ACTIVITIES`, `READ_PENDING`, `READ_RELAYED`, `READ_RELAYED_AT`, `MARK_ACTIVITY` (moved in stage 3, not listed then)
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.loaded_graphs.<name>` for `MARK_LOAD`, `OWNED_ELSEWHERE`, `READ_LOADED` (moved in stage 3, not listed then)
+
 ## [0.33.0] - 2026-12-05
 
 ### ⚠ BREAKING

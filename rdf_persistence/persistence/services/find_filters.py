@@ -30,6 +30,8 @@ def filters(equals: dict[str, object]) -> list[Filter]:
 
 
 def filter_of(name: str, item: object) -> Filter:
+    """The filter of one value of the slot ``name``: absence for ``None``, a substring for a
+    ``Contains``, else the value's lexical form."""
     if item is None:
         return Filter(slot=name, value="", absent=True)
     if isinstance(item, Contains):
