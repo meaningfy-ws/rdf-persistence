@@ -146,7 +146,8 @@ async def tenant_of(client: httpx.AsyncClient, headers: dict[str, str]) -> str:
     return made.headers["location"]
 
 
-@pytest.mark.timeout(600)
+@pytest.mark.slow
+@pytest.mark.timeout(600)  # one POST of 1,000 chapters takes about two minutes (DD-4)
 async def test_the_shacl_share_of_a_book_write(toy: ToyService, validate_spy: Spy) -> None:
     """TC-1.1a: one row per size; at 100 chapters the validation is at most half the request."""
     shares: dict[int, float | None] = {}
