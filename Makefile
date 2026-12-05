@@ -324,7 +324,7 @@ test-generator: ## Run the generator's own tests (tests/generator, unit, feature
 
 test-generator-ci: ## Run shard GROUP of GENERATOR_SPLITS of the generator's tests, slow ones included, without the floor (PR workflow "generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running generator tests, group $(GROUP)$(END_BUILD_PRINT)"
-	@ COVERAGE_FILE=.coverage.generator.$(GROUP) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) --splits $(GENERATOR_SPLITS) --group $(GROUP) --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-generator-$(GROUP).xml
+	@ COVERAGE_FILE=.coverage.generator.$(GROUP) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) --splits $(GENERATOR_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-generator-$(GROUP).xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests, group $(GROUP), passed$(END_BUILD_PRINT)"
 
 coverage-combine-generator: ## Combine the coverage data of the generator shards and check the 80 % floor over rdf_persistence_generation

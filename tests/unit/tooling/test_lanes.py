@@ -627,7 +627,10 @@ def test_the_full_suite_runs_nightly_and_by_hand() -> None:
 
     assert sorted(_triggers(nightly)) == ["schedule", "workflow_dispatch"]
     assert sorted(_jobs(nightly)) == [
+        "durations",
         "example-release",
+        "feature",
+        "feature-shard",
         "sonar",
         "test-generator",
         "unit",
@@ -640,7 +643,7 @@ def test_a_scheduled_nightly_run_checks_out_develop() -> None:
     nightly = _workflow("nightly.yaml")
     ref = "ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
 
-    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 5
+    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 8
 
 
 def _ci_job(name: str) -> str:

@@ -122,7 +122,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.3-b | a matrix of 2 groups with `FEATURE_SPLITS = 3` | red, naming both numbers |
   | 1.3-c | a step `run: uv run pytest` | red, naming the step |
 
-- [ ] 1.4 Nightly durations and the cache ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-4,
+- [x] 1.4 Nightly durations and the cache ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-4,
   DEC-8), after 1.2 and 1.5. Files: `.github/workflows/nightly.yaml`, `ci.yaml`, B1's
   `generator.yaml` and `Makefile` `test-generator-ci`, `tests/unit/tooling/test_ci_workflows.py`.
   - Every sharded job (nightly unit and feature, PR feature, PR generator) runs

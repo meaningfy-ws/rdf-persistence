@@ -213,3 +213,218 @@ def test_each_feature_make_target_the_pr_gate_calls_exists(target: str) -> None:
 
     assert f"make {target}" in runs, f"ci.yaml does not call {target}"
     assert re.search(rf"^{target}:", MAKEFILE, re.MULTILINE), f"the Makefile has no {target}"
+
+
+RESTORE = "actions/cache/restore"
+SAVE = "actions/cache/save"
+DURATIONS_KEY = "test-durations-${{ github.run_id }}"
+DURATIONS_JOB = "durations"
+DURATIONS_NEEDS = ["unit-shard", "feature-shard", "test-generator"]
+
+
+def uses_of(step: dict, action: str) -> bool:
+    return step.get("uses", "").startswith(action)
+
+
+def is_sharded(job: dict) -> bool:
+    return "group" in job.get("strategy", {}).get("matrix", {})
+
+
+def restore_problems(workflow: dict) -> list[str]:
+    """The sharded jobs (a `matrix.group`) that do not restore the durations before their make step."""
+    problems = []
+    for name, job in workflow["jobs"].items():
+        if not is_sharded(job):
+            continue
+        steps = job["steps"]
+        restores = [i for i, step in enumerate(steps) if uses_of(step, RESTORE)]
+        makes = [i for i, step in enumerate(steps) if step.get("run", "").startswith("make ")]
+        if not restores:
+            problems.append(f"{name}: no durations restore")
+        elif makes and restores[0] > makes[0]:
+            problems.append(f"{name}: the restore comes after make (order)")
+    return problems
+
+
+def upload_problems(workflow: dict) -> list[str]:
+    """The durations uploads that would be skipped when their shard fails."""
+    return [
+        f"{name}: the durations upload lacks `if: always()`"
+        for name, job in workflow["jobs"].items()
+        for step in job["steps"]
+        if uses_of(step, "actions/upload-artifact")
+        and step["with"]["name"].startswith("durations-")
+        and step.get("if") != "always()"
+    ]
+
+
+def durations_job_problems(workflow: dict) -> list[str]:
+    """What is wrong with the job that merges the shards' durations and saves them."""
+    job = workflow["jobs"].get(DURATIONS_JOB)
+    if job is None:
+        return [f"no job {DURATIONS_JOB}"]
+    needs = job.get("needs", [])
+    needs = [needs] if isinstance(needs, str) else needs
+    problems = [f"{DURATIONS_JOB} does not need {n}" for n in DURATIONS_NEEDS if n not in needs]
+    if job.get("if") != "${{ !cancelled() }}":
+        problems.append(f"{DURATIONS_JOB} lacks `if: !cancelled()`")
+    steps = job["steps"]
+    restore = next((i for i, s in enumerate(steps) if uses_of(s, RESTORE)), None)
+    combine = next(
+        (i for i, s in enumerate(steps) if s.get("run") == "make durations-combine"), None
+    )
+    if combine is None:
+        problems.append(f"{DURATIONS_JOB} does not run make durations-combine")
+    elif restore is None or restore > combine:
+        problems.append(f"{DURATIONS_JOB}: the restore must come before the combine")
+    saves = [s for s in steps if uses_of(s, SAVE)]
+    if not any(s["with"].get("key") == DURATIONS_KEY for s in saves):
+        problems.append(f"{DURATIONS_JOB} does not save under the run-id key")
+    return problems
+
+
+def a_sharded(steps: list[dict]) -> dict:
+    return {"jobs": {"shard": {"strategy": {"matrix": {"group": [1]}}, "steps": steps}}}
+
+
+A_RESTORE = {"uses": "actions/cache/restore@v4"}
+A_MAKE = {"run": "make test-unit-ci GROUP=1"}
+
+
+@pytest.mark.parametrize(
+    ("steps", "expected"),
+    [
+        ([A_RESTORE, A_MAKE], []),
+        ([A_MAKE], ["shard: no durations restore"]),  # TC 1.4-a
+        ([A_MAKE, A_RESTORE], ["shard: the restore comes after make (order)"]),  # TC 1.4-b
+    ],
+    ids=["restore first", "no restore", "restore after make"],
+)
+def test_a_sharded_job_restores_the_durations_before_it_runs_make(steps, expected) -> None:
+    assert restore_problems(a_sharded(steps)) == expected, "restore, then make"
+
+
+def an_upload(**extra) -> dict:
+    return {"uses": "actions/upload-artifact@v4", "with": {"name": "durations-unit-1"}, **extra}
+
+
+@pytest.mark.parametrize(
+    ("step", "expected"),
+    [
+        (an_upload(**{"if": "always()"}), []),
+        (an_upload(), ["shard: the durations upload lacks `if: always()`"]),  # TC 1.4-c
+    ],
+    ids=["always", "only on success"],
+)
+def test_a_durations_upload_runs_even_when_the_shard_fails(step, expected) -> None:
+    assert upload_problems(a_sharded([step])) == expected, "a failed shard still uploads"
+
+
+def a_durations_job(**changes) -> dict:
+    job = {
+        "needs": DURATIONS_NEEDS,
+        "if": "${{ !cancelled() }}",
+        "steps": [
+            A_RESTORE,
+            {"run": "make durations-combine"},
+            {"uses": "actions/cache/save@v4", "with": {"key": DURATIONS_KEY}},
+        ],
+        **changes,
+    }
+    return {"jobs": {DURATIONS_JOB: job}}
+
+
+@pytest.mark.parametrize(
+    ("workflow", "expected"),
+    [
+        (a_durations_job(), []),
+        (
+            a_durations_job(**{"if": "success()"}),
+            ["durations lacks `if: !cancelled()`"],
+        ),  # TC 1.4-c
+        (
+            a_durations_job(needs=["unit-shard"]),
+            ["durations does not need feature-shard", "durations does not need test-generator"],
+        ),
+        (
+            a_durations_job(steps=[{"run": "make durations-combine"}, A_RESTORE]),
+            [
+                "durations: the restore must come before the combine",
+                "durations does not save under the run-id key",
+            ],
+        ),
+        ({"jobs": {}}, ["no job durations"]),
+    ],
+    ids=["complete", "no cancelled guard", "missing needs", "restore late, no save", "no job"],
+)
+def test_the_durations_job_merges_after_every_lane_and_saves(workflow, expected) -> None:
+    assert durations_job_problems(workflow) == expected, "the durations job's shape"
+
+
+@pytest.mark.parametrize("file", ["nightly.yaml", "ci.yaml", "generator.yaml"])
+def test_every_sharded_job_restores_the_newest_durations_before_it_splits(file: str) -> None:
+    workflow = load_workflow(file)
+
+    assert restore_problems(workflow) == [], f"{file}: a shard splits on stale durations"
+    for name, job in workflow["jobs"].items():
+        for step in job["steps"]:
+            if uses_of(step, RESTORE):
+                assert step["with"] == {
+                    "path": ".test_durations",
+                    "key": DURATIONS_KEY,
+                    "restore-keys": "test-durations-",
+                }, f"{file}: {name} restores the wrong cache"
+
+
+def test_the_nightly_shards_every_lane_and_records_each_one() -> None:
+    workflow = load_workflow("nightly.yaml")
+    runs = {
+        name: [s["run"] for s in job["steps"] if "run" in s]
+        for name, job in workflow["jobs"].items()
+    }
+    sharded = sorted(name for name, job in workflow["jobs"].items() if is_sharded(job))
+    unit = "make test-unit-ci GROUP=${{ matrix.group }} STORE_DURATIONS=unit-${{ matrix.group }}"
+    feature = (
+        "make test-feature-ci GROUP=${{ matrix.group }} STORE_DURATIONS=feature-${{ matrix.group }}"
+    )
+
+    assert sharded == ["feature-shard", "unit-shard"], "the nightly shards unit and feature"
+    assert unit in runs["unit-shard"], "unit shards record"
+    assert feature in runs["feature-shard"], "feature shards record"
+    assert runs["feature"] == ["make coverage-combine-feature"], "the feature floor is combined"
+    assert "make test-generator STORE_DURATIONS=generator" in runs["test-generator"], (
+        "the generator lane records"
+    )
+
+
+def test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them() -> None:
+    workflow = load_workflow("nightly.yaml")
+    names = {
+        step["with"]["name"]
+        for job in workflow["jobs"].values()
+        for step in job["steps"]
+        if uses_of(step, "actions/upload-artifact")
+        and step["with"]["name"].startswith("durations-")
+    }
+    download = next(
+        step
+        for step in steps_of(workflow, DURATIONS_JOB)
+        if uses_of(step, "actions/download-artifact")
+    )
+
+    assert names == {
+        "durations-unit-${{ matrix.group }}",
+        "durations-feature-${{ matrix.group }}",
+        "durations-generator",
+    }, "each lane uploads its durations"
+    assert upload_problems(workflow) == [], "a failed shard still uploads its durations"
+    assert durations_job_problems(workflow) == [], "the durations job merges and saves"
+    assert download["with"] == {
+        "pattern": "durations-*",
+        "merge-multiple": True,
+        "path": "temp/durations/",
+    }, "it merges the lanes' durations"
+
+
+def test_every_run_step_of_the_nightly_is_a_make_target() -> None:
+    assert run_step_problems(load_workflow("nightly.yaml")) == [], "nightly.yaml runs a tool"

@@ -90,6 +90,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - name: Restore the newest durations
+        uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
       - run: make test-feature-ci GROUP=${{ matrix.group }}
 
       - name: Upload the shard's coverage data and results
