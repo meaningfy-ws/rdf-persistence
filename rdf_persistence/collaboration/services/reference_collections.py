@@ -321,7 +321,7 @@ class ReferenceCollections:
                 continue
             iri = str(head.head_iri)
             try:
-                graph, _, version = await self._session.get_graph(iri)
+                graph, _, version = await self._session.stored_graph(iri)
             except NotFound:  # went since the heads were read: nothing to check or rely on
                 continue
             if {str(c) for c in graph.objects(URIRef(iri), v.MEMBER_CLASS)} != {

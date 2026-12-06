@@ -96,6 +96,15 @@ class AccessPolicy:
             slot_rules=SlotRules.of(self._declared_slots, view),
         )
 
+    @property
+    def has_slot_rules(self) -> bool:
+        """False when no slot is protected (no rules, or not resolved yet), so a read can return at once."""
+        return self._slot_rules.any
+
+    def protected_predicates(self, class_iri: str) -> frozenset[str]:
+        """Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles)."""
+        return frozenset(self._slot_rules.protected(class_iri))
+
     def decide(
         self,
         caller: VerifiedCaller,

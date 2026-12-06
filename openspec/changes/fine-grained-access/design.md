@@ -536,6 +536,13 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   **1.3b** (after the coordinator's notice) re-points the `api/` and `mapper.py` callers and adds
   the `kit_wiring.py` call (DD-10). The stage's PR holds all three, so `develop` never has the
   filter without every internal read re-pointed (DD-3 holds).
+- **DD-12 (D-4) Reads count no relation roles.** `CallerGuard.visible` is synchronous and asks
+  `hidden_predicates` without `relations`: a caller whose slot role comes only from a relation
+  (an assignee role) sees that slot hidden on reads. Conservative (it hides more); the commit check
+  (D-6) still counts relations. Revisit if a consumer protects a slot for an assignee role.
+- **DD-13 (1.3a) The policy exposes its rules to the guard.** `AccessPolicy.has_slot_rules` and
+  `protected_predicates(class_iri)` are added so `CallerGuard` reads the resolved rules without
+  reaching into `SlotRules`.
 - **DD-9 (stage 1) Tester.** The PLAN has no `## Invariants`; stage 1 is a security boundary
   (RISK-3), so the lead asks for the adversarial tester once, right after task 1.3's commit
   (riskiest: 1.3, the read filter every surface relies on).

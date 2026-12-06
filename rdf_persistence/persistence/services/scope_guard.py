@@ -7,7 +7,7 @@ out of every listing before it is paged. The commit's change (``CommitChange``, 
 generated model of ``rp_persistence_services``.
 """
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Iterable, Sequence
 from contextlib import AbstractContextManager
 from typing import Protocol
 
@@ -41,6 +41,19 @@ class ScopeGuard(Protocol):
 
     def hidden(self) -> frozenset[str]:
         """The graphs of the aggregates a listing leaves out, before it is paged."""
+        ...
+
+    def visible(self, root: str, graph: Graph) -> Graph:
+        """``graph``, the stored triples of the aggregate ``root``, without what the caller may not read.
+
+        Protected slots the caller holds no role for are dropped, and the parts only they reached;
+        the tracking statements stay. ``graph`` itself comes back when nothing is hidden or the task
+        is trusted.
+        """
+        ...
+
+    def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
+        """Whether ``predicate`` is a protected slot the caller may not read in any of ``class_iris``."""
         ...
 
     def require_listing(self) -> None:

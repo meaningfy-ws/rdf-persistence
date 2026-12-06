@@ -2012,6 +2012,13 @@ tests/unit/access/test_caller_guard.py::test_an_application_guard_holds_no_roles
 tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_hidden_slot_takes_its_owned_parts_with_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_policy_without_slot_rules_returns_the_same_graph,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_predicate_is_refused_when_hidden_in_any_class,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_protected_slot_is_left_out_for_a_caller_without_its_roles,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_trusted_block_sees_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_the_application_guard_hides_every_protected_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_the_version_and_bookkeeping_are_kept,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_jwks.py::test_a_broken_discovery_document_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_burst_of_unknown_kids_refreshes_once,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_jwks.py::test_a_cooldown_longer_than_the_ttl_is_refused_naming_both,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
@@ -5701,7 +5708,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_36_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_37_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_graphs_with.py::test_an_object_narrows_the_aggregates,capability,rp-aggregate-store,,,high,marker
@@ -5954,6 +5961,10 @@ tests/unit/persistence/test_session_updates.py::test_replace_of_a_graph_without_
 tests/unit/persistence/test_session_updates.py::test_replace_runs_only_when_the_guard_matches,requirement,rp-aggregate-store,Stale writes are refused,,high,marker
 tests/unit/persistence/test_session_updates.py::test_replace_stores_blank_node_statements_once_though_the_guard_matches_many_rows,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_updates.py::test_without_bookkeeping_drops_only_the_statements_about_the_graph_that_the_session_writes,requirement,rp-metamodel,Write tracking is stated about the graph,,high,marker
+tests/unit/persistence/test_session_visible.py::test_a_reader_is_not_shown_a_protected_slot_and_a_librarian_is,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_an_unguarded_session_and_a_trusted_block_read_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_stored_graph_is_unfiltered_but_checks_the_aggregate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_the_version_and_graph_iri_are_the_same_for_every_reader,requirement,rp-access,Accepted disclosures are stated,,high,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_graph_is_put_to_the_subclass_path_as_turtle_under_a_graph_parameter,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_query_goes_to_the_subclass_path_as_sparql_query_text,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_refused_query_says_so_in_the_name_of_the_service,capability,rp-aggregate-store,,,medium,marker

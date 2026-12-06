@@ -1,11 +1,11 @@
 """The guard port on the scope: what a session asks it, and when it does not (enforcement-in-the-core D-4, DD-22, DD-23)."""
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
 
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -78,6 +78,12 @@ class RecordingGuard:
     def hidden(self) -> frozenset[str]:
         self.calls.append(("hidden",))
         return self.hides
+
+    def visible(self, root: str, graph: Graph) -> Graph:
+        return graph
+
+    def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
+        return False
 
     def require_listing(self) -> None:
         self.calls.append(("require_listing",))

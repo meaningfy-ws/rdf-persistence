@@ -172,6 +172,24 @@ class Session:
         The graph IRI is where the tracking statements are made (PD-7); hand it to
         ``Mapper.from_graph``.
 
+        Outside a trusted block, a session with a guard returns the graph through ``guard.visible``:
+        the protected slots the caller may not read, and the parts only they reach, are left out; the
+        graph IRI and the version are the same for every caller.
+
+        Raises:
+            NotFound: The aggregate has no graph.
+            DatabaseGone: The tenant database does not exist.
+        """
+        graph, graph_iri, version = await self._reads.get_graph(iri)
+        guard = self._scope.checking
+        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+
+    async def stored_graph(self, iri: str) -> Stored:
+        """As ``get_graph``, whatever the caller may not read left in.
+
+        The toolkit's own read for its checks (a version, a state, a comment's target); the aggregate
+        check is kept. Never the source of a surface's answer: that is ``get_graph`` (DD-2).
+
         Raises:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.

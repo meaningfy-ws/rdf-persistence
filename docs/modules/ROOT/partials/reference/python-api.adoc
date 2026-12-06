@@ -32,6 +32,10 @@ with_rules(rules: AccessRules) -> AccessPolicy
 with_iris(iris: Iris) -> AccessPolicy
 # The same policy with its declared slot rules resolved against ``view``; this object is unchanged.
 with_slot_rules(view: SchemaView) -> AccessPolicy
+# False when no slot is protected (no rules, or not resolved yet), so a read can return at once.
+has_slot_rules  (property)
+# Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
+protected_predicates(class_iri: str) -> frozenset[str]
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
@@ -3358,6 +3362,8 @@ now() -> datetime
 assignees(root: str) -> frozenset[str]
 # ``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping, the IRI of the named graph that holds them, and its version token.
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
+# As ``get_graph``, whatever the caller may not read left in.
+stored_graph(iri: str) -> tuple[Graph, URIRef, str]
 # The triples of the aggregates of one page of a listing, and the size of the whole listing.
 page(plan: ListPlan) -> Graph
 # What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
