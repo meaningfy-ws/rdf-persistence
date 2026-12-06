@@ -10,7 +10,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
 )
 from rdf_persistence.persistence.services.search_query import search_query
-from rdf_persistence.testkit.search_conformance import (
+from rdf_persistence.testkit.search_seed import (
     BOOK,
     BOOK_ROWS,
     DESCRIPTION,

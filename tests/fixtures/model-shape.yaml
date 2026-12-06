@@ -2281,6 +2281,58 @@
     required: false
     multivalued: false
     range: Principal
+- class_name: SearchHits
+  slots:
+  - name: has_more
+    required: true
+    multivalued: false
+    range: boolean
+  - name: hit_roots
+    required: true
+    multivalued: true
+    range: uri
+- class_name: SearchPage
+  slots:
+  - name: items
+    required: true
+    multivalued: true
+    range: LookupItem
+  - name: next_offset
+    required: false
+    multivalued: false
+    range: integer
+- class_name: SearchPlan
+  slots:
+  - name: hidden_graphs
+    required: false
+    multivalued: true
+    range: uri
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: lookup_rows
+    required: false
+    multivalued: true
+    range: LookupRow
+    alias: rows
+  - name: lookup_types
+    required: false
+    multivalued: true
+    range: uri
+    alias: types
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: search_language
+    required: false
+    multivalued: false
+    range: string
+  - name: search_words
+    required: true
+    multivalued: true
+    range: string
 - class_name: ServiceSettings
   slots:
   - name: base

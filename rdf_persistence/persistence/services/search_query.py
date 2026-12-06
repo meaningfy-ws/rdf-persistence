@@ -23,6 +23,7 @@ from rdf_persistence.core.domain.sparql import (
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     LookupKind,
     LookupRow,
+    SearchHits,
     SearchPlan,
 )
 from rdf_persistence.persistence.services.lookup_query import _key, _label
@@ -72,6 +73,13 @@ def _group(plan: SearchPlan, labels: list[LookupRow]) -> SparqlTerm:
         return SparqlTerm("2")
     every = " && ".join(f"EXISTS {_holds(plan, labels, word)}" for word in plan.search_words)
     return SparqlTerm(f"IF({every}, 1, 2)")
+
+
+def hits_of(roots: list[URIRef], plan: SearchPlan) -> SearchHits:
+    """The page of ``roots``, the query's answer in rank order: ``plan.limit`` of them, and whether one more follows."""
+    return SearchHits(
+        hit_roots=[str(root) for root in roots[: plan.limit]], has_more=len(roots) > plan.limit
+    )
 
 
 def search_query(registry: URIRef, plan: SearchPlan) -> str:

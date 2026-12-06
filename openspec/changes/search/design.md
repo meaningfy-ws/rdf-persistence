@@ -390,3 +390,15 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   `a_label_in_another_language_does_not_rank_first`, for TC-1.2-14, which D-7 did not name.
   (4) Spec markers re-mapped per scenario after `make check-map CHANGE=search` showed the 1.1 and
   1.2 tests marked by requirement or by one scenario only.
+- **DD-5 Repository guards the first full gates caught** (lead, task 1.4; `make check-all` on
+  `a0a82fc20`, 4 failed, `make test-containers` green). The builders' narrow checks never ran
+  these four repository-wide tests: (1) module size: `hard.py` 677 lines over its ceiling 667, so
+  the ceiling is raised to the new count in `test_module_size.py` (the guard allows it in the
+  diff); `sparql_catalogue.py` 308 over the limit 300, a new over-limit module, so its
+  search-only helper code moves into `search_query.py` (the search concern) rather than a new
+  ceiling, and likewise `testkit/search_conformance.py` (307) is split by concern, its seeding and
+  plan helpers apart from the scenario functions; (2) the shape snapshot gains `SearchPlan`, `SearchHits`, `SearchPage`
+  (`make refresh-snapshot`, diff reviewed); (3) `LAYOUT` rows for `api.services.search` and
+  `persistence.services.search_query`; (4) PD-1's test assumed `Book` has no `description`
+  `slot_usage`; task 1.1 authors one (D-1), so the test now asserts that slot_usage holds only the
+  authored `rp_search` annotation, nothing a default added. Its intent is kept.
