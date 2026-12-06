@@ -124,7 +124,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.2-15 | a plan whose rows are all `MARKED` (no label slot readable); two matches | both answered, ordered by IRI; the query parses on both stores (no empty `VALUES`) |
   | TC-1.2-14 | T2 labels `"Desert"@en`, `"Wüste"@de`, definition `"Wüste, desert"@de`; T3 label `"Desert Fox"@de`; word `desert` with language `de`; without a language | T3 (group 1), then T2 (group 2: under `de` its English label is not read); T2 and T3 both group 1, by label: "Desert", "Desert Fox" |
 
-- [ ] 1.3 The service ([D-5](design.md#d-5); DEC-4, DEC-5, DEC-6, DEC-8 to DEC-10), after 1.2.
+- [x] 1.3 The service ([D-5](design.md#d-5); DEC-4, DEC-5, DEC-6, DEC-8 to DEC-10), after 1.2.
   Layer: api services. Files: `api/services/search.py` (new, `words`, `Searches(view, lookups,
   policy)`),
   `api/services/lookup.py` (`classes`, `labelled`, `_label_plan` per D-5, pure refactor),
@@ -237,7 +237,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

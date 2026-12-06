@@ -3028,6 +3028,16 @@ tests/unit/api/test_rule_refusal.py::test_any_other_refusal_is_a_500_internal_er
 tests/unit/api/test_rule_refusal.py::test_any_other_refusal_is_a_500_internal_error_logged_once_with_the_refusal_as_its_exception,scenario,rp-service-api,A consumer rule refuses a write with its own problem,an unregistered problem class,medium,marker
 tests/unit/api/test_rule_refusal.py::test_the_kit_keeps_a_tuple_of_the_classes_given_in_order,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,medium,marker
 tests/unit/api/test_rule_refusal.py::test_the_text_of_a_refusal_is_detail_then_title_then_the_class_name,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,medium,marker
+tests/unit/api/test_searches.py::test_a_book_a_prohibition_hides_is_left_out_and_the_pages_follow_the_rest,scenario,rp-catalogue,Search leaves out what the caller may not read,a hidden book in the search,high,marker
+tests/unit/api/test_searches.py::test_a_description_replaced_is_found_at_once,scenario,rp-catalogue,Search finds aggregates by the words in their text,a search right after a write,high,marker
+tests/unit/api/test_searches.py::test_a_language_is_a_tag,scenario,rp-catalogue,Search finds aggregates by the words in their text,a language narrows the values read,high,marker
+tests/unit/api/test_searches.py::test_a_page_holds_limit_items_and_names_the_next_offset_until_the_last,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
+tests/unit/api/test_searches.py::test_a_page_is_one_to_200_items_within_the_first_1000,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
+tests/unit/api/test_searches.py::test_a_slot_the_caller_may_not_read_is_never_searched,scenario,rp-catalogue,Search leaves out what the caller may not read,a hidden book in the search,high,marker
+tests/unit/api/test_searches.py::test_a_text_is_one_to_200_characters_of_at_most_8_distinct_words,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
+tests/unit/api/test_searches.py::test_a_type_that_is_no_served_path_is_refused_naming_it,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
+tests/unit/api/test_searches.py::test_an_item_has_the_keys_of_a_lookup_item,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/api/test_searches.py::test_words_are_the_distinct_white_space_separated_words_in_text_order,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/api/test_served_components.py::test_a_name_in_two_files_is_an_error_naming_it_and_both_files,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_served_components.py::test_the_application_folder_may_redeclare_a_served_class,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_served_components.py::test_the_served_folders_follow_the_served_schemas,requirement,rp-service-api,The contract is published,,medium,marker
