@@ -2635,6 +2635,11 @@ tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_sor
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_listing_carries_no_cursor,scenario,rp-service-api,A listing pages by cursor,a full-body listing has no cursor,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor,scenario,rp-service-api,A listing pages by cursor,the same query in another order,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,two pages by cursor,high,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_listing_pages_are_found,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_no_listing_page_refers_to_page,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_page_keeps_its_fields,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
 tests/unit/api/test_listing_routes.py::test_a_book_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_listing_routes.py::test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,scenario,rp-service-api,A listing filters through references,a hidden referenced aggregate,high,marker
 tests/unit/api/test_listing_routes.py::test_a_contains_filter_lists_the_books_whose_text_holds_it,scenario,rp-service-api,Listings filter by a case-insensitive substring,a substring in any case,high,marker

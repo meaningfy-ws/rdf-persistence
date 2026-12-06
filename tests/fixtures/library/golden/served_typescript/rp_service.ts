@@ -162,6 +162,18 @@ export interface IriPolicy {
   object_id?: IdSpec;
 }
 
+/** The position of one page in the whole listing, without its items. */
+export interface PagePosition {
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+  /** The cursor of the page that follows; absent when no item follows. */
+  next_cursor?: string;
+}
+
 /** One page of a listing, with the position of the page in the whole listing. */
 export interface Page {
   /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */

@@ -80,7 +80,15 @@ class WriteMethod(str, _Enum):
 
 
 
-class Page(ConfiguredBaseModel):
+class PagePosition(ConfiguredBaseModel):
+    "The position of one page in the whole listing, without its items."
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    next_cursor: _Optional[str] = _Field(default=None, title="Next cursor", description="The cursor of the page that follows; absent when no item follows.")
+
+
+class Page(PagePosition):
     "One page of a listing, with the position of the page in the whole listing."
     items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
     total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
@@ -213,6 +221,7 @@ class PlannedWrite(ConfiguredBaseModel):
 
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
+PagePosition.model_rebuild()
 Page.model_rebuild()
 Filter.model_rebuild()
 Contains.model_rebuild()

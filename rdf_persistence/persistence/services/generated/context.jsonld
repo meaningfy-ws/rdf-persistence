@@ -281,6 +281,9 @@
       "Page": {
          "@id": "Page"
       },
+      "PagePosition": {
+         "@id": "PagePosition"
+      },
       "PlannedWrite": {
          "@id": "PlannedWrite"
       },

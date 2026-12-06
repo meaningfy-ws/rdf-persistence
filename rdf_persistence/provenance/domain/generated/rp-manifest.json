@@ -263,7 +263,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "c167c32bed63b677654b2cfe10ce9527e77a8e55bba40187b3833362a3d13f9c"
+      "sha256": "6f53cacc9d21cdb4114942a22c28f8c8b589d39a275c317a77201ed4d28950a8"
     },
     {
       "path": "rdf_persistence_generation/templating.py",

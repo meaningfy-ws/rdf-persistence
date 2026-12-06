@@ -78,7 +78,7 @@
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "$ref": "#/components/schemas/PagePosition"
                     }
                   ],
                   "properties": {
@@ -2805,7 +2805,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -4613,7 +4613,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -6311,7 +6311,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -7953,7 +7953,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -9560,7 +9560,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -10927,7 +10927,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -12316,7 +12316,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -13725,7 +13725,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -15105,7 +15105,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -16522,7 +16522,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -17928,7 +17928,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -19413,7 +19413,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -20200,7 +20200,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -21590,7 +21590,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -22980,7 +22980,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -24335,7 +24335,7 @@
       "AuditFindingSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24459,7 +24459,7 @@
       "AuditResultSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24547,7 +24547,7 @@
       "AuditSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24660,7 +24660,7 @@
       "AuthorSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24932,7 +24932,7 @@
       "BookCollectionSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -25090,7 +25090,7 @@
       "BookSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -25658,7 +25658,7 @@
       "DisplaySummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26183,7 +26183,7 @@
       "LoanSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26358,7 +26358,7 @@
       "MagazineSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26726,6 +26726,44 @@
         "title": "Page",
         "description": "One page of a listing, with the position of the page in the whole listing."
       },
+      "PagePosition": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "description": "The most objects the page can hold."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent when no item follows."
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "description": "The position of the page's first object in the whole listing."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "description": "The number of objects in the whole listing."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "PagePosition",
+        "description": "The position of one page in the whole listing, without its items."
+      },
       "Pamphlet": {
         "properties": {
           "description": {
@@ -26789,7 +26827,7 @@
       "PamphletSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27297,7 +27335,7 @@
       "ReviewSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27494,7 +27532,7 @@
       "ScanSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27607,7 +27645,7 @@
       "ShelfSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27962,7 +28000,7 @@
       "StudyShelfSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -28251,7 +28289,7 @@
       "TermSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {

@@ -87,18 +87,24 @@ export function memberIdOf(response: Response): string {
   return decodeURIComponent(last);
 }
 
-/** The pages of a cursor-paged listing, one array of items per call. */
-export async function* pages<T>(
+/**
+ * The pages of a cursor-paged listing, one array of items per call. `P` is the page the call
+ * answers, so the yielded array is typed by its `items`; a page without `items`, or an offset
+ * page (`next_offset`), is refused. A page answered without `items` yields an empty array.
+ */
+export async function* pages<
+  P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never },
+>(
   call: (cursor: string | undefined) => Promise<{
-    data?: { items: T[]; next_cursor?: string; next_offset?: never };
+    data?: P;
     error?: unknown;
     response: Response;
   }>,
-): AsyncGenerator<T[]> {
+): AsyncGenerator<NonNullable<P["items"]>> {
   let cursor: string | undefined;
   do {
     const page = orThrow(await call(cursor));
-    yield page.items;
+    yield (page.items ?? []) as NonNullable<P["items"]>;
     cursor = page.next_cursor;
   } while (cursor);
 }

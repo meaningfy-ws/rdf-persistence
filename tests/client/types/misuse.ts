@@ -10,13 +10,14 @@ import {
 } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
 import type { components, paths } from "../paths.js";
 
+type Book = components["schemas"]["Book"];
 type BookSummary = components["schemas"]["BookSummary"];
 
 const api = createRpClient<paths>({ baseUrl: "http://localhost", token: () => "token" });
 const path = { t: "library" };
 
 /** The correct half: create, read, replace, then walk the books listing. */
-export async function correctCalls(): Promise<BookSummary[]> {
+export async function correctCalls(): Promise<Array<Book | BookSummary>> {
   const created = await api.POST("/libraries/{t}/books", {
     params: { path },
     body: { label: "A book" },
@@ -35,12 +36,12 @@ export async function correctCalls(): Promise<BookSummary[]> {
     body: { label: book.label ?? "A book" },
   });
 
-  // TC-1.4-12: `T` infers as `BookSummary` over the `allOf` intersection of the listing page
-  const all: BookSummary[] = [];
+  // TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8)
+  const all: Array<Book | BookSummary> = [];
   for await (const items of pages((cursor) =>
     api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
   )) {
-    const typed: BookSummary[] = items;
+    const typed: Book[] | BookSummary[] = items;
     all.push(...typed);
   }
   return all;

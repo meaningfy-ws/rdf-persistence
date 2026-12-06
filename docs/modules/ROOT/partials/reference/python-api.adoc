@@ -864,11 +864,11 @@ Raises:
 
 class
 
-* `items`: `list[Any]`, required
 * `total`: `int`, required
 * `limit`: `int`, required
 * `offset`: `int`, required
 * `next_cursor`: `str | None`, none
+* `items`: `list[Any]`, required
 * `hidden_count`: `int`, required
 
 
@@ -3272,11 +3272,11 @@ aggregates; none: a ``SparqlCatalogue`` over the store.
 
 class
 
-* `items`: `list[Any]`, required
 * `total`: `int`, required
 * `limit`: `int`, required
 * `offset`: `int`, required
 * `next_cursor`: `str | None`, none
+* `items`: `list[Any]`, required
 
 
 ....

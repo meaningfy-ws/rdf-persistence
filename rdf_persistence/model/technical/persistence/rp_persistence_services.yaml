@@ -25,24 +25,31 @@ classes:
     title: Any
     description: Any value; the slots that range over it hold data the toolkit does not model.
     class_uri: linkml:Any
-  Page:
-    title: Page
-    description: One page of a listing, with the position of the page in the whole listing.
-    class_uri: rp:Page
+  PagePosition:
+    title: Page position
+    description: The position of one page in the whole listing, without its items.
+    class_uri: rp:PagePosition
     slots:
-      - items
       - total
       - limit
       - offset
       - next_cursor
     slot_usage:
-      items:
-        required: true
       total:
         required: true
       limit:
         required: true
       offset:
+        required: true
+  Page:
+    title: Page
+    description: One page of a listing, with the position of the page in the whole listing.
+    class_uri: rp:Page
+    is_a: PagePosition
+    slots:
+      - items
+    slot_usage:
+      items:
         required: true
   Filter:
     title: Filter

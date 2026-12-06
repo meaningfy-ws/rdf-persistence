@@ -145,7 +145,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`anyOf` a full page and `BookSummaryPage`) | compiles; the yielded type is assignable to `Book[] \| BookSummary[]` (an assignment to a declared variable); amended by [DD-8](design.md#delivery-decisions), green after 1.4c |
   | TC-1.4-13 | `misuse.ts`: `pages` given a call whose page has no `items` (a collection-members listing, `CollectionPage`) | `@ts-expect-error` holds |
 
-- [ ] 1.4c Listing pages on `PagePosition` ([DD-8](design.md#delivery-decisions)). Layer: library
+- [x] 1.4c Listing pages on `PagePosition` ([DD-8](design.md#delivery-decisions)). Layer: library
   model and API entrypoints, generator template. Needs 1.4a and 1.4b. Files:
   `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml` (`PagePosition`,
   `Page is_a: PagePosition`) and its regenerated code; `rdf_persistence/api/entrypoints/openapi.py`

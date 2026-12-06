@@ -919,6 +919,9 @@
       "Page": {
          "@id": "Page"
       },
+      "PagePosition": {
+         "@id": "PagePosition"
+      },
       "PendingLoad": {
          "@id": "PendingLoad"
       },
