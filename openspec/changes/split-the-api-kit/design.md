@@ -641,6 +641,21 @@ accept.
   the set; declining needs no frontend change, and it may adopt the family later in its own
   change. Rejected: dropping its route at the upgrade (a frontend change in the same step). The
   toolkit's paths do not move; the consumer's change names this change id (D-12).
+- **DD-19 (stage 4 start, the lead, 2026-12-06):** how stage 4 is built.
+  - Task 4.2 starts in its own worktree (`make generate`) beside 4.1, and rebases onto 4.1's
+    commit before it mounts the route under `declined_routes`.
+  - The `toolkit-route-modules` contract (D-4) grows by task, not in 4.1: import-linter refuses a
+    `forbidden` contract whose source module does not exist. 4.2 adds it with `thread_routes`,
+    4.3 adds `assignee_routes`, stage 5 the other two.
+  - TC-4.1c (a consumer `POST …/comments` after `install_service`) needs the comments route, so
+    it is built in 4.2.
+  - The change's spec has no scenario for a declined `comments` family: TC-4.1b marks the
+    requirement "A consumer may decline a family of toolkit routes".
+  - Serena is rooted at the main checkout: builders read and edit with absolute worktree paths
+    (`develop/agents.adoc#serena-worktree`).
+  - The shadowed-route check is `route_assembly.refuse_shadowed` (public, since `service.py`
+    imports it). Its `declined_routes` hint keys on a route's last segment; each family's task
+    adds its segments (4.3 `assignments`; stage 5 the file routes).
 
 **Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
 
