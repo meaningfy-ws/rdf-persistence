@@ -3,7 +3,7 @@
 ``ServiceKit`` keeps each public name as a delegate. The part reads the kit's public attributes at each call.
 """
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncGenerator, Sequence
 from typing import TYPE_CHECKING, cast
 
 from pydantic import BaseModel
@@ -64,7 +64,7 @@ class KitLookup:
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object
-    ) -> AsyncIterator[M]:
+    ) -> AsyncGenerator[M]:
         """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its
         most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
 
