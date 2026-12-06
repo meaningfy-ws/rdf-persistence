@@ -973,7 +973,16 @@ async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scen
         kit.authorise(checked, scene.book_iri, Action.MODIFY)
 
 
-@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lacks modify cannot create a tenant",
+)
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lists modify may create a tenant",
+)
 def test_require_tenant_creator_holds_the_agent_to_its_ceiling() -> None:
     kit = ToyService().kit
     kit.settings.tenant_creator_roles = ["founder"]

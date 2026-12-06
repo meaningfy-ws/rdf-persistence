@@ -302,7 +302,7 @@ Open when this table was written: stage 3's PR number and its merge (task 3.5), 
 ### Spec deltas, checked against the code
 
 Each requirement and scenario of `specs/` was read against the code and `tests/audit/scenario-map.csv`.
-Every scenario has a test row. Three statements were false or missing and were corrected:
+Every scenario has a test row. Four statements were false or missing and were corrected:
 
 1. `rp-access`, "Access is checked below every surface": the delta said the roots a cascade adds
    need `delete`. The code refuses a cascaded part only on an explicit Prohibition of `delete`
@@ -312,6 +312,10 @@ Every scenario has a test row. Three statements were false or missing and were c
 3. Same requirement: the scenario "a command an observer queues runs checked" was marked by
    `test_checked_bus.py` and named in the scenario map, but absent from the delta (`make check-map`
    reported it as an unknown name); it is now a scenario.
+4. `rp-access`, "Creating a tenant is closed until the consumer names who may": the main spec
+   decides from the caller's global roles alone, but #855 (DD-20) bounds creation by the agent's
+   ceiling too; the delta now modifies the requirement, with three agent scenarios mapped to the
+   #855 tests (epic-end review L2-1).
 
 ### Promised but not delivered
 
