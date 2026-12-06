@@ -137,8 +137,9 @@ override the file lists below where they differ.
   | TC-1.4-8 | librarian writes a membership rule `published = 2020` | `InvalidBody` |
   | TC-1.4-9 | a stored rule on `published` (written before the policy), run by `find` for a reader | `BadQuery` |
 
-- [ ] 1.5 Feature tests through two surfaces ([D-4](design.md#d-4), spec "Protected properties are
-  hidden"). Layer: feature tests. Files: `tests/feature/access/protected_slots_read.feature` (new),
+- [x] 1.5 Feature tests through two surfaces ([D-4](design.md#d-4), spec "Protected properties are
+  hidden"). Layer: feature tests. Files: `tests/feature/protected_slots_read.feature` (new; the
+  feature folder is flat, not `access/`),
   its steps, the slot policy fixture. Every scenario runs through REST (the test client) and through
   `kit.caller_session` directly. Accept: the spec's read scenarios green; for the reader, the body of
   every read path (GET JSON, JSON-LD, Turtle; full listing; summaries; lookup; referrers; members)
