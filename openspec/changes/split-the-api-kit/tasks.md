@@ -99,7 +99,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.4a | `test_api_faces.py`, `test_openapi_snapshot.py` | green |
   | TC-1.4b | `uv run pytest tests/unit/api/test_documents.py` | green unchanged |
 
-- [ ] 1.5 Close stage 1 (lead): if B10's allowed-import test is on `develop`, the six new modules
+- [x] 1.5 Close stage 1 (lead): if B10's allowed-import test is on `develop`, the six new modules
   added to its list (RISK-10); `documents.py`'s ceiling to its measured size (off the list at 300
   or under; [D-6](design.md#d-6)); CHANGELOG ([D-12](design.md#d-12)); `make check-all`; review
   set; checker; PR `refactor: split Documents into parts behind its face`.
@@ -371,7 +371,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 
