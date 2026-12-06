@@ -45,6 +45,8 @@ class ChangeKind(str, _Enum):
     "The aggregate\u0027s stored graph is replaced."
     REMOVED = "removed"
     "The aggregate is removed."
+    CASCADED = "cascaded"
+    "The aggregate is removed because the whole it depends on is; the whole\u0027s right covers it."
 
 
 class ListProjection(str, _Enum):

@@ -146,23 +146,24 @@ async def test_a_removal_tells_the_guard_every_part_it_cascades_to(store):  # TC
         [(_, changes, _)] = guard.commits()
         assert {(c.root, c.kind) for c in changes} == {
             (A1, ChangeKind.REMOVED),
-            (R1, ChangeKind.REMOVED),
-        }, "the whole and its dependent part, both removed"
-        assert ("require_read", R1) in guard.calls, "the part was claimed through the scope (DD-22)"
+            (R1, ChangeKind.CASCADED),
+        }, "the whole removed, its dependent part cascaded (DD-31)"
+        assert ("require_read", R1) not in guard.calls, "the cascade claims a part unchecked"
 
 
-async def test_a_part_the_guard_hides_is_refused_naming_only_the_whole_removed(store):  # DD-29
+async def test_a_part_the_guard_refuses_is_refused_naming_nothing_hidden(store):  # DD-29, DD-31
+    # DD-31: an unreadable part no longer blocks the whole; the commit's guard refuses a part it
+    # prohibits, and the refusal still names no IRI of it.
     async with opened(store) as session:
         a1 = await session.add_graph(A1, audit(A1))
         await session.add_graph(R1, result(R1, A1))
-    guard = RecordingGuard(unreadable=[R1])
+    guard = RecordingGuard(unreadable=[R1], refuses_commit=True)
     async with opened(store, guard=guard) as session:
         updates = len(store.sent("update"))
         with pytest.raises(Forbidden) as refused:
             await session.remove(A1, a1)
-        assert A1 in str(refused.value), "the refusal names the whole removed"
-        assert R1 not in str(refused.value), "and never the hidden part"
-        assert len(store.sent("update")) == updates, "nothing was removed (DD-22)"
+        assert R1 not in str(refused.value), "the refusal never names the hidden part"
+        assert len(store.sent("update")) == updates, "nothing was removed"
 
 
 async def test_a_commit_the_guard_refuses_writes_nothing(store):  # TC-2.1-5

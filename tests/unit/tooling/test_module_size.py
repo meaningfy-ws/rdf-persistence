@@ -34,9 +34,9 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 337,
     "rdf_persistence/collaboration/services/discussion.py": 304,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4
-    "rdf_persistence/collaboration/services/reference_collections.py": 570,
+    "rdf_persistence/collaboration/services/reference_collections.py": 544,  # -26: rule_plan to collection_rules, DD-31
     "rdf_persistence/collaboration/services/workflows.py": 454,
-    "rdf_persistence/collaboration/services/write_guards.py": 470,
+    "rdf_persistence/collaboration/services/write_guards.py": 456,  # -14: CollectionCheck to collection_check, DD-31
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
     "rdf_persistence/migrations/services/migrations.py": 543,

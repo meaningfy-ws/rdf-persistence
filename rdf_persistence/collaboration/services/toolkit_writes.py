@@ -4,8 +4,10 @@ A verb (comment, transition, assign) decides on its own rule, then writes in a b
 trusts; a session with no guard is system reach and has no block.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable, Coroutine
 from contextlib import AbstractContextManager, asynccontextmanager, nullcontext
+from functools import wraps
+from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -33,6 +35,20 @@ def trusted(session: Session, verb: str) -> AbstractContextManager[None]:
     """The block named ``verb`` of the session's guard, or none for a session with no guard."""
     guard = getattr(session, "guard", None)  # the bus's tests publish with a stand-in for a session
     return nullcontext() if guard is None else guard.trusted(verb)
+
+
+def in_system_reach[**P, R](
+    method: Callable[P, Coroutine[Any, Any, R]],
+) -> Callable[P, Coroutine[Any, Any, R]]:
+    """Run the async ``method(self, session, ...)`` in the trusted block of its session: a write rule or
+    validator judges integrity, so its reads see what they saw before the caller's guard (DD-31)."""
+
+    @wraps(method)
+    async def run(*args: P.args, **kwargs: P.kwargs) -> R:
+        with trusted(args[1], "write-rule"):  # type: ignore[arg-type]  # args[1] is the session
+            return await method(*args, **kwargs)
+
+    return run
 
 
 @asynccontextmanager

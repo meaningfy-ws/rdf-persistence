@@ -17,7 +17,9 @@ export type ChangeKind =
   /** The aggregate's stored graph is replaced. */
   | "replaced"
   /** The aggregate is removed. */
-  | "removed";
+  | "removed"
+  /** The aggregate is removed because the whole it depends on is; the whole's right covers it. */
+  | "cascaded";
 
 /** What a page shows of each aggregate it lists. */
 export type ListProjection =

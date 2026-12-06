@@ -51,7 +51,8 @@
       "enum": [
         "created",
         "replaced",
-        "removed"
+        "removed",
+        "cascaded"
       ],
       "title": "ChangeKind",
       "type": "string"

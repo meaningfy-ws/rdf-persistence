@@ -20,6 +20,7 @@ from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
     count,
+    fill_terms,
     fragment,
     join,
     term,
@@ -101,6 +102,29 @@ def referrers_pattern(
         rdf_type=term(RDF.type),
         dependents=_without_dependent_records(dependent_records, n),
         n=n,
+    )
+
+
+# The dependent records of the removed roots: the aggregates a removal drops with them (DD-31).
+_DEPENDENT_RECORDS_OF = """
+SELECT DISTINCT ?record WHERE {
+  VALUES (?type ?link) { $pairs } VALUES ?root { $roots }
+  GRAPH ?g { ?record ?link ?root ; a ?type }
+  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?record }
+}
+"""
+
+
+def dependent_records_query(
+    roots: Sequence[str], registry: URIRef, dependent_records: DependentRecords
+) -> str:
+    """The ``SELECT`` of the records of ``dependent_records`` pairs that point at one of ``roots``."""
+    return fill_terms(
+        _DEPENDENT_RECORDS_OF,
+        v.registry_terms(registry),
+        pairs=pair_values(dependent_records),
+        roots=join(term(URIRef(r)) for r in roots),
+        aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
     )
 
 

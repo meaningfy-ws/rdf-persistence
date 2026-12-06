@@ -1932,11 +1932,12 @@ tests/unit/access/test_access_rules.py::test_each_rule_case,requirement,rp-acces
 tests/unit/access/test_access_rules.py::test_every_rule_of_the_check_has_a_case_that_fires_and_a_case_that_does_not,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_rules.py::test_the_actions_listed_are_those_the_routes_on_the_target_allow,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
 tests/unit/access/test_access_tenant_creation.py::test_a_caller_creates_a_tenant_exactly_when_a_role_or_star_is_listed,requirement,rp-access,Creating a tenant is closed until the consumer names who may,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_cascaded_part_follows_the_whole_unless_prohibited,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_plain_grant_reads_no_assignees,requirement,rp-access,Access is checked below every surface,,high,marker
-tests/unit/access/test_caller_guard.py::test_a_prohibited_part_blocks_the_whole_removal,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_reader_may_not_create,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_relation_role_counts_for_the_assignee_only,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_decides_on_the_application,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_jwks.py::test_a_broken_discovery_document_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
@@ -2141,6 +2142,7 @@ tests/unit/api/test_assignee_release.py::test_the_start_up_release_skips_a_delet
 tests/unit/api/test_batch_refactor_attack.py::test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/api/test_caller_session.py::test_tc243_an_agent_that_may_only_annotate_comments_but_cannot_replace,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc245_the_listing_route_answers_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc247_the_kit_session_is_system_reach,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -5410,7 +5412,7 @@ tests/unit/persistence/test_schema_structure_databases.py::test_the_system_datab
 tests/unit/persistence/test_scope_guard.py::test_a_commit_tells_the_guard_each_root_and_its_kind_before_any_update,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_commit_the_guard_refuses_writes_nothing,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_listing_leaves_out_the_graphs_the_guard_hides,requirement,rp-access,Access is checked below every surface,,high,marker
-tests/unit/persistence/test_scope_guard.py::test_a_part_the_guard_hides_is_refused_naming_only_the_whole_removed,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_part_the_guard_refuses_is_refused_naming_nothing_hidden,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_read_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_removal_tells_the_guard_every_part_it_cascades_to,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_inside_a_trusted_block_no_check_is_called,requirement,rp-access,Access is checked below every surface,,high,marker

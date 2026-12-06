@@ -28,7 +28,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.guard_port import Node
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.persistence.services.referrers import referrer_links
-from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
+from rdf_persistence.persistence.services.session_scope import (
+    CommitRules,
+    SessionScope,
+    cascaded_graph,
+)
 from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
 from rdf_persistence.persistence.services.write_request import (
@@ -194,10 +198,12 @@ class Ledger:
         self.guards.append(at_version(graph, version))
         self.relied[graph] = (str(iri), version)
 
-    def claim(self, iri: str) -> URIRef:
-        """The graph of ``iri``; a second change on the same graph, whatever string type, is refused."""
+    def claim(self, iri: str, *, cascaded: bool = False) -> URIRef:
+        """The graph of ``iri``; a second change on the same graph, whatever string type, is refused.
+
+        A ``cascaded`` part is claimed without the read check (DD-31)."""
         self.require_open()
-        graph = self.scope.graph(iri)
+        graph = cascaded_graph(self.scope, iri) if cascaded else self.scope.graph(iri)
         if graph in self.roots:
             raise ValueError(f"{iri} already has a change in this transaction")
         return graph

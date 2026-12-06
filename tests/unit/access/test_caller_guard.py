@@ -31,6 +31,7 @@ POLICY = AccessPolicy.from_document(
         roles=[
             _definition("editor", [Action.READ, Action.MODIFY, Action.DELETE]),
             _definition("reader", [Action.READ]),
+            _definition("one-editor", [Action.READ, Action.DELETE], RoleLevel.AGGREGATE),
             _definition(
                 "reviewer", [Action.READ, Action.MODIFY], relation=RelationCondition.ASSIGNEE
             ),
@@ -69,19 +70,36 @@ async def test_a_reader_may_not_create():
 
 @pytest.mark.spec("rp-access", "Access is checked below every surface")
 @pytest.mark.parametrize(
-    "access",
+    ("access", "outcome"),
     [
-        held(role("editor"), bans=[ban(Action.DELETE, graph_of(C1))]),  # TC-2.2-2
-        held(role("editor", B1)),  # a part outside the grants: Forbidden, not NotFound (DD-22)
+        (held(role("editor"), bans=[ban(Action.DELETE, graph_of(C1))]), Forbidden),  # TC-2.2-2
+        (
+            held(role("one-editor", graph_of(B1))),
+            None,
+        ),  # no grant on the part: the whole's delete is enough (DD-31)
+        (
+            held(role("editor"), bans=[ban(Action.READ, graph_of(C1))]),
+            None,
+        ),  # a read ban only veils the part
+        (held(role("editor")), None),  # no prohibition: the part follows the whole
     ],
 )
-async def test_a_prohibited_part_blocks_the_whole_removal(access):
-    """TC-2.2-2: the first refusal is raised and it names no hidden part."""
+async def test_a_cascaded_part_follows_the_whole_unless_prohibited(access, outcome):
+    """TC-2.2-2: the first refusal is raised and it names no hidden part (DD-29, DD-31)."""
     guard = CallerGuard(POLICY, caller(), access)
-    changes = [_change(B1, ChangeKind.REMOVED), _change(C1, ChangeKind.REMOVED)]
-    with pytest.raises(Forbidden) as refused:
+    changes = [_change(B1, ChangeKind.REMOVED), _change(C1, ChangeKind.CASCADED)]
+    if outcome is None:
         await guard.require_commit(changes)
-    assert C1 not in str(refused.value), "the refusal quotes the IRI of the part it hides"
+        return
+    with pytest.raises(outcome) as refused:
+        await guard.require_commit(changes)
+    assert str(refused.value) == "delete is not permitted", "the refusal names no part"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_an_application_guard_passes_a_cascaded_part():
+    guard = CallerGuard.application(POLICY, caller("app-editor"))
+    await guard.require_commit([_change(C1, ChangeKind.CASCADED)])
 
 
 @pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")

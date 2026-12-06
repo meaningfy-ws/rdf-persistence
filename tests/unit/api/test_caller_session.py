@@ -10,7 +10,15 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from rdf_persistence import GrantSet, load_role_definitions
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    AgentCeiling,
+    Grant,
+    PolicyDocument,
+)
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.provenance.domain.generated.rp_provenance import Replace
@@ -24,6 +32,7 @@ from tests.events_follow import (
 )
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene, ban_reading
+from tests.toy import ROLES
 from tests.toy_service import DUNE_BODY, ToyService, principal_of
 
 pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surface")
@@ -125,6 +134,38 @@ async def test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book(
     assert entities == [[emma_iri]], (
         "the replay holds the visible book's event, not the hidden one's"
     )
+
+
+def bot_header(scene: Scene) -> str:
+    """The ``Authorization`` header of a token for ada that the agent ``bot`` acts on."""
+    token = scene.service.signer.issue(sub="ada", extra={"act": {"sub": "bot"}})
+    return f"Bearer {token}"
+
+
+async def test_tc243_an_agent_that_may_only_annotate_comments_but_cannot_replace(scene) -> None:
+    kit = scene.service.kit
+    kit.policy = AccessPolicy.from_document(
+        PolicyDocument(
+            roles=load_role_definitions(ROLES),
+            agents=[
+                AgentCeiling(agent=principal_of("bot"), actions=[Action.READ, Action.ANNOTATE])
+            ],
+        )
+    ).with_iris(kit.iris)
+
+    def annotating(held: GrantSet) -> GrantSet:
+        added = Grant(assignee=principal_of("ada"), target=scene.tenant_iri, action=Action.ANNOTATE)
+        return GrantSet(grants=[*(held.grants or []), added])
+
+    await reshape_grants(scene, annotating)
+    checked = await kit.require_aggregate(
+        bot_header(scene), tenant_id(scene), "books", scene.book_iri.rsplit("/", 1)[-1], Action.READ
+    )
+    async with kit.collaboration(checked) as collaboration:
+        assert await collaboration.comment(scene.book_iri, "noted"), "the comment is stored"
+        graph, _, version = await collaboration.session.get_graph(scene.book_iri)
+        with pytest.raises(Forbidden):
+            await collaboration.session.replace_graph(scene.book_iri, list(graph), version)
 
 
 async def test_tc247_the_kit_session_is_system_reach(library, spans) -> None:

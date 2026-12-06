@@ -8,7 +8,7 @@ guards), not LinkML models: P-0007 covers data.
 
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Self
 
@@ -157,6 +157,15 @@ class SessionScope:
     async def put_graph(self, graph: URIRef, data: Graph) -> None:
         """Replace the named graph ``graph`` with ``data``."""
         await self.store.put_graph(self.database, graph, data)
+
+
+def cascaded_graph(scope: SessionScope, iri: str) -> URIRef:
+    """The graph of a part a removal cascades to, claimed without the read check (DD-31).
+
+    Persistence-internal: only the cascade and the commit that follows it use it. The commit's
+    guard still judges the part (``ChangeKind.CASCADED``).
+    """
+    return replace(scope, guard=None).graph(iri)
 
 
 @dataclass(frozen=True)

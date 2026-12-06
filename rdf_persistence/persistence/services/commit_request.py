@@ -31,8 +31,12 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ChangeKind,
     CommitChange,
 )
-from rdf_persistence.persistence.services.referrers import referrer_guards
-from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
+from rdf_persistence.persistence.services.referrers import dependent_records_query, referrer_guards
+from rdf_persistence.persistence.services.session_scope import (
+    CommitRules,
+    SessionScope,
+    cascaded_graph,
+)
 from rdf_persistence.persistence.services.stored_triples import skolemised
 from rdf_persistence.persistence.services.unique_keys import guard, key_conflict, same_value
 from rdf_persistence.persistence.services.write_request import (
@@ -87,7 +91,7 @@ class CommitRequest:
         ):  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
             await self._cascade.expand(
                 set(self._ledger.removed_graphs().values()),
-                lambda part: self._scope.graph(part) in self._ledger.roots,
+                lambda part: cascaded_graph(self._scope, part) in self._ledger.roots,
                 self._remove_read,
             )
             self._cascade.refuse_parts_of_removed(set(self._ledger.removed_graphs().values()))
@@ -134,7 +138,9 @@ class CommitRequest:
             if self._ledger.served is not None:
                 guards.append(fragment(ID_FREE, provenance=provenance, id=id_term))
         if (checking := self._scope.checking) is not None:
-            await checking.require_commit(self._changes())  # a refusal spends no served command
+            await checking.require_commit(
+                await self._changes()
+            )  # a refusal spends no served command
         self._spend_served()
         await self._scope.update(
             request_text(self._scope.registry, self._ledger.marker, guards, operations)
@@ -143,20 +149,29 @@ class CommitRequest:
         if await self._confirmed(confirm, activity) and activity is not None:
             await self._publish(activity)
 
-    def _changes(self) -> list[CommitChange]:
-        """One change per root of the ledger, in its order, for the session's guard (D-4)."""
+    async def _changes(self) -> list[CommitChange]:
+        """One change per root of the ledger, in its order, then one ``CASCADED`` per dependent record
+        the removal drops with its roots, for the session's guard (D-4, DD-31)."""
         removed = self._ledger.removed_graphs()
-        return [
-            CommitChange(
-                root=root,
-                kind=ChangeKind.REMOVED
-                if graph in removed
-                else ChangeKind.CREATED
-                if self._ledger.read_at[graph] is None
-                else ChangeKind.REPLACED,
-            )
+        changes = [
+            CommitChange(root=root, kind=self._kind(graph, removed))
             for graph, root in self._ledger.roots.items()
         ]
+        pairs = self._rules.dependent_records
+        if not removed or not pairs:
+            return changes
+        text = dependent_records_query(sorted(removed.values()), self._scope.registry, pairs)
+        named = set(self._ledger.roots.values())
+        records = sorted({str(row.record) for row in await self._scope.rows(text)} - named)
+        return [*changes, *(CommitChange(root=r, kind=ChangeKind.CASCADED) for r in records)]
+
+    def _kind(self, graph: URIRef, removed: dict[URIRef, str]) -> ChangeKind:
+        """What the commit does to the root of ``graph``; a part the cascade added is ``CASCADED`` (DD-31)."""
+        if graph in removed:
+            if self._cascade.cascaded_whole(removed[graph]) is not None:
+                return ChangeKind.CASCADED
+            return ChangeKind.REMOVED
+        return ChangeKind.CREATED if self._ledger.read_at[graph] is None else ChangeKind.REPLACED
 
     def _spend_served(self) -> None:
         """One command, one commit: the served command is spent as the request is sent (PD-8)."""

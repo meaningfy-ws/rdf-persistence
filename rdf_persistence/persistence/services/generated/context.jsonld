@@ -23,7 +23,8 @@
          "@context": {
             "created": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindCreated",
             "replaced": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindReplaced",
-            "removed": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindRemoved"
+            "removed": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindRemoved",
+            "cascaded": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindCascaded"
          }
       },
       "root": {

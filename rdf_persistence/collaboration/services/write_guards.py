@@ -11,7 +11,6 @@ by trying member classes, the class of a hidden aggregate whose IRI it holds, ne
 
 import collections
 from collections.abc import Collection, Iterable, Mapping, Sequence
-from dataclasses import dataclass
 
 from pydantic import BaseModel
 from rdflib import RDF, Graph, Literal, URIRef
@@ -24,6 +23,8 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     run_aggregate_validators,
     run_delete_validators,
 )
+from rdf_persistence.collaboration.services.collection_check import CollectionCheck, exact_heads
+from rdf_persistence.collaboration.services.collection_rules import rule_plan
 from rdf_persistence.collaboration.services.reference_collections import (
     COLLECTION_MIXIN,
     accepted_members,
@@ -31,8 +32,8 @@ from rdf_persistence.collaboration.services.reference_collections import (
     collection_classes,
     decode_collection,
     outside_member_class,
-    rule_plan,
 )
+from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
@@ -77,23 +78,6 @@ def _walk_from(
     return frozenset(reached), None
 
 
-def _exact_heads(own: str, heads: Iterable[AggregateHead]) -> list[AggregateHead]:
-    """The ``heads`` stored with exactly the class whose IRI is ``own``."""
-    return [h for h in heads if own in h.head_types]
-
-
-@dataclass(frozen=True)
-class _CollectionCheck:
-    """What is known when the check of a collection starts (review-floors PD-5)."""
-
-    session: Session
-    iri: str
-    name: str
-    collection: ReferenceCollection
-    context: GuardContext
-    adding: bool
-
-
 class WriteGuards:
     """The checks of the writes of one schema, built once and shared by every session."""
 
@@ -115,6 +99,7 @@ class WriteGuards:
         self._collections = collection_classes(mapper.view)
         self._workflows = workflows
 
+    @in_system_reach
     async def prepare(  # noqa: PLR0913 - the WriteGuard port's signature (nested-collections PD-5)
         self,
         session: Session,
@@ -144,7 +129,7 @@ class WriteGuards:
         if name is not None:
             decoded = self._decoded(name, iri, graph)
             await self._check_collection(
-                _CollectionCheck(session, iri, name, decoded, context, adding=stored is None)
+                CollectionCheck(session, iri, name, decoded, context, adding=stored is None)
             )
         if self._workflows is not None:
             triples = await self._workflows.keep_state(
@@ -153,6 +138,7 @@ class WriteGuards:
         await self._run_aggregate_validators(session, iri, triples, stored, context)
         return triples
 
+    @in_system_reach
     async def prepare_remove(
         self, session: Session, iri: str, if_version: str, *, context: GuardContext
     ) -> None:
@@ -252,7 +238,7 @@ class WriteGuards:
             # the generated class (or the mapper) refuses the triples; its text names internals
             raise InvalidBody(f"the triples of {iri} are not those of a {name}") from error
 
-    async def _check_collection(self, check: _CollectionCheck) -> None:
+    async def _check_collection(self, check: CollectionCheck) -> None:
         collection = check.collection
         if not check.adding:
             await self._check_held_member_class(check)
@@ -270,7 +256,7 @@ class WriteGuards:
         if collection.nests:
             await self._check_no_cycle(check, heads, stored)
 
-    async def _check_held_member_class(self, check: _CollectionCheck) -> None:
+    async def _check_held_member_class(self, check: CollectionCheck) -> None:
         """Refuse another member class for a collection that a nesting one of its class holds (C-1).
 
         The holder's member class is the stored one of ``iri``: a nested member is checked against it
@@ -328,7 +314,7 @@ class WriteGuards:
         return other if other is not None and other.nests else None
 
     async def _check_members(
-        self, check: _CollectionCheck, stored: set[str]
+        self, check: CollectionCheck, stored: set[str]
     ) -> Sequence[AggregateHead]:
         """The heads of the members, once the member class and the members are checked.
 
@@ -354,12 +340,12 @@ class WriteGuards:
         return heads
 
     async def _check_no_cycle(
-        self, check: _CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
+        self, check: CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
     ) -> None:
         """Refuse a nested member that leads back to the collection, and rely on what was walked (PD-4)."""
         iri, context = check.iri, check.context
         own = self._mapper.view.get_uri(check.name, expand=True)
-        nested = {str(h.head_iri) for h in _exact_heads(own, heads)}
+        nested = {str(h.head_iri) for h in exact_heads(own, heads)}
         if not (new := sorted(nested - stored)):
             return  # nothing nested is added: no walk, no guard
         skeleton = await self._skeleton(check.session, check.name, check.collection, context)
@@ -387,7 +373,7 @@ class WriteGuards:
             context.rely_on(each, str(skeleton[each][0]))
         leaves = [i for i in reached if i not in skeleton]
         # a leaf (nests false) may be turned into a nesting collection meanwhile: guard it too
-        for head in _exact_heads(own, await session.heads(leaves)):
+        for head in exact_heads(own, await session.heads(leaves)):
             context.rely_on(str(head.head_iri), str(head.head_version))
 
     @staticmethod
@@ -439,7 +425,7 @@ class WriteGuards:
         return [str(m) for m in other.has_part or []]
 
     async def _unlike_nested(
-        self, check: _CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
+        self, check: CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
     ) -> list[str]:
         """The new nested members (stored with exactly the collection's class) whose member class differs.
 
@@ -449,7 +435,7 @@ class WriteGuards:
         """
         own = self._mapper.view.get_uri(check.name, expand=True)
         wrong = []
-        for head in _exact_heads(own, heads):
+        for head in exact_heads(own, heads):
             iri = str(head.head_iri)
             if iri in stored:
                 continue

@@ -616,6 +616,10 @@ enums:
         title: Removed
         description: The aggregate is removed.
         meaning: rp:ChangeKindRemoved
+      cascaded:
+        title: Cascaded
+        description: The aggregate is removed because the whole it depends on is; the whole's right covers it.
+        meaning: rp:ChangeKindCascaded
   ListProjection:
     title: List projection
     description: What a page shows of each aggregate it lists.

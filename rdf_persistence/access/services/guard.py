@@ -18,6 +18,7 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
@@ -30,6 +31,7 @@ _ACTIONS = {
     ChangeKind.CREATED: Action.MODIFY,
     ChangeKind.REPLACED: Action.MODIFY,
     ChangeKind.REMOVED: Action.DELETE,
+    ChangeKind.CASCADED: Action.DELETE,
 }
 
 
@@ -90,19 +92,39 @@ class CallerGuard:
                 the root of a change can be a part the caller may not read (DD-22).
         """
         for change in changes:
+            if (
+                change.kind == ChangeKind.CASCADED
+            ):  # ``==``: the model keeps the value, not the member
+                self._require_not_prohibited(change.root)
+                continue
             action = _ACTIONS[change.kind]
-            target = self._tenant if change.kind is ChangeKind.CREATED else change.root
+            target = self._tenant if change.kind == ChangeKind.CREATED else change.root
             try:
                 self._decide(action, target)
             except NotFound as refusal:  # a relation role makes nothing visible (D-9)
                 raise Forbidden(f"{action.value} is not permitted") from refusal
             except Forbidden as refusal:
-                if change.kind is ChangeKind.CREATED or not await self._assigned(change.root):
+                if change.kind == ChangeKind.CREATED or not await self._assigned(change.root):
                     raise Forbidden(f"{action.value} is not permitted") from refusal
                 try:
                     self._decide(action, target, RelationCondition.ASSIGNEE)
                 except (NotFound, Forbidden):
                     raise Forbidden(f"{action.value} is not permitted") from refusal
+
+    def _require_not_prohibited(self, part: str) -> None:
+        """A cascaded part needs no grant of its own, but a Prohibition of ``delete`` on it refuses (DD-31).
+
+        Only a Prohibition of ``delete`` itself counts: a ban of ``read`` veils the part, it does not
+        stop the whole's delete from taking it along (``AccessPolicy.prohibits`` would count it).
+        """
+        if self._access is None:
+            return
+        scope = {self._access.tenant, str(graph_iri(part))}
+        if any(
+            p.assignee == self._caller.principal and p.action == Action.DELETE and p.target in scope
+            for p in self._access.prohibitions or []
+        ):
+            raise Forbidden(f"{Action.DELETE.value} is not permitted")
 
     @contextmanager
     def trusted(self, verb: str) -> Iterator[None]:
