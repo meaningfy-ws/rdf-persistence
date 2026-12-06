@@ -484,16 +484,18 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   toolkit's own checks only (anti-pattern row: a surface never calls it). Reads inside a trusted
   block (`in_system_reach`: write guards, aggregate validators) are not filtered (B5 D-4's rule) and
   need no change.
-- **DD-3 (D-4) Which internal reads move, and when.** Stage 1 (task 1.3) re-points the internal
-  `Session.get_graph` callers in its scope to `stored_graph`: `collaboration/services/`
-  `assignments.py:136`, `:237`, `transitions.py:123`, `discussion.py:248`,
-  `reference_collections.py:324`. The callers in `api/` (`api/services/aggregates.py:102`, `:182`,
-  `:277`, `:308`, `:403`; `api/services/file_removal.py:49`) and `persistence/services/mapper.py:628`
-  (`UnitOfWork._stored_version_if_equal`) move in stage 2 with task 2.1, which edits
-  `aggregates.py` anyway and runs after B6 stage 3 (router split) and #862 (`mapper.py`). Until
-  stage 2 merges, a policy with `slots` is safe for reads only: a replace by a caller who cannot
-  read a slot drops it (D-5 is the fix). No existing test or fixture has `slots` (D-9), so nothing
-  changes for them.
+- **DD-3 (D-4) Which internal reads move: all of them, in stage 1** (owner, 2026-12-06, on the
+  HIGH impact of `Session.get_graph`: "Wait, re-point all in stage 1"). Task 1.3 re-points every
+  internal `Session.get_graph` caller outside a trusted block to `stored_graph`:
+  `collaboration/services/` `assignments.py:136`, `:237`, `transitions.py:123`,
+  `discussion.py:248`, `reference_collections.py:324` (`_alike_nested_versions`);
+  `api/services/aggregates.py:102`, `:182`, `:277`, `:308`, `:403`;
+  `api/services/file_removal.py:49`; `persistence/services/mapper.py:628`
+  (`UnitOfWork._stored_version_if_equal`). The `write_guards.py` callers (`_collected_or_stored`,
+  `_decoded_stored`, `prepare_remove`) run inside `in_system_reach` and stay. So 1.3 is briefed
+  only after B6 stage 3 (`api/`) and #862 (`mapper.py`) merge and the branch is rebased on them;
+  the coordinator sets the order. No window where a replace drops a hidden value. No existing test
+  or fixture has `slots` (D-9), so nothing changes for them.
 - **DD-4 (D-4) The catalogue's results.** `GuardedCatalogue` (`scope_guard.py`) has `construct`,
   `page`, `lookup`, `search` and `walk`. It refuses a filter, `via` or sort predicate on a hidden
   slot in `_hiding` (D-4's family rule; the message names the slot by the rule's `slot_name`) and
@@ -513,9 +515,9 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   `aggregate_reads.py`. `assignees` (an access input), `loaded_graph(s)` (loaded files, no slot
   values) and the operator's `dump_tenant` (system reach): none.
 - **DD-7 (tasks) 1.3 and 1.4 run one after the other.** Both edit `scope_guard.py` and
-  `access/services/guard.py`; 1.4 runs after 1.3's commit. Neither edits `api/`,
-  `sparql_catalogue.py`, `listing.py`, `referrers.py` or `lookup_query.py` (the persistence
-  refactor's files, #908, #862).
+  `access/services/guard.py`; 1.4 runs after 1.3's commit. 1.3 edits `api/` and `mapper.py` only
+  to re-point reads (DD-3); neither edits `sparql_catalogue.py`, `listing.py`, `referrers.py` or
+  `lookup_query.py`.
 - **DD-8 (D-5, D-6) For stage 2.** B4's `planned_version` does not exist: the version check is
   `Transaction.replace_graph`'s `if_version` against `AggregateReads.stored` (`transaction.py:158`)
   and `Ledger.read_at`. `CommitChange` is generated (`rp_persistence_services.yaml`, a generation

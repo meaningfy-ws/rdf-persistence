@@ -35,7 +35,7 @@ source); 3.5 adds an integration test that runs the same 90 cells with the OpenF
 - [x] 0.1 EPIC re-shaped, PLAN derived, attacked and gated (planner, 2026-12-05). Accept: gate ≥ 9,
   or from 8.8 by the owner's standing rule R-0005 with the gaps folded in, logged in
   [evidence/clarity-gate.md](evidence/clarity-gate.md).
-- [ ] 0.2 Preconditions (lead). B5's stage 2 is on `develop` (owner, Q-R4): `AccessPolicy`,
+- [x] 0.2 Preconditions (lead). B5's stage 2 is on `develop` (owner, Q-R4): `AccessPolicy`,
   `CallerGuard`, `ScopeGuard`, `CommitChange`, `GuardedCatalogue`, `kit.caller_session`, the policy
   file. Branch `feat/fine-grained-access-1` from `develop`; `make reindex` (ask the coordinator for
   the slot); re-read B4's and B5's delivered names and fold any drift into D-3 to D-6 (RISK-1);
@@ -91,11 +91,12 @@ override the file lists below where they differ.
   | TC-1.2-12 | a direct-action grant `modify` on b1 (no role): `hidden_predicates(Book, target_iri=b1)` | `{published}` (D-1: no role, no slot) |
   | TC-1.2-13 | rule on a slot with `ifabsent` (test schema built in the test from the toy view) | `InvalidRoleDefinition` |
 
-- [ ] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2. Layer:
+- [ ] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2, and only
+  after B6 stage 3 and #862 merge and the branch is rebased on them (DD-3, owner). Layer:
   persistence and access services. Files: `persistence/services/scope_guard.py` (`visible`,
   `refuses_predicate`); `access/services/guard.py`; `persistence/services/session.py` (the façade's
-  `get_graph`, new `stored_graph`, DD-2); the collaboration callers of DD-3 moved to
-  `stored_graph` (the `api/` and `mapper.py` callers move in 2.1). Tests:
+  `get_graph`, new `stored_graph`, DD-2); every internal caller DD-3 lists (collaboration, `api/`,
+  `mapper.py`) moved to `stored_graph`. Tests:
   `tests/unit/access/test_guard_visible.py` (new, unit, in-memory graphs),
   `tests/unit/persistence/test_session_visible.py` (new, unit, the in-memory store). Test first:
   TC-1.3-1 red. Accept: tables green; `tests/unit/persistence/` green unchanged.
@@ -151,7 +152,6 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
 
 - [ ] 2.1 The replace keeps hidden values ([D-5](design.md#d-5), DEC-9). Layer: persistence services,
   API-kit services. Files: `persistence/services/session.py` (`completed`);
-  the internal `get_graph` callers DD-3 leaves to this task, moved to `stored_graph`;
   `api/services/aggregates.py` (`replace`, `write_all`: session first, then parse, `completed`,
   validate the completed graph, stage; a validation failure after `completed` added triples gives
   `InvalidBody` without detail). Tests: `tests/unit/persistence/test_session_completed.py`,
