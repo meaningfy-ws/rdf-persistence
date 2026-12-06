@@ -59,6 +59,11 @@ async def test_the_workflows_are_served_with_the_classes_that_follow_them(
     assert "Book" in names, "the book follows it"
     assert names == sorted(names), "sorted by class name"
     assert {row.workflow_name for row in body.followed_by} == {"review"}, "every row names it"
+    book = next(row for row in body.followed_by if row.class_name == "Book")
+    assert (book.class_name, book.workflow_name, book.moves_served) == ("Book", "review", True)
+    review = body.workflows[0]
+    assert review.workflow_states, "the served workflow has states"
+    assert review.workflow_transitions, "and transitions"
 
 
 @pytest.mark.spec(
@@ -83,6 +88,7 @@ async def test_the_openapi_document_describes_both_without_security(
         operation = document["paths"][path]["get"]
         assert "security" not in operation, f"{path} needs no token"
     assert "ServedWorkflows" in document["components"]["schemas"], "the body is a component"
+    assert "ServedWorkflowClass" in document["components"]["schemas"], "and its rows"
     assert "Workflow" in document["components"]["schemas"], "and so is the workflow it holds"
 
 
@@ -125,8 +131,11 @@ async def test_a_service_with_publish_behaviour_off_serves_and_describes_neither
     toy = ToyService(publish_behaviour=False)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         statuses = [(await http.get(f"/{n}")).status_code for n in ("shapes.ttl", "workflows.json")]
-        paths = (await http.get("/openapi.json")).json()["paths"]
+        document = (await http.get("/openapi.json")).json()
+        paths = document["paths"]
         context = (await http.get("/context.jsonld")).status_code
     assert statuses == [404, 404], "neither answers"
     assert not {"/shapes.ttl", "/workflows.json"} & set(paths), "neither is described"
+    schemas = document["components"]["schemas"]
+    assert not {"ServedWorkflows", "ServedWorkflowClass"} & set(schemas), "nor its body"
     assert context == 200, "the context stays"

@@ -31,7 +31,7 @@ from rdf_persistence.api.services.components import component_schemas, served_fo
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, REF
 
 
-def install_openapi(app: FastAPI, kit: ServiceKit) -> None:
+def install_openapi(app: FastAPI, kit: ServiceKit, publish_behaviour: bool = True) -> None:
     """Make ``app`` publish the component schemas of the routes and the bearer scheme in its document.
 
     The schemas are those the generator wrote next to the application's context and in the toolkit's
@@ -47,7 +47,9 @@ def install_openapi(app: FastAPI, kit: ServiceKit) -> None:
             body) or the name of a component already there with another body. An equal shared
             definition is listed once.
     """
-    raw = component_schemas(served_folders(), kit.generated_folder, component_roots(kit))
+    raw = component_schemas(
+        served_folders(), kit.generated_folder, component_roots(kit, publish_behaviour)
+    )
     listed = listed_refusals(kit.refusal_problems)
     refusals = refusal_components(listed, taken=raw)
     refs = [{REF: f"{COMPONENT_REFERENCES}{cls.__name__}"} for cls in listed]

@@ -280,7 +280,10 @@ BUILD_ROUTER_FACE = {
 }
 
 INSTALL_OPENAPI_FACE = {
-    "install_openapi": ("method", (("app", P, REQ), ("kit", P, REQ))),
+    "install_openapi": (
+        "method",
+        (("app", P, REQ), ("kit", P, REQ), ("publish_behaviour", P, "True")),
+    ),
 }
 
 INSTALL_SERVICE_FACE = {

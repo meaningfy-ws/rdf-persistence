@@ -60,8 +60,11 @@ def _has_workflow(kit: ServiceKit) -> bool:
     )
 
 
-def component_roots(kit: ServiceKit) -> list[str]:
-    """The classes the routes mention: the aggregate types, the tenant root and the toolkit's bodies."""
+def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str]:
+    """The classes the routes mention: the aggregate types, the tenant root and the toolkit's bodies.
+
+    The workflows body is one of them only when the behaviour routes are mounted.
+    """
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
     collecting = (
         [MemberPage.__name__, CollectionPage.__name__] if collection_classes(kit.view) else []
@@ -83,7 +86,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
         *discussing,
         *assigning,
         ReferrerPage.__name__,
-        ServedWorkflows.__name__,
+        *([ServedWorkflows.__name__] if publish_behaviour else []),
     ]
 
 

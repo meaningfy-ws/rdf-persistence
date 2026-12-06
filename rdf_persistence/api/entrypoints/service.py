@@ -250,7 +250,7 @@ def install_service(
     router = build_router(kit, frozenset(declined_moves), declined, publish_behaviour)
     app.include_router(router, prefix=prefix)
     ours = app.router.routes[first:]
-    install_openapi(app, kit)
+    install_openapi(app, kit, publish_behaviour)
     _run_at_startup(app, kit, ours)
     return kit
 

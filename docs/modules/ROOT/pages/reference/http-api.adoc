@@ -17,7 +17,8 @@ The examples use the toy library of Build an application: tenants under `librari
 [#token]
 == The token
 
-Every route but `/context.jsonld` and the OpenAPI document needs a bearer token:
+Every route but `/context.jsonld`, `/shapes.ttl`, `/workflows.json` and the OpenAPI document needs a
+bearer token:
 
 [source]
 ----
@@ -78,8 +79,13 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |the aggregates of any served type whose IRI, label or `rp_lookup` slot matches `text`, best first, as a `LookupPage`, JSON only (xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]) |`read` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
+|`{prefix}/shapes.ttl` |`GET` |the generated SHACL shapes the service validates with, as Turtle |nothing
+|`{prefix}/workflows.json` |`GET` |the workflows, and for each class that follows one whether its moves are served (`followed_by`), as JSON |nothing
 |`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing
 |===
+
+`install_service(publish_behaviour=False)` mounts neither `shapes.ttl` nor `workflows.json` and
+describes neither in the OpenAPI document.
 
 A tenant or aggregate the caller may not see answers 404, like one that does not exist; one it may
 see but not act on answers 403. The order of the checks is in
