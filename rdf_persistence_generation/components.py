@@ -28,6 +28,7 @@ from rdf_persistence.core.services.artifacts import (
 )
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
+    ANY_CLASS_URI,
     apply_defaults,
     derived_slots,
     held_members,
@@ -58,11 +59,15 @@ def _generated(schema_path: Path) -> dict[str, JsonSchema]:
 
 
 def _hidden_properties(view: SchemaView, class_name: str) -> set[str]:
-    """The JSON names of the slots of a class that the API never shows."""
+    """The JSON names of the slots of a class that the API never shows.
+
+    A bookkeeping slot stays shown when the class's model requires it (``PrefixEntry.version``,
+    which the service answers with); an ``internal`` slot is never shown.
+    """
     return {
         json_name(slot)
         for slot in view.class_induced_slots(class_name)
-        if is_bookkeeping(slot) or is_internal(slot)
+        if (is_bookkeeping(slot) and not slot.required) or is_internal(slot)
     }
 
 
@@ -156,7 +161,13 @@ def _shown_properties(
 
 
 def _trimmed(view: SchemaView, name: str, definition: JsonSchema) -> JsonSchema:
-    """The definition without the slots the API does not show, its identifier read-only."""
+    """The definition without the slots the API does not show, its identifier read-only.
+
+    ``linkml:Any`` is any JSON value, so its component is unconstrained (the stock schema lists
+    five JSON kinds and ``additionalProperties``), which openapi-typescript renders ``unknown``.
+    """
+    if name in view.all_classes() and view.get_class(name).class_uri == ANY_CLASS_URI:
+        return {key: definition[key] for key in KEPT_ON_REWRITE if key in definition}
     if name not in view.all_classes() or PROPERTIES_KEY not in definition:
         return definition
     hidden = _hidden_properties(view, name)

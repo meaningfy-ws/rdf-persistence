@@ -76,6 +76,17 @@ async def test_the_routes_answer_their_rows_through_the_worked_examples(scene: S
     assert [e["prefix_name"] for e in after.json()["entries"]] == ["epo"], "the removed is gone"
 
 
+async def test_the_entry_carries_its_version_and_the_document_declares_it(scene: Scene) -> None:
+    """TC-1.4d-3: the create answer's body holds ``version`` (the ETag); so does the ``PrefixEntry`` component."""
+    declared = await _declared(scene)
+    body = declared.json()
+    assert body.get("version") == declared.headers["etag"].strip('"'), (
+        "the body carries the version"
+    )
+    component = ToyService().app.openapi()["components"]["schemas"]["PrefixEntry"]
+    assert "version" in component["properties"], "the document declares the version"
+
+
 @pytest.mark.spec(
     "rp-service-api", "The router serves a tenant's prefix declarations", "a refused field"
 )

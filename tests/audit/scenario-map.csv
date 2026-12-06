@@ -758,6 +758,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_module_that_names_a_served_t
 tests/generator/unit/test_ext_typescript.py::test_a_scalar_type_follows_the_xsd_type_of_its_uri,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_served_class_with_a_subclass_has_a_family_type,scenario,rp-generation,The TypeScript names the family of a served class,a served class with a subclass,high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds,requirement,rp-generation,A class names the slots its writes derive,,high,marker
+tests/generator/unit/test_ext_typescript.py::test_a_slot_fixed_to_one_value_is_that_literal,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_type_derived_from_decimal_or_float_is_a_string,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,"a type derived from decimal, and the property's text",high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_type_of_another_module_is_imported,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_union_member_of_another_module_is_imported,scenario,rp-generation,A slot over a class family is typed as its concrete classes,"the union in Python, TypeScript and OpenAPI",high,marker
@@ -1133,6 +1134,7 @@ tests/generator/unit/test_mypy_cache.py::test_the_worktrees_of_one_repository_sh
 tests/generator/unit/test_mypy_targets.py::test_a_folder_inside_another_listed_folder_is_left_out,requirement,rp-generation,A value module generates never-stored domain values,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_consumer_manifest_with_the_old_paths_stops_a_session_with_the_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_manifest_naming_the_old_generator_folder_is_stale_with_the_regenerate_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
+tests/generator/unit/test_openapi_components.py::test_a_bookkeeping_slot_the_class_requires_is_shown,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_component_never_points_at_a_write_form,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_with_its_own_type_slot_keeps_its_definition,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_derived_slot_is_not_required_by_the_write_form,scenario,rp-generation,A class names the slots its writes derive,a derived label,high,marker
@@ -1151,6 +1153,7 @@ tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_
 tests/generator/unit/test_openapi_components.py::test_every_class_of_the_schema_has_a_component_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_schema_lists_an_optional_type_property,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_no_bookkeeping_slot_is_in_any_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_openapi_components.py::test_the_any_component_is_an_unconstrained_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_identifier_is_read_only_because_the_service_assigns_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_the_output_equals_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -2831,6 +2834,7 @@ tests/unit/api/test_prefix_routes.py::test_a_schema_without_the_module_has_no_pr
 tests/unit/api/test_prefix_routes.py::test_an_id_that_names_no_declaration_is_not_found,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_prefix_routes.py::test_if_match_decides_a_replace,scenario,rp-service-api,The router serves a tenant's prefix declarations,replace and delete need the current version,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_document_lists_the_four_prefix_operations,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
+tests/unit/api/test_prefix_routes.py::test_the_entry_carries_its_version_and_the_document_declares_it,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_routes_answer_their_rows_through_the_worked_examples,scenario,rp-service-api,The router serves a tenant's prefix declarations,create then list,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_tenant_gate_answers_before_the_body_is_read,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_problems.py::test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker

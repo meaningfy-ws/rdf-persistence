@@ -133,8 +133,10 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         return defined
 
     def range(self, slot: SlotDefinition) -> str:
-        """The TypeScript type of the slot's values (without ``[]``)."""
+        """The TypeScript type of the slot's values (without ``[]``); a slot fixed to one value is that literal."""
         view = self.schemaview
+        if slot.equals_string is not None:
+            return json.dumps(slot.equals_string)
         if slot.range in view.all_classes():
             cls = view.get_class(slot.range)
             if cls.class_uri == ANY_CLASS_URI:

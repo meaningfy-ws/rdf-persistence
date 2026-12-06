@@ -645,11 +645,19 @@
       "additionalProperties": false,
       "description": "One object in a tenant's bucket, as a listing of the bucket reports it.",
       "properties": {
+        "modified": {
+          "description": "The time the object was last written to the bucket.",
+          "format": "date-time",
+          "type": "string"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"
         }
       },
+      "required": [
+        "modified"
+      ],
       "title": "BlobEntry",
       "type": "object"
     },

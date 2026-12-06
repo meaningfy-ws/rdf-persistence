@@ -96,13 +96,18 @@
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"
+        },
+        "version": {
+          "description": "The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it.",
+          "type": "string"
         }
       },
       "required": [
         "id",
         "prefix_id",
         "prefix_name",
-        "namespace_iri"
+        "namespace_iri",
+        "version"
       ],
       "title": "PrefixEntry",
       "type": "object"

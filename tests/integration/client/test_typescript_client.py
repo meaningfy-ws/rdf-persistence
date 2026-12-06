@@ -19,11 +19,20 @@ CONFORMANCE = CLIENT / "types" / "conformance.gen.ts"
 TIMEOUT = 110  # seconds, under the 120 s test timeout
 
 # Names whose component and generated types differ, each with its reason; a new entry is a decision.
-KNOWN_DIFFERENCES = {
-    "Page": "items Any[] and an optional type in the component; unknown[] and no type in rp_service.ts"
+KNOWN_DIFFERENCES: dict[str, str] = {}
+
+# Names checked one way, the component assignable to the LinkML interface (DD-9); an entry that is
+# equal both ways is stale.
+ONE_WAY = {
+    "Grant": "exactly_one_of narrows only the component (a oneOf of role or action)",
+    "GrantSet": "it holds Grant",
 }
 
-COMPONENT_LINE = re.compile(r"^const _(?P<name>\w+): Same<", re.MULTILINE)
+# The lines of conformance.gen.ts: a name checked both ways, one way, and a one-way name that must
+# still differ (its line fails when the two are equal).
+COMPONENT_LINE = re.compile(
+    r"^const _(?P<name>\w+?)(?P<kind>_one_way|_still_differs)?: (?:Same|OneWay)<", re.MULTILINE
+)
 EXPORTED = re.compile(r"^export (?:interface|type) (?P<name>\w+)", re.MULTILINE)
 REEXPORTED = re.compile(r'^export \* from "\./(?P<module>\w+)";', re.MULTILINE)
 ERROR_LINE = re.compile(r"conformance\.gen\.ts\((?P<line>\d+),")
@@ -109,11 +118,17 @@ def conformance_source(shared: list[str]) -> str:
     header = (
         'import type { components } from "../paths.js";\n'
         'import type * as G from "../../fixtures/library/web/src/domain/generated/index.js";\n'
-        "type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;\n"
+        "type OneWay<A, B> = [A] extends [B] ? true : false;\n"
+        "type Same<A, B> = OneWay<A, B> extends true ? OneWay<B, A> : false;\n"
     )
-    lines = [
-        f'const _{name}: Same<components["schemas"]["{name}"], G.{name}> = true;' for name in shared
-    ]
+    lines = []
+    for name in shared:
+        pair = f'components["schemas"]["{name}"], G.{name}'
+        if name in ONE_WAY:
+            lines.append(f"const _{name}_one_way: OneWay<{pair}> = true;")
+            lines.append(f"const _{name}_still_differs: Same<{pair}> = false;")
+        else:
+            lines.append(f"const _{name}: Same<{pair}> = true;")
     return header + "\n".join(lines) + "\n"
 
 
@@ -134,17 +149,22 @@ def test_each_component_is_the_linkml_type_of_its_name() -> None:
         "--moduleResolution", "Bundler", "--pretty", "false", str(CONFORMANCE),
     )  # fmt: skip
     source_lines = source.splitlines()
-    differing = {
-        COMPONENT_LINE.match(source_lines[int(m["line"]) - 1])["name"]
+    failed = [
+        COMPONENT_LINE.match(source_lines[int(m["line"]) - 1])
         for m in ERROR_LINE.finditer(done.stdout)
         if COMPONENT_LINE.match(source_lines[int(m["line"]) - 1])
-    }
-    assert done.returncode == 0 or differing, f"tsc failed without naming a type:\n{done.stdout}"
+    ]
+    assert done.returncode == 0 or failed, f"tsc failed without naming a type:\n{done.stdout}"
+    differing = {m["name"] for m in failed if not m["kind"]}
+    not_assignable = sorted(m["name"] for m in failed if m["kind"] == "_one_way")
+    now_equal = sorted(m["name"] for m in failed if m["kind"] == "_still_differs")
     stale = sorted(set(KNOWN_DIFFERENCES) - differing)
     unexpected = sorted(differing - set(KNOWN_DIFFERENCES))
-    checked = len(shared) - len(KNOWN_DIFFERENCES)
     print(
-        f"conformance: {checked} shared names equal, known differences: {sorted(KNOWN_DIFFERENCES)}"
+        f"conformance: {len(shared) - len(KNOWN_DIFFERENCES) - len(ONE_WAY)} equal both ways, "
+        f"{len(ONE_WAY)} one way {sorted(ONE_WAY)}, known differences: {sorted(KNOWN_DIFFERENCES)}"
     )
     assert not stale, f"a known difference is now equal, remove it: {stale}"
+    assert not now_equal, f"a one-way name is equal both ways, remove it from ONE_WAY: {now_equal}"
+    assert not not_assignable, f"the component is not assignable to the type of: {not_assignable}"
     assert not unexpected, f"the component and the generated type differ for: {unexpected}"

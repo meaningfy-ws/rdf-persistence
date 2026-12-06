@@ -24216,14 +24216,6 @@
         "description": "The actions a rule can name."
       },
       "Any": {
-        "additionalProperties": true,
-        "type": [
-          "null",
-          "boolean",
-          "object",
-          "number",
-          "string"
-        ],
         "title": "Any",
         "description": "Any value; the slots that range over it hold data the toolkit does not model."
       },
@@ -26921,6 +26913,10 @@
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it."
           }
         },
         "additionalProperties": false,
@@ -26929,7 +26925,8 @@
           "id",
           "prefix_id",
           "prefix_name",
-          "namespace_iri"
+          "namespace_iri",
+          "version"
         ],
         "title": "PrefixEntry",
         "description": "One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2)."

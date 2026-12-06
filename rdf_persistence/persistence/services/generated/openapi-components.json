@@ -35,16 +35,8 @@
       "type": "object"
     },
     "Any": {
-      "additionalProperties": true,
       "description": "Any value; the slots that range over it hold data the toolkit does not model.",
-      "title": "Any",
-      "type": [
-        "null",
-        "boolean",
-        "object",
-        "number",
-        "string"
-      ]
+      "title": "Any"
     },
     "ChangeKind": {
       "description": "What one commit does to one aggregate.",
