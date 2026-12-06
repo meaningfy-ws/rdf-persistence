@@ -1312,6 +1312,7 @@
           "tenants"
         ],
         "summary": "Write several aggregates in one transaction",
+        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
         "operationId": "transactions_libraries__t__rp_transactions_post",
         "parameters": [
           {
@@ -4031,6 +4032,7 @@
           "books"
         ],
         "summary": "Move a Book along its workflow",
+        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
         "operationId": "transition_libraries__t__books__aggregate_id__transitions_post",
         "parameters": [
           {

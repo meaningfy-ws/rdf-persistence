@@ -35,6 +35,7 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     IN_A_TENANT,
     MEMBERS,
     PATH_FILTER_DESCRIPTION,
+    READ_THEN_CHECKED_DESCRIPTION,
     READS,
     WRITES,
 )
@@ -259,6 +260,7 @@ class AggregateOpenApi:
             kinds,
             parameters=[EXPECTED_VERSION],
             request=body(ref(TransitionRequest.__name__)),
+            description=READ_THEN_CHECKED_DESCRIPTION,
         )
 
     def remove(self) -> RouteDocs:

@@ -21,6 +21,7 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
     IN_A_TENANT,
+    READ_THEN_CHECKED_DESCRIPTION,
     READS,
     WRITES,
 )
@@ -172,6 +173,7 @@ class TenantOpenApi:
             (HTTPStatus.OK, written),
             kinds,
             request=body(ref(WriteBatch.__name__)),
+            description=READ_THEN_CHECKED_DESCRIPTION,
             indexed=True,
         )
 
