@@ -4,22 +4,25 @@
 
 ## Context
 
-Today (`develop` at `9e2de5aa6`, `inputs/recheck.md`) the only read by text is the lookup:
-`Lookups.find` (`api/services/lookup.py:131-158`) builds a `LookupPlan` and `SparqlCatalogue.lookup`
-(`persistence/services/sparql_catalogue.py:120-124`) runs `lookup_query`
-(`persistence/services/lookup_query.py:72-91`), one `CONTAINS(LCASE(STR(?value)), LCASE($text))`
-of the whole text over label and `rp_lookup` slots. A second summary read labels the hits
-(`Lookups._labelled`, `:160-181`). Access enters as the plan's `hidden_graphs` and the slots
-`AccessRules.readable_slots` allows (`:89-107`).
+Today (`develop` at `0353cee86`, re-read 2026-12-06, [DD-1](#delivery-decisions)) the only read by
+text is the lookup: `Lookups.find` (`api/services/lookup.py:127-154`) builds a `LookupPlan` and
+`SparqlCatalogue.lookup` runs `lookup_query` (`persistence/services/lookup_query.py:72`), one
+`CONTAINS(LCASE(STR(?value)), LCASE($text))` of the whole text over label and `rp_lookup` slots.
+A second summary read labels the hits (`Lookups._labelled`, `:156-177`). Access enters as the
+plan's `hidden_graphs` (`AccessPolicy.visible_graphs(...).hidden`, `Lookups.plan`, `:123`) and the
+slots `AccessPolicy.readable_slots` allows (`Lookups._rows`, `:85-105`).
 
-This PLAN is written against `develop` with B4, B5 and B6 (stages 2 and 3) merged, as the
-proposal's *Dependencies and position* states. It uses their names: B4's `SessionScope` and
-`GuardedCatalogue` in `persistence/services/session_scope.py` (`split-the-session` D-2, and
-`enforcement-in-the-core` task 2.1); B5's `AccessPolicy.visible_graphs(caller, access) ->
-Visibility` with `.hidden`, `AccessPolicy.readable_slots(caller, access, cls)` and
-`kit.caller_session` (`enforcement-in-the-core` design `:69-78`, `:199`); B6's `KitLookup` in
-`api/entrypoints/kit_lookup.py` (`split-the-api-kit` design `:86`). Task 0.3 re-reads each by
-symbol before stage 1 (RISK-4).
+This PLAN is written against that `develop`: B4 (`split-the-session`, archived) and B5 stages 1
+and 2 (`enforcement-in-the-core`, #883) merged; B6 (`split-the-api-kit`) not started. Names it
+uses, each read in the code: `SessionScope` (`persistence/services/session_scope.py:69`);
+`GuardedCatalogue` (`persistence/services/scope_guard.py:71`); `AccessPolicy.visible_graphs(caller,
+access) -> Visibility` whose `hidden` is a sorted, optional list (`access/services/policy.py:165`),
+`AccessPolicy.readable_slots(caller, access, cls) -> frozenset[str] | None`, always `None` until
+`fine-grained-access` (`:190-199`); `ServiceKit.lookups` and `ServiceKit.lookup`
+(`api/entrypoints/kit.py:777-805`); `ServiceKit.caller_session` (`kit.py:977`), whose body is
+`gate.tenant_access` then `checked_session` (`api/entrypoints/caller_sessions.py:54-77`). B5 stage 3
+touches none of these. Task 0.3 re-reads them only if B6 or `split-the-themes` stage 2 to 5 merges
+first (RISK-4).
 
 ## Goals / Non-Goals
 
@@ -43,15 +46,16 @@ generated; no hand-written dataclass carries these concepts (P-0007).
 | `model/rp_core.yaml` (`RpAnnotation`, after `rp_lookup`) | `rp_search` | meaning `rp:AnnotationSearch`; description: "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's search reads besides its lookup slots. A subclass inherits it." |
 | `model/technical/persistence/rp_persistence_services.yaml` | `SearchPlan` (`rp:SearchPlan`) | slots `search_words` (string, multivalued, required; the count of 1 to 8 is the service's check, D-5, not a model constraint), `lookup_types` (reused, Python `types`), `lookup_rows` (reused, range `LookupRow`, Python `rows`), `search_language` (string, optional), `hidden_graphs` (reused), `limit` (reused, required, 1 to 200), `offset` (reused, required, 0 or more) |
 | same | `SearchHits` (`rp:SearchHits`) | slots `hit_roots` (uri strings, multivalued, ordered, required, may be empty) and `has_more` (boolean, required) |
-| `model/technical/api/rp_api_entrypoints.yaml` | `SearchPage` (`rp:SearchPage`) | `items` (range `LookupItem`, inlined as list, required), `next_offset` (integer, optional) |
+| `model/technical/api/rp_api_entrypoints.yaml` | `SearchPage` (`rp:SearchPage`) | `items` (range `LookupItem`, inlined as list, required), `next_offset` (slot_uri `rp:nextOffset`, integer, minimum 1, optional) |
 
 `LookupRow.row_kind` (`LABEL`, `MARKED`) is reused as is: a search row is `LABEL` for a label
 slot and `MARKED` for every other search slot. The reused slots keep the aliases they generate on
-`LookupPlan` (`rp_persistence_services.yaml:481`, `:495`): `plan.types`, `plan.rows`.
+`LookupPlan` (`rp_persistence_services.yaml:495`, `:509`): `plan.types`, `plan.rows`.
 
 ### D-2
 
-**The search slots** (DEC-4). `schema_structure.py` gains, beside `lookup_slots` (`:929`):
+**The search slots** (DEC-4). `schema/services/served_structure.py` gains, beside `lookup_slots`
+(`:223`) and with its `_marked_slots` (`:209`):
 
 ```python
 def search_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
@@ -60,13 +64,14 @@ def search_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]
     return list({str(slot.name): slot for slot in found}.values())
 ```
 
-`schema_structure.py` is an input of every `rp-manifest.json`, so the task that edits it runs
-`make generate` (tasks preamble).
+`served_structure.py` is not in `library_interface.READING`, so it is no manifest input; the model
+files, `hard.py` and `books.yaml` of task 1.1 are (tasks preamble).
 
-Generation: `_mark_problems` (`rdf_persistence_generation/checks/hard.py:450-461`) adds the pair
+Generation: `_mark_problems` (`rdf_persistence_generation/checks/hard.py:451-462`) adds the pair
 `(RpAnnotation.RP_SEARCH, _search_reason(view, slot, listable))`. New `_search_reason` answers
 `f"{name!r} is the identifier, which is never a search slot"` for the identifier and otherwise
-`_lookup_reason`'s answer (`:436-446`; its identifier wording speaks of lookup). So an `rp_search`
+`_lookup_reason`'s answer (`:437-449`; its identifier wording speaks of lookup). It adds no import
+from `rdf_persistence` (`generator-boundary`'s allowed-import test). So an `rp_search`
 mark on the identifier, an owned part, a slot the listing does not take or a non-string slot is
 refused with the message form `rp_search: slot <reason>`, naming the class.
 
@@ -89,9 +94,12 @@ async def search(self, plan: SearchPlan) -> SearchHits:
 - `SparqlCatalogue.search`: when `plan.rows` is empty, `SearchHits(hit_roots=[], has_more=False)`
   without a query; else `roots = _unique(await self._rows(search_query(self._registry, plan)))`,
   answered as `hit_roots=[str(r) for r in roots[: plan.limit]]`, `has_more=len(roots) > plan.limit`.
-- B5's `GuardedCatalogue.search` (in `session_scope.py`): the plan with `hidden_graphs` the sorted
-  union of the plan's and `guard.hidden()`, passed to the wrapped catalogue (as its `walk` and
-  `construct` do).
+- B5's `GuardedCatalogue.search` (`scope_guard.py`): `return await
+  self._inner.search(self._hiding(plan))`, as its `lookup` does; `_hiding`'s type parameter
+  becomes `(ListPlan, LookupPlan, SearchPlan)`. A search enumerates the tenant, so outside a
+  trusted block `_hiding` calls `guard.require_listing()` (raises `Forbidden`) and sets
+  `hidden_graphs` to the sorted union of the plan's and `guard.hidden()` (`None` when empty);
+  inside one the plan passes unchanged.
 
 ### D-4
 
@@ -123,7 +131,9 @@ SELECT ?root WHERE {
 - The word filters sit in an inner `SELECT DISTINCT`, so they run once per matched root and type,
   not once per label value the `$key` OPTIONAL adds (two per root in a bilingual fixture).
 - `$rows` are `(?type ?p)` pairs of every row; the label EXISTS use the `LABEL` rows only. A plan
-  with no `LABEL` row writes `BIND (2 AS ?group)`.
+  with no `LABEL` row writes `BIND (2 AS ?group)`, and `$key` is then empty, as
+  `lookup_query._key` writes it (`lookup_query.py:107-110`; rdflib refuses an empty `VALUES`), so
+  such hits order by IRI (TC-1.2-15).
 - `$lang_filter`, only when `search_language` is set: `FILTER (LANG(?v) = "" || LANGMATCHES(LANG(?v), "<tag>"))`,
   in every word EXISTS and every label EXISTS, so with `lang=en` a German label never ranks a root
   into group 1. The order key (`$key`) reads every label value, whatever the language, as lookup's.
@@ -135,11 +145,14 @@ SELECT ?root WHERE {
 **The service** (DEC-5, DEC-8, DEC-9, DEC-10). New `api/services/search.py`:
 
 - Constants: `MAX_WORDS = 8`, `SEARCH_WINDOW = 1000`; `MAX_TEXT` and `DEFAULT_LIMIT` imported from
-  `lookup.py`, `PAGE` from `rdf_persistence/persistence/services/listing.py` (`:65`); `LANG_TAG = re.compile(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")`.
+  `lookup.py`, `PAGE` from `rdf_persistence/persistence/services/listing.py` (`:67`); `LANG_TAG = re.compile(r"[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")`.
 - `words(text) -> list[str]`: `text.split()`, then distinct by `str.lower` (the fold closest to the
   query's `LCASE`; `casefold` would merge "Straße" and "STRASSE", which `LCASE` keeps apart), first
   spelling kept, in text order.
-- `class Searches` takes a `Lookups` (composition) and the `AccessPolicy`. `find(catalogue, caller,
+- `class Searches` takes the `SchemaView`, a `Lookups` (composition) and the `AccessPolicy`
+  (`search_slots`, `label_slots` and the IRIs need the view; a class's IRI is
+  `str(view.get_uri(cls, expand=True))`, a slot's predicate `str(view.get_uri(slot, expand=True))`,
+  as `Lookups._iri` and `Lookups._rows` write them). `find(catalogue, caller,
   access, text, types, lang, limit, offset) -> tuple[list[dict[str, Any]], int | None]`:
   1. Refuse with `BadQuery` (one message naming the rule broken): `text` not 1 to `MAX_TEXT`
      characters or only white space; more than `MAX_WORDS` distinct words; `limit` not 1 to
@@ -147,11 +160,13 @@ SELECT ?root WHERE {
      match of `LANG_TAG`. A `type` no served path: `Lookups.scope` raises it.
   2. Scope and classes: `lookups.scope(types)`, `lookups.classes(scope)`.
   3. Rows: for each class, `policy.readable_slots(caller, access, cls)`; each slot of
-     `search_slots` the caller may read (as `Lookups._rows` filters, `lookup.py:97-99`), `LABEL` when
-     it is one of `label_slots`, else `MARKED`.
+     `search_slots` the caller may read (`readable` is `None`, or holds its `json_name`, as
+     `Lookups._rows` filters, `lookup.py:93-94`), `LABEL` when it is one of `label_slots`, else
+     `MARKED`.
   4. `SearchPlan(search_words=words, types=…, rows=…, search_language=lang,
-     hidden_graphs=sorted(policy.visible_graphs(caller, access).hidden), limit=limit,
-     offset=offset)`; sorted, because `hidden` is a set and the query text must be deterministic.
+     hidden_graphs=policy.visible_graphs(caller, access).hidden or [], limit=limit,
+     offset=offset)`, as `Lookups.plan` builds it (`lookup.py:123`); `hidden` is sorted by the
+     policy (`policy.py:168`), so the query text is deterministic.
   5. `hits = await catalogue.search(plan)`; no hits: `([], None)`; else
      `items = await lookups.labelled(catalogue, caller, access, plan.types, plan.hidden_graphs,
      scope, [URIRef(r) for r in hits.hit_roots])` and `next_offset = offset + limit` when
@@ -162,29 +177,38 @@ SELECT ?root WHERE {
   the `LookupPlan`; `find` passes `plan.types, plan.hidden_graphs`.
 
 A hit gone or relabelled between the two reads is left out or shows its new label, as lookup
-does (`lookup.py:169-173`); a page may then hold fewer than `limit` items while `next_offset` is
+does (`lookup.py:167-168`); a page may then hold fewer than `limit` items while `next_offset` is
 set. Accepted (RISK-3).
 
 ### D-6
 
 **The kit and the route** (DEC-9, DEC-11).
 
-- `KitLookup.searches` (a property beside `lookups`, as `kit.py:751-754` builds `Lookups` today):
-  `Searches(self.lookups, <the kit's AccessPolicy>)`, so a test that swaps the rules swaps both.
-- `KitLookup.search(tenant, caller, text, types=None, lang=None, limit=DEFAULT_LIMIT, offset=0)
-  -> SearchPage`, and the kit's public delegate `ServiceKit.search` with the same signature. The
-  body takes `KitLookup.lookup`'s shape after B5 (the tenant check with `Action.READ`, then
-  `kit.caller_session`), calling `self.searches.find(session.catalogue, …)`, so the session's
-  `GuardedCatalogue` applies too. Docstring raises as `lookup`'s plus the window and language rules.
-- `add_search_route(router, kit, docs)` beside `add_lookup_route`, `SEARCH_ROUTE = "rp-search"`,
-  `GET /{tenant_segment}/{t}/rp-search`, mounted where `add_lookup_route` is mounted in
-  `build_router`. Query parameters: `text` (one), `type` (repeatable), `lang` (one), `limit`,
-  `offset` (integers; a value that is not one answers `400 bad-query`, as `_lookup_asked` does).
-  JSON only through `accepted_among`, as `lookup_page` (`catalogue_routes.py:257`); 406 otherwise.
-  Answer: `SearchPage`, `next_offset` omitted when absent. OpenAPI: a new `TenantOpenApi.search()`
-  beside `TenantOpenApi.lookup()` (`api/entrypoints/openapi.py:496`), passed to `add_search_route`
-  by `build_router` as `lookup()` is (`router.py:1157`), and the parameters and 200 schema (the
-  generated `SearchPage` component) in `catalogue_openapi.py` beside lookup's.
+Homes are today's ([DD-1](#delivery-decisions)): B6 has not split the kit or the router, and moves
+search with lookup when it does.
+
+- `ServiceKit.searches` in `api/entrypoints/kit.py` (a property beside `lookups`, `:777-779`):
+  `Searches(self.view, self.lookups, self.policy)`, so a test that swaps the rules swaps both.
+- `ServiceKit.search(tenant, caller, text, types=None, lang=None, limit=DEFAULT_LIMIT, offset=0)
+  -> SearchPage`, beside `ServiceKit.lookup` (`:781-805`) and in its shape:
+  `access = await self.gate.tenant_access(caller, tenant, Action.READ)`, then
+  `async with self.checked_session(caller, access) as session`, calling
+  `self.searches.find(session.catalogue, caller, access, …)`, so the session's `GuardedCatalogue`
+  applies too. These two calls are `caller_session`'s body (`caller_sessions.py:54-77`); the kit
+  makes them itself because `Searches` needs `access` (DEC-9 holds). Docstring raises as
+  `lookup`'s plus the window and language rules.
+- `add_search_route(router, kit, docs)` in `api/entrypoints/catalogue_routes.py` beside
+  `add_lookup_route` (`:238`), `SEARCH_ROUTE = "rp-search"`, `GET /{tenant_segment}/{t}/rp-search`,
+  mounted in `build_router` (`router.py:1136`) on the line after `add_lookup_route`'s (`:1158`).
+  Query parameters, read by a new `_search_asked(request)` beside `_lookup_asked` (`:218`) and in
+  its form: `text` (required, once), `type` (repeatable), `lang`, `limit`, `offset` (each at most
+  once; `limit` and `offset` whole numbers). A missing `text`, a parameter given twice or a value
+  that is not a whole number answers `400 bad-query`; the ranges are `Searches.find`'s to check. JSON only
+  through `accepted_among`, as `lookup_page` (`:254`, `:268`); 406 otherwise. Answer:
+  `SearchPage`, `next_offset` omitted when absent. OpenAPI: a new `TenantOpenApi.search()` beside
+  `TenantOpenApi.lookup()` (`api/entrypoints/openapi.py:498`), passed to `add_search_route` by
+  `build_router` as `lookup()` is, and `search_parameters()` and the 200 schema (the generated
+  `SearchPage` component) in `catalogue_openapi.py` beside `lookup_parameters()` (`:166`).
 
 ### D-7
 
@@ -197,9 +221,9 @@ building its `SearchPlan` itself. Functions, one per TC of task 1.2: `every_word
 `case_is_ignored` (-4), `a_language_narrows_the_values` (-5), `a_language_takes_its_sub_tags`
 (-6), `a_hidden_graph_is_left_out` (-7), `a_type_out_of_scope_is_left_out` (-8),
 `the_window_pages_and_says_more` (-9), `no_rows_answers_nothing` (-10, the answer only),
-`a_word_is_only_text` (-11). Run by `tests/unit/persistence/test_search_conformance.py` (the
-testkit's `FakeStore`, unit lane; it also checks, for TC-1.2-10, that `len(FakeStore.sent("query"))`
-(`testkit/fakes.py:86`) did not change; and TC-1.2-4b, -4c through two more functions,
+`a_word_is_only_text` (-11), `marked_rows_alone_order_by_iri` (-15). Run by `tests/unit/persistence/test_search_conformance.py` (the
+testkit's `FakeStore`, `testkit/fake_store.py:46`, unit lane; it also checks, for TC-1.2-10, that
+`len(store.sent("query"))` (`Instrumented.sent`, `testkit/fake_instruments.py:35`) did not change; and TC-1.2-4b, -4c through two more functions,
 `accented_case_is_ignored` and `a_word_is_no_pattern`, run on both stores) and `tests/integration/store/test_catalogue_search.py` (Fuseki, integration
 lane, every function).
 
@@ -212,8 +236,8 @@ lane, every function).
   (two words; task 2.3 makes the fixture's descriptions hold them in a share of the entries) over
   every class on the 1,226 fixture, 3 warm-ups and 20 runs through `timed`, asserting the median at
   most `SEARCH_MEDIAN_MS = 1.5 * SEARCH_FIRST_MEDIAN_MS`, the first measured median written in by
-  the lead in task 2.3 (the guard skips while the constant is `None`), as lookup's guard does
-  (`:29-30`, `:145`).
+  the lead in task 2.3. The 1.5× form is lookup's guard's (`LOOKUP_MEDIAN_MS`, `:31-32`); the skip
+  while the constant is `None` is new to this guard (lookup's constant is set).
 - Probe: `openspec/changes/search/evidence/probes/probe_search_timing.py`, run once by the lead on
   the `fuseki` test container, on `catalogue_fixture.entries()` at 1,226 and at ten times each
   class count (12,260). It calls `SparqlCatalogue.lookup` and `SparqlCatalogue.search` directly
@@ -221,9 +245,11 @@ lane, every function).
   catalogue-port spike did (no HTTP, no framing: query time only). Rows, each median and p95 of 20
   runs after 3 warm-ups: lookup `d` and `dun`; search `desert`, `desert planet`, the four words
   `long description catalogue entry` (all in the fixture's `DESCRIBE` text,
-  `catalogue_fixture.py:49-50`, so every entry matches: the worst case), and `desert planet` with
+  `catalogue_fixture.py:49-50`, so every entry whose description is a search slot matches: the
+  books and pamphlets, 1,000 of 1,226 and 10,000 of 12,260, the worst case the fixture's schema
+  allows; magazines mark it `rp_summary` only, authors have none), and `desert planet` with
   `lang=en`; every class, labels and marked slots. The fixture writes "desert planet" into the
-  English description of every fourth entry (task 2.3). Run by the lead once, on an idle machine
+  English description of a quarter of the entries (every fourth, task 2.3). Run by the lead once, on an idle machine
   (no other test lane or session running), with the `fuseki` test container up:
   `uv run --all-extras python openspec/changes/search/evidence/probes/probe_search_timing.py temp/search-timing.json`.
   Results to `evidence/search-timing.md`. Verdict: any row's median over 1,000 ms at 12,260 opens
@@ -262,10 +288,12 @@ TC-1.2-7 and TC-2.1-6 prove that a hidden hit after the last visible one never s
 - Filtering hits after the query, or answering a count: leaks hidden matches (DEC-9).
 - A second matcher in Python for tests: two behaviours to keep equal (DEC-13).
 - Building the query by string concatenation of the text: every word goes through `term(Literal())`.
-- Calling `tenancy.tenant_session` or `kit.session` for a caller: B5's contract forbids it.
+- Calling `tenancy.tenant_session` or `kit.session` for a caller: B5's contract forbids it
+  (`enforcement-in-the-core` DEC-12). Instead `gate.tenant_access`, then `checked_session` (D-6).
 - Reading search slots from a hand-written list or generated per-class code: they come from the
   schema at start-up (option B).
-- Changing `lookup_query.py` or the lookup's order to share code: lookup is a no-go.
+- Changing `lookup_query.py` or the lookup's order to share code: lookup is a no-go. Instead
+  `search_query.py` imports its helpers and `_key` as they are (D-4).
 
 ## Error matrix
 
@@ -277,6 +305,8 @@ TC-1.2-7 and TC-2.1-6 prove that a hidden hit after the last visible one never s
 | `offset` below 0 or not an integer, or `offset + limit` over 1,000 | `Searches.find` / route | `BadQuery` | 400 |
 | `lang` not a language tag (`en_GB`, `e n`, 9 letters) | `Searches.find` | `BadQuery` | 400 |
 | `type` not a served path | `Lookups.scope` | `BadQuery` | 400 |
+| `text` missing, or `text`, `lang`, `limit` or `offset` given twice | `_search_asked` | - | 400 `bad-query` |
+| the caller may not list the tenant (guard's `require_listing`) | `GuardedCatalogue.search` | `Forbidden` | 403 |
 | `Accept` not JSON (JSON-LD included) | route | - | 406 |
 | tenant unknown or invisible to the caller | gate | `NotFound` | 404 |
 | caller sees the tenant but may not read it | gate | `Forbidden` | 403 |
@@ -285,8 +315,8 @@ TC-1.2-7 and TC-2.1-6 prove that a hidden hit after the last visible one never s
 | a word matches only hidden aggregates beyond the page (`limit=1`) | the query | no `has_more`, no `next_offset` (the filter runs before the window) | 200 without `next_offset` |
 | a word in one Unicode normal form, the value in the other ("wüste" NFC against NFD) | the query (no normalisation, on either store) | not found; accepted, a no-go of this EPIC | 200 without it |
 | a word holding regex or SPARQL characters (`a.c`, `") }`) | the query (`CONTAINS` on a literal) | matched as plain text only | 200 |
-| tenant database dropped | store | `DatabaseGone` | as listings map it |
-| store down | store | `StoreUnavailable` | as listings map it |
+| tenant database dropped | store | `DatabaseGone` | 404 `not-found` (`api/entrypoints/problems.py:105`) |
+| store down | store | `StoreUnavailable` | 503 `unavailable` (`problems.py:135`) |
 | a hit deleted between the hits read and the label read | `Lookups.labelled` | left out, page shorter | 200 |
 | `rp_search` on the identifier, an owned part, an unlisted or a non-string slot | generation | refused, naming class and slot | - |
 
@@ -309,10 +339,12 @@ we accept.
 - **RISK-3** A hit relabelled or deleted between the two reads (D-5) makes a page shorter than its
   limit while `next_offset` is set. Likelihood low, impact one short page. Accepted, as lookup
   accepts it.
-- **RISK-4** B4, B5 or B6 delivers other names than this PLAN uses (`GuardedCatalogue`,
-  `visible_graphs`, `readable_slots`, `caller_session`, `KitLookup`). Likelihood medium, impact a
-  task re-pointed. Mitigation: task 0.3 re-reads them by symbol and folds the drift into D-3, D-5
-  and D-6 before the first brief.
+- **RISK-4** Another change moves a module this PLAN edits before a stage starts: B6 splits
+  `kit.py`, `router.py`, `openapi.py` and moves the lookup route; `split-the-themes` stage 3 splits
+  `schema_structure.py` (whose `label_slots` D-2 and D-5 call). B4 and B5's names are read in the
+  code (Context, DD-1). Likelihood medium, impact a task re-pointed. Mitigation: task 0.3 re-reads
+  the moved symbols and folds the new homes into D-2, D-5 and D-6 before the first brief; when
+  search merges first, B6 moves it with lookup (open issue in `tasks.md`).
 - **RISK-5** Consumers expect lookup to become search, or search to replace lookup. Likelihood
   low, impact confusion. Mitigation: the how-to says which to use (a picker: lookup; words in text:
   search).
@@ -327,4 +359,15 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
 
 ## Delivery decisions
 
-None yet.
+- **DD-1 The PLAN re-read against `develop` at `0353cee86`** (planner, 2026-12-06, before the
+  re-score). Since the PLAN was written, B4 and B10 were archived, `split-the-themes` stage 1
+  (#870), B5 stage 1 with the DD-20 fix (#855) and B5 stage 2 (#883) merged; B6 has started no
+  task. Folded in: (1) search no longer waits for B6: D-6 puts `search` on `ServiceKit` in
+  `kit.py` and the route in `catalogue_routes.py`, beside lookup's, so stage 1 can start once B5
+  is done; the proposal's *Dependencies and position* and DEC-11 say so. (2) `GuardedCatalogue`
+  is in `scope_guard.py` and its `_hiding` calls `require_listing()` and leaves a trusted plan
+  alone (D-3, TC-1.2-12). (3) `lookup_slots` moved to `served_structure.py`, no manifest input:
+  `search_slots` goes beside it (D-2, task 1.1). (4) `Visibility.hidden` is already sorted and
+  optional: D-5 copies `Lookups.plan`. (5) `FakeStore` is in `fake_store.py`, `sent` in
+  `fake_instruments.py` (D-7). (6) Line anchors re-read. DEC-9's `caller_session` holds: the kit
+  makes its two calls itself, as `lookup` does (D-6).
