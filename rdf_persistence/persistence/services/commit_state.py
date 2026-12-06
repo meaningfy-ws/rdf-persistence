@@ -10,7 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel
-from rdflib import RDF, Literal, URIRef
+from rdflib import RDF, URIRef
 
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import CommitMarker, RegistryKind
@@ -19,6 +19,7 @@ from rdf_persistence.core.domain.sparql import (
     Triple,
     count,
     fragment,
+    fragment_terms,
     match_patterns,
     term,
     term_list,
@@ -36,7 +37,6 @@ from rdf_persistence.persistence.services.session_scope import (
 from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
 from rdf_persistence.persistence.services.write_request import (
-    HOLDS_TOKEN,
     MATCH_GUARD,
     NO_HOLDER,
     PRESENT,
@@ -75,8 +75,7 @@ class Ledger:
     served: Served | None
     refusing: frozenset[URIRef]
     marker: CommitMarker
-    # placed on first use (activity-iri-policy PD-5)
-    activity_iri: str | None = None
+    activity_iri: str | None = None  # placed on first use (activity-iri-policy PD-5)
     # (target, row) of each link an add or replace makes to another aggregate, kept only while
     # the session refuses some removals (PD-5)
     links: list[tuple[str, ReferrerRow]] = field(default_factory=list)
@@ -84,36 +83,29 @@ class Ledger:
     ended: bool = False  # set when the block ends, committed or raised
     guards: list[SparqlTerm] = field(default_factory=list)
     operations: list[str] = field(default_factory=list)
-    # what holds when every change took effect (PD-3)
-    confirm: list[SparqlTerm] = field(default_factory=list)
+    confirm: list[SparqlTerm] = field(default_factory=list)  # holds once all took effect (PD-3)
     # per graph, in the order of the changes: its root, the version the caller read (None for an
     # add), and the token the commit writes (none for a remove); read for the diagnosis (PD-4)
     roots: dict[URIRef, str] = field(default_factory=dict)
     read_at: dict[URIRef, str | None] = field(default_factory=dict)
     wrote: dict[URIRef, str] = field(default_factory=dict)
-    # graph -> root of each ``require_present`` (PD-25)
-    required: dict[URIRef, str] = field(default_factory=dict)
+    required: dict[URIRef, str] = field(default_factory=dict)  # root per require_present (PD-25)
     # graph -> (root, version) of each ``rely_on``; the graphs a guard read (nested-collections PD-5)
     relied: dict[URIRef, tuple[str, str]] = field(default_factory=dict)
     # root -> the triples collected for it by an add or a replace, offered to the write guards
     collected: dict[str, tuple[Triple, ...]] = field(default_factory=dict)
-    # the roots this transaction removes, for the readers
-    removed: set[str] = field(default_factory=set)
     read_cache: dict[str, BaseModel] = field(default_factory=dict)  # root -> a reader's model
     # (class IRI, statements) of each ``rely_on_absent``, rendered at commit (PD-12)
     absences: list[tuple[str, tuple[tuple[URIRef, Node], ...]]] = field(default_factory=list)
-    # what the changes claim of the session's keys (PD-6)
-    key_claims: list[KeyClaim] = field(default_factory=list)
-    # root -> the one state this transaction may set (PD-19)
-    allowed: dict[str, str] = field(default_factory=dict)
+    key_claims: list[KeyClaim] = field(default_factory=list)  # what changes claim of keys (PD-6)
+    allowed: dict[str, str] = field(default_factory=dict)  # root -> the one state to set (PD-19)
     # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
     allowed_assignees: dict[str, frozenset[str]] = field(default_factory=dict)
 
     @classmethod
     def of(cls, scope: SessionScope, rules: CommitRules, served: Served | None) -> "Ledger":
         """The ledger of a new transaction on the session's ``scope`` and ``rules``."""
-        # the classes whose roots the session refuses to remove while referenced; none for a
-        # session without ``removals`` (G-3)
+        # the classes whose roots the session refuses to remove while referenced (G-3)
         removals = rules.removals
         refusing = frozenset() if removals is None else frozenset(removals.refusing)
         return cls(scope, rules, served=served, refusing=refusing, marker=new_marker(scope.clock()))
@@ -138,6 +130,33 @@ class Ledger:
         self.guards.append(parts[0])
         self.operations.append(parts[1])
         self.confirm.append(confirm)
+        self.read_cache.pop(str(iri), None)  # a reader's model of the root is stale now
+
+    def collect_write(  # noqa: PLR0913 - ``collect``'s change, and the triples and claims it writes
+        self,
+        iri: str,
+        graph: URIRef,
+        read_at: str | None,
+        wrote: str,
+        parts: tuple[SparqlTerm, str],
+        confirm: SparqlTerm,
+        change: Change,
+        triples: Iterable[Triple],
+        key_claims: list[KeyClaim],
+    ) -> None:
+        """``collect`` an add or replace, then keep its triples, key claims and links."""
+        self.collect(iri, graph, read_at, wrote, parts, confirm, change)
+        self.collected[str(iri)] = kept = tuple(triples)
+        self.key_claims += key_claims
+        self.note_links(iri, kept)
+
+    def end(self) -> None:
+        """The block is over, committed or raised: every later change is refused."""
+        self.ended = True
+
+    def extend_guards(self, guards: Iterable[SparqlTerm]) -> None:
+        """Keep more guards, the ones the cascade's checks return."""
+        self.guards.extend(guards)
 
     def note_links(self, iri: str, triples: Sequence[Triple]) -> None:
         """Keep the links the new ``triples`` of the root ``iri`` make to other IRIs, as the rows
@@ -149,6 +168,11 @@ class Ledger:
     def removed_graphs(self) -> dict[URIRef, str]:
         """Graph -> root of each aggregate this transaction removes."""
         return {g: root for g, root in self.roots.items() if g not in self.wrote}
+
+    @property
+    def removed(self) -> frozenset[str]:
+        """The roots this transaction removes, as of now: the readers' and the commit's one view."""
+        return frozenset(self.removed_graphs().values())
 
     def require_open(self) -> None:
         if self.ended:
@@ -165,15 +189,13 @@ class Ledger:
         them matching a graph of ``roots`` (adds, replaces and removes)."""
         written = term_list(sorted(self.roots))
         return [
-            fragment(
+            fragment_terms(
                 NO_HOLDER,
+                v.registry_terms(self.scope.registry),
                 n=count(n),
                 cls=term(URIRef(class_iri)),
                 statements=match_patterns(f"holder{n}", statements),
-                registry=term(self.scope.registry),
-                p_kind=term(v.REGISTRY_KIND),
                 aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-                p_owned_by=term(v.REGISTRY_OWNED_BY),
                 written=written,
             )
             for n, (class_iri, statements) in enumerate(self.absences)
@@ -211,16 +233,6 @@ class Ledger:
     @property
     def marker_iri(self) -> URIRef:
         return URIRef(self.marker.id)
-
-    @staticmethod
-    def holds(graph: URIRef, version: str) -> SparqlTerm:
-        """The pattern that holds once ``graph`` carries the new ``version``."""
-        return fragment(
-            HOLDS_TOKEN,
-            graph=term(graph),
-            p_version=term(v.VERSION),
-            new=term(Literal(version)),
-        )
 
     def require_present(self, iri: str) -> None:
         """Guard the commit on the aggregate ``iri`` still having a version when the request is

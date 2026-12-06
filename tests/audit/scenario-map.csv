@@ -5010,6 +5010,8 @@ tests/unit/package/test_lazy_exports.py::test_a_lazy_name_is_loaded_on_first_use
 tests/unit/package/test_lazy_exports.py::test_an_unknown_top_level_name_is_an_attribute_error,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_importing_the_domain_or_a_generated_module_loads_nothing_heavy,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_lazy_exports.py::test_state_iri_is_exported_from_the_top_level,scenario,rp-service-api,A consumer builds a workflow state IRI through the public API,the top-level import,high,marker
+tests/unit/package/test_ledger_scope.py::test_only_the_ledger_writes_its_fields,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
+tests/unit/package/test_ledger_scope.py::test_the_planted_ledger_writes,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/package/test_log_calls.py::test_a_departure_from_the_style_is_reported_with_file_and_line,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/package/test_log_calls.py::test_a_source_in_the_new_style_has_no_violation,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/package/test_log_calls.py::test_every_log_call_in_the_package_is_in_the_style,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
@@ -5181,11 +5183,15 @@ tests/unit/persistence/test_catalogue_summary.py::test_a_root_of_two_family_type
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_item_holds_its_types_and_the_summary_predicates_and_nothing_else,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_page_holds_the_roots_in_the_stores_order_and_counts_the_whole_listing,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_walking_the_cursors_gives_the_order_of_one_page_with_no_repeat_or_skip,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_a_removal_drops_the_cached_read_of_its_root,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_a_second_claim_is_refused_once_a_change_on_the_graph_is_collected,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_no_guard_is_taken_after_the_block_ends,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_one_call_collects_a_write_and_keeps_its_triples_and_key_claims,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_relying_on_two_versions_of_one_graph_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_relying_twice_on_one_version_collects_one_guard,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_the_activity_iri_is_placed_once,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_the_ended_ledger_refuses_a_change,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_the_removed_roots_are_those_of_the_removed_graphs_only,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now_holds_another_version_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker

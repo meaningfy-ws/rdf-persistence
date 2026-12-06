@@ -31,6 +31,7 @@ from rdf_persistence.persistence.services.write_request import (
     NEVER_STORED,
     absent,
     add_parts,
+    at_version,
     registry_entries,
     remove_parts,
     replace_parts,
@@ -80,7 +81,7 @@ class Transaction:
 
     def _end(self) -> None:
         """Refuse every later change: the block is over, so a change would be dropped."""
-        self._ledger.ended = True
+        self._ledger.end()
 
     @property
     def _guards(self) -> list[SparqlTerm]:
@@ -97,7 +98,7 @@ class Transaction:
         return GuardContext(
             collected=MappingProxyType(ledger.collected),
             rely_on=self._rely_on,
-            removed=frozenset(ledger.removed),
+            removed=ledger.removed,
             read_cache=ledger.read_cache,
             rely_on_absent=ledger.rely_on_absent,
         )
@@ -137,11 +138,8 @@ class Transaction:
             registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = ((str(iri), class_in(iri, triples), version), None)
-        ledger.collect(iri, graph, None, version, parts, ledger.holds(graph, version), change)
-        ledger.collected[str(iri)] = tuple(triples)
-        ledger.read_cache.pop(str(iri), None)
-        ledger.key_claims += key_claims
-        ledger.note_links(iri, triples)
+        confirm = at_version(graph, version)
+        ledger.collect_write(iri, graph, None, version, parts, confirm, change, triples, key_claims)
         return version
 
     async def replace_graph(
@@ -195,11 +193,10 @@ class Transaction:
             registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = ((str(iri), class_in(iri, triples), version), (str(iri), was, if_version))
-        ledger.collect(iri, graph, if_version, version, parts, ledger.holds(graph, version), change)
-        ledger.collected[str(iri)] = tuple(triples)
-        ledger.read_cache.pop(str(iri), None)
-        ledger.key_claims += key_claims
-        ledger.note_links(iri, triples)
+        confirm = at_version(graph, version)
+        ledger.collect_write(
+            iri, graph, if_version, version, parts, confirm, change, triples, key_claims
+        )
         return version
 
     async def _keep_pointer(self, iri: str, link: DependenceLink) -> None:
@@ -254,8 +251,6 @@ class Transaction:
         ledger.collect(
             iri, graph, if_version, None, parts, absent(graph, len(ledger.roots)), change
         )
-        ledger.removed.add(str(iri))
-        ledger.read_cache.pop(str(iri), None)
 
     def _require_present(self, iri: str) -> None:
         """Guard the commit on ``iri`` still having a version when applied (PD-15); see the ledger."""

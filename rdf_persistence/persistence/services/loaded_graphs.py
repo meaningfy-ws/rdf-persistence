@@ -10,7 +10,7 @@ from rdflib import Graph, URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidIri, NotFound
 from rdf_persistence.core.domain.generated.rp_core import PendingLoad, RegistryKind
-from rdf_persistence.core.domain.sparql import fill, term, term_list, triples_block
+from rdf_persistence.core.domain.sparql import fill, fill_terms, term, term_list, triples_block
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH, AggregateReads
 from rdf_persistence.persistence.services.loading import parse_graph
@@ -44,14 +44,14 @@ class LoadedGraphs:
         ]
         if outside:
             raise InvalidIri(f"not loaded graphs the policy mints for {iri!r}: {outside}")
-        if loaded_graphs and await self._scope.ask(
-            OWNED_ELSEWHERE,
-            registry=term(self._scope.registry),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            p_kind=term(v.REGISTRY_KIND),
-            loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
-            root=term(URIRef(iri)),
-            graphs=term_list(loaded_graphs),
+        if loaded_graphs and await self._scope.asked(
+            fill_terms(
+                OWNED_ELSEWHERE,
+                v.registry_terms(self._scope.registry),
+                loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
+                root=term(URIRef(iri)),
+                graphs=term_list(loaded_graphs),
+            )
         ):
             raise InvalidIri(
                 f"a loaded graph in {list(map(str, loaded_graphs))} is owned by another aggregate"
@@ -59,11 +59,9 @@ class LoadedGraphs:
 
     async def registered(self, iri: str) -> list[URIRef]:
         """The loaded graphs the aggregate ``iri`` has registered."""
-        text = fill(
+        text = fill_terms(
             READ_LOADED,
-            registry=term(self._scope.registry),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            p_kind=term(v.REGISTRY_KIND),
+            v.registry_terms(self._scope.registry),
             loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
             root=term(URIRef(iri)),
         )

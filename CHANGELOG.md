@@ -10,6 +10,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- `write_request.HOLDS_TOKEN` and `Ledger.holds` are removed; `at_version` builds the same pattern.
+- `Ledger.removed` is a read-only property (the roots of `removed_graphs()`), and the ledger keeps
+  a write, the end of the block and the cascade's guards through `collect_write`, `end` and
+  `extend_guards`; no other module of the session's parts writes a ledger field by name; the write
+  guards share its read cache by design.
+- `find_filters.items`, `filter_of` and `text_of` are now private (`_items`, `_filter_of`,
+  `_text_of`); `filters` stays public.
+
 ## [0.36.0] - 2026-12-06
 
 ### Added

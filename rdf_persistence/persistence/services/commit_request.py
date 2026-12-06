@@ -90,21 +90,23 @@ class CommitRequest:
             "rp.session.cascade", LogContext(step="cascade", db_namespace=self._scope.database)
         ):  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
             await self._cascade.expand(
-                set(self._ledger.removed_graphs().values()),
+                set(self._ledger.removed),  # ``expand`` takes a set; the copy is the snapshot
                 lambda part: cascaded_graph(self._scope, part) in self._ledger.roots,
                 self._remove_read,
             )
-            self._cascade.refuse_parts_of_removed(set(self._ledger.removed_graphs().values()))
-        self._ledger.guards += await self._cascade.check_wholes(
-            set(self._ledger.removed_graphs().values()),
-            self._ledger.collected,
-            len(self._ledger.guards),
+            self._cascade.refuse_parts_of_removed(self._ledger.removed)
+        self._ledger.extend_guards(
+            await self._cascade.check_wholes(
+                self._ledger.removed,
+                self._ledger.collected,
+                len(self._ledger.guards),
+            )
         )
         if clash := same_value(self._ledger.key_claims):
             raise key_conflict(clash, within_commit=True)
         await self._refusals.refuse_links_to_removed()
         self._refusals.refuse_dependent_records_of_removed()
-        self._cascade.note_unlated(set(self._ledger.removed_graphs().values()))
+        self._cascade.note_unlated(self._ledger.removed)
         excluded = self._ledger.excluded()
         key_guards = [guard(c, self._scope.registry, excluded) for c in self._ledger.key_claims]
         referrer_guarded = referrer_guards(
