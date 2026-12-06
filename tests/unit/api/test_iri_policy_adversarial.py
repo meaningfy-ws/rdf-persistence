@@ -276,6 +276,46 @@ async def test_a_replace_naming_the_stored_part_of_a_deleted_aggregate_is_refuse
         await replace(aggregates, second, body({"id": orphan, "number": 1}))
 
 
+# -- reference slots (issue #884) -----------------------------------------------------------------
+
+
+def shelved(shelf: str) -> bytes:
+    return json.dumps({"label": "Dune", "description": "A planet.", "shelf": shelf}).encode()
+
+
+def shelf(tenant_id: str) -> str:
+    return f"{BASE}{tenant_id}/shelf/{1:013d}"
+
+
+async def test_a_reference_to_an_aggregate_of_the_same_tenant_is_stored(aggregates):
+    iri = await create(aggregates, shelved(shelf("p4x8k2m")))
+    graph = (await aggregates.read(TENANT, ADA, iri, BOOK_CLASS, guard=None))[0]
+    assert URIRef(shelf("p4x8k2m")) in set(graph.objects(URIRef(iri), None)), "the shelf is stored"
+
+
+@pytest.mark.parametrize(
+    "named",
+    [shelf("q9y7j1n"), "urn:x:1"],
+    ids=["an aggregate of another tenant", "no aggregate IRI"],
+)
+async def test_a_create_whose_reference_names_no_aggregate_of_its_tenant_is_refused(
+    aggregates, store, named
+):
+    with pytest.raises(InvalidBody, match="shelf"):
+        await create(aggregates, shelved(named))
+    assert store.sent("update") == [], "nothing was stored"
+
+
+async def test_a_replace_whose_reference_names_an_aggregate_of_another_tenant_is_refused(
+    aggregates, store
+):
+    iri = await create(aggregates, one_book())
+    updates = len(store.sent("update"))
+    with pytest.raises(InvalidBody, match="shelf"):
+        await replace(aggregates, iri, shelved(shelf("q9y7j1n")))
+    assert len(store.sent("update")) == updates, "nothing was written"
+
+
 @pytest.mark.spec(
     "rp-aggregate-store",
     "The unit of work removes roots and exposes version tokens",

@@ -1,7 +1,7 @@
 = Rules and checks
 :description: The rules each operation applies before anything is written, the order a write meets them, and the answer at each refusal.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _Which rules does each operation apply, and what does a refusal answer?_
 
@@ -54,6 +54,13 @@ flowchart LR
 aggregate template mints for its own tenant
 |`Session.get_graph`, `add_graph`, `replace_graph`, `remove`, `load_graph`
 |An IRI of another tenant, or not an aggregate IRI (`InvalidIri`)
+|422
+
+|*IRI policy: what a body refers to.* On create and replace, every value of a slot whose range is an
+aggregate class of the tenant databases (or the tenant root) is an aggregate IRI of the same tenant; a
+reference to an application aggregate is not checked (xref:howto/application-data.adoc#references[references])
+|Create, replace and the transaction routes (`Documents.parse`)
+|A value naming another tenant's aggregate, or no aggregate (`InvalidBody`, naming the slot)
 |422
 
 |*IRI policy: what the service mints.* New tenants, aggregates, parts and loaded graphs get IRIs

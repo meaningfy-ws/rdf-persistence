@@ -911,7 +911,7 @@ async def test_a_double_is_read_as_a_number_and_a_decimal_as_text(measures, meas
 async def test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_double_helper(
     default_documents, book_class, media_type
 ) -> None:  # impact guard: Documents._valued serves every write
-    sequel = "https://example.org/books/9"
+    sequel = book_iri(9)  # an aggregate of the tenant: a reference names no other (#884)
     body = book_json() | {
         "label": "3",
         "sequel_of": sequel,
