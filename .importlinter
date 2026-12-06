@@ -506,3 +506,16 @@ layers =
     double_values
     document_classes
     document_scope
+
+; split-the-api-kit D-4, DD-9: the parts of ServiceKit form a strict chain, the face on top. Task 2.1
+; has the wiring only; `kit_events` and `kit_access` come with 2.2 and 2.3. A part holds the kit as a
+; type hint at most, which `tests/unit/api/test_api_parts.py` checks (no ignored edge here).
+[importlinter:contract:kit-parts]
+name = the parts of ServiceKit keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    kit
+    kit_wiring
+    kit_arguments

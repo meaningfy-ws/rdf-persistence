@@ -238,7 +238,13 @@ LAYOUT: tuple[Move, ...] = (
         "router",
         "service",
         "sse",
-        created=("create_body", "caller_sessions", "assignee_release"),  # the last two: 2.4, D-6
+        created=(
+            "create_body",
+            "caller_sessions",  # the last two: 2.4, D-6
+            "assignee_release",
+            "kit_wiring",  # split-the-api-kit D-2
+            "kit_arguments",  # split-the-api-kit DD-10
+        ),
     ),
 )
 
