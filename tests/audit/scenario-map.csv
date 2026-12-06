@@ -5936,6 +5936,7 @@ tests/unit/persistence/test_store.py::test_a_store_failure_chained_to_a_cause_qu
 tests/unit/persistence/test_store.py::test_a_store_failure_quoting_tenant_text_leaves_it_out_of_every_span,scenario,rp-observability,Store calls are traced with database conventions,tenant data stays out of spans,high,marker
 tests/unit/persistence/test_store.py::test_an_update_the_store_finds_malformed_is_a_sparql_error,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_store.py::test_everything_else_passes_through_unchanged,capability,rp-aggregate-store,,,medium,marker
+tests/unit/persistence/test_store.py::test_result_rows_keeps_the_rows_of_a_select_and_nothing_else,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_store.py::test_tc18_no_span_holds_the_text_of_an_update,scenario,rp-observability,Store calls are traced with database conventions,tenant data stays out of spans,high,marker
 tests/unit/persistence/test_store.py::test_tc25_each_port_method_is_one_client_span_named_after_it,requirement,rp-observability,Store calls are traced with database conventions,,high,marker
 tests/unit/persistence/test_store.py::test_tc26_system_name_of_reads_the_attribute_and_falls_back_to_sparql,requirement,rp-observability,Store calls are traced with database conventions,,high,marker

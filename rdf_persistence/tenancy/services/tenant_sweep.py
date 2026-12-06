@@ -23,7 +23,7 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.session_scope import utc_now
-from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.persistence.services.store import Store, result_rows
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
@@ -144,7 +144,7 @@ async def _orphan_blobs(
 
 
 async def _rows(store: Store, database: str, text: str) -> list[ResultRow]:
-    return [r for r in await store.query(database, text) if isinstance(r, ResultRow)]
+    return result_rows(await store.query(database, text))
 
 
 async def _candidate_graphs(store: Store, database: str, iris: Iris, tenant: str) -> list[str]:

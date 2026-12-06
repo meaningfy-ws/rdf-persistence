@@ -37,7 +37,7 @@ from rdf_persistence.persistence.services.listing import (
 )
 from rdf_persistence.persistence.services.lookup_query import is_empty, lookup_query
 from rdf_persistence.persistence.services.search_query import hits_of, search_query
-from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.persistence.services.store import Store, result_rows
 from rdf_persistence.schema.services import vocabulary as v
 
 # The page of roots with the size of the whole listing: the count is the one row with no root.
@@ -239,8 +239,7 @@ class SparqlCatalogue:
         )
 
     async def _rows(self, text: str) -> list[ResultRow]:
-        result = await self._store.query(self._database, text)
-        return [row for row in result if isinstance(row, ResultRow)]
+        return result_rows(await self._store.query(self._database, text))
 
     async def _graphs(self, roots: list[URIRef], plan: ListPlan) -> list[tuple[URIRef, Graph]]:
         """The whole graph of each of ``roots``, in the order of ``roots``, without the graphs ``plan`` hides;
