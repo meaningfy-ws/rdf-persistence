@@ -87,7 +87,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "95b89d0b279a5aaf0530aa9422746d2bd9aed09595bdd21d19cd9b4b9a962c63"
+      "sha256": "da1ce18da12fe451b7cdb8f51d12188eff0945c7f8877df54e2d1e10c634436e"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",

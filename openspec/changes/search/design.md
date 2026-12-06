@@ -377,3 +377,7 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   named in D-2, D-3 or D-5 changed. D-6's homes hold; its `kit.py` anchors moved: `lookups` `:785`,
   `lookup` `:789`, `caller_session` `:971`; `build_router` `:1136` and `add_lookup_route`'s mount
   `:1158` unchanged. Nothing else to fold in.
+- **DD-3 Unset multivalued plan slots are `None`** (lead, task 1.1). The generated `SearchPlan`,
+  like `LookupPlan`, defaults an unset multivalued slot to `None`, not `[]`; TC-1.1-3 reads
+  "absent" and its test asserts falsy. Consumers already guard it: D-5 builds the plan with
+  `... or []`, as `Lookups.plan` does. No model change.

@@ -1,12 +1,17 @@
 """The summary and lookup slots a class marks, read from ``rp_summary`` and ``rp_lookup`` (catalogue-port D-5)."""
 
+import shutil
 from pathlib import Path
 
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import label_slots
-from rdf_persistence.schema.services.served_structure import lookup_slots, summary_slots
+from rdf_persistence.schema.services.served_structure import (
+    lookup_slots,
+    search_slots,
+    summary_slots,
+)
 
 pytestmark = pytest.mark.spec(
     "rp-metamodel", "A class marks its summary and lookup slots", confidence="medium"
@@ -40,6 +45,60 @@ def test_the_marks_of_a_class_give_its_summary_and_lookup_slots(
     element = VIEW.get_class(cls)
     assert _names(summary_slots(VIEW, element)) == summary, f"{cls} summary slots"
     assert _names(lookup_slots(VIEW, element)) == lookup, f"{cls} lookup slots"
+
+
+SUBBOOK = """
+id: https://example.org/ns/subbook
+name: subbook
+title: Sub book
+description: A subclass of Book with no mark of its own.
+prefixes: {s: "https://example.org/ns/s#", linkml: "https://w3id.org/linkml/"}
+default_prefix: s
+default_range: string
+imports: [linkml:types, library]
+classes:
+  Paperback:
+    title: Paperback
+    description: A paperback.
+    is_a: Book
+"""
+
+
+@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+@pytest.mark.parametrize(
+    ("cls", "search", "lookup"),
+    [
+        ("Book", ["label", "description"], ["label"]),
+        ("Pamphlet", ["label", "description"], ["label", "description"]),
+        ("Author", ["label"], ["label"]),
+    ],
+    ids=["mark-adds", "lookup-mark-once", "no-mark"],
+)
+def test_the_search_slots_are_the_lookup_slots_then_the_marked_ones(
+    cls: str, search: list[str], lookup: list[str]
+) -> None:
+    """TC-1.1-7 to TC-1.1-9: a mark adds to the lookup slots, once, and no mark adds nothing."""
+    element = VIEW.get_class(cls)
+    assert _names(search_slots(VIEW, element)) == search, f"{cls} search slots"
+    assert _names(lookup_slots(VIEW, element)) == lookup, f"{cls} lookup slots"
+
+
+@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+def test_a_subclass_inherits_the_search_marks_of_its_parent(tmp_path: Path) -> None:
+    """TC-1.1-10: a subclass of Book with no mark of its own searches ``description``."""
+    shutil.copytree(
+        TOY.parent,
+        tmp_path / "library",
+        ignore=shutil.ignore_patterns(
+            "domain", "golden", "services", "web", "values", "migrations"
+        ),
+    )
+    path = tmp_path / "library" / "paperback.yaml"
+    path.write_text(SUBBOOK.replace("[linkml:types, library]", "[linkml:types, books]"))
+    view = load_schema(path)
+    assert "description" in _names(search_slots(view, view.get_class("Paperback"))), (
+        "the subclass inherits the mark"
+    )
 
 
 LABELS = """

@@ -1180,6 +1180,33 @@
       "title": "Replace",
       "type": "object"
     },
+    "SearchPage": {
+      "additionalProperties": false,
+      "description": "The aggregates a search found, best match first; it counts nothing.",
+      "properties": {
+        "items": {
+          "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.",
+          "items": {
+            "$ref": "#/components/schemas/LookupItem"
+          },
+          "type": "array"
+        },
+        "next_offset": {
+          "description": "The offset of the page that follows; absent on the last page.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "SearchPage",
+      "type": "object"
+    },
     "TenantCreate": {
       "additionalProperties": false,
       "description": "The body that creates a tenant, its label and the slots of the tenant's root object.",

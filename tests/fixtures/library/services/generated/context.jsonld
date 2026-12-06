@@ -321,6 +321,9 @@
          "@type": "@id",
          "@id": "rp:graph"
       },
+      "has_more": {
+         "@id": "rp:hasMore"
+      },
       "has_target": {
          "@type": "@id",
          "@id": "oa:hasTarget"
@@ -349,6 +352,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:hiddenGraph"
+      },
+      "hit_roots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:hitRoot"
       },
       "holder": {
          "@type": "@id",
@@ -468,6 +476,9 @@
       },
       "next_cursor": {
          "@id": "rp:nextCursor"
+      },
+      "next_offset": {
+         "@id": "rp:nextOffset"
       },
       "offset": {
          "@id": "rp:offset"
@@ -708,6 +719,13 @@
       "row_predicate": {
          "@type": "@id",
          "@id": "rp:rowPredicate"
+      },
+      "search_language": {
+         "@id": "rp:searchLanguage"
+      },
+      "search_words": {
+         "@container": "@set",
+         "@id": "rp:searchWord"
       },
       "skipped_blobs": {
          "@container": "@set",
@@ -1021,6 +1039,15 @@
       },
       "Rule": {
          "@id": "ODRL:Rule"
+      },
+      "SearchHits": {
+         "@id": "rp:SearchHits"
+      },
+      "SearchPage": {
+         "@id": "rp:SearchPage"
+      },
+      "SearchPlan": {
+         "@id": "rp:SearchPlan"
       },
       "TenantAccess": {
          "@id": "rp:TenantAccess"

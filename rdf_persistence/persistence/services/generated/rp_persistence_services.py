@@ -157,6 +157,23 @@ class LookupPlan(ConfiguredBaseModel):
     limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
 
 
+class SearchPlan(ConfiguredBaseModel):
+    "A search of aggregates across types by the words of a text: the words, the IRIs of the classes in scope, the slots to read in each, the language the values must match, the graphs the caller may not read, and the page window."
+    search_words: list[str] = _Field(default=..., title="Search words", description="The distinct words of a search text, each of which a hit must hold.")
+    types: _Optional[list[str]] = _Field(default=None, title="Lookup types", description="The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it.")
+    rows: _Optional[list[LookupRow]] = _Field(default=None, title="Lookup rows", description="The slots to read, one row for each slot of each served class in scope.")
+    search_language: _Optional[str] = _Field(default=None, title="Search language", description="The language tag the values must match, or none to match every value.")
+    hidden_graphs: _Optional[list[str]] = _Field(default=None, title="Hidden graphs", description="The IRIs of the graphs of the aggregates a listing leaves out.")
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
+class SearchHits(ConfiguredBaseModel):
+    "The roots a search found, best first, and whether another follows them."
+    hit_roots: list[str] = _Field(default=..., title="Hit roots", description="The IRIs of the roots a search found, best first.")
+    has_more: bool = _Field(default=..., title="Has more", description="Whether another hit follows the last one answered.")
+
+
 class KeysetPosition(ConfiguredBaseModel):
     "The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root."
     after_key: _Optional[str] = _Field(default=None, title="After key", description="The sort key of the last item read, as an N-Triples term; absent when it has none.")
@@ -204,6 +221,8 @@ Condition.model_rebuild()
 ListPlan.model_rebuild()
 LookupRow.model_rebuild()
 LookupPlan.model_rebuild()
+SearchPlan.model_rebuild()
+SearchHits.model_rebuild()
 KeysetPosition.model_rebuild()
 ListCursor.model_rebuild()
 AggregateHead.model_rebuild()

@@ -583,6 +583,97 @@
       "title": "PlannedWrite",
       "type": "object"
     },
+    "SearchHits": {
+      "additionalProperties": false,
+      "description": "The roots a search found, best first, and whether another follows them.",
+      "properties": {
+        "has_more": {
+          "description": "Whether another hit follows the last one answered.",
+          "type": "boolean"
+        },
+        "hit_roots": {
+          "description": "The IRIs of the roots a search found, best first.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hit_roots",
+        "has_more"
+      ],
+      "title": "SearchHits",
+      "type": "object"
+    },
+    "SearchPlan": {
+      "additionalProperties": false,
+      "description": "A search of aggregates across types by the words of a text: the words, the IRIs of the classes in scope, the slots to read in each, the language the values must match, the graphs the caller may not read, and the page window.",
+      "properties": {
+        "hidden_graphs": {
+          "description": "The IRIs of the graphs of the aggregates a listing leaves out.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rows": {
+          "description": "The slots to read, one row for each slot of each served class in scope.",
+          "items": {
+            "$ref": "#/components/schemas/LookupRow"
+          },
+          "type": "array"
+        },
+        "search_language": {
+          "description": "The language tag the values must match, or none to match every value.",
+          "type": "string"
+        },
+        "search_words": {
+          "description": "The distinct words of a search text, each of which a hit must hold.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "types": {
+          "description": "The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "search_words",
+        "limit",
+        "offset"
+      ],
+      "title": "SearchPlan",
+      "type": "object"
+    },
     "WriteMethod": {
       "description": "The HTTP method of one write of a transaction.",
       "enum": [

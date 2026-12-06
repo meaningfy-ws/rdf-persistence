@@ -188,6 +188,41 @@ classes:
         required: true
       limit:
         required: true
+  SearchPlan:
+    title: Search plan
+    description: >-
+      A search of aggregates across types by the words of a text: the words, the IRIs of the classes
+      in scope, the slots to read in each, the language the values must match, the graphs the caller
+      may not read, and the page window.
+    class_uri: rp:SearchPlan
+    slots:
+      - search_words
+      - lookup_types
+      - lookup_rows
+      - search_language
+      - hidden_graphs
+      - limit
+      - offset
+    slot_usage:
+      search_words:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+  SearchHits:
+    title: Search hits
+    description: >-
+      The roots a search found, best first, and whether another follows them.
+    class_uri: rp:SearchHits
+    slots:
+      - hit_roots
+      - has_more
+    slot_usage:
+      hit_roots:
+        required: true
+      has_more:
+        required: true
   KeysetPosition:
     title: Keyset position
     description: >-
@@ -486,6 +521,28 @@ slots:
     description: The text a lookup finds, as the caller sent it.
     slot_uri: rp:lookupText
     range: string
+  search_words:
+    title: Search words
+    description: The distinct words of a search text, each of which a hit must hold.
+    slot_uri: rp:searchWord
+    range: string
+    multivalued: true
+  search_language:
+    title: Search language
+    description: The language tag the values must match, or none to match every value.
+    slot_uri: rp:searchLanguage
+    range: string
+  hit_roots:
+    title: Hit roots
+    description: The IRIs of the roots a search found, best first.
+    slot_uri: rp:hitRoot
+    range: uri
+    multivalued: true
+  has_more:
+    title: Has more
+    description: Whether another hit follows the last one answered.
+    slot_uri: rp:hasMore
+    range: boolean
   lookup_types:
     title: Lookup types
     description: >-

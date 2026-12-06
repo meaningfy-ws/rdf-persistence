@@ -65,7 +65,7 @@ review set and the checker; GitNexus `detect_changes`; PR into `develop`.
 
 Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
 
-- [ ] 1.1 The model, the mark and the search slots ([D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.1 The model, the mark and the search slots ([D-1](design.md#d-1), [D-2](design.md#d-2),
   DEC-4). Layer: model, generator checks, schema services. Own worktree, `make generate` (every
   file below but the tests is a generator input, preamble). Files: `rp_core.yaml` (`rp_search`),
   `rp_persistence_services.yaml` (`SearchPlan`, `SearchHits`, slots `search_words`,
@@ -83,7 +83,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   |---|---|---|
   | TC-1.1-1 | `RpAnnotation.RP_SEARCH.value` | `"rp_search"` |
   | TC-1.1-2 | `SearchPlan(limit=20, offset=0)` without `search_words` | `ValidationError` naming `search_words` |
-  | TC-1.1-3 | `SearchPlan(search_words=["a"], limit=20, offset=0)` | valid; `search_language is None`, `hidden_graphs`, `types` and `rows` empty |
+  | TC-1.1-3 | `SearchPlan(search_words=["a"], limit=20, offset=0)` | valid; `search_language is None`, `hidden_graphs`, `types` and `rows` absent (`None` or empty, [DD-3](design.md#delivery-decisions)) |
   | TC-1.1-4 | `SearchPage(items=[])` dumped by alias, unset fields excluded | `{"items": []}`, no `next_offset` key |
   | TC-1.1-5 | `rp_search: true` on `Book.id`; on `chapters`; on `published` (date) | generation refuses, naming `Book` and the slot, `rp_search:` in the message; for `id` the reason "is the identifier, which is never a search slot" |
   | TC-1.1-6 | `rp_search: true` on `Book.description` | no problem |
@@ -237,7 +237,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

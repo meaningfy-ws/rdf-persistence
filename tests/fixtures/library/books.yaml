@@ -30,6 +30,10 @@ classes:
     class_uri: bibo:Book
     mixins: [AggregateRoot, Described, Tracked, UnderWorkflow]
     slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]
+    slot_usage:
+      description:
+        annotations:
+          rp_search: true
     # An attribute, so the anchors the planted-fault tests edit (the `slots:` line) stay.
     attributes:
       formats:

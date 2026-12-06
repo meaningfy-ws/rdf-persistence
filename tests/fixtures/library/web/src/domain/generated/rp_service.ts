@@ -284,6 +284,32 @@ export interface LookupPlan {
   limit: number;
 }
 
+/** A search of aggregates across types by the words of a text: the words, the IRIs of the classes in scope, the slots to read in each, the language the values must match, the graphs the caller may not read, and the page window. */
+export interface SearchPlan {
+  /** The distinct words of a search text, each of which a hit must hold. */
+  search_words: string[];
+  /** The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it. */
+  types?: string[];
+  /** The slots to read, one row for each slot of each served class in scope. */
+  rows?: LookupRow[];
+  /** The language tag the values must match, or none to match every value. */
+  search_language?: string;
+  /** The IRIs of the graphs of the aggregates a listing leaves out. */
+  hidden_graphs?: string[];
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+}
+
+/** The roots a search found, best first, and whether another follows them. */
+export interface SearchHits {
+  /** The IRIs of the roots a search found, best first. */
+  hit_roots: string[];
+  /** Whether another hit follows the last one answered. */
+  has_more: boolean;
+}
+
 /** The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root. */
 export interface KeysetPosition {
   /** The sort key of the last item read, as an N-Triples term; absent when it has none. */
@@ -698,6 +724,14 @@ export interface LookupItem {
 export interface LookupPage {
   /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
   items: LookupItem[];
+}
+
+/** The aggregates a search found, best match first; it counts nothing. */
+export interface SearchPage {
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
+  items: LookupItem[];
+  /** The offset of the page that follows; absent on the last page. */
+  next_offset?: number;
 }
 
 /** The body of a move of an aggregate along its workflow. */

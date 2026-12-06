@@ -434,6 +434,12 @@ enums:
           that the class's lookup matches besides its label slots. A subclass inherits it. The identifier
           is always matched exactly and is never marked.
         meaning: rp:AnnotationLookup
+      rp_search:
+        title: Search
+        description: >-
+          Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class,
+          that the class's search reads besides its lookup slots. A subclass inherits it.
+        meaning: rp:AnnotationSearch
       media_type:
         title: Media type
         description: >-

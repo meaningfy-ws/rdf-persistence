@@ -26,23 +26,34 @@ DECLARED = {
 }
 
 
+# The toy's `Book` marks `description` `rp_search` in its `slot_usage`; a planted entry joins that
+# block (a second `slot_usage` key is refused), and replaces the toy's entry for `description`.
+TOY_USAGE = "    slot_usage:\n      description:\n        annotations:\n          rp_search: true\n"
+
+
+def _plant(break_toy: Breaker, slots_line: str, entries: str) -> list[str]:
+    """The problems of the toy where ``Book`` has ``slots_line`` and ``entries`` in its ``slot_usage``."""
+    kept = "" if entries.lstrip().startswith("description:") else TOY_USAGE.split("\n", 1)[1]
+    new = slots_line + "    slot_usage:\n" + entries + kept
+    return problems_of(break_toy("books.yaml", BOOK_SLOTS + TOY_USAGE, new))
+
+
 def _marked(break_toy: Breaker, slot: str, tag: str) -> list[str]:
     """The problems of the toy where ``slot`` of ``Book`` is annotated ``tag: true``."""
     if slot in DECLARED:
         old, new = DECLARED[slot]
         return problems_of(break_toy("books.yaml", old, new.format(tag=tag)))
-    usage = f"    slot_usage:\n      {slot}:\n        annotations:\n          {tag}: true\n"
-    return problems_of(break_toy("books.yaml", BOOK_SLOTS, BOOK_SLOTS + usage))
+    entries = f"      {slot}:\n        annotations:\n          {tag}: true\n"
+    return _plant(break_toy, BOOK_SLOTS, entries)
 
 
-def _with_slot(break_toy: Breaker, name: str, usage: str = "") -> list[str]:
-    """The problems of the toy where ``Book`` has a plain string slot ``name``, and ``usage`` as its ``slot_usage``."""
+def _with_slot(break_toy: Breaker, name: str, entries: str = "") -> list[str]:
+    """The problems of the toy where ``Book`` has a plain string slot ``name``, and ``entries`` in its ``slot_usage``."""
     slot = (
         f"  {name}:\n    title: Probe\n    description: A probe.\n    slot_uri: lib:{name}Probe\n"
     )
     break_toy("books.yaml", SLOTS_SECTION, f"slots:\n{slot}  isbn:")
-    plant = BOOK_SLOTS.replace("[isbn,", f"[{name}, isbn,") + usage
-    return problems_of(break_toy("books.yaml", BOOK_SLOTS, plant))
+    return _plant(break_toy, BOOK_SLOTS.replace("[isbn,", f"[{name}, isbn,"), entries)
 
 
 def _named(problems: list[str], slot: str) -> list[str]:
@@ -58,6 +69,10 @@ def _named(problems: list[str], slot: str) -> list[str]:
         ("chapters", "rp_lookup", True),
         ("id", "rp_lookup", True),
         ("published", "rp_lookup", True),
+        ("description", "rp_search", False),
+        ("chapters", "rp_search", True),
+        ("id", "rp_search", True),
+        ("published", "rp_search", True),
     ],
     ids=[
         "summary-text",
@@ -66,6 +81,10 @@ def _named(problems: list[str], slot: str) -> list[str]:
         "nested-part-lookup",
         "identifier-lookup",
         "date-lookup",
+        "search-text",
+        "nested-part-search",
+        "identifier-search",
+        "date-search",
     ],
 )
 def test_a_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot(
@@ -78,6 +97,17 @@ def test_a_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot(
     assert all(tag in p for p in named), f"the problem names the annotation {tag}: {named}"
 
 
+@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+def test_a_search_mark_on_the_identifier_says_it_is_never_a_search_slot(
+    break_toy: Breaker,
+) -> None:
+    """D-2: the identifier's reason speaks of search, not of lookup."""
+    named = _named(_marked(break_toy, "id", "rp_search"), "id")
+    assert any("is the identifier, which is never a search slot" in p for p in named), (
+        f"the reason: {named}"
+    )
+
+
 @pytest.mark.parametrize(
     ("name", "refused"), [("type", True), ("shade", False)], ids=["reserved-key", "other-name"]
 )
@@ -85,7 +115,7 @@ def test_a_summary_slot_named_like_a_summary_key_is_refused(
     break_toy: Breaker, name: str, refused: bool
 ) -> None:
     """D-5: ``iri``, ``type``, ``rp_path``, ``id`` and ``label`` are the keys of a summary."""
-    usage = f"    slot_usage:\n      {name}:\n        annotations:\n          rp_summary: true\n"
+    usage = f"      {name}:\n        annotations:\n          rp_summary: true\n"
     problems = _with_slot(break_toy, name, usage)
     assert bool(_named(problems, name)) is refused, f"slot {name}: refused={refused}: {problems}"
 
