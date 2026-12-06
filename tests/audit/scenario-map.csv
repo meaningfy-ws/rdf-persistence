@@ -144,6 +144,9 @@ tests/feature/test_dependent_aggregates.py::test_an_audit_with_more_results_than
 tests/feature/test_dependent_aggregates.py::test_deleting_an_audit_needs_only_the_right_to_delete_the_audit,scenario,rp-service-api,A whole's delete removes its dependent parts,the caller holds delete on the whole only,high,marker
 tests/feature/test_dependent_aggregates.py::test_deleting_an_audit_removes_its_results_their_findings_and_their_files,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,high,marker
 tests/feature/test_dependent_aggregates.py::test_two_workers_write_their_results_at_the_same_time,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,parallel parts,high,marker
+tests/feature/test_event_stream_access.py::test_a_delete_the_follower_may_not_see,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/feature/test_event_stream_access.py::test_a_delete_the_follower_may_see,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/feature/test_event_stream_access.py::test_a_revoked_grant,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/feature/test_events.py::test_a_crash_between_commit_and_publish,scenario,rp-events,"Events reach the bus at least once, in order per aggregate",a crash between commit and publish,high,marker
 tests/feature/test_events.py::test_a_hidden_aggregate,scenario,rp-events,Server-sent events respect access,a hidden aggregate,high,marker
 tests/feature/test_events.py::test_a_restore_publishes_nothing_again,scenario,rp-events,A committed change is pending publication atomically,a restore publishes nothing again,high,marker
@@ -2416,6 +2419,8 @@ tests/unit/api/test_event_wiring.py::test_the_lifespan_flag_is_set_while_the_lif
 tests/unit/api/test_event_wiring.py::test_with_no_event_bus_the_activity_is_still_relayed_to_the_hub,capability,rp-events,,,high,marker
 tests/unit/api/test_event_wiring.py::test_without_a_public_url_the_context_is_relative,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/api/test_events_route.py::test_a_caller_barred_from_reading_the_tenant_gets_a_403_problem_and_no_stream,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/api/test_events_route.py::test_a_delete_of_a_book_barred_from_the_follower_does_not_reach_it,scenario,rp-events,Server-sent events respect access,a delete the follower may not see,high,marker
+tests/unit/api/test_events_route.py::test_a_delete_of_a_readable_book_reaches_the_follower_with_its_iri_and_no_content,scenario,rp-events,Server-sent events respect access,a delete the follower may see,high,marker
 tests/unit/api/test_events_route.py::test_a_follower_kept_subscribed_does_not_take_a_new_streams_event,requirement,rp-events,The hub tells who follows a tenant and what they have not taken,,medium,marker
 tests/unit/api/test_events_route.py::test_a_follower_resumes_after_an_activity_iri_of_the_policy,scenario,rp-iri-policy,Activities follow the activity template,resuming a stream under the template,high,marker
 tests/unit/api/test_events_route.py::test_a_full_queue_ends_the_stream_of_the_route,capability,rp-events,,,high,marker
@@ -2428,6 +2433,7 @@ tests/unit/api/test_events_route.py::test_a_reader_whose_queue_filled_resumes_an
 tests/unit/api/test_events_route.py::test_a_resume_after_the_first_commit_returns_the_later_ones_in_order,scenario,rp-events,Server-sent events respect access,resuming a stream,medium,marker; part
 tests/unit/api/test_events_route.py::test_a_resume_does_not_send_what_the_caller_may_not_read,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/api/test_events_route.py::test_a_resume_sends_what_was_relayed_after_the_id_then_live_events_none_twice,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/unit/api/test_events_route.py::test_a_revoked_grant_stops_events_within_the_access_ttl_and_a_second,scenario,rp-events,Server-sent events respect access,a revoked grant,high,marker
 tests/unit/api/test_events_route.py::test_a_stream_ends_after_its_lifetime_and_a_resume_gets_what_came_after,capability,rp-events,,,high,marker
 tests/unit/api/test_events_route.py::test_a_stream_whose_queue_filled_is_ended_and_a_resume_returns_each_missed_activity_once,scenario,rp-events,Server-sent events respect access,resuming a stream,medium,marker; part
 tests/unit/api/test_events_route.py::test_an_activity_relayed_after_the_named_one_is_sent_though_applied_before,capability,rp-events,,,high,marker
