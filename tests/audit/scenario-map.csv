@@ -1727,8 +1727,13 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_toy_server.py::test_a_server_that_never_starts_fails_naming_the_port,requirement,rp-typescript-client,The client keeps the service's version rules,,high,marker
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,requirement,rp-typescript-client,The client keeps the service's version rules,,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Listings are read page by page,five books in pages of two,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Refusals reach the caller as typed errors,Outline of the toy's refusals,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,The client keeps the service's version rules,a stale write through the client,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,misuse does not compile,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,the toy's client compiles,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,Listings are read page by page,an offset-paged listing does not compile in `pages`,high,marker
