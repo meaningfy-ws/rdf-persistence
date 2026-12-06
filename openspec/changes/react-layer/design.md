@@ -331,3 +331,11 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     The toy copy of `tests/generator/feature/toy_run.py` already ignores `web`. B7's
     `tests/client/tsconfig.json` includes `web/src/domain/generated/**/*.ts`, so the exclude of
     `rp_react` stays needed.
+  - `tests/unit/api/test_api_faces.py` pins the signatures of `build_router` (`:244`) and
+    `install_service`: task 1.1 updates their faces for `publish_behaviour`.
+- **DD-3 An adversarial tester after task 1.2** (developer, 2026-12-06). GitNexus rates
+  `config.py` `_toml_entries`, which 1.2 extends with `_refuse_react_owner`, HIGH: it is on every
+  `rp-generate` run and every pytest session's freshness check (1 direct caller, 13 reached). The
+  developer accepted the edit with an adversarial tester right after 1.2 (tests only: entries,
+  flags and TOML shapes around the two keys). `build_router` was not in the index yet (B6 stage 3
+  added it); its callers by text search are `install_service` (LOW) and two unit tests.
