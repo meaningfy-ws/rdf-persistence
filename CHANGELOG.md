@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-06
+
 ### Added
 - **Search by words on the Catalogue** (`search`, stage 1, D-1 to D-5, D-7). The slot annotation
   `rp_search`: a class's search slots are its lookup slots plus the slots it marks, and generation
@@ -70,6 +72,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   The private `ServiceKit._publish`, `_incoming` and `_hand_over` are gone
   (`KitEvents.publish`, `incoming`, `hand_over`). A test that patches
   `rdf_persistence.api.entrypoints.kit.tenant_dump` patches `kit_tenants.tenant_dump` instead.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.36.0).
 
 ## [0.35.0] - 2026-12-06
 
@@ -2102,7 +2106,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...v0.33.0
