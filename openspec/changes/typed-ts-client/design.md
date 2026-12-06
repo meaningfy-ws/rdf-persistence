@@ -484,6 +484,33 @@ merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
   narrower one, since a serialised `BlobEntry` carries `modified` as `PrefixEntry` carries
   `version`.
 
+### Stage 1 gate findings (lead, 2026-12-06)
+
+`make check-all` on `38131093c` (1311 s): 23 failed, 11756 passed. Accepted, all for one fixer pass:
+
+- **G-1 (defect, from 1.4c):** the `PagePosition` component carries `additionalProperties: false`,
+  so a listing page, `allOf: [PagePosition]` plus `items`, refuses its own `items`: every listing
+  body violates its schema (`test_contract.py`, 16 listing routes). Fix: `PagePosition` is
+  `abstract: true` in LinkML (it is never sent alone), and the component generator leaves an
+  abstract class's component open (no `additionalProperties: false`), since it is only ever a base
+  in an `allOf`. The contract tests are the check.
+- **G-2 (stale test, DD-8):** `test_openapi.py::test_a_listing_answers_a_page_of_the_type` expects
+  `allOf: [Page]`; it takes `PagePosition`.
+- **G-3 (stale test, DD-9):** `test_openapi.py::test_no_bookkeeping_slot_is_in_a_component_schema`
+  follows DD-9's rule (a bookkeeping slot the class requires is shown).
+- **G-4 (snapshot, DD-8):** the shape snapshot gains `PagePosition`: `make refresh-snapshot`, its
+  diff that one class only.
+- **G-5 (placement):** `tests/unit/tooling/test_client_pin.py` imports the generator; it moves to
+  `tests/generator/unit/` (the generator's pyramid), not into `TOOL_USERS`.
+- **G-6 (module size):** `openapi.py` 987 lines over its ceiling 984, `steps.py` 336 over 334. The
+  lead raises both ceilings to the measured size, with the reason: three and two lines of this
+  stage, and B6 stage 3 splits `openapi.py`.
+- **G-7 (model guard):** the guard walks `tests/client/` and flags `node_modules/**.d.ts`,
+  `paths.ts` (both git-ignored) and `types/misuse.ts` as generated artefacts outside `generated/`.
+  The guard leaves out the Node project `tests/client/`, which holds test code and installed
+  packages, never a model.
+- **G-8 (theme layout):** `rdf_persistence.api.entrypoints.openapi_dump` gets its row in `LAYOUT`.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each
