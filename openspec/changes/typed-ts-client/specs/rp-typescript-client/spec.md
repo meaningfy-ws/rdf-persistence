@@ -109,11 +109,14 @@ and a dump are read as bytes, and a dump is restored through `bytesBody`.
 ### Requirement: The client's types and the generated types agree
 
 For the toy, each schema of the OpenAPI document and the generated TypeScript type of the same name
-SHALL be the same type (mutually assignable), except the names listed as known differences, and a
-known difference that has become the same type SHALL fail the check.
+SHALL be the same type (mutually assignable), except the names checked one way, whose schema SHALL
+be assignable to the TypeScript type because the document states a constraint the TypeScript cannot
+(`Grant`'s exactly one of a role or an action, and `GrantSet`, which holds grants). A name checked
+one way that has become the same type both ways SHALL fail the check, and so SHALL any name listed
+as a known difference that has become the same type.
 
 #### Scenario: the toy's types agree
 - **GIVEN** the toy's OpenAPI document and its generated TypeScript
 - **WHEN** the conformance check runs
-- **THEN** every shared name but `Page` is the same type, and `Page` is reported as a known
-  difference
+- **THEN** every shared name is the same type but `Grant` and `GrantSet`, whose schemas are
+  assignable to their TypeScript types, and no name is a known difference

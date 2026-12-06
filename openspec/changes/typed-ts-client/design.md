@@ -412,6 +412,141 @@ Taken before stage 1, on the re-check of 2026-12-06 against `develop` at `0c742f
   ones. B6's design for the content replace routes it through the same upload as the create, so
   TC-2.3-6 sends `document` unless task 2.0 reads otherwise.
 
+Taken at stage 1's start (task 0.3, 2026-12-06), `develop` at `a24ee6f5f` (B6 stage 1, #902,
+merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
+
+- **DD-5 (owner, 2026-12-06; amends D-2):** GitNexus rates `_toml_entries` HIGH (13 symbols
+  upstream through `read_targets`: every `rp-generate` run, the pytest freshness check at session
+  start, the conformance helper). The owner first chose to re-plan, then chose, among three
+  placements (the CLI only; the TypeScript step; the config reader), to keep
+  `_refuse_client_owner` beside the existing refusals in `_toml_entries`, with an early exit: its
+  first statement returns when no target sets `typescript_client`, so the path of every project
+  without the key is one comparison. Task 1.1 adds TC-1.1-7: `read_targets` on the toy's and the
+  example's `pyproject.toml` gives the same targets before and after the edit (`typescript_client`
+  `False` on each). Rejected: the CLI only (the freshness and conformance readers would accept a
+  misplaced key) and the TypeScript step (a misplaced key found after earlier steps wrote files).
+- **DD-6 (lead, 2026-12-06):** Serena is activated on the stage worktree for wave B; wave A works
+  concurrently in its own worktree (`.worktrees/typed-ts-client-1-a`, a generator input), so its
+  builder reads and edits by absolute path with Read, Grep and Edit, not Serena
+  (`develop/agents.adoc#serena-worktree`). Wave A's commits are cherry-picked onto
+  `feat/typed-ts-client-1`.
+- **DD-7 (lead, 2026-12-06; splits task 1.4 as tasks.md's open issue allows):** 1.4a holds the
+  toy's key (`tests/fixtures/library/pyproject.toml`) and its regenerated `rp_client.ts`, the Node
+  project, `.gitignore`, `client-deps`, `typecheck-client` in `check-types`, `misuse.ts`, and the
+  three edits the key breaks at once: the `TOY_TS` filter and the two narrowed tests of "Tests moved
+  or rewritten" (TC-1.4-1, -2, -7, -9, -11 to -13). 1.4b holds the lane and the conformance test:
+  `test-client`, `LANES` and `QUEUED_LANES`, the `integration/client/` marker row, the
+  `test-containers` deselect, `test_typescript_client.py`, `test_client_pin.py`, `testing.adoc`
+  (TC-1.4-3 to -6, -8, -10). Reason: the hand-over put the filter and the two tests in 1.4b,
+  which would leave the branch red between the two briefs. 1.4a's builder has the stage worktree
+  to itself and runs `make generate` there for the toy's key (P-0047); the lead runs nothing
+  there meanwhile. While the machine's memory is held (2026-12-06, the coordinator), builders run
+  no whole-suite collection: `make scenario-map`, `make check-map` and `make check-docs` move to
+  the lead at stage close.
+- **DD-8 (owner, 2026-12-06; amends D-3's `pages` and TC-1.4-12, adds task 1.4c):** task 1.4a
+  found that `pages` types every listing's items as `Any`. Every aggregate listing answers
+  `anyOf` a full page (`allOf: [Page]` plus `items: X[]`, `openapi.py` `_page_of`) and a summary
+  page (`allOf: [Page]` plus `items: XSummary[]`, `catalogue_openapi.py` `summary_page_schema`);
+  `Page.items` is `Any[]`, so each page's `items` is `Any[] & X[]`, and openapi-fetch's `Readable`
+  (`T extends (infer E)[] ? Readable<E>[]`, openapi-typescript-helpers) keeps only `Any`. A spike
+  (`evidence/spike-pages.md`) tried four signatures: none types the items while `Page` declares
+  them. The owner chose, among shipping `Any` and typing it in stage 2, a path-keyed `pages`, and
+  changing the page model now, to change it now; then, given GitNexus's CRITICAL on `Page` (31
+  direct, 103 upstream), the narrow form: a new LinkML class `PagePosition` (`total`, `limit`,
+  `offset`, `next_cursor`; no `items`) in `rp_persistence_services.yaml`, `Page` `is_a:
+  PagePosition` with its slots and `slot_usage` unchanged, so the Python `Page` keeps every field and
+  no library code changes; `_page_of` and `summary_page_schema` build listing pages on
+  `PagePosition`, so each declares only its own `items`. The owner accepted `_page_of`'s HIGH (5
+  upstream, the router's listing routes; the edit changes only the `allOf` target). `pages` takes
+  the spike's candidate 4: generic over the page `P extends { items?: readonly unknown[];
+  next_cursor?: string; next_offset?: never }`, yielding `NonNullable<P["items"]>`, which gives
+  `Book[] | BookSummary[]` on the books listing and still refuses pages without `items` and
+  offset pages. Risk (RISK-10; the coordinator told, 2026-12-06): B6 stage 3 splits `openapi.py`
+  and records this change in its hand-over; search (`SearchPage`) will likely merge first, and
+  stage 1's rebase then builds `SearchPage` on `PagePosition` if it is `allOf: [Page]`.
+- **DD-9 (owner, 2026-12-06; amends D-5 and DD-4, adds task 1.4d):** task 1.4b's conformance test
+  runs over the files `index.ts` re-exports, `rp_service.ts` included: 86 shared names, 73 equal,
+  `Page` and twelve more differing; DD-4's count of 86 held, its "85 equal by inspection" did not. A spike
+  (`evidence/spike-conformance.md`) found four causes. The owner chose, among fixing three at the
+  source, recording all twelve as known, and fixing only the prefix bug: (A) the document describes
+  `linkml:Any` as any JSON value (an unconstrained schema, rendered `unknown`), so the LinkML
+  TypeScript is unchanged and `Page` stops differing; (B) the TypeScript step renders a one-value
+  constraint as its literal (`BookCollection.member_class`); (D) the document shows `version` on a
+  class whose model requires it (`PrefixEntry`), after a test proves the prefix route sends it;
+  (C) `Grant` and `GrantSet` are checked one way, the component assignable to the LinkML interface,
+  because `exactly_one_of` narrows only the component. D-5's test gains `ONE_WAY = {"Grant": …,
+  "GrantSet": …}` beside an emptied `KNOWN_DIFFERENCES`; a one-way entry that becomes equal both
+  ways fails as stale. The open issue on `Page` (tasks.md) closes with (A). Delivered (lead,
+  2026-12-06): 87 shared names after DD-8 (`PagePosition` added), 85 equal both ways, `Grant` and
+  `GrantSet` one way, `KNOWN_DIFFERENCES` empty. (D) is the rule "a bookkeeping slot the class
+  requires is shown"; it also shows `BlobEntry.modified` in the files theme's components, which no
+  route serves (the served golden is unchanged by it); the lead kept the general rule over a
+  narrower one, since a serialised `BlobEntry` carries `modified` as `PrefixEntry` carries
+  `version`.
+
+### Stage 1 gate findings (lead, 2026-12-06)
+
+`make check-all` on `38131093c` (1311 s): 23 failed, 11756 passed. Accepted, all for one fixer pass:
+
+- **G-1 (defect, from 1.4c):** the `PagePosition` component carries `additionalProperties: false`,
+  so a listing page, `allOf: [PagePosition]` plus `items`, refuses its own `items`: every listing
+  body violates its schema (`test_contract.py`, 16 listing routes). Fix: `PagePosition` is
+  `abstract: true` in LinkML (it is never sent alone), and the component generator leaves an
+  abstract class's component open (no `additionalProperties: false`), since it is only ever a base
+  in an `allOf`. The contract tests are the check.
+- **G-2 (stale test, DD-8):** `test_openapi.py::test_a_listing_answers_a_page_of_the_type` expects
+  `allOf: [Page]`; it takes `PagePosition`.
+- **G-3 (stale test, DD-9):** `test_openapi.py::test_no_bookkeeping_slot_is_in_a_component_schema`
+  follows DD-9's rule (a bookkeeping slot the class requires is shown).
+- **G-4 (snapshot, DD-8):** the shape snapshot gains `PagePosition`: `make refresh-snapshot`, its
+  diff that one class only.
+- **G-5 (placement):** `tests/unit/tooling/test_client_pin.py` imports the generator; it moves to
+  `tests/generator/unit/` (the generator's pyramid), not into `TOOL_USERS`.
+- **G-6 (module size):** `openapi.py` 987 lines over its ceiling 984, `steps.py` 336 over 334. The
+  lead raises both ceilings to the measured size, with the reason: three and two lines of this
+  stage, and B6 stage 3 splits `openapi.py`.
+- **G-7 (model guard):** the guard walks `tests/client/` and flags `node_modules/**.d.ts`,
+  `paths.ts` (both git-ignored) and `types/misuse.ts` as generated artefacts outside `generated/`.
+  The guard leaves out the Node project `tests/client/`, which holds test code and installed
+  packages, never a model.
+- **G-8 (theme layout):** `rdf_persistence.api.entrypoints.openapi_dump` gets its row in `LAYOUT`.
+
+Fix pass, as delivered (lead's decisions): G-1's rule opens every abstract class's component, so
+the toy's `Format`, `FormatWrite`, `LendingItem` and `Rule` open too (an abstract class is never
+sent as itself, only as a base whose subclasses add properties); the lead kept the general rule.
+G-6 extended: `components.py` (321 lines, over the default 300) and `extensions/typescript.py`
+(607, over 594) grew in this stage too (1.2, 1.4d, G-1); their ceilings are raised with the reason,
+since splitting the generator modules is outside the stage.
+
+`make check-all` on the branch rebased onto `d2a87a66c` (#904, #906): quality, examples, unit and
+feature lanes green (11861 and 404 passed); the generator lane, which the two earlier runs never
+reached, failed 2. Accepted, both stale since task 1.4a set the key on the toy and missed by
+"Tests moved or rewritten":
+
+- **G-9:** `tests/generator/integration/test_stale_toolkit_typescript.py::test_the_old_toolkit_copy_is_removed_once_the_toolkit_has_an_owner`
+  copies the toy and removes its toolkit owner to simulate an older project; the key left on the
+  domain entry is then refused (D-2, off the owner). Its setup drops `typescript-client` with the
+  owner: a project before the owner had no key.
+- **G-10:** `tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before`
+  (TC-1.1-7): its toy row expects `typescript_client` `True` on the domain entry (the toy sets it
+  since 1.4a) and every other field as before; the examples remain the projects without the key.
+
+### Stage 1 review (L2 + L3, one pass, P-0005; lead's decisions, 2026-12-06)
+
+Nine findings. C-1 (no green `make check-all`; `test-client` never reached): the post-fix run.
+Fixed now: W-2 (the "types agree" scenario amended to DD-9), W-3 (spec deltas: rp-generation's
+"The components follow the LinkML types", rp-service-api's modified "The contract is published";
+the tests re-marked to them), W-5 (`Makefile` `.PHONY` had `testtest-unit`, from task 1.4), S-7
+(`tasks.md` trace, TC-1.4-3/-4 superseded), S-8 (`Any` asserted `unknown` in the conformance
+source). Under the floor: W-4 and S-6 (the generation page and the `version` slot's description)
+go to task 2.4, the docs task; S-9 (DD-8 puts `Page.items` after the inherited slots, so a listing
+body's JSON keys come in another order) is harmless: JSON object key order is no part of the
+contract, and TC-1.4c-2 holds the fields.
+
+`make check-map CHANGE=typed-ts-client` lists 7 ADDED scenarios with no test, all stage 2's run
+scenarios (version rules, refusals, five books in pages of two, files, dumps, assignees, comments);
+every stage 1 scenario has its test. The check passes at stage 2's close.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

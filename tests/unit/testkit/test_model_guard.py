@@ -174,7 +174,9 @@ def test_this_repo_has_no_hand_written_model_or_generated_artefact_outside_gener
     assert_models_generated(
         "rdf_persistence",
         roots=[REPO / "rdf_persistence", REPO / "tests"],
-        exempt=[REPO / "tests" / "fixtures"],
+        # tests/client is a Node project (installed packages, test TypeScript), never a model:
+        # typed-ts-client G-7
+        exempt=[REPO / "tests" / "fixtures", REPO / "tests" / "client"],
         layers=LIBRARY_LAYERS,
         allow=HAND_WRITTEN,
     )

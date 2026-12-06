@@ -156,6 +156,35 @@ def _refuse_toolkit_owner(targets: list[GenerationTarget], project: Path) -> Non
     _refuse_shared_folder(writers, project)
 
 
+def _refuse_client_owner(targets: list[GenerationTarget], project: Path) -> None:
+    """The typed client's runtime key sits on one entry: one that writes TypeScript and, among
+    several writers, owns the toolkit's TypeScript."""
+    if not any(t.typescript_client for t in targets):
+        return
+    keyed = [t for t in targets if t.typescript_client]
+    for target in keyed:
+        if not target.typescript:
+            raise ConfigError(
+                f"{target.schema_file}: typescript-client needs typescript on the same "
+                f"[[tool.rp-generate]] entry in {project}"
+            )
+    if len(keyed) > 1:
+        names = ", ".join(t.schema_file for t in keyed)
+        raise ConfigError(f"typescript-client is set on {names} in {project}: set it on one")
+    _refuse_client_off_the_owner(keyed[0], targets, project)
+
+
+def _refuse_client_off_the_owner(
+    target: GenerationTarget, targets: list[GenerationTarget], project: Path
+) -> None:
+    """Among several TypeScript entries the key goes on the one that owns the toolkit's."""
+    if sum(1 for t in targets if t.typescript) > 1 and not target.toolkit_typescript:
+        raise ConfigError(
+            f"{target.schema_file}: typescript-client goes on the entry with "
+            f"toolkit-typescript = true in {project}, whose folder holds rp_service.ts"
+        )
+
+
 def _refuse_owner_count(writers: list[GenerationTarget], project: Path) -> None:
     """Of the entries that write TypeScript, exactly one owns the toolkit's when there are several."""
     owners = [t.schema_file for t in writers if t.toolkit_typescript]
@@ -205,6 +234,7 @@ def _toml_entries(project: Path, given: dict[str, str]) -> list[GenerationTarget
     except ValidationError as error:
         raise ConfigError(f"{project}: invalid entry: {_problems(error)}") from error
     _refuse_toolkit_owner(targets, project)
+    _refuse_client_owner(targets, project)
     return targets
 
 

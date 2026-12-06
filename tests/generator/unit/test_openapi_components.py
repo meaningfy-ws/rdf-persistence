@@ -64,9 +64,17 @@ def test_no_bookkeeping_slot_is_in_any_schema(schemas: dict) -> None:
         for name, schema in schemas.items()
         for prop in schema.get("properties", {})
         if prop in BOOKKEEPING
-        and (name not in view.all_classes() or is_bookkeeping(view.induced_slot(prop, name)))
+        and (
+            name not in view.all_classes()
+            or (
+                is_bookkeeping(view.induced_slot(prop, name))
+                and not view.induced_slot(prop, name).required
+            )
+        )
     }
-    assert not leaked, "the session writes them; the API never shows them"
+    assert not leaked, (
+        "the session writes them; the API never shows them unless the class requires one"
+    )
 
 
 def test_an_application_slot_named_like_the_internal_version_is_shown(schemas: dict) -> None:
@@ -79,9 +87,36 @@ def test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out(schemas:
     view = load_schema(TOY / ROOT_SCHEMA)
     for cls in view.all_classes():
         hidden = {
-            s.name for s in view.class_induced_slots(cls) if is_bookkeeping(s) or is_internal(s)
+            s.name
+            for s in view.class_induced_slots(cls)
+            if (is_bookkeeping(s) and not s.required) or is_internal(s)
         }
         assert not hidden & set(schemas[cls].get("properties", {})), cls
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "a bookkeeping slot a class requires is documented",
+)
+def test_a_bookkeeping_slot_the_class_requires_is_shown() -> None:
+    """TC-1.4d-3: ``PrefixEntry`` requires ``version``; the negative case (not required, hidden) is the test above."""
+    [file] = render(SERVED_SCHEMAS[6])  # collaboration
+    shown = json.loads(file.text)["schemas"]
+    assert "version" in shown["PrefixEntry"]["properties"], "a required bookkeeping slot is shown"
+    assert "version" in shown["PrefixEntry"]["required"], "and stays required"
+
+
+@pytest.mark.spec(
+    "rp-generation", "The components follow the LinkML types", "Any is any JSON value"
+)
+def test_the_any_component_is_an_unconstrained_schema() -> None:
+    """TC-1.4d-1: ``linkml:Any`` is any JSON value: no ``type`` and no ``additionalProperties``."""
+    [file] = render(SERVED_SCHEMAS[1])  # persistence
+    any_schema = json.loads(file.text)["schemas"]["Any"]
+    constraints = {"type", "additionalProperties", "properties", "anyOf", "oneOf"}
+    assert not constraints & set(any_schema), "the schema constrains nothing"
+    assert any_schema["title"] == "Any", "it keeps its title"
 
 
 def test_a_required_slot_that_is_left_out_is_no_longer_required(schemas: dict) -> None:
@@ -275,6 +310,53 @@ def test_a_class_with_its_own_type_slot_keeps_its_definition(tmp_path: Path) -> 
     prop = json.loads(file.text)["schemas"]["Typed"]["properties"]["type"]
     assert prop["type"] == "integer", "its own definition stays, not the generic string"
     assert "Its own kind." in prop.get("description", ""), "its own description stays"
+
+
+ABSTRACT_SCHEMA = """
+id: https://example.org/ns/shapes
+name: shapes
+title: Shapes
+description: An abstract base and a concrete subclass.
+prefixes: {v: "https://example.org/ns/v#", linkml: "https://w3id.org/linkml/"}
+default_prefix: v
+default_range: string
+imports: [linkml:types]
+classes:
+  Base:
+    title: Base
+    description: An abstract base.
+    abstract: true
+    slots: [id]
+  Concrete:
+    title: Concrete
+    description: A concrete subclass.
+    is_a: Base
+    slots: [extra]
+slots:
+  id: {title: Id, description: The id., identifier: true, range: string}
+  extra: {title: Extra, description: Extra., range: string}
+"""
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "an abstract component is open",
+    confidence="medium",
+)
+@pytest.mark.parametrize(
+    ("name", "closed"),
+    [("Base", False), ("Concrete", True)],
+    ids=["abstract-is-open", "concrete-is-closed"],
+)
+def test_only_an_abstract_class_component_is_open(tmp_path: Path, name: str, closed: bool) -> None:
+    """typed-ts-client G-1: a subclass adds slots, so ``allOf: [Base]`` needs the base left open."""
+    (tmp_path / "shapes.yaml").write_text(ABSTRACT_SCHEMA, encoding="utf-8")
+    [file] = render(tmp_path / "shapes.yaml")
+    component = json.loads(file.text)["schemas"][name]
+    assert (component.get("additionalProperties") is False) is closed, (
+        f"{name} is {'closed' if closed else 'open'}"
+    )
 
 
 # --- decimal and float are strings, double a number (langstring-support PD-8) ---------------------

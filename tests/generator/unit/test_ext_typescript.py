@@ -87,6 +87,29 @@ def test_a_type_of_another_module_is_imported(staged: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "a slot fixed to one string is that string",
+)
+@pytest.mark.parametrize(
+    ("interface", "expected"),
+    [
+        ("BookCollection", 'member_class: "Book";'),
+        ("BookCollectionWrite", 'member_class: "Book";'),
+        ("Shelf", "member_class: string;"),
+        ("ShelfWrite", "member_class: string;"),
+    ],
+)
+def test_a_slot_fixed_to_one_value_is_that_literal(
+    staged: Path, interface: str, expected: str
+) -> None:
+    """TC-1.4d-2: ``equals_string`` makes the literal, in the form and its write form; a free slot stays ``string``."""
+    books = text(staged, "books")
+    body = books.split(f"export interface {interface} {{", 1)[1].split("\n}", 1)[0]
+    assert expected in body, f"{interface}.member_class is {expected}"
+
+
 def test_an_internal_slot_is_skipped(staged: Path) -> None:
     files = {p.name: p.read_text(encoding="utf-8") for p in staged.iterdir()}
     assert not [name for name, body in files.items() if "file_key" in body], "file_key is internal"

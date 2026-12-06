@@ -61,6 +61,11 @@ TEMPLATES = "typescript"
 # consumers import: it is kept as it was when one schema held the service types, and it does not follow
 # the schema of the ``api`` theme (``rp_api_entrypoints``), so the move changes no consumer's import (TC-07).
 SERVICE_MODULE = "rp_service"
+# The client runtime a target with ``typescript-client`` also writes (typed-ts-client D-2, D-3). Its name is
+# reserved like ``rp_service``'s, and the header line holds the openapi-fetch version it was tested with.
+CLIENT_MODULE = "rp_client"
+CLIENT_TEMPLATE = f"{CLIENT_MODULE}.ts.jinja"
+OPENAPI_FETCH_PIN = "0.17.0"
 MODULE_TEMPLATE = "module.ts.jinja"
 INDEX_TEMPLATE = "index.ts.jinja"
 INDEX_NAME = "index.ts"
@@ -128,8 +133,10 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         return defined
 
     def range(self, slot: SlotDefinition) -> str:
-        """The TypeScript type of the slot's values (without ``[]``)."""
+        """The TypeScript type of the slot's values (without ``[]``); a slot fixed to one value is that literal."""
         view = self.schemaview
+        if slot.equals_string is not None:
+            return json.dumps(slot.equals_string)
         if slot.range in view.all_classes():
             cls = view.get_class(slot.range)
             if cls.class_uri == ANY_CLASS_URI:
@@ -313,6 +320,12 @@ def _file(module: TsModule) -> GeneratedFile:
     return GeneratedFile(name=f"{module.name}.ts", text=text)
 
 
+def client_file() -> GeneratedFile:
+    """The client runtime module, the same bytes on every run; ``index.ts`` does not export it."""
+    text = environment(TEMPLATES).get_template(CLIENT_TEMPLATE).render(pin=OPENAPI_FETCH_PIN)
+    return GeneratedFile(name=f"{CLIENT_MODULE}.ts", text=text)
+
+
 def with_index(files: list[GeneratedFile]) -> list[GeneratedFile]:
     """``files`` (module files) and the ``index.ts`` that exports each of them in sorted order."""
     names = sorted(file.name.removesuffix(".ts") for file in files)
@@ -334,7 +347,7 @@ def _module_files(schema_path: Path) -> list[GeneratedFile]:
 def _clashes(generator: ToolkitTypescriptGenerator, folder: Path) -> list[str]:
     """The modules and types of the schemas kept in ``folder`` whose names the served types reserve."""
     served = [load_schema(path).schema for path in SERVED_SCHEMAS]
-    reserved_modules = {SERVICE_MODULE, *(schema.name for schema in served)}
+    reserved_modules = {SERVICE_MODULE, CLIENT_MODULE, *(schema.name for schema in served)}
     reserved = {name for schema in served for name in (*schema.classes, *schema.enums)}
     found = []
     for schema in own_schemas(generator.schemaview, folder):

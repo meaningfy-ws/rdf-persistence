@@ -21,6 +21,7 @@ pytestmark = pytest.mark.spec(
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 DOMAIN_TYPESCRIPT = 'typescript = "web/src/domain/generated"\n'
 DOMAIN_OWNER = "toolkit-typescript = true\n"
+DOMAIN_CLIENT = "typescript-client = true\n"
 TECHNICAL_TYPESCRIPT = 'typescript = "web/src/services/generated"\n'
 COPY = Path("web/src/domain/generated/values/rp_core.ts")
 OWNED = Path("web/src/domain/generated/values/loan_checks.ts")
@@ -40,7 +41,8 @@ def test_the_old_toolkit_copy_is_removed_once_the_toolkit_has_an_owner(tmp_path:
         assert line in original, f"the toy must carry {line.strip()!r}: nothing to take away"
 
     earlier = original
-    for line in (DOMAIN_TYPESCRIPT, DOMAIN_OWNER, TECHNICAL_TYPESCRIPT):
+    # typed-ts-client G-9: a project from before the owner had no `typescript-client` key either
+    for line in (DOMAIN_TYPESCRIPT, DOMAIN_OWNER, TECHNICAL_TYPESCRIPT, DOMAIN_CLIENT):
         earlier = earlier.replace(line, "", 1)
     pyproject.write_text(earlier, encoding="utf-8")
     assert main(["--project", str(pyproject)]) == 0, "the earlier run must generate"

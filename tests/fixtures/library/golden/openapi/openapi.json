@@ -78,7 +78,7 @@
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "$ref": "#/components/schemas/PagePosition"
                     }
                   ],
                   "properties": {
@@ -2805,7 +2805,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -4613,7 +4613,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -6311,7 +6311,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -7953,7 +7953,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -9560,7 +9560,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -10927,7 +10927,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -12316,7 +12316,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -13725,7 +13725,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -15105,7 +15105,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -16522,7 +16522,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -17928,7 +17928,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -19413,7 +19413,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -20200,7 +20200,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -21590,7 +21590,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -22980,7 +22980,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/Page"
+                          "$ref": "#/components/schemas/PagePosition"
                         }
                       ],
                       "properties": {
@@ -24216,14 +24216,6 @@
         "description": "The actions a rule can name."
       },
       "Any": {
-        "additionalProperties": true,
-        "type": [
-          "null",
-          "boolean",
-          "object",
-          "number",
-          "string"
-        ],
         "title": "Any",
         "description": "Any value; the slots that range over it hold data the toolkit does not model."
       },
@@ -24335,7 +24327,7 @@
       "AuditFindingSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24459,7 +24451,7 @@
       "AuditResultSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24547,7 +24539,7 @@
       "AuditSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24660,7 +24652,7 @@
       "AuthorSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -24932,7 +24924,7 @@
       "BookCollectionSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -25090,7 +25082,7 @@
       "BookSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -25658,7 +25650,7 @@
       "DisplaySummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -25765,7 +25757,6 @@
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "title": "Format (write)",
         "description": "A format a book is published in; abstract, so a part is always one of its kinds."
@@ -26183,7 +26174,7 @@
       "LoanSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26358,7 +26349,7 @@
       "MagazineSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26726,6 +26717,43 @@
         "title": "Page",
         "description": "One page of a listing, with the position of the page in the whole listing."
       },
+      "PagePosition": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "description": "The most objects the page can hold."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent when no item follows."
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "description": "The position of the page's first object in the whole listing."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "description": "The number of objects in the whole listing."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "PagePosition",
+        "description": "The position of one page in the whole listing, without its items."
+      },
       "Pamphlet": {
         "properties": {
           "description": {
@@ -26789,7 +26817,7 @@
       "PamphletSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -26883,6 +26911,10 @@
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it."
           }
         },
         "additionalProperties": false,
@@ -26891,7 +26923,8 @@
           "id",
           "prefix_id",
           "prefix_name",
-          "namespace_iri"
+          "namespace_iri",
+          "version"
         ],
         "title": "PrefixEntry",
         "description": "One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2)."
@@ -27297,7 +27330,7 @@
       "ReviewSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27494,7 +27527,7 @@
       "ScanSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27607,7 +27640,7 @@
       "ShelfSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -27962,7 +27995,7 @@
       "StudyShelfSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {
@@ -28251,7 +28284,7 @@
       "TermSummaryPage": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/Page"
+            "$ref": "#/components/schemas/PagePosition"
           }
         ],
         "properties": {

@@ -317,7 +317,6 @@
       "type": "string"
     },
     "Rule": {
-      "additionalProperties": false,
       "description": "An ODRL rule that gives an assignee a ruling on an action over a target.",
       "properties": {
         "action": {

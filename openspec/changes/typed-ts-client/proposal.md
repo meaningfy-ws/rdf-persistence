@@ -205,7 +205,10 @@ B11 (React layer) and B17 (the first React tutorial, G2) build on this change.
 
 ### Modified Capabilities
 
-- `rp-generation`: ADDED "A TypeScript target may hold the client runtime".
+- `rp-generation`: ADDED "A TypeScript target may hold the client runtime"; ADDED "The components
+  follow the LinkML types" (stage 1, DD-9, G-1).
+- `rp-service-api`: MODIFIED "The contract is published" (stage 1, DD-8, DD-9: listing pages on
+  `PagePosition`; a bookkeeping slot a class requires is documented).
 
 ## Impact
 
@@ -217,3 +220,23 @@ TypeScript; `tests/client/`, `tests/integration/client/`, `tests/generator/unit/
 `tests/unit/api/`; `Makefile`; `.github/workflows/ci.yaml`; `tests/audit/scenario-map.csv`; the
 docs above. Node becomes part of one more lane (the toolkit's CI already runs Node for
 `check-types`). A consumer is unchanged unless it sets the key.
+
+Added in stage 1 by the owner's decisions DD-8 and DD-9, which every consumer sees: the abstract
+`PagePosition` in `rp_persistence_services.yaml` (`Page` extends it; its Python fields unchanged)
+and listing pages built on it in the served document (`api/entrypoints/openapi.py`,
+`catalogue_openapi.py`); `rdf_persistence_generation/components.py` (`Any` unconstrained, a
+required bookkeeping slot documented, abstract components open) and the TypeScript step (a slot
+fixed to one string typed as its literal).
+
+## Reconciliation (rolling)
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| The key `typescript-client` and its refusals (DEC-2, D-2) | as shaped; the refusal returns at once without the key (DD-5) | stage 1 |
+| `rp_client.ts` (DEC-5, D-3) | as shaped; `pages` generic over the page, typed items (DD-8) | stage 1 |
+| `rp-openapi` (DEC-4, D-4) | as shaped; any import failure is exit 1 | stage 1 |
+| Types: components with a drift test, `Page` the one known difference (DEC-3, D-5) | no known difference left: the document changed to agree (DD-9); `Grant`, `GrantSet` checked one way | stage 1 |
+| Not shaped: the listing pages' base | `PagePosition` (DD-8), so `pages` can type items | stage 1 |
+| The type lane and CI job `client` (DEC-7, D-7) | as shaped | stage 1 |
+| The run tests against the served toy (DEC-7, D-6) | stage 2 | |
+| Docs (D-8) | stage 2, with two items from stage 1's review | |

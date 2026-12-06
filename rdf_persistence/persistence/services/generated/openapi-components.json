@@ -35,16 +35,8 @@
       "type": "object"
     },
     "Any": {
-      "additionalProperties": true,
       "description": "Any value; the slots that range over it hold data the toolkit does not model.",
-      "title": "Any",
-      "type": [
-        "null",
-        "boolean",
-        "object",
-        "number",
-        "string"
-      ]
+      "title": "Any"
     },
     "ChangeKind": {
       "description": "What one commit does to one aggregate.",
@@ -540,6 +532,43 @@
         "offset"
       ],
       "title": "Page",
+      "type": "object"
+    },
+    "PagePosition": {
+      "description": "The position of one page in the whole listing, without its items.",
+      "properties": {
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "next_cursor": {
+          "description": "The cursor of the page that follows; absent when no item follows.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "The number of objects in the whole listing.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "total",
+        "limit",
+        "offset"
+      ],
+      "title": "PagePosition",
       "type": "object"
     },
     "PlannedWrite": {

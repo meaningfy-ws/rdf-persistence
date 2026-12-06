@@ -139,7 +139,7 @@ export interface BookCollection {
   /** A free-text description of the object. */
   description?: string;
   /** The schema name of the class of the aggregates the collection collects. */
-  member_class: string;
+  member_class: "Book";
   /** The IRIs of the aggregates the collection names as its members. */
   has_part?: string[];
   /** The rule that says which aggregates of the member class belong to the collection. */
@@ -523,7 +523,7 @@ export interface BookCollectionWrite {
   /** A free-text description of the object. */
   description?: string;
   /** The schema name of the class of the aggregates the collection collects. */
-  member_class: string;
+  member_class: "Book";
   /** The IRIs of the aggregates the collection names as its members. */
   has_part?: string[];
   /** The rule that says which aggregates of the member class belong to the collection. */

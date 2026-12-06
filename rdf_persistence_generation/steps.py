@@ -277,6 +277,8 @@ def _write_typescript(run: Run) -> None:
             toolkit=_toolkit_folder(run),
             owns_toolkit=bool(run.target.toolkit_typescript),
         )
+    if run.target.typescript_client:
+        files = [*files, typescript.client_file()]
     stage(run, folder, files)
 
 

@@ -101,6 +101,7 @@ from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPER
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListRequest,
     Page,
+    PagePosition,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, ID
 from rdf_persistence.persistence.services.listing import (
@@ -142,6 +143,7 @@ TOOLKIT_BODIES = tuple(
     cls.__name__
     for cls in (
         Page,
+        PagePosition,
         Problem,
         TenantCreate,
         TenantSummary,
@@ -386,7 +388,8 @@ def _body(schema: Schema, *, documents: bool = False) -> RequestBody:
 def _page_of(items: Schema) -> Schema:
     """A page whose items are of the given schema."""
     return Schema(
-        allOf=[_ref(Page.__name__)], properties={"items": Schema(type="array", items=items)}
+        allOf=[_ref(PagePosition.__name__)],
+        properties={"items": Schema(type="array", items=items)},
     )
 
 

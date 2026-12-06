@@ -1,4 +1,4 @@
-> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check and DD-5 to DD-9 of stage 1 ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`; task gate
@@ -48,7 +48,7 @@ assertion.
 - [x] 0.2 The developer answers Q-B7-1 to Q-B7-5 (lead). Done 2026-12-04: (a) each, in
   `inputs/qa.md`; no DEC or D-n changed. The scenarios of `specs/` signed off by the developer on
   2026-12-06 (`evidence/clarity-gate.md`, § Scenario sign-off).
-- [ ] 0.3 Stage 1 start (lead; [D-2](design.md#d-2), [DD-1](design.md#delivery-decisions)), steps in
+- [x] 0.3 Stage 1 start (lead; [D-2](design.md#d-2), [DD-1](design.md#delivery-decisions)), steps in
   [handover.md](handover.md): no merge to wait for (DD-1);
   list what merged since `0c742fcb0` (B6, search) and re-read only what it touched; re-read
   `config.py` (`_refuse_toolkit_owner`, `_toml_entries`), `steps.py` (`_write_typescript`),
@@ -62,7 +62,7 @@ assertion.
 Wave A: 1.1, then 1.2 (both generator inputs). Wave B: 1.3 (no shared file with wave A; may run
 beside it). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The key and its refusals ([D-2](design.md#d-2), DEC-2). Layer: generator (config).
+- [x] 1.1 The key and its refusals ([D-2](design.md#d-2), DEC-2). Layer: generator (config).
   Files: `rdf_persistence_generation/model/rp_generation.yaml` (slot `typescript_client`),
   `config.py` (`_refuse_client_owner`), the generated config; tests in
   `tests/generator/unit/test_generate_config.py` (unit). Own worktree, `make generate`. Test first:
@@ -76,8 +76,9 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.1-4 | two TypeScript entries, owner A, key on A | accepted |
   | TC-1.1-5 | three TypeScript entries, key on two | `ConfigError` "typescript-client is set on <a>, <b>…: set it on one" |
   | TC-1.1-6 | key absent everywhere | accepted; every target's `typescript_client` is `False` |
+  | TC-1.1-7 | `read_targets` on the toy's and the example's `pyproject.toml` ([DD-5](design.md#delivery-decisions)) | the same targets as before the edit; `_refuse_client_owner` returns at its first statement when no target sets the key |
 
-- [ ] 1.2 The module ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-5). Layer: generator
+- [x] 1.2 The module ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-5). Layer: generator
   (TypeScript step). Files: new `templates/typescript/rp_client.ts.jinja`;
   `extensions/typescript.py` (`CLIENT_MODULE`, `OPENAPI_FETCH_PIN`, the reserved name, the file);
   `steps.py` (`_write_typescript` adds the file for a target with the key); tests in
@@ -94,7 +95,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.2-5 | a consumer schema module named `rp_client` | fails with the "reserved by the served types" message naming `module rp_client` |
   | TC-1.2-6 | the header line | holds `OPENAPI_FETCH_PIN` and no toolkit version |
 
-- [ ] 1.3 `rp-openapi` ([D-4](design.md#d-4), DEC-4). Layer: library entrypoint. Files: new
+- [x] 1.3 `rp-openapi` ([D-4](design.md#d-4), DEC-4). Layer: library entrypoint. Files: new
   `rdf_persistence/api/entrypoints/openapi_dump.py`; `pyproject.toml` `[project.scripts]`; tests in
   `tests/unit/api/test_openapi_dump.py` (new, unit) with a tiny FastAPI app module in `tmp_path`.
   Test first: TC-1.3-1 red. Accept: table green; `make check-architecture` green.
@@ -108,7 +109,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.3-5 | `main(["mod:value"])`, `value = 3` | exit 1; stderr says it has no `openapi()` |
   | TC-1.3-6 | `main(["mod"])` (no colon); `main([])` | exit 2 (usage) |
 
-- [ ] 1.4 The toy's client and the type lane ([D-7](design.md#d-7), [D-5](design.md#d-5), DEC-3,
+- [x] 1.4 The toy's client and the type lane ([D-7](design.md#d-7), [D-5](design.md#d-5), DEC-3,
   DEC-7). Layer: tooling and tests. Needs 1.2. Files: `tests/fixtures/library/pyproject.toml` (the
   domain entry gains `typescript-client = true`) and its regenerated `rp_client.ts` (the lead runs
   `make generate`); new `tests/client/{package.json, package-lock.json, tsconfig.json}` (D-7's
@@ -132,8 +133,8 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   |---|---|---|
   | TC-1.4-1 | `make typecheck-client` | `paths.ts` written from the golden; `tsc` passes over `rp_client.ts`, `paths.ts`, `misuse.ts` |
   | TC-1.4-2 | `misuse.ts` with one `@ts-expect-error` line's error fixed (the `bookz` path made valid) | `tsc` fails ("Unused '@ts-expect-error' directive") (edit undone) |
-  | TC-1.4-3 | the conformance test on the toy | every shared name of the re-exported files but `Page` checked equal (the count recorded in the PR); `Page` reported as known; `conformance.gen.ts` byte-identical on a second run (sorted lines) |
-  | TC-1.4-4 | the conformance test with `KNOWN_DIFFERENCES` emptied | fails naming `Page` (edit undone) |
+  | TC-1.4-3 | the conformance test on the toy | every shared name of the re-exported files but `Page` checked equal (the count recorded in the PR); `Page` reported as known; `conformance.gen.ts` byte-identical on a second run (sorted lines). Superseded by TC-1.4d-4 (DD-9): no known difference, `Grant` and `GrantSet` one way |
+  | TC-1.4-4 | the conformance test with `KNOWN_DIFFERENCES` emptied | fails naming `Page` (edit undone). Superseded by TC-1.4d-5 (DD-9): the stale check is proved on `ONE_WAY` |
   | TC-1.4-5 | `PATH` without `node`/`npx` | fails "install Node 20 or later" |
   | TC-1.4-6 | `OPENAPI_FETCH_PIN` set to `0.0.0` | `test_client_pin.py` fails naming both versions (edit undone) |
   | TC-1.4-7 | `make typecheck-ts` | passes; `rp_client.ts` not in its file list |
@@ -141,10 +142,44 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4-9 | `make client-deps` twice, lock unchanged | the second run does not call `npm ci` |
   | TC-1.4-10 | `test_lanes.py` with `test-client` in `LANES` and `QUEUED_LANES` | `test_lane_selection_excludes_quarantine[test-client]` and `test_every_queued_recipe_line_runs_pytest_through_the_queue[test-client]` pass; each fails if the recipe drops `$(NOT_QUARANTINE)` or the queue prefix (edit undone) |
   | TC-1.4-11 | `misuse.ts`: `pages` given a call whose page has `items` and `next_offset` (`SearchPage` from `paths` once the golden holds it, else a page type written in the file) | `@ts-expect-error` holds (DD-2) |
-  | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`BookSummaryPage`, an `allOf` intersection) | compiles; the yielded type is assignable to `BookSummary[]` (an assignment to a declared variable) |
+  | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`anyOf` a full page and `BookSummaryPage`) | compiles; the yielded type is assignable to `Book[] \| BookSummary[]` (an assignment to a declared variable); amended by [DD-8](design.md#delivery-decisions), green after 1.4c |
   | TC-1.4-13 | `misuse.ts`: `pages` given a call whose page has no `items` (a collection-members listing, `CollectionPage`) | `@ts-expect-error` holds |
 
-- [ ] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
+- [x] 1.4c Listing pages on `PagePosition` ([DD-8](design.md#delivery-decisions)). Layer: library
+  model and API entrypoints, generator template. Needs 1.4a and 1.4b. Files:
+  `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml` (`PagePosition`,
+  `Page is_a: PagePosition`) and its regenerated code; `rdf_persistence/api/entrypoints/openapi.py`
+  `_page_of`; `catalogue_openapi.py` `summary_page_schema`; the template's `pages`; the golden
+  (`make refresh-served-golden`, the diff reviewed) and the toy's regenerated TypeScript;
+  `tests/client/types/misuse.ts` (TC-1.4-12's assignment). Own worktree, `make generate`. Test
+  first: TC-1.4c-1 red. Accept: table green; TC-1.4-1, -11, -12, -13 green; the conformance test
+  green with `Page` its one known difference.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.4c-1 | the served document of the toy | no listing page (the `allOf` of `_page_of` and of every `*SummaryPage`) refers to `Page`; each refers to `PagePosition` and declares its own `items` |
+  | TC-1.4c-2 | the generated Python `Page` | the same fields, required and optional, as before the change |
+  | TC-1.4c-3 | `make typecheck-client` | green: `pages` over the books listing yields `Book[] \| BookSummary[]` (TC-1.4-12); TC-1.4-11 and -13 still refused |
+  | TC-1.4c-4 | the golden's diff | only `PagePosition` added and the listing pages' `allOf` targets changed |
+
+- [x] 1.4d The components agree with the LinkML types ([DD-9](design.md#delivery-decisions)).
+  Layer: generator (components, TypeScript step), golden. Needs 1.4c. Files:
+  `rdf_persistence_generation/components.py` (`Any`; `version` where the model requires it),
+  `extensions/typescript.py` (a one-value constraint as its literal), their tests, the regenerated
+  files and the golden (`make refresh-served-golden`, the diff reviewed);
+  `tests/integration/client/test_typescript_client.py` (`KNOWN_DIFFERENCES` emptied, `ONE_WAY`
+  for `Grant` and `GrantSet`). Own worktree, `make generate`. Test first: TC-1.4d-3 red. Accept:
+  table green; the conformance test green.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.4d-1 | the toy's served document | `Any` is an unconstrained schema; `paths.ts` renders it `unknown` |
+  | TC-1.4d-2 | a slot with a one-value constraint (`BookCollection.member_class`) | the generated interface types it as its literal |
+  | TC-1.4d-3 | the prefix route: create an entry, read the body | the body carries `version`; the document's `PrefixEntry` declares it |
+  | TC-1.4d-4 | the conformance test | every shared name equal both ways but `Grant` and `GrantSet`, which hold one way; `KNOWN_DIFFERENCES` empty |
+  | TC-1.4d-5 | `ONE_WAY` with an entry made equal both ways (edit undone) | fails naming the stale entry |
+
+- [x] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
   tooling. Files: `.github/workflows/ci.yaml` (job "types", `:47-57`, gains nothing but the
   target's prerequisite, which `check-types` pulls; a new job `client`: checkout, the repository's
   setup action, Node 20 with npm cache on `tests/client/package-lock.json`, `make test-client`); its
@@ -156,7 +191,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.5-1 | `ci.yaml` job `client` | sets up Node 20 before it runs `make test-client` |
   | TC-1.5-2 | `ci.yaml` job `types` | still sets up Node 20 before `make check-types` |
 
-- [ ] 1.6 Stage close (lead; [D-7](design.md#d-7), [DD-1](design.md#delivery-decisions)): rebase
+- [x] 1.6 Stage close (lead; [D-7](design.md#d-7), [DD-1](design.md#delivery-decisions)): rebase
   on `develop`; if B6 or search merged during the stage, `make generate` and `make
   typecheck-client` once (RISK-10); `make check-all`; `make scenario-map` and `make check-map
   CHANGE=typed-ts-client` (stage 1's scenarios); `openspec validate typed-ts-client --strict`;
@@ -223,7 +258,12 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
   | TC-2.3-7 | only when search is on `develop` (DD-2): three matching books, search with `limit=2`, then with `offset` the first page's `next_offset` | pages of 2 and 1; no `next_offset` on the last |
 
-- [ ] 2.4 Docs ([D-8](design.md#d-8)). Layer: docs. Files: new
+- [ ] 2.4 Docs ([D-8](design.md#d-8); stage 1's review W-4 and S-6). Also, from stage 1:
+  `architecture/generation.adoc` (`:312` the TypeScript step row: the one-value literal and
+  `rp_client.ts`; `:319` `components.py`: `Any` unconstrained, a required bookkeeping slot shown,
+  abstract components open; move `:page-checked:`), and the description of the `version` slot in
+  `rdf_persistence/model/rp_core.yaml:182-183` ("no domain class carries it" is no longer true of
+  the served `PrefixEntry`; `make generate`). Why: stage 1 changed what both describe (DD-9). Layer: docs. Files: new
   `docs/modules/ROOT/pages/howto/typescript-client.adoc`, `reference/typescript.adoc`;
   `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`; the nav; CHANGELOG. New pages
   carry `:page-quadrant:` and `:page-checked:`; edited pages move `:page-checked:`. Accept: `make
@@ -239,11 +279,13 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 - [x] Q-B7-1 to Q-B7-5: answered (a) each by the developer, 2026-12-04 (`inputs/qa.md`).
 - [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06.
-- [ ] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
+- [x] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
   lead may split it into the Node project and `typecheck-client` (TC-1.4-1, -2, -9, -11 to -13) and
-  the lanes and conformance (the rest), one after the other (handover.md).
-- [ ] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
+  the lanes and conformance (the rest), one after the other (handover.md). Split as 1.4a and 1.4b
+  (DD-7), stage 1.
+- [x] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
   known-difference list is empty. Why: the list is the one place the two renderings disagree.
+  Taken into stage 1 as task 1.4d (DD-9, group A); tick with 1.4d.
 - [ ] Readable call names (operation ids set by the router): only if a consumer asks. Why:
   path-based calls need none (DEC-1).
 - [ ] React hooks over this client (openapi-react-query): B11's decision (DEC-6).
@@ -252,7 +294,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
 
 ## Verification
 

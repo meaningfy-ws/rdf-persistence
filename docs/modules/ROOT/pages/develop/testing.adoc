@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -19,6 +19,9 @@ _What makes a test acceptable here?_
 . Nothing outside the container and e2e tests touches the network (`testkit.no_network`). The
   exception in `tests/integration/network/` talks to a loopback server the test starts itself
   (a real listener on 127.0.0.1): it needs no container, and `make test-containers` runs it.
+  The tests of the typed TypeScript client in `tests/integration/client/` need Node 20, not a
+  container: they carry the `client` marker, `make test-containers` leaves them out, and
+  `make test-client` runs them (CI's `client` job).
 
 *Two pyramids.* There is one for each package. The library's is `tests/unit/`, `tests/feature/`,
 `tests/integration/` and `tests/e2e/`. The generator's is the same four tiers under

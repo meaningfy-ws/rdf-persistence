@@ -53,6 +53,8 @@ dependencies = [
 rp-generate = "rdf_persistence_generation.cli:main"
 # Needs no `generate` extra: stdlib sqlite3, yaml and linkml_runtime (PD-1).
 rp-uml2linkml = "rdf_persistence_generation.uml.entrypoints.cli:main"
+# Stdlib only: writes an application's OpenAPI document without serving it (typed-ts-client D-4).
+rp-openapi = "rdf_persistence.api.entrypoints.openapi_dump:main"
 
 [project.optional-dependencies]
 # The generators, kept out of consumers' running services (PD-2).

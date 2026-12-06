@@ -562,9 +562,9 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
     ok = operation(document, f"{TENANT}/books", "get")["responses"]["200"]["content"]
     body_page, summary_page = schema_of(ok[JSON])["anyOf"]
     assert body_page == {
-        "allOf": [{"$ref": f"{COMPONENT}Page"}],
+        "allOf": [{"$ref": f"{COMPONENT}PagePosition"}],
         "properties": {"items": {"items": {"$ref": f"{COMPONENT}Book"}, "type": "array"}},
-    }, "the full-body page is exactly the page of the listed type, unchanged by summaries"
+    }, "the full-body page: the page position plus the items of the listed type (DD-8)"
     assert summary_page == {"$ref": f"{COMPONENT}BookSummaryPage"}, "or the summary page"
     summary_properties = document["components"]["schemas"]["BookSummaryPage"]["properties"]
     assert summary_properties["items"] == {
@@ -1096,7 +1096,9 @@ def test_no_bookkeeping_slot_is_in_a_component_schema(document) -> None:
     }
     # a batch answers the version each written aggregate now has: a result field, not a slot
     leaked -= {("WriteResult", "version")}
-    assert not leaked, "no bookkeeping slot is published"
+    # a class whose model requires its bookkeeping slot shows it (DD-9)
+    leaked -= {("PrefixEntry", "version")}
+    assert not leaked, f"no bookkeeping slot is published unless its class requires it: {leaked}"
 
 
 def test_no_internal_slot_is_in_a_component_schema(document, toy) -> None:

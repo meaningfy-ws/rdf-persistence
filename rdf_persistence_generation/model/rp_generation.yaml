@@ -30,6 +30,7 @@ classes:
       - python
       - typescript
       - toolkit_typescript
+      - typescript_client
       - diagrams
       - docs
       - openapi
@@ -1169,6 +1170,17 @@ slots:
       metamodel's schema files freshness inputs of this entry.
     slot_uri: rp:toolkitTypescript
     alias: toolkit-typescript
+    range: boolean
+    ifabsent: "false"
+  typescript_client:
+    title: TypeScript client runtime
+    description: >-
+      Whether this entry's TypeScript folder also receives the typed client's runtime module
+      (TOML key `typescript-client`). It needs `typescript` on the same entry and goes on the
+      entry with `toolkit-typescript = true` when two or more entries write TypeScript; set on
+      one entry only.
+    slot_uri: rp:typescriptClient
+    alias: typescript-client
     range: boolean
     ifabsent: "false"
   diagrams:

@@ -36,7 +36,7 @@ PARAMETER_REFERENCES = "#/components/parameters/"
 SCHEMA_REFERENCES = "#/components/schemas/"
 SUMMARY_SUFFIX = "Summary"
 PAGE_SUFFIX = "Page"
-PAGE = "Page"
+PAGE_POSITION = "PagePosition"
 # The keys every item holds, whatever slots it shows (D-7).
 _REQUIRED = [IRI, TYPE, RP_PATH, ID]
 # The listing's success answer: the paging parameters hold for a page, never for the stream (D-13).
@@ -143,7 +143,7 @@ def summary_page_name(cls: ClassDefinition) -> str:
 def summary_page_schema(cls: ClassDefinition) -> JsonSchema:
     """A summary page of ``cls``: the shared page (``total``, ``limit``, ``offset``) whose items are its summaries, and that carries ``next_cursor``."""
     return {
-        "allOf": [{REF: f"{SCHEMA_REFERENCES}{PAGE}"}],
+        "allOf": [{REF: f"{SCHEMA_REFERENCES}{PAGE_POSITION}"}],
         "properties": {
             "items": {"type": "array", "items": {REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"}},
             "next_cursor": {

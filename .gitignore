@@ -279,6 +279,13 @@ settings.local.json
 temp/
 .rp-generate-*/
 
+# The Node project of the typed client's tests (typed-ts-client D-7)
+tests/client/node_modules
+tests/client/out
+tests/client/gen
+tests/client/paths.ts
+tests/client/types/conformance.gen.ts
+
 # mutmut work folder (left behind by `make mutation`)
 mutants/
 

@@ -1631,6 +1631,24 @@
     required: true
     multivalued: false
     range: integer
+- class_name: PagePosition
+  slots:
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: next_cursor
+    required: false
+    multivalued: false
+    range: string
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
 - class_name: Pamphlet
   slots:
   - name: contributor

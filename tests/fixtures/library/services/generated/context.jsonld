@@ -968,6 +968,9 @@
       "Page": {
          "@id": "rp:Page"
       },
+      "PagePosition": {
+         "@id": "rp:PagePosition"
+      },
       "PendingLoad": {
          "@id": "rp:PendingLoad"
       },

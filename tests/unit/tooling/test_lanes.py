@@ -35,6 +35,7 @@ LANES = [
     "coverage-report",
     "profile-tests",
     "test-containers",
+    "test-client",
     "test-e2e",
     "test-perf",
 ]
@@ -555,7 +556,7 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
     assert "needs:" not in job, "the job waits for no other job"
 
 
-QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
+QUEUED_LANES = [*PARALLEL_LANES, "test-containers", "test-client"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
 # The knobs a child make must not inherit: the three pytest ones, the parent make's own, and the
 # lane variables a parent make exports from its command line (`make test-unit-ci GROUP=1
@@ -889,6 +890,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
     assert _jobs(ci) == [
         "style",
         "types",
+        "client",
         "architecture",
         "spec-docs-generation",
         "feature-shard",
@@ -918,6 +920,27 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
     assert "cache-suffix: example" in job, "the job's cache must not be the other jobs'"
     assert "run: make check-example" in job, "the job runs the example's check"
     assert "examples" not in ignored.group(1), "a change to the example must run the PR gate"
+
+
+@pytest.mark.parametrize(
+    ("job", "command"),
+    [("client", "make test-client"), ("types", "make check-types")],
+    ids=["TC-1.5-1-client", "TC-1.5-2-types"],
+)
+def test_the_jobs_that_run_node_tools_set_up_node_20_first(job: str, command: str) -> None:
+    """typed-ts-client D-7: the client job and the types job set up Node 20 before their target."""
+    ci = _workflow("ci.yaml")
+    match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
+    assert match, f"ci.yaml has no job {job}"
+    steps = re.split(r"^      - ", match.group(1), flags=re.MULTILINE)[1:]
+    setup = [
+        i for i, s in enumerate(steps) if "actions/setup-node" in s and 'node-version: "20"' in s
+    ]
+    run = [i for i, s in enumerate(steps) if f"run: {command}" in s]
+
+    assert setup, f"job {job} sets up no Node 20"
+    assert run, f"job {job} does not run {command}"
+    assert setup[0] < run[0], f"job {job} must set up Node 20 before {command}"
 
 
 @pytest.mark.spec(

@@ -111,6 +111,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupPlan,
     LookupRow,
     Page,
+    PagePosition,
     PlannedWrite,
     SearchHits,
     SearchPlan,

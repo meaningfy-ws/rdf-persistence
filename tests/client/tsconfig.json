@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "rootDir": "..",
+    "outDir": "out",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "paths": {
+      "openapi-fetch": ["./node_modules/openapi-fetch"]
+    }
+  },
+  "include": [
+    "../fixtures/library/web/src/domain/generated/**/*.ts",
+    "paths.ts",
+    "types/**/*.ts",
+    "run/**/*.ts"
+  ]
+}

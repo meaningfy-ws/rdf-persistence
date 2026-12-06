@@ -506,6 +506,7 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_check_problem_replaced.py::test_a_check_problem_replaced_keeps_what_it_does_not_name,capability,rp-generation,,,medium,marker
+tests/generator/unit/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_makes_the_merge_raise_naming_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_stays_in_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
 tests/generator/unit/test_components_served.py::test_a_served_schema_listed_before_the_one_it_imports_is_an_error_naming_both,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
@@ -758,6 +759,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_module_that_names_a_served_t
 tests/generator/unit/test_ext_typescript.py::test_a_scalar_type_follows_the_xsd_type_of_its_uri,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_served_class_with_a_subclass_has_a_family_type,scenario,rp-generation,The TypeScript names the family of a served class,a served class with a subclass,high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds,requirement,rp-generation,A class names the slots its writes derive,,high,marker
+tests/generator/unit/test_ext_typescript.py::test_a_slot_fixed_to_one_value_is_that_literal,scenario,rp-generation,The components follow the LinkML types,a slot fixed to one string is that string,high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_type_derived_from_decimal_or_float_is_a_string,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,"a type derived from decimal, and the property's text",high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_type_of_another_module_is_imported,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_union_member_of_another_module_is_imported,scenario,rp-generation,A slot over a class family is typed as its concrete classes,"the union in Python, TypeScript and OpenAPI",high,marker
@@ -860,6 +862,7 @@ tests/generator/unit/test_generate_config.py::test_a_bad_regenerate_command_name
 tests/generator/unit/test_generate_config.py::test_a_flag_overrides_the_only_entry,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_with_several_entries_is_an_error_naming_it,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_kind_spelt_target_kind_is_refused_naming_the_key,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
+tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before,scenario,rp-generation,A TypeScript target may hold the client runtime,"no key, no change",high,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_spelt_with_an_underscore_is_refused_naming_the_key,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_blank_multiline_or_backticked_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_not_a_string_is_an_error_naming_the_toml_key,capability,rp-generation,,,medium,marker
@@ -877,6 +880,7 @@ tests/generator/unit/test_generate_config.py::test_schema_is_an_alias_and_kind_i
 tests/generator/unit/test_generate_config.py::test_t13_docs_is_read_from_its_toml_key,scenario,rp-generation,Each artefact goes to its declared place,the reference fragments from the table,medium,marker; part
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_sets_the_docs_folder_of_the_only_entry,scenario,rp-generation,Each artefact goes to its declared place,the docs flag,high,marker
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
+tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
 tests/generator/unit/test_generate_config.py::test_the_components_are_written_unless_an_entry_switches_them_off,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_flag_is_refused_by_the_parser,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not_a_flag,capability,rp-generation,,,medium,marker
@@ -1131,6 +1135,7 @@ tests/generator/unit/test_mypy_cache.py::test_the_worktrees_of_one_repository_sh
 tests/generator/unit/test_mypy_targets.py::test_a_folder_inside_another_listed_folder_is_left_out,requirement,rp-generation,A value module generates never-stored domain values,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_consumer_manifest_with_the_old_paths_stops_a_session_with_the_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_manifest_naming_the_old_generator_folder_is_stale_with_the_regenerate_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
+tests/generator/unit/test_openapi_components.py::test_a_bookkeeping_slot_the_class_requires_is_shown,scenario,rp-generation,The components follow the LinkML types,a bookkeeping slot a class requires is documented,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_component_never_points_at_a_write_form,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_with_its_own_type_slot_keeps_its_definition,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_derived_slot_is_not_required_by_the_write_form,scenario,rp-generation,A class names the slots its writes derive,a derived label,high,marker
@@ -1149,6 +1154,8 @@ tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_
 tests/generator/unit/test_openapi_components.py::test_every_class_of_the_schema_has_a_component_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_schema_lists_an_optional_type_property,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_no_bookkeeping_slot_is_in_any_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_openapi_components.py::test_only_an_abstract_class_component_is_open,scenario,rp-generation,The components follow the LinkML types,an abstract component is open,medium,marker
+tests/generator/unit/test_openapi_components.py::test_the_any_component_is_an_unconstrained_schema,scenario,rp-generation,The components follow the LinkML types,Any is any JSON value,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_identifier_is_read_only_because_the_service_assigns_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_the_output_equals_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -1248,6 +1255,11 @@ tests/generator/unit/test_toolkit_roots_readers.py::test_the_defining_module_is_
 tests/generator/unit/test_toolkit_roots_readers.py::test_the_word_in_a_comment_or_a_string_is_not_a_reader,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_transform.py::test_a_root_inheriting_from_an_abstract_root_builds_without_a_description,scenario,rp-metamodel,Instances of aggregate roots and owned classes are described,a root and its subclass need no description,high,marker
 tests/generator/unit/test_transform.py::test_the_generated_toy_classes_reflect_the_transform,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_a_consumer_module_named_like_the_runtime_is_refused,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_a_target_with_the_key_writes_the_runtime_with_its_exact_surface,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_the_header_names_the_pin_and_no_toolkit_version,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_the_key_adds_the_runtime_and_changes_no_other_file,scenario,rp-generation,A TypeScript target may hold the client runtime,"no key, no change",high,marker
+tests/generator/unit/test_typescript_client_module.py::test_two_runs_write_the_same_runtime,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_flags_only_run_over_a_project_with_no_table_copies,requirement,rp-generation,"A module another target writes as TypeScript is imported, not copied",,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_nested_owner_folder_gives_a_dotted_relative_specifier,scenario,rp-generation,"A module another target writes as TypeScript is imported, not copied",the owner's folder is under the importer's,high,marker
 tests/generator/unit/test_typescript_imports.py::test_an_imported_module_is_not_copied_and_is_imported_from_its_owner,scenario,rp-generation,"A module another target writes as TypeScript is imported, not copied",the owner writes TypeScript,high,marker
@@ -1715,6 +1727,11 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
+tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,misuse does not compile,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,the toy's client compiles,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,Listings are read page by page,an offset-paged listing does not compile in `pages`,high,marker
 tests/integration/files/test_garage_smoke.py::test_garage_lists_buckets_with_the_created_key,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
 tests/integration/files/test_s3.py::test_a_key_that_climbs_is_refused_before_it_reaches_the_object_store,requirement,rp-file-store,"Files are kept byte for byte, per tenant, over S3",,medium,marker
 tests/integration/files/test_s3.py::test_a_multi_megabyte_blob_comes_back_with_the_same_digest,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",round trip,high,marker
@@ -2623,6 +2640,11 @@ tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_sor
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_listing_carries_no_cursor,scenario,rp-service-api,A listing pages by cursor,a full-body listing has no cursor,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor,scenario,rp-service-api,A listing pages by cursor,the same query in another order,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,two pages by cursor,high,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_listing_pages_are_found,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_no_listing_page_refers_to_page,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_page_keeps_its_fields,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
 tests/unit/api/test_listing_routes.py::test_a_book_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_listing_routes.py::test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,scenario,rp-service-api,A listing filters through references,a hidden referenced aggregate,high,marker
 tests/unit/api/test_listing_routes.py::test_a_contains_filter_lists_the_books_whose_text_holds_it,scenario,rp-service-api,Listings filter by a case-insensitive substring,a substring in any case,high,marker
@@ -2796,6 +2818,10 @@ tests/unit/api/test_openapi.py::test_the_tenant_listing_and_the_members_route_do
 tests/unit/api/test_openapi.py::test_the_tenant_listing_answers_a_page_of_tenant_summaries,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_the_tenant_routes_answer_their_models,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_two_problems_with_an_equal_definition_list_it_once,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker
+tests/unit/api/test_openapi_dump.py::test_a_bad_target_exits_1_with_one_line_naming_the_cause,scenario,rp-typescript-client,The served document is written without serving it,the module does not import,high,marker
+tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-typescript-client,,,high,marker
+tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
+tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
@@ -2810,6 +2836,7 @@ tests/unit/api/test_prefix_routes.py::test_a_schema_without_the_module_has_no_pr
 tests/unit/api/test_prefix_routes.py::test_an_id_that_names_no_declaration_is_not_found,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_prefix_routes.py::test_if_match_decides_a_replace,scenario,rp-service-api,The router serves a tenant's prefix declarations,replace and delete need the current version,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_document_lists_the_four_prefix_operations,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
+tests/unit/api/test_prefix_routes.py::test_the_entry_carries_its_version_and_the_document_declares_it,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_routes_answer_their_rows_through_the_worked_examples,scenario,rp-service-api,The router serves a tenant's prefix declarations,create then list,high,marker
 tests/unit/api/test_prefix_routes.py::test_the_tenant_gate_answers_before_the_body_is_read,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,marker
 tests/unit/api/test_problems.py::test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
@@ -7397,6 +7424,7 @@ tests/unit/tooling/test_lanes.py::test_the_generator_job_hands_its_coverage_to_t
 tests/unit/tooling/test_lanes.py::test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only,scenario,rp-developer-checks,The fast lane leaves out slow tests,the generator lane,high,marker
 tests/unit/tooling/test_lanes.py::test_the_ignores_of_the_changed_module_are_those_of_the_unit_lane,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
+tests/unit/tooling/test_lanes.py::test_the_jobs_that_run_node_tools_set_up_node_20_first,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_lanes_without_containers_ignore_the_generators_e2e_folder,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_library_lanes_leave_the_generators_tests_to_their_own_lane,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the nightly pinned example,high,marker
