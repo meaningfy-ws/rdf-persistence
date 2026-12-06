@@ -17,7 +17,12 @@ from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation, Replace
+from rdf_persistence.provenance.domain.generated.rp_provenance import (
+    Activity,
+    Generation,
+    Remove,
+    Replace,
+)
 from rdf_persistence.testkit import open_event_stream, wait_until_async
 from tests.events_follow import (
     FOLLOW_TIMEOUT,
@@ -601,3 +606,71 @@ async def test_the_follower_of_another_tenant_hears_nothing(
     assert [g.entity for g in Activity.model_validate_json(first.data).generations] == [
         made.json()["id"]
     ], "the first event is the sentinel: nothing of the other tenant came before it"
+
+
+async def remove(scene: Scene, path: str, etag: str) -> None:
+    """Delete a book as ada, relay what that commits."""
+    response = await scene.http.delete(path, headers=scene.headers("ada", **{"If-Match": etag}))
+    assert response.status_code == 204, response.text
+    await scene.service.kit.relay.run_once()
+
+
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "a delete the follower may see")
+async def test_a_delete_of_a_readable_book_reaches_the_follower_with_its_iri_and_no_content(
+    settled: Scene, fast: str, streams: set[asyncio.Task]
+) -> None:  # D-8, DEC-11
+    emma_iri, emma, emma_etag = await another_book(settled)
+    rita = opening(streams, settled, "rita", events=2)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
+    await remove(settled, settled.book, settled.book_etag)
+    await replace(settled, emma, emma_etag, "Sentinel")  # visible, committed after the delete
+    gone, _sentinel = (await rita).events
+    removed = Remove.model_validate_json(gone.data)
+    assert gone.event == "Remove", "the follower is told of a delete"
+    assert [i.entity for i in removed.invalidations] == [settled.book_iri], (
+        "the delete names the deleted book's IRI"
+    )
+    assert not removed.generations, "a delete generates nothing"
+    for value in ("Dune", "A planet.", "Herbert"):
+        assert value.lower() not in gone.data.lower(), f"no value of the deleted book: {value!r}"
+    assert emma_iri not in gone.data, "and nothing of another book"
+
+
+@pytest.mark.spec(
+    "rp-events", "Server-sent events respect access", "a delete the follower may not see"
+)
+async def test_a_delete_of_a_book_barred_from_the_follower_does_not_reach_it(
+    settled: Scene, fast: str, streams: set[asyncio.Task]
+) -> None:  # D-8, DEC-11
+    emma_iri, emma, emma_etag = await another_book(settled)
+    await reshape_grants(settled, with_carol(hide=settled.book_iri))
+    carol = opening(streams, settled, "carol", events=1)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
+    await remove(settled, settled.book, settled.book_etag)
+    await replace(settled, emma, emma_etag, "Sentinel")
+    [event] = (await carol).events
+    assert event.event == "Replace", "the first event is the sentinel: the delete did not come"
+    assert [g.entity for g in Replace.model_validate_json(event.data).generations] == [emma_iri], (
+        "the one event is the visible book's"
+    )
+
+
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "a revoked grant")
+async def test_a_revoked_grant_stops_events_within_the_access_ttl_and_a_second(
+    settled: Scene, streams: set[asyncio.Task]
+) -> None:  # D-8
+    ttl = 1.0
+    now = [datetime.now(UTC)]
+    mount(settled.service, "/ttl", sse=short_times(access_ttl_seconds=ttl), clock=lambda: now[0])
+    await reshape_grants(settled, with_carol())
+    carol = opening(streams, settled, "carol", "/ttl", events=3)  # more than comes
+    await listening(settled.service.kit.hub, settled.tenant_iri)
+    etag = await replace(settled, settled.book, settled.book_etag, "Heard")
+    await drained(settled.service.kit.hub, settled.tenant_iri)  # taken before the revoke
+    await reshape_grants(settled, without_carol)
+    now[0] += timedelta(seconds=ttl + 1)
+    await replace(settled, settled.book, etag, "Not heard")
+    events = (await carol).events
+    assert [e.event for e in events] == ["Replace"], (
+        "the replace before the revoke is heard, the one after ttl + 1 s is not"
+    )
