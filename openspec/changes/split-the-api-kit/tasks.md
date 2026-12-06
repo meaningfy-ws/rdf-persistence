@@ -229,6 +229,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.2h | audience `nosuchrole`; empty `body_value` | 422; 422 |
   | TC-4.2i | a toy schema without `rp_discussion` | no `…/comments` route, no operation |
   | TC-4.2f | body `text/plain`; body missing `body_value` | 415; 422 |
+  | TC-4.2j | a comment on a target written by the toolkit (`rp_writes: toolkit`; reachable only through a retyped aggregate, as the route's class check answers 404 first) | 422, nothing stored (`Collaboration.comment`; stage 4 review F1) |
   | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`; proven by `test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method`) |
 
 - [x] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
