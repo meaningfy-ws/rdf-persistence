@@ -90,7 +90,7 @@ async def test_the_restore_gets_the_limits_group_of_the_kit(
         return "restored"
 
     monkeypatch.setattr(  # X2
-        "rdf_persistence.api.entrypoints.kit.tenant_dump.restore", fake_restore
+        "rdf_persistence.api.entrypoints.kit_tenants.tenant_dump.restore", fake_restore
     )
     kit = ToyService(toolkit=ODD).kit
     await kit.restore_tenant(io.BytesIO(b""), "ada")

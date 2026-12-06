@@ -2172,8 +2172,12 @@ tests/unit/api/test_allowed_actions_adversarial.py::test_the_header_never_repeat
 tests/unit/api/test_allowed_actions_adversarial.py::test_the_listing_item_equals_the_tenant_read_header,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_the_tenant_listing_answers_the_same_items_whatever_the_accept,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_write_responses_and_the_book_listing_carry_no_header,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
+tests/unit/api/test_api_faces.py::test_a_built_kit_has_the_recorded_public_attributes,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_faces.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_assignee_release.py::test_a_deleting_tenant_is_left_alone,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_leaves_the_grants_and_the_kit_answers_their_version,scenario,rp-workflow,Losing read access releases an assignment,the store goes away during the release,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_still_answers_200_with_the_new_grants,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -2529,6 +2533,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_application.py::test_an_application_session_of_the_kit_reads_the_application_database,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker

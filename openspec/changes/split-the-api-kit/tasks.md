@@ -106,7 +106,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 2. Stage 2: `ServiceKit`
 
-- [ ] 2.1 The parts test and `kit_wiring.py` ([D-2](design.md#d-2), [D-5](design.md#d-5)). Files:
+- [x] 2.1 The parts test and `kit_wiring.py` ([D-2](design.md#d-2), [D-5](design.md#d-5)). Files:
   `tests/unit/api/test_api_parts.py` (new), `kit_wiring.py` (new), `kit.py`, `.importlinter`
   (`kit-parts`), `test_model_guard.py` (`KitParts`, D-6). Test first: the parts test on a planted module reading `kit._tenancy`, red naming
   the line.
@@ -116,7 +116,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-2.1a | planted `kit._x` read; planted run-time `import …kit` | each red, naming module and line |
   | TC-2.1b | `ServiceKit(...)` built by `tests/toy_service.py` | the 32 attributes the same objects' types as before (face test green) |
 
-- [ ] 2.2 `kit_events.py`, `kit_access.py` (D-2), after 2.1. Files: the modules (new), `kit.py`.
+- [x] 2.2 `kit_events.py`, `kit_access.py` (D-2), after 2.1. Files: the modules (new), `kit.py`.
   Test first: `test_receive.py` with `KIT_LOGGER` imported from `kit_events`, red; then green, the
   name unchanged.
 
@@ -125,7 +125,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-2.2a | `tests/unit/api/test_receive.py`, `tests/feature/test_observability.py` | green; records on `rdf_persistence.api.entrypoints.kit` |
   | TC-2.2b | B5's tests of `checked_session`, `caller_session`, `caller_of` | green unchanged |
 
-- [ ] 2.3 `kit_tenants.py`, `kit_files.py`, `kit_lookup.py`, `kit_collaboration.py` (D-2), after
+- [x] 2.3 `kit_tenants.py`, `kit_files.py`, `kit_lookup.py`, `kit_collaboration.py` (D-2), after
   2.2. Files: the modules (new), `kit.py`, `test_toolkit_wiring_adversarial.py:86-87` (D-6). Test
   first: the edited patch target red.
 
@@ -135,7 +135,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-2.3b | `test_assignee_release.py` (instance patches of `release_assignees`, `view`) | green unchanged |
   | TC-2.3c | `test_api_parts.py`, `test_api_faces.py`, `test_openapi_snapshot.py` | green |
 
-- [ ] 2.4 Close stage 2 (lead): `kit.py`'s ceiling (D-2's fallback at 600); CHANGELOG; `make
+- [x] 2.4 Close stage 2 (lead): `kit.py`'s ceiling (D-2's fallback at 600); CHANGELOG; `make
   check-all`; review set; checker; PR `refactor: split ServiceKit into parts behind its face`.
 
 ## 3. Stage 3: the router and its OpenAPI
@@ -366,12 +366,17 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
   `services.documents.TYPE_KEYS`; `tests/perf/test_write_costs.py:125,134` patch
   `documents.validate_warm`, which no longer exists. Why: both mislead the next reader.
+- [ ] The parts test misses a cached kit attribute in a part's `__init__` and a private read
+  through an alias of the kit (stage 2 review, L3): flag both, a planted case each. Why: D-2's
+  "read the kit at call time" is checked by reading only.
+- [ ] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
+  2 review, L3). Why: it misleads the next reader.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

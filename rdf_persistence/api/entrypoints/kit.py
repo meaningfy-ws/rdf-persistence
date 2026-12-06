@@ -2,121 +2,62 @@
 
 import logging
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
-from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, aclosing, asynccontextmanager
 from datetime import timedelta
-from functools import partial
 from pathlib import Path
 from types import ModuleType
-from typing import BinaryIO, cast
+from typing import BinaryIO
 
-from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel, ValidationError
-from rdflib import RDF, Graph, URIRef
+from pydantic import BaseModel
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     GrantSet,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import (
-    TenantAccess,
     TenantState,
     TenantSweepReport,
 )
-from rdf_persistence.access.services.access import AccessRules, load_caller_access
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.guard import CallerGuard
-from rdf_persistence.access.services.identity import Identity, NoIdentity
+from rdf_persistence.access.services.identity import Identity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.tokens import TokenVerifier
-from rdf_persistence.api.entrypoints.assignee_release import (
-    release_after_grants,
-    release_everywhere,
-)
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.caller_sessions import CallerSessions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
-    LookupItem,
     LookupPage,
-    Problem,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
-from rdf_persistence.api.services import file_removal
-from rdf_persistence.api.services.aggregates import Aggregates
-from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.entrypoints.kit_access import KitAccess
+from rdf_persistence.api.entrypoints.kit_collaboration import KitCollaboration
+from rdf_persistence.api.entrypoints.kit_events import KitEvents
+from rdf_persistence.api.entrypoints.kit_files import KitFiles
+from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
+from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
+from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
-from rdf_persistence.collaboration.domain.generated import (
-    rp_collections,
-    rp_discussion,
-    rp_workflow,
-)
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
-    AggregateValidators,
     DeleteValidator,
-    DeleteValidators,
     WriteTransformer,
-    WriteTransformers,
 )
-from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
 from rdf_persistence.collaboration.services.workflows import Workflows
-from rdf_persistence.collaboration.services.write_guards import WriteGuards
-from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import error_type, log_extra
-from rdf_persistence.core.domain.exceptions import (
-    DatabaseGone,
-    MessageLimitExceeded,
-    NotFound,
-    StoreNotWired,
-)
-from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
-from rdf_persistence.events.services.event_hub import EventHub
-from rdf_persistence.events.services.events import EventBus, context_link
-from rdf_persistence.events.services.relay import Relay
-from rdf_persistence.files.domain.generated import rp_files
+from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, Iris, draw_id
+from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
-from rdf_persistence.migrations.services.migrations import chain_of, current_version
-from rdf_persistence.persistence.services.decoding import error_text
-from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.mapper import Mapper, generated_models_of
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.persistence.services.store import (
-    Store,
-    ToolkitStore,
-    TracedStore,
-    system_name_of,
-)
-from rdf_persistence.provenance.domain.generated import rp_provenance
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.provenance import activity_class_named
-from rdf_persistence.schema.services.schema import service_view
-from rdf_persistence.schema.services.schema_structure import (
-    client_written_roots,
-    derived_slots,
-    family,
-    write_set,
-)
-from rdf_persistence.schema.services.served_structure import (
-    iri_types,
-    root_paths,
-    tenant_access_class,
-    whole_class_iris,
-)
-from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
-from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
     TenantSummary,
@@ -125,41 +66,9 @@ from rdf_persistence.tenancy.services.tenancy import (
     DEFAULT_STORE,
     GrantValidator,
     RootValidator,
-    Tenancy,
 )
 
 log = logging.getLogger(__name__)
-
-
-def toolkit_store(raw: Store) -> ToolkitStore:
-    """The store the kit's services use: ``raw`` traced under its system name, then guarded (DEC-6)."""
-    return ToolkitStore(TracedStore(raw, system_name_of(raw)))
-
-
-def _checked_refusal_problems(
-    classes: Iterable[type[BaseModel]],
-) -> tuple[type[BaseModel], ...]:
-    """``classes`` as a tuple (read once); ``TypeError`` naming the first that is not a subclass of ``Problem``."""
-    classes = tuple(classes)
-    for cls in classes:
-        if not (isinstance(cls, type) and issubclass(cls, Problem)):
-            raise TypeError(f"refusal problem {cls!r} is not a subclass of Problem")
-    return classes
-
-
-def _identity_or_none_wired(identity: Identity | None) -> Identity:
-    """``identity``, or a ``NoIdentity`` when none is given."""
-    return identity if identity is not None else NoIdentity()
-
-
-def _workflows_of(
-    workflows: Sequence[Path] | Workflows, view: SchemaView, rules: AccessRules
-) -> Workflows:
-    """A given ``Workflows`` re-checked against ``view`` and ``rules`` and kept; else the one loaded from the files."""
-    if isinstance(workflows, Workflows):
-        workflows.require_consistent(view, rules)
-        return workflows
-    return Workflows.from_files(workflows, view, rules)
 
 
 class ServiceKit:
@@ -238,113 +147,71 @@ class ServiceKit:
             TypeError: A rule of ``aggregate_validators``, ``delete_validators`` or ``write_transformers`` is not callable, or
                 a class of ``refusal_problems`` is not a subclass of ``Problem`` (the message names it).
         """
-        self.refusal_problems = _checked_refusal_problems(refusal_problems)
-        view = service_view(schema)
-        self.view = view
-        self.toolkit = toolkit or ToolkitSettings()
+        self._events = KitEvents(self, log)
+        self._access = KitAccess(self)
+        self._tenants = KitTenants(self)
+        self._files = KitFiles(self)
+        self._lookup = KitLookup(self)
+        self._collab = KitCollaboration(self)
+        parts = wire(
+            schema=schema,
+            generated=generated,
+            store=store,
+            files=files,
+            identity=identity,
+            verifier=verifier,
+            rules=rules,
+            settings=settings,
+            migrations=migrations,
+            prefix=prefix,
+            id_source=id_source,
+            grant_validators=grant_validators,
+            root_validators=root_validators,
+            aggregate_validators=aggregate_validators,
+            delete_validators=delete_validators,
+            write_transformers=write_transformers,
+            workflows=workflows,
+            stores=stores,
+            event_bus=event_bus,
+            toolkit=toolkit,
+            refusal_problems=refusal_problems,
+            on_commit=self._events.publish,
+        )
+        self.refusal_problems = parts.refusal_problems
+        self.view = parts.view
+        self.toolkit = parts.toolkit
         # None at first, assignable: a handler's dependencies are often parts of this kit, so the bus
         # is built after it (message-bus PD-17)
         self.bus: MessageBus | None = None
-        self.chains = (
-            chain_of(metamodel(), TOOLKIT_MIGRATIONS),
-            chain_of(view, migrations),
-        )
-        self.listings = Listings(view)
-        self.store = toolkit_store(store)
-        # one wrapper per raw store, so Tenancy's identity check sees a store wired twice (PD-16)
-        wrapped = {id(store): self.store}
-        for other in stores.values():
-            wrapped.setdefault(id(other), toolkit_store(other))
-        self.files = files
-        self.identity = _identity_or_none_wired(identity)
-        self.verifier = verifier
-        self.iris = Iris(settings, *iri_types(view), id_source=id_source)
-        self.iris.require_roots_apart(root_paths(view))
-        policy = rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules)
-        self.policy = policy.with_iris(self.iris)
-        self.settings = settings
-        mounted = prefix.strip("/")
-        # from the service's own base, never from a request: a Host header is the caller's to forge
-        self.context_url = f"{settings.base}{mounted + '/' if mounted else ''}{CONTEXT_FILE}"
-        assert settings.max_body_bytes is not None, "ServiceSettings defaults it"
-        self.max_body_bytes: int = settings.max_body_bytes
-        assert settings.max_restore_bytes is not None, "ServiceSettings defaults it"
-        self.max_restore_bytes: int = settings.max_restore_bytes
+        self.chains = parts.chains
+        self.listings = parts.listings
+        self.store = parts.store
+        self.files = parts.files
+        self.identity = parts.identity
+        self.verifier = parts.verifier
+        self.iris = parts.iris
+        self.policy = parts.policy
+        self.settings = parts.settings
+        self.context_url = parts.context_url
+        self.max_body_bytes: int = parts.max_body_bytes
+        self.max_restore_bytes: int = parts.max_restore_bytes
         self.gate = Gate(self)
         self._sessions = CallerSessions(self)
-        self.system_database = system_database_name(settings.prefix)
-        self.generated_folder = Path(next(iter(generated.__path__)))
-        self.documents = Documents(
-            view, self.generated_folder, self.iris, limits=self.toolkit.limits
-        )
-        self.documents.require_frames()
-        models = generated_models_of(
-            generated,
-            rp_access,
-            rp_core,
-            rp_tenancy,
-            rp_collections,
-            rp_discussion,
-            rp_files,
-            rp_provenance,
-            rp_workflow,
-        )
-        mapper = Mapper(view, models, limits=self.toolkit.limits)
-        self.mapper, self.models = mapper, models
-        self.workflows = _workflows_of(workflows, view, self.rules)
-        invariants = schema_invariants(view, self.toolkit.limits)
-        self.dependence = tuple(invariants.dependence)
-        self.wholes = whole_class_iris(self.dependence)
-        self.schema_folder = schema.parent
-        self.write_set = write_set(view, self.schema_folder)
-        access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
-        self.tenancy = Tenancy(
-            self.store,
-            files,
-            settings,
-            mapper=mapper,
-            root_class=models.named(self.documents.tenant_root.name),
-            access_class=access_class,
-            rules=self.rules,
-            iris=self.iris,
-            listings=self.listings,
-            guards=WriteGuards(
-                mapper,
-                models,
-                self.listings,
-                self.workflows,
-                validators=AggregateValidators(view, aggregate_validators, schema.parent),
-                delete_validators=DeleteValidators(view, delete_validators, schema.parent),
-            ),
-            removals=invariants.removals,
-            grant_validators=grant_validators,
-            root_validators=root_validators,
-            dependent_records=invariants.dependent_records,
-            dependence=self.dependence,
-            limits=self.toolkit.limits,
-            stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],
-            on_commit=self._publish,
-            stores={name: wrapped[id(other)] for name, other in stores.items()},
-        )
-        self.aggregates = Aggregates(
-            self.documents,
-            self.tenancy,
-            self.iris,
-            transformers=self._write_transformers(write_transformers, self.schema_folder),
-        )
-        self.event_bus = event_bus
-        self.hub = EventHub(events=self.toolkit.events)
-        self.relay = Relay(
-            self.tenancy,
-            view,
-            models,
-            mapper,
-            event_bus,
-            self.hub,
-            deployment=settings.deployment or "",
-            context=context_link(settings.public_url, prefix),
-            events=self.toolkit.events,
-        )
+        self.system_database = parts.system_database
+        self.generated_folder = parts.generated_folder
+        self.documents = parts.documents
+        self.mapper = parts.mapper
+        self.models = parts.models
+        self.workflows = parts.workflows
+        self.dependence = parts.dependence
+        self.wholes = parts.wholes
+        self.schema_folder = parts.schema_folder
+        self.write_set = parts.write_set
+        self.tenancy = parts.tenancy
+        self.aggregates = parts.aggregates
+        self.event_bus = parts.event_bus
+        self.hub = parts.hub
+        self.relay = parts.relay
 
     @property
     def rules(self) -> AccessRules:
@@ -354,37 +221,6 @@ class ServiceKit:
     @rules.setter
     def rules(self, rules: AccessRules) -> None:
         self.policy = self.policy.with_rules(rules)
-
-    def _write_transformers(
-        self, mapping: Mapping[str, Sequence[WriteTransformer]], folder: Path
-    ) -> WriteTransformers:
-        """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
-        view, models, mapper = self.view, self.models, self.mapper
-        written = [cls.name for cls in client_written_roots(view)]
-
-        def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:
-            return mapper.from_graph(models.named(name), iri, graph, tracked_in)
-
-        registry = WriteTransformers(
-            view,
-            mapping,
-            folder,
-            decode=decode,
-            written=written,
-            tenant_root=self.documents.tenant_root.name,
-        )
-        for name in written:
-            for kind in family(view, name, concrete=True):
-                slots = derived_slots(view, kind.name)
-                if slots and not registry.select(kind.name):
-                    raise ValueError(f"{kind.name}: no write transformer derives {' '.join(slots)}")
-        return registry
-
-    async def _publish(self, activity: Activity, session: Session) -> None:
-        """The sessions' ``on_commit``: hand the activity to the bus, if one is set by now (PD-17), then wake the relay."""
-        if self.bus is not None:
-            await self.bus.publish(activity, session)
-        self.relay.wake()
 
     async def receive(self, envelope: EventEnvelope, body: bytes) -> None:
         """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
@@ -399,115 +235,7 @@ class ServiceKit:
             TenantBehind: The tenant's migration failed at start-up.
             StoreUnavailable: The store does not answer.
         """
-        if envelope.origin == self.settings.deployment:
-            log.debug(
-                "skipped an event this deployment published",
-                extra=log_extra(
-                    LogContext(step="receive-own-event", activity_class_iri=envelope.activity_class)
-                ),
-            )
-        elif self.bus is None:
-            log.debug(
-                "skipped an event: the kit has no message bus",
-                extra=log_extra(
-                    LogContext(step="receive-no-bus", activity_class_iri=envelope.activity_class)
-                ),
-            )
-        elif (activity := self._incoming(envelope, body)) is not None:
-            await self._hand_over(envelope.tenant, activity, self.bus)
-
-    def _incoming(self, envelope: EventEnvelope, body: bytes) -> Activity | None:
-        """The activity the message carries; None, logged, if its class is unknown here or its body invalid."""
-        try:
-            cls = activity_class_named(self.view, self.models, envelope.activity_class)
-            return cls.model_validate_json(body)
-        except (LookupError, ValidationError) as error:
-            # no exc_info: a validation error's traceback would print the body's values (PD-8)
-            log.warning(
-                "skipped an event whose class is unknown or whose body is invalid",
-                extra=log_extra(
-                    LogContext(
-                        step="receive-invalid-event",
-                        activity_class_iri=envelope.activity_class,
-                        event_origin=envelope.origin,
-                        error_type=error_type(error),
-                        error_detail=error_text(error),
-                    )
-                ),
-            )
-            return None
-
-    async def _hand_over(self, tenant: str, activity: Activity, bus: MessageBus) -> None:
-        """Publish ``activity`` to ``bus`` in a session of the toolkit on ``tenant``, once the store answers."""
-        toolkit = self.tenancy.toolkit.id
-        try:
-            # only a schema with no application class is a skip (D-6); a LookupError later is a failure
-            opening = (
-                self.application_session(toolkit)
-                if tenant == self.tenancy.application
-                else self.session(tenant, toolkit)
-            )
-        except (LookupError, ValueError) as error:
-            log.warning(
-                "skipped an event whose tenant has no session here",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-no-session",
-                        activity_id=activity.id,
-                        tenant_id=tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
-            return
-        try:
-            async with AsyncExitStack() as stack:
-                try:
-                    session = await stack.enter_async_context(opening)
-                    # the probe: the database is there, the store answers
-                    await session.is_recorded(activity.id)
-                except ValueError as error:  # a tenant that is no IRI (D-19); never the observers'
-                    log.warning(
-                        "skipped an event whose tenant is no IRI",
-                        exc_info=error,
-                        extra=log_extra(
-                            LogContext(
-                                step="receive-invalid-tenant",
-                                activity_id=activity.id,
-                                tenant_id=tenant,
-                                error_type=error_type(error),
-                            )
-                        ),
-                    )
-                    return
-                await bus.publish(activity, session)
-        except (DatabaseGone, NotFound) as error:
-            log.warning(
-                "skipped an event of a tenant this deployment lacks",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-unknown-tenant",
-                        activity_id=activity.id,
-                        tenant_id=tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
-        except MessageLimitExceeded as error:
-            log.error(
-                "an incoming event exceeded the message limit",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-message-limit",
-                        activity_id=activity.id,
-                        message_limit=error.limit,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
+        await self._events.receive(envelope, body)
 
     def tenant_iri(self, tenant_id: str) -> str:
         """The IRI of the tenant whose id is ``tenant_id`` in a path.
@@ -515,7 +243,7 @@ class ServiceKit:
         Raises:
             NotFound: ``tenant_id`` is not an id the IRI policy mints, so no tenant has it.
         """
-        return str(self.iris.tenant(tenant_id))
+        return self._access.tenant_iri(tenant_id)
 
     async def require(
         self, authorization: str | None, tenant_id: str, action: Action
@@ -531,9 +259,7 @@ class ServiceKit:
             NotFound: The tenant is not a tenant, or not visible to the caller.
             Forbidden: The caller may see the tenant but not take ``action`` in it.
         """
-        caller = await self.gate.caller(authorization)
-        access = await self.gate.tenant_access(caller, tenant_id, action)
-        return self.gate.authorised(caller, access, access.tenant)
+        return await self._access.require(authorization, tenant_id, action)
 
     async def require_principal(
         self, tenant: str, principal: str, action: Action, *, agent: str | None
@@ -558,9 +284,7 @@ class ServiceKit:
             Forbidden: A Prohibition of ``action`` on the tenant, ``action`` is not permitted, or
                 the agent is unnamed by the policy or its ceiling lacks ``action``.
         """
-        caller = VerifiedCaller(principal=principal, global_roles=[], agent=agent)
-        access = await self.gate.check(caller, tenant, tenant, action)
-        return self.gate.authorised(caller, access, tenant)
+        return await self._access.require_principal(tenant, principal, action, agent=agent)
 
     async def require_aggregate(
         self,
@@ -579,8 +303,9 @@ class ServiceKit:
             NotFound: The tenant or the aggregate id is not one, or not visible to the caller.
             Forbidden: The caller may see the aggregate but not take ``action`` on it.
         """
-        caller = await self.gate.caller(authorization)
-        return await self.gate.aggregate_access(caller, tenant_id, rp_path, aggregate_id, action)
+        return await self._access.require_aggregate(
+            authorization, tenant_id, rp_path, aggregate_id, action
+        )
 
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
         """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
@@ -607,21 +332,12 @@ class ServiceKit:
             Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
                 take ``action``.
         """
-        if checked.caller_access.tenant == str(self.iris.application):
-            raise ValueError(
-                "authorise needs an authorisation on a tenant; "
-                "an application authorisation comes from require_application"
-            )
-        caller = self.caller_of(checked)
-        self.policy.decide(caller, checked.caller_access, iri, action)
-        return self.gate.authorised(caller, checked.caller_access, iri)
+        return self._access.authorise(checked, iri, action)
 
     @staticmethod
     def caller_of(checked: Authorised) -> VerifiedCaller:
         """The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3)."""
-        return VerifiedCaller(
-            principal=checked.principal, global_roles=checked.global_roles, agent=checked.agent
-        )
+        return KitAccess.caller_of(checked)
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
         """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
@@ -632,25 +348,15 @@ class ServiceKit:
         Raises:
             Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.
         """
-        self.policy.decide_tenant_creation(caller, self.settings.tenant_creator_roles or ())
+        self._access.require_tenant_creator(caller)
 
     async def bucket_of(self, tenant: str) -> str:
-        """The tenant's file bucket: the database name its access record stores (PD-6a).
-
-        Raises:
-            NotFound: The tenant has no access record.
-        """
-        record, _ = await self.tenancy.get(tenant)
-        return record.database_name
+        """The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``."""
+        return await self._tenants.bucket_of(tenant)
 
     async def store_of(self, tenant: str) -> Store:
-        """The store that holds the database of ``tenant``: its default store or a wired one (tenant-stores PD-9).
-
-        Raises:
-            NotFound: The tenant has no access record.
-            StoreNotWired: The record names a store this service does not wire.
-        """
-        return await self.tenancy.store_of(tenant)
+        """The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``."""
+        return await self._tenants.store_of(tenant)
 
     async def sweep_tenant(
         self,
@@ -660,85 +366,26 @@ class ServiceKit:
         remove_blobs: bool = False,
         older_than: timedelta = timedelta(hours=1),
     ) -> TenantSweepReport:
-        """Find the loaded graphs no commit owns and the blobs no graph names in the active tenant,
-        older than ``older_than``; delete the graphs if ``remove`` and the blobs if ``remove_blobs``.
-
-        A dry run by default. Pass ``remove_blobs`` only when every blob key of the tenant is stored
-        in ``rp:fileKey``. See ``rdf_persistence.tenancy.services.tenant_sweep.sweep_tenant``.
-
-        Raises:
-            NotFound: The tenant has no access record.
-            Conflict: The tenant is being deleted.
-        """
-        return await tenant_sweep.sweep_tenant(
-            self.tenancy,
-            await self.store_of(tenant),
-            self.files,
-            self.iris,
-            tenant,
-            remove=remove,
-            remove_blobs=remove_blobs,
-            older_than=older_than,
+        """Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.sweep_tenant``."""
+        return await self._tenants.sweep_tenant(
+            tenant, remove=remove, remove_blobs=remove_blobs, older_than=older_than
         )
 
     async def dump_tenant(self, tenant: str, out: BinaryIO) -> TenantDump:
-        """Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; answers the
-        manifest, the archive's first member.
-
-        Stop writes to the tenant for an exact copy: a blob deleted between the listing and its read is left out.
-        Writing to ``out`` blocks (a synchronous file or buffer): run the call off the request loop, or give it a
-        buffer and send that. Route it behind ``require(..., Action.ADMINISTER)``. See
-        ``rdf_persistence.tenancy.services.tenant_dump.dump``.
-
-        Raises:
-            NotFound: The tenant has no access record.
-            Conflict: The tenant is being deleted; nothing is written.
-        """
-        return await tenant_dump.dump(
-            self.tenancy, await self.store_of(tenant), self.files, self.iris, self.view, tenant, out
-        )
+        """Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``."""
+        return await self._tenants.dump_tenant(tenant, out)
 
     async def restore_tenant(
         self, src: BinaryIO, creator: str, *, store: str = DEFAULT_STORE
     ) -> TenantSummary:
-        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote, which ``src`` holds; ``creator``
-        (a principal IRI) is granted the creator role in it and no one else is. The new tenant's database is on the
-        wired store named ``store``, ``default`` unless given.
+        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
 
-        The archive must come from a service with the same schema, at any version of its migration chain (an
-        older one is migrated to the running version before anything is created), and the same IRI policy, and may hold at most
-        ``settings.max_restore_bytes`` once decompressed. Restore only an archive your own deployment wrote, or one
-        from a party you trust as much as a tenant creator: the restore checks the archive's structure (its graph
-        names, its root, its blob keys), not each object against its shapes, and not the workflow rule: the states
-        of the aggregates and their transition records are restored as they were dumped. Nothing is created if it is refused,
-        and nothing is left if the restore fails. There is no tenant yet, so ``require`` cannot guard it: verify the
-        caller with ``gate.caller``, check it with ``require_tenant_creator``, and pass
-        ``caller.principal`` as ``creator``. Reading ``src`` blocks (a synchronous file or buffer): run the call off
-        the request loop. See ``rdf_persistence.tenancy.services.tenant_dump.restore``.
-
-        Raises:
-            InvalidBody: The archive is not a dump this service can restore, or is larger than
-                ``max_restore_bytes`` decompressed.
-            Conflict: The new tenant's id was taken at the same moment; retry the call.
-            PersistenceError: The store or the object store failed, or a start-up sweep dropped the new
-                database or bucket meanwhile, or ``store`` is not wired (``StoreNotWired``); nothing is left, except that a failed write of the access record
-                leaves an unnamed database and bucket for the start-up sweep.
+        Restore only an archive your own deployment wrote, or one from a party you trust as much as a
+        tenant creator: the restore checks the archive's structure (its graph names, its root, its blob
+        keys), not each object against its shapes, and not the workflow rule: the states of the
+        aggregates and their transition records are restored as they were dumped.
         """
-        if store not in self.tenancy.stores():  # before anything reads ``src``
-            raise StoreNotWired(
-                f"the store {store!r} is not wired: {sorted(self.tenancy.stores())}"
-            )
-        return await tenant_dump.restore(
-            self.tenancy,
-            self.iris,
-            self.view,
-            src,
-            Principal(id=creator),
-            max_bytes=self.max_restore_bytes,
-            chains=self.chains,
-            store=store,
-            limits=self.toolkit.limits,
-        )
+        return await self._tenants.restore_tenant(src, creator, store=store)
 
     async def remove_with_files(
         self,
@@ -769,22 +416,14 @@ class ServiceKit:
             NotFound: The tenant or the aggregate does not exist.
             Conflict: The aggregate is not at ``if_version``; nothing changed.
         """
-        await file_removal.remove_with_files(
-            self.tenancy,
-            self.files,
-            tenant,
-            Principal(id=principal),
-            iri,
-            if_version,
-            self.mapper,
-            readable=readable,
-            guard=guard,
+        await self._files.remove_with_files(
+            tenant, principal, iri, if_version, readable=readable, guard=guard
         )
 
     @property
     def lookups(self) -> Lookups:
         """The lookup service over the kit's current rules (a test may swap them)."""
-        return Lookups(self.view, self.documents, self.aggregates, self.policy)
+        return self._lookup.lookups
 
     async def lookup(
         self,
@@ -807,10 +446,7 @@ class ServiceKit:
             BadQuery: The text is empty or over 200 characters, ``limit`` is not between 1 and 200,
                 or a type is no path the service serves.
         """
-        access = await self.gate.tenant_access(caller, tenant, Action.READ)
-        async with self.checked_session(caller, access) as session:
-            items = await self.lookups.find(session.catalogue, caller, access, text, types, limit)
-        return LookupPage(items=[LookupItem.model_validate(item) for item in items])
+        return await self._lookup.lookup(tenant, caller, text, types, limit)
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object
@@ -834,129 +470,33 @@ class ServiceKit:
                 value of its slot (see ``Session.find``).
             ValueError: ``cls`` is not an aggregate root with a path.
         """
-        caller = self.caller_of(checked)
-        access = checked.caller_access
-        self.policy.decide(caller, access, access.tenant, Action.READ)
-        hidden = self.policy.visible_graphs(caller, access).hidden or []
-        asked = self.view.get_class(cls.__name__)
-        async with self.checked_session(caller, access) as session:
-            async for root, graph in session.find_graphs(cls, hidden, **equals):
-                stored = self.documents.stored_class(asked, map(str, graph.objects(root, RDF.type)))
-                found = cast(type[M], self.models.named(stored.name))
-                yield self.mapper.from_graph(found, str(root), graph, graph_iri(str(root)))
+        async with aclosing(self._lookup.aggregates_with(checked, cls, **equals)) as found_all:
+            async for found in found_all:
+                yield found
 
     @asynccontextmanager
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:
-        """A collaboration on the tenant of ``authorised``, acting as its principal with its global roles.
-
-        ``authorised`` must be the answer of ``require``, ``require_aggregate``, ``require_principal``
-        or ``authorise``, never one built by hand: the collaboration trusts its principal and global roles, and checks access itself on
-        every call.
-        """
-        caller = self.caller_of(authorised)
-        access = authorised.caller_access
-        async with self._collaboration(caller, access, self.guard(caller, access)) as opened:
+        """A collaboration on the tenant of ``authorised``, acting as its principal; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.collaboration``."""
+        async with self._collab.collaboration(authorised) as opened:
             yield opened
 
     async def release_assignees(self, tenant: str, caller: VerifiedCaller) -> None:
-        """Release, on every aggregate under a workflow, the assignees who may no longer read it.
-
-        Call it after the grants of ``tenant`` changed (the grants route does): it reads the tenant's
-        access record and stores each aggregate without the assignees that record no longer lets
-        read it, with an ``Assignment`` naming ``caller`` as its agent and the principals released.
-        It checks no right of ``caller``: it is a system act after the grant change, which the
-        caller's right to administer already allowed. An aggregate it cannot store is logged and
-        left; running it again changes nothing once it is done.
-
-        It returns at once when the schema does not import the module rp_workflow, or the tenant
-        is not active (a tenant being deleted lets no one read: the release would strip every
-        assignee).
-
-        Raises:
-            NotFound: The tenant has no access record.
-            DatabaseGone: The tenant database does not exist.
-        """
-        if self.view.get_class("Assignment") is None:
-            return
-        record, _ = await self.tenancy.get(tenant)
-        if record.state != TenantState.ACTIVE:
-            return
-        access = self.tenancy.caller_access(record)
-        async with self.tenancy.tenant_session(
-            access.tenant, Principal(id=caller.principal), may_read=lambda _iri: True
-        ) as session:
-            assignments = Assignments(
-                session,
-                view=self.view,
-                policy=self.policy,
-                mapper=self.mapper,
-                caller=caller,
-                access=access,
-                workflows=self.workflows,
-            )
-            await assignments.release_unreadable()
+        """Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``."""
+        await self._collab.release_assignees(tenant, caller)
 
     async def set_grants(
         self, tenant: str, grants: GrantSet, if_version: str, principal: Principal
     ) -> str:
-        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; answers the new version.
-
-        Use it where ``Tenancy.set_grants`` would do: the grants route calls it. The release
-        names ``principal`` as the agent of each ``Assignment``. A release that fails is logged
-        at ERROR and does not undo the grants: the next change of grants finishes it.
-
-        Raises:
-            NotFound: The tenant has no access record.
-            UnknownRole: A grant names a role not defined at its target's level; nothing changed.
-            InvalidGrant: A target is foreign to the tenant or an assignee is not an IRI; nothing changed.
-            Conflict: The record is no longer at ``if_version``; nothing changed.
-            InvalidBody: A grant validator refuses ``grants``; nothing changed.
-        """
-        version = await self.tenancy.set_grants(tenant, grants, if_version, principal)
-        caller = VerifiedCaller(principal=principal.id, global_roles=[])
-        await release_after_grants(tenant, caller, self.release_assignees)
-        return version
+        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``."""
+        return await self._collab.set_grants(tenant, grants, if_version, principal)
 
     async def release_assignees_everywhere(self) -> None:
-        """Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
-
-        The start-up calls it after a migration dropped a role. The toolkit's principal is the agent
-        of each ``Assignment``. A tenant whose release fails is logged at ERROR and the next one
-        goes on; a listing of the tenants that fails is logged at ERROR too; it never raises.
-        """
-        caller = VerifiedCaller(principal=self.tenancy.toolkit.id, global_roles=[])
-        await release_everywhere(self.tenancy, caller, self.release_assignees)
-
-    @asynccontextmanager
-    async def _collaboration(
-        self, caller: VerifiedCaller, access: CallerAccess, guard: ScopeGuard
-    ) -> AsyncIterator[Collaboration]:
-        async with self.tenancy.tenant_session(
-            access.tenant, Principal(id=caller.principal), guard=guard
-        ) as session:
-            yield Collaboration(
-                session,
-                view=self.view,
-                policy=self.policy,
-                iris=self.iris,
-                mapper=self.mapper,
-                models=self.models,
-                listings=self.listings,
-                caller=caller,
-                access=access,
-                workflows=self.workflows,
-                access_of=partial(
-                    load_caller_access,
-                    self.store,
-                    self.system_database,
-                    access.tenant,
-                    iris=self.iris,
-                ),
-            )
+        """Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``."""
+        await self._collab.release_assignees_everywhere()
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
         """Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``."""
-        return self.guard(caller, access).may_read
+        return self._access.readable_by(caller, access)
 
     def guard(self, caller: VerifiedCaller, access: CallerAccess) -> CallerGuard:
         """The guard of ``caller`` holding ``access``: what a session of the caller is opened with."""
