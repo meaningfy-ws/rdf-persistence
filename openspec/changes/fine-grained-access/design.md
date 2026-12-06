@@ -535,7 +535,11 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   `get_graph`, `stored_graph`, and re-points the collaboration callers; **1.4** follows 1.3a;
   **1.3b** (after the coordinator's notice) re-points the `api/` and `mapper.py` callers and adds
   the `kit_wiring.py` call (DD-10). The stage's PR holds all three, so `develop` never has the
-  filter without every internal read re-pointed (DD-3 holds).
+  filter without every internal read re-pointed (DD-3 holds). **1.3b's order** (owner, relayed by
+  the coordinator, 2026-12-06): #862 splits; its PR A moves `UnitOfWork`, with
+  `_stored_version_if_equal`, to `persistence/services/unit_of_work.py` as a pure move. 1.3b is
+  briefed once B6 stage 3 and then PR A are on `develop`, after a rebase, and edits
+  `_stored_version_if_equal` in `unit_of_work.py`, not `mapper.py`.
 - **DD-12 (D-4) Reads count no relation roles.** `CallerGuard.visible` is synchronous and asks
   `hidden_predicates` without `relations`: a caller whose slot role comes only from a relation
   (an assignee role) sees that slot hidden on reads. Conservative (it hides more); the commit check
