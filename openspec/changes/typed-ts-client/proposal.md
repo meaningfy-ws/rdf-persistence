@@ -131,7 +131,9 @@ The PLAN: [`design.md`](design.md) and [`tasks.md`](tasks.md).
   construction; the run tests call at least one route of each family (design D-6). An answer the
   client cannot type as JSON (the event stream, Turtle and the other RDF media, NDJSON listings) is
   left to `fetch` or `EventSource`; a byte answer (file content, a dump) is read with `parseAs:
-  "blob"`. *Rejected:* typing the RDF media (a JSON-LD library in the browser, the archived
+  "blob"`. An offset-paged listing (a thread, an assignment history, a search) is read call by call
+  with `limit` and `offset`, not through `pages` (design DD-2); search joins the run families when it
+  is on `develop` at stage 2. *Rejected:* typing the RDF media (a JSON-LD library in the browser, the archived
   change's rabbit-hole).
 - **DEC-10 Opt-in, not breaking.** Without `typescript-client` nothing a consumer generates changes.
   The first consumer adopts the client page by page or not at all; this change edits nothing of it.
@@ -146,7 +148,7 @@ The PLAN: [`design.md`](design.md) and [`tasks.md`](tasks.md).
   `bytesBody` helpers hold the one cast, so no call site does (design D-3).
 - **The browser's CORS.** A browser on another origin needs the deployment's CORS settings; the
   client does nothing about it.
-- **Build order.** After B6 and B10 (Dependencies below).
+- **Build order.** Stage 1 now; stage 2 after B6 stage 5 (Dependencies below).
 
 ## No-gos
 
@@ -161,14 +163,15 @@ The PLAN: [`design.md`](design.md) and [`tasks.md`](tasks.md).
 
 ## Dependencies and position
 
-Seventh in the backlog's order, after B6 and B10, which run beside each other. Merged on `develop`
+Seventh in the backlog's order, made the priority by the owner on 2026-12-06. Merged on `develop`
 before each stage:
 
-- **Stage 1:** B10 (`generator-boundary`) stage 1 (`library_interface.py`; the new generator part
-  imports no library module, and the manifest's inputs settle) and B6 stage 3 (the route modules and
-  the OpenAPI split; the golden document of the toy that stage 1 types).
-- **Stage 2:** B6 stage 5 (files and dump; stage 4 brings comments and assignees) and B3
-  (`faster-tests-and-ci-lanes`, the lanes a new CI job joins).
+- **Stage 1:** nothing left. B10 (`generator-boundary`, `library_interface.py`) merged on
+  2026-12-05. The wait for B6 stage 3 is dropped (owner, 2026-12-06, design DD-1): B6 stage 3
+  changes the golden document by two descriptions only and shares no file with stage 1; the stage
+  rebases over B6 and search as they merge and re-runs `make typecheck-client`.
+- **Stage 2:** B6 stage 5 (files and dump; stage 4 brings comments and assignees). B3
+  (`faster-tests-and-ci-lanes`) merged on 2026-12-05.
 
 B11 (React layer) and B17 (the first React tutorial, G2) build on this change.
 
