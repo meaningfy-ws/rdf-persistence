@@ -1,4 +1,5 @@
 test,level,capability,requirement,scenario,confidence,evidence
+tests/e2e/test_agent_token.py::test_the_provider_issues_act_by_token_exchange,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/e2e/test_library.py::test_a_global_admin_reads_but_cannot_modify,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/e2e/test_library.py::test_a_page_of_books,scenario,rp-service-api,Listings are filtered and paged,a page of books,high,marker
 tests/e2e/test_library.py::test_a_reader_may_not_delete_the_book,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
@@ -232,6 +233,10 @@ tests/feature/test_schema_migrations.py::test_a_reader_cannot_ask_for_a_book_of_
 tests/feature/test_schema_migrations.py::test_a_reader_cannot_list_the_books_of_a_library_that_is_behind_the_schema,scenario,rp-schema-migrations,Each database records the schema version its data follows,a tenant behind the schema,high,marker
 tests/feature/test_schema_migrations.py::test_a_reader_is_still_served_by_a_library_that_is_up_to_date,scenario,rp-schema-migrations,Each database records the schema version its data follows,a tenant behind the schema,high,marker
 tests/feature/test_schema_sessions.py::test_a_session_way_refuses_a_duplicate_key_and_a_referenced_removal,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,the kit and the factory agree,high,marker
+tests/feature/test_service_agent.py::test_an_agent_limited_to_reading,scenario,rp-access,A service agent acts with at most its user's rights,an agent limited to reading,high,marker
+tests/feature/test_service_agent.py::test_an_agent_the_policy_does_not_name,scenario,rp-access,A service agent acts with at most its user's rights,an agent the policy does not name,high,marker
+tests/feature/test_service_agent.py::test_an_agent_within_its_ceiling_and_its_users_rights,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/feature/test_service_agent.py::test_never_more_than_the_user,scenario,rp-access,A service agent acts with at most its user's rights,never more than the user,high,marker
 tests/feature/test_subclass_holders.py::test_a_nesting_special_shelf_holds_special_shelves_only,scenario,rp-reference-collections,A collection may nest collections of its own kind,a nesting subclass collection holds its own kind only,high,marker
 tests/feature/test_subclass_holders.py::test_a_referring_shelf_says_where_to_read_it,scenario,rp-service-api,A referrer says where to read it,a referrer of a subclass with no path of its own,high,marker
 tests/feature/test_technical_models.py::test_a_consumer_imports_the_domain_schemas_and_the_technical_schemas,scenario,rp-generation,Technical models are generated apart from domain models,the schemas a consumer imports,high,marker
@@ -2162,6 +2167,7 @@ tests/unit/api/test_assignee_release.py::test_assign_through_the_kit_reads_the_s
 tests/unit/api/test_assignee_release.py::test_running_the_release_again_changes_nothing,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_kit_releases_after_it_sets_the_grants,scenario,rp-workflow,Losing read access releases an assignment,a member removed by the application's own code,high,marker
 tests/unit/api/test_assignee_release.py::test_the_lifespan_releases_everywhere_only_when_a_migration_regranted,scenario,rp-workflow,Losing read access releases an assignment,a role dropped by a migration,high,marker
+tests/unit/api/test_assignee_release.py::test_the_release_is_a_system_act_and_its_trace_says_so,scenario,rp-access,Access is checked below every surface,system reach,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_goes_on_after_a_tenant_fails_and_never_raises,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_never_raises_when_the_tenants_cannot_be_listed,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_skips_a_deleting_and_a_set_aside_tenant,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -3009,6 +3015,7 @@ tests/unit/api/test_service_kit.py::test_a_delete_without_if_match_is_a_428,requ
 tests/unit/api/test_service_kit.py::test_a_direct_transition_reaches_the_transition_observers,requirement,rp-messages,One message per commit reaches observers along the class hierarchy,,high,marker
 tests/unit/api/test_service_kit.py::test_a_folder_or_a_glob_in_workflows_is_no_workflow_file,requirement,rp-workflow,A workflow is defined in a file and validated,,medium,marker
 tests/unit/api/test_service_kit.py::test_a_generic_replace_reaches_the_observers_of_the_kits_bus,requirement,rp-messages,One message per commit reaches observers along the class hierarchy,,high,marker
+tests/unit/api/test_service_kit.py::test_a_job_started_by_an_agent_is_held_to_its_ceiling,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/api/test_service_kit.py::test_a_keep_alive_of_the_toolkit_settings_reaches_the_events_route,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/api/test_service_kit.py::test_a_kit_given_no_toolkit_settings_holds_a_fresh_default_instance,scenario,rp-settings,Deployment values are generated settings with today's defaults,the defaults,high,marker
 tests/unit/api/test_service_kit.py::test_a_kit_with_no_bus_records_and_publishes_nothing,capability,rp-messages,,,medium,marker

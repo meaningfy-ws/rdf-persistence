@@ -286,7 +286,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   toy roles in `tests/toy.py` (a `reviewer` with `relation: assignee`). Test first: "a reviewer not
   assigned may not approve" red. Accept: the rp-access scenarios of the condition green through
   REST and `kit.caller_session`; `Held-Roles` names `reviewer` only for an assignee.
-- [ ] 3.2 A service agent end to end ([D-3](design.md#d-3), DEC-7). Layer: feature, e2e. Files:
+- [x] 3.2 A service agent end to end ([D-3](design.md#d-3), DEC-7). Layer: feature, e2e. Files:
   `tests/feature/service_agent.feature` (new, the testkit's token signer with `act`), and in
   `tests/e2e/` one test against the identity provider the e2e lane runs, recording whether it
   issues `act` by token exchange (RISK-6) in `evidence/agent-token.md`. Test first: "an agent
@@ -324,7 +324,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   `CommitRequest.send`, where the guard checks (D-4). Decide with the owner before the epic
   closes (lead's lean: keep them; the check does not depend on the choice). #865 (Transaction
   reads Session's private attributes) is B4's follow-up; stage 2 needs none of them.
-- [ ] `require_principal` (`kit.py:538`) serves background jobs acting for a principal and carries
+- [x] `require_principal` (`kit.py:538`) serves background jobs acting for a principal and carries
   no agent, so a job a service agent starts would run with the user's full rights (fresh gate,
   run 2; RISK-10). Before stage 3 closes, either give it an `agent` parameter fed from
   `caller_of`, or state as a no-go in the access page that agent-started jobs must not use it,
