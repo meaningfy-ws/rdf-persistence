@@ -26916,7 +26916,7 @@
           },
           "version": {
             "type": "string",
-            "description": "The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it."
+            "description": "The version token of an aggregate, stated about its graph IRI. The session writes it. A class that requires it (such as the prefix entry) shows it in the served API."
           }
         },
         "additionalProperties": false,

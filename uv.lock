@@ -2793,6 +2793,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pytest-xdist" },
     { name = "uv-build" },
+    { name = "uvicorn" },
 ]
 lint = [
     { name = "import-linter" },
@@ -2847,6 +2848,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.6.0" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
     { name = "uv-build", specifier = ">=0.10,<0.11" },
+    { name = "uvicorn", specifier = "==0.55.0" },
 ]
 lint = [
     { name = "import-linter", specifier = "==2.11" },
@@ -3650,6 +3652,19 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/3e/67/a49c207ae6402b83a6acd48a453c184282bffd20ea9d4937c25d1523486c/uv_build-0.10.12-py3-none-win32.whl", hash = "sha256:f87b14be3275cf8d8666e3c5354509d6a2744a96ef83fdcdd87099bf1b9f1ef5", size = 1422957, upload-time = "2026-03-19T21:50:49.203Z" },
     { url = "https://files.pythonhosted.org/packages/dd/11/d7bd80bd2a921aab9b46667273457a3f3458cbb30291f010fe5034ca146e/uv_build-0.10.12-py3-none-win_amd64.whl", hash = "sha256:c3e1ce5e0dee4ff971f964ab07bce78aefe537d5364fae243e307dda2550cdc7", size = 1490583, upload-time = "2026-03-19T21:50:57.448Z" },
     { url = "https://files.pythonhosted.org/packages/78/b9/e581dd6a90ba08f0518c70276aa9896eed6efb0d5b480ef85acd7c665722/uv_build-0.10.12-py3-none-win_arm64.whl", hash = "sha256:e4b618934f177f31a930ea18398ae1cb40f35e2d3aca4d09b73afad5cd86b326", size = 1413755, upload-time = "2026-03-19T21:50:51.134Z" },
+]
+
+[[package]]
+name = "uvicorn"
+version = "0.55.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c", size = 114540, upload-time = "2026-11-28T13:03:51.048Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d", size = 87457, upload-time = "2026-11-28T13:03:49.635Z" },
 ]
 
 [[package]]

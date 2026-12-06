@@ -21,7 +21,10 @@ _What makes a test acceptable here?_
   (a real listener on 127.0.0.1): it needs no container, and `make test-containers` runs it.
   The tests of the typed TypeScript client in `tests/integration/client/` need Node 20, not a
   container: they carry the `client` marker, `make test-containers` leaves them out, and
-  `make test-client` runs them (CI's `client` job).
+  `make test-client` runs them (CI's `client` job). A module-scoped fixture serves the toy over its
+  fakes on a loopback socket (uvicorn in a thread of the test), and the test runs the compiled
+  Node tests of `tests/client/run/` against it with `node --test`; the type checks of the client
+  (`make typecheck-client`) belong to `make check-types`.
 
 *Two pyramids.* There is one for each package. The library's is `tests/unit/`, `tests/feature/`,
 `tests/integration/` and `tests/e2e/`. The generator's is the same four tiers under

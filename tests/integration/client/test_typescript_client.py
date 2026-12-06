@@ -4,19 +4,27 @@ Needs Node 20 and ``make client-deps``; ``make test-client`` runs this folder.
 """
 
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from tests.integration.client.conftest import RunningToy
+
 ROOT = Path(__file__).parents[3]
 CLIENT = ROOT / "tests" / "client"
+OUT = CLIENT / "out"
+RUN_TIMEOUT = (
+    60  # seconds, the one `node --test` call (D-7); under the test's 120 s limit (pytest.ini)
+)
 GOLDEN = ROOT / "tests" / "fixtures" / "library" / "golden" / "openapi" / "openapi.json"
 GENERATED = ROOT / "tests" / "fixtures" / "library" / "web" / "src" / "domain" / "generated"
 PATHS = CLIENT / "paths.ts"
 CONFORMANCE = CLIENT / "types" / "conformance.gen.ts"
-TIMEOUT = 110  # seconds, under the 120 s test timeout
+TIMEOUT = 110  # seconds, one npx or tsc call, under the 120 s test timeout
 
 # Names whose component and generated types differ, each with its reason; a new entry is a decision.
 KNOWN_DIFFERENCES: dict[str, str] = {}
@@ -104,6 +112,58 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(
 def test_the_toy_client_compiles() -> None:
     write_paths()
     run_node(["tsc", "-p", str(CLIENT / "tsconfig.json"), "--noEmit"])
+
+
+@pytest.mark.spec("rp-typescript-client", "The client keeps the service's version rules")
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The client keeps the service's version rules",
+    "a stale write through the client",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Refusals reach the caller as typed errors",
+    "Outline of the toy's refusals",
+)
+@pytest.mark.spec(
+    "rp-typescript-client", "Listings are read page by page", "five books in pages of two"
+)
+def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
+    write_paths()
+    # a file removed from run/ must not run from a stale build
+    shutil.rmtree(OUT, ignore_errors=True)
+    run_node(["tsc", "-p", str(CLIENT / "tsconfig.json")])
+    files = sorted(str(file) for file in (OUT / "client" / "run").glob("*.test.js"))
+    assert files, f"tsc wrote no run test under {OUT / 'client' / 'run'}"
+    env = {
+        **os.environ,
+        "RP_BASE_URL": toy_server.base_url,
+        "RP_TOKENS": json.dumps(toy_server.tokens),
+        "RP_PRINCIPALS": json.dumps(toy_server.principals),
+    }
+    try:
+        done = subprocess.run(
+            ["node", "--test", *files],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=RUN_TIMEOUT,
+        )
+    except FileNotFoundError:
+        pytest.fail("node is not on PATH: install Node 20 or later to run the client tests")
+    except subprocess.TimeoutExpired as expired:
+        partial = "".join(
+            part.decode(errors="replace") if isinstance(part, bytes) else part or ""
+            for part in (expired.stdout, expired.stderr)
+        )
+        print(partial)
+        pytest.fail(f"node --test timed out after {RUN_TIMEOUT} s; its partial output is above")
+    output = done.stdout + done.stderr
+    if done.returncode != 0:
+        print(output)
+    assert done.returncode == 0, f"node --test failed:\n{output}"
 
 
 def reexported_names() -> set[str]:

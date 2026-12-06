@@ -87,6 +87,8 @@ dev = [
     "uv-build>=0.10,<0.11",
     # Bodies checked against generated write forms (generic-api-client-types T7, 2.6).
     "jsonschema==4.26.0",
+    # Serves the toy on loopback for the TypeScript client's run tests (typed-ts-client D-7).
+    "uvicorn==0.55.0",
 ]
 test = [
     "pytest==9.0.3",

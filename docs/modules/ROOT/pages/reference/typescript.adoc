@@ -1,0 +1,102 @@
+= The generated TypeScript
+:description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, and the typescript-client key.
+:page-quadrant: reference
+:page-checked: 2026-12-06
+
+_What does the generated TypeScript hold?_
+
+This page lists the TypeScript files `rp-generate` writes for an entry that sets `typescript`: the
+types of the model, the types of the served API and, on request, the runtime of the typed client.
+How to use the client is in xref:howto/typescript-client.adoc[Call the service from TypeScript];
+how the generator builds the files is in xref:architecture/generation.adoc[Model to code].
+
+[#types]
+== The types of the model
+
+One file per schema module the entry owns, and an `index.ts` that re-exports them. A class becomes
+an `interface`, an inlined class is its interface, an enum is a union of string literals, a date is
+an ISO string, a part the class owns is nested, and any other class is an IRI string. A slot marked
+`internal` is left out. A slot fixed to one string is typed as that literal, such as
+`member_class: "Book"`. `linkml:Any` is `unknown`.
+
+[#rp-service]
+== rp_service.ts
+
+The types of the served API, written by the entry that sets `toolkit-typescript = true` (or by the
+only TypeScript entry): the classes of the toolkit's eight served schemas, among them the wire
+types `TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page` and `Problem`. A schema
+may not reuse these module and type names.
+
+The OpenAPI document describes the same classes as components, and the toolkit tests that each
+component of a shared name is the same type as its interface here (`Grant` and `GrantSet` are
+checked one way: the component is assignable to the interface, since `exactly_one_of` narrows only
+the component). Use either, never a hand-written copy.
+
+[#client]
+== rp_client.ts
+
+Written only for the entry that sets `typescript-client = true` (<<key>>). Its header names the
+openapi-fetch version it was tested with; it carries no toolkit version, so two runs write the same
+bytes. It imports `createClient` from `openapi-fetch` and `Problem` from `rp_service.ts`. `index.ts`
+does not export it: import it by path. The module name `rp_client` is reserved, as `rp_service` is.
+`rp-generate --check` reports an edited or missing copy as it does any output; do not edit it.
+
+[cols="1,3,3",options="header"]
+|===
+|Export |Signature |What it does
+
+|`JsonMedia`
+|`"application/json" \| "application/problem+json"`
+|The media filter: answers and refusals are typed as JSON only.
+
+|`RpClientOptions`
+|`{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }`
+|The options of `createRpClient`.
+
+|`createRpClient`
+|`<Paths extends {}>(options: RpClientOptions) => Client<Paths, JsonMedia>`
+|An openapi-fetch client over the `paths` type of the served document. When `token()` gives a value and the request has no `Authorization` header, it sets `Authorization: Bearer <token>`. A `token()` that throws or rejects stops the request, and the error propagates.
+
+|`ApiError`
+|`class extends Error { status: number; problem?: Problem }`
+|What `orThrow` throws. `problem` is set when the body has `type`, `title` and `status`.
+
+|`orThrow`
+|`<T>(result: { data?: T; error?: unknown; response: Response }) => T`
+|Returns `data`. On `error` it throws `ApiError(response.status, error)`. A 204 returns `undefined`.
+
+|`versionOf`
+|`(response: Response) => string`
+|The `ETag` header as sent, quoted, to give back as `If-Match`. Throws an `ApiError` with the message `no ETag on <url>` when it is absent.
+
+|`memberIdOf`
+|`(response: Response) => string`
+|The last path segment of `Location`, URI-decoded: the id of the member a create made. Throws an `ApiError` when `Location` is absent.
+
+|`pages`
+|`<P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never }>(call: (cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<NonNullable<P["items"]>>`
+|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent; the service sends `next_cursor` only to a summary listing (one given `fields`), so any other listing yields its first page only. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
+
+|`upload`
+|`(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }`
+|The init fragment of a multipart call, spread into the call's options. The serializer builds a `FormData` with a `file` part (named `fileName`) and, when `document` is given, a `document` part holding the JSON as `application/json`. It leaves `Content-Type` to `fetch`, which sets the boundary. It is the one cast of `format: binary`.
+
+|`bytesBody`
+|`(bytes: Blob) => { body: never; bodySerializer: (body: unknown) => Blob; headers: { "Content-Type": string } }`
+|The init fragment of a raw byte body: the blob itself, with the blob's type as `Content-Type`, or `application/octet-stream`.
+|===
+
+[#key]
+== The `typescript-client` key
+
+A boolean on a `[[tool.rp-generate]]` entry; absent is false. It has no command-line flag. When
+true, the TypeScript step writes `rp_client.ts` into the entry's `typescript` folder. The
+configuration reader refuses, before any step runs:
+
+* the key without `typescript` on the same entry;
+* the key on an entry without `toolkit-typescript = true`, when two or more entries write
+  TypeScript, since that entry's folder holds `rp_service.ts`;
+* the key on more than one entry.
+
+The `rp-openapi` command, which writes the document the client is typed against, is in
+xref:howto/typescript-client.adoc#pipeline[the how-to].

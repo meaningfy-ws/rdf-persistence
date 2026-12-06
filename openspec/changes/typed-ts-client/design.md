@@ -547,6 +547,106 @@ contract, and TC-1.4c-2 holds the fields.
 scenarios (version rules, refusals, five books in pages of two, files, dumps, assignees, comments);
 every stage 1 scenario has its test. The check passes at stage 2's close.
 
+### Stage 2 split (2026-12-06)
+
+- **DD-10 (owner, 2026-12-06; amends D-9 and tasks.md § 2):** stage 2 splits in two. The owner
+  made B7 the priority ("Prioritise b7 ASAP") and, on the coordinator's recommendation to split
+  it, answered "Yes please". **Stage 2a**, now, against the routes `develop` holds: task 2.1 (the
+  server and the run), task 2.2 (problems and paging) and the parts of task 2.4 that describe no
+  family of B6. **Stage 2b**, after B6 stage 5 merges: task 2.0's B6 checks (the upload, content,
+  dump and restore bodies, RISK-4; DD-3's assignable review and `tenant_restorer_roles`; DD-2's
+  search), task 2.3, the rest of task 2.4 and task 2.5. What follows from the split, decided by
+  the lead: 2.1's fixture serves `owner` and `other` in 2a and gains DD-3's test-only
+  configuration (`commenter`, the assignable review, the `restorer` caller) in 2b, where the
+  families that need it run; at 2a's close `make check-map CHANGE=typed-ts-client` still lists the
+  four scenarios of B6's families (a file round trip, a dump restored, assignees, a comment), and
+  passes at 2b's close. Reason: 2.1, 2.2 and most of 2.4 need no route of B6, so the client is
+  proved against the served toy while B6 stages 3 to 5 run.
+- **DD-11 (owner, 2026-12-06; amends D-3's `pages`, D-6's `listing.test.ts` row and TC-2.2-6,
+  -7; adds task 2.6 to stage 2b):** task 2.2 found that only a summary listing (one given
+  `fields`) is cursor-paged (`rp-service-api` "A listing pages by cursor"); the full listing
+  (`router.py` `listing`, `:360-364`) pages by `offset` and never sends `next_cursor`. DD-8's
+  `PagePosition` still declares `next_cursor` on the full page, so `pages` accepts a full listing,
+  yields its first page and stops without an error: the silent stop DD-2 rules out for search.
+  The PLAN, the scenario "five books in pages of two" and the 2a how-to assumed the full listing
+  was cursor-paged. The owner chose, among taking `next_cursor` off the full page's schema (so
+  `pages` refuses it at compile time), documenting the trap only, and cursor-paging full listings
+  in the service, to **cursor-page full listings**; and, among a task of stage 2b and a change of
+  its own, a **task of stage 2b** (task 2.6), planned and gated at 2b's start, after B6 stage 3
+  has merged the router split. Until then (stage 2a): `listing.test.ts` reads the summary listing
+  (`fields`), and the how-to's page loop sends `fields` and says why; the scenario keeps its
+  wording, which task 2.6 proves on the full listing.
+- **DD-12 (lead, 2026-12-06; as DD-6):** Serena's project is the main checkout and switching it
+  needs a session handshake, so stage 2a's builders read and edit by absolute worktree path with
+  Read, grep and Edit (`develop/agents.adoc#serena-worktree`). Task 2.4a ran in its own worktree
+  (`rp_core.yaml` is a manifest input, so its builder ran `make generate` there); its commit was
+  cherry-picked. GitNexus at 2a's start: `run_node` and `tsc` LOW; `ToyService` CRITICAL (158
+  direct callers), read-only in 2a, so nothing went to the owner; a 2b edit of it (the
+  `tenant_restorer_roles` keyword) goes to the owner first.
+
+### Stage 2a gate findings (lead, 2026-12-06)
+
+- **G-11 (stale golden, from 2.4a):** `make check-all` on `452327665`, rebased onto `a9c5299ae`
+  (752 s): 1 failed, 11892 passed. `test_openapi_served.py::test_the_document_equals_the_golden_file`:
+  the served `PrefixEntry` shows the `version` slot (DD-9), whose description task 2.4a changed;
+  the served goldens kept the old text (the 2.4a brief named `make generate`, not the served
+  goldens). Fixed by `make refresh-served-golden`, its diff that one description in
+  `openapi.json` and `served_typescript/rp_service.ts`. An earlier run stopped at `check-example`:
+  the toy-library example's lock records this package's dev group, so 2.1's `uvicorn` staled it
+  (fixed by `uv lock --directory examples/toy-library`, as `make lock` does).
+- **G-12 (a known flake, outside the change):** the post-fix run on `130224157` (1262 s, most of
+  it waiting in the shared queue): 1 failed, 11892 passed,
+  `tests/unit/testkit/test_test_control_shims.py::test_the_old_name_run_by_name_behaves_as_the_new_one[run_queue-args0]`
+  (`'7' == '8'`: two worker counts read a moment apart under load), the follow-up stage 1's
+  hand-over already names. No file of this change is involved; `check-all` stopped at the unit
+  lane, so the run is repeated once on the final head.
+
+### Stage 2a review (L1+L2 and L3+L4+L5, MEDIUM; lead's decisions, 2026-12-06)
+
+21 findings, none Critical. The lead takes into the one fix pass those that make a proof claim
+false, work around our library, leave a task's Accept unmet or lose a failure's evidence:
+
+- **R2a-1** (L2 W1): the refusal scenario says "an `ApiError` … and a problem"; only the 404 case
+  checks `problem`. Every refusal in `problems.test.ts` asserts `problem` and its `type`.
+- **R2a-2** (L2 W2): `test_toy_server.py` tests the fixture, not a scenario: `spec(none=…)`.
+- **R2a-3** (L2 W3, a workaround of our library): the 403 case guesses `other`'s principal IRI by
+  string replace; the fixture passes each caller's principal from `principal_of` (`RP_PRINCIPALS`).
+- **R2a-4** (L2 W4, L5 S9; 2.4a's Accept "included, not copied"): the how-to's refusal snippet is
+  hand-written; it becomes a tagged region of `problems.test.ts`'s 409 case, included.
+- **R2a-5** (L2 W5): "`pages` SHALL throw as `orThrow` does when a page is refused" has no test; a
+  refused page (a cursor the service did not give: 400) is one.
+- **R2a-6** (L4 W1; amends D-7's 120 s): the `node --test` timeout equals the test's own limit, so
+  a hang loses node's output. The run's budget is 60 s, under the test limit, and a timeout
+  prints the partial output.
+- **R2a-7** (L4 W2, W3; L2 S2): a failure inside the server thread is lost and reported after 10 s
+  as "did not start"; a thread still alive after its join is not reported. The fixture carries the
+  thread's error to the caller and fails, naming it, when the thread outlives its join. With it,
+  L4 S6's constant-against-itself assert in `test_toy_server.py` goes (same file).
+
+Under the floor: L2 W6 (the marker "five books in pages of two" holds for the summary listing;
+task 2.6 proves it on the full listing, handover.md says so); L2 S1 (one client reads twice: the
+scenario's two clients are two reads of one version, which the test does); L2 S4 and L3 S4
+(helpers imported from `conftest`, the pattern of `tests/integration/api`); L2 S5 (TC-2.2-7 and
+the 404 overlap: the PLAN asks for them); L4 S5 (polling for the whole module: 10 ms, harmless);
+L4 S6's names; L5 S7 and S8 (the subprocess wrapper and the run files' shared set-up: a refactor,
+for 2b when four more run files arrive); L5 S10 (`ApiError`'s constructor in the reference: 2.4b).
+
+- **DD-13 (owner, 2026-12-06; a second fix pass, amends R2a-4):** the cold reader judged
+  `howto/typescript-client.adoc` not followable: its included regions use names defined outside
+  them, it shows no install or import step, and it leaves "entry", "summary listing" and the dump
+  module unexplained. The owner chose, among fixing it in 2a, shipping it and fixing it in 2.4b,
+  and holding the page for 2b, to fix it in 2a: one docs builder, one more cold read, `make
+  check-docs` and the client lane only (only docs and the type lane's `misuse.ts` change). The
+  how-to's snippets are self-contained regions of `misuse.ts`'s correct half, compiled by the type
+  lane; the refusal region moves there from `problems.test.ts` (R2a-4 asked for checked code, not
+  for the run's own lines). The second cold read still found three blockers (the command names
+  a `dump_app.py` the page never shows; the imports are the test fixture's paths, not the
+  reader's layout; the create is not checked with `orThrow`). The owner chose, among one narrow
+  pass then shipping, shipping as it is, and a full pass with a third cold read, **one narrow pass
+  on the three, checked by the lead, no third cold read**; the minor gaps (a `tsconfig`, getting a
+  token) go to task 2.4b. The imports are shown in the reader's layout as a plain block: a path
+  of the reader's own cannot be compiled here.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

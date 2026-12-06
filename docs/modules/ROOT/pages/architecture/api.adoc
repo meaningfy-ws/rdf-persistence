@@ -99,7 +99,7 @@ only CRUD needs none.
 |Path |Classes needed |Mapper needed
 |Generic CRUD over the API |no |no (context + shapes)
 |Domain service in the backend |yes (Pydantic) |yes
-|Client code |TypeScript types (generated) |no
+|Client code |TypeScript types and the typed client `rp_client.ts` (generated; xref:howto/typescript-client.adoc[how to call the service]) |no
 |===
 
 [#serving]

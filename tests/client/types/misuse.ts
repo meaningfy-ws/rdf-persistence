@@ -2,44 +2,106 @@
 // Nothing here runs: `tsc` must accept the correct calls and must refuse each line marked
 // `@ts-expect-error` (an unused directive is itself an error).
 import {
+  ApiError,
   createRpClient,
   memberIdOf,
   orThrow,
   pages,
   versionOf,
 } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-import type { components, paths } from "../paths.js";
+import type { paths } from "../paths.js";
+import type { components } from "../paths.js";
 
 type Book = components["schemas"]["Book"];
 type BookSummary = components["schemas"]["BookSummary"];
 
+// tag::client[]
 const api = createRpClient<paths>({ baseUrl: "http://localhost", token: () => "token" });
+// end::client[]
 const path = { t: "library" };
 
-/** The correct half: create, read, replace, then walk the books listing. */
-export async function correctCalls(): Promise<Array<Book | BookSummary>> {
+// tag::create-tenant[]
+/** Creates a tenant and gives its id, the `t` of every other path. */
+export async function createTenant(): Promise<string> {
+  const made = await api.POST("/libraries", {
+    body: { label: "Ghent", root: { description: "Books for all.", city: "Ghent" } },
+  });
+  orThrow(made);
+  return memberIdOf(made.response);
+}
+// end::create-tenant[]
+
+// tag::create-read-replace[]
+/** Creates a book in the tenant `t`, reads it back and replaces its label. */
+export async function createReadReplace(t: string): Promise<string> {
   const created = await api.POST("/libraries/{t}/books", {
-    params: { path },
+    params: { path: { t } },
     body: { label: "A book" },
   });
+  orThrow(created);
   const id = memberIdOf(created.response);
 
   const read = await api.GET("/libraries/{t}/books/{aggregate_id}", {
-    params: { path: { ...path, aggregate_id: id } },
+    params: { path: { t, aggregate_id: id } },
   });
   const book = orThrow(read);
-  await api.PUT("/libraries/{t}/books/{aggregate_id}", {
+  const replaced = await api.PUT("/libraries/{t}/books/{aggregate_id}", {
     params: {
-      path: { ...path, aggregate_id: id },
+      path: { t, aggregate_id: id },
       header: { "If-Match": versionOf(read.response) },
     },
-    body: { label: book.label ?? "A book" },
+    body: { label: `${book.label} (edited)` },
   });
+  orThrow(replaced);
+  return id;
+}
+// end::create-read-replace[]
 
-  // TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8)
+// tag::refusal[]
+/** Replaces a book's label with the version read earlier; says why when the service refuses. */
+export async function replaceIfCurrent(t: string, id: string, version: string): Promise<string> {
+  try {
+    orThrow(
+      await api.PUT("/libraries/{t}/books/{aggregate_id}", {
+        params: { path: { t, aggregate_id: id }, header: { "If-Match": version } },
+        body: { label: "New label" },
+      }),
+    );
+    return "replaced";
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      // someone else replaced the book since `version` was read: read it again and retry
+      return error.problem?.title ?? `HTTP ${error.status}`;
+    }
+    throw error;
+  }
+}
+// end::refusal[]
+
+// tag::pages[]
+/** The labels of every book of the tenant `t`, read page by page. */
+export async function bookLabels(t: string): Promise<string[]> {
+  const labels: string[] = [];
+  for await (const items of pages((cursor) =>
+    api.GET("/libraries/{t}/books", {
+      params: { path: { t }, query: { cursor, fields: ["label"] } },
+    }),
+  )) {
+    for (const item of items) {
+      labels.push(item.label ?? "");
+    }
+  }
+  return labels;
+}
+// end::pages[]
+
+/** TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8). */
+export async function typedItems(): Promise<Array<Book | BookSummary>> {
   const all: Array<Book | BookSummary> = [];
   for await (const items of pages((cursor) =>
-    api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
+    api.GET("/libraries/{t}/books", {
+      params: { path, query: { cursor, fields: ["label"] } },
+    }),
   )) {
     const typed: Book[] | BookSummary[] = items;
     all.push(...typed);
