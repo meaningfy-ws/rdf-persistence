@@ -99,7 +99,7 @@ class Aggregates:
         if len(self._documents.family(cls)) == 1:
             return cls, None
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            found = await session.get_graph(iri)
+            found = await session.stored_graph(iri)
         self._require_class(found, iri, cls)
         types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
         return self._documents.stored_class(cls, types), found
@@ -179,7 +179,7 @@ class Aggregates:
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls``.
         """
-        stored = await session.get_graph(iri)
+        stored = await session.stored_graph(iri)
         self._require_class(stored, iri, cls)
         return transformers.decode_stored(iri, stored)
 
@@ -274,7 +274,7 @@ class Aggregates:
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            found = await session.get_graph(iri)
+            found = await session.stored_graph(iri)
             replacement = self._replacement(found, cls, named, iri, triples)
             await session.replace_graph(iri, replacement, if_version)
             return await session.get_graph(iri)
@@ -305,7 +305,7 @@ class Aggregates:
                 still refers to it; nothing changed.
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            self._require_class(await session.get_graph(iri), iri, cls)
+            self._require_class(await session.stored_graph(iri), iri, cls)
             await session.remove(iri, if_version, readable=readable)
 
     async def write_all(
@@ -400,7 +400,7 @@ class Aggregates:
         if write.planned_method == WriteMethod.POST:
             version = await t.add_graph(iri, step.triples)
         else:
-            found = await session.get_graph(iri)
+            found = await session.stored_graph(iri)
             expected = write.planned_version or ""
             if write.planned_method == WriteMethod.PUT:
                 replacement = self._replacement(found, step.cls, step.named, iri, step.triples)

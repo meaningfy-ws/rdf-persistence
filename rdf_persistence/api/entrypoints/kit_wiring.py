@@ -183,8 +183,10 @@ def wire(
     iris = Iris(settings, *iri_types(view), id_source=id_source)
     iris.require_roots_apart(root_paths(view))
     policy = (
-        rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules)
-    ).with_iris(iris)
+        (rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules))
+        .with_iris(iris)
+        .with_slot_rules(view)
+    )
     max_body_bytes, max_restore_bytes = _body_limits(settings)
     generated_folder = Path(next(iter(generated.__path__)))
     documents = Documents(view, generated_folder, iris, limits=toolkit_settings.limits)

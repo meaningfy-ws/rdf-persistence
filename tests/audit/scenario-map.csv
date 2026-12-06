@@ -2209,6 +2209,10 @@ tests/unit/api/test_aggregate_validators_api.py::test_a_transition_through_the_k
 tests/unit/api/test_aggregate_validators_api.py::test_a_unit_of_work_commit_is_refused_with_invalid_body_and_writes_nothing,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a write that is not the generic API,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_an_async_rule_reads_the_class_of_a_referenced_aggregate,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,an async rule reads a referenced class,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_without_validators_a_shelf_is_written_as_before,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,no validators,high,marker
+tests/unit/api/test_aggregates_slots.py::test_a_served_read_hides_the_protected_slot_from_a_reader,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_an_internal_read_is_unfiltered_and_a_served_read_is_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_create_answers_with_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_the_kit_policy_carries_the_resolved_slot_rules,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_conditional_read_keeps_the_header_if_the_service_answers_304,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_direct_modify_grant_lists_read_and_modify_and_both_work,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant,scenario,rp-access,Access is decided per tenant and per aggregate,a permission on one aggregate only,medium,marker

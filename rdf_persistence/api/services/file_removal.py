@@ -46,7 +46,7 @@ async def remove_with_files(
     """
     access, _ = await tenancy.get(tenant)
     async with tenancy.tenant_session(tenant, principal, guard=guard) as session:
-        graph, _, _ = await session.get_graph(iri)
+        graph, _, _ = await session.stored_graph(iri)
         keys = {str(k) for k in graph.objects(predicate=v.FILE_KEY)}
         served = None
         if mapper is not None:
