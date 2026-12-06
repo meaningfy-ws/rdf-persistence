@@ -243,8 +243,8 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
   | TC-2.2-3 | read an id never created | `ApiError` 404 with `problem` |
   | TC-2.2-4 | `owner` grants `other` `reader`; `other` replaces | `ApiError` 403 |
   | TC-2.2-5 | create a book without `label` | `ApiError` 422 |
-  | TC-2.2-6 | five books, `pages` with `limit=2` | yields 2, 2, 1 items; the five ids once each |
-  | TC-2.2-7 | `pages` over a listing filtered `genre=FICTION` (two of five) | one page of 2 |
+  | TC-2.2-6 | five books, `pages` with `limit=2` over the summary listing (`fields`, DD-11) | yields 2, 2, 1 items; the five ids once each |
+  | TC-2.2-7 | `pages` over the summary listing filtered `genre=fiction` (two of five) | one page of 2 |
 
 - [ ] 2.4a Docs, but for B6's families ([D-8](design.md#d-8); stage 1's review W-4 and S-6;
   DD-10). From stage 1: `architecture/generation.adoc` (`:312` the TypeScript step row: the
@@ -270,7 +270,17 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
 
 ### Stage 2b: B6's families, after B6 stage 5
 
-Wave A: 2.0. Wave B: 2.3. Wave C: 2.4b. Wave D: 2.5.
+Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
+
+- [ ] 2.6 Full listings paged by cursor ([DD-11](design.md#stage-2-split-2026-12-06), owner,
+  2026-12-06). Why: `pages` yields only the first page of a full listing, without an error,
+  since only a summary listing sends `next_cursor`. Not yet planned: at task 2.0, after B6 stage 3
+  has merged the router split, a planner (epic-planning) writes the task's design (the cursor of a
+  full listing, `rp-service-api` "A listing pages by cursor" MODIFIED as a spec delta of this
+  change, the router and cursor code, the 400 rules for `cursor` with `offset`), its TC table and
+  its impact; the clarity gate scores it before any brief. Then `listing.test.ts` drops `fields`
+  and proves "five books in pages of two" on the full listing, and the how-to's loop drops it too
+  (2.4b). Accept: as the gated task says.
 
 - [ ] 2.0 Stage 2b start (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
   DD-2, DD-3): confirm B6 stage 5 is on `develop`; read the merged golden
@@ -332,7 +342,7 @@ Wave A: 2.0. Wave B: 2.3. Wave C: 2.4b. Wave D: 2.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [x] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [x] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
 
 ## Verification
 

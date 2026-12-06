@@ -562,6 +562,27 @@ every stage 1 scenario has its test. The check passes at stage 2's close.
   four scenarios of B6's families (a file round trip, a dump restored, assignees, a comment), and
   passes at 2b's close. Reason: 2.1, 2.2 and most of 2.4 need no route of B6, so the client is
   proved against the served toy while B6 stages 3 to 5 run.
+- **DD-11 (owner, 2026-12-06; amends D-3's `pages`, D-6's `listing.test.ts` row and TC-2.2-6,
+  -7; adds task 2.6 to stage 2b):** task 2.2 found that only a summary listing (one given
+  `fields`) is cursor-paged (`rp-service-api` "A listing pages by cursor"); the full listing
+  (`router.py` `listing`, `:360-364`) pages by `offset` and never sends `next_cursor`. DD-8's
+  `PagePosition` still declares `next_cursor` on the full page, so `pages` accepts a full listing,
+  yields its first page and stops without an error: the silent stop DD-2 rules out for search.
+  The PLAN, the scenario "five books in pages of two" and the 2a how-to assumed the full listing
+  was cursor-paged. The owner chose, among taking `next_cursor` off the full page's schema (so
+  `pages` refuses it at compile time), documenting the trap only, and cursor-paging full listings
+  in the service, to **cursor-page full listings**; and, among a task of stage 2b and a change of
+  its own, a **task of stage 2b** (task 2.6), planned and gated at 2b's start, after B6 stage 3
+  has merged the router split. Until then (stage 2a): `listing.test.ts` reads the summary listing
+  (`fields`), and the how-to's page loop sends `fields` and says why; the scenario keeps its
+  wording, which task 2.6 proves on the full listing.
+- **DD-12 (lead, 2026-12-06; as DD-6):** Serena's project is the main checkout and switching it
+  needs a session handshake, so stage 2a's builders read and edit by absolute worktree path with
+  Read, grep and Edit (`develop/agents.adoc#serena-worktree`). Task 2.4a ran in its own worktree
+  (`rp_core.yaml` is a manifest input, so its builder ran `make generate` there); its commit was
+  cherry-picked. GitNexus at 2a's start: `run_node` and `tsc` LOW; `ToyService` CRITICAL (158
+  direct callers), read-only in 2a, so nothing went to the owner; a 2b edit of it (the
+  `tenant_restorer_roles` keyword) goes to the owner first.
 
 ## Open Questions
 
