@@ -227,6 +227,24 @@ async def test_running_the_release_again_changes_nothing(tmp_path) -> None:
         assert len(await changes(scene, book)) == count, "no new Assignment"
 
 
+@pytest.mark.spec("rp-access", "Access is checked below every surface", "system reach")
+async def test_the_release_is_a_system_act_and_its_trace_says_so(
+    tmp_path, spans: Callable[[], tuple[Any, ...]]
+) -> None:
+    async with scene_with(tmp_path) as scene:
+        setup = len(spans())  # the scene's own requests opened sessions of caller reach
+        await scene.service.kit.release_assignees(
+            scene.tenant_iri, caller(principal=principal_of(ADA))
+        )
+
+        reaches = {
+            s.attributes["rp.access.reach"]
+            for s in spans()[setup:]
+            if "rp.access.reach" in s.attributes
+        }
+        assert reaches == {"system"}, "the release opens a session of system reach, no caller's"
+
+
 async def test_a_failing_release_still_answers_200_with_the_new_grants(
     tmp_path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

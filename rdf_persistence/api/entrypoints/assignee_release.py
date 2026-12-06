@@ -38,6 +38,31 @@ async def release_everywhere(
             await _release_one(summary.id, caller, release)
 
 
+async def release_after_grants(
+    tenant: str,
+    caller: VerifiedCaller,
+    release: Callable[[str, VerifiedCaller], Awaitable[None]],
+) -> None:
+    """Call ``release(tenant, caller)`` after a change of grants; a failure is logged at ERROR, never raised.
+
+    The grants changed and stay (assignee-release-hardening D-1); the next change finishes the release.
+    """
+    try:
+        await release(tenant, caller)
+    except Exception as error:
+        log.error(
+            "could not release the assignees after a change of grants",
+            exc_info=True,
+            extra=log_extra(
+                LogContext(
+                    step="release-assignees-after-grants",
+                    tenant_id=tenant,
+                    error_type=error_type(error),
+                )
+            ),
+        )
+
+
 async def _release_one(
     tenant: str,
     caller: VerifiedCaller,
