@@ -233,7 +233,6 @@ caller's request. Inside a block the guard checks nothing. Three consequences fo
 * `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` check at most the read of
   one IRI, and `mark_relayed` and `mark_failed` take any activity IRI. They are for toolkit and
   consumer code, such as a relay; never call them with an IRI that came from a caller's data.
-// 3.x: confirm (the queued command of an observer runs checked: read in MessageBus.handle, no test cited)
 
 == Grant and prohibit
 

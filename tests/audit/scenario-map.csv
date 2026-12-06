@@ -4680,6 +4680,7 @@ tests/unit/iris/test_layout.py::test_the_layout_module_imports_only_the_core_dom
 tests/unit/iris/test_layout.py::test_the_layout_module_is_the_one_of_the_iris_theme,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_layout.py::test_the_toolkit_principal_is_toolkit_under_the_base,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_wrappers_removed.py::test_a_removed_wrapper_is_no_longer_in_the_iris_module,capability,rp-iri-policy,,,medium,marker
+tests/unit/messaging/test_checked_bus.py::test_a_command_an_observer_queues_runs_checked_for_the_caller,scenario,rp-access,Access is checked below every surface,a command an observer queues runs checked,high,marker
 tests/unit/messaging/test_checked_bus.py::test_a_verb_writes_in_its_trusted_block_and_the_session_does_not,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
 tests/unit/messaging/test_checked_bus.py::test_tc241_a_handler_run_for_a_reader_cannot_add_a_book,scenario,rp-access,Access is checked below every surface,a handler acting for a reader cannot create,high,marker
 tests/unit/messaging/test_checked_bus.py::test_tc244_an_observer_writes_after_a_comment_the_caller_may_make,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
