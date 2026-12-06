@@ -6,7 +6,7 @@ it, so it may sit on an abstract base. The rules, each one check:
 
 - the annotated class is a served root, or an abstract class whose concrete subclasses all are;
 - a subclass does not re-annotate with another slot;
-- for each concrete part, the induced slot (after ``slot_usage``) exists, is required and is single-valued;
+- for each concrete part, the induced slot (after ``slot_usage``) exists and is single-valued (required or optional: an optional one leaves the part standing alone);
 - its range is a served root, or an abstract class whose concrete subclasses all are, never the tenant
   root nor a root the toolkit writes;
 - no cycle of dependence, found over concrete classes after expanding each range to its concrete subclasses.
@@ -77,18 +77,6 @@ def _missing_slot_problems(view: SchemaView, parts: list[str]) -> Iterator[Check
                 BoundaryRule.DEPENDENCE,
                 name,
                 f"names the pointer slot {pointer}, which is not a slot of {name}",
-            )
-
-
-def _requirement_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem]:
-    for name in parts:
-        pointer = str(pointer_of(view, name))
-        slot = _induced(view, name, pointer)
-        if slot is not None and not slot.required:
-            yield rule_problem(
-                BoundaryRule.DEPENDENCE,
-                name,
-                f"pointer slot {pointer} is not required in {name}: a part cannot exist without its whole",
             )
 
 
@@ -199,7 +187,6 @@ def dependence_problems(view: SchemaView, classes: list[ClassDefinition]) -> lis
         *_placement_problems(view, annotated, served),
         *_re_annotation_problems(view, annotated),
         *_missing_slot_problems(view, parts),
-        *_requirement_problems(view, parts),
         *_cardinality_problems(view, parts),
         *_range_problems(view, parts, served),
         *_cycle_problems(view, parts),

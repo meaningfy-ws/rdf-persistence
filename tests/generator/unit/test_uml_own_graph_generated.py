@@ -2,7 +2,7 @@
 
 ``Audit`` composes ``AuditResult`` «own graph»; the association's role on ``Audit``'s end is the pointer
 the result holds. Each row is one drawing, with the converter's answer: the root with ``rp_dependent_on``
-and its required single slot, or a problem naming the association. The last test writes the output and
+and its single slot (required for ``1``, optional for ``0..1``), or a problem naming the association. The last test writes the output and
 gives it to the lint rules and the boundary check of ``rp-generate``, the dependence check among them.
 """
 
@@ -56,19 +56,23 @@ def drawn(*links: UmlLink, own_graph: bool = True) -> UmlModel:
     )
 
 
-def _converts(out: Converted) -> None:
+def _converts(out: Converted, *, required: bool = True) -> None:
     assert out.problems == [], out.problem_texts()
     part = out.klass(MODULE, "AuditResult")
     assert part.mixins == ["AggregateRoot"], "the part is a root, not a part of the whole"
     assert part.annotations["rp_dependent_on"].value == POINTER, "it depends through the pointer"
     assert part.annotations["rp_path"].value == "audit-results", "a root has its path"
     slot = out.slot(MODULE, POINTER)
-    assert (slot.required, slot.multivalued, slot.range) == (True, None, "Audit"), (
-        "the pointer is required, single-valued and ranges over the whole"
+    assert (bool(slot.required), slot.multivalued, slot.range) == (required, None, "Audit"), (
+        "the pointer is as required as drawn, single-valued and ranges over the whole"
     )
     assert "rp_dependent_on" not in out.klass(MODULE, "Audit").annotations, "the whole is free"
     assert LISTING not in out.schemas[MODULE].slots, "the whole lists no parts"
     assert "AuditResult" in out.schemas[MODULE].classes, "the part is generated"
+
+
+def _converts_optional(out: Converted) -> None:
+    _converts(out, required=False)
 
 
 def _part_end_reported(out: Converted) -> None:
@@ -142,19 +146,15 @@ ROWS = [
         _refused(PAIR, "role", "whole"),
         id="failure: a role on the part's end only",
     ),
-    pytest.param(
-        drawn(pointer("0..1")),
-        _refused(f"AuditResult.{POINTER}", "1", "0..1"),
-        id="failure: the pointer is optional",
-    ),
+    pytest.param(drawn(pointer("0..1")), _converts_optional, id="an optional role, 0..1"),
     pytest.param(
         drawn(pointer("*")),
-        _refused(f"AuditResult.{POINTER}", "1", "*"),
+        _refused(f"AuditResult.{POINTER}", "1 or 0..1", "*"),
         id="failure: the pointer is many",
     ),
     pytest.param(
         drawn(pointer("1..*")),
-        _refused(f"AuditResult.{POINTER}", "1", "1..*"),
+        _refused(f"AuditResult.{POINTER}", "1 or 0..1", "1..*"),
         id="failure: the pointer is one or many",
     ),
 ]

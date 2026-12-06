@@ -1,7 +1,7 @@
-id: https://example.org/ns/dependence/refused_not_required
-name: refused_not_required
-title: Refused, the pointer is not required
-description: The pointer slot of the dependent class is optional.
+id: https://example.org/ns/dependence/ok_optional_pointer
+name: ok_optional_pointer
+title: Accepted, the pointer is optional
+description: The pointer slot of the dependent class is optional; the part may stand alone.
 prefixes:
   dep: https://example.org/ns/dependence#
   linkml: https://w3id.org/linkml/
@@ -30,5 +30,5 @@ classes:
 
 slots:
   run:
-    description: The run the result belongs to; wrongly optional.
+    description: The run the result belongs to, if any.
     range: Run

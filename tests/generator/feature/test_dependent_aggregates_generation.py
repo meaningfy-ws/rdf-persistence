@@ -18,12 +18,12 @@ from tests.generator.uml_model import run as convert
 from .toy_run import copy_toy, edit, generate, tree
 
 pytestmark = pytest.mark.spec(
-    "rp-generation", "A dependent class points at its whole with a required single slot"
+    "rp-generation", "A dependent class points at its whole with a single slot"
 )
 SPEC_SCENARIOS = {
     "A cycle of dependence is refused": pytest.mark.spec(
         "rp-generation",
-        "A dependent class points at its whole with a required single slot",
+        "A dependent class points at its whole with a single slot",
         "a cycle of dependence",
     ),
     "The converter makes a generated «own graph» part a dependent root": pytest.mark.spec(
@@ -53,9 +53,6 @@ class Defect:
 
 
 DEFECTS = (
-    Defect(
-        "optional", POINTER_USAGE, "    slot_usage:\n      of_audit:\n        required: false\n"
-    ),
     Defect(
         "multivalued",
         POINTER_USAGE,
