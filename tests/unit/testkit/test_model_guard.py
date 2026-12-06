@@ -181,7 +181,13 @@ def test_this_repo_has_no_hand_written_model_or_generated_artefact_outside_gener
         allow=HAND_WRITTEN,
     )
     assert_models_generated(
-        REPO / GENERATOR, roots=[REPO / GENERATOR], layers=("",), allow=HAND_WRITTEN
+        REPO / GENERATOR,
+        roots=[REPO / GENERATOR],
+        # the React layer's templates are hand-written sources the generator copies, never
+        # generated artefacts: react-layer D-2
+        exempt=[REPO / GENERATOR / "templates" / "typescript" / "rp_react"],
+        layers=("",),
+        allow=HAND_WRITTEN,
     )
     assert_models_generated(CONTROL, roots=[CONTROL], layers=("",), allow=HAND_WRITTEN)
 

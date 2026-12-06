@@ -97,7 +97,7 @@ class TurtleResponse(Response):
 
 def add_shapes_route(router: APIRouter, kit: ServiceKit) -> None:
     """``GET /shapes.ttl``: the SHACL shapes the service validates with, public, serialised once."""
-    body = kit.documents.shapes.serialize(format="turtle")
+    body = kit.documents.shapes.serialize(format=TURTLE)
 
     async def shapes() -> Response:
         return TurtleResponse(body)
