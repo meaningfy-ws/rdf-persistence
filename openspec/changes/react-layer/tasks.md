@@ -47,7 +47,7 @@ No test is removed and no assertion is dropped.
 - [x] 0.1 EPIC and PLAN written, the PLAN attacked and gated, logged in
   [evidence/clarity-gate.md](evidence/clarity-gate.md) (planner, 2026-12-05). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 The developer answers Q-B11-1 to Q-B11-6 (lead); the planner folds each answer other
+- [x] 0.2 The developer answers Q-B11-1 to Q-B11-6 (lead); the planner folds each answer other
   than (a) into the DEC, D-n and tasks it names; the developer signs off the scenarios in `specs/`,
   recorded in `evidence/clarity-gate.md` before stage 1 is briefed.
 
@@ -527,7 +527,8 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 ## Open issues (R-0012)
 
 - [x] Q-B11-1 to Q-B11-6: answered (a) each by the developer, 2026-12-05 (`inputs/qa.md`).
-- [ ] The scenario sign-off (task 0.2). Why: build waits for the developer's reading of `specs/`.
+- [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06
+  (`evidence/clarity-gate.md`).
 - [ ] Structured per-field problems (a `violations` list on a 422). Why: the form shows the
   server's refusal as one string (proposal Rabbit-holes, error-matrix row 14).
 - [ ] B10's contract row promises `sh:class` (RISK-13): task 1.3's PR corrects it. Why: a later
@@ -546,7 +547,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.0 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [ ] 1.0 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

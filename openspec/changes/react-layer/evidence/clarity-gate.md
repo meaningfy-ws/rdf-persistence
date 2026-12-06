@@ -87,6 +87,7 @@ items and the size item folded in once, each checked in the code first; no re-ga
 
 ## Scenario sign-off
 
-Pending: the developer signs off the scenarios of `specs/rp-react-layer/spec.md`,
-`specs/rp-service-api/spec.md` and `specs/rp-generation/spec.md` (tasks.md 0.2), after answering
-Q-B11-1 to Q-B11-6.
+Signed off by the developer on 2026-12-06, in the stage-1 lead's session: all the scenarios of
+`specs/rp-react-layer/spec.md` (14), `specs/rp-service-api/spec.md` (4) and
+`specs/rp-generation/spec.md` (5), as written (answer "Sign off all"), after Q-B11-1 to Q-B11-6
+were answered (tasks.md 0.2).
