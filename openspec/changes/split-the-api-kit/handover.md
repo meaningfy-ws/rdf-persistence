@@ -37,11 +37,10 @@ review" records the findings under the floor.
 - **The consumer's `assignees` collision (task 3.6, DEC-12).** The first consumer serves
   `PUT /projects/{t}/conceptual-mappings/{cm_id}/assignees` itself; stage 4's `assignees` family
   mounts the same method and path for `ConceptualMapping` (assignable workflow), so
-  `install_service` refuses at start-up. The consumer declines the family (`declined_routes`, task
-  4.1) or drops its route in its own change naming this change id. The question went to the owner
-  with stage 3's PR text (#916). If no answer is recorded in `design.md`, ask it again before task
-  4.1's brief: it does not change 4.1's code (the toolkit's path does not move), only what the
-  consumer's change does.
+  `install_service` refuses at start-up. The owner decided (DD-18): the consumer declines the
+  `assignees` family with `declined_routes` (task 4.1) in its own change naming this change id.
+  Task 4.1's code is unchanged by it; its brief names the decision so `declined_routes` covers a
+  whole family.
 - Each new module needs a row in `tests/unit/layout_table.py`; a new marked test needs
   `make scenario-map` in the same task (3.5's builder skipped it and `make check-all` stopped at
   `check-map`: brief it explicitly).

@@ -634,6 +634,13 @@ accept.
   `router.py` 110, `tenant_routes.py` 208, `transaction_routes.py` 199; every D-3 module is at
   most 300, and `router.py` and `openapi.py` left the ceilings list. The architecture pages name
   the new modules (paths only; `:page-checked:` not moved).
+- **DD-18 (task 3.6, the owner, 2026-12-06; DEC-12, Q-25 (a)):** the first consumer **declines
+  the `assignees` family** with `declined_routes` (task 4.1), keeping its own
+  `PUT /projects/{t}/conceptual-mappings/{cm_id}/assignees` (`inputs/consumer-routes.md`). Why:
+  its route answers the assignee set, the family's answers the aggregate, and its frontend reads
+  the set; declining needs no frontend change, and it may adopt the family later in its own
+  change. Rejected: dropping its route at the upgrade (a frontend change in the same step). The
+  toolkit's paths do not move; the consumer's change names this change id (D-12).
 
 **Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
 
