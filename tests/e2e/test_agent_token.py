@@ -5,7 +5,7 @@ toolkit reads that claim; it never asks for one. This test asks the provider for
 exchange (RFC 8693), the user's token as the subject and the agent's as the actor, and checks that
 the toolkit's verifier reads the answer as the user acting through the agent. What the provider
 needs for it, and its version, are in
-``openspec/changes/enforcement-in-the-core/evidence/agent-token.md``.
+``openspec/changes/archive/2026-12-06-enforcement-in-the-core/evidence/agent-token.md``.
 """
 
 import uuid
