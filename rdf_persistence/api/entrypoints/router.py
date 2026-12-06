@@ -334,9 +334,9 @@ class DocumentApi:
         media_type = accepted_media_type(request.headers.get(ACCEPT))
         read = await _read(self._kit, self._cls, caller, access, iri)
         response = await self._response(read, iri, media_type)
-        actions = self._kit.policy.allowed_actions(caller, access, iri)
+        actions, roles = await self._kit.guard(caller, access).held(iri)  # a relation role: D-9
         response.headers[ALLOWED_ACTIONS] = allowed_actions_value(actions)
-        response.headers[HELD_ROLES] = held_roles_value(self._kit.policy.roles(caller, access, iri))
+        response.headers[HELD_ROLES] = held_roles_value(roles)
         return response
 
     async def listing(

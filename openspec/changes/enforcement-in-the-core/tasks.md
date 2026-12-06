@@ -281,33 +281,34 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
 
 Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
-- [ ] 3.1 The `assignee` condition end to end ([D-9](design.md#d-9), DEC-8). Layer: collaboration
+- [x] 3.1 The `assignee` condition end to end ([D-9](design.md#d-9), DEC-8). Layer: collaboration
   services, feature tests. Files: `rdf_persistence/collaboration/services/{transitions.py,
   collaboration.py}` (`relations` passed), `tests/feature/assignee_condition.feature` (new), the
   toy roles in `tests/toy.py` (a `reviewer` with `relation: assignee`). Test first: "a reviewer not
   assigned may not approve" red. Accept: the rp-access scenarios of the condition green through
   REST and `kit.caller_session`; `Held-Roles` names `reviewer` only for an assignee.
-- [ ] 3.2 A service agent end to end ([D-3](design.md#d-3), DEC-7). Layer: feature, e2e. Files:
+- [x] 3.2 A service agent end to end ([D-3](design.md#d-3), DEC-7). Layer: feature, e2e. Files:
   `tests/feature/service_agent.feature` (new, the testkit's token signer with `act`), and in
   `tests/e2e/` one test against the identity provider the e2e lane runs, recording whether it
   issues `act` by token exchange (RISK-6) in `evidence/agent-token.md`. Test first: "an agent
   limited to reading" red. Accept: the rp-access agent scenarios green; the evidence file says yes
   or no with the provider's version.
-- [ ] 3.3 The stream's promises ([D-8](design.md#d-8), DEC-11). Layer: unit and feature. Files:
+- [x] 3.3 The stream's promises ([D-8](design.md#d-8), DEC-11). Layer: unit and feature. Files:
   `tests/unit/api/test_events_route.py` (new cases), `tests/feature/event_stream_access.feature`
   (new). Test first: "a delete of a readable aggregate discloses no content" (asserting no triple
   of the deleted book in the event body) red only if it leaks; if green at once, the test is kept
   as the pin and the report says so. Accept: the rp-events scenarios green; a revoked grant stops
   events within `access_ttl_seconds` + 1 s with a fake clock.
-- [ ] 3.4 Docs ([D-10](design.md#d-10), [D-11](design.md#d-11)), after 3.1 to 3.3. Files:
+- [x] 3.4 Docs ([D-10](design.md#d-10), [D-11](design.md#d-11)), after 3.1 to 3.3. Files:
   `docs/modules/ROOT/pages/howto/access.adoc`,
   `docs/modules/ROOT/pages/architecture/access-control.adoc`, new
   `docs/modules/ROOT/pages/howto/enforce-access-on-a-new-surface.adoc`,
   `docs/modules/ROOT/pages/questions.adoc`, the nav file listing how-tos. Accept: the docs gate
   (`make check-docs`, run by the checker) green; the how-to holds D-11's six points; no consumer
   term.
-- [ ] 3.5 Close stage 3 (lead): `make check-all`; scenario-map rows; review set; PR
-  (`feat: bound service agents and assignees by the policy`); `detect_changes`.
+- [x] 3.5 Close stage 3 (lead): `make check-all`; scenario-map rows; review set; PR
+  (`feat!: bound service agents and assignees by the policy`, breaking since DD-38);
+  `detect_changes`.
 
 ## 4. After merge
 
@@ -315,17 +316,17 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   for any session opened for a user, the policy file's mapping form, the cascade 403, this change
   id to name (lead).
 - [ ] 4.2 Put to the owner the five changes `fine-grained-access` needs
-  ([design.md](design.md#what-fine-grained-access-must-change-q-27-b-dec-10)) and the move of
-  `graphql-read-api` onto the point (B9) (lead).
+  ([design.md](design.md#what-fine-grained-access-must-change-q-27-b-dec-10)), the re-parenting
+  gap DD-38 hands it, and that B9 (`gated-sparql-graphql`, which superseded `graphql-read-api`)
+  opens its GraphQL through `kit.caller_session` (lead).
 
 ## Open issues
 
-- [ ] B4 DEC-7, issue #864: keep `Session.add_graph`, `replace_graph` and `remove` as shorthands
+- [x] B4 DEC-7, issue #864: keep `Session.add_graph`, `replace_graph` and `remove` as shorthands
   or deprecate them for `transaction()`. Not blocking: all three commit through
-  `CommitRequest.send`, where the guard checks (D-4). Decide with the owner before the epic
-  closes (lead's lean: keep them; the check does not depend on the choice). #865 (Transaction
+  `CommitRequest.send`, where the guard checks (D-4). Decided: keep them (DD-39). #865 (Transaction
   reads Session's private attributes) is B4's follow-up; stage 2 needs none of them.
-- [ ] `require_principal` (`kit.py:538`) serves background jobs acting for a principal and carries
+- [x] `require_principal` (`kit.py:538`) serves background jobs acting for a principal and carries
   no agent, so a job a service agent starts would run with the user's full rights (fresh gate,
   run 2; RISK-10). Before stage 3 closes, either give it an `agent` parameter fed from
   `caller_of`, or state as a no-go in the access page that agent-started jobs must not use it,
@@ -343,14 +344,15 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 - [x] Decide whether `Assignments` (who may take the work) and `Discussion` (who sees a comment)
   count a relation role for the root's assignees: neither does (DD-35).
 - [ ] `fine-grained-access` reshaped onto the point (Q-27 (b)): its owner's change, not this one.
-- [ ] `graphql-read-api` moves onto `kit.caller_session` (B9).
+- [ ] B9 (`gated-sparql-graphql`, which superseded `graphql-read-api`) opens its GraphQL through
+  `kit.caller_session`: carried by that change.
 - [ ] Whether MWBv2 opens sessions directly for users (review Q-25): decides RISK-1's weight.
 - [ ] Revocation inside a long session (access read once when the session opens): revisit if B8's
   work handle keeps a session across calls.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 ∥ [x] 3.2 ∥ [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

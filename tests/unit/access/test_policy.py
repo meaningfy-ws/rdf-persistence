@@ -17,6 +17,8 @@ from tests.toy import ADA, BOB, ban, book_iri, caller, graph_of, held, role
 
 AGENT_A = "https://example.org/agents/a"
 AGENT_B = "https://example.org/agents/b"  # may modify: the user's rights still bound it
+AGENT_C = "https://example.org/agents/c"  # annotate only: any listed action implies read
+AGENT_D = "https://example.org/agents/d"  # administer only: not modify, so no tenant creation
 AGENT_Z = "https://example.org/agents/z"
 B1 = book_iri(1)
 RELATION = frozenset({RelationCondition.ASSIGNEE})
@@ -37,6 +39,8 @@ POLICY = AccessPolicy.from_document(
         agents=[
             AgentCeiling(agent=AGENT_A, actions=[Action.READ]),
             AgentCeiling(agent=AGENT_B, actions=[Action.READ, Action.MODIFY]),
+            AgentCeiling(agent=AGENT_C, actions=[Action.ANNOTATE]),
+            AgentCeiling(agent=AGENT_D, actions=[Action.ADMINISTER]),
         ],
     )
 )
@@ -56,6 +60,14 @@ def _acting(agent, *global_roles):
         (caller(), OUTSIDER, Action.READ, frozenset(), NotFound),  # TC-1.3-2
         (_acting(AGENT_A), EDITOR, Action.READ, frozenset(), None),  # TC-1.3-3, inside the ceiling
         (_acting(AGENT_A), EDITOR, Action.MODIFY, frozenset(), Forbidden),  # TC-1.3-3, beyond it
+        (
+            _acting(AGENT_C),
+            EDITOR,
+            Action.READ,
+            frozenset(),
+            None,
+        ),  # any listed action implies read
+        (_acting(AGENT_C), EDITOR, Action.MODIFY, frozenset(), Forbidden),  # but only read
         (_acting(AGENT_Z), EDITOR, Action.READ, frozenset(), Forbidden),  # TC-1.3-4
         (_acting(AGENT_A), OUTSIDER, Action.READ, frozenset(), NotFound),  # TC-1.3-5, user first
         # never more than the user: the ceiling allows modify, the reader may not
@@ -69,6 +81,8 @@ def _acting(agent, *global_roles):
         "outsider reads: not found",
         "agent within its ceiling",
         "agent beyond its ceiling",
+        "agent listing only annotate reads",
+        "agent listing only annotate may not modify",
         "agent the policy does not name",
         "agent for an outsider: the user's not found first",
         "agent allowed modify, for a reader: the user's forbidden",
@@ -113,17 +127,39 @@ def test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application():
 
 
 @pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+def test_an_agent_whose_ceiling_lists_modify_may_modify_the_application():
+    agent = _acting(AGENT_B, "app-editor")
+    assert POLICY.decide_application(agent, Action.MODIFY) is None, "the ceiling lists modify"
+
+
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent the policy does not name cannot create a tenant",
+)
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lacks modify cannot create a tenant",
+)
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lists modify may create a tenant",
+)
 @pytest.mark.parametrize(
     ("who", "outcome"),
     [
         (_acting(AGENT_Z, "founder"), Forbidden),
         (_acting(AGENT_A, "founder"), Forbidden),
+        (_acting(AGENT_D, "founder"), Forbidden),
         (_acting(AGENT_B, "founder"), None),
         (_acting(AGENT_B, "reader"), Forbidden),
     ],
     ids=[
         "agent the policy does not name",
         "agent limited to reading",
+        "agent listing only administer",
         "agent allowed modify, for a creator",
         "agent allowed modify, for a user who may not create",
     ],

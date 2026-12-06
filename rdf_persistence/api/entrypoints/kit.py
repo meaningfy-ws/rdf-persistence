@@ -30,7 +30,10 @@ from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.tokens import TokenVerifier
-from rdf_persistence.api.entrypoints.assignee_release import release_everywhere
+from rdf_persistence.api.entrypoints.assignee_release import (
+    release_after_grants,
+    release_everywhere,
+)
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.caller_sessions import CallerSessions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -532,25 +535,30 @@ class ServiceKit:
         access = await self.gate.tenant_access(caller, tenant_id, action)
         return self.gate.authorised(caller, access, access.tenant)
 
-    async def require_principal(self, tenant: str, principal: str, action: Action) -> Authorised:
+    async def require_principal(
+        self, tenant: str, principal: str, action: Action, *, agent: str | None
+    ) -> Authorised:
         """The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code
         that acts for a principal without a request, such as a background job.
 
-        No token is verified: the caller is trusted to name a principal that a verified request gave
-        it, never one read from an incoming message. The grants are read at the call, and no global
-        role counts. ``checked_target`` is the tenant IRI.
+        No token is verified: the caller is trusted to name a principal (and agent) that a verified
+        request gave it, never one read from an incoming message. The grants are read at the call,
+        and no global role counts. ``checked_target`` is the tenant IRI.
 
         Args:
             tenant: The IRI of the tenant.
             principal: The IRI of the principal to act for.
             action: What the principal means to do there.
+            agent: Required keyword: the agent the job acts through (``caller_of(request).agent``),
+                which holds it to the ceiling; ``None``: the job acts for the user alone.
 
         Raises:
             NotFound: The tenant has no access record, is not active, is not a tenant IRI, or the
                 principal sees nothing of it.
-            Forbidden: A Prohibition of ``action`` on the tenant, or ``action`` is not permitted.
+            Forbidden: A Prohibition of ``action`` on the tenant, ``action`` is not permitted, or
+                the agent is unnamed by the policy or its ceiling lacks ``action``.
         """
-        caller = VerifiedCaller(principal=principal, global_roles=[])
+        caller = VerifiedCaller(principal=principal, global_roles=[], agent=agent)
         access = await self.gate.check(caller, tenant, tenant, action)
         return self.gate.authorised(caller, access, tenant)
 
@@ -905,22 +913,8 @@ class ServiceKit:
             InvalidBody: A grant validator refuses ``grants``; nothing changed.
         """
         version = await self.tenancy.set_grants(tenant, grants, if_version, principal)
-        try:
-            await self.release_assignees(
-                tenant, VerifiedCaller(principal=principal.id, global_roles=[])
-            )
-        except Exception as error:  # the grants changed and stay (assignee-release-hardening D-1)
-            log.error(
-                "could not release the assignees after a change of grants",
-                exc_info=True,
-                extra=log_extra(
-                    LogContext(
-                        step="release-assignees-after-grants",
-                        tenant_id=tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
+        caller = VerifiedCaller(principal=principal.id, global_roles=[])
+        await release_after_grants(tenant, caller, self.release_assignees)
         return version
 
     async def release_assignees_everywhere(self) -> None:

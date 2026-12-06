@@ -983,7 +983,7 @@ tenant_iri(tenant_id: str) -> str
 # The caller's principal and access to the tenant, once its token is verified and it may take ``action`` there; ``checked_target`` is the tenant IRI.
 require(authorization: str | None, tenant_id: str, action: Action) -> Authorised
 # The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code that acts for a principal without a request, such as a background job.
-require_principal(tenant: str, principal: str, action: Action) -> Authorised
+require_principal(tenant: str, principal: str, action: Action, *, agent: str | None) -> Authorised
 # Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
 require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
 # Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.

@@ -973,7 +973,16 @@ async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scen
         kit.authorise(checked, scene.book_iri, Action.MODIFY)
 
 
-@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lacks modify cannot create a tenant",
+)
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lists modify may create a tenant",
+)
 def test_require_tenant_creator_holds_the_agent_to_its_ceiling() -> None:
     kit = ToyService().kit
     kit.settings.tenant_creator_roles = ["founder"]
@@ -985,3 +994,24 @@ def test_require_tenant_creator_holds_the_agent_to_its_ceiling() -> None:
         kit.require_tenant_creator(bot)
     kit.policy = policy_with_agent(kit, Action.MODIFY)
     assert kit.require_tenant_creator(bot) is None, "modify in the ceiling lets the agent create"
+
+
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+async def test_a_job_started_by_an_agent_is_held_to_its_ceiling(scene: Scene) -> None:
+    kit, ada = scene.service.kit, principal_of("ada")
+    kit.policy = policy_with_agent(kit, Action.READ)
+    tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
+    request = await kit.require(bot_header(scene), tenant_id, Action.READ)
+    job = await kit.require_principal(
+        scene.tenant_iri, request.principal, Action.READ, agent=kit.caller_of(request).agent
+    )
+    assert job.agent == principal_of("bot"), "the job's authorisation names the agent"
+    assert kit.authorise(job, scene.book_iri, Action.READ), "read is inside the ceiling"
+    with pytest.raises(Forbidden, match="ceiling"):
+        kit.authorise(job, scene.book_iri, Action.MODIFY)
+    with pytest.raises(Forbidden, match="ceiling"):
+        await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY, agent=principal_of("bot"))
+    with pytest.raises(Forbidden, match="agent"):
+        await kit.require_principal(scene.tenant_iri, ada, Action.READ, agent=principal_of("who"))
+    own = await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY, agent=None)
+    assert own.agent is None, "a job with no agent acts for the principal itself"

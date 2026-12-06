@@ -24,7 +24,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, 
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
-from tests.toy import ADA, TENANT, book_iri, caller, dune, toy_mapper
+from tests.toy import ADA, TENANT, ShelveBooks, book_iri, caller, dune, toy_mapper
 from tests.unit.collaboration.assignees_world import (
     LIBRARIAN,
     NOBODY,
@@ -174,6 +174,43 @@ async def test_a_verb_writes_in_its_trusted_block_and_the_session_does_not(
         "transition": {str(o) for o in status} == {ACCEPTED},
         "assign": assignees == {RITA},
     }[verb], f"the write of {verb} is stored"
+
+
+@pytest.mark.spec(
+    "rp-access",
+    "Access is checked below every surface",
+    "a command an observer queues runs checked",
+)
+async def test_a_command_an_observer_queues_runs_checked_for_the_caller(world) -> None:
+    made, store = world
+    ran: list[bool] = []
+    in_observer: list[bool] = []
+
+    async def comment_then_commit(_command: Activity, work: Work) -> None:
+        await work.collaboration.comment(B, "looks fine")  # commits, so the observer fires
+
+    async def observer_queues_shelve(_activity: Activity, work: Work) -> None:
+        in_observer.append(work.session.guard.is_trusted)
+        await work.send(command(ShelveBooks))
+
+    async def queued_command(command_: Activity, work: Work) -> None:
+        ran.append(work.session.guard.is_trusted)
+        with pytest.raises(Forbidden):  # the reviewer may not modify: the queued write is refused
+            await add_book(command_, work)
+
+    bus = bootstrap(
+        commands={Replace: comment_then_commit, ShelveBooks: queued_command},
+        observers={PostComment: [observer_queues_shelve]},
+        mapper=toy_mapper(),
+    )
+    async with checked(made, store, REVIEWER, on_commit=bus.publish) as (_session, collaboration):
+        await bus.handle(command(Replace), collaboration)
+
+    assert in_observer == [True], "the observer itself runs in its trusted block"
+    assert ran == [False], (
+        "the queued command runs after the observer's block closed, checked for the caller"
+    )
+    assert await stored_by_system(store, NEW) == [], "the refused write stored no book"
 
 
 class SpyGuard(CallerGuard):

@@ -17,10 +17,14 @@ EPO = "http://data.europa.eu/a4g/ontology#"
 
 async def test_a_member_job_reads_the_mapping_that_was_declared(scene: Scene) -> None:
     kit = scene.service.kit
-    librarian = await kit.require_principal(scene.tenant_iri, principal_of(ADA), Action.MODIFY)
+    librarian = await kit.require_principal(
+        scene.tenant_iri, principal_of(ADA), Action.MODIFY, agent=None
+    )
     async with kit.collaboration(librarian) as collaboration:
         await collaboration.prefixes.declare("epo", EPO)
-    authorised = await kit.require_principal(scene.tenant_iri, principal_of(RITA), Action.READ)
+    authorised = await kit.require_principal(
+        scene.tenant_iri, principal_of(RITA), Action.READ, agent=None
+    )
     async with kit.collaboration(authorised) as collaboration:
         mapping = await collaboration.prefixes.mapping()
     assert mapping == {"epo": EPO}, "the member's job gets what was declared"

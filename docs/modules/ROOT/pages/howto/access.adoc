@@ -2,15 +2,18 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _Who may do what?_
 
 Access is checked per tenant and per aggregate, from roles you define, grants and prohibitions
 stored in the tenant's access record, and the caller's verified token. This page shows how to
-define the roles, grant them, what the check answers, and how to add rules of your own on tenant
-writes. The token verifier itself is set up in xref:howto/serve.adoc[Serve the application];
-why access works this way is in xref:architecture/access-control.adoc[Access control and identity].
+define the roles and the service agents, grant them, open a session that checks a caller, what the
+check answers, and how to add rules of your own on tenant writes. The token verifier itself is set
+up in xref:howto/serve.adoc[Serve the application]; why access works this way is in
+xref:architecture/access-control.adoc[Access control and identity]; a new surface of your own
+(a GraphQL resolver, an agent tool) follows
+xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface].
 
 == Define the roles
 
@@ -42,19 +45,201 @@ with this one, a `member` can delete the tenant's aggregates but not the tenant,
 - {role: member, level: tenant, actions: [read, modify, delete]}
 ----
 
-The policy may also carry `agents` (the ceilings of agent principals). The generated file holds
-them as the model states them; a deployment whose agent IRIs differ passes its own `AccessPolicy`,
-or points `rules` at its own policy file in the same form, instead of the generated one. A schema without `rp_policy` and with a hand-written
-roles file beside it still works, with a `deprecated` warning, until 0.35.0
-(xref:howto/generate.adoc#behaviour[the generate page]); `examples/first-api` still passes its
-hand-written `models/library.roles.yaml`.
+A schema without `rp_policy` and with a hand-written roles file beside it still works, with a
+`deprecated` warning, until 0.35.0 (xref:howto/generate.adoc#behaviour[the generate page]);
+`examples/first-api` still passes its hand-written `models/library.roles.yaml`.
 
-`load_role_definitions(path)` reads and validates the file. A malformed entry, an entry with no
-actions, or a role defined twice at one level raises `InvalidRoleDefinition`, which names the
-entry. A `system` role comes from the token's global roles (the `roles_claim`); it is never
-granted. The set of actions is fixed by the toolkit: an application cannot add one. Pass the
-roles to `install_service` as `rules=AccessRules(load_role_definitions(path))`, or as the path
-itself.
+[#policy-file]
+=== The policy file has two forms
+
+The file is one of two shapes, and `load_policy(path)` reads both:
+
+* *A list* holds role definitions only, as above. No agent is named, so a token that names an
+  agent is refused (see <<agents>>).
+* *A mapping* holds the keys `roles` and `agents`, both optional. Any other key is refused.
+
+[source,yaml]
+----
+roles:
+  - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+  - {role: reviewer, level: tenant, actions: [annotate], relation: assignee}
+agents:
+  - {agent: "https://idp.example.org/users/indexer", actions: [read, annotate]}
+----
+
+In the schema this is the `rp_policy` annotation with `roles` and `agents` under `value`;
+`rp-generate` writes the mapping form when `agents` is not empty, and the list form otherwise.
+`install_service(rules=...)` takes the path of the file, an `AccessRules` (no agent is named) or an
+`AccessPolicy` (roles and ceilings together). A deployment whose agent IRIs differ from the model's
+points `rules` at its own file in the same form.
+
+`load_policy(path)` and `load_role_definitions(path)` (which answers the roles of the same file)
+raise `InvalidRoleDefinition`, naming the file and the entry, for a malformed entry, an entry with
+no actions, a role defined twice at one level, a mapping key other than `roles` and `agents`, an
+agent named twice, or a role with `relation` whose actions include `read`. A `system` role comes
+from the token's global roles (the `roles_claim`); it is never granted. The set of actions is fixed
+by the toolkit: an application cannot add one.
+
+A role with `relation: assignee` is held only by a principal named as an assignee of the aggregate
+(see <<assignees>>). It never grants `read`, because a listing hides aggregates before it pages and
+cannot ask who is an assignee of each one. Give `read` through a plain role, as `reviewer` above
+would also hold `reader`.
+
+The condition holds on every surface: a workflow move whose edge names `reviewer`, or a write that
+needs an action only `reviewer` gives, succeeds for an assignee and is refused with 403 for
+another holder of the role, through a REST route and through `kit.caller_session` alike. The
+`Held-Roles` and `Allowed-Actions` headers of a read name the relation role and its actions only for
+an assignee of that aggregate.
+
+[#agents]
+== Limit a service agent
+
+_How do I let a service act for a user with less than the user's rights?_
+
+A token can say that a service acts for a user: its `act` claim (RFC 8693) holds an object whose
+`sub` names the service. The verifier takes the user as the principal, the service as the *agent*
+(`{issuer}/users/{sub}`, minted as the user's IRI is), and leaves the global roles the user's. An
+`act` that is not an object, has no usable `sub` or holds another `act` is a malformed token (401).
+A token without `act` carries no agent and so no ceiling: the identity provider must put `act` on
+every token a service agent uses. The agent's IRI is minted under the verifier's issuer; `act.iss`
+is not read.
+
+The policy file's `agents` list gives each agent a *ceiling*, the actions it may take. The check
+runs the user's step first, then the agent's:
+
+* The user's decision comes first, so a target the user cannot see stays 404 whatever the agent
+  may do. An agent never does more than its user.
+* An agent that the policy does not name is refused (403, "the agent may not act for users"), so
+  a deployment with no `agents` accepts no agent token.
+* An action beyond the ceiling is refused (403). Any action in the ceiling allows `read`.
+* The ceiling bounds every verb that decides for the caller, not only the generic routes: a
+  workflow move and a change of assignees need `modify` in the ceiling, and a move with a comment
+  needs `annotate` too. Creating a tenant needs `modify`, as `modify` at tenant scope creates; it
+  holds on `POST /{tenant_segment}` and for a route of your own that calls
+  `kit.require_tenant_creator(caller)`.
+* A Prohibition is the user's: the ceiling adds no ban and lifts none.
+
+NOTE: A user is the principal, so an agent that needs rights of its own gets them through its
+user's grants, never through a ceiling. A ceiling only removes.
+
+A background job that acts for a request's user through a service passes the agent on:
+`kit.require_principal(tenant, principal, action, agent=caller.agent)`, with the principal and the
+agent taken from the verified request (`kit.caller_of(request)`), never from an incoming message.
+The job is then held to the agent's ceiling as the request was. `agent=` is a required keyword, so a
+job cannot forget it: pass `agent=None` where the job acts for the user alone (a system job, or one
+no service agent starts).
+
+The identity provider must issue the `act` claim. Zitadel, for one, does so only through token
+exchange (RFC 8693), and only after five steps: leave the `oidcTokenExchange` feature on (it is on
+by default), enable impersonation in the instance's security settings (off by default, and it takes
+a moment to apply), give the service user an impersonator membership (`ORG_ADMIN_IMPERSONATOR`),
+allow the token-exchange grant on an OIDC application of the project (an API application answers
+`invalid_client`), and ask for `requested_token_type` JWT, with the scope
+`urn:zitadel:iam:org:project:id:<project>:aud` that puts the project in `aud`, which the verifier
+requires. The toolkit's end-to-end test runs this against Zitadel v4.20.1.
+
+WARNING: An impersonator at the identity provider can obtain a token for any user it may
+impersonate. Here, the ceiling in the policy file is the only bound on what such an agent does:
+name every agent in `agents` with the smallest ceiling it needs.
+
+[#caller-session]
+== Open a session that checks the caller
+
+_How do I read and write for a caller with the same checks the REST routes make?_
+
+A session opened for a caller checks every read that names an aggregate, every listing and every
+commit against the policy, below your code, so a surface of your own cannot forget it. The kit
+opens one in three ways:
+
+[cols="2,3",options="header"]
+|===
+|Call |Use it when
+
+|`kit.caller_session(caller, tenant_id, action)`
+|You hold a verified `VerifiedCaller` and the id of the tenant from a path. It checks that the
+caller may take `action` on the tenant (default `read`; `NotFound` if the tenant is not visible,
+`Forbidden` if it is visible but the action is not permitted), then opens the session. One query
+loads the caller's access.
+
+|`kit.checked_session(caller, access)`
+|You already hold the `CallerAccess` (from `kit.require`, `kit.require_aggregate` or
+`kit.authorise`), so no second query is made.
+
+|`kit.guard(caller, access)`
+|You need the check itself: pass it as `guard=` to a service that takes one, or call
+`guard.may_read(iri)` for a predicate (`kit.readable_by(caller, access)` is that method).
+|===
+
+[source,python]
+----
+async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
+    graph = await session.get_graph(book_iri)  # NotFound or Forbidden if the caller may not read it
+----
+
+What the session then does for the caller:
+
+* A read of an aggregate the caller may not read raises `NotFound` (outside its grants) or
+  `Forbidden` (a Prohibition of `read`), the same refusal order as xref:architecture/access-control.adoc#check[the check].
+* A listing, or a lookup by text, by a caller who may not read the tenant is refused with
+  `Forbidden`. Otherwise it leaves out the aggregates a Prohibition of `read` hides before it counts
+  and pages, and a listing that names its IRIs keeps only those the caller may read.
+* A commit is checked before anything is written: creating needs `modify` on the tenant, replacing
+  needs `modify` on the aggregate, removing needs `delete`. One refusal stops the whole commit and
+  writes nothing, and its message names the action, never an IRI the caller may not read.
+* A principal that holds a role only through a relation (an assignee) is tried a second time with
+  the aggregate's assignees, only when its role needs the relation.
+
+`kit.collaboration(authorised)` opens its session the same way, so the handlers of the message bus
+(`Work.session`, `Work.unit_of_work()`) are checked too: a handler run for a reader that adds a
+book is refused at commit.
+
+[#cascade]
+=== A cascaded delete
+
+When a delete cascades to the parts the removed aggregate owns, each part is a change of its own.
+The whole's `delete` is enough: the part needs no grant of its own. An explicit Prohibition of
+`delete` on the part (or on the tenant) for the caller refuses the whole removal with 403 and
+removes nothing. A Prohibition of `read` on the part does not stop it: the part goes with the whole,
+and nothing about it is named in the answer.
+
+[#system-reach]
+== System reach
+
+_When is it right to open a session that checks nothing?_
+
+A session opened with no guard is *system reach*: every read and write is allowed, and its trace
+span carries `rp.access.reach=system` (a checked session carries `caller`). It is right for code
+that acts for the toolkit or the deployment and not for a request: a migration, the relay, a
+tenant sweep, a background job that has no caller, the publication of incoming events. It is never
+right for a caller's data. `kit.session(tenant, principal)` is the system-reach call, and opening
+`tenancy.tenant_session` without `guard=` is the same: for a caller, use `kit.caller_session`.
+
+The toolkit keeps a few things in system reach on purpose:
+
+* `kit.release_assignees` and `kit.release_assignees_everywhere` (see <<assignees>>); they check no
+  right, so authorise the caller first.
+* The write rules, aggregate validators and delete validators of this page read in system reach: a
+  rule judges integrity (a key held, a referrer in use), so the toolkit's own reads for it are not
+  refused for a hidden aggregate. The reader a rule receives still answers as before: a hidden
+  aggregate looks absent to it. Do not put in a rule's message what the caller must not see.
+* The count of hidden members and holders in a collection's answer (`hidden_count`), which is kept
+  as before.
+
+*Trusted blocks.* The toolkit's own verbs (a comment, a workflow move, taking or dropping work)
+decide on the policy first, then write inside a `trusted` block of the session's guard, and a
+message-bus observer runs in a block named `observe`, since it reacts to a stored fact and not to a
+caller's request. Inside a block the guard checks nothing. Three consequences for your code:
+
+* `Session.guard` is public, because the toolkit's verbs and the bus reach `trusted` through it;
+  your code does not call `.trusted(`. A test of the repository fails when anything outside those
+  files does, but it cannot see a consumer's code: the rule is yours to keep.
+* An observer that awaits `bus.handle(...)` itself runs that command inside the observer's block,
+  so the handler is not checked. Queue it with `Work.send` instead: the bus runs a queued command
+  after the observer's block has closed, under the collaboration's checked session. An observer must
+  not act on a caller's request.
+* `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` check at most the read of
+  one IRI, and `mark_relayed` and `mark_failed` take any activity IRI. They are for toolkit and
+  consumer code, such as a relay; never call them with an IRI that came from a caller's data.
 
 == Grant and prohibit
 
@@ -90,6 +275,7 @@ target or an assignee that is not an IRI answers `InvalidGrant`. Only the new se
 tenant whose stored grants name a role that is no longer defined is not stuck: read the grants,
 drop the grant the error names, and write the set again.
 
+[#assignees]
 *Assignees.* An aggregate under an assignable workflow can name the principals who have the work
 in hand (xref:howto/workflow.adoc#assign-the-work[Assign the work]); the rules below touch your
 grants:
@@ -123,7 +309,7 @@ and who may make a move.
 * In code, `Collaboration.roles_held(iri)` answers them as a set of names. The caller must be able
   to read `iri`: one who may not gets the refusal `Collaboration.thread` gives, `Forbidden` or
   `NotFound`. The schema needs no discussion module.
-* Over HTTP, the read of an aggregate (and of the tenant) answers them in the `Held-Roles` header,
+* Over HTTP, the read of an aggregate answers them in the `Held-Roles` header,
   beside `Allowed-Actions`: the names sorted and separated by commas, as in
   `Held-Roles: editor,reader`. A caller that holds no role, one that acts through direct grants,
   gets the header with an empty value. A refused read carries neither header. The OpenAPI document
@@ -355,8 +541,9 @@ whether a hidden aggregate exists.
 
 The reader answers for the caller of these writes: an HTTP create or replace (the tenant root's
 PUT included), a rename, a workflow transition, a collection edit and a comment. A write with no
-caller behind it reads every class: a message-bus handler, an `on_commit` handler or your own unit
-of work. Then a message of a rule may name a class that the person behind the message cannot
+caller behind it reads every class: an `on_commit` handler, a session of your own opened without a
+guard (<<system-reach>>), or an observer. A message-bus handler run through `kit.collaboration` is
+the caller's and reads as the caller. Then a message of a rule may name a class that the person behind the message cannot
 read. For a comment, the reader judges the comment as any aggregate, not by its thread, so a rule
 may see as unknown a comment that the thread would show.
 
