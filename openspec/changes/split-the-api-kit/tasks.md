@@ -116,7 +116,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-2.1a | planted `kit._x` read; planted run-time `import …kit` | each red, naming module and line |
   | TC-2.1b | `ServiceKit(...)` built by `tests/toy_service.py` | the 32 attributes the same objects' types as before (face test green) |
 
-- [ ] 2.2 `kit_events.py`, `kit_access.py` (D-2), after 2.1. Files: the modules (new), `kit.py`.
+- [x] 2.2 `kit_events.py`, `kit_access.py` (D-2), after 2.1. Files: the modules (new), `kit.py`.
   Test first: `test_receive.py` with `KIT_LOGGER` imported from `kit_events`, red; then green, the
   name unchanged.
 

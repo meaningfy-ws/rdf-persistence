@@ -244,6 +244,8 @@ LAYOUT: tuple[Move, ...] = (
             "assignee_release",
             "kit_wiring",  # split-the-api-kit D-2
             "kit_arguments",  # split-the-api-kit DD-10
+            "kit_events",  # split-the-api-kit D-2
+            "kit_access",  # split-the-api-kit D-2
         ),
     ),
 )

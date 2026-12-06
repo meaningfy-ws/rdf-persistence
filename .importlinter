@@ -507,9 +507,10 @@ layers =
     document_classes
     document_scope
 
-; split-the-api-kit D-4, DD-9: the parts of ServiceKit form a strict chain, the face on top. Task 2.1
-; has the wiring only; `kit_events` and `kit_access` come with 2.2 and 2.3. A part holds the kit as a
-; type hint at most, which `tests/unit/api/test_api_parts.py` checks (no ignored edge here).
+; split-the-api-kit D-4, DD-9: the parts of ServiceKit form a chain, the face on top. `kit_access` and
+; `kit_events` are independent siblings (one layer line). Task 2.3 adds the rest. A part holds the kit
+; as a type hint under TYPE_CHECKING at most: the two ignored edges are those imports, which
+; `tests/unit/api/test_api_parts.py` checks sit under TYPE_CHECKING.
 [importlinter:contract:kit-parts]
 name = the parts of ServiceKit keep their order (split-the-api-kit D-4)
 type = layers
@@ -517,5 +518,9 @@ containers =
     rdf_persistence.api.entrypoints
 layers =
     kit
+    kit_access | kit_events
     kit_wiring
     kit_arguments
+ignore_imports =
+    rdf_persistence.api.entrypoints.kit_access -> rdf_persistence.api.entrypoints.kit
+    rdf_persistence.api.entrypoints.kit_events -> rdf_persistence.api.entrypoints.kit
