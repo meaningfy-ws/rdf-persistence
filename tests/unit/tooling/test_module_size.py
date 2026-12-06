@@ -25,7 +25,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
     "rdf_persistence/api/entrypoints/kit.py": 561,  # split-the-api-kit stage 2: the face of its parts (D-2)
     "rdf_persistence/api/entrypoints/problems.py": 385,
-    "rdf_persistence/api/entrypoints/router.py": 1015,  # the assembly and the reach queries left it (3.2); stage 3 splits the rest
+    "rdf_persistence/api/entrypoints/router.py": 462,  # the assembly, the reach queries (3.2) and the document, reach, workflow and aggregate routes (3.3) left it; 3.4 splits the tenant routes
     "rdf_persistence/api/entrypoints/service.py": 315,
     "rdf_persistence/api/services/aggregates.py": 470,
     "rdf_persistence/api/services/documents.py": 310,

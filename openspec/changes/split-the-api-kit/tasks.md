@@ -162,7 +162,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.2a | `ast-grep` for an `import` inside a function body in `prefix_routes.py` | none |
   | TC-3.2b | `test_public_surface.py` | green; `limited_body.__module__` is `…entrypoints.router` |
 
-- [ ] 3.3 `document_api.py`, `reach_api.py`, `workflow_routes.py`, `aggregate_routes.py` (D-3),
+- [x] 3.3 `document_api.py`, `reach_api.py`, `workflow_routes.py`, `aggregate_routes.py` (D-3),
   after 3.2. Files: the modules, `route_assembly.py`, D-6's `DocumentApi` rows. Test first: the
   edited imports red.
 

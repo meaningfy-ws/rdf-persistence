@@ -1,0 +1,161 @@
+"""The aggregate routes of one type of the schema: listing, read, members, referrers, collections, moves and writes (PD-13).
+
+The routes are built when the service is installed, from the schema as it is then: a class added to the
+model and a restart add its routes. Each route names the action it needs (PD-9); the access check runs
+as a dependency, so a refused request never reaches the route's own code. Writes carry the version
+of what they replace in ``If-Match`` (428 without, 409 when stale).
+
+A listing (``GET /{tenant_segment}/{t}/{rp_path}``) needs ``read`` on the tenant: a permission on one
+aggregate alone lists nothing. It leaves out the aggregates a Prohibition of ``read`` hides from the
+caller, before it counts and pages. It is JSON or JSON-LD, never Turtle (PD-15).
+"""
+
+from http import HTTPMethod
+
+from fastapi import APIRouter, Depends, Request, Response
+from linkml_runtime.linkml_model.meta import ClassDefinition
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+)
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
+from rdf_persistence.api.entrypoints.auth import Gate
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
+from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
+from rdf_persistence.collaboration.services.reference_collections import collection_classes
+from rdf_persistence.schema.services.schema_structure import is_service_written
+
+
+def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's api and documents, its member path and rp_path
+    router: APIRouter,
+    gate: Gate,
+    api: DocumentApi,
+    docs: AggregateOpenApi,
+    member: str,
+    rp_path: str,
+    *,
+    has_collections: bool,
+) -> None:
+    """``GET …/{aggregate_id}/collections`` under ``read`` on the aggregate, as ``referrers`` (DEC-1).
+
+    Only when some served class is a collection (``has_collections``, found once in ``build_router``).
+    """
+    if not has_collections:
+        return
+    as_caller = Depends(gate.caller)
+    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+
+    async def collections(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.collections(request, caller, checked)
+
+    docs.collections().add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
+
+
+def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
+    router: APIRouter,
+    kit: ServiceKit,
+    gate: Gate,
+    rp_path: str,
+    cls: ClassDefinition,
+    *,
+    stored_file: str | None,
+    has_collections: bool,
+    declined_moves: frozenset[str] = frozenset(),
+) -> None:
+    """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
+
+    ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
+    ``declined_moves`` names the classes whose move ``POST`` is left to the consumer.
+    ``has_collections`` is true when some served class is a collection, found once too: every
+    aggregate type then has ``…/{aggregate_id}/collections``.
+    """
+    is_collection = cls.name in collection_classes(kit.view).values()
+    api = DocumentApi(kit, cls, cascades=is_collection)
+    collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
+    member = f"{collection}/{{aggregate_id}}"
+    as_caller = Depends(gate.caller)
+    may_create = Depends(gate.tenant(Action.MODIFY))
+    may_list = Depends(gate.tenant(Action.READ))
+    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+    may_modify = Depends(gate.aggregate(rp_path, Action.MODIFY))
+    may_delete = Depends(gate.aggregate(rp_path, Action.DELETE))
+
+    async def listing(
+        request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_list
+    ) -> Response:
+        return await api.listing(request, caller, access)
+
+    async def create(
+        request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_create
+    ) -> Response:
+        return await api.create(request, caller, access, rp_path)
+
+    async def read(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.read(request, caller, checked.caller_access, checked.checked_target)
+
+    async def members(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.members(request, caller, checked)
+
+    async def referrers(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.referrers(request, caller, checked)
+
+    async def replace(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_modify,
+    ) -> Response:
+        return await api.replace(request, caller, checked.caller_access, checked.checked_target)
+
+    async def remove(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_delete,
+    ) -> Response:
+        return await api.remove(request, caller, checked)
+
+    docs = AggregateOpenApi(
+        kit.view,
+        cls,
+        rp_path,
+        cascades=is_collection,
+        wholes=kit.wholes,
+        write_set=kit.write_set,
+    )
+    docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
+    docs.read().add_to(router, member, HTTPMethod.GET, read)
+    # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
+    if is_collection:
+        docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
+    docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+    # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
+    add_collections_route(router, gate, api, docs, member, rp_path, has_collections=has_collections)
+    # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)
+    add_workflow_routes(
+        router, kit, gate, cls, api, docs, member, rp_path, declined=cls.name in declined_moves
+    )
+    # the consumer writes it through a session (PD-3)
+    if is_service_written(kit.view, cls, stored_file=stored_file):
+        return
+    docs.create().add_to(router, collection, HTTPMethod.POST, create)
+    docs.replace().add_to(router, member, HTTPMethod.PUT, replace)
+    docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)

@@ -545,8 +545,10 @@ ignore_imports =
     rdf_persistence.api.entrypoints.kit_lookup -> rdf_persistence.api.entrypoints.kit
     rdf_persistence.api.entrypoints.kit_collaboration -> rdf_persistence.api.entrypoints.kit
 
-; split-the-api-kit D-4: the parts of the routes; the order grows by task (DD-13), 3.3 and 3.4 add the
-; route modules as they leave `router`.
+; split-the-api-kit D-4: the parts of the routes; the order grows by task (DD-13), 3.4 adds the
+; tenant and transaction modules as they leave `router`. `reach_api` and `workflow_routes` serve the
+; `DocumentApi` they are given and name it for a type only, under `if TYPE_CHECKING:` (D-5's parts test
+; holds both ignored edges to that).
 [importlinter:contract:route-parts]
 name = the parts of the routes keep their order (split-the-api-kit D-4)
 type = layers
@@ -554,5 +556,11 @@ containers =
     rdf_persistence.api.entrypoints
 layers =
     route_assembly
-    router
+    aggregate_routes
+    document_api
+    reach_api | workflow_routes
     reach_queries
+    router
+ignore_imports =
+    rdf_persistence.api.entrypoints.reach_api -> rdf_persistence.api.entrypoints.document_api
+    rdf_persistence.api.entrypoints.workflow_routes -> rdf_persistence.api.entrypoints.document_api

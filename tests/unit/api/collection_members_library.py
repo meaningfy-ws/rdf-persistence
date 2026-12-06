@@ -15,8 +15,8 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, MemberPage
-from rdf_persistence.api.entrypoints.router import DocumentApi
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import TOY_SCHEMA, graph_of
 from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf, principal_of

@@ -616,6 +616,16 @@ accept.
   in 3.3 and 3.4 (DD-13); `router.py` keeps `ServiceKit` at runtime until `DocumentApi` and
   `TenantApi` leave it. Measured: `router.py` 1,015, `route_assembly.py` 88, `reach_queries.py`
   131.
+- **DD-16 (task 3.3, builder, accepted by the lead; a step inside stage 3):** `TenantApi` built
+  its tenant root's `DocumentApi` itself; while `TenantApi` sits in `router.py`, the bottom of
+  `route-parts`, it cannot import `document_api`. For 3.3 only, `TenantApi` takes the root as a
+  `RootDocuments` Protocol and `route_assembly` builds it; nothing outside these two modules uses
+  `TenantApi` or `add_tenant_routes` (toolkit and first consumer read). Task 3.4 moves
+  `TenantApi` to `tenant_routes.py`, above `document_api`, restores `TenantApi(kit)` and drops
+  the Protocol. `DocumentApi._label` moved to `ReachApi` (its one user, `referrers`); the parts
+  call `DocumentApi`'s `_kit`, `_cls`, `_require_stored`, `_response`, `_version_of` (DEC-3, as
+  stage 1's private interfaces; recorded, not renamed). Measured: `router.py` 462,
+  `document_api.py` 265, `reach_api.py` 169, `workflow_routes.py` 135, `aggregate_routes.py` 161.
 
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):
