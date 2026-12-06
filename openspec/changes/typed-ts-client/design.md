@@ -412,6 +412,25 @@ Taken before stage 1, on the re-check of 2026-12-06 against `develop` at `0c742f
   ones. B6's design for the content replace routes it through the same upload as the create, so
   TC-2.3-6 sends `document` unless task 2.0 reads otherwise.
 
+Taken at stage 1's start (task 0.3, 2026-12-06), `develop` at `a24ee6f5f` (B6 stage 1, #902,
+merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
+
+- **DD-5 (owner, 2026-12-06; amends D-2):** GitNexus rates `_toml_entries` HIGH (13 symbols
+  upstream through `read_targets`: every `rp-generate` run, the pytest freshness check at session
+  start, the conformance helper). The owner first chose to re-plan, then chose, among three
+  placements (the CLI only; the TypeScript step; the config reader), to keep
+  `_refuse_client_owner` beside the existing refusals in `_toml_entries`, with an early exit: its
+  first statement returns when no target sets `typescript_client`, so the path of every project
+  without the key is one comparison. Task 1.1 adds TC-1.1-7: `read_targets` on the toy's and the
+  example's `pyproject.toml` gives the same targets before and after the edit (`typescript_client`
+  `False` on each). Rejected: the CLI only (the freshness and conformance readers would accept a
+  misplaced key) and the TypeScript step (a misplaced key found after earlier steps wrote files).
+- **DD-6 (lead, 2026-12-06):** Serena is activated on the stage worktree for wave B; wave A works
+  concurrently in its own worktree (`.worktrees/typed-ts-client-1-a`, a generator input), so its
+  builder reads and edits by absolute path with Read, Grep and Edit, not Serena
+  (`develop/agents.adoc#serena-worktree`). Wave A's commits are cherry-picked onto
+  `feat/typed-ts-client-1`.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

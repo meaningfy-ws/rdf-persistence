@@ -48,7 +48,7 @@ assertion.
 - [x] 0.2 The developer answers Q-B7-1 to Q-B7-5 (lead). Done 2026-12-04: (a) each, in
   `inputs/qa.md`; no DEC or D-n changed. The scenarios of `specs/` signed off by the developer on
   2026-12-06 (`evidence/clarity-gate.md`, § Scenario sign-off).
-- [ ] 0.3 Stage 1 start (lead; [D-2](design.md#d-2), [DD-1](design.md#delivery-decisions)), steps in
+- [x] 0.3 Stage 1 start (lead; [D-2](design.md#d-2), [DD-1](design.md#delivery-decisions)), steps in
   [handover.md](handover.md): no merge to wait for (DD-1);
   list what merged since `0c742fcb0` (B6, search) and re-read only what it touched; re-read
   `config.py` (`_refuse_toolkit_owner`, `_toml_entries`), `steps.py` (`_write_typescript`),
@@ -76,6 +76,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.1-4 | two TypeScript entries, owner A, key on A | accepted |
   | TC-1.1-5 | three TypeScript entries, key on two | `ConfigError` "typescript-client is set on <a>, <b>…: set it on one" |
   | TC-1.1-6 | key absent everywhere | accepted; every target's `typescript_client` is `False` |
+  | TC-1.1-7 | `read_targets` on the toy's and the example's `pyproject.toml` ([DD-5](design.md#delivery-decisions)) | the same targets as before the edit; `_refuse_client_owner` returns at its first statement when no target sets the key |
 
 - [ ] 1.2 The module ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-5). Layer: generator
   (TypeScript step). Files: new `templates/typescript/rp_client.ts.jinja`;
@@ -252,7 +253,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
 
 ## Verification
 
