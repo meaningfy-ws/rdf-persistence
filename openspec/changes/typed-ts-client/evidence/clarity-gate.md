@@ -13,6 +13,8 @@ run 1, 2026-12-04, 8.2/10, fail (fresh reviewer)
 run 2, 2026-12-04, 8.9/10, pass (planner; R-0005)
 fresh reviewer (lead's), 2026-12-04, 8.8/10, pass under R-0005, no blocker; its 5 items, 4 minor
 items and 1 false claim folded in once (below), each checked in the code first; no re-gate
+run 3, 2026-12-06, 8.83/10, pass under R-0005 (fresh reviewer, after the re-check's DD-1 to DD-3;
+§ Re-check and re-score)
 
 ## Scores
 
@@ -74,5 +76,48 @@ R-0005 (the developer's standing rule) accepts 8.8: run 2 at 8.9 and the lead's 
 
 ## Scenario sign-off
 
-Pending: the developer signs off the scenarios of `specs/rp-typescript-client/spec.md` and
-`specs/rp-generation/spec.md` (tasks.md 0.2); the answers to Q-B7-1 to Q-B7-5 are in.
+Signed off by the developer, 2026-12-06 (tasks.md 0.2): the 15 scenarios of
+`specs/rp-typescript-client/spec.md` (12) and `specs/rp-generation/spec.md` (3), presented in four
+groups (typed calls and type agreement; the document and the generator; versions, refusals and
+paging, with DD-2's rule that an offset-paged listing does not compile in `pages`; the B6 families,
+with DD-3's test-only configuration), each accepted as written. The scenario "an offset-paged
+listing does not compile in `pages`" was added after the sign-off as the scenario of that rule,
+which the developer read and accepted in the third group (re-score gap G7).
+
+## Re-check and re-score, 2026-12-06
+
+The PLAN was re-read against `develop` at `0c742fcb0` (B3, B4, B5, B10, split-the-themes stage 1,
+0.35.0 merged; B6 stage 1 and search stage 1 on branches) by a read-only reviewer; its
+decision-level findings were checked in the code by the lead and folded in as
+[DD-1 to DD-4](../design.md#delivery-decisions). DD-1 (stage 1 no longer waits for B6 stage 3) is
+the owner's answer of 2026-12-06. Three revisions changed a decision (DD-1, DD-2, DD-3), so a fresh
+read-only reviewer re-scored the PLAN, given the PLAN files, `specs/` and `inputs/qa.md` only.
+
+run 3, 2026-12-06, 8.83/10, pass under R-0005 (fresh reviewer); no blocker; its gaps folded in once,
+each checked in the code first; no re-run
+
+| Criterion | Weight | Run 3 |
+|---|---|---|
+| Actionability | 0.25 | 9.0 |
+| Specificity | 0.20 | 9.0 |
+| Consistency | 0.15 | 8.5 |
+| Structure | 0.15 | 9.5 |
+| Disambiguation | 0.15 | 8.5 |
+| Reference clarity | 0.10 | 8.0 |
+
+Checklist: fail on 2 (current), 10 (test cases placed), 12 (deep links), each minor; pass on the
+other ten. Minimums for MEDIUM met: 10 anti-patterns, 24 error rows, 3 worked examples.
+
+| # | Severity | Gap (checked) | Fold-in |
+|---|---|---|---|
+| G1 | major | DD-2's `next_offset?: never` holds (golden `Page` has no `next_offset`; `SearchPage`'s is an optional integer), but no positive TC proves `pages` infers `T` over the golden's `allOf` listing pages, and no TC backs the no-`items` refusal | TC-1.4-12 (books listing compiles, yields `BookSummary[]`), TC-1.4-13 (`CollectionPage` refused); D-3 names every refused page and `LookupPage` |
+| G2 | major | DD-3's assignable workflow had no stated way to bind to a toy class | checked: the toy imports `rp_workflow` (`library.yaml:43`); `tests/unit/collaboration/assignees_world.py:146-164` builds the review workflow with `assignable: true` and loads it through `workflows=`; D-7 and TC-2.3-2 cite it; the comment role renamed `commenter` (not `tests/toy.py:71`'s `ASSIGNED_REVIEWER`) |
+| G3 | minor | `Makefile:230`, `test_lanes.py:43-53`/`:609` stale | `Makefile:241-246`; `QUEUED_LANES` `:558`, its test `:593` |
+| G4 | minor | DEC-9 silent on search; RISK-10 out of order | DEC-9 names offset-paged listings and search; RISK-10 after RISK-9 |
+| G5 | minor | `handover.md` dangling; tasks 0.3, 1.6, 2.0, 2.5 without design anchors | `handover.md` written; anchors added |
+| G6 | minor | `:page-checked:`/`:page-quadrant:` and `openspec validate` not in tasks | 1.4, 2.4, 1.6, 2.5 |
+| G7 | minor | the "Listings" refusal had no scenario; TC-2.3-5/-6 order | scenario added; rows reordered |
+
+Not run by the reviewer: `tsc` on the `pages` type (G1 rests on reading; TC-1.4-11 to -13 run it in
+stage 1). The reviewer also flagged task 1.4's size: an open issue in tasks.md, for the stage-1
+lead to split.

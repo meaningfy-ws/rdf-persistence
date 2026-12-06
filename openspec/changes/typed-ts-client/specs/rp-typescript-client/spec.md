@@ -66,13 +66,19 @@ the status and, when the body is an RFC 9457 problem, the `Problem`, for every r
 
 `pages` SHALL yield the items of a cursor-paged listing (a page of `items` with `next_cursor`) one
 page at a time, following `next_cursor` until it is absent, and SHALL throw as `orThrow` does when a
-page is refused. An offset-paged listing without `items` (a thread, an assignment history) SHALL
-not compile as an argument of `pages`.
+page is refused. An offset-paged listing (a thread or an assignment history, without `items`; a
+search page, with `items` and `next_offset`) SHALL not compile as an argument of `pages`.
 
 #### Scenario: five books in pages of two
 - **GIVEN** a tenant of the served toy with five books
 - **WHEN** a client reads its books through `pages` with `limit` 2
 - **THEN** it receives pages of 2, 2 and 1 books, each book once
+
+#### Scenario: an offset-paged listing does not compile in `pages`
+- **GIVEN** the toy's client
+- **WHEN** code passes `pages` a call whose page is offset-paged (no `items`, or `items` with
+  `next_offset`)
+- **THEN** `tsc --strict` fails on it
 
 ### Requirement: Files, threads, assignees and dumps are reached through the client
 

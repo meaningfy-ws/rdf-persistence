@@ -10,15 +10,20 @@ Re-checked on `develop` at `e9d227672` ([inputs/recheck.md](inputs/recheck.md)):
 step writes types only; the toy's OpenAPI document is pinned as a golden
 (`tests/fixtures/library/golden/openapi/openapi.json`, 123 operations). CI's `make
 typecheck-openapi-ts` runs openapi-typescript 7.13.0 and `tsc --strict` on the document it dumps
-live from the toy service (`Makefile:230`), not on the golden; `make typecheck-client` (D-7) is the
+live from the toy service (`Makefile:241-246`), not on the golden; `make typecheck-client` (D-7) is the
 first check that reads the golden. The planner's
 spike (same file, last section) settled four facts the design rests on: openapi-fetch 0.17 filters
 media types by its second type parameter; a required `If-Match` is a required typed header; 85 of
 the 86 schema names the document and the LinkML TypeScript share are the same type (`Page` is not);
 `format: binary` renders as `string`.
 
-B6 and B10 are on `develop` as plans only. This PLAN names what it needs from each (proposal §
-Dependencies); each stage's task 0 re-reads it.
+Re-checked again on `develop` at `0c742fcb0` (2026-12-06), after B3, B4, B5, B10, split-the-themes
+stage 1 and 0.35.0 merged, with B6 stage 1 and search stage 1 on branches; the drift is folded in as
+DD-1 to DD-4 (§ Delivery decisions) and the line anchors below are the new ones. The golden
+document is unchanged since `e9d227672` (74 paths, 123 operations, 117 schemas, `Page` as before);
+B6's "OpenAPI split" splits code modules (`tenant_openapi.py`, `aggregate_openapi.py`), not the
+document, which stays one file at the same path (B6 DD-5, on its branch). B6 stages 2 to 5 and
+search stage 2 are plans; each stage's task 0 re-reads them.
 
 ## Goals / Non-Goals
 
@@ -56,13 +61,14 @@ committed `paths.ts` differs from a fresh run.
 ### D-2
 
 **The key `typescript-client`** (DEC-2). In `rdf_persistence_generation/model/rp_generation.yaml`,
-a slot `typescript_client` beside `toolkit_typescript` (`:1159`): boolean, absent is false, title
+a slot `typescript_client` beside `toolkit_typescript` (`:1162`): boolean, absent is false, title
 "TypeScript client runtime", TOML key `typescript-client`, no `cli_flag` annotation (as
-`toolkit_typescript`, `:1159-1168`: `cli.py:31-33` adds every flagged slot as a value option, and
+`toolkit_typescript`, `:1162-1171`: `cli.py:31-34` adds every flagged slot as a value option, and
 the key relates entries to each other), listed in the target class's slots after
-`toolkit_typescript` (`:31`). `make generate` writes it into
+`toolkit_typescript` (`:32`). `make generate` writes it into
 `GenerationTarget`. `config.py` refuses, before any step runs, in a new `_refuse_client_owner(targets,
-project)` called by `_toml_entries` right after `_refuse_toolkit_owner` (`:198`), with `ConfigError`
+project)` called by `_toml_entries` (`:189`) right after `_refuse_toolkit_owner` (def `:145`, call
+`:207`), with `ConfigError`
 (`exceptions.py:11`), in the wording of the existing refusals:
 
 | Case | Message |
@@ -71,7 +77,7 @@ project)` called by `_toml_entries` right after `_refuse_toolkit_owner` (`:198`)
 | two or more TypeScript entries, key on one without `toolkit-typescript` | `<schema>: typescript-client goes on the entry with toolkit-typescript = true in <project>, whose folder holds rp_service.ts` |
 | key on two entries | `typescript-client is set on <a>, <b> in <project>: set it on one` |
 
-The TypeScript step (`steps.py:263` `_write_typescript`) adds one `GeneratedFile`,
+The TypeScript step (`steps.py:267` `_write_typescript`) adds one `GeneratedFile`,
 `rp_client.ts`, rendered from `templates/typescript/rp_client.ts.jinja`, when the run's target sets
 the key; it is a manifest output like every other file, so `rp-generate --check` reports an edited
 or missing copy. `index.ts` does not export it (an application imports it by path, and a project
@@ -95,7 +101,7 @@ public surface:
 | `orThrow` | `<T>(result: { data?: T; error?: unknown; response: Response }) => T` | returns `data`; on `error`, throws `ApiError(response.status, error)`; a 204 returns `undefined as T` |
 | `versionOf` | `(response: Response) => string` | the `ETag` header as sent (quoted); throws `ApiError(status, undefined)` with message `no ETag on <url>` when absent |
 | `memberIdOf` | `(response: Response) => string` | the last path segment of `Location`, URI-decoded; throws when absent |
-| `pages` | `<T>(call: (cursor: string \| undefined) => Promise<{ data?: { items: T[]; next_cursor?: string }; error?: unknown; response: Response }>) => AsyncGenerator<T[]>` | calls with `undefined`, yields `items`, follows `next_cursor` until absent; an error throws as `orThrow` does. **Only for the cursor-paged listings whose page is `items` plus `next_cursor`** (aggregate and tenant listings, `Page`); a thread (`ThreadPage`, items in `comments`) or an assignment history (`AssignmentPage`, items in `assignments`) is offset-paged (split-the-api-kit D-8) and read call by call with `limit` and `offset`: the type of `call` refuses them at compile time, since their pages have no `items` (error matrix) |
+| `pages` | `<T>(call: (cursor: string \| undefined) => Promise<{ data?: { items: T[]; next_cursor?: string; next_offset?: never }; error?: unknown; response: Response }>) => AsyncGenerator<T[]>` | calls with `undefined`, yields `items`, follows `next_cursor` until absent; an error throws as `orThrow` does. **Only for the cursor-paged listings whose page is `items` plus `next_cursor`** (aggregate and tenant listings, `Page`); a thread (`ThreadPage`, items in `comments`) or an assignment history (`AssignmentPage`, items in `assignments`) is offset-paged (split-the-api-kit D-8) and read call by call with `limit` and `offset`: the type of `call` refuses them at compile time, since their pages have no `items`. The golden's other pages without `items` (`CollectionPage`, `ReferrerPage`, `TransitionPage`) are refused the same way. A search page (`SearchPage`, `items` and `next_offset`, search D-1) is offset-paged too: `next_offset?: never` refuses it (DD-2), so `pages` cannot stop silently after its first page (error matrix). `LookupPage` (`items`, no cursor) is accepted and yields one page. The golden's listing pages are `allOf` `Page` plus `{items: X[]; next_cursor?}` (`BookSummaryPage`), which openapi-typescript renders as an intersection; TC-1.4-12 proves `T` infers as `X` there |
 | `upload` | `(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }` | the init fragment for a multipart call: `body` is the object `{ file, fileName, document }` cast to `never` (never `undefined`: openapi-fetch runs the serializer only for a defined body, `index.mjs:50`), the serializer returns a `FormData` with parts `file` (with its name) and, when `document` is given, `document` (`JSON.stringify(document)` as a `Blob` of type `application/json`); openapi-fetch then leaves `Content-Type` to `fetch`, which sets the boundary (`index.mjs:61-62`); the one cast of `format: binary`. The create (`POST` on a file class) sends both parts; the content replace (`PUT {member}/content`, split-the-api-kit D-7) sends the parts its operation names, which task 2.0 reads: `document` is optional for that reason |
 | `bytesBody` | `(bytes: Blob) => { body: never; bodySerializer: (body: unknown) => Blob; headers: { "Content-Type": string } }` | the init fragment for a raw byte body (a restore): `body` the blob, the serializer returns it, `Content-Type` the blob's type or `application/octet-stream`; a header the caller sets wins over openapi-fetch's JSON default (`index.mjs:59-68`; spike 2 in inputs/recheck.md) |
 
@@ -166,8 +172,9 @@ Each test creates its own tenant, so the files share the server without sharing 
 | `aggregates.test.ts` | create tenant, `POST`, `GET`, `PUT` with `If-Match`, `DELETE` a book | `memberIdOf`, `versionOf`, `orThrow`, the token middleware |
 | `problems.test.ts` | stale `If-Match`; `PUT` without it (sent untyped, `as never`); a missing id; `other`'s `PUT` as `reader`; a body missing `label` | `ApiError` with `status` 409, 428, 404, 403, 422 and `problem.type` the document's |
 | `listing.test.ts` | five books, `GET …/books?limit=2` through `pages`; a filter `genre` | three pages of 2, 2, 1; the filter's count |
-| `discussion.test.ts` | `POST …/{id}/comments`, `GET …/{id}/comments` | the thread holds the comment (B6 D-7) |
-| `assignees.test.ts` | `PUT …/{id}/assignees` with `If-Match`, `GET …/{id}/assignments` | a new `ETag`; the assignment listed |
+| `discussion.test.ts` | `POST …/{id}/comments` as `commenter` (DD-3), `GET …/{id}/comments` | the thread holds the comment (B6 D-7); the create's `Location` is `{member}/comments`, so the test reads the comment from the 201 body, not through `memberIdOf` |
+| `assignees.test.ts` | `PUT …/{id}/assignees` with `If-Match` on a book, under the fixture's assignable review workflow (DD-3), `GET …/{id}/assignments` | a new `ETag`; the assignment listed |
+| `search.test.ts` (only when search is on `develop` at task 2.0, DD-2) | the search route, call by call with `limit` and `offset` | the hits of two pages; `pages` does not accept the call (a `@ts-expect-error` line) |
 | `files.test.ts` | `POST …/scans` through `upload`, `GET …/{id}/content` with `parseAs: "blob"`, `PUT …/{id}/content` through `upload` with `If-Match`, `DELETE` | the bytes read back equal the bytes sent; the file name kept; the replace gives a new `ETag` and the new bytes |
 | `tenant-dump.test.ts` | `GET /libraries/{t}/dump` as blob, `POST /libraries/restore` through `bytesBody` | the restored tenant lists the same books |
 
@@ -196,16 +203,20 @@ toy's full folder will not compile so: the test step copies `web/src/domain/gene
 |---|---|---|
 | `client-deps` | the file target `tests/client/node_modules/.package-lock.json`, rebuilt by `npm ci --prefix tests/client` only when `tests/client/package-lock.json` is newer | prerequisite of the two below |
 | `typecheck-client` | `npx --prefix tests/client openapi-typescript` on the golden document to `tests/client/paths.ts`; `tsc -p tests/client/tsconfig.json --noEmit` | `check-types` |
-| `test-client` | `TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"`: through the queue prefix (`$(PYTEST)`, `Makefile:65`, PD-2) and leaving out quarantined tests (rule 14, `tests/unit/tooling/test_lanes.py:1`); added to `LANES` and `QUEUED_LANES` there, so both rules' tests cover it | `check-all` |
+| `test-client` | `TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"`: through the queue prefix (`$(PYTEST)`, `Makefile:69`, PD-2) and leaving out quarantined tests (rule 14, `tests/unit/tooling/test_lanes.py:1`); added to `LANES` and to the `QUEUED_LANES` literal there (`QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]`, `:558`; its test `:593`: the literal, not `PARALLEL_LANES` at `:43`), so both rules' tests cover it | `check-all` |
 
-`tests/conftest.py` `_MARKERS_BY_DIR` (`:90-108`) gains `DirectoryMarkers("integration/client/",
-("integration", "client"))` before the `integration/network/` row, and `client` joins the declared
-markers; `make test-containers` selects `(integration or e2e) and not client` (`Makefile:250`), so
-no container lane needs Node. `develop/testing.adoc:16-18` names the new folder and its lane.
+`tests/conftest.py` `_MARKERS_BY_DIR` (`:91-109`) gains `DirectoryMarkers("integration/client/",
+("integration", "client"))` before the `integration/network/` row (`:105`), and `client` joins the
+declared markers; `make test-containers` selects `(integration or e2e) and not client`
+(`Makefile:262-264`), so no container lane needs Node. `develop/testing.adoc:19-21` names the new
+folder and its lane.
 `typecheck-ts` filters `rp_client.ts` out of `TOY_TS` (bare `npx tsc` cannot resolve openapi-fetch).
 CI: a job `client` on Node 20 runs `make test-client`; `types` (already on Node 20) gains
 `typecheck-client` through `check-types`. A test in `tests/unit/tooling/test_lanes.py` (the existing
-file) states that both jobs set up Node before they run, as it does for the generator job.
+file) states that both jobs set up Node before they run; it reads `ci.yaml` through
+`_workflow("ci.yaml")`, since the file's `_ci_job` helper reads `nightly.yaml` (`:968-972`). After
+B3 the jobs of `ci.yaml` are style, types (Node 20, `:47-57`), architecture, spec-docs-generation,
+feature-shard, feature and example; `client` joins them.
 
 **The server.** A module-scoped fixture in `tests/integration/client/conftest.py` binds a socket to
 `127.0.0.1` port 0 and starts a thread that builds `ToyService()` (fakes) inside the thread, so the
@@ -213,16 +224,27 @@ fakes and the server share the thread's event loop, then runs `uvicorn.Server(uv
 log_level="warning")).serve(sockets=[sock])`; the fixture waits for `server.started` (10 s ceiling,
 then fails naming the port), yields the base URL and the service, and stops the server after the
 module. Tokens come from
-the toy's own signing, `ToyService.bearer(sub, *global_roles)` (`tests/toy_service.py:294`, which
+the toy's own signing, `ToyService.bearer(sub, *global_roles)` (`tests/toy_service.py:296`, which
 returns the `Authorization` header: the fixture strips its `Bearer ` prefix), for
 three callers passed in `RP_TOKENS`: `owner` (creates the tenants; the toy makes a tenant's creator
-`librarian`, `tests/toy.py:247-248`), `other` (no tenant role until a test grants it one through the
-grants route: `reader` for the 403 case) and `restorer` (the global role the toy's
-`tenant_restorer_roles` names after B6, its DEC-15; task 2.0 reads it). A comment needs the
-`annotate` action: task 2.0 reads which toy role carries it after B5 and B6, and the test grants that
-role to `other`. The Node run is one `subprocess.run(["node", "--test", ...], timeout=120)`; its output is printed on
+`librarian`, `tenant_creator_roles=["*"]`, `tests/toy.py:254-255`), `other` (no tenant role until a
+test grants it one through the grants route: `reader` for the 403 case, `commenter` for the comment)
+and `restorer` (the global role `restorer`). The toy's schema gives none of what three run tests
+need (`tests/fixtures/library/library.yaml:13-31`: no role carries `annotate`, the `review`
+workflow is not assignable, no `tenant_restorer_roles`), and B6 keeps the toy schema as it is
+(its tasks.md, stage 4 preamble). So the fixture builds the service with test-only configuration
+(DD-3), through `ToyService`'s keywords: `rules=` the toy's roles plus a `commenter` (tenant level,
+actions `read` and `annotate`; not `tests/toy.py:71`'s `ASSIGNED_REVIEWER`, which holds `modify`
+for assignees only); `workflows=` the toy's review workflow made assignable, the precedent
+`tests/unit/collaboration/assignees_world.py:146-164` (`assignable_review()`: the review workflow
+with `assignable: true`, written to a folder and loaded from it), so a book, under the review
+workflow, gets B6's `PUT …/assignees` (the toy schema imports `rp_workflow`, `library.yaml:43`, B6
+D-7's condition); and `tenant_restorer_roles=["restorer"]` in the service's settings, through the
+`ToyService` keyword B6 stage 5 adds for its TC-5.3a, or, if it adds none, a keyword of the same
+name task 2.1 adds (`tests/toy_service.py:245-255` copies the settings). The Node run is one
+`subprocess.run(["node", "--test", ...], timeout=120)`; its output is printed on
 failure. Without `node` or `npx` on `PATH` the tests fail with "install Node 20 or later", as
-`test_generated_artefacts.py:155` does. `uvicorn` joins the development group of `pyproject.toml`
+`test_generated_artefacts.py:170` does. `uvicorn` joins the development group of `pyproject.toml`
 (P-0008; the example already uses it).
 
 ### D-8
@@ -232,7 +254,7 @@ TypeScript with typed calls?" (D-1's pipeline, a create-read-replace, a refusal,
 upload, the CI freshness line), and `reference/typescript.adoc` answering "What does the generated
 TypeScript hold?" (the types, `rp_service.ts`, `rp_client.ts` export by export as D-3, the key);
 both questions added to `questions.adoc`. `howto/generate.adoc` gains the key's row; `develop/testing.adoc` the client lane (D-7);
-`architecture/generation.adoc:448-462` (the list of configuration refusals, today four) gains the
+`architecture/generation.adoc:469-478` (the list of configuration refusals, today four) gains the
 three refusals of D-2;
 `architecture/api.adoc`'s path table row "Client code" names the client. CHANGELOG: the key,
 `rp-openapi`, the module.
@@ -241,13 +263,13 @@ three refusals of D-2;
 
 **Order inside the stages.** Stage 1 builds everything that needs no new route: the key, the module,
 `rp-openapi`, the type lane, `make test-client` with the conformance test (so stage 1's PR runs it
-in the `client` job), on the golden document as B6 stage 3 leaves it. Stage 2 adds the server, the
+in the `client` job), on the golden document as `develop` holds it when the stage starts (DD-1). Stage 2 adds the server, the
 run tests (the B6 families need B6 stage 5) and the docs.
 
 ## Algorithm / approach
 
 Each task starts from its failing test (TC tables in tasks.md). Generator tasks follow the
-`toolkit-typescript` precedent (`config.py:140-170`, `steps.py:236-296`) and run `make generate` in
+`toolkit-typescript` precedent (`config.py:145-187`, `steps.py:236-301`) and run `make generate` in
 the builder's own worktree.
 
 **Worked example, a stale write** (stage 2, `problems.test.ts`). Client A and client B read book
@@ -294,6 +316,8 @@ carry `// @ts-expect-error`; `tsc` fails if any of them compiles.
 | A read without `ETag`; a create without `Location` | `versionOf`, `memberIdOf` | `ApiError` naming the URL |
 | `pages` meets an error on page n | `pages` | throws as `orThrow`; pages before n were yielded |
 | `pages` given a thread or assignment listing (`comments`/`assignments`, offset-paged) | `tsc`: the page type has no `items` | compile error; read those listings with `limit` and `offset` (D-3) |
+| `pages` given a search listing (`items` and `next_offset`, offset-paged) | `tsc`: `next_offset?: never` in `call`'s page type (DD-2) | compile error; read it with `limit` and `offset` |
+| The toy lacks a role, workflow or setting a run test needs | the fixture (DD-3) | test-only `rules=`, `workflows=`, `tenant_restorer_roles`; the toy schema unchanged |
 | A content replace with a stale or missing `If-Match` | the service (split-the-api-kit D-7) | `ApiError` 409 / 428 through `orThrow` |
 | The consumer's `paths.ts` older than its served document | runtime 404, 422 or a missing field | the how-to's CI line diffs a fresh run (RISK-6) |
 | openapi-fetch at another major than the header's | the consumer's `tsc` | header and how-to name the tested version (RISK-1) |
@@ -341,17 +365,52 @@ accept.
   another event loop than uvicorn's). Likelihood low; impact a red `client` job. Mitigation: a
   socket bound before start, the service built inside the server's thread (D-7), the start
   ceiling, one server per module, the run's timeout.
-- **RISK-8** B3 renames or reshapes the CI lanes before stage 2. Likelihood medium; impact the job
-  and target names here. Mitigation: stage 2's task 0 re-reads `ci.yaml`, the `Makefile` and
-  `develop/testing.adoc` and folds the names into D-7.
+- **RISK-8** B3 renames or reshapes the CI lanes before stage 2. Closed: B3 merged on 2026-12-05;
+  its job and lane names are folded into D-7 (DD-4).
 - **RISK-9** The review's figure (about 5,700 lines of the consumer's services replaced) overstates
   what a client replaces: the archived closure note counted the consumer's own calling layer at about
   430 lines plus tests, server side. Likelihood high; impact expectations only. Mitigation: the EPIC
   promises typed calls, not a line count; the consumer measures its own adoption. Accepted.
+- **RISK-10** B6 or search lands on `develop` while stage 1 is open (DD-1). Likelihood high; impact
+  a rebase over regenerated manifests and a golden with more operations and components, so the
+  conformance count moves. Mitigation: after each rebase the lead runs `make generate` and `make
+  typecheck-client` once; the PR states the count at its merge base. Accepted by the owner
+  (2026-12-06).
 
 ## Delivery decisions
 
-(none)
+Taken before stage 1, on the re-check of 2026-12-06 against `develop` at `0c742fcb0`.
+
+- **DD-1 (owner, 2026-12-06; changes proposal § Dependencies and D-9):** stage 1 no longer waits
+  for B6 stage 3. Reason: B6 stage 3 changes the golden by two descriptions (its task 3.5); its
+  files (the API route and OpenAPI modules) are not stage 1's; the golden stays one document at
+  `tests/fixtures/library/golden/openapi/openapi.json`, refreshed by `make refresh-served-golden`
+  (`Makefile:173-175`, B6 DD-5). Stage 1 types the golden `develop` holds; RISK-10.
+- **DD-2 (lead; changes D-3's `pages` and DEC-9's run families):** search (B13) adds `SearchPage`
+  (`items`, `next_offset`, offset-paged; `feat/search-1`, `rp_api_entrypoints.yaml:250-261`). The
+  former `call` type accepted it, and `pages` would stop after page 1 without an error. `pages`'s
+  page type gains `next_offset?: never`. TC-1.4-11 proves the refusal at the type level once
+  `SearchPage` is in the golden (until then the misuse line is a hand-written page type with
+  `next_offset`). Search is a run family only if it is on `develop` at task 2.0
+  (`search.test.ts`, D-6). B6 DD-1 moves the search route into B6 stage 3 if search merges first.
+- **DD-3 (lead; changes D-7's server and TC-2.3-1, -2, -5):** the toy has no role carrying
+  `annotate`, no assignable workflow and no `tenant_restorer_roles` (`library.yaml:13-31`;
+  `tests/toy.py:250-257`). The fixture supplies them as test-only configuration through
+  `ToyService`'s `rules=` and `workflows=` (`tests/toy_service.py:229,239`; the assignable review
+  workflow as `tests/unit/collaboration/assignees_world.py:146-164` builds it) and a
+  `tenant_restorer_roles` keyword, not by editing the toy schema: that would change the golden, the
+  generated TypeScript and every toy test for a client test's sake, and B6 keeps the schema as it
+  is.
+- **DD-4 (lead; facts only, no decision changed):** B3 is merged (RISK-8 closed; `ci.yaml` job names
+  in D-7; the CI test reads `_workflow("ci.yaml")`); `QUEUED_LANES` is a literal; the scenario map
+  is generated from `@pytest.mark.spec` markers (`make scenario-map`, `make check-map
+  CHANGE=typed-ts-client`, `develop/testing.adoc:159-185`), not written by hand; B10 left the
+  TypeScript step's behaviour and the manifest inputs as they were (`manifest.py:99-104`), and the
+  new generator parts import no library module, inside its DEC-1 line; 0.35.0
+  (`PrincipalIris`, the one-carrier rule) changes no TypeScript a component shares, so the
+  85-of-86 count holds by inspection (task 1.4 runs it); the line anchors throughout are the new
+  ones. B6's design for the content replace routes it through the same upload as the create, so
+  TC-2.3-6 sends `document` unless task 2.0 reads otherwise.
 
 ## Open Questions
 

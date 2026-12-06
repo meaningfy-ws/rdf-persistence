@@ -1,4 +1,4 @@
-> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`; task gate
@@ -21,20 +21,21 @@ and `uv sync` for it, not the builder.
 own pytest file (`uv run pytest tests/integration/client/test_typescript_client.py`), which is the
 whole of `make test-client`'s folder; that is its narrow check, not a full lane.
 
-**Scenario map.** `tests/audit/scenario-map.csv` is strict (`make check-map`): every new pytest
-test gets its row; each ADDED scenario of `specs/` is named by at least one row. Builders list their
-new test ids; the lead adds the rows at each stage's close. The Node tests are named through the
-pytest test that runs them (D-7).
+**Scenario map** (DD-4). The map is generated from `@pytest.mark.spec` markers and never edited by
+hand (`develop/testing.adoc:159-185`): each builder marks its new pytest tests with the scenario
+they prove; the lead runs `make scenario-map` and `make check-map CHANGE=typed-ts-client` at each
+stage's close, which fails while an ADDED scenario of `specs/` has no test. The Node tests are named
+through the pytest test that runs them (D-7).
 
 **Tests moved or rewritten** (each still runs in CI in the lane named):
 
 | Test | Change | Lane | Still proves |
 |---|---|---|---|
 | `make typecheck-ts` | `rp_client.ts` filtered out of `TOY_TS` (1.4) | CI "types" | every other toy TypeScript file compiles strictly |
-| `tests/generator/integration/test_generated_artefacts.py::test_the_fresh_typescript_compiles_strictly` (`:158-161`, bare `npx tsc` over the fresh toy's `domain/generated/*.ts`) | its file list leaves out `rp_client.ts` (1.4); reason: bare `tsc` cannot resolve openapi-fetch; `rp_client.ts` is compiled by `make typecheck-client` | generator (nightly), CI "generator" | every other freshly generated toy file compiles strictly |
-| `tests/generator/unit/test_typescript_toolkit_owner.py::test_without_a_toolkit_the_domain_render_is_the_committed_domain_tree` (`:189-195`, `render()` against the committed `*.ts`) | `committed` leaves out `rp_client.ts` (1.4); reason: the step, not `render()`, adds it (D-2) | generator | `render()` equals every committed domain file it writes |
+| `tests/generator/integration/test_generated_artefacts.py::test_the_fresh_typescript_compiles_strictly` (`:176-180`, bare `npx tsc` over the fresh toy's `domain/generated/*.ts`) | its file list leaves out `rp_client.ts` (1.4); reason: bare `tsc` cannot resolve openapi-fetch; `rp_client.ts` is compiled by `make typecheck-client` | generator (nightly), CI "generator" | every other freshly generated toy file compiles strictly |
+| `tests/generator/unit/test_typescript_toolkit_owner.py::test_without_a_toolkit_the_domain_render_is_the_committed_domain_tree` (`:200-207`, `render()` against the committed `*.ts`) | `committed` leaves out `rp_client.ts` (1.4); reason: the step, not `render()`, adds it (D-2) | generator | `render()` equals every committed domain file it writes |
 | `make typecheck-openapi-ts` | unchanged; `typecheck-client` runs beside it | CI "types" | the live document renders and compiles |
-| `tests/generator/unit/test_ext_typescript.py::test_the_output_equals_the_committed_tree` (`:36-37`) | unchanged, and still passes: it runs the TypeScript step on the toy's target (`run_toy(TYPESCRIPT_STEP, …)`, `:23-24`), so once the toy sets the key the step writes `rp_client.ts` and the committed tree holds it too (1.4 commits it); `assert_matches_toy` compares the two file sets (`golden.py:142-151`) | generator | the step's whole output equals the committed toy tree, `rp_client.ts` included |
+| `tests/generator/unit/test_ext_typescript.py::test_the_output_equals_the_committed_tree` (`:40`) | unchanged, and still passes: it runs the TypeScript step on the toy's target (`run_toy(TYPESCRIPT_STEP, …)`, `:28`), so once the toy sets the key the step writes `rp_client.ts` and the committed tree holds it too (1.4 commits it); `assert_matches_toy` compares the two file sets (`golden.py:143-154`) | generator | the step's whole output equals the committed toy tree, `rp_client.ts` included |
 
 No test is removed; the two edits above narrow a file list by one named file and keep every
 assertion.
@@ -45,14 +46,16 @@ assertion.
   [evidence/clarity-gate.md](evidence/clarity-gate.md) (planner, 2026-12-04). Accept: gate at or
   above 8.8 (R-0005, the developer's standing rule that accepts 8.8 in place of 9).
 - [x] 0.2 The developer answers Q-B7-1 to Q-B7-5 (lead). Done 2026-12-04: (a) each, in
-  `inputs/qa.md`; no DEC or D-n changed. Still open under this task: the developer's sign-off of
-  the scenarios in `specs/`, recorded in `evidence/clarity-gate.md` before stage 1 is briefed.
-- [ ] 0.3 Stage 1 start (lead): confirm B10 stage 1 (`rdf_persistence_generation/
-  library_interface.py`) and B6 stage 3 are on `develop`; re-read `config.py` (`_refuse_toolkit_owner`,
-  `_toml_entries`), `steps.py` (`_write_typescript`), `extensions/typescript.py` (`SERVICE_MODULE`,
-  `_clashes`) by symbol and fold line drift into D-2; `make reindex`; GitNexus impact on
-  `_write_typescript` and `_toml_entries`. Accept: facts hold or are folded in; a HIGH or CRITICAL
-  impact goes to the developer.
+  `inputs/qa.md`; no DEC or D-n changed. The scenarios of `specs/` signed off by the developer on
+  2026-12-06 (`evidence/clarity-gate.md`, § Scenario sign-off).
+- [ ] 0.3 Stage 1 start (lead; [D-2](design.md#d-2), [DD-1](design.md#delivery-decisions)), steps in
+  [handover.md](handover.md): no merge to wait for (DD-1);
+  list what merged since `0c742fcb0` (B6, search) and re-read only what it touched; re-read
+  `config.py` (`_refuse_toolkit_owner`, `_toml_entries`), `steps.py` (`_write_typescript`),
+  `extensions/typescript.py` (`SERVICE_MODULE`, `_clashes`) by symbol and fold line drift into D-2;
+  ask the coordinator for the reindex slot, `make reindex`; GitNexus impact on `_write_typescript`
+  and `_toml_entries`. Accept: facts hold or are folded in; a HIGH or CRITICAL impact goes to the
+  developer.
 
 ## 1. Stage 1: the module, the dump and the type lane
 
@@ -114,12 +117,13 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   `@ts-expect-error` cases of design § Worked examples, plus a correct create-read-replace);
   `Makefile` (`client-deps`, `typecheck-client` in `check-types`, `test-client` in `check-all`
   with D-7's recipe, `test-containers` adds `and not client`, `TOY_TS` filters `rp_client.ts`);
-  `tests/unit/tooling/test_lanes.py` (`test-client` in `LANES` and `QUEUED_LANES`); `tests/conftest.py`
+  `tests/unit/tooling/test_lanes.py` (`test-client` in `LANES` and in the `QUEUED_LANES` literal,
+  not in `PARALLEL_LANES`, D-7); `tests/conftest.py`
   (the `integration/client/` row and the `client` marker, D-7); the two tests of "Tests moved or
   rewritten"; new `tests/integration/client/test_typescript_client.py` with
   `test_each_component_is_the_linkml_type_of_its_name` and the Node guard; new
   `tests/unit/tooling/test_client_pin.py` (`OPENAPI_FETCH_PIN` equals the lock's `openapi-fetch`);
-  `develop/testing.adoc:16-18` (the lane). Test first: TC-1.4-1, the first red check, because it
+  `develop/testing.adoc:19-21` (the lane; move its `:page-checked:`). Test first: TC-1.4-1, the first red check, because it
   proves D-7's module layout on the real toy folder; if it fails on module resolution rather than
   on the missing target, apply D-7's fallback (copy into `tests/client/gen/`) and tell the lead.
   Accept: table green; `make check-types` and `make test-client` green.
@@ -136,38 +140,50 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4-8 | `make test-containers` selection (`pytest --collect-only -m "(integration or e2e) and not client"`) | collects nothing under `tests/integration/client/` |
   | TC-1.4-9 | `make client-deps` twice, lock unchanged | the second run does not call `npm ci` |
   | TC-1.4-10 | `test_lanes.py` with `test-client` in `LANES` and `QUEUED_LANES` | `test_lane_selection_excludes_quarantine[test-client]` and `test_every_queued_recipe_line_runs_pytest_through_the_queue[test-client]` pass; each fails if the recipe drops `$(NOT_QUARANTINE)` or the queue prefix (edit undone) |
+  | TC-1.4-11 | `misuse.ts`: `pages` given a call whose page has `items` and `next_offset` (`SearchPage` from `paths` once the golden holds it, else a page type written in the file) | `@ts-expect-error` holds (DD-2) |
+  | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`BookSummaryPage`, an `allOf` intersection) | compiles; the yielded type is assignable to `BookSummary[]` (an assignment to a declared variable) |
+  | TC-1.4-13 | `misuse.ts`: `pages` given a call whose page has no `items` (a collection-members listing, `CollectionPage`) | `@ts-expect-error` holds |
 
 - [ ] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
-  tooling. Files: `.github/workflows/ci.yaml` (job "types" gains nothing but the target's
-  prerequisite, which `check-types` pulls; a new job `client`: checkout, the repository's setup
-  action, Node 20 with npm cache on `tests/client/package-lock.json`, `make test-client`); its test
-  in `tests/unit/tooling/test_lanes.py`. Test first: TC-1.5-1 red. Accept: green.
+  tooling. Files: `.github/workflows/ci.yaml` (job "types", `:47-57`, gains nothing but the
+  target's prerequisite, which `check-types` pulls; a new job `client`: checkout, the repository's
+  setup action, Node 20 with npm cache on `tests/client/package-lock.json`, `make test-client`); its
+  test in `tests/unit/tooling/test_lanes.py`, reading the file through `_workflow("ci.yaml")` (the
+  `_ci_job` helper reads `nightly.yaml`, `:968-972`). Test first: TC-1.5-1 red. Accept: green.
 
   | ID | Input | Expected |
   |---|---|---|
   | TC-1.5-1 | `ci.yaml` job `client` | sets up Node 20 before it runs `make test-client` |
   | TC-1.5-2 | `ci.yaml` job `types` | still sets up Node 20 before `make check-types` |
 
-- [ ] 1.6 Stage close (lead): `make check-all`; scenario-map rows for 1.1 to 1.5; CHANGELOG
-  `[Unreleased]` (the key, `rp-openapi`); PR.
+- [ ] 1.6 Stage close (lead; [D-7](design.md#d-7), [DD-1](design.md#delivery-decisions)): rebase
+  on `develop`; if B6 or search merged during the stage, `make generate` and `make
+  typecheck-client` once (RISK-10); `make check-all`; `make scenario-map` and `make check-map
+  CHANGE=typed-ts-client` (stage 1's scenarios); `openspec validate typed-ts-client --strict`;
+  CHANGELOG `[Unreleased]` (the key, `rp-openapi`); the conformance count at the merge base in the
+  PR body; PR.
 
 ## 2. Stage 2: proved against the served toy, and the docs
 
 Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files). Wave D: 2.4.
 
-- [ ] 2.0 Stage 2 start (lead): confirm B6 stage 5 and B3 are on `develop`; read the merged golden
+- [ ] 2.0 Stage 2 start (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
+  DD-2, DD-3): confirm B6 stage 5 is on `develop`; read the merged golden
   document's upload (`POST` on a file class), content read, content replace (`PUT {member}/content`:
-  which parts its body names; if it takes no `document` part, `upload` is called without one, D-3),
-  dump and restore operations and the comment and assignee bodies; amend D-3's `upload`/`bytesBody`
-  and D-6 where they differ (RISK-4); re-read
-  `ci.yaml`, the `Makefile` lanes and `develop/testing.adoc` and fold B3's names into D-7 (RISK-8);
-  refresh the golden-driven `paths.ts` (`make typecheck-client`). Accept: D-3, D-6, D-7 match
-  `develop`.
+  which parts its body names; B6's design routes it through the create's upload, so `document` is
+  expected, D-3, DD-4), dump and restore operations and the comment and assignee bodies; amend D-3's
+  `upload`/`bytesBody` and D-6 where they differ (RISK-4); for DD-3, confirm B6 mounts `PUT
+  …/assignees` for a book once the review workflow is loaded assignable
+  (`assignees_world.assignable_review()`), and whether B6 stage 5 gave `ToyService` a
+  `tenant_restorer_roles` keyword; for DD-2, whether search is on `develop` (then
+  `search.test.ts` joins 2.3); refresh the golden-driven `paths.ts` (`make typecheck-client`).
+  Accept: D-3, D-6, D-7 match `develop`.
 
 - [ ] 2.1 The server and the run ([D-7](design.md#d-7), DEC-7). Layer: tests. Files:
   `pyproject.toml` (`uvicorn` in the dev group; the lead locks and syncs);
   `tests/integration/client/conftest.py` (the loopback server fixture of D-7, the three callers'
-  tokens); `tests/integration/client/test_typescript_client.py` gains
+  tokens, the test-only `rules=`, `workflows=` and `tenant_restorer_roles` of DD-3);
+  `tests/toy_service.py` only if B6 stage 5 gave it no `tenant_restorer_roles` keyword; `tests/integration/client/test_typescript_client.py` gains
   `test_the_client_runs_against_the_toy` (compiles with `tsc -p tests/client/tsconfig.json` to
   `tests/client/out/`, runs `node --test tests/client/out/client/run/` with `RP_BASE_URL` and
   `RP_TOKENS`, prints the output on failure); `tests/client/run/aggregates.test.ts`. Test first:
@@ -194,31 +210,38 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   | TC-2.2-7 | `pages` over a listing filtered `genre=FICTION` (two of five) | one page of 2 |
 
 - [ ] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
-  Files: `tests/client/run/{discussion, assignees, files, tenant-dump}.test.ts`. Accept: table
-  green.
+  Files: `tests/client/run/{discussion, assignees, files, tenant-dump}.test.ts`, and
+  `search.test.ts` when search is on `develop` (DD-2). Accept: table green.
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-2.3-1 | `owner` grants `other` the role carrying `annotate` (task 2.0); `other` posts a comment on a book; `owner` reads the thread | the thread holds it |
-  | TC-2.3-2 | set assignees with `If-Match`, read the assignments | a new `ETag`; the principal listed |
+  | TC-2.3-1 | `owner` grants `other` the fixture's `commenter` (`annotate`, DD-3); `other` posts a comment on a book; `owner` reads the thread | 201 with the comment in the body; the thread holds it |
+  | TC-2.3-2 | on a book, under the fixture's assignable review workflow (DD-3), set assignees with `If-Match`, read the assignments | a new `ETag`; the principal listed |
   | TC-2.3-3 | `upload` 256 bytes as `scan.pdf` with `{scan_of}`, read the content as blob | 201; the bytes equal; `Content-Type` `application/pdf` |
   | TC-2.3-4 | delete the scan with its `ETag` | 204; a content read is `ApiError` 404 |
-  | TC-2.3-6 | replace a scan's content through `upload` (with or without `document`, per task 2.0) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
-  | TC-2.3-5 | dump a tenant with two books as blob; restore it through `bytesBody` as `restorer` | 201; the new tenant lists the two books |
+  | TC-2.3-5 | dump a tenant with two books as blob; restore it through `bytesBody` as `restorer` (`tenant_restorer_roles=["restorer"]`, DD-3) | 201; the new tenant lists the two books |
+  | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
+  | TC-2.3-7 | only when search is on `develop` (DD-2): three matching books, search with `limit=2`, then with `offset` the first page's `next_offset` | pages of 2 and 1; no `next_offset` on the last |
 
 - [ ] 2.4 Docs ([D-8](design.md#d-8)). Layer: docs. Files: new
   `docs/modules/ROOT/pages/howto/typescript-client.adoc`, `reference/typescript.adoc`;
-  `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`; the nav; CHANGELOG. Accept: `make
+  `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`; the nav; CHANGELOG. New pages
+  carry `:page-quadrant:` and `:page-checked:`; edited pages move `:page-checked:`. Accept: `make
   check-docs` green; every snippet's calls exist in the toy's `paths.ts` (the how-to's code is a
   tagged region of `tests/client/types/misuse.ts`'s correct half, included, not copied).
 
-- [ ] 2.5 Stage close (lead): `make check-all`; scenario-map rows; the consumer trace (D-12): one
+- [ ] 2.5 Stage close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
+  `openspec validate typed-ts-client --strict`; `make scenario-map` and `make check-map
+  CHANGE=typed-ts-client` (every ADDED scenario); the consumer trace (D-12): one
   line in the PR body for the first consumer's change to name `typed-ts-client`; PR.
 
 ## Open issues (R-0012)
 
 - [x] Q-B7-1 to Q-B7-5: answered (a) each by the developer, 2026-12-04 (`inputs/qa.md`).
-- [ ] The scenario sign-off (task 0.2). Why: build waits for the developer's reading of `specs/`.
+- [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06.
+- [ ] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
+  lead may split it into the Node project and `typecheck-client` (TC-1.4-1, -2, -9, -11 to -13) and
+  the lanes and conformance (the rest), one after the other (handover.md).
 - [ ] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
   known-difference list is empty. Why: the list is the one place the two renderings disagree.
 - [ ] Readable call names (operation ids set by the router): only if a consumer asks. Why:
@@ -229,7 +252,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
 
 ## Verification
 
