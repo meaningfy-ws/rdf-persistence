@@ -246,6 +246,7 @@ class ToyService:
         refusal_problems: Sequence[type[BaseModel]] = (),
         signing_key: SigningKey | None = None,
         declined_moves: Iterable[str] = (),
+        declined_routes: Iterable[str] = (),
         rules: AccessRules | AccessPolicy | Path | None = None,
     ) -> None:
         self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
@@ -295,6 +296,7 @@ class ToyService:
             toolkit=toolkit,
             refusal_problems=refusal_problems,
             declined_moves=declined_moves,
+            declined_routes=declined_routes,
         )
 
     def client(self) -> httpx.AsyncClient:

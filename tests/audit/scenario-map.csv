@@ -2349,6 +2349,8 @@ tests/unit/api/test_contract.py::test_the_context_route_answers_the_media_type_i
 tests/unit/api/test_contract.py::test_the_delete_of_a_refusing_class_documents_the_in_use_problem,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the contract,high,marker
 tests/unit/api/test_contract.py::test_the_refusing_toy_keeps_to_its_document_on_create,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,medium,marker; part
 tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario,rp-service-api,The contract is published,the service keeps to its document,high,marker
+tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,requirement,rp-service-api,A misspelt family,,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_another_book_is_the_sequel_of_is_still_deleted,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_that_refers_to_the_author_refuses_its_deletion,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the in-use problem,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_comment_on_the_author_goes_with_it,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
