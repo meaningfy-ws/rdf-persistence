@@ -125,21 +125,7 @@ A call returns `data` or `error`, never throws for a refusal. `orThrow` turns an
 
 [source,typescript]
 ----
-import { ApiError, orThrow, versionOf } from "./domain/generated/rp_client";
-
-try {
-  orThrow(await api.PUT("/libraries/{t}/books/{aggregate_id}", {
-    params: { path: { t, aggregate_id: id }, header: { "If-Match": staleVersion } },
-    body: { label: "Dune Messiah" },
-  }));
-} catch (error) {
-  if (error instanceof ApiError && error.status === 409) {
-    // someone else replaced the book: read it again and retry
-    console.log(error.problem?.type);
-  } else {
-    throw error;
-  }
-}
+include::example$client-run/problems.test.ts[tag=refusal,indent=0]
 ----
 
 A refusal that is not a problem document, such as a proxy's error page, still gives an `ApiError`

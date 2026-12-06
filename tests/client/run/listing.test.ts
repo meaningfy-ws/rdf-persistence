@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import type { paths } from "../paths.js";
 import {
+  ApiError,
   createRpClient,
   memberIdOf,
   orThrow,
@@ -73,4 +74,22 @@ test("a filtered listing is one page of the matches", async () => {
     sizes.push(items.length);
   }
   assert.deepEqual(sizes, [2], "the two fiction books are one page");
+});
+
+test("a refused page ends the loop with an ApiError and its problem", async () => {
+  const { t } = await tenantWithFiveBooks();
+  await assert.rejects(
+    async () => {
+      for await (const _items of pages((cursor) =>
+        owner.GET("/libraries/{t}/books", {
+          // a cursor the service never gave
+          params: { path: { t }, query: { limit: 2, cursor: cursor ?? "forged", fields: ["label"] } },
+        }),
+      )) {
+        // the first page is refused: nothing to read
+      }
+    },
+    (error: unknown) => error instanceof ApiError && error.status === 400 && error.problem !== undefined,
+    "a forged cursor is a 400 ApiError carrying a problem",
+  );
 });

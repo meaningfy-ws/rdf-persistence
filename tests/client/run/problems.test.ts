@@ -14,6 +14,8 @@ import {
 const baseUrl = process.env.RP_BASE_URL as string;
 const tokens = JSON.parse(process.env.RP_TOKENS as string) as Record<string, string>;
 
+const principals = JSON.parse(process.env.RP_PRINCIPALS as string) as Record<string, string>;
+
 const owner = createRpClient<paths>({ baseUrl, token: () => tokens.owner });
 const other = createRpClient<paths>({ baseUrl, token: () => tokens.other });
 
@@ -32,8 +34,12 @@ async function tenantWithBook(label = "Dune") {
   return { t, member: { t, aggregate_id: memberIdOf(created.response) } };
 }
 
-function refusedWith(status: number) {
-  return (error: unknown) => error instanceof ApiError && error.status === status;
+/** An `ApiError` of this status whose problem document has the type `.../problems/<kind>`. */
+function refusedWith(status: number, kind: string) {
+  return (error: unknown) =>
+    error instanceof ApiError &&
+    error.status === status &&
+    error.problem?.type.endsWith(`problems/${kind}`) === true;
 }
 
 test("a write with a stale version is a 409 and the first writer's label stands", async () => {
@@ -50,19 +56,26 @@ test("a write with a stale version is a 409 and the first writer's label stands"
   });
   orThrow(won);
 
-  const lost = await owner.PUT(route, {
-    params: { path: member, header: { "If-Match": versionOf(second.response) } },
-    body: { label: "Second writer" },
-  });
   let caught: unknown;
+  // tag::refusal[]
   try {
-    orThrow(lost);
+    orThrow(
+      await owner.PUT(route, {
+        params: { path: member, header: { "If-Match": versionOf(second.response) } },
+        body: { label: "Second writer" },
+      }),
+    );
   } catch (error) {
-    caught = error;
+    if (error instanceof ApiError && error.status === 409) {
+      // someone else replaced the book: read it again and retry
+      console.log(error.problem?.type);
+      caught = error;
+    } else {
+      throw error;
+    }
   }
-  assert.ok(refusedWith(409)(caught), "the stale write is a 409 ApiError");
-  const problem = (caught as ApiError).problem;
-  assert.ok(problem?.type.endsWith("problems/conflict"), `the problem type is the conflict IRI: ${problem?.type}`);
+  // end::refusal[]
+  assert.ok(refusedWith(409, "conflict")(caught), "the stale write is a 409 conflict problem");
 
   const fresh = await owner.GET(route, { params: { path: member } });
   assert.equal(orThrow(fresh).label, "First writer", "a fresh read has the first writer's label");
@@ -74,7 +87,7 @@ test("a replace without If-Match is a 428", async () => {
     params: { path: member } as never,
     body: { label: "No version" },
   });
-  assert.throws(() => orThrow(refused), refusedWith(428), "no If-Match is a 428");
+  assert.throws(() => orThrow(refused), refusedWith(428, "precondition-required"), "no If-Match is a 428 problem");
 });
 
 test("a read of an id never created is a 404 with a problem", async () => {
@@ -82,11 +95,7 @@ test("a read of an id never created is a 404 with a problem", async () => {
   const gone = await owner.GET("/libraries/{t}/books/{aggregate_id}", {
     params: { path: { t, aggregate_id: "never-created" } },
   });
-  assert.throws(
-    () => orThrow(gone),
-    (error: unknown) => refusedWith(404)(error) && (error as ApiError).problem !== undefined,
-    "an unknown id is a 404 carrying a problem",
-  );
+  assert.throws(() => orThrow(gone), refusedWith(404, "not-found"), "an unknown id is a 404 problem");
 });
 
 test("a reader who replaces a book is a 403", async () => {
@@ -96,8 +105,8 @@ test("a reader who replaces a book is a 403", async () => {
   const grants = orThrow(held);
   const librarian = (grants.grants ?? []).find((grant) => grant.role === "librarian");
   assert.ok(librarian, "the creator holds the librarian role in the tenant");
-  const assignee = librarian.assignee.replace(/owner$/, "other");
-  assert.notEqual(assignee, librarian.assignee, "the other caller's principal is derived from the owner's");
+  const assignee = principals.other;
+  assert.ok(assignee, "the fixture gives the other caller's principal");
 
   const granted = await owner.PUT("/libraries/{t}/grants", {
     params: { path: { t }, header: { "If-Match": versionOf(held.response) } },
@@ -111,7 +120,7 @@ test("a reader who replaces a book is a 403", async () => {
     params: { path: member, header: { "If-Match": versionOf(read.response) } },
     body: { label: `${book.label} (edited)` },
   });
-  assert.throws(() => orThrow(refused), refusedWith(403), "a reader's replace is a 403");
+  assert.throws(() => orThrow(refused), refusedWith(403, "forbidden"), "a reader's replace is a 403 problem");
 });
 
 test("a book without a label is a 422", async () => {
@@ -120,5 +129,5 @@ test("a book without a label is a 422", async () => {
     params: { path: { t } },
     body: {} as never,
   });
-  assert.throws(() => orThrow(refused), refusedWith(422), "a book with no label is a 422");
+  assert.throws(() => orThrow(refused), refusedWith(422, "invalid-body"), "a book with no label is a 422 problem");
 });

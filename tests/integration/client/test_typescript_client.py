@@ -17,12 +17,14 @@ from tests.integration.client.conftest import RunningToy
 ROOT = Path(__file__).parents[3]
 CLIENT = ROOT / "tests" / "client"
 OUT = CLIENT / "out"
-RUN_TIMEOUT = 120  # seconds, the one `node --test` call (D-7)
+RUN_TIMEOUT = (
+    60  # seconds, the one `node --test` call (D-7); under the test's 120 s limit (pytest.ini)
+)
 GOLDEN = ROOT / "tests" / "fixtures" / "library" / "golden" / "openapi" / "openapi.json"
 GENERATED = ROOT / "tests" / "fixtures" / "library" / "web" / "src" / "domain" / "generated"
 PATHS = CLIENT / "paths.ts"
 CONFORMANCE = CLIENT / "types" / "conformance.gen.ts"
-TIMEOUT = 110  # seconds, under the 120 s test timeout
+TIMEOUT = 110  # seconds, one npx or tsc call, under the 120 s test timeout
 
 # Names whose component and generated types differ, each with its reason; a new entry is a decision.
 KNOWN_DIFFERENCES: dict[str, str] = {}
@@ -137,6 +139,7 @@ def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
         **os.environ,
         "RP_BASE_URL": toy_server.base_url,
         "RP_TOKENS": json.dumps(toy_server.tokens),
+        "RP_PRINCIPALS": json.dumps(toy_server.principals),
     }
     try:
         done = subprocess.run(
@@ -150,6 +153,13 @@ def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
         )
     except FileNotFoundError:
         pytest.fail("node is not on PATH: install Node 20 or later to run the client tests")
+    except subprocess.TimeoutExpired as expired:
+        partial = "".join(
+            part.decode(errors="replace") if isinstance(part, bytes) else part or ""
+            for part in (expired.stdout, expired.stderr)
+        )
+        print(partial)
+        pytest.fail(f"node --test timed out after {RUN_TIMEOUT} s; its partial output is above")
     output = done.stdout + done.stderr
     if done.returncode != 0:
         print(output)

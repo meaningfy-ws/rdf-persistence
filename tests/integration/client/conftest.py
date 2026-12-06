@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import pytest
 import uvicorn
 
-from tests.toy_service import ToyService
+from tests.toy_service import ToyService, principal_of
 
 START_CEILING_SECONDS = 10.0
 POLL_SECONDS = 0.01  # the server thread's own poll of `server.started`
@@ -30,10 +30,27 @@ class RunningToy:
     tokens: dict[str, str]
     stop: "threading.Event" = field(repr=False)
     thread: threading.Thread = field(repr=False)
+    principals: dict[str, str] = field(default_factory=dict)
+    errors: list[BaseException] = field(default_factory=list, repr=False)
 
     def shutdown(self) -> None:
         self.stop.set()
-        self.thread.join(timeout=START_CEILING_SECONDS)
+        join_or_fail(self.thread)
+        if self.errors:
+            pytest.fail(f"the toy server thread raised {describe(self.errors[0])}")
+
+
+def describe(error: BaseException) -> str:
+    return f"{type(error).__name__}: {error}"
+
+
+def join_or_fail(thread: threading.Thread) -> None:
+    """Wait for the server thread; a thread still alive afterwards is a failure naming it."""
+    thread.join(timeout=START_CEILING_SECONDS)
+    if thread.is_alive():
+        pytest.fail(
+            f"the toy server thread {thread.name!r} is still alive {START_CEILING_SECONDS} s after stop"
+        )
 
 
 def token_of(service: ToyService, sub: str, *global_roles: str) -> str:
@@ -64,12 +81,23 @@ def start_toy(ceiling: float = START_CEILING_SECONDS) -> RunningToy:
         server.should_exit = True
         await task
 
-    thread = threading.Thread(target=lambda: asyncio.run(serve()), daemon=True)
+    errors: list[BaseException] = []
+
+    def run() -> None:
+        try:
+            asyncio.run(serve())
+        except Exception as error:  # noqa: BLE001 - carried to the caller, who fails naming it
+            errors.append(error)
+            started.set()  # wake the caller at once
+
+    thread = threading.Thread(target=run, daemon=True)
     thread.start()
-    if not started.wait(ceiling):
+    if not started.wait(ceiling) or errors:
         stop.set()
-        thread.join(timeout=START_CEILING_SECONDS)  # it must be gone before the socket is closed
+        join_or_fail(thread)  # it must be gone before the socket is closed; alive is a failure
         sock.close()
+        if errors:
+            pytest.fail(f"the toy server thread raised {describe(errors[0])}")
         pytest.fail(f"the toy server did not start on 127.0.0.1:{port} within {ceiling} s")
     service = built[0]
     return RunningToy(
@@ -78,6 +106,8 @@ def start_toy(ceiling: float = START_CEILING_SECONDS) -> RunningToy:
         tokens={caller: token_of(service, caller) for caller in CALLERS},
         stop=stop,
         thread=thread,
+        principals={caller: principal_of(caller) for caller in CALLERS},
+        errors=errors,
     )
 
 
