@@ -100,13 +100,41 @@ is no application.
 A module that connects to its stores when it is imported fails here, in a build that has no
 stores. So the command names a small module of its own, `dump_app.py` above, that builds the
 application over the toolkit's in-memory fakes (see xref:howto/test.adoc[Test the service]) with
-the same `install_service` arguments as the real one, so the document is the same. The toy
-library's `app.py` is such a module: `settings` and `verifier` first, then the application.
+the same `install_service` arguments as the real one, so the document is the same. Put it beside
+your `pyproject.toml` as `dump_app.py`; `settings` and `verifier` stand for the ones your real
+module builds, which connect to nothing when created:
 
 [source,python]
 ----
-include::example$toy-library/app.py[tags=setup;service,indent=0]
+# dump_app.py
+from pathlib import Path
+
+from fastapi import FastAPI
+from library.domain import generated
+
+from rdf_persistence import install_service
+from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore
+
+from library.settings import settings, verifier  # your own: the same values as the real service
+
+app = FastAPI()
+install_service(
+    app,
+    schema=Path("models/library.yaml"),
+    generated=generated,
+    store=FakeStore(),
+    files=FakeFileStore(),
+    identity=FakeIdentity(),
+    verifier=verifier,
+    settings=settings,
+    migrations=Path("migrations"),
+    rules=Path("library/domain/generated/library.roles.yaml"),
+    workflows=[Path("library/domain/generated/workflows/review.workflow.yaml")],
+)
 ----
+
+The toy library's `app.py` is a worked example of such a module: it builds `settings` and
+`verifier`, then the application, over the same fakes.
 
 `install_service` is the toolkit's one call that adds the routes of the model to a FastAPI
 application; its arguments (the schema, the generated package, the stores, the settings) decide
@@ -138,12 +166,20 @@ version, so the diff is the check that `paths.ts` is not older than the service.
 == Make the client
 
 The snippets below are one file's worth of code. Each function declares what it takes and imports
-come first. The import paths are relative to the file: adjust them to where you put it
-(`rp_client` is the generated client, `paths` the file of step 3).
+come first. The imports are written for a file in `web/src/`, with the generated client from step 1 and the
+`paths` file from step 3; adjust the paths to where you put yours.
 
 [source,typescript]
 ----
-include::example$client-types/misuse.ts[tag=imports,indent=0]
+import {
+  ApiError,
+  createRpClient,
+  memberIdOf,
+  orThrow,
+  pages,
+  versionOf,
+} from "./domain/generated/rp_client.js";
+import type { paths } from "./api/paths.js";
 ----
 
 The front end builds one client over the `paths` type, with a function that gives the bearer

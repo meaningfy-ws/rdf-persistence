@@ -1,7 +1,6 @@
 // Compile-time checks of the typed client over the toy's served document (typed-ts-client D-7).
 // Nothing here runs: `tsc` must accept the correct calls and must refuse each line marked
 // `@ts-expect-error` (an unused directive is itself an error).
-// tag::imports[]
 import {
   ApiError,
   createRpClient,
@@ -11,7 +10,6 @@ import {
   versionOf,
 } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
 import type { paths } from "../paths.js";
-// end::imports[]
 import type { components } from "../paths.js";
 
 type Book = components["schemas"]["Book"];
@@ -40,19 +38,21 @@ export async function createReadReplace(t: string): Promise<string> {
     params: { path: { t } },
     body: { label: "A book" },
   });
+  orThrow(created);
   const id = memberIdOf(created.response);
 
   const read = await api.GET("/libraries/{t}/books/{aggregate_id}", {
     params: { path: { t, aggregate_id: id } },
   });
   const book = orThrow(read);
-  await api.PUT("/libraries/{t}/books/{aggregate_id}", {
+  const replaced = await api.PUT("/libraries/{t}/books/{aggregate_id}", {
     params: {
       path: { t, aggregate_id: id },
       header: { "If-Match": versionOf(read.response) },
     },
     body: { label: `${book.label} (edited)` },
   });
+  orThrow(replaced);
   return id;
 }
 // end::create-read-replace[]
