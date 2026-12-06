@@ -10,6 +10,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Search by words on the Catalogue** (`search`, stage 1, D-1 to D-5, D-7). The slot annotation
+  `rp_search`: a class's search slots are its lookup slots plus the slots it marks, and generation
+  refuses a mark on the identifier, an owned part, an unlisted or a non-string slot.
+  `Catalogue.search(SearchPlan) -> SearchHits` answers the roots whose search slots hold every word,
+  ignoring case, optionally in one language, those whose labels hold every word first, with no
+  total and no hidden count; `SparqlCatalogue` answers it with one query and `GuardedCatalogue`
+  adds the caller's hidden graphs before paging. The service `Searches`
+  (`api/services/search.py`) checks the request (at most 8 words, a window of 1,000) and labels
+  the hits as lookup does. `testkit.search_conformance` runs the scenarios against any Catalogue.
+  The kit call and the REST route come in stage 2. Nothing changes for a model that marks no slot
+  `rp_search`.
+
 ### Changed
 - **`Documents` holds only its face** (`split-the-api-kit`, stage 1): it stays in
   `rdf_persistence.api.services.documents` with every public member and signature; its bodies
