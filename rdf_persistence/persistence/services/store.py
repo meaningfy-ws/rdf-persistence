@@ -4,12 +4,13 @@ Every method is async. SPARQL text arrives already built from ``domain.sparql``.
 a Fuseki database, named as in ``services.iris``.
 """
 
+from collections.abc import Iterable
 from contextlib import AbstractContextManager
 from typing import Protocol
 
 from opentelemetry.trace import Span, SpanKind
 from rdflib import Graph, URIRef
-from rdflib.query import Result
+from rdflib.query import Result, ResultRow
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
@@ -109,6 +110,11 @@ class ToolkitStore:
 
     async def list_datasets(self) -> list[str]:
         return await self._store.list_datasets()
+
+
+def result_rows(result: Iterable[object]) -> list[ResultRow]:
+    """The rows of a ``SELECT`` answer: what ``query`` returns, without anything that is no row."""
+    return [row for row in result if isinstance(row, ResultRow)]
 
 
 def system_name_of(store: object) -> str:

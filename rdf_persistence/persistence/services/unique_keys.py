@@ -12,7 +12,6 @@ from collections.abc import Iterable, Sequence
 
 from rdflib import RDF, BNode, Literal, URIRef
 from rdflib.namespace import XSD
-from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import InvalidBody, KeyConflict
 from rdf_persistence.core.domain.generated.rp_core import AggregateKey, KeyDuplicate
@@ -30,6 +29,7 @@ from rdf_persistence.core.domain.sparql import (
     value_patterns,
     value_variables,
 )
+from rdf_persistence.persistence.services.store import result_rows
 from rdf_persistence.schema.services import vocabulary as v
 
 # One claimed value is held by an aggregate other than the excluded roots (PD-7). The value comes
@@ -182,14 +182,13 @@ def duplicates(key: AggregateKey, rows: Iterable[object]) -> list[KeyDuplicate]:
             key_values=[str(row[n]) for n in range(len(key.key_predicates))],
             key_roots=sorted(str(row.key_roots).split(_ROOTS_SEPARATOR)),
         )
-        for row in rows
-        if isinstance(row, ResultRow)
+        for row in result_rows(rows)
     ]
 
 
 def held(claims: Sequence[KeyClaim], rows: Iterable[object]) -> list[KeyClaim]:
     """The claims whose index (``?claim``) the ``rows`` of a ``diagnosis`` answer hold."""
-    return [claims[int(row.claim)] for row in rows if isinstance(row, ResultRow)]
+    return [claims[int(row.claim)] for row in result_rows(rows)]
 
 
 def key_conflict(claims: Iterable[KeyClaim], *, within_commit: bool) -> KeyConflict:

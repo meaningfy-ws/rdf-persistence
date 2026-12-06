@@ -12,7 +12,12 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
 )
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
-from rdf_persistence.persistence.services.store import ToolkitStore, TracedStore, system_name_of
+from rdf_persistence.persistence.services.store import (
+    ToolkitStore,
+    TracedStore,
+    result_rows,
+    system_name_of,
+)
 from rdf_persistence.testkit import FakeStore, assert_isomorphic
 from tests.spans import assert_no_text_in_spans
 
@@ -27,6 +32,13 @@ async def store() -> ToolkitStore:
     fake = FakeStore()
     await fake.create_dataset(DATASET)
     return ToolkitStore(fake)
+
+
+async def test_result_rows_keeps_the_rows_of_a_select_and_nothing_else(store):
+    await store.update(DATASET, f"INSERT DATA {{ GRAPH <{GRAPH}> {{ <{GRAPH}> <{GRAPH}> 1 }} }}")
+    text = f"SELECT ?o WHERE {{ GRAPH <{GRAPH}> {{ ?s ?p ?o }} }}"
+    assert [int(row.o) for row in result_rows(await store.query(DATASET, text))] == [1]
+    assert result_rows([True, ("not", "a", "row")]) == [], "an ASK answer or a triple is no row"
 
 
 async def test_a_query_the_store_finds_malformed_is_a_sparql_error_that_hides_the_text(store):

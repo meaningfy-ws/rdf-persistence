@@ -10,6 +10,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- `persistence.services.store.result_rows`: the rows of a `SELECT` answer, the one row filter of
+  the services outside the session's parts.
+
 ### Changed
 - `write_request.HOLDS_TOKEN` and `Ledger.holds` are removed; `at_version` builds the same pattern.
 - `Ledger.removed` is a read-only property (the roots of `removed_graphs()`), and the ledger keeps

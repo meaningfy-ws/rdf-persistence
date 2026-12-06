@@ -12,7 +12,7 @@ from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     count,
-    fill,
+    fill_terms,
     fragment,
     join,
     order_by,
@@ -77,12 +77,10 @@ def lookup_query(registry: URIRef, plan: LookupPlan) -> str:
     Raises:
         SparqlError: An IRI of the plan could change the meaning of the text around it.
     """
-    return fill(
+    return fill_terms(
         _LOOKUP,
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
+        v.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         branches=_branches(plan),
         key=_key(plan),

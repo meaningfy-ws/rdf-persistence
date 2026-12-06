@@ -19,7 +19,9 @@ from rdf_persistence.core.domain.sparql import (
     Triple,
     count,
     fill,
+    fill_terms,
     fragment,
+    fragment_terms,
     join,
     term,
     term_list,
@@ -127,15 +129,13 @@ def discovery_query(
     Raises:
         SparqlError: A whole or a link is not a safe IRI, or ``limit`` is not a count.
     """
-    return fill(
+    return fill_terms(
         _DISCOVERY,
+        v.registry_terms(registry),
         wholes=join(term(w) for w in sorted(set(wholes))),
         links=link_pairs(links),
         p_version=term(v.VERSION),
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         limit=count(limit + 1),
     )
 
@@ -160,14 +160,12 @@ def late_part_roots_query(
     """The diagnosis of a refused delete: the ``?root`` among ``roots`` that has a part outside
     ``removed``, one ``SELECT`` for all the roots (session-and-converter-structure PD-2). A plain
     join: the caller chooses the root to name."""
-    return fill(
+    return fill_terms(
         _LATE_PART_ROOTS,
+        v.registry_terms(registry),
         roots=join(term(r) for r in sorted(set(roots))),
         links=link_pairs(links),
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         removed=term_list(sorted(set(removed))),
     )
 
@@ -199,14 +197,12 @@ def no_late_part_guard(
     a graph outside ``removed`` (the graphs the request drops), i.e. no part was written after
     discovery (PD-7). One guard serves every root, so its size is linear in the roots and the
     graphs (D-11). Its variables end in ``n``, the guard's index."""
-    return fragment(
+    return fragment_terms(
         _NO_LATE_PART,
+        v.registry_terms(registry),
         links=link_pairs(links),
         roots=join(term(r) for r in sorted(set(roots))),
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         removed=term_list(sorted(set(removed))),
         n=count(n),
     )

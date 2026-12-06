@@ -22,6 +22,7 @@ from rdf_persistence.core.domain.sparql import (
     count,
     fill_terms,
     fragment,
+    fragment_terms,
     join,
     term,
     term_list,
@@ -109,13 +110,11 @@ def referrers_pattern(
     iri: URIRef, registry: URIRef, dependent_records: DependentRecords, n: SparqlTerm
 ) -> SparqlTerm:
     """The pattern of the aggregates that refer to ``iri``, its variables ending in ``n``."""
-    return fragment(
+    return fragment_terms(
         _REFERRERS,
+        v.registry_terms(registry),
         iri=term(iri),
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         rdf_type=term(RDF.type),
         dependents=_without_dependent_records(dependent_records, n),
         n=n,
