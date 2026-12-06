@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -16,10 +16,17 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
-*What breaks.* Only deep imports of the testkit's fakes and of the test-control modules' inner
-names. Every name imported from `rdf_persistence.testkit`, and every name in a test-control tool's
-`+__all__+`, is unchanged.
+*What breaks.*
 
+* `rp-generate` no longer reads hand-written roles and workflow files (deprecated since 0.33.0). A
+  root schema without `rp_policy` or `rp_workflows` gets no roles or workflow files written and
+  none in its reference, with no warning: the `*.roles.yaml` or `*.workflow.yaml` beside it are
+  ignored.
+* `rdf_persistence.schema.services.schema_structure.iri_types` and `.aggregate_keys` are gone
+  (deprecated since 0.33.0): the deep import raises `AttributeError`.
+* Deep imports of the testkit's fakes and of the test-control modules' inner names. Every name
+  imported from `rdf_persistence.testkit`, and every name in a test-control tool's `+__all__+`, is
+  unchanged.
 * `rdf_persistence.testkit.fakes` keeps `FAKE_DATABASE`, `FAKE_TENANT`, `FAKE_PRINCIPAL` and
   `fake_session`. `FakeStore` moved to `rdf_persistence.testkit.fake_store`; `FakeFileStore` and
   `FakeIdentity` to `rdf_persistence.testkit.fake_ports`; `FakeAggregateReader` to
@@ -31,10 +38,24 @@ names. Every name imported from `rdf_persistence.testkit`, and every name in a t
   The deprecated shims `rdf_persistence.testkit.{run_queue,selection_data,changed_tests}` re-export
   only `+__all__+`.
 
-*What to do.* Import the fakes from `rdf_persistence.testkit`. Import a test-control name in a
-tool's `+__all__+` from the tool, and any other moved name from its new module.
+*What to do.*
 
-*How to check.* Run your tests: an import of a moved deep path fails with `ImportError`.
+* Move each hand-written roles or workflow file's content into the root schema's `rp_policy` or
+  `rp_workflows` (xref:howto/generate.adoc#behaviour[Roles and workflows in the model]), delete
+  the file, and pass the files `rp-generate` writes to the service.
+* If your generator root imports the root `rp-uml2linkml` converts (a wrapper that adds imports
+  such as `rdf_persistence/model/rp_prefixes`), drop any step that copied `rp_policy` and
+  `rp_workflows` onto the wrapper: `rp-generate` now reads them from the converted root. Keep them
+  on one schema only.
+* If you cast `Iris(settings)` to pass it as `iris=` to `JwksTokenVerifier`, drop the cast: `Iris`
+  now satisfies `PrincipalIris`, which `rdf_persistence` exports.
+* Import `iri_types` and `aggregate_keys` with `from rdf_persistence import …`.
+* Import the fakes from `rdf_persistence.testkit`. Import a test-control name in a tool's
+  `+__all__+` from the tool, and any other moved name from its new module.
+
+*How to check.* `rp-generate` runs green and writes `<root name>.roles.yaml` and the workflow
+files into the Python folder. Your strict type check passes with no cast on `Iris`. Run your tests:
+an import of a moved deep path fails with `ImportError` or `AttributeError`.
 
 [#v0-34-0]
 == 0.34.0
@@ -97,7 +118,7 @@ it answers 403.
   hand-written files are read, with a warning, until 0.35.0 (<<v0-34-0>>). A schema with both the
   annotation and the file fails the run, naming both.
 
-*Known issue, open:* https://github.com/meaningfy-ws/rdf-persistence/issues/871[#871]. If your
+*Known issue, fixed in the next release (<<unreleased>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/871[#871]. If your
 `rp-generate` root is a schema of your own that imports the converted root, `rp-generate` fails
 the hard rule `behaviour`: `rp_policy is on the module <converted>: put it on the root schema
 <yours>`. Until it is fixed, generate from the converted root, or move the two annotations onto
@@ -194,7 +215,7 @@ with the test-control tools from their new package: no `FutureWarning` names an 
 schemas in your LinkML files and regenerate. Change each deep import the changelog lists, or import
 the name from `rdf_persistence`.
 
-*Known issue, open:* https://github.com/meaningfy-ws/rdf-persistence/issues/872[#872]. Under
+*Known issue, fixed in the next release (<<unreleased>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/872[#872]. Under
 strict mypy, `iris=Iris(settings)` fails: `Iris` does not satisfy `PrincipalIris` as typed, and
 `PrincipalIris` is not exported from `rdf_persistence`. Until it is fixed, write
 `iris=cast(PrincipalIris, Iris(settings))` with

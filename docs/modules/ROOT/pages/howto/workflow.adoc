@@ -1,7 +1,7 @@
 = Give a resource a workflow
-:description: How to define a workflow in a file, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
+:description: How to define a workflow in the schema's rp_workflows annotation, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
@@ -53,10 +53,9 @@ annotations:
 (xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]). The service
 reads the generated file; never edit it. The fields below are those of the item and of the file.
 
-*Hand-written files (deprecated).* A workflow written by hand as `*.workflow.yaml`, beside the
-schema or in its `workflows/` folder, is still read when the schema has no `rp_workflows`, with a
-`deprecated` warning, until 0.35.0. Move the content into the annotation; with both, the run fails
-naming the annotation and the file.
+*Hand-written files (removed in 0.35.0).* A workflow written by hand as `*.workflow.yaml`, beside
+the schema or in its `workflows/` folder, is no longer read by `rp-generate`. Move the content into
+the annotation and delete the file; with both, the run fails naming the annotation and the file.
 
 [cols="1,3",options="header"]
 |===

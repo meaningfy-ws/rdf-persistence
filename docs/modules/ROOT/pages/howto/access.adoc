@@ -45,9 +45,8 @@ with this one, a `member` can delete the tenant's aggregates but not the tenant,
 - {role: member, level: tenant, actions: [read, modify, delete]}
 ----
 
-A schema without `rp_policy` and with a hand-written roles file beside it still works, with a
-`deprecated` warning, until 0.35.0 (xref:howto/generate.adoc#behaviour[the generate page]);
-`examples/first-api` still passes its hand-written `models/library.roles.yaml`.
+Since 0.35.0 `rp-generate` no longer reads a hand-written roles file beside the schema
+(xref:howto/generate.adoc#behaviour[the generate page]).
 
 [#policy-file]
 === The policy file has two forms

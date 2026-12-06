@@ -8,15 +8,15 @@ background. Each task edits manifest inputs: its builder works in its own worktr
 
 ## 1. Stage 1
 
-- [ ] 1.1 #871: the annotations are read from the one carrier (D-1); wrapper-root fixture (a root
+- [x] 1.1 #871: the annotations are read from the one carrier (D-1); wrapper-root fixture (a root
   importing the converted root and `rdf_persistence/model/rp_prefixes`), two-carrier refusals.
-- [ ] 1.2 #872: `principal_template` required with its default; `PrincipalIris` exported; a strict
+- [x] 1.2 #872: the protocol's `principal_template` typed `str | None`; `PrincipalIris` exported; a strict
   mypy check of the documented call, red before (D-2).
-- [ ] 1.3 #869: the hand-written roles and workflow read path removed, a leftover file refused
-  (D-3); the `schema_structure` shim removed (D-4).
+- [x] 1.3 #869: the hand-written roles and workflow read path removed, a file without the annotation ignored, one beside it
+  still refused (D-3); the `schema_structure` shim removed (D-4).
 - [ ] 1.4 Lead: CHANGELOG `[Unreleased]` (Fixed: #871, #872; BREAKING / Removed: #869); the
-  how-tos (access, generate, workflow) and `architecture/generation.adoc` say the files are no
-  longer read; the upgrade notes get a 0.35.0 entry naming each consumer step; close the
+  how-tos (access, generate, workflow), `architecture/generation.adoc` and the first-api tutorial
+  (its example now uses `rp_policy`) say the files are no longer read; the upgrade notes get a 0.35.0 entry naming each consumer step; close the
   `split-the-themes` todo on the shim.
 - [ ] 1.5 Lead: rebase on develop; `make check-all`, `make check-spec`, `make check-docs`; PR text
   to the owner.

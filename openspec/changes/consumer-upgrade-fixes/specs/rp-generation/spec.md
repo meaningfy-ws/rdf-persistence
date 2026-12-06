@@ -12,9 +12,10 @@ schema and the roles, as the service does at start; a refusal SHALL fail the run
 annotation and the element, and nothing SHALL be written. The written files SHALL be outputs of the
 manifest. Each annotation SHALL be read from the root schema, or, when the root schema does not
 carry it, from the one module of the target's own schemas that does; with two schemas carrying one
-annotation, with a value of the wrong form, with two workflows of one name, or with a hand-written
-roles or workflow file beside the root schema (a file the target's own manifest records as an
-output is not hand-written), the run SHALL fail naming them. A hand-written file SHALL NOT be read.
+annotation, with a value of the wrong form, with two workflows of one name, or with an annotation
+and a hand-written file of the same kind beside the root schema (a file the target's own manifest
+records as an output is not hand-written), the run SHALL fail naming them. A hand-written roles or
+workflow file SHALL NOT be read; without the annotation of its kind it SHALL be ignored.
 A target whose schemas carry neither annotation SHALL write neither file.
 
 #### Scenario: a schema with roles and a workflow
@@ -85,8 +86,7 @@ initial state and every transition labelled by its roles.
 - **GIVEN** a root schema with neither annotation, a `library.roles.yaml` beside it and
   `workflows/review.workflow.yaml` under it
 - **WHEN** it is generated with `docs` set
-- **THEN** the run fails naming each file and the annotation to move it into, and no fragment
-  shows their roles or workflow
+- **THEN** the run succeeds with no warning, and no fragment shows their roles or workflow
 
 #### Scenario: the state diagram
 - **GIVEN** the toy library's `review` workflow

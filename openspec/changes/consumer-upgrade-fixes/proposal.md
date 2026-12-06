@@ -36,18 +36,20 @@ session: 2026-12-06.
    carry it, from the one module of the target's own schemas that does. Two carriers of one
    annotation stay refused, naming both. The converter is unchanged. (Owner's choice, 2026-12-06,
    over the alternative of a converter option to write into a named root with extra imports.)
-2. **#872:** `principal_template` becomes required on `IriPolicy` in the LinkML schema, keeping
-   its default, so the generated field is `str`; `PrincipalIris` is exported from the top level.
-3. **#869 (BREAKING):** the hand-written roles and workflow files are no longer read; one left
-   beside the root schema fails the run, naming it and the annotation to move it into. The shim is
+2. **#872:** the protocol `PrincipalPolicy.principal_template` is typed `str | None`, as the
+   generated `IriPolicy` field is; `PrincipalIris` is exported from the top level.
+3. **#869 (BREAKING):** the hand-written roles and workflow files are no longer read; the 0.34.0
+   refusal of such a file next to the annotation stays, and without the annotation the generator
+   ignores it (the service may read it). The shim is
    removed; `from rdf_persistence import iri_types, aggregate_keys` is the only path.
 
 ## Key decisions
 
 - **DEC-1** (owner, 2026-12-06): the generator reads the annotations from an imported module (#871
   option 1); the converter is not changed.
-- **DEC-2** (lead): a leftover hand-written file fails the run instead of being ignored, so a
-  consumer that skipped the 0.34 warning learns of it at once rather than losing roles silently.
+- **DEC-2** (lead, revised after `make check-all`): a hand-written file without the annotation is
+  ignored, not refused, since a project may keep a policy or workflow file beside the schema for
+  the service to read; the upgrade note tells a consumer to move the content into the annotations.
 - **DEC-3** (lead): one pull request with one commit per issue, so the full gates run once on the
   shared machine; each commit closes its issue.
 

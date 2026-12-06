@@ -38,6 +38,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `AccessPolicy.from_document(document, iris)`; `AccessPolicy(rules, ceilings)` takes an
   `AccessRules`. `relations` arguments are `frozenset[RelationCondition]`;
   `rdf_persistence.access.services.access.ASSIGNEE` is removed (use `RelationCondition.ASSIGNEE`).
+- **The hand-written roles and workflow files are no longer read** (`consumer-upgrade-fixes`,
+  #869, D-3; deprecated in 0.33.0 by `generator-boundary`). A root schema without `rp_policy` or
+  `rp_workflows` no longer has the `*.roles.yaml` or workflow files beside it read instead: no
+  roles or workflow files are written and the reference shows none, with no warning. The files
+  are left to the service; with the annotation present, a file of the same kind still fails the
+  run, as in 0.34.0. Migration: move the content into the root schema's `rp_policy` and
+  `rp_workflows`, then delete the files.
 
 ### Added
 - **A caller's checked session** (stage 2, D-5, D-6). `ServiceKit.guard(caller, access)`,
@@ -53,6 +60,21 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   subject is an invalid token (401), through the generated `ActorClaim`.
 - **SHACL shapes are copied off the event loop again** (stage 2, DD-21): `require_conforms` copies
   them in its worker thread.
+- **A wrapper root can carry the converted root's roles and workflows** (`consumer-upgrade-fixes`,
+  #871, D-1). `rp-generate` reads `rp_policy` and `rp_workflows` from the root schema or, when the
+  root does not carry one, from the one module in the root schema's folder that does. A root that
+  imports the converted root (to add imports the converter cannot write) is no longer refused.
+  Two schemas carrying one annotation are still refused, naming both.
+- **`Iris` satisfies `PrincipalIris` under strict mypy** (`consumer-upgrade-fixes`, #872, D-2).
+  `PrincipalPolicy.principal_template` is typed `str | None`, as `IriPolicy`'s is: an unset
+  template is still the default, which the effective policy fills. `PrincipalIris` is exported
+  from `rdf_persistence`.
+
+### Removed
+- **The `schema_structure` shim for `iri_types` and `aggregate_keys`** (`consumer-upgrade-fixes`,
+  #869, D-4; deprecated in 0.33.0). `rdf_persistence.schema.services.schema_structure.iri_types`
+  and `.aggregate_keys` raise `AttributeError`. Migration: `from rdf_persistence import iri_types,
+  aggregate_keys`.
 
 ### Changed
 - **BREAKING: `ServiceKit.require_principal` takes `agent=` as a required keyword** (`enforcement-in-the-core`,

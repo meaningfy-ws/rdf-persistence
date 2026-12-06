@@ -1,7 +1,7 @@
 = Generate the code
 :description: The rp-generate manual: the [tool.rp-generate] entries, what it writes where, --check, exit codes, several targets and the command-line options.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 :page-aliases: user-manual/generate.adoc
 
 _How do I turn the model into code?_
@@ -209,10 +209,13 @@ annotations:
 ----
 
 The fields are those of the roles file (xref:howto/access.adoc#define-the-roles[Define the roles])
-and of the workflow file (xref:howto/workflow.adoc#write-the-workflow[Write the workflow]). Only the
-root schema is read; an annotation on any other module fails the hard rule `behaviour`, as do an
-invalid value, two workflows with one `workflow_name`, and an annotation with a hand-written file of
-the same kind beside the schema.
+and of the workflow file (xref:howto/workflow.adoc#write-the-workflow[Write the workflow]). Each
+annotation is read from the root schema or, when the root does not carry it, from the one module in
+the root schema's folder that does. So a root of yours that imports the root `rp-uml2linkml` converts (to
+add imports the converter cannot write, such as `rdf_persistence/model/rp_prefixes`) needs no copy
+of the annotations. Two schemas carrying one annotation fail the hard rule `behaviour`, naming both,
+as do an invalid value, two workflows with one `workflow_name`, and an annotation with a
+hand-written file of the same kind beside the root schema.
 
 The `policy` step runs after `context` and writes, into the Python folder,
 `<root name>.roles.yaml` (when the schema has `rp_policy`) and
@@ -234,11 +237,11 @@ install_service(
 
 Never edit these files: change the annotation and generate again.
 
-*Hand-written files (deprecated).* A root schema without the annotation, with a hand-written
-`<root name>.roles.yaml` or `*.workflow.yaml` beside it (or `workflows/*.workflow.yaml`), is still
-read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. The files are
-read until 0.35.0; move their content into the annotation before then. With the annotation and a
-hand-written file of the same kind beside the schema, the run fails and names both: delete the file.
+*Hand-written files (removed in 0.35.0).* A hand-written `<root name>.roles.yaml` or
+`*.workflow.yaml` beside the root schema (or `workflows/*.workflow.yaml`) is no longer read: without
+the annotation, `rp-generate` writes no roles or workflow files and the reference shows none, with
+no warning. Move the content into the annotation and delete the file. With the annotation and a
+file of the same kind, the run fails and names both, as before.
 
 [#reference]
 == Include the reference
@@ -273,23 +276,18 @@ in-page link (`+<<lib_Book,Book>>+`), and it resolves only when both fragments a
 holds the link; on separate pages the link does not resolve.
 
 *Where the workflows and roles come from.* A fragment shows workflows and a roles table
-(xref:reference/rp-generate.adoc#fragment[the fragment format]); they come from the root schema's
-annotations `rp_policy` and `rp_workflows` (<<behaviour>>). A class's workflow is matched by its
-name; a class whose workflow is not defined shows the name only. A root schema without the
-annotations falls back to the deprecated hand-written files: `*.workflow.yaml` beside the schema or
-in its `workflows/` folder, and the one `.roles.yaml` beside it (with two, the run fails; an
-invalid file fails it too). With neither, there is no roles table.
-
-The hand-written files are inputs of a target that sets `docs`, so `--check` reports a changed,
-added or removed one as stale (<<check>>); the annotations are in the schema, already an input.
+(xref:reference/rp-generate.adoc#fragment[the fragment format]); they come from the annotations
+`rp_policy` and `rp_workflows`, read as <<behaviour>> says. A class's workflow is matched by its
+name; a class whose workflow is not defined shows the name only. With no `rp_policy` there is no
+roles table. The annotations are in the schema, already an input of the manifest.
 
 Two cautions:
 
 * The configuration is not recorded in the manifest. After you add `docs`, or change its folder,
   run `rp-generate` again: `--check` alone does not notice the new key.
-* Two targets whose root schemas sit in one folder both find that folder's hand-written roles file
-  (the deprecated path), so a page that includes both would show the roles table twice, under one
-  anchor. Set `docs` on one of the two.
+* Two targets whose root schemas sit in one folder and import one module that carries
+  `rp_policy` both read it, so a page that includes both would show the roles table twice, under
+  one anchor. Set `docs` on one of the two.
 
 [#check]
 == Check without writing: `--check`
