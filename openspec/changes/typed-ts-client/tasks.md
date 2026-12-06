@@ -95,7 +95,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.2-5 | a consumer schema module named `rp_client` | fails with the "reserved by the served types" message naming `module rp_client` |
   | TC-1.2-6 | the header line | holds `OPENAPI_FETCH_PIN` and no toolkit version |
 
-- [ ] 1.3 `rp-openapi` ([D-4](design.md#d-4), DEC-4). Layer: library entrypoint. Files: new
+- [x] 1.3 `rp-openapi` ([D-4](design.md#d-4), DEC-4). Layer: library entrypoint. Files: new
   `rdf_persistence/api/entrypoints/openapi_dump.py`; `pyproject.toml` `[project.scripts]`; tests in
   `tests/unit/api/test_openapi_dump.py` (new, unit) with a tiny FastAPI app module in `tmp_path`.
   Test first: TC-1.3-1 red. Accept: table green; `make check-architecture` green.
