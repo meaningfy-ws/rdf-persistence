@@ -12,14 +12,7 @@ from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
-from rdf_persistence.core.domain.sparql import (
-    SparqlTerm,
-    fill,
-    join,
-    order_by,
-    term,
-    term_list,
-)
+from rdf_persistence.core.domain.sparql import SparqlTerm, fill, join, order_by, term, term_list
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.cursor import key_of, literal_text
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -27,6 +20,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
     LookupPlan,
+    SearchHits,
+    SearchPlan,
 )
 from rdf_persistence.persistence.services.listing import (
     COUNT,
@@ -41,6 +36,7 @@ from rdf_persistence.persistence.services.listing import (
     total_of,
 )
 from rdf_persistence.persistence.services.lookup_query import is_empty, lookup_query
+from rdf_persistence.persistence.services.search_query import hits_of, search_query
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -122,6 +118,11 @@ class SparqlCatalogue:
         if is_empty(plan):
             return []
         return _unique(await self._rows(lookup_query(self._registry, plan)))
+
+    async def search(self, plan: SearchPlan) -> SearchHits:
+        """As ``Catalogue.search``: one SELECT (``search_query``) for one more root than the page holds, which says whether more follow."""
+        rows = await self._rows(search_query(self._registry, plan)) if plan.rows else []
+        return hits_of(_unique(rows), plan)
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
         """As ``Catalogue.walk``.

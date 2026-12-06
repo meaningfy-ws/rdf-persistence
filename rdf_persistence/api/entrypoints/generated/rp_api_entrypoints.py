@@ -112,6 +112,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupRow,
     Page,
     PlannedWrite,
+    SearchHits,
+    SearchPlan,
     WriteMethod
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
@@ -318,6 +320,12 @@ class LookupPage(ConfiguredBaseModel):
     items: list[LookupItem] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
 
 
+class SearchPage(ConfiguredBaseModel):
+    "The aggregates a search found, best match first; it counts nothing."
+    items: list[LookupItem] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
+    next_offset: _Optional[int] = _Field(default=None, title="Next offset", description="The offset of the page that follows; absent on the last page.", ge=1)
+
+
 class TransitionRequest(ConfiguredBaseModel):
     "The body of a move of an aggregate along its workflow."
     target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
@@ -409,6 +417,7 @@ CollectionRef.model_rebuild()
 CollectionPage.model_rebuild()
 LookupItem.model_rebuild()
 LookupPage.model_rebuild()
+SearchPage.model_rebuild()
 TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 WriteOperation.model_rebuild()

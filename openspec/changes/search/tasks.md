@@ -52,7 +52,7 @@ review set and the checker; GitNexus `detect_changes`; PR into `develop`.
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-22 and Q-B13-1 to Q-B13-4 in `inputs/qa.md`: option (a)
   each, 2026-12-05; folded in by the planner, no re-plan needed.
-- [ ] 0.3 With B5 done (`enforcement-in-the-core` archived or its stage 3 merged), at stage 1's
+- [x] 0.3 With B5 done (`enforcement-in-the-core` archived or its stage 3 merged), at stage 1's
   start (lead): `git log` since `0353cee86` on `kit.py`, `router.py`, `openapi.py`,
   `catalogue_routes.py`, `catalogue_openapi.py`, `scope_guard.py`, `lookup.py`,
   `served_structure.py`, `schema_structure.py`, `policy.py`. Each one changed: re-read its symbols
@@ -65,7 +65,7 @@ review set and the checker; GitNexus `detect_changes`; PR into `develop`.
 
 Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
 
-- [ ] 1.1 The model, the mark and the search slots ([D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.1 The model, the mark and the search slots ([D-1](design.md#d-1), [D-2](design.md#d-2),
   DEC-4). Layer: model, generator checks, schema services. Own worktree, `make generate` (every
   file below but the tests is a generator input, preamble). Files: `rp_core.yaml` (`rp_search`),
   `rp_persistence_services.yaml` (`SearchPlan`, `SearchHits`, slots `search_words`,
@@ -83,7 +83,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   |---|---|---|
   | TC-1.1-1 | `RpAnnotation.RP_SEARCH.value` | `"rp_search"` |
   | TC-1.1-2 | `SearchPlan(limit=20, offset=0)` without `search_words` | `ValidationError` naming `search_words` |
-  | TC-1.1-3 | `SearchPlan(search_words=["a"], limit=20, offset=0)` | valid; `search_language is None`, `hidden_graphs`, `types` and `rows` empty |
+  | TC-1.1-3 | `SearchPlan(search_words=["a"], limit=20, offset=0)` | valid; `search_language is None`, `hidden_graphs`, `types` and `rows` absent (`None` or empty, [DD-3](design.md#delivery-decisions)) |
   | TC-1.1-4 | `SearchPage(items=[])` dumped by alias, unset fields excluded | `{"items": []}`, no `next_offset` key |
   | TC-1.1-5 | `rp_search: true` on `Book.id`; on `chapters`; on `published` (date) | generation refuses, naming `Book` and the slot, `rp_search:` in the message; for `id` the reason "is the identifier, which is never a search slot" |
   | TC-1.1-6 | `rp_search: true` on `Book.description` | no problem |
@@ -92,7 +92,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.1-9 | `search_slots(view, Author)` (no mark) | equals `lookup_slots(view, Author)` |
   | TC-1.1-10 | a subclass of `Book` with no mark of its own, built in the test | includes `description` |
 
-- [ ] 1.2 The port, the query and the conformance suite ([D-3](design.md#d-3),
+- [x] 1.2 The port, the query and the conformance suite ([D-3](design.md#d-3),
   [D-4](design.md#d-4), [D-7](design.md#d-7); DEC-2, DEC-3, DEC-5 to DEC-8, DEC-13), after 1.1.
   Layer: persistence services, testkit. Files: `persistence/services/catalogue.py`
   (`Catalogue.search`), `persistence/services/search_query.py` (new, `search_query`),
@@ -124,7 +124,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.2-15 | a plan whose rows are all `MARKED` (no label slot readable); two matches | both answered, ordered by IRI; the query parses on both stores (no empty `VALUES`) |
   | TC-1.2-14 | T2 labels `"Desert"@en`, `"Wüste"@de`, definition `"Wüste, desert"@de`; T3 label `"Desert Fox"@de`; word `desert` with language `de`; without a language | T3 (group 1), then T2 (group 2: under `de` its English label is not read); T2 and T3 both group 1, by label: "Desert", "Desert Fox" |
 
-- [ ] 1.3 The service ([D-5](design.md#d-5); DEC-4, DEC-5, DEC-6, DEC-8 to DEC-10), after 1.2.
+- [x] 1.3 The service ([D-5](design.md#d-5); DEC-4, DEC-5, DEC-6, DEC-8 to DEC-10), after 1.2.
   Layer: api services. Files: `api/services/search.py` (new, `words`, `Searches(view, lookups,
   policy)`),
   `api/services/lookup.py` (`classes`, `labelled`, `_label_plan` per D-5, pure refactor),
@@ -144,7 +144,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.3-9 | an item | keys `iri`, `type`, `rp_path`, `id`, `label`, as lookup's |
   | TC-1.3-10 | a book's description replaced by "The desert planet" through a session, the commit returned; then `find(text="desert planet")` | the book is answered (DEC-6) |
 
-- [ ] 1.4 Close stage 1 ([D-1](design.md#d-1) to [D-5](design.md#d-5), [D-7](design.md#d-7))
+- [x] 1.4 Close stage 1 ([D-1](design.md#d-1) to [D-5](design.md#d-5), [D-7](design.md#d-7))
   (lead): the rows, the CHANGELOG entry, the gates and the review set of the
   preamble; PR `feat: add search by words to the catalogue`.
 
@@ -234,10 +234,18 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   homes; tell B6's lead before its stage 2 brief.
 - [ ] Case folding beyond ASCII and accented Latin on Fuseki against rdflib (RISK-2): if a
   disagreement is reported.
+- [ ] Re-map the three input-rule tests of `tests/unit/api/test_searches.py` (text and word
+  count, the type refusal, the limit and offset ranges) from "paged within the window" to the
+  rp-service-api scenarios "a window too deep" and "not a language tag", in task 2.1. Why: the map
+  should say paging is proven by paging tests (DD-7 F-1.3).
+- [ ] One rows builder shared by `Lookups` and `Searches`, and a public `labels_key(rows)` in
+  `lookup_query.py` in place of the private `_key` and `_label` imports, when B6 moves lookup (lookup
+  is a no-go here). Why: `Searches._iri` and `_rows` repeat lookup's, and `search_query.py` reaches
+  into lookup's private helpers (DD-4 (1), DD-7 F-1.5, F-1.6).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

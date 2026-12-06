@@ -19,7 +19,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "66a3af6c1aa4d764886f0262848382f56747c08c3e33c3504d40cac5781be739"
+      "sha256": "43e7ee0c7c5e53bb3a6b47ec8e60cac2c6357643d39757388b6d77cf73998eb9"
     },
     {
       "path": "rdf_persistence/model/technical/migrations/rp_migrations_services.yaml",
@@ -79,7 +79,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "95b89d0b279a5aaf0530aa9422746d2bd9aed09595bdd21d19cd9b4b9a962c63"
+      "sha256": "1091d2049b03868910ef6279b01aa4c532be0985c30f323fe7c248022b6c5880"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",
@@ -545,7 +545,7 @@
     },
     {
       "path": "rdf_persistence/migrations/services/generated/openapi-components.json",
-      "sha256": "edd28c8e138b1a37a85540d7b540282d301af7a8c1f5854a31cb61b8ac9ff31f"
+      "sha256": "41bff4ebb02d43c5899a9b5901cb51dec180774d55757e6e2b42318dbe6e979c"
     },
     {
       "path": "rdf_persistence/migrations/services/generated/rp_migrations_services.py",

@@ -37,6 +37,7 @@ Workflow:: `review` (`https://example.org/ns/library/workflows/review`)
 |`sequel_of` |`lib:sequelOf` |<<lib_Book,Book>> |0..1 |The book this one follows, another aggregate, stored as its IRI.
 |`written_by` |`lib:writtenBy` |<<lib_Author,Author>> |0..1 |The author of the book, another aggregate, stored as its IRI.
 |`formats` |`lib:format` |<<lib_Format,Format>>, owned |* |The formats the book is published in; they live in the book's graph.
+|`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
 |===
 
 .Workflow `review`

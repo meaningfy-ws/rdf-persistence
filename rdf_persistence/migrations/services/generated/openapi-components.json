@@ -460,6 +460,7 @@
         "rp_loaded_graph",
         "rp_summary",
         "rp_lookup",
+        "rp_search",
         "media_type"
       ],
       "title": "RpAnnotation",

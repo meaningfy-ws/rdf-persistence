@@ -247,6 +247,19 @@ classes:
         range: LookupItem
         inlined_as_list: true
 
+  SearchPage:
+    title: Search page
+    description: The aggregates a search found, best match first; it counts nothing.
+    class_uri: rp:SearchPage
+    slots:
+      - items
+      - next_offset
+    slot_usage:
+      items:
+        required: true
+        range: LookupItem
+        inlined_as_list: true
+
   TransitionRequest:
     title: Transition request
     description: The body of a move of an aggregate along its workflow.
@@ -362,6 +375,12 @@ classes:
 
 
 slots:
+  next_offset:
+    title: Next offset
+    description: The offset of the page that follows; absent on the last page.
+    slot_uri: rp:nextOffset
+    range: integer
+    minimum_value: 1
   caller_access:
     title: Caller access
     description: The caller's access to the tenant, as the access check loaded it.

@@ -371,3 +371,60 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   optional: D-5 copies `Lookups.plan`. (5) `FakeStore` is in `fake_store.py`, `sent` in
   `fake_instruments.py` (D-7). (6) Line anchors re-read. DEC-9's `caller_session` holds: the kit
   makes its two calls itself, as `lookup` does (D-6).
+- **DD-2 Task 0.3 at stage 1's start** (lead, 2026-12-06, `develop` at `31bbfa702`). Since
+  `0353cee86` only B5 stage 3 touched the listed files: `kit.py` (`tenant_access` callers and the
+  job ceiling, `76c02f1f5`, `379e7d13c`) and `router.py` (`DocumentApi`, `67b2bfa62`). No symbol
+  named in D-2, D-3 or D-5 changed. D-6's homes hold; its `kit.py` anchors moved: `lookups` `:785`,
+  `lookup` `:789`, `caller_session` `:971`; `build_router` `:1136` and `add_lookup_route`'s mount
+  `:1158` unchanged. Nothing else to fold in.
+- **DD-3 Unset multivalued plan slots are `None`** (lead, task 1.1). The generated `SearchPlan`,
+  like `LookupPlan`, defaults an unset multivalued slot to `None`, not `[]`; TC-1.1-3 reads
+  "absent" and its test asserts falsy. Consumers already guard it: D-5 builds the plan with
+  `... or []`, as `Lookups.plan` does. No model change.
+- **DD-4 Task 1.2 as built** (lead). (1) `search_query.py` reuses `lookup_query._key` and
+  `_label` as they are; `_key` is typed for a `LookupPlan` and reads only `plan.rows`, so the call
+  carries `# type: ignore[arg-type]`. A public `labels_key(rows)` would be cleaner but changes
+  `lookup_query.py`, a no-go here; left as is. (2) A plan with rows and no `types` would write an
+  empty `VALUES`, which rdflib refuses; no guard, since `Searches.find` always sets both (D-5).
+  (3) The conformance suite has one more function than D-7 lists,
+  `a_label_in_another_language_does_not_rank_first`, for TC-1.2-14, which D-7 did not name.
+  (4) Spec markers re-mapped per scenario after `make check-map CHANGE=search` showed the 1.1 and
+  1.2 tests marked by requirement or by one scenario only.
+- **DD-5 Repository guards the first full gates caught** (lead, task 1.4; `make check-all` on
+  `a0a82fc20`, 4 failed, `make test-containers` green). The builders' narrow checks never ran
+  these four repository-wide tests: (1) module size: `hard.py` 677 lines over its ceiling 667, so
+  the ceiling is raised to the new count in `test_module_size.py` (the guard allows it in the
+  diff); `sparql_catalogue.py` 308 over the limit 300, a new over-limit module, so its
+  search-only helper code moves into `search_query.py` (the search concern) rather than a new
+  ceiling, and likewise `testkit/search_conformance.py` (307) is split by concern, its seeding and
+  plan helpers apart from the scenario functions; (2) the shape snapshot gains `SearchPlan`, `SearchHits`, `SearchPage`
+  (`make refresh-snapshot`, diff reviewed); (3) `LAYOUT` rows for `api.services.search` and
+  `persistence.services.search_query`; (4) PD-1's test assumed `Book` has no `description`
+  `slot_usage`; task 1.1 authors one (D-1), so the test now asserts that slot_usage holds only the
+  authored `rp_search` annotation, nothing a default added. Its intent is kept.
+  The second full gates (`05d0af7a1`: unit and feature lanes green, `make test-containers` green)
+  stopped at the generator lane, 6 failed, again task 1.1's follow-ons: (5) `rp_search` gets the
+  `BOOLEAN` allowed-value rule beside `rp_lookup` (`checks/hard.py:131`, a generator input:
+  `make generate`; `hard.py`'s ceiling moves to its new count); (6) the asciidoc test of `Book`'s
+  slots and (7) the served TypeScript golden take the new mark (`make refresh-served-golden`, diff
+  reviewed: `rp_search` only); (8) the lock planted-fault tests merge into `Book`'s existing
+  `slot_usage`, as task 1.1's `_plant` does in `test_listing_marks.py`.
+- **DD-6 Stage 1 review set** (lead). One grouped L2+L3 pass per stage and the full review once at
+  the epic's end, by this repository's rule P-0005 (`develop/agents.adoc#challenge`), which
+  overrides `epic-delivery`'s MEDIUM default of two grouped runs; then the checker.
+- **DD-7 Stage 1 review findings** (lead; `result: stage=1 role=reviewer lens=L2+L3 findings=6`).
+  Accepted, re-labelled Critical: **F-1.2** (reviewer W2, `api/services/search.py:114`) at the
+  window's edge `next_offset` pointed to a page the service refuses (`offset=980, limit=20` with a
+  1,001st hit answered `next_offset=1000`, whose request is a `BadQuery`). Reason for the re-label:
+  a wrong answer, since a client following the answer's own `next_offset` is refused, against
+  DEC-10. Decision: no `next_offset` once `offset + limit` reaches `SEARCH_WINDOW`; the window is
+  the cap (DEC-10: a search page is read by a person, not walked). Tested in TC-1.3-3's window
+  case. Under the floor, one line each:
+  - F-1.1 (W1) no gate run on the head: answered by the second full gates on `05d0af7a1`.
+  - F-1.3 (S3) three input-rule tests mapped to "paged within the window": todo, stage 2 re-maps
+    them to "a window too deep" / "not a language tag" when those scenarios get their tests.
+  - F-1.4 (S4) `Searches` never runs over a `GuardedCatalogue` in stage 1: stage 2's TC-2.1-6
+    covers the combined path through `kit.search`.
+  - F-1.5 (S5) `Searches._iri`, `_rows` repeat `Lookups._iri`, `_rows`: todo, one shared rows
+    builder when B6 moves lookup.
+  - F-1.6 (S6) private `_key`, `_label` imported from `lookup_query`: DD-4 (1), the same todo.

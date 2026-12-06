@@ -1,7 +1,7 @@
 """The guard port on the scope: what a session asks it, and when it does not (enforcement-in-the-core D-4, DD-22, DD-23)."""
 
 from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
 
 import pytest
@@ -17,8 +17,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     CommitChange,
     ListPlan,
     LookupPlan,
+    SearchHits,
+    SearchPlan,
 )
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.schema.services.schema import load_schema
@@ -216,6 +219,49 @@ async def test_a_lookup_by_text_is_a_listing(store):  # DD-36: a LookupPlan name
     async with open_books(store, guard=guard) as session:
         with pytest.raises(Forbidden):
             await session.catalogue.lookup(plan)
+
+
+class RecordingCatalogue:
+    """A ``Catalogue`` that records the plans of its ``search`` and answers nothing."""
+
+    def __init__(self) -> None:
+        self.searched: list[SearchPlan] = []
+
+    async def search(self, plan: SearchPlan) -> SearchHits:
+        self.searched.append(plan)
+        return SearchHits(hit_roots=[], has_more=False)
+
+
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Search leaves out what the caller may not read",
+    "a hidden book in the search",
+)
+@pytest.mark.parametrize(
+    ("hides", "lists", "trusted", "reaches", "hidden_seen"),
+    [
+        ([B2], True, False, True, [str(graph_iri(B2))]),  # the guard's hidden graphs join the plan
+        ([B2], True, True, True, None),  # inside a trusted block the plan passes unchanged
+        ([B2], False, False, False, None),  # no right to list: refused, the inner not called
+    ],
+    ids=["hidden-graph-added", "trusted-unchanged", "listing-refused"],
+)
+async def test_a_search_is_a_listing_that_hides_what_the_guard_hides(  # TC-1.2-12
+    hides, lists, trusted, reaches, hidden_seen
+):
+    inner = RecordingCatalogue()
+    guard = RecordingGuard(hides=[str(graph_iri(b)) for b in hides], lists=lists)
+    catalogue = GuardedCatalogue(inner, guard)  # type: ignore[arg-type]  # a Catalogue for search only
+    plan = SearchPlan(search_words=["desert"], limit=5, offset=0)
+    with guard.trusted("x") if trusted else nullcontext():
+        if not reaches:
+            with pytest.raises(Forbidden):
+                await catalogue.search(plan)
+        else:
+            await catalogue.search(plan)
+    assert len(inner.searched) == int(reaches), "the wrapped catalogue is called only when allowed"
+    if reaches:
+        assert inner.searched[0].hidden_graphs == hidden_seen, "the plan's hidden graphs"
 
 
 async def test_a_guarded_removal_names_only_the_referrers_the_guard_lets_the_caller_read(

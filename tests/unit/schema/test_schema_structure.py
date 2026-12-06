@@ -353,7 +353,12 @@ def test_the_iri_type_is_the_annotation_else_the_kebab_case_name(name, annotated
 
 def test_the_defaults_leave_a_root_description_slot_usage_alone() -> None:
     view = generation_view(TOY)
-    assert "description" not in view.get_class("Book").slot_usage, "PD-1: no root default"
+    usage = view.get_class("Book").slot_usage["description"]  # authored for rp_search (search D-1)
+    # linkml adds its own `_if_missing` key to a slot_usage's annotations; it is not a tag.
+    tags = {tag for tag in usage.annotations if not tag.startswith("_")}
+    assert tags == {"rp_search"}, "PD-1: only the authored annotation, no default"
+    assert usage.range is None, "PD-1: a default adds no range"
+    assert not usage.required, "PD-1: a default adds no required"
     assert "label" in view.get_class("Chapter").slot_usage, "rp_unlabelled keeps its default"
 
 

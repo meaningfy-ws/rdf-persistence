@@ -73,7 +73,7 @@ class Lookups:
                 continue
         return list(dict.fromkeys(found))
 
-    def _classes(self, scope: dict[str, ClassDefinition]) -> list[ClassDefinition]:
+    def classes(self, scope: dict[str, ClassDefinition]) -> list[ClassDefinition]:
         """The concrete classes of the families of ``scope``, each once."""
         found = {
             kind.name: kind
@@ -114,7 +114,7 @@ class Lookups:
         limit: int,
     ) -> LookupPlan:
         """The plan that finds ``text`` among the classes of ``scope`` for the caller."""
-        classes = self._classes(scope)
+        classes = self.classes(scope)
         return LookupPlan(
             lookup_text=text,
             types=[self._iri(cls) for cls in classes],
@@ -151,14 +151,17 @@ class Lookups:
         roots = await catalogue.lookup(plan)
         if not roots:
             return []
-        return await self._labelled(catalogue, caller, access, plan, scope, roots)
+        return await self.labelled(
+            catalogue, caller, access, plan.types, plan.hidden_graphs, scope, roots
+        )
 
-    async def _labelled(  # noqa: PLR0913 - the Catalogue, the caller and its access, the plan, the scope and the hits
+    async def labelled(  # noqa: PLR0913 - the Catalogue, the caller and its access, the types, the hidden graphs, the scope and the hits
         self,
         catalogue: Catalogue,
         caller: VerifiedCaller,
         access: CallerAccess,
-        plan: LookupPlan,
+        types: list[str] | None,
+        hidden: list[str] | None,
         scope: dict[str, ClassDefinition],
         roots: list[URIRef],
     ) -> list[dict[str, Any]]:
@@ -168,7 +171,7 @@ class Lookups:
         relabelled shows its current label.
         """
         seam = _Seam(self._policy, caller, access)
-        page = await catalogue.page(self._label_plan(plan, scope, roots, seam))
+        page = await catalogue.page(self._label_plan(types, hidden, scope, roots, seam))
         graphs = dict(page.items)
         found: dict[str, dict[str, Any]] = {}
         for served, items in self._by_class([(r, graphs[r]) for r in roots if r in graphs]):
@@ -178,7 +181,8 @@ class Lookups:
 
     def _label_plan(
         self,
-        plan: LookupPlan,
+        types: list[str] | None,
+        hidden: list[str] | None,
         scope: dict[str, ClassDefinition],
         roots: list[URIRef],
         seam: "_Seam",
@@ -189,13 +193,13 @@ class Lookups:
             for cls in scope.values()
             for p in self._documents.summary_predicates(cls, [], seam(cls))
         ]
-        types = sorted(plan.types or [])
+        targets = sorted(types or [])
         return ListPlan(
-            target=types[0],
-            targets=types,
+            target=targets[0],
+            targets=targets,
             limit=len(roots),
             offset=0,
-            hidden_graphs=plan.hidden_graphs,
+            hidden_graphs=hidden,
             iris=[str(root) for root in roots],
             projection=ListProjection.SUMMARY,
             summary_predicates=list(dict.fromkeys(predicates)),

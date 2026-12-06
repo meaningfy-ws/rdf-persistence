@@ -129,6 +129,7 @@ ALLOWED_ANNOTATIONS = {
     RpAnnotation.RP_LOADED_GRAPH: BOOLEAN,
     RpAnnotation.RP_SUMMARY: BOOLEAN,
     RpAnnotation.RP_LOOKUP: BOOLEAN,
+    RpAnnotation.RP_SEARCH: BOOLEAN,
 }
 # The keys of a summary the toolkit writes itself (D-7); a slot of any of these names cannot be one.
 SUMMARY_KEYS = frozenset({"iri", "type", "rp_path", "id", "label"})
@@ -448,6 +449,15 @@ def _lookup_reason(
     return None
 
 
+def _search_reason(
+    view: SchemaView, slot: SlotDefinition, listable: dict[str, SlotDefinition]
+) -> str | None:
+    """Why ``slot`` cannot be a search slot: the lookup's reasons, the identifier's worded for search (DEC-4)."""
+    if slot.identifier:
+        return f"{underscore(slot.name)!r} is the identifier, which is never a search slot"
+    return _lookup_reason(view, slot, listable)
+
+
 def _mark_problems(view: SchemaView, cls: ClassDefinition) -> Iterator[CheckProblem]:
     """D-5: the slots ``cls`` marks ``rp_summary`` or ``rp_lookup`` are ones a summary or a lookup can carry."""
     listable = family_listable_slots(view, cls)
@@ -456,6 +466,7 @@ def _mark_problems(view: SchemaView, cls: ClassDefinition) -> Iterator[CheckProb
         for tag, reason in (
             (RpAnnotation.RP_SUMMARY, _summary_reason(slot, listable, labels)),
             (RpAnnotation.RP_LOOKUP, _lookup_reason(view, slot, listable)),
+            (RpAnnotation.RP_SEARCH, _search_reason(view, slot, listable)),
         ):
             if flag(slot, tag) and reason:
                 yield rule_problem(HardRule.ANNOTATION, cls.name, f"{tag.value}: slot {reason}")

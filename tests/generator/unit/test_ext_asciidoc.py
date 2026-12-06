@@ -50,6 +50,7 @@ BOOK_SLOTS = [
     "sequel_of",
     "written_by",
     "formats",
+    "description",  # through the slot_usage that marks it `rp_search`
 ]
 
 

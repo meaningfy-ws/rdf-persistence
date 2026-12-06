@@ -169,14 +169,14 @@ MOVE_SLOT: Edits = (
 NARROW_BY_USAGE: Edits = (
     (
         "books.yaml",
-        BOOK_SLOTS + "\n",
+        BOOK_SLOTS + "\n    slot_usage:\n",
         BOOK_SLOTS + "\n    slot_usage:\n      authors:\n        required: true\n",
     ),
 )
 SINGLE_BY_USAGE: Edits = (
     (
         "books.yaml",
-        BOOK_SLOTS + "\n",
+        BOOK_SLOTS + "\n    slot_usage:\n",
         BOOK_SLOTS + "\n    slot_usage:\n      authors:\n        multivalued: false\n",
     ),
 )
@@ -189,7 +189,7 @@ RANGE_BETWEEN_TWINS: Edits = (
     ("books.yaml", "enums:\n  Genre:\n", GENRE_TWIN),
     (
         "books.yaml",
-        BOOK_SLOTS + "\n",
+        BOOK_SLOTS + "\n    slot_usage:\n",
         BOOK_SLOTS + "\n    slot_usage:\n      genre:\n        range: Genre2\n",
     ),
 )

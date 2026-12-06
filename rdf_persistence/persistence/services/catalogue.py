@@ -17,6 +17,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
     LookupPlan,
+    SearchHits,
+    SearchPlan,
 )
 
 
@@ -78,6 +80,17 @@ class Catalogue(Protocol):
 
     async def lookup(self, plan: LookupPlan) -> list[URIRef]:
         """The roots ``plan``'s text finds, best match first, at most ``plan.limit`` (D-14, D-17).
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        ...
+
+    async def search(self, plan: SearchPlan) -> SearchHits:
+        """The roots holding every word of ``plan``, best first: ``plan.limit`` of them after ``plan.offset``,
+        and whether another follows (DEC-5, DEC-10). Leaves out every root in ``plan.hidden_graphs``
+        before ordering and paging; reflects every commit that returned before the call (DEC-6).
 
         Raises:
             DatabaseGone: The tenant database does not exist.

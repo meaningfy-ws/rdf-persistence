@@ -227,3 +227,9 @@ def lookup_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]
     """
     found = [*label_slots(view, cls), *_marked_slots(view, cls, RpAnnotation.RP_LOOKUP)]
     return list({str(slot.name): slot for slot in found}.values())
+
+
+def search_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
+    """The slots a search of ``cls`` reads: its lookup slots, then the slots it marks ``rp_search`` (DEC-4)."""
+    found = [*lookup_slots(view, cls), *_marked_slots(view, cls, RpAnnotation.RP_SEARCH)]
+    return list({str(slot.name): slot for slot in found}.values())

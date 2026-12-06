@@ -18,6 +18,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     CommitChange,
     ListPlan,
     LookupPlan,
+    SearchHits,
+    SearchPlan,
 )
 
 
@@ -81,13 +83,13 @@ class GuardedCatalogue:
         self._inner = inner
         self._guard = guard
 
-    def _hiding[P: (ListPlan, LookupPlan)](self, plan: P) -> P:
+    def _hiding[P: (ListPlan, LookupPlan, SearchPlan)](self, plan: P) -> P:
         if self._guard.is_trusted:
             return plan
         if isinstance(plan, ListPlan) and plan.iris is not None:
             # a plan that names its IRIs is no enumeration: it keeps the ones the caller may read
             plan = plan.replaced(iris=[i for i in plan.iris if self._guard.may_read(i)])
-        else:  # a lookup by text, or a listing, enumerates the tenant
+        else:  # a lookup or a search by text, or a listing, enumerates the tenant
             self._guard.require_listing()
         hidden = {*(plan.hidden_graphs or []), *self._guard.hidden()}
         return plan.replaced(hidden_graphs=sorted(hidden) or None)
@@ -100,6 +102,9 @@ class GuardedCatalogue:
 
     async def lookup(self, plan: LookupPlan) -> list[URIRef]:
         return await self._inner.lookup(self._hiding(plan))
+
+    async def search(self, plan: SearchPlan) -> SearchHits:
+        return await self._inner.search(self._hiding(plan))
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
         async for page in self._inner.walk(self._hiding(plan)):

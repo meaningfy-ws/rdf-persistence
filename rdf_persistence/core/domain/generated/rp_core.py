@@ -87,6 +87,8 @@ class RpAnnotation(str, _Enum):
     "Slot annotation, `true` on a slot, or on its `slot_usage` in a class, that a summary of the class carries. A subclass inherits it. A class that marks none has as summary slots its identifier and its label slots. The slot must be one the class\u0027s listing takes."
     RP_LOOKUP = "rp_lookup"
     "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked."
+    RP_SEARCH = "rp_search"
+    "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s search reads besides its lookup slots. A subclass inherits it."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 

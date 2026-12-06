@@ -49,6 +49,8 @@ export type RpAnnotation =
   | "rp_summary"
   /** Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked. */
   | "rp_lookup"
+  /** Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's search reads besides its lookup slots. A subclass inherits it. */
+  | "rp_search"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 
