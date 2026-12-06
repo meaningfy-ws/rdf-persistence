@@ -55,7 +55,8 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 1. Stage 1: `Documents`
 
-- [ ] 1.1 The face test and the contract snapshot ([D-5](design.md#d-5)). Tier unit. Files:
+- [x] 1.1 The face test and the contract snapshot (the snapshot is the existing
+  `test_openapi_served.py`, DD-5) ([D-5](design.md#d-5)). Tier unit. Files:
   `tests/unit/api/test_api_faces.py`, `tests/unit/api/test_openapi_snapshot.py`,
   `tests/unit/api/data/openapi-toy.json` (new), `Makefile` (`refresh-openapi-snapshot`, which
   rewrites the JSON from the toy service). Test first: `face_of(obj)` on a planted class with
@@ -350,12 +351,14 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Anchored comments (`oa:Selector`, F-P5-007): the comment route takes a selector once the
   library does. Why: S3's anchoring stays missing.
 - [ ] Routes for the sweep and application data, if a story asks (DEC-6). Why: R-0021.
+- [ ] Fold `tests/unit/persistence/test_session_face.py`'s own copy of the face helper into
+  `tests/face_helpers.py` (found in task 1.1). Why: two copies of one comparison drift apart.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

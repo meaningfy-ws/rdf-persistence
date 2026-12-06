@@ -489,7 +489,36 @@ accept.
 
 ## Delivery decisions
 
-(none)
+- **DD-1 (stage start, lead; the search change's DD-1, folded in at the owner's request on
+  2026-12-06):** search sits beside lookup in `kit.py` and `catalogue_routes.py`. Task 2.3's
+  `kit_lookup.py` also takes `ServiceKit.search` and `searches`; stage 3 takes the search route and
+  `TenantOpenApi.search`. If search merges before a stage, that stage rebases onto it and its map
+  takes the new symbols.
+- **DD-2 (stage start, lead; changes D-2's `KIT_LOGGER` and D-9 step 5):** a part that logs takes
+  the face's `log` injected as `log: logging.Logger` and calls `self._log.<level>`, the form of
+  `split-the-session` DD-9, which `tests/unit/package/test_log_calls.py` holds; no
+  `getLogger(<constant>)` in a part. `kit.py` keeps `log = logging.getLogger(__name__)`, so the
+  logger name `rdf_persistence.api.entrypoints.kit` is unchanged (TC-2.2a). `Documents` does not
+  log: no effect on stage 1.
+- **DD-3 (stage 1 start, lead; RISK-2 drift at `31bbfa702`):** `documents.py` is 962 lines
+  (ceiling 983); `_local` no longer exists (D-1's `part_settling.py` row loses it); `dataset_of` is
+  no longer defined in `documents.py`, only re-imported, and `test_documents.py:14` imports it from
+  there. D-6's rows now sit at `test_toolkit_wiring_adversarial.py:52`,
+  `test_iri_policy_wiring.py:91`, `test_jsonld_threads.py:76`, `test_router_hardening.py:146-149`.
+  RISK-10 does not fire: B10's list (`library_interface.py` `TESTKIT_ONLY`) checks direct imports
+  only, and `documents.py` is not a `READING` module, so no stage-1 edit makes a manifest stale and
+  no `make generate` is needed.
+- **DD-4 (stage 1 start, lead; review set):** per `develop/agents.adoc#challenge` (P-0005), each
+  stage gets one review pass of L2 and L3 together, focused on RISK-3 (a move that changes
+  behaviour), and the checker; the full review set runs once at the end of the epic. Tester: no,
+  stage 1 is pure moves guarded by the face test and the OpenAPI snapshot (no `## Invariants`).
+- **DD-5 (stage 1 start, lead; changes D-5's contract snapshot and task 1.1):** the snapshot exists
+  already: `tests/unit/api/test_openapi_served.py` compares the toy service's `/openapi.json` byte
+  for byte with `tests/fixtures/library/golden/openapi/openapi.json`, and `make
+  refresh-served-golden` rewrites it. It is D-5's snapshot; task 1.1 adds no
+  `test_openapi_snapshot.py`, `openapi-toy.json` or `refresh-openapi-snapshot`, and every later
+  "retake" or "snapshot" in this PLAN means that test and that target. A dropped operation fails
+  it as a byte difference (TC-1.1c holds without a planted copy).
 
 ## Open Questions
 
