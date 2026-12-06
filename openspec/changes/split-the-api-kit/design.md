@@ -656,6 +656,22 @@ accept.
   - The shadowed-route check is `route_assembly.refuse_shadowed` (public, since `service.py`
     imports it). Its `declined_routes` hint keys on a route's last segment; each family's task
     adds its segments (4.3 `assignments`; stage 5 the file routes).
+- **DD-20 (task 4.3, the lead, 2026-12-06; D-4):** the route modules page with `page_request`,
+  which lives in `persistence.services.list_request` (since #862), a module the
+  `toolkit-route-modules` contract forbids. D-4 forbids a new ignore, so the modules of that
+  contract import it from `rdf_persistence.api.services.paging`, a re-export (task 4.2 adds it).
+  The contract sets `allow_indirect_imports = True`: it holds the route modules' own imports, and
+  `kit` reaches the library by design. The stage-3 modules (`workflow_routes`, `reach_api`,
+  `tenant_routes`, `reach_queries`) keep their direct import: they are no source of the contract.
+  Rejected: moving `page_request` out of `persistence` (its users there would then import
+  upward).
+- **DD-21 (task 4.2, the lead, 2026-12-06; D-7):** two points D-7 left open.
+  - The author of a comment whose audience they are not in cannot see it in `thread`. Their
+    `POST` answers 201 with the comment built from the request and the IRI `comment` returned:
+    the library stored it, and the author wrote every field. Rejected: a 500 for a stored comment,
+    or refusing an audience the author is not in (a library rule, not the route's).
+  - Both comment routes check the route's class first (`_require_stored`, 404), as the move and
+    the assignees routes do, so `…/books/{id}/comments` on another class's IRI is 404.
 
 **Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
 
