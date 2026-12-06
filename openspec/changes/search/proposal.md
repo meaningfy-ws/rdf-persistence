@@ -110,8 +110,10 @@ its measurement on SPARQL, and leaves the index to a measured trigger (DEC-3).
   untagged values; without it every language is searched. No stemming, stop words or accent
   folding; case folding is SPARQL's `LCASE`. Rejected: an analyser per language (an engine's job,
   later); no language parameter (a bilingual vocabulary answers each word in either language).
-- **DEC-9** Access follows B5's contract (`enforcement-in-the-core` DEC-12): the kit opens
-  `kit.caller_session(caller, tenant, Action.READ)`; the plan's hidden graphs are
+- **DEC-9** Access follows B5's contract (`enforcement-in-the-core` DEC-12): the kit opens the
+  caller's checked session as `kit.caller_session(caller, tenant, Action.READ)` does (its two
+  calls, `gate.tenant_access` then `checked_session`, made by the kit because the service needs
+  the access; design D-6); the plan's hidden graphs are
   `policy.visible_graphs(caller, access).hidden` and its slots those `policy.readable_slots`
   allows, so a caller cannot find an aggregate by text it may not read; B5's `GuardedCatalogue`
   adds `guard.hidden()` to a search plan as it does to a listing. Filtering happens in the query,
@@ -121,7 +123,8 @@ its measurement on SPARQL, and leaves the index to a measured trigger (DEC-3).
   1,000; the page carries `next_offset` when another hit follows (the query asks `limit + 1`).
   Rejected: a total (a second scan, and a probe of hidden words through counts); a keyset cursor
   (the order changes as labels change; a search page is read by a person, not walked).
-- **DEC-11** (Q-B13-4 (a)) Surfaces: `kit.search` (on B6's `KitLookup`) is the contract
+- **DEC-11** (Q-B13-4 (a)) Surfaces: `kit.search` (on `ServiceKit` beside `kit.lookup`; B6 moves
+  both, design DD-1) is the contract
   B8 and B9 call, and REST serves `GET /{tenant_segment}/{t}/rp-search`, JSON only, answering a
   `SearchPage` of the `LookupItem`s lookup answers. An MCP `search` tool is a todo. Rejected: an
   MCP tool now (B8's tool set is the developer's, R-0021).
@@ -134,6 +137,9 @@ its measurement on SPARQL, and leaves the index to a measured trigger (DEC-3).
   testkit's in-memory `FakeStore` is the in-memory path, and a testkit conformance function runs
   any Catalogue's `search` against the scenarios, on the fake and on Fuseki, so a later index
   adapter proves itself the same way. Rejected: a Python fake (a second matcher to keep equal).
+
+The PLAN holds the anti-patterns ([design.md#anti-patterns](design.md#anti-patterns)), the error
+matrix ([design.md#error-matrix](design.md#error-matrix)) and the test cases (`tasks.md`, TC tables).
 
 ## Rabbit-holes
 
@@ -159,11 +165,13 @@ its measurement on SPARQL, and leaves the index to a measured trigger (DEC-3).
 ## Dependencies and position
 
 Eleventh in the backlog's order ("B12, B13, B14 as capacity allows"). Merged on `develop` before
-stage 1: B4 (`split-the-session`: `SessionScope`, the injectable `Catalogue`), B5
+stage 1: B4 (`split-the-session`: `SessionScope`, the injectable `Catalogue`; merged) and B5
 (`enforcement-in-the-core`: `AccessPolicy.visible_graphs`, `readable_slots`, `GuardedCatalogue`,
-`kit.caller_session`), B6 stage 2 (`split-the-api-kit`: `KitLookup` in `kit_lookup.py`) and B6
-stage 3 (the router's modules). B8 and B9 need nothing from this EPIC; each may call `kit.search`
-later. B17 carries the how-to into the client-side docs.
+`kit.caller_session`; stages 1 and 2 merged, stage 3 before search starts). B6
+(`split-the-api-kit`) is no longer a prerequisite (revised 2026-12-06, design DD-1): search lands
+in today's `kit.py` and `catalogue_routes.py` beside lookup, and B6 moves both when it runs. B8
+and B9 need nothing from this EPIC; each may call `kit.search` later. B17 carries the how-to into
+the client-side docs.
 
 ---
 
@@ -174,11 +182,11 @@ later. B17 carries the how-to into the client-side docs.
   `SearchHits` and their slots; `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`: new
   `SearchPage`. Generated code follows (`make generate`).
 - `rdf_persistence_generation/checks/hard.py`: `_mark_problems` checks `rp_search`.
-- `schema/services/schema_structure.py`: `search_slots(view, cls)`.
+- `schema/services/served_structure.py`: `search_slots(view, cls)`.
 - `persistence/services/catalogue.py`: `Catalogue.search`; new `persistence/services/search_query.py`;
-  `SparqlCatalogue.search`; B5's `GuardedCatalogue.search`.
-- New `api/services/search.py` (`Searches`); `KitLookup.search` and the kit's delegate
-  `ServiceKit.search`; `add_search_route` beside `add_lookup_route`, with its OpenAPI text.
+  `SparqlCatalogue.search`; B5's `GuardedCatalogue.search` (`scope_guard.py`).
+- New `api/services/search.py` (`Searches`); `ServiceKit.search` in `kit.py`; `add_search_route`
+  beside `add_lookup_route` in `catalogue_routes.py`, with its OpenAPI text.
 - New `rdf_persistence/testkit/search_conformance.py`.
 - Tests: unit, feature (`tests/feature/catalogue_search.feature`), integration on Fuseki, perf.
 - Docs: `howto/summaries-lookup-and-streams.adoc` (a search section),
@@ -202,10 +210,10 @@ None.
 
 `rdf_persistence/model/rp_core.yaml`, `model/technical/persistence/rp_persistence_services.yaml`,
 `model/technical/api/rp_api_entrypoints.yaml` and their generated code;
-`rdf_persistence_generation/checks/hard.py`; `schema/services/schema_structure.py`;
-`persistence/services/catalogue.py`, `sparql_catalogue.py`, `search_query.py` (new), B5's guarded
-catalogue module; `api/services/search.py` (new); B6's `kit_lookup.py` and the kit; the route module
-holding `add_lookup_route`; `rdf_persistence/testkit/search_conformance.py` (new);
+`rdf_persistence_generation/checks/hard.py`; `schema/services/served_structure.py`;
+`persistence/services/catalogue.py`, `sparql_catalogue.py`, `search_query.py` (new),
+`scope_guard.py`; `api/services/search.py` (new); `api/entrypoints/kit.py`, `catalogue_routes.py`,
+`router.py`, `openapi.py`, `catalogue_openapi.py`; `rdf_persistence/testkit/search_conformance.py` (new);
 `tests/fixtures/library/books.yaml` (one mark); new tests in `tests/unit/`, `tests/feature/`,
 `tests/integration/store/`, `tests/perf/store/`; `tests/audit/scenario-map.csv`; the docs above;
 `CHANGELOG.md`. The first consumer: nothing changes until it marks slots `rp_search` and calls

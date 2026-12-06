@@ -62,3 +62,52 @@ Each item checked in the PLAN and the code before the fold-in; not re-scored by 
 
 No gap accepted below the bar; no `DEC-` needed. Q-22 and Q-B13-1 to Q-B13-4 answered by the
 developer, option (a) each, 2026-12-05 (`inputs/qa.md`); no re-score needed. Scenario sign-off: before stage 1 (task 0.3).
+
+## Re-score, 2026-12-06
+
+The PLAN was first re-read against `develop` at `0353cee86` and the drift folded in as
+[DD-1](../design.md#delivery-decisions) (B6 no longer a prerequisite; `GuardedCatalogue` in
+`scope_guard.py`; `search_slots` in `served_structure.py`; line anchors). The 8.7 review's seven
+findings and the loose item were each found resolved in the PLAN (table above; the spec scenario
+"a hidden book in the search" carries `limit=1`, `specs/rp-catalogue/spec.md:77`).
+
+Then a fresh read-only reviewer, given the PLAN files, the proposal, `specs/` and `inputs/qa.md`
+only (not this file, not the planner's conclusion), with the 13-item checklist and the rubric.
+
+run 3, 2026-12-06, 8.83/10, fail against 9; accepted by the owner ("good enough", R-0005)
+
+| Criterion | Weight | Run 3 |
+|---|---|---|
+| Actionability | 0.25 | 8.5 |
+| Specificity | 0.20 | 9.0 |
+| Consistency | 0.15 | 8.5 |
+| Structure | 0.15 | 9.5 |
+| Disambiguation | 0.15 | 9.0 |
+| Reference clarity | 0.10 | 8.5 |
+
+Checklist: fail on 1 (actionable), 2 (current), 10 (test cases placed), 12 (deep links); pass on
+the other nine. Minimums for MEDIUM met: 6 anti-patterns, 18 error rows, 3 worked examples.
+
+Gaps, each checked in the code and folded in after the owner's acceptance (R-0005: fold in, no
+re-run):
+
+| # | Severity | Gap | Fold-in |
+|---|---|---|---|
+| 1 | blocker | `Searches(lookups, policy)` cannot reach the view or the class IRIs (`Lookups._view`, `_iri` private) | D-5: `Searches(view, lookups, policy)`, IRIs through `view.get_uri`; D-6 and task 1.3 |
+| 2 | gap | D-8: "every entry matches" false; magazines and authors have no description search slot | D-8: books and pamphlets, 1,000 of 1,226, 10,000 of 12,260 |
+| 3 | gap | D-8: lookup's guard does not skip on `None` | D-8: the skip is new to this guard; the 1.5× form is lookup's (`:31-32`) |
+| 4 | gap | DEC-9 named `kit.caller_session`, D-6 its two calls | DEC-9 reworded |
+| 5 | gap | "as listings map it" named no code | error matrix: 404 `not-found`, 503 `unavailable` (`problems.py:105`, `:135`) |
+| 6 | gap | repeated query parameters unstated | D-6 `_search_asked`; error row; TC-2.1-3 |
+| 7 | gap | the one-off probe had no `@manual` scenario | task 2.3: a `@manual` scenario and its map row |
+| 8 | gap | `$key` with no `LABEL` row | D-4: empty, as `lookup_query._key`; TC-1.2-15 and its D-7 function |
+| 9 | gap | no test of `DatabaseGone` / `StoreUnavailable` | TC-2.1-11 |
+| 10 | nit | `next_offset` slot undefined | D-1: `rp:nextOffset`, integer, minimum 1 |
+| 11 | nit | stale `:481` | `:495`, `:509` |
+| 12 | nit | tasks 1.4, 2.4, 3.1 without a D anchor | anchors added |
+| 13 | nit | two anti-patterns without "instead" | added |
+| 14 | nit | the EPIC did not point to the PLAN's anti-patterns, matrix, TCs | one line in the proposal |
+| 15 | nit | "a quarter" against "every fourth" | D-8 says both, the same set |
+| 16 | nit | no error row for `require_listing` | row added (403) |
+
+No `DEC-` needed: the owner accepted the score, not a gap.
