@@ -189,9 +189,10 @@ class Aggregates:
         principal: Principal,
         iri: str,
         cls: ClassDefinition,
-        guard: ScopeGuard | None = None,
+        *,
+        guard: ScopeGuard | None,
     ) -> Stored:
-        """The aggregate ``iri``, as stored; ``guard`` is the caller's check (none: system reach).
+        """The aggregate ``iri``, as stored; ``guard`` is the caller's check (``None``: system reach, said outright).
 
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
@@ -211,7 +212,7 @@ class Aggregates:
         media_type: str,
         represented_as: str = JSON,
         *,
-        guard: ScopeGuard | None = None,
+        guard: ScopeGuard | None,
     ) -> tuple[str, Stored]:
         """Store the body ``data`` as a new aggregate of ``cls`` served at ``rp_path``; answers its minted IRI and what was stored.
 
@@ -246,7 +247,7 @@ class Aggregates:
         if_version: str,
         represented_as: str = JSON,
         *,
-        guard: ScopeGuard | None = None,
+        guard: ScopeGuard | None,
     ) -> Stored:
         """Replace the aggregate ``iri`` by the body ``data`` if it is still at ``if_version``; answers what was stored.
 
@@ -287,15 +288,14 @@ class Aggregates:
         cls: ClassDefinition,
         *,
         readable: Readable | None = None,
-        guard: ScopeGuard | None = None,
+        guard: ScopeGuard | None,
     ) -> None:
         """Delete the aggregate ``iri`` if it is still at ``if_version``.
 
         ``readable`` says which referrers the caller may read; it shapes the ``InUse`` of a refusal.
-        ``None`` gives an unfiltered ``InUse`` that names every referrer: fit for an in-process
-        caller, never to be shown by name to a caller who may not read them (see ``InUse``).
-        ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not
-        read (``None``: system reach).
+        ``None`` names every referrer in system reach and, with a ``guard``, those the guard lets the
+        caller read. ``guard`` is the caller's check, so a delete rule's reader hides what the caller
+        may not read (``None``: system reach, said outright).
 
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).

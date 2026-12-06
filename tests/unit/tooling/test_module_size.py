@@ -42,7 +42,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 579,
     "rdf_persistence/persistence/services/mapper.py": 677,
-    "rdf_persistence/persistence/services/session.py": 626,
+    "rdf_persistence/persistence/services/session.py": 625,  # was 626; to its count, enforcement-in-the-core DD-34
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

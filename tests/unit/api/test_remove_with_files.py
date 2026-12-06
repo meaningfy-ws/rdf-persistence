@@ -30,7 +30,7 @@ async def world():
     made.version = await made.commit(made.scan, keys=["k1"])
     await made.blob("k1", timedelta())
     made.remove = lambda iri, version: remove_with_files(
-        made.tenancy, made.files, made.tenant, CREATOR, iri, version, toy_mapper()
+        made.tenancy, made.files, made.tenant, CREATOR, iri, version, toy_mapper(), guard=None
     )
     made.blobs = lambda: _keys(made)
     return made
@@ -69,7 +69,14 @@ async def test_the_removal_is_recorded_as_a_delete_file(world):  # TC-94
 
 async def test_without_a_mapper_the_removal_is_a_plain_remove(world):  # D-11 g
     await remove_with_files(
-        world.tenancy, world.files, world.tenant, CREATOR, world.scan, world.version, None
+        world.tenancy,
+        world.files,
+        world.tenant,
+        CREATOR,
+        world.scan,
+        world.version,
+        None,
+        guard=None,
     )
 
     graph = await stored_graph(
@@ -152,7 +159,9 @@ async def test_tc27_a_tenant_on_another_store_is_removed_there_with_its_blobs():
     bucket = tenancy.database_of(tenant)
     await files.put(bucket, "k1", b"bytes")
     updates_on_d = len(d.sent("update"))
-    await remove_with_files(tenancy, files, tenant, CREATOR, scan, version, toy_mapper())
+    await remove_with_files(
+        tenancy, files, tenant, CREATOR, scan, version, toy_mapper(), guard=None
+    )
     async with tenancy.tenant_session(tenant, CREATOR) as session:
         with pytest.raises(NotFound):
             await session.get_graph(scan)

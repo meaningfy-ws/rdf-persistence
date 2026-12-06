@@ -84,6 +84,20 @@ class CallerGuard:
         hidden = self._policy.visible_graphs(self._caller, self._access).hidden
         return frozenset(hidden or [])
 
+    def require_listing(self) -> None:
+        """Return if the caller may list the tenant's aggregates: it holds a read on the tenant.
+
+        A caller whose grants are on single aggregates reads those by IRI, never as a listing. The
+        application guard always allows: its data is the application's.
+
+        Raises:
+            Forbidden: The caller may not read the tenant; the refusal names nothing.
+        """
+        if self._access is None:
+            return
+        if not self._policy.visible_graphs(self._caller, self._access).tenant_readable:
+            raise Forbidden(f"{Action.READ.value} is not permitted")
+
     async def require_commit(self, changes: Sequence[CommitChange]) -> None:
         """Return if the caller may make every one of ``changes``.
 

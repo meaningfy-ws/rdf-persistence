@@ -56,7 +56,9 @@ class Flat:
         """The IRI of a chapter of a stored book."""
         await self.store.create_dataset(FAKE_DATABASE)
         other = await create(self.aggregates, body({"number": 1}))
-        (foreign,) = chapter_ids(await self.aggregates.read(TENANT, ADA, other, BOOK_CLASS))
+        (foreign,) = chapter_ids(
+            await self.aggregates.read(TENANT, ADA, other, BOOK_CLASS, guard=None)
+        )
         return foreign
 
     async def snapshot(self) -> dict[str, Graph]:
@@ -84,10 +86,16 @@ async def test_a_write_all_of_another_class_is_not_found_before_its_parts_are_ju
     flat = Flat()
     foreign = await flat.open()
     magazine, _ = await flat.aggregates.create(
-        TENANT, ADA, DOCUMENTS.aggregates["magazines"], "magazines", b'{"label": "M"}', JSON
+        TENANT,
+        ADA,
+        DOCUMENTS.aggregates["magazines"],
+        "magazines",
+        b'{"label": "M"}',
+        JSON,
+        guard=None,
     )
     _, _, version = await flat.aggregates.read(
-        TENANT, ADA, magazine, DOCUMENTS.aggregates["magazines"]
+        TENANT, ADA, magazine, DOCUMENTS.aggregates["magazines"], guard=None
     )
     before = await flat.snapshot()
     named = {

@@ -154,7 +154,8 @@ class Session:
 
     @property
     def may_read(self) -> Callable[[str], bool] | None:
-        """Whether the principal may read an aggregate IRI, as the caller gave it; ``None`` if none was given."""
+        """Whether the principal may read an aggregate IRI: the guard's when the session has one, else
+        the predicate the caller gave (``None`` if none). Only the guard is checked by the session."""
         return self._scope.may_read
 
     def now(self) -> datetime:
@@ -592,7 +593,8 @@ async def open_session(
     that commit. ``removals`` names the classes whose roots a removal refuses while another aggregate
     refers to them and builds the ``InUse`` (none: no removal is refused for it, as for ``keys``).
     ``may_read`` tells whether the principal may read an aggregate IRI; the session keeps it, exposes
-    it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
+    it as ``Session.may_read`` and, without a ``guard``, checks nothing with it (aggregate-validators
+    PD-4); with a ``guard`` the guard's is the predicate, and ``may_read`` given too is refused.
     ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
     limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
     the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many

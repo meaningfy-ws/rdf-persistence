@@ -168,7 +168,6 @@ LAYOUT: tuple[Move, ...] = (
         created=(
             "tenant_archive",  # robustness-at-run-time DD-7
             "store_wiring",  # enforcement-in-the-core 2.3
-            "assignee_reader",  # enforcement-in-the-core 2.3, D-5
         ),
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
@@ -192,7 +191,11 @@ LAYOUT: tuple[Move, ...] = (
         "find_checks",
         "hidden_referrers",
         "collaboration",
-        created=("toolkit_writes",),  # enforcement-in-the-core 2.4
+        created=(
+            "toolkit_writes",  # enforcement-in-the-core 2.4
+            "collection_check",  # enforcement-in-the-core 2.4, DD-31
+            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+        ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding",)),
     *_rows(
