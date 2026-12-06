@@ -580,6 +580,78 @@ accept.
   full dotted path (`rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant`), so a
   reader can find the `Raises:` text; the reference regenerated.
 
+- **DD-13 (stage 3 start, lead; RISK-2 drift at `29eeb09c3`, folds in B7, search and B5):**
+  `openapi.py` is 987 lines, `router.py` 1,174; D-3's line numbers are a few lines low, the
+  symbols are those it names. B7 stage 1 (#911) is on develop: `_page_of` answers
+  `allOf: [PagePosition]` plus the items, and `route_docs.page_of` takes that body unchanged; the
+  golden OpenAPI document (DD-5) changes only by task 3.5. Search stage 2 is not built (no search
+  route, no `TenantOpenApi.search`): per DD-1 it builds them in this stage's modules
+  (`tenant_openapi.py` and the catalogue's route module), noted in `handover.md`. B5's rename
+  (`policy.decide_tenant_creation`) touches no stage-3 module. A pin D-6 lacks:
+  `tests/unit/api/test_most_specific_callers.py:12` imports `collection_items` from `router`, an
+  import line D-6 allows; task 3.2 moves it to `reach_queries`. `openapi-parts` is added whole by
+  task 3.1; `route-parts` grows by task (3.2 to 3.4), as `kit-parts` did (DD-9). Each new module
+  gets its row in `tests/unit/layout_table.py`. GitNexus: the worktree has its own index, queried
+  by its path (the name `rdf-persistence` reads the main checkout's, 68 commits behind).
+- **DD-14 (task 3.1, builder, accepted by the lead; extends D-3's fallback and D-4's
+  `openapi-parts`):** `route_docs.py` measured about 315, so D-3's fallback ran: its constants
+  (`PATH_FILTER_DESCRIPTION`, `DEEP`, `BEARER_AUTH` and the rest) are in `route_doc_constants.py`,
+  and their importers read them there. `aggregate_openapi.py` measured 313 with no fallback in
+  D-3: `_filter` and `_contains` moved to `filter_openapi.py` as `filter_parameter` and
+  `contains_parameter`, bodies unchanged. xenon refused `openapi_components.py` at average rank B:
+  `_class_names`, `_has_workflow`, `_parameters_of`, `_bring_definitions` extracted and `widen`
+  made module-level `_widen`, lines unchanged; the helpers `install_openapi` calls are public
+  (`listed_refusals`, `refusal_components`, `inline_property_refs`, `without_item_schemas`,
+  `accepting_refusals`), the form of F-P1B-009. `openapi-parts` is `openapi` |
+  `openapi_components` | `aggregate_openapi`, `tenant_openapi` | `filter_openapi` | `route_docs` |
+  `route_doc_constants`. PLR0913's debt moved from `openapi.py` to `aggregate_openapi.py` and
+  `route_docs.py` (DEC-3). Measured: face 74, `route_docs.py` 280, `route_doc_constants.py` 82,
+  `tenant_openapi.py` 198, `aggregate_openapi.py` 286, `openapi_components.py` 200,
+  `filter_openapi.py` 36. The golden document is byte-equal.
+- **DD-15 (task 3.2, builder, accepted by the lead; changes D-3's `reach_api.py` row):**
+  `REFERRERS_REFUSAL` sits in `reach_queries.py`, beside `referrer_query`, which raises it (left
+  for `reach_api.py`, it would be an upward edge; D-4: move the symbol). xenon refused
+  `reach_queries.py` at rank B: `_collection_ref` and `_deep_values` extracted, lines unchanged.
+  `route-parts` starts as `route_assembly` | `router` | `reach_queries` and reaches D-4's order
+  in 3.3 and 3.4 (DD-13); `router.py` keeps `ServiceKit` at runtime until `DocumentApi` and
+  `TenantApi` leave it. Measured: `router.py` 1,015, `route_assembly.py` 88, `reach_queries.py`
+  131.
+- **DD-16 (task 3.3, builder, accepted by the lead; a step inside stage 3):** `TenantApi` built
+  its tenant root's `DocumentApi` itself; while `TenantApi` sits in `router.py`, the bottom of
+  `route-parts`, it cannot import `document_api`. For 3.3 only, `TenantApi` takes the root as a
+  `RootDocuments` Protocol and `route_assembly` builds it; nothing outside these two modules uses
+  `TenantApi` or `add_tenant_routes` (toolkit and first consumer read). Task 3.4 moves
+  `TenantApi` to `tenant_routes.py`, above `document_api`, restores `TenantApi(kit)` and drops
+  the Protocol. `DocumentApi._label` moved to `ReachApi` (its one user, `referrers`); the parts
+  call `DocumentApi`'s `_kit`, `_cls`, `_require_stored`, `_response`, `_version_of` (DEC-3, as
+  stage 1's private interfaces; recorded, not renamed). Measured: `router.py` 462,
+  `document_api.py` 265, `reach_api.py` 169, `workflow_routes.py` 135, `aggregate_routes.py` 161.
+- **DD-17 (task 3.4, builder, accepted by the lead; closes DD-16):** `TenantApi(kit)` builds its
+  root's `DocumentApi` again and `RootDocuments` is gone. `add_transactions_route` types its
+  handler with a `TransactionHandler` Protocol, which `TransactionApi` and `TenantApi`'s delegate
+  both meet. `router.py` defined a logger it never used: dropped, no `ROUTER_LOGGER` (D-3's row
+  named one only to keep today's name). `route-parts` is D-4's final order. Measured:
+  `router.py` 110, `tenant_routes.py` 208, `transaction_routes.py` 199; every D-3 module is at
+  most 300, and `router.py` and `openapi.py` left the ceilings list. The architecture pages name
+  the new modules (paths only; `:page-checked:` not moved).
+
+**Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
+
+- L2 W1 (CHANGELOG misses `CASCADE`, `MEMBERS`, `FASTAPI_COMPONENTS` and names `_listed`'s
+  rename wrongly): confirmed and corrected by the lead in its own task-3.7 entry (text, no code,
+  no gate re-run).
+- Under the floor, not fixed in this stage:
+  - L2 S1: `openapi.py`'s module docstring lists its parts without `filter_openapi` and
+    `route_doc_constants`; a todo.
+  - L3 S2: `predicate(LABEL)` is computed per `members`/`referrers`/`collections` request (each
+    builds a `ReachApi`), no longer once per `DocumentApi`; no state lost, one cached SchemaView
+    lookup per request; a todo if it shows in a profile.
+  - L3 S3: `workflow_routes.py` and `document_api.py` import the face's private `_read`, which D-3
+    and DD-17 do not name beside `_version_reader`, `_operation_marker`, `_media_type_of`,
+    `_last_segment`; recorded here (DEC-3).
+  - L2 S4: `reference/upgrade-notes.adoc` owes a note for the moved deep paths of this change;
+    written at the release that ships it (with stages 1 and 2's moves).
+
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):
 

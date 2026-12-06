@@ -507,6 +507,21 @@ layers =
     document_classes
     document_scope
 
+; split-the-api-kit D-4: the parts of the OpenAPI document form a chain, the face on top.
+; `aggregate_openapi` and `tenant_openapi` are independent siblings (one layer line).
+[importlinter:contract:openapi-parts]
+name = the parts of the OpenAPI document keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    openapi
+    openapi_components
+    aggregate_openapi | tenant_openapi
+    filter_openapi
+    route_docs
+    route_doc_constants
+
 ; split-the-api-kit D-4, DD-9: the parts of ServiceKit form a chain, the face on top. `kit_access` and
 ; `kit_events`, `kit_tenants`, `kit_files`, `kit_lookup` and `kit_collaboration` are independent siblings
 ; (one layer line). A part holds the kit
@@ -529,3 +544,24 @@ ignore_imports =
     rdf_persistence.api.entrypoints.kit_files -> rdf_persistence.api.entrypoints.kit
     rdf_persistence.api.entrypoints.kit_lookup -> rdf_persistence.api.entrypoints.kit
     rdf_persistence.api.entrypoints.kit_collaboration -> rdf_persistence.api.entrypoints.kit
+
+; split-the-api-kit D-4: the parts of the routes, in their final order (the tenant and transaction
+; modules left `router` in 3.4). `reach_api` and `workflow_routes` serve the
+; `DocumentApi` they are given and name it for a type only, under `if TYPE_CHECKING:` (D-5's parts test
+; holds both ignored edges to that).
+[importlinter:contract:route-parts]
+name = the parts of the routes keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    route_assembly
+    aggregate_routes
+    tenant_routes
+    document_api | transaction_routes
+    reach_api | workflow_routes
+    reach_queries
+    router
+ignore_imports =
+    rdf_persistence.api.entrypoints.reach_api -> rdf_persistence.api.entrypoints.document_api
+    rdf_persistence.api.entrypoints.workflow_routes -> rdf_persistence.api.entrypoints.document_api

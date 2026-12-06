@@ -1,62 +1,68 @@
-# Hand-over: split-the-api-kit, after stage 2
+# Hand-over: split-the-api-kit, after stage 3
 
 ## Done
 
-Stage 2 (`ServiceKit` a face over eight parts), PR #906 of branch `refactor/split-the-api-kit-2`
-(merged by the watch-and-merge command after this note). The first `make check-all` was green on
-`e33870a67`. After the fix pass, the quality, architecture, docs and map gates and the unit lane
-were green on `e6f8b7ee7`, apart from one flaky test (below); the feature lane and the tests the
-fix reaches were run separately. Review L2+L3 and the checker passed; their result lines are in
-the PR body.
+Stage 3 (the router and its OpenAPI split by route family), PR #916 of branch
+`refactor/split-the-api-kit-3`, rebased on develop `34d5792fc`. `make check-all` was green on
+`2bdf4ef50` (unit 11,893, feature 404, generator 2,907; coverage 96.54 %, 77.31 %, 97.47 %).
+Review L2+L3: no Critical; W1 (changelog gaps) corrected in the lead's own entry, S1 to S4 under
+the floor with a todo each. Checker: pass. Result lines are in the PR body.
+
+- `openapi.py` (74 lines) is a face over `route_docs`, `route_doc_constants`, `tenant_openapi`,
+  `aggregate_openapi`, `filter_openapi`, `openapi_components`.
+- `router.py` (110 lines) is a face over `route_assembly`, `aggregate_routes`, `tenant_routes`,
+  `document_api`, `transaction_routes`, `reach_api`, `workflow_routes`, `reach_queries`.
+- `.importlinter`: `openapi-parts` and `route-parts` (D-4's final order, two TYPE_CHECKING edges).
+- The move and transaction operations carry F-P1B-011's sentence (task 3.5); the golden OpenAPI
+  document gained exactly those two lines.
+- Task 3.6: `inputs/consumer-routes.md`.
 
 ## Decided since the PLAN
 
-DD-9 to DD-12 and "Stage 2 review, under the floor" (design.md, Delivery decisions). DD-9 records
-the stage-start drift: B5's `CallerSessions` stays on the face, and `kit-parts` grew by task.
-DD-10 is the `kit_arguments.py` cut. DD-11 closes `aggregates_with`'s session inside `aclose()`.
-DD-12 keeps the restore's trust warning on the face and points the delegates to their parts by
-full path.
+DD-13 to DD-17 (design.md, Delivery decisions). DD-13: the stage-start drift and how B7
+(`PagePosition` pages, kept), search (stage 2 not built) and B5 fold in. DD-14: `route_doc_constants`
+(D-3's fallback ran) and `filter_openapi` (no fallback in D-3; `aggregate_openapi` measured 313).
+DD-15: `REFERRERS_REFUSAL` sits in `reach_queries`. DD-16 and DD-17: `TenantApi`'s temporary root
+wiring in 3.3, undone in 3.4; `TransactionHandler`; `router.py`'s unused logger dropped. "Stage 3
+review" records the findings under the floor.
 
 ## Open
 
-- B7 collision for stage 3, an owner-approved scope change (typed-ts-client DD-8):
-  - B7 adds the LinkML class `PagePosition` (`total`, `limit`, `offset`, `next_cursor`) to
-    `rp_persistence_services.yaml`, with `Page is_a: PagePosition`.
-  - It changes `openapi.py` `_page_of` and `catalogue_openapi.py` `summary_page_schema`, so
-    listing pages become `allOf: [PagePosition]` plus their items, and the golden OpenAPI
-    document changes to match.
-  - Stage 3 splits `openapi.py`: whichever merges second rebases. If B7 is on develop at stage
-    3's start, D-3's `route_docs.page_of` takes B7's body.
-- Search stage 1 merged (#904) during stage 2, and stage 2 is rebased on it. It added nothing to
-  `kit.py` (its read is on the catalogue), so DD-1 moved nothing. A later search stage that adds
-  `ServiceKit.search` or `searches` puts them in `kit_lookup.py` with a delegate on the face
-  (DD-1). Stage 3 re-reads the search route and `TenantOpenApi.search` by symbol at its start.
-- Flaky test: `tests/unit/testkit/test_test_control_shims.py::test_the_old_name_run_by_name_behaves_as_the_new_one[run_queue-args0]`
-  compares `run_queue --workers` from two subprocesses, which changes with the shared machine's
-  load (17 against 16 in stage 2's second `make check-all`). It needs `@pytest.mark.quarantine`
-  and an issue, which the owner decides.
-- Each new module needs a row in `tests/unit/layout_table.py`: brief it in every stage-3 task
-  that creates a module.
-- A worktree's venv made by `uv run` lacks the extras, so mypy fails on `pydantic_settings`,
-  `faststream` and `jinja2`. The lead runs `uv sync --all-extras` in the stage worktree before the
-  first brief.
-- GitNexus `detect_changes` with `compare` and a `worktree` listed another worktree's files:
-  read `git diff --stat` beside it.
-- A multi-file `uv run pytest` over a size is refused by the wide-run guard: builders run one
-  file per call.
-- Stage 5 drift, carried from stage 1's note: D-7's restore row and DEC-15 say
-  `require_tenant_restorer` calls `AccessRules.require_tenant_creation`. Since B5,
-  `require_tenant_creator` (now `KitAccess.require_tenant_creator`) calls
-  `kit.policy.decide_tenant_creation`. Stage 5 follows the policy form, and its delegate goes in
-  `kit_access.py` (D-2).
-- B7 stage 2 waits for stage 5.
+- **Search stage 2 builds in this stage's modules (DD-1, DD-13).** Its REST route goes beside
+  lookup in `catalogue_routes.py` (or a route module of `route-parts` if it is mounted by
+  `route_assembly`), and its operation doc is `TenantOpenApi.search` in `tenant_openapi.py`
+  (198 lines; at most 300). Shared OpenAPI fragments come from `route_docs` /
+  `route_doc_constants` by their public names. The kit call goes in `kit_lookup.py` with a
+  delegate on the face (stage 2's note).
+- **The consumer's `assignees` collision (task 3.6, DEC-12).** The first consumer serves
+  `PUT /projects/{t}/conceptual-mappings/{cm_id}/assignees` itself; stage 4's `assignees` family
+  mounts the same method and path for `ConceptualMapping` (assignable workflow), so
+  `install_service` refuses at start-up. The consumer declines the family (`declined_routes`, task
+  4.1) or drops its route in its own change naming this change id. The question went to the owner
+  with stage 3's PR text (#916). If no answer is recorded in `design.md`, ask it again before task
+  4.1's brief: it does not change 4.1's code (the toolkit's path does not move), only what the
+  consumer's change does.
+- Each new module needs a row in `tests/unit/layout_table.py`; a new marked test needs
+  `make scenario-map` in the same task (3.5's builder skipped it and `make check-all` stopped at
+  `check-map`: brief it explicitly).
+- GitNexus: the worktree has its own index; query it by the worktree's path (the name
+  `rdf-persistence` reads the main checkout's). `detect_changes` with `compare` against develop
+  rates a move "critical" (every moved symbol counts as changed): read the files it lists beside
+  `git diff --stat`.
+- `tests/unit/api/test_openapi.py` holds 415+ tests: a single-file run needs `RP_WIDE_RUN=1`
+  (`develop/testing.adoc:327`).
+- Carried from stage 2: the flaky `tests/unit/testkit/test_test_control_shims.py::test_the_old_name_run_by_name_behaves_as_the_new_one[run_queue-args0]`
+  (quarantine and an issue, the owner decides); stage 5's restore follows
+  `policy.decide_tenant_creation` and its delegate goes in `kit_access.py` (D-2); B7 stage 2
+  waits for stage 5.
 
 ## Next
 
-Stage 3 (the router and its OpenAPI), task 3.1. Read first: tasks.md §3, design.md D-3, D-4,
-D-5, D-6 (stage-3 rows), DD-1, DD-5; `tests/unit/api/test_api_parts.py` (stage 3 adds
-`route-parts` and `openapi-parts`, whose ignored edges it already checks).
+Stage 4 (threads, comments, assignees), task 4.1. Read first: tasks.md § 4, design.md D-4
+(`toolkit-route-modules`), D-5, D-7 (the `comments` and `assignees` rows), D-12, DD-13 to DD-17,
+`inputs/consumer-routes.md`. New route modules sit in `route-parts` and are mounted by
+`route_assembly.build_router`; their operation docs build on `route_docs` and the OpenAPI parts.
 
 ## Prompt
 
-Act as the team lead. Deliver stage 3 of openspec/changes/split-the-api-kit from handover.md.
+Act as the team lead. Deliver stage 4 of openspec/changes/split-the-api-kit from handover.md.

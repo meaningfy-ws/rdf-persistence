@@ -24,7 +24,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import T
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
 from rdf_persistence.api.entrypoints.problems import install_problem_handlers
-from rdf_persistence.api.entrypoints.router import build_router
+from rdf_persistence.api.entrypoints.route_assembly import build_router
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
     DeleteValidator,

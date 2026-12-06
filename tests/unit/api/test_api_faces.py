@@ -11,9 +11,10 @@ the class); the last test records them from a kit built over the toy fixtures (T
 
 import pytest
 
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
-from rdf_persistence.api.entrypoints.router import DocumentApi, build_router
+from rdf_persistence.api.entrypoints.route_assembly import build_router
 from rdf_persistence.api.entrypoints.service import install_service
 from rdf_persistence.api.services.documents import Documents
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of

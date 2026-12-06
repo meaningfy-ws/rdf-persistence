@@ -332,8 +332,8 @@ flowchart TB
 [#aggregates]
 == Aggregate operations
 
-The HTTP routes are `/libraries/{t}/books` and `/libraries/{t}/books/{id}` (`api/entrypoints/router.py`,
-`DocumentApi`); the use cases are in `api/services/aggregates.py`, `Aggregates`; the SPARQL is in
+The HTTP routes are `/libraries/{t}/books` and `/libraries/{t}/books/{id}` (`api/entrypoints/aggregate_routes.py`,
+`DocumentApi` in `api/entrypoints/document_api.py`); the use cases are in `api/services/aggregates.py`, `Aggregates`; the SPARQL is in
 `persistence/services/aggregate_reads.py` (reads) and `write_request.py` (writes), behind `Session`
 (`session.py`). From Python, the same operations are `UnitOfWork.get`, `add`, `remove` and
 `commit` over `kit.session(...)`, which skip the HTTP steps and the gate. Every write below is a

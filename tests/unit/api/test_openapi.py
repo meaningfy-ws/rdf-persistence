@@ -12,9 +12,10 @@ from openapi_spec_validator import validate
 from pydantic import create_model
 
 from rdf_persistence import Problem
-from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION, AggregateOpenApi
+from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
+from rdf_persistence.api.entrypoints.route_doc_constants import PATH_FILTER_DESCRIPTION
 from rdf_persistence.core.domain.media import (
     JSON,
     JSON_LD,
@@ -702,6 +703,18 @@ def test_the_move_operation_takes_a_transition_request_and_answers_the_book(docu
         "a move requires its expected version"
     )
     assert "TransitionRequest" in document["components"]["schemas"], "the body is a component"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [f"{TENANT}/books/{{aggregate_id}}/transitions", f"{TENANT}/rp-transactions"],
+    ids=["move", "transaction"],
+)
+def test_a_route_that_checks_each_change_says_who_it_admits(document, path) -> None:  # F-P1B-011
+    description = operation(document, path, "post").get("description", "")
+    assert description.endswith(
+        "The route admits a caller who may read; each change is then checked as its own route would check it."
+    ), f"the {path} operation says who the route admits"
 
 
 @pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")

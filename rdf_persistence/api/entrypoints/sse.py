@@ -20,8 +20,8 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SseSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK
-from rdf_persistence.api.entrypoints.openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.responses import CONTEXT_REL
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.events.services.event_stream import (
     KEEP_ALIVE,
     RESET,

@@ -2,7 +2,7 @@
 
 import pytest
 
-from rdf_persistence.api.entrypoints.router import member_query
+from rdf_persistence.api.entrypoints.reach_queries import member_query
 from rdf_persistence.core.domain.exceptions import BadQuery
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a collection's members")

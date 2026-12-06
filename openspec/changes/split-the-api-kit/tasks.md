@@ -140,7 +140,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 3. Stage 3: the router and its OpenAPI
 
-- [ ] 3.1 `route_docs.py`, `tenant_openapi.py`, `aggregate_openapi.py`, `openapi_components.py`
+- [x] 3.1 `route_docs.py`, `tenant_openapi.py`, `aggregate_openapi.py`, `openapi_components.py`
   ([D-3](design.md#d-3)). Files: the modules (new), `openapi.py`, `router.py`, `sse.py`,
   `catalogue_routes.py`, `prefix_routes.py` (top-level imports of the public names),
   `tests/unit/api/test_openapi.py:15` (D-6). Test first: `prefix_routes.py`'s import of
@@ -152,7 +152,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.1b | `tests/unit/package/test_technical_split.py` (patches `openapi.served_folders`) | green unchanged |
   | TC-3.1c | `rg "from rdf_persistence.api.entrypoints.openapi import _" rdf_persistence` | no match |
 
-- [ ] 3.2 `router.py` face, `route_assembly.py`, `reach_queries.py` (D-3), after 3.1. Files: the
+- [x] 3.2 `router.py` face, `route_assembly.py`, `reach_queries.py` (D-3), after 3.1. Files: the
   modules, `service.py`, `prefix_routes.py` (`read_model` imported at the top, the local import
   `:131-132` gone), D-6's rows for `build_router`, `collection_items`. Test first: the edited
   imports red.
@@ -162,7 +162,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.2a | `ast-grep` for an `import` inside a function body in `prefix_routes.py` | none |
   | TC-3.2b | `test_public_surface.py` | green; `limited_body.__module__` is `…entrypoints.router` |
 
-- [ ] 3.3 `document_api.py`, `reach_api.py`, `workflow_routes.py`, `aggregate_routes.py` (D-3),
+- [x] 3.3 `document_api.py`, `reach_api.py`, `workflow_routes.py`, `aggregate_routes.py` (D-3),
   after 3.2. Files: the modules, `route_assembly.py`, D-6's `DocumentApi` rows. Test first: the
   edited imports red.
 
@@ -171,7 +171,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.3a | `test_cascade_delete_route.py`, `collection_members_library.py` users | green; `DocumentApi(...).members` answers as before |
   | TC-3.3b | `test_openapi_snapshot.py`, `test_api_faces.py` | green |
 
-- [ ] 3.4 `tenant_routes.py`, `transaction_routes.py` (D-3), after 3.3. Test first: the face test
+- [x] 3.4 `tenant_routes.py`, `transaction_routes.py` (D-3), after 3.3. Test first: the face test
   with `TenantApi.transactions` removed, red.
 
   | ID | Input | Expected |
@@ -179,7 +179,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.4a | the transaction route tests of `tests/unit/api/` | green unchanged |
   | TC-3.4b | `test_module_size.py` | every module of D-3 at most 300 lines |
 
-- [ ] 3.5 F-P1B-011 in the OpenAPI ([D-3](design.md#d-3), DEC-9), after 3.4. Files:
+- [x] 3.5 F-P1B-011 in the OpenAPI ([D-3](design.md#d-3), DEC-9), after 3.4. Files:
   `workflow_routes.py`'s and `transaction_routes.py`'s docs, `tests/unit/api/test_openapi.py`
   (new case), the snapshot retaken. Test first: the new case asserting the sentence in both
   operations' descriptions, red.
@@ -189,12 +189,12 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.5a | the move and the transaction operation | each description holds D-3's sentence |
   | TC-3.5b | the snapshot's diff, read by the lead | only those two descriptions changed |
 
-- [ ] 3.6 The first consumer's routes (lead; DEC-12, Q-25 (a)), before stage 4. Read the
+- [x] 3.6 The first consumer's routes (lead; DEC-12, Q-25 (a)), before stage 4. Read the
   consumer at its pinned commit; list each route of its own whose method and path a family of
   [D-7](design.md#d-7) would repeat, or whose feature a family would serve. Accept: the list in
   `inputs/consumer-routes.md` of this change; the developer told which families the consumer
   would decline or which routes it would drop; nothing sent outside without consent.
-- [ ] 3.7 Close stage 3 (lead): ceilings of `router.py`, `openapi.py`; CHANGELOG (the renamed
+- [x] 3.7 Close stage 3 (lead): ceilings of `router.py`, `openapi.py`; CHANGELOG (the renamed
   helpers listed); `make check-all`; review set; checker; PR `refactor: split the router and its
   OpenAPI by route family`.
 
@@ -371,12 +371,23 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   "read the kit at call time" is checked by reading only.
 - [ ] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
   2 review, L3). Why: it misleads the next reader.
+- [ ] The router face's shared helpers public (stage 3 review, L3 S3; DD-17): `_read`,
+  `_version_reader`, `_operation_marker`, `_media_type_of`, `_last_segment` are imported by
+  `document_api`, `workflow_routes`, `transaction_routes`; name `openapi.py`'s two missing parts
+  (`filter_openapi`, `route_doc_constants`) in its docstring (L2 S1). Why: the parts' interface
+  is private names, and the face's docstring misleads.
+- [ ] `predicate(LABEL)` once per `DocumentApi` again (stage 3 review, L3 S2), if a profile shows
+  it: each reach request builds a `ReachApi` and looks it up. Why: start-up work moved into
+  requests.
+- [ ] An upgrade note for this change's moved deep paths (stage 3 review, L2 S4), in
+  `reference/upgrade-notes.adoc` at the release that ships stages 1 to 3. Why: the page requires a
+  note whenever the changelog asks for an import change.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

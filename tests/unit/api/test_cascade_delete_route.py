@@ -13,9 +13,9 @@ import httpx
 import pytest
 
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
-from rdf_persistence.api.entrypoints.router import DocumentApi
 from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
