@@ -64,26 +64,43 @@ classes:
 """
 
 
-@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
-@pytest.mark.parametrize(
-    ("cls", "search", "lookup"),
-    [
-        ("Book", ["label", "description"], ["label"]),
-        ("Pamphlet", ["label", "description"], ["label", "description"]),
-        ("Author", ["label"], ["label"]),
-    ],
-    ids=["mark-adds", "lookup-mark-once", "no-mark"],
+ADDS = pytest.mark.spec(
+    "rp-metamodel",
+    "A class marks its search slots",
+    "a mark adds a search slot to the lookup slots",
 )
-def test_the_search_slots_are_the_lookup_slots_then_the_marked_ones(
-    cls: str, search: list[str], lookup: list[str]
-) -> None:
-    """TC-1.1-7 to TC-1.1-9: a mark adds to the lookup slots, once, and no mark adds nothing."""
+NO_MARK = pytest.mark.spec("rp-metamodel", "A class marks its search slots", "no mark")
+
+
+def _check_search_slots(cls: str, search: list[str], lookup: list[str]) -> None:
     element = VIEW.get_class(cls)
     assert _names(search_slots(VIEW, element)) == search, f"{cls} search slots"
     assert _names(lookup_slots(VIEW, element)) == lookup, f"{cls} lookup slots"
 
 
-@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+@ADDS
+@pytest.mark.parametrize(
+    ("cls", "search", "lookup"),
+    [
+        ("Book", ["label", "description"], ["label"]),
+        ("Pamphlet", ["label", "description"], ["label", "description"]),
+    ],
+    ids=["mark-adds", "lookup-mark-once"],
+)
+def test_a_mark_adds_to_the_lookup_slots_once(
+    cls: str, search: list[str], lookup: list[str]
+) -> None:
+    """TC-1.1-7, TC-1.1-8."""
+    _check_search_slots(cls, search, lookup)
+
+
+@NO_MARK
+def test_no_mark_adds_nothing_to_the_lookup_slots() -> None:
+    """TC-1.1-9."""
+    _check_search_slots("Author", ["label"], ["label"])
+
+
+@ADDS
 def test_a_subclass_inherits_the_search_marks_of_its_parent(tmp_path: Path) -> None:
     """TC-1.1-10: a subclass of Book with no mark of its own searches ``description``."""
     shutil.copytree(

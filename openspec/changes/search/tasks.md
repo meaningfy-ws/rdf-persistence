@@ -92,7 +92,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.1-9 | `search_slots(view, Author)` (no mark) | equals `lookup_slots(view, Author)` |
   | TC-1.1-10 | a subclass of `Book` with no mark of its own, built in the test | includes `description` |
 
-- [ ] 1.2 The port, the query and the conformance suite ([D-3](design.md#d-3),
+- [x] 1.2 The port, the query and the conformance suite ([D-3](design.md#d-3),
   [D-4](design.md#d-4), [D-7](design.md#d-7); DEC-2, DEC-3, DEC-5 to DEC-8, DEC-13), after 1.1.
   Layer: persistence services, testkit. Files: `persistence/services/catalogue.py`
   (`Catalogue.search`), `persistence/services/search_query.py` (new, `search_query`),
@@ -237,7 +237,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

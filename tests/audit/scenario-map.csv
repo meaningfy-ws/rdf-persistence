@@ -1017,7 +1017,9 @@ tests/generator/unit/test_lint_exclude.py::test_a_key_that_is_not_a_list_of_stri
 tests/generator/unit/test_lint_exclude.py::test_the_prefix_rule_skips_only_the_prefixes_a_target_excludes,scenario,rp-generation,A consumer may keep a deliberate prefix binding,A legacy namespace bound on purpose,high,marker
 tests/generator/unit/test_listing_marks.py::test_a_listable_slot_named_like_a_reserved_parameter_is_warned_about,requirement,rp-service-api,Reserved listing parameters bind HTTP listings only,,medium,marker
 tests/generator/unit/test_listing_marks.py::test_a_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot,requirement,rp-metamodel,A class marks its summary and lookup slots,,high,marker
-tests/generator/unit/test_listing_marks.py::test_a_search_mark_on_the_identifier_says_it_is_never_a_search_slot,requirement,rp-metamodel,A class marks its search slots,,high,marker
+tests/generator/unit/test_listing_marks.py::test_a_search_mark_on_a_text_slot_is_accepted,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/generator/unit/test_listing_marks.py::test_a_search_mark_on_the_identifier_says_it_is_never_a_search_slot,scenario,rp-metamodel,A class marks its search slots,a date marked as a search slot,high,marker
+tests/generator/unit/test_listing_marks.py::test_a_search_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot,scenario,rp-metamodel,A class marks its search slots,a date marked as a search slot,high,marker
 tests/generator/unit/test_listing_marks.py::test_a_summary_slot_named_like_a_summary_key_is_refused,requirement,rp-metamodel,A class marks its summary and lookup slots,,high,marker
 tests/generator/unit/test_listing_marks.py::test_a_warning_is_printed_and_does_not_fail_the_run,requirement,rp-service-api,Reserved listing parameters bind HTTP listings only,,medium,marker
 tests/generator/unit/test_load_cases.py::test_load_cases_of_an_empty_file_is_empty,requirement,rp-testkit,The generator's test helpers live with the generator,,medium,marker
@@ -1745,6 +1747,11 @@ tests/integration/store/test_catalogue.py::test_an_iri_page_holds_the_roots_and_
 tests/integration/store/test_catalogue.py::test_the_graph_projection_gives_each_root_its_whole_graph,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/integration/store/test_catalogue_lookup.py::test_only_aggregates_of_the_types_in_scope_and_not_hidden_are_answered,scenario,rp-catalogue,Lookup finds aggregates across types by text,an exact IRI outside the types asked,high,marker
 tests/integration/store/test_catalogue_lookup.py::test_the_groups_come_in_rank_order_and_a_label_in_any_language_counts,scenario,rp-catalogue,Lookup finds aggregates across types by text,"exact, then prefix, then the rest",high,marker
+tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_every_word,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_hidden_graphs,scenario,rp-catalogue,Search leaves out what the caller may not read,a hidden book in the search,high,marker
+tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_labels_first,scenario,rp-catalogue,Search finds aggregates by the words in their text,labels holding every word come first,high,marker
+tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_language,scenario,rp-catalogue,Search finds aggregates by the words in their text,a language narrows the values read,high,marker
+tests/integration/store/test_catalogue_search.py::test_fuseki_conforms_on_paging,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
 tests/integration/store/test_collaboration.py::test_a_cascade_deletes_the_shelf_and_its_members_in_one_request,requirement,rp-reference-collections,Deleting a collection keeps its members unless a cascade is asked for,,high,marker
 tests/integration/store/test_collaboration.py::test_a_cascade_of_the_most_members_a_commit_holds_is_one_request,requirement,rp-reference-collections,Deleting a collection keeps its members unless a cascade is asked for,,high,marker
 tests/integration/store/test_collaboration.py::test_a_comment_for_librarians_is_not_in_a_readers_thread,scenario,rp-discussion,A thread shows only what the caller's roles may see,an audience the caller is not in,high,marker
@@ -5474,14 +5481,25 @@ tests/unit/persistence/test_scope_guard.py::test_a_plan_naming_its_iris_is_no_li
 tests/unit/persistence/test_scope_guard.py::test_a_read_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_removal_in_a_trusted_block_judges_no_referrer,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_removal_tells_the_guard_every_part_it_cascades_to,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_search_is_a_listing_that_hides_what_the_guard_hides,scenario,rp-catalogue,Search leaves out what the caller may not read,a hidden book in the search,high,marker
 tests/unit/persistence/test_scope_guard.py::test_inside_a_trusted_block_no_check_is_called,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_the_guard_is_the_one_source_of_the_read_predicate,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_the_reads_by_statement_and_by_iri_leave_out_what_the_guard_refuses,requirement,rp-access,Access is checked below every surface,,high,marker
-tests/unit/persistence/test_search_models.py::test_a_hits_answer_holds_roots_and_more,requirement,rp-metamodel,A class marks its search slots,,high,marker
-tests/unit/persistence/test_search_models.py::test_a_plan_needs_its_words,requirement,rp-metamodel,A class marks its search slots,,high,marker
-tests/unit/persistence/test_search_models.py::test_a_plan_with_words_alone_is_valid_and_empty_elsewhere,requirement,rp-metamodel,A class marks its search slots,,high,marker
-tests/unit/persistence/test_search_models.py::test_an_empty_page_dumps_without_next_offset,requirement,rp-metamodel,A class marks its search slots,,high,marker
-tests/unit/persistence/test_search_models.py::test_the_search_mark_is_named_rp_search,requirement,rp-metamodel,A class marks its search slots,,high,marker
+tests/unit/persistence/test_search_conformance.py::test_a_plan_with_no_rows_sends_no_query,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/persistence/test_search_conformance.py::test_the_fake_conforms_on_every_word,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/persistence/test_search_conformance.py::test_the_fake_conforms_on_hidden_graphs,scenario,rp-catalogue,Search leaves out what the caller may not read,a hidden book in the search,high,marker
+tests/unit/persistence/test_search_conformance.py::test_the_fake_conforms_on_labels_first,scenario,rp-catalogue,Search finds aggregates by the words in their text,labels holding every word come first,high,marker
+tests/unit/persistence/test_search_conformance.py::test_the_fake_conforms_on_language,scenario,rp-catalogue,Search finds aggregates by the words in their text,a language narrows the values read,high,marker
+tests/unit/persistence/test_search_conformance.py::test_the_fake_conforms_on_paging,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
+tests/unit/persistence/test_search_models.py::test_a_hits_answer_holds_roots_and_more,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_models.py::test_a_plan_needs_its_words,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_models.py::test_a_plan_with_words_alone_is_valid_and_empty_elsewhere,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_models.py::test_an_empty_page_dumps_without_next_offset,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_models.py::test_the_search_mark_is_named_rp_search,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_query.py::test_a_word_stays_inside_its_literal,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/persistence/test_search_query.py::test_each_word_and_each_label_read_has_its_language_filter,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/persistence/test_search_query.py::test_the_same_plan_gives_the_same_text,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/persistence/test_search_query.py::test_the_text_holds_what_the_plan_asks,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_session.py::test_an_iri_outside_the_tenant_is_refused_before_any_request,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/persistence/test_session_absence_guard.py::test_a_context_built_outside_a_transaction_fails_closed_on_an_absence_guard,scenario,rp-aggregate-store,A write guard's context checks what it is given,a context built by hand refuses an absence guard,high,marker
 tests/unit/persistence/test_session_absence_guard.py::test_a_transaction_passes_its_own_absence_guard_not_the_default,scenario,rp-aggregate-store,A write guard's context checks what it is given,a transaction's context takes an absence guard,high,marker; part
@@ -5985,11 +6003,12 @@ tests/unit/schema/test_specificity.py::test_most_specific_inline,requirement,rp-
 tests/unit/schema/test_specificity.py::test_most_specific_of_the_toy,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/schema/test_specificity.py::test_served_elsewhere_names_the_path_of_a_root_type_the_route_does_not_serve,scenario,rp-service-api,A route serves its class's subclasses as themselves,a subclass with a path of its own created through its parent's path,high,marker
 tests/unit/schema/test_specificity.py::test_two_unrelated_types_answer_by_the_unrelated_mode,none,,,,none,design decision D-8; marker
-tests/unit/schema/test_summary_slots.py::test_a_subclass_inherits_the_search_marks_of_its_parent,requirement,rp-metamodel,A class marks its search slots,,high,marker
+tests/unit/schema/test_summary_slots.py::test_a_mark_adds_to_the_lookup_slots_once,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/schema/test_summary_slots.py::test_a_subclass_inherits_the_search_marks_of_its_parent,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/schema/test_summary_slots.py::test_no_mark_adds_nothing_to_the_lookup_slots,scenario,rp-metamodel,A class marks its search slots,no mark,high,marker
 tests/unit/schema/test_summary_slots.py::test_the_label_slots_are_ordered_language_string_first_then_by_name,requirement,rp-metamodel,A class marks its summary and lookup slots,,medium,marker
 tests/unit/schema/test_summary_slots.py::test_the_label_slots_of_the_toy_put_a_language_string_first,requirement,rp-metamodel,A class marks its summary and lookup slots,,medium,marker
 tests/unit/schema/test_summary_slots.py::test_the_marks_of_a_class_give_its_summary_and_lookup_slots,requirement,rp-metamodel,A class marks its summary and lookup slots,,high,marker
-tests/unit/schema/test_summary_slots.py::test_the_search_slots_are_the_lookup_slots_then_the_marked_ones,requirement,rp-metamodel,A class marks its search slots,,high,marker
 tests/unit/schema/test_vocabulary.py::test_a_commit_marker_is_an_id_and_the_time_the_transaction_started,capability,rp-aggregate-store,,,medium,marker
 tests/unit/schema/test_vocabulary.py::test_a_plumbing_iri_is_its_literal_iri_in_the_metamodels_namespace,scenario,rp-metamodel,The toolkit's own predicates keep fixed IRIs,a plumbing predicate,high,marker
 tests/unit/schema/test_vocabulary.py::test_a_serialisation_without_a_media_type_is_refused_by_name,requirement,rp-aggregate-store,RDF files load into a graph of their own,,high,marker

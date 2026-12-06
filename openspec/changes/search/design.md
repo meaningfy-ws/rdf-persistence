@@ -381,3 +381,12 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   like `LookupPlan`, defaults an unset multivalued slot to `None`, not `[]`; TC-1.1-3 reads
   "absent" and its test asserts falsy. Consumers already guard it: D-5 builds the plan with
   `... or []`, as `Lookups.plan` does. No model change.
+- **DD-4 Task 1.2 as built** (lead). (1) `search_query.py` reuses `lookup_query._key` and
+  `_label` as they are; `_key` is typed for a `LookupPlan` and reads only `plan.rows`, so the call
+  carries `# type: ignore[arg-type]`. A public `labels_key(rows)` would be cleaner but changes
+  `lookup_query.py`, a no-go here; left as is. (2) A plan with rows and no `types` would write an
+  empty `VALUES`, which rdflib refuses; no guard, since `Searches.find` always sets both (D-5).
+  (3) The conformance suite has one more function than D-7 lists,
+  `a_label_in_another_language_does_not_rank_first`, for TC-1.2-14, which D-7 did not name.
+  (4) Spec markers re-mapped per scenario after `make check-map CHANGE=search` showed the 1.1 and
+  1.2 tests marked by requirement or by one scenario only.

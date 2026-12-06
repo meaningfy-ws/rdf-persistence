@@ -60,44 +60,57 @@ def _named(problems: list[str], slot: str) -> list[str]:
     return [p for p in problems if p.startswith(f"[{ANNOTATION}] Book: ") and f"'{slot}'" in p]
 
 
+SEARCH_ADDS = pytest.mark.spec(
+    "rp-metamodel",
+    "A class marks its search slots",
+    "a mark adds a search slot to the lookup slots",
+)
+SEARCH_REFUSED = pytest.mark.spec(
+    "rp-metamodel", "A class marks its search slots", "a date marked as a search slot"
+)
+
+
 @pytest.mark.parametrize(
     ("slot", "tag", "refused"),
     [
-        ("description", "rp_summary", False),
-        ("description", "rp_lookup", False),
-        ("chapters", "rp_summary", True),
-        ("chapters", "rp_lookup", True),
-        ("id", "rp_lookup", True),
-        ("published", "rp_lookup", True),
-        ("description", "rp_search", False),
-        ("chapters", "rp_search", True),
-        ("id", "rp_search", True),
-        ("published", "rp_search", True),
-    ],
-    ids=[
-        "summary-text",
-        "lookup-text",
-        "nested-part-summary",
-        "nested-part-lookup",
-        "identifier-lookup",
-        "date-lookup",
-        "search-text",
-        "nested-part-search",
-        "identifier-search",
-        "date-search",
+        pytest.param("description", "rp_summary", False, id="summary-text"),
+        pytest.param("description", "rp_lookup", False, id="lookup-text"),
+        pytest.param("chapters", "rp_summary", True, id="nested-part-summary"),
+        pytest.param("chapters", "rp_lookup", True, id="nested-part-lookup"),
+        pytest.param("id", "rp_lookup", True, id="identifier-lookup"),
+        pytest.param("published", "rp_lookup", True, id="date-lookup"),
     ],
 )
 def test_a_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot(
     break_toy: Breaker, slot: str, tag: str, refused: bool
 ) -> None:
     """Spec "A class marks its summary and lookup slots": the refused scenarios, and a mark that works."""
+    _check_mark(break_toy, slot, tag, refused)
+
+
+def _check_mark(break_toy: Breaker, slot: str, tag: str, refused: bool) -> None:
     problems = _marked(break_toy, slot, tag)
     named = _named(problems, slot)
     assert bool(named) is refused, f"{tag} on {slot}: refused={refused}, problems {problems}"
     assert all(tag in p for p in named), f"the problem names the annotation {tag}: {named}"
 
 
-@pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+@SEARCH_ADDS
+def test_a_search_mark_on_a_text_slot_is_accepted(break_toy: Breaker) -> None:
+    _check_mark(break_toy, "description", "rp_search", refused=False)
+
+
+@SEARCH_REFUSED
+@pytest.mark.parametrize(
+    "slot", ["chapters", "id", "published"], ids=["nested-part", "identifier", "date"]
+)
+def test_a_search_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot(
+    break_toy: Breaker, slot: str
+) -> None:
+    _check_mark(break_toy, slot, "rp_search", refused=True)
+
+
+@SEARCH_REFUSED
 def test_a_search_mark_on_the_identifier_says_it_is_never_a_search_slot(
     break_toy: Breaker,
 ) -> None:

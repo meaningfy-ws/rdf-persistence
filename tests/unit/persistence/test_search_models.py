@@ -10,7 +10,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
 )
 
-pytestmark = pytest.mark.spec("rp-metamodel", "A class marks its search slots")
+pytestmark = pytest.mark.spec(
+    "rp-metamodel",
+    "A class marks its search slots",
+    "a mark adds a search slot to the lookup slots",
+)
 
 
 def test_the_search_mark_is_named_rp_search() -> None:
