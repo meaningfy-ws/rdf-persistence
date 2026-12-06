@@ -207,7 +207,18 @@ LAYOUT: tuple[Move, ...] = (
         "components",
         "summaries",
         "lookup",
-        created=("part_types", "create_guard", "stored_parts"),
+        created=(
+            "part_types",
+            "create_guard",
+            "stored_parts",
+            "body_parsing",  # split-the-api-kit D-1
+            "document_classes",  # split-the-api-kit D-1
+            "document_render",  # split-the-api-kit D-1
+            "document_scope",  # split-the-api-kit D-1
+            "double_values",  # split-the-api-kit D-1
+            "part_settling",  # split-the-api-kit D-1
+            "plain_bodies",  # split-the-api-kit D-1
+        ),
     ),
     *_rows(
         "api",

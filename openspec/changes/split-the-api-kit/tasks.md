@@ -356,6 +356,16 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Parameter objects for `Documents.parse` and `BodyParser.parse`, `_parsed` (found in task
   1.4): their six or seven parameters keep `documents.py` and `body_parsing.py` on `ruff.toml`'s
   PLR0913 debt list. Why: a move may not change a signature (DEC-3), so the debt moved with them.
+- [ ] The parts of `Documents` talk through public names (stage 1 review, L3): make the members
+  one part calls on another public, move `_tagged`, `_bound`, `_type_of`, `_part_class` to a
+  module named for them, drop the uncalled `DocumentClasses._part_predicates`, give
+  `DocumentScope` `eq=False` and a note that its frame caches are mutable. Why: DEC-3 forbade it
+  in the move.
+- [ ] A positive control in `test_router_hardening.py` (stage 1 review, L2): a plain body records
+  `["typed", "expanded"]`. Why: a patch that misses its call site passes today.
+- [ ] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
+  `services.documents.TYPE_KEYS`; `tests/perf/test_write_costs.py:125,134` patch
+  `documents.validate_warm`, which no longer exists. Why: both mislead the next reader.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 

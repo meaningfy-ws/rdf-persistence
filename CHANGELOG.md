@@ -20,6 +20,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `TYPE_KEYS`, `PLAIN_ID`, `VALUE_KEY`, `GRAPH_KEY`, `LANGUAGE_KEY`, `XML_FORBIDDEN`
   - `documents.dataset_of` (a re-import) → `rdf_persistence.persistence.services.jsonld.dataset_of`
 
+  The parts read one frozen scope built in `Documents.__init__` and call each other directly:
+  rebinding `documents.context` or `documents.shapes`, or overriding a public method such as
+  `frame` or `stored_class` on an instance or a subclass, no longer changes parsing, rendering or
+  validation. Wire a different folder instead.
+
 ## [0.35.0] - 2026-12-06
 
 ### ⚠ BREAKING

@@ -537,6 +537,31 @@ accept.
   `part_settling`). xenon refused `part_settling.py` at rank B: `_settle`'s root-class checks
   became `PartSettler._refuse_wrong_class`, lines unchanged. Measured: `plain_bodies.py` 207,
   `double_values.py` 144, `part_settling.py` 175, `documents.py` 460.
+- **DD-8 (stage 1 review, lead; DEC-2's frozen scope stated):** the parts read the scope and call
+  each other, so rebinding `Documents.context` or `.shapes`, or overriding `frame`,
+  `stored_class` and the like on an instance or subclass, no longer reaches parsing, rendering
+  or validation. Nothing in the repository does so; the CHANGELOG says it for consumers.
+
+**Stage 1 review, under the floor** (no Critical; `L2+L3: critical=0 warning=3 suggestion=4`;
+none fixed in this stage):
+
+- L2 W: `architecture/api.adoc:394,405,416` still names private members of `documents.py` that
+  moved to the parts; task 4.5 rewrites the page's API section (D-12).
+- L2 W: `test_router_hardening.py:158` asserts only `reached == []`, so a patch that misses its
+  call site would pass; a positive control (a plain body records `["typed", "expanded"]`) is a
+  todo. The lead read the call sites: the patches reach them.
+- L2 W: the frozen scope's behaviour change, recorded as DD-8 and in the CHANGELOG.
+- L3 S: private names serve as the parts' interfaces (`_document`, `_triples`, `_settle`,
+  `_bound`, `_tagged`, `_iri_of`, …) and `_tagged`, `_bound`, `_type_of`, `_part_class` sit in
+  modules named for other concerns: the D-1/DD-7 choice under DEC-3; a todo.
+- L3 S: `DocumentScope` is frozen but holds the frame caches and gets a default `__hash__` that
+  raises on its dict fields: `eq=False` and a docstring line, a todo.
+- L2 S: `LimitSettings()` is now built after the context and shapes are read, so a bad limit with
+  a missing context file raises `FileNotFoundError` first; accepted (start-up fails either way).
+- L2 S: `rdf_persistence_generation/components.py:76`'s comment names
+  `services.documents.TYPE_KEYS`; a todo.
+- Outside the lens: `DocumentClasses._part_predicates` has no caller; `tests/perf/test_write_costs.py`
+  patches `documents.validate_warm`, absent on `develop` too: both todos.
 
 ## Open Questions
 
