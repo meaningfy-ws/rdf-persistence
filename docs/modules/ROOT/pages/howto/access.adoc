@@ -100,6 +100,9 @@ A token can say that a service acts for a user: its `act` claim (RFC 8693) holds
 `sub` names the service. The verifier takes the user as the principal, the service as the *agent*
 (`{issuer}/users/{sub}`, minted as the user's IRI is), and leaves the global roles the user's. An
 `act` that is not an object, has no usable `sub` or holds another `act` is a malformed token (401).
+A token without `act` carries no agent and so no ceiling: the identity provider must put `act` on
+every token a service agent uses. The agent's IRI is minted under the verifier's issuer; `act.iss`
+is not read.
 
 The policy file's `agents` list gives each agent a *ceiling*, the actions it may take. The check
 runs the user's step first, then the agent's:
