@@ -13,8 +13,9 @@ stages 1 and 2.
 
 **`rp-manifest.json` inputs.** Task 1.1 edits `rdf_persistence/model/rp_access.yaml`; task 3.3 edits
 `rdf_persistence/model/technical/api/rp_api_settings.yaml`. Each builder works in its own worktree
-and runs `make generate` there after each edit; the regenerated code goes into its commit. No other
-task edits an input.
+and runs `make generate` there after each edit; the regenerated code goes into its commit. Task 2.2
+edits `rp_persistence_services.yaml` (`CommitChange.triples`, design.md DD-8) the same way. No
+other task edits an input.
 
 **Stage rule (security first).** No stage leaves a surface less guarded: every existing access test
 (`tests/unit/access/`, `tests/unit/api/`, the feature files on grants and hidden aggregates,
@@ -47,7 +48,9 @@ source); 3.5 adds an integration test that runs the same 90 cells with the OpenF
 
 ## 1. Stage 1: slot rules and filtered reads
 
-Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
+Wave A: 1.1. Wave B: 1.2. Wave C: 1.3, then the tester on its diff (DD-9). Wave D: 1.4 (after
+1.3, DD-7). Wave E: 1.5. Wave F: 1.6. Files and seams as delivered: design.md DD-1 to DD-7, which
+override the file lists below where they differ.
 
 - [ ] 1.1 Slot rules in the policy file ([D-1](design.md#d-1), DEC-3, DEC-7). Layer: domain model
   (generated), access services. Files: `rdf_persistence/model/rp_access.yaml` (`SlotRule`,
@@ -91,7 +94,8 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
 - [ ] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2. Layer:
   persistence and access services. Files: `persistence/services/scope_guard.py` (`visible`,
   `refuses_predicate`); `access/services/guard.py`; `persistence/services/session.py` (the façade's
-  `get_graph`, `page`); the internal callers listed in 0.2 moved to `AggregateReads`. Tests:
+  `get_graph`, new `stored_graph`, DD-2); the collaboration callers of DD-3 moved to
+  `stored_graph` (the `api/` and `mapper.py` callers move in 2.1). Tests:
   `tests/unit/access/test_guard_visible.py` (new, unit, in-memory graphs),
   `tests/unit/persistence/test_session_visible.py` (new, unit, the in-memory store). Test first:
   TC-1.3-1 red. Accept: tables green; `tests/unit/persistence/` green unchanged.
@@ -106,13 +110,14 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
   | TC-1.3-6 | a write rule reading b1 in the reader's session | sees `published` (internal read) |
   | TC-1.3-7 | `get_graph` version triple for reader and librarian | equal (DEC-12) |
 
-- [ ] 1.4 Listings, rules and referrers ([D-4](design.md#d-4)), after 1.2, beside 1.3 (disjoint
-  files: 1.3 edits `session.py`'s `get_graph` and `page` only; 1.4 edits `find`, `matches`,
-  `root_values`, `root_texts` through the guard, not `session.py`, unless 0.2 shows they live there,
-  in which case 1.4 runs after 1.3). Layer: persistence services (B5's `GuardedCatalogue`),
-  collaboration services. Files: the guarded catalogue's module;
-  `collaboration/services/reference_collections.py` (rule write refusal);
-  `collaboration/services/referrer_naming.py` and the referrer rows' reader. Tests:
+- [ ] 1.4 Listings, rules and referrers ([D-4](design.md#d-4), DD-4 to DD-6), after 1.3 (DD-7:
+  both edit `scope_guard.py` and `guard.py`). Layer: persistence services (B5's
+  `GuardedCatalogue`), collaboration services. Files: `persistence/services/scope_guard.py`
+  (`GuardedCatalogue._hiding` refusal; `construct`, `page`, `walk` results through `visible`, which
+  covers the façade's `page`, `find`, `find_graphs`); `persistence/services/aggregate_reads.py`
+  (`referrer_rows`, `root_values`, `root_texts`); `collaboration/services/write_guards.py`
+  (`_check_collection`, rule write refusal, DD-5). Not `referrers.py`, `lookup_query.py`,
+  `sparql_catalogue.py`, `listing.py` or `api/`. Tests:
   `tests/unit/persistence/test_guarded_catalogue_slots.py`,
   `tests/unit/collaboration/test_referrer_slots.py`,
   `tests/unit/collaboration/test_membership_rule_slots.py` (new, unit). Test first: TC-1.4-1 red.
@@ -146,6 +151,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
 
 - [ ] 2.1 The replace keeps hidden values ([D-5](design.md#d-5), DEC-9). Layer: persistence services,
   API-kit services. Files: `persistence/services/session.py` (`completed`);
+  the internal `get_graph` callers DD-3 leaves to this task, moved to `stored_graph`;
   `api/services/aggregates.py` (`replace`, `write_all`: session first, then parse, `completed`,
   validate the completed graph, stage; a validation failure after `completed` added triples gives
   `InvalidBody` without detail). Tests: `tests/unit/persistence/test_session_completed.py`,
@@ -164,7 +170,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
   | TC-2.1-8 | the same, completed graph made invalid by the body | `InvalidBody` with no slot named |
 
 - [ ] 2.2 The commit check on slots ([D-6](design.md#d-6), DEC-9). Layer: persistence and access
-  services. Files: `persistence/services/scope_guard.py` (`CommitChange.triples`), B4's
+  services. Files (DD-8: `CommitChange` is generated, so this task edits a generation input, own
+  worktree, `make generate`): `persistence/services/scope_guard.py` (`CommitChange.triples`), B4's
   `commit_request.py` (fills it from `Ledger.collected`), `access/services/guard.py`
   (`require_commit`, `stored` wired by the kit). Tests: `tests/unit/access/test_guard_commit_slots.py`
   (new, unit). Test first: TC-2.2-1 red. Accept: table green; B5's guard tests green unchanged.

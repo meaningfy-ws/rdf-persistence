@@ -54,7 +54,9 @@ Read on `origin/develop` at `cfe2956e8` and, read only, on B5's stage-1 branch
   exists.
 
 So every name of B4 and B5 used below is **planned, not delivered**. Task 0.2 re-reads them before
-the first brief (RISK-1).
+the first brief (RISK-1). **Done 2026-12-06: the drift is folded into
+[Delivery decisions](#delivery-decisions) DD-1 to DD-8, which override D-3 to D-6 where they
+differ.**
 
 ## Goals / Non-Goals
 
@@ -461,4 +463,65 @@ through relationships in OpenFGA; per-property SPARQL (`gated-sparql-graphql`); 
 
 ## Delivery decisions
 
-None yet.
+Task 0.2 (lead, 2026-12-06) re-read B4's and B5's delivered names on `develop` at `29eeb09c3`
+(after B5 stage 3, search stage 1, B6 stages 1-2 and the session parts, #907/#913). Where the
+PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, overrulable.
+
+- **DD-1 (D-3) The policy as delivered.** `AccessPolicy` is `access/services/policy.py`;
+  `roles(caller, access, target_iri, *, relations)` already counts the token's system roles, but
+  the agent ceiling is applied by `within_ceiling` / `_ceiling_allows`, not by `roles`: so
+  `hidden_predicates` and `frozen_predicates` apply the ceiling themselves (read: any ceiling action
+  implies read; modify: the ceiling holds `modify`). `readable_slots(caller, access, cls)` gains
+  `*, target_iri=None`; its callers today are `catalogue_routes.py:88`, `lookup.py:91`, `:230` and
+  `search.py:139` (new; its `SearchPlan.rows` come from it, so search neither matches nor answers a
+  hidden slot once it is filled). No caller is edited.
+- **DD-2 (D-4) Where the filter sits.** B4's `AggregateReads` is not a slot-blind layer below the
+  façade: it is private to `Session`, and its `get_graph` runs `require_read`. So `visible` is
+  applied in the **façade** (`persistence/services/session.py`): `get_graph`; `page`, `find` and
+  `find_graphs` read through `GuardedCatalogue` (`aggregate_reads.py:130`, `:245`, `:253`) and are
+  filtered there (DD-4), once. A new façade read, `Session.stored_graph(iri)`, returns
+  `AggregateReads.get_graph`'s result unfiltered (the aggregate check kept): it is for the
+  toolkit's own checks only (anti-pattern row: a surface never calls it). Reads inside a trusted
+  block (`in_system_reach`: write guards, aggregate validators) are not filtered (B5 D-4's rule) and
+  need no change.
+- **DD-3 (D-4) Which internal reads move, and when.** Stage 1 (task 1.3) re-points the internal
+  `Session.get_graph` callers in its scope to `stored_graph`: `collaboration/services/`
+  `assignments.py:136`, `:237`, `transitions.py:123`, `discussion.py:248`,
+  `reference_collections.py:324`. The callers in `api/` (`api/services/aggregates.py:102`, `:182`,
+  `:277`, `:308`, `:403`; `api/services/file_removal.py:49`) and `persistence/services/mapper.py:628`
+  (`UnitOfWork._stored_version_if_equal`) move in stage 2 with task 2.1, which edits
+  `aggregates.py` anyway and runs after B6 stage 3 (router split) and #862 (`mapper.py`). Until
+  stage 2 merges, a policy with `slots` is safe for reads only: a replace by a caller who cannot
+  read a slot drops it (D-5 is the fix). No existing test or fixture has `slots` (D-9), so nothing
+  changes for them.
+- **DD-4 (D-4) The catalogue's results.** `GuardedCatalogue` (`scope_guard.py`) has `construct`,
+  `page`, `lookup`, `search` and `walk`. It refuses a filter, `via` or sort predicate on a hidden
+  slot in `_hiding` (D-4's family rule; the message names the slot by the rule's `slot_name`) and
+  passes `construct`, `page` and `walk` results through `visible` (tenant roles, D-3), so members
+  (`router.py:393`), summaries' item graphs, lookup and `kit.aggregates_with` need no `api/` edit.
+  `lookup` and `search` answer IRIs only. `Session.matches` is an ASK run inside a trusted block
+  (`reference_collections.py:519`): its run-time backstop is dropped; the write refusal (DD-5) and
+  `find`'s refusal through the catalogue remain.
+- **DD-5 (D-4) The membership-rule refusal** sits in `WriteGuards._check_collection`
+  (`collaboration/services/write_guards.py:240`), where `rule_plan` already turns a bad rule into
+  `InvalidBody`, not in `reference_collections.py`. It runs in a trusted block, so it asks the
+  policy's protected predicates (every class with rules, any caller), not the caller's hidden ones.
+- **DD-6 (D-4) Reads the table missed.** `Session.find_graphs` (`kit.aggregates_with`): filtered
+  by the catalogue (DD-4). `Session.referrer_rows`: a row whose referencing predicate is hidden in the referrer's
+  class is left out there (in `aggregate_reads.py`, before `referrer_naming.py` names it), so
+  `persistence/services/referrers.py` is not edited. `root_values`, `root_texts`: in
+  `aggregate_reads.py`. `assignees` (an access input), `loaded_graph(s)` (loaded files, no slot
+  values) and the operator's `dump_tenant` (system reach): none.
+- **DD-7 (tasks) 1.3 and 1.4 run one after the other.** Both edit `scope_guard.py` and
+  `access/services/guard.py`; 1.4 runs after 1.3's commit. Neither edits `api/`,
+  `sparql_catalogue.py`, `listing.py`, `referrers.py` or `lookup_query.py` (the persistence
+  refactor's files, #908, #862).
+- **DD-8 (D-5, D-6) For stage 2.** B4's `planned_version` does not exist: the version check is
+  `Transaction.replace_graph`'s `if_version` against `AggregateReads.stored` (`transaction.py:158`)
+  and `Ledger.read_at`. `CommitChange` is generated (`rp_persistence_services.yaml`, a generation
+  input): adding `triples` is a schema edit, so 2.2 works in its own worktree and runs
+  `make generate`. `ChangeKind.CASCADED` gets no slot check, as `REMOVED`. The `stored(root)` reader
+  is wired like `assignees` (`api/entrypoints/caller_sessions.py:30-43`), an `api/` edit in stage 2.
+- **DD-9 (stage 1) Tester.** The PLAN has no `## Invariants`; stage 1 is a security boundary
+  (RISK-3), so the lead asks for the adversarial tester once, right after task 1.3's commit
+  (riskiest: 1.3, the read filter every surface relies on).
