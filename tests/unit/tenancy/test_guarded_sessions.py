@@ -22,12 +22,13 @@ from rdf_persistence.collaboration.services.schema_sessions import open_schema_s
 from rdf_persistence.core.domain.exceptions import Forbidden, KeyConflict
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import CommitChange
+from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.tenancy.services.assignee_reader import assignees_of
 from rdf_persistence.testkit import FakeStore
+from tests.fixtures.library.domain.generated.books import Book
 from tests.tenancy_world import CREATOR, NOW, book, make_world
 from tests.toy import (
     BOOK_CLASS,
@@ -36,6 +37,7 @@ from tests.toy import (
     TOY_SCHEMA,
     book_iri,
     caller,
+    graph_of,
     held,
     role,
     template,
@@ -65,6 +67,9 @@ class FakeGuard:
 
     def hidden(self) -> frozenset[str]:
         return frozenset()
+
+    def require_listing(self) -> None:
+        return None
 
     async def require_commit(self, changes: Sequence[CommitChange]) -> None:
         if any(change.root in self.unwritable for change in changes):
@@ -167,9 +172,8 @@ async def test_tc237_a_rename_through_a_refusing_guard_leaves_the_label(world):
 
 async def test_tc238_the_assignees_reader_reads_the_root_in_one_query(world):
     async with world.tenancy.tenant_session(world.tenant, CREATOR) as session:
-        read = assignees_of(session)
         before = len(world.store.sent("query"))
-        assert await read(world.b1) == frozenset({P1}), "the assigned principal"
+        assert await session.assignees(world.b1) == frozenset({P1}), "the assigned principal"
         assert len(world.store.sent("query")) - before == 1, "one store query"
 
 
@@ -177,7 +181,7 @@ async def test_tc238_the_assignees_reader_is_checked_by_the_sessions_guard(world
     async with world.tenancy.tenant_session(world.tenant, CREATOR, guard=world.guard) as session:
         before = len(world.store.sent("query"))
         with pytest.raises(Forbidden):
-            await assignees_of(session)(world.b1)
+            await session.assignees(world.b1)
         assert len(world.store.sent("query")) == before, "a root the guard hides is not queried"
 
 
@@ -188,6 +192,7 @@ POLICY = AccessPolicy.from_document(
                 role="editor", level=RoleLevel.TENANT, actions=[Action.READ, Action.MODIFY]
             ),
             RoleDefinition(role="reader", level=RoleLevel.TENANT, actions=[Action.READ]),
+            RoleDefinition(role="one-reader", level=RoleLevel.AGGREGATE, actions=[Action.READ]),
             RoleDefinition(role="app-editor", level=RoleLevel.SYSTEM, actions=[Action.MODIFY]),
         ]
     )
@@ -213,6 +218,45 @@ async def test_tc235_an_application_guard_lets_the_application_editor_write_only
             await add()
     else:
         await add()
+
+
+@pytest.mark.parametrize(
+    ("grant", "listed"),
+    [
+        (role("editor"), True),  # a grant on the tenant lists it
+        (
+            role("one-reader", graph_of(book_iri(1))),
+            False,
+        ),  # a grant on one aggregate does not (L1-W3)
+    ],
+)
+async def test_a_guarded_listing_is_the_tenants_readers_only(grant, listed):
+    store = FakeStore()
+    await store.create_dataset("db")
+    first = book_iri(1)
+
+    def opened(**options):
+        return open_session(
+            store,
+            database="db",
+            tenant_iri=TENANT,
+            principal=CREATOR,
+            clock=lambda: NOW,
+            listings=Listings(load_schema(TOY_SCHEMA)),
+            **options,
+        )
+
+    async with opened() as system:
+        await system.add_graph(first, isbn_book(first, "1"))
+    guard = CallerGuard(POLICY, caller(), held(grant))
+    async with opened(guard=guard) as session:
+        if listed:
+            assert await session.find(Book) == [first], "the tenant's reader lists the tenant"
+            return
+        with pytest.raises(Forbidden) as refused:
+            await session.find(Book)
+        assert str(refused.value) == "read is not permitted", "the refusal names nothing"
+        assert (await session.get_graph(first))[1], "the one aggregate is still read by IRI"
 
 
 @pytest.mark.parametrize("name", ["editor", "reader"])

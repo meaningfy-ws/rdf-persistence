@@ -41,6 +41,15 @@ class ScopeGuard(Protocol):
         """The graphs of the aggregates a listing leaves out, before it is paged."""
         ...
 
+    def require_listing(self) -> None:
+        """Return if the caller may list the aggregates of the tenant.
+
+        Raises:
+            Forbidden: The caller may not read the tenant, so a listing is no business of theirs; it
+                names nothing.
+        """
+        ...
+
     async def require_commit(self, changes: Sequence[CommitChange]) -> None:
         """Return if the caller may make every one of ``changes``.
 
@@ -62,7 +71,10 @@ class ScopeGuard(Protocol):
 class GuardedCatalogue:
     """A ``Catalogue`` that adds the guard's hidden graphs to the plan of every read it forwards.
 
-    Inside a trusted block nothing is added. It makes no call of its own to the store.
+    Outside a trusted block an enumeration is refused when the caller may not list the tenant
+    (``require_listing``), and a plan that names its IRIs keeps those the caller may read; inside
+    one nothing is added or checked. It makes no call of its own to the
+    store.
     """
 
     def __init__(self, inner: Catalogue, guard: ScopeGuard) -> None:
@@ -72,6 +84,10 @@ class GuardedCatalogue:
     def _hiding[P: (ListPlan, LookupPlan)](self, plan: P) -> P:
         if self._guard.is_trusted:
             return plan
+        if plan.iris is None:
+            self._guard.require_listing()
+        else:  # a plan that names its IRIs is no enumeration: it keeps the ones the caller may read
+            plan = plan.replaced(iris=[i for i in plan.iris if self._guard.may_read(i)])
         hidden = {*(plan.hidden_graphs or []), *self._guard.hidden()}
         return plan.replaced(hidden_graphs=sorted(hidden) or None)
 

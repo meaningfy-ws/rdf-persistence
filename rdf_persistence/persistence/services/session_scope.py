@@ -10,14 +10,15 @@ from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, cast
 
 from opentelemetry.trace import Span
+from opentelemetry.util.types import Attributes
 from rdflib import Graph, URIRef
 from rdflib.query import Result, ResultRow
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import traced
+from rdf_persistence.core.adapters.telemetry import log_extra, tracer
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
@@ -49,8 +50,17 @@ def utc_now() -> datetime:
 
 @contextmanager
 def session_span(database: str, guard: ScopeGuard | None) -> Iterator[Span]:
-    """The span a session lives in; ``rp.access.reach`` names its reach, ``caller`` or ``system`` (no guard)."""
-    with traced("rp.session", LogContext(step="session", db_namespace=database)) as span:
+    """The span a session lives in; ``rp.access.reach`` names its reach, ``caller`` or ``system`` (no guard).
+
+    It only groups: a failure leaves it unmarked, for the span of the work that failed (a commit, a
+    relay's database) carries it. Like the write spans it names the database and no tenant id
+    (``reference/telemetry.adoc``).
+    """
+    context = LogContext(step="session", db_namespace=database)
+    attributes = cast(Attributes, log_extra(context))
+    with tracer.start_as_current_span(
+        "rp.session", attributes=attributes, record_exception=False, set_status_on_exception=False
+    ) as span:
         span.set_attribute("rp.access.reach", "system" if guard is None else "caller")
         yield span
 
@@ -60,7 +70,7 @@ class SessionScope:
     """The store, tenant, principal and clock one session reads and writes with.
 
     Build it with ``SessionScope.of``. ``may_read`` is the read predicate the caller gave, kept for
-    the reader (the session checks nothing with it, PD-4); ``registry`` and ``provenance`` are the
+    the reader (without a ``guard`` the session checks nothing with it, PD-4; with one it is the guard's); ``registry`` and ``provenance`` are the
     tenant's graphs, derived from ``iris``. ``guard`` is the caller's check below every surface
     (enforcement-in-the-core D-4); none: system reach, nothing is checked.
     """

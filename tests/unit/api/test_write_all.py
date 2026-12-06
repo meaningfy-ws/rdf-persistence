@@ -69,6 +69,7 @@ class World:
             rp_path,
             json.dumps({"label": label}).encode(),
             JSON,
+            guard=None,
         )
         return iri, version
 

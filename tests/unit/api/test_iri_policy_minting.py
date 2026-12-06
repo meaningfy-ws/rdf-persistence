@@ -108,7 +108,7 @@ async def created(
     aggregates = Aggregates(documents, TenancyDouble(lambda: session), iris=iris)  # type: ignore[arg-type]
     given = body if body is not None else {"label": "Dune", "description": "A planet."}
     iri, _ = await aggregates.create(
-        tenant, ADA, documents.aggregates["books"], rp_path, encoded(given), JSON
+        tenant, ADA, documents.aggregates["books"], rp_path, encoded(given), JSON, guard=None
     )
     return iri, session.added[iri]
 
@@ -149,7 +149,13 @@ async def test_a_flat_object_is_stored_beside_its_part_and_its_loaded_graph():
     body = {"label": "Dune", "description": "A planet.", "chapters": [{"number": 1}]}
     aggregates = Aggregates(FLAT_DOCUMENTS, TenancyDouble(lambda: session), iris=FLAT_IRIS)  # type: ignore[arg-type]
     iri, (triples, _, version) = await aggregates.create(
-        FLAT_TENANT, ADA, FLAT_DOCUMENTS.aggregates["books"], "books", encoded(body), JSON
+        FLAT_TENANT,
+        ADA,
+        FLAT_DOCUMENTS.aggregates["books"],
+        "books",
+        encoded(body),
+        JSON,
+        guard=None,
     )
     (part,) = {str(s) for s in triples.subjects(RDF.type, URIRef(CHAPTER_TYPE))}
     assert re.fullmatch(f"https://example\\.org/p4x8k2m/book/{OBJECT_ID}", iri), (

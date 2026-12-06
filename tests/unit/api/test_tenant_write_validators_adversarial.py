@@ -142,6 +142,7 @@ async def _outcome_of_a_root_put_on_a_deleting_tenant(**validators) -> str:
                 body,
                 JSON,
                 scene.root_etag.strip('"'),
+                guard=None,
             )
         except Exception as error:  # noqa: BLE001 -- the test compares whichever exception type is raised
             return type(error).__name__

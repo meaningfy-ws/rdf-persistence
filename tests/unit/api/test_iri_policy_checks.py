@@ -166,7 +166,9 @@ async def test_a_replace_naming_a_part_of_another_aggregate_is_refused_and_nothi
 ):
     first = await create(aggregates, body({"number": 1}))
     second = await create(aggregates, body({"number": 1}))
-    foreign = next(iter(chapter_ids(await aggregates.read(TENANT, ADA, second, BOOK_CLASS))))
+    foreign = next(
+        iter(chapter_ids(await aggregates.read(TENANT, ADA, second, BOOK_CLASS, guard=None)))
+    )
     updates = len(store.sent("update"))
     with pytest.raises(InvalidBody, match="is not a part of the aggregate"):
         await replace(aggregates, first, body({"id": foreign, "number": 1}))
@@ -175,14 +177,14 @@ async def test_a_replace_naming_a_part_of_another_aggregate_is_refused_and_nothi
 
 async def test_a_replace_naming_a_part_the_aggregate_already_stores_is_accepted(aggregates):
     iri = await create(aggregates, body({"number": 1}))
-    (own,) = chapter_ids(await aggregates.read(TENANT, ADA, iri, BOOK_CLASS))
+    (own,) = chapter_ids(await aggregates.read(TENANT, ADA, iri, BOOK_CLASS, guard=None))
     stored = await replace(aggregates, iri, body({"id": own, "number": 2}))
     assert chapter_ids(stored) == {own}, "the part keeps its IRI"
 
 
 async def test_a_replace_may_add_a_part_without_naming_it(aggregates):
     iri = await create(aggregates, body({"number": 1}))
-    (own,) = chapter_ids(await aggregates.read(TENANT, ADA, iri, BOOK_CLASS))
+    (own,) = chapter_ids(await aggregates.read(TENANT, ADA, iri, BOOK_CLASS, guard=None))
     stored = await replace(aggregates, iri, body({"id": own, "number": 1}, {"number": 2}))
     assert len(chapter_ids(stored)) == 2, "the replace added a part, so two parts are stored"
     assert own in chapter_ids(stored), "the replace kept the part it already had"
