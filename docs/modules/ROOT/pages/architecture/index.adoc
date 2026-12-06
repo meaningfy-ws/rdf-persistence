@@ -334,7 +334,7 @@ Each user decides something different with the same answer:
 [cols="2,5",options="header"]
 |===
 |User |What it decides
-|The routes (`served_root` in `specificity.py`) |Which route serves a class: the most specific served root whose family holds it.
+|The routes (`family_root` in `specificity.py`) |Which route serves a class: the most specific served root whose family holds it.
 |Reference collections (`collection_items` in `api/entrypoints/router.py`, `collection_class` in `collaboration/services/reference_collections.py`) |Which collection class a collection's head is, among its types.
 |The mapper's part class (`persistence/services/part_class.py`) |Which class an owned part is read as, among the members of its slot's family. A plain JSON read asks the same rule before it frames an aggregate (`api/services/stored_parts.py`), so a part the mapper refuses is never served as plain JSON.
 |Documents (`Documents.served_class` and `stored_class` in `api/services/documents.py`; `named_part_class` in `api/services/part_types.py` for the parts of a write body) |Which class a read or a write builds.

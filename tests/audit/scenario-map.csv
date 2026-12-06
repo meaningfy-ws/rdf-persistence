@@ -5907,10 +5907,10 @@ tests/unit/schema/test_slot_name_resolution.py::test_the_application_slot_wins_i
 tests/unit/schema/test_slot_name_resolution.py::test_the_application_slot_wins_in_the_view_and_in_the_merged_schema,scenario,rp-generation,A slot name resolves to the application's slot over an internal toolkit slot,a module's own version,high,marker
 tests/unit/schema/test_slot_name_resolution.py::test_the_toolkit_keeps_its_own_version,requirement,rp-generation,A slot name resolves to the application's slot over an internal toolkit slot,,high,marker
 tests/unit/schema/test_slot_name_resolution.py::test_the_toolkit_keeps_its_own_version,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/unit/schema/test_specificity.py::test_family_root_of_the_toy,requirement,rp-service-api,A referrer says where to read it,,high,marker
 tests/unit/schema/test_specificity.py::test_most_specific_inline,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/schema/test_specificity.py::test_most_specific_of_the_toy,requirement,rp-service-api,The router serves the collections that hold an aggregate,,high,marker
 tests/unit/schema/test_specificity.py::test_served_elsewhere_names_the_path_of_a_root_type_the_route_does_not_serve,scenario,rp-service-api,A route serves its class's subclasses as themselves,a subclass with a path of its own created through its parent's path,high,marker
-tests/unit/schema/test_specificity.py::test_served_root_of_the_toy,requirement,rp-service-api,A referrer says where to read it,,high,marker
 tests/unit/schema/test_specificity.py::test_two_unrelated_types_answer_by_the_unrelated_mode,none,,,,none,design decision D-8; marker
 tests/unit/schema/test_summary_slots.py::test_the_label_slots_are_ordered_language_string_first_then_by_name,requirement,rp-metamodel,A class marks its summary and lookup slots,,medium,marker
 tests/unit/schema/test_summary_slots.py::test_the_label_slots_of_the_toy_put_a_language_string_first,requirement,rp-metamodel,A class marks its summary and lookup slots,,medium,marker
