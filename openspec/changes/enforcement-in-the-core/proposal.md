@@ -294,7 +294,7 @@ What was built against this shape (P-0004), stage by stage; rolling, one row per
 | Fix before stage 2 | #855 | `AccessPolicy.decide_tenant_creation`: tenant creation bounded by the agent's ceiling | not in the plan: stage 1's review found `require_tenant_creator` skipped the ceiling (DD-20); a security fix with its own PR |
 | Hand-over | #857 | the stage-2 hand-over notes | docs only |
 | 2 the check in the session | #883 | 2.0a to 2.0e the review warnings of stage 1; 2.1 `ScopeGuard`, `GuardedCatalogue`, `require_commit` before the update; 2.2 `CallerGuard`; 2.3 the `guard` keyword on every session opener; 2.4 `caller_session`, `checked_session`, trusted blocks for the verbs and observers, the checked bus; 2.5 `core_enforcement.feature`; 2.6 the gates | the cascade is not checked as a root: only an explicit Prohibition of `delete` refuses a cascaded part (DD-31, DD-32, supersedes DD-22); `CommitChange` and `ChangeKind` are LinkML (DD-25); `GuardedCatalogue` covers `page` and `lookup` too (DD-27); a guarded listing needs the right to read the tenant (DD-36); no size ceiling rose, blocks moved into parts (DD-30); no coordinator, the lead merged on green local gates (DD-33, DD-37) |
-| 3 conditions, agents and the stream | stage 3 (PR to come) | 3.1 the `assignee` condition end to end (`assignee_condition.feature`); 3.2 the service agent end to end, `require_principal` takes `agent`, the Zitadel evidence; 3.3 the stream's promises pinned (`event_stream_access.feature`, `test_events_route.py`); 3.4 the docs, with a new how-to for a new surface; a text lookup refused like a listing; the observer-queued command pinned | `Assignments` and `Discussion` count no relation role (DD-35); the stream's promises are stated and pinned by tests (3.3); 3.5 the close is the lead's |
+| 3 conditions, agents and the stream | #886 | 3.1 the `assignee` condition end to end (`assignee_condition.feature`); 3.2 the service agent end to end, `require_principal` takes `agent` as a required keyword (DD-38, breaking), the Zitadel evidence; 3.3 the stream's promises pinned (`event_stream_access.feature`, `test_events_route.py`); 3.4 the docs, with a new how-to for a new surface; a text lookup refused like a listing; the observer-queued command pinned | `Assignments` and `Discussion` count no relation role (DD-35); the stream's promises are stated and pinned by tests (3.3); 3.5 the close is the lead's |
 
 Open when this table was written: stage 3's PR number and its merge (task 3.5), the owner message
 (4.1) and the hand-off of `fine-grained-access` and `graphql-read-api` (4.2).
@@ -346,5 +346,5 @@ Every scenario has a test row. Four statements were false or missing and were co
   is deleted with it (DD-34 L1-W1); Prohibition matching belongs in `AccessRules` (L23-S5); the
   collection-rule count oracle, which was there before.
 
-"Three stages, one PR each" (Appetite) became five PRs before stage 3 and a sixth to come: stage 1
+"Three stages, one PR each" (Appetite) became six PRs: stage 1
 split in two (DD-1), one critical fix (DD-20) and one hand-over page.

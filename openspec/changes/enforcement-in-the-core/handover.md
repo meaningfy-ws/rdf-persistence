@@ -4,7 +4,7 @@
 
 - **Stage 1** (#838, #845; released in 0.32.0 and 0.33.0) and **the critical fix** (#855, DD-20).
 - **Stage 2** (#883): access checked in a caller's session, below every surface.
-- **Stage 3** (this PR, `feat!: bound service agents and assignees by the policy`): tasks 3.1 to
+- **Stage 3** (#886, `feat!: bound service agents and assignees by the policy`): tasks 3.1 to
   3.5. A relation role holds for an aggregate's assignees only, on every surface and in the read
   headers (`CallerGuard.held`); a background job names its agent
   (`require_principal(..., *, agent)`, required, DD-38); the event stream's promises and an
