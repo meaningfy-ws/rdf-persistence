@@ -1,8 +1,10 @@
 """The roles and workflows a model carries (generator-boundary D-5, DEC-4, DEC-5).
 
-The root schema's ``rp_policy`` annotation holds the policy document (roles, optional agents) and its
-``rp_workflows`` annotation a list of workflows. This module reads them (``policy_of``,
-``workflows_of``) and checks them (``behaviour_problems``, the hard rule ``behaviour``). It writes
+The ``rp_policy`` annotation holds the policy document (roles, optional agents) and ``rp_workflows``
+a list of workflows. Each is carried by the root schema or, when the root has none, by the one module
+of the root's folder that has it (a hand-written root importing the converted one); a second carrier
+is the hard rule ``behaviour``. This module reads them (``policy_of``, ``workflows_of``) and checks
+them (``behaviour_problems``) through one carrier helper, so reader and checker agree. It writes
 nothing: the files come from the policy step (``behaviour_files.write_behaviour``).
 """
 
@@ -59,23 +61,50 @@ def _where(error: ValidationError, tag: str, prefix: str = "") -> Iterator[str]:
         yield f"{tag}{prefix}: {path}: {item['msg']}"
 
 
+def _carriers(view: SchemaView, tag: str) -> list[SchemaDefinition]:
+    """The schemas of the target's own folder that carry the annotation ``tag``, the root first.
+
+    The folder is the root schema's own (``source_file``); a root without one stands alone.
+    """
+    root = view.schema
+    found = [root] if tag in (root.annotations or {}) else []
+    if root.source_file:
+        folder = Path(root.source_file).parent
+        found += [
+            schema
+            for schema in own_schemas(view, folder)
+            if schema.name != root.name and tag in (schema.annotations or {})
+        ]
+    return found
+
+
+def _value(view: SchemaView, tag: str) -> Any:
+    """The plain value of ``tag`` on its carrier (the first, when there are several: the check refuses it)."""
+    carriers = _carriers(view, tag)
+    return _raw(carriers[0], tag) if carriers else _ABSENT
+
+
 def policy_of(view: SchemaView) -> PolicyDocument | None:
-    """The root schema's ``rp_policy`` as a ``PolicyDocument``; ``None`` without the annotation.
+    """The target's ``rp_policy`` as a ``PolicyDocument``; ``None`` without the annotation.
+
+    It is read from the root schema, or else from the one module of the root's folder that carries it.
 
     Raises:
         ValidationError: The value is no policy document (``behaviour_problems`` reports it first).
     """
-    raw = _raw(view.schema, POLICY)
+    raw = _value(view, POLICY)
     return None if raw is _ABSENT else PolicyDocument.model_validate(raw)
 
 
 def workflows_of(view: SchemaView) -> list[Workflow]:
-    """The root schema's ``rp_workflows``, each item a ``Workflow``; ``[]`` without the annotation.
+    """The target's ``rp_workflows``, each item a ``Workflow``; ``[]`` without the annotation.
+
+    It is read from the root schema, or else from the one module of the root's folder that carries it.
 
     Raises:
         ValidationError: An item is no workflow (``behaviour_problems`` reports it first).
     """
-    raw = _raw(view.schema, WORKFLOWS)
+    raw = _value(view, WORKFLOWS)
     return [] if raw is _ABSENT else [Workflow.model_validate(item) for item in raw]
 
 
@@ -89,8 +118,8 @@ def _model_problems(
         return None, [rule_problem(HardRule.BEHAVIOUR, tag, m) for m in _where(error, tag, prefix)]
 
 
-def _policy_problems(schema: SchemaDefinition) -> list[CheckProblem]:
-    raw = _raw(schema, POLICY)
+def _policy_problems(view: SchemaView) -> list[CheckProblem]:
+    raw = _value(view, POLICY)
     if raw is _ABSENT:
         return []
     if not isinstance(raw, dict):
@@ -111,8 +140,8 @@ def _duplicate_problems(workflows: dict[int, Workflow]) -> Iterator[CheckProblem
             yield rule_problem(HardRule.BEHAVIOUR, WORKFLOWS, message)
 
 
-def _workflows_problems(schema: SchemaDefinition) -> list[CheckProblem]:
-    raw = _raw(schema, WORKFLOWS)
+def _workflows_problems(view: SchemaView) -> list[CheckProblem]:
+    raw = _value(view, WORKFLOWS)
     if raw is _ABSENT:
         return []
     if not isinstance(raw, list):
@@ -128,16 +157,15 @@ def _workflows_problems(schema: SchemaDefinition) -> list[CheckProblem]:
     return [*problems, *_duplicate_problems(valid)]
 
 
-def _imported_problems(view: SchemaView, schema_path: Path) -> Iterator[CheckProblem]:
-    """An annotation on a module other than the root is refused: only the root's is read."""
-    root = view.schema.name
-    for schema in own_schemas(view, schema_path.parent):
-        if schema.name == root:
-            continue
-        for tag in (POLICY, WORKFLOWS):
-            if tag in (schema.annotations or {}):
-                message = f"{tag} is on the module {schema.name}: put it on the root schema {root}"
-                yield rule_problem(HardRule.BEHAVIOUR, str(schema.name), message)
+def _carrier_problems(view: SchemaView) -> Iterator[CheckProblem]:
+    """An annotation on more than one schema of the target is refused: the problem names every carrier."""
+    for tag in (POLICY, WORKFLOWS):
+        names = [str(schema.name) for schema in _carriers(view, tag)]
+        if len(names) > 1:
+            message = (
+                f"{tag} is on the modules {', '.join(names[:-1])} and {names[-1]}: keep it on one"
+            )
+            yield rule_problem(HardRule.BEHAVIOUR, tag, message)
 
 
 def _file_problems(
@@ -152,7 +180,7 @@ def _file_problems(
         (POLICY, roles_files(schema_path)),
         (WORKFLOWS, workflow_files(schema_path)),
     ):
-        if tag not in (view.schema.annotations or {}):
+        if not _carriers(view, tag):
             continue
         for file in files:
             if file.resolve() not in written:
@@ -171,13 +199,14 @@ def recorded_outputs(target: GenerationTarget, base: Path) -> frozenset[Path]:
 def behaviour_problems(
     view: SchemaView, schema_path: Path, recorded: Collection[Path] = ()
 ) -> list[CheckProblem]:
-    """The problems of the root schema's ``rp_policy`` and ``rp_workflows`` (the hard rule ``behaviour``).
+    """The problems of the target's ``rp_policy`` and ``rp_workflows`` (the hard rule ``behaviour``).
 
-    ``recorded`` is the outputs of the target's own manifest (``recorded_outputs``).
+    Each is read from its one carrier (``_carriers``); ``recorded`` is the outputs of the target's own
+    manifest (``recorded_outputs``).
     """
     return [
-        *_policy_problems(view.schema),
-        *_workflows_problems(view.schema),
-        *_imported_problems(view, schema_path),
+        *_policy_problems(view),
+        *_workflows_problems(view),
+        *_carrier_problems(view),
         *_file_problems(view, schema_path, recorded),
     ]

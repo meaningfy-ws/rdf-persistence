@@ -1113,7 +1113,7 @@ tests/generator/unit/test_model_behaviour.py::test_a_file_without_the_annotation
 tests/generator/unit/test_model_behaviour.py::test_a_hand_written_file_of_the_same_kind_is_refused,scenario,rp-generation,Roles and workflows are generated from the model,an annotation and a hand-written file,high,marker
 tests/generator/unit/test_model_behaviour.py::test_a_wrong_annotation_is_one_behaviour_problem_naming_it,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_model_behaviour.py::test_an_agent_ceiling_is_kept,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
-tests/generator/unit/test_model_behaviour.py::test_an_annotation_on_an_imported_module_is_refused_and_not_read,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_an_annotation_is_read_from_its_one_carrier_and_two_carriers_are_refused,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_model_behaviour.py::test_no_annotation_is_no_policy_no_workflow_no_problem,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_model_behaviour.py::test_policy_of_reads_the_roles_of_the_root_schema,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_model_behaviour.py::test_workflows_of_reads_the_workflows_of_the_root_schema,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
@@ -1165,6 +1165,7 @@ tests/generator/unit/test_policy_step.py::test_a_file_the_library_refuses_fails_
 tests/generator/unit/test_policy_step.py::test_a_generated_file_edited_by_hand_is_named_by_the_check,scenario,rp-generation,Roles and workflows are generated from the model,a generated policy file edited by hand,high,marker
 tests/generator/unit/test_policy_step.py::test_a_model_with_both_annotations_gets_its_two_files,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
 tests/generator/unit/test_policy_step.py::test_a_model_without_the_annotations_writes_no_behaviour_file,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_policy_step.py::test_a_wrapper_root_gets_the_files_of_the_module_it_imports,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_policy_step.py::test_the_files_load_with_the_library_and_are_manifest_outputs,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a slot in one target and an enum value in another,high,marker

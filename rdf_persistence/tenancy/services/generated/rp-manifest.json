@@ -199,7 +199,7 @@
     },
     {
       "path": "rdf_persistence_generation/model_behaviour.py",
-      "sha256": "12dec386aa93d70d9faa1c46d7bdf6b0466078a9d2ca05670dc5573b23c167ad"
+      "sha256": "d1589698c39738d457ee8a971edd1f58814f26f2185193efbce4a7b527271f3b"
     },
     {
       "path": "rdf_persistence_generation/module_cycles.py",

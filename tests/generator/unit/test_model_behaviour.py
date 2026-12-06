@@ -130,18 +130,59 @@ def test_a_wrong_annotation_is_one_behaviour_problem_naming_it(
     assert all(part in found[0] for part in named), f"{found[0]!r} names {named}"
 
 
-def test_an_annotation_on_an_imported_module_is_refused_and_not_read(tmp_path: Path) -> None:
-    """TC-2.1-7."""
-    (tmp_path / "part.yaml").write_text(
-        HEADER.replace("name: library", "name: part").replace("/library", "/part") + dedent(POLICY),
-        encoding="utf-8",
+BOTH = POLICY + WORKFLOWS.removeprefix("annotations:\n")
+
+
+def _module(folder: Path, name: str, body: str = "") -> None:
+    """A module ``name`` beside the root, with the annotations of ``body``."""
+    text = HEADER.replace("name: library", f"name: {name}").replace("/library", f"/{name}")
+    (folder / f"{name}.yaml").write_text(text + dedent(body), encoding="utf-8")
+
+
+def _wrapper(folder: Path, modules: dict[str, str], root_body: str = "") -> Path:
+    """A root ``wrapper`` that imports each module and the toolkit's prefixes, as a consumer does."""
+    for name, body in modules.items():
+        _module(folder, name, body)
+    imports = (
+        "".join(f"  - {name}\n" for name in modules) + "  - rdf_persistence/model/rp_prefixes\n"
     )
-    path = _root(tmp_path)
-    path.write_text(path.read_text(encoding="utf-8") + "  - part\n", encoding="utf-8")
+    path = folder / "wrapper.yaml"
+    head = HEADER.replace("name: library", "name: wrapper")
+    path.write_text(head + imports + dedent(root_body), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    ("modules", "root_body", "named"),
+    [
+        pytest.param({"converted": BOTH}, "", (), id="one module carries both: read from it"),
+        pytest.param({"a": POLICY, "b": WORKFLOWS}, "", (), id="each annotation on its own module"),
+        pytest.param({"a": POLICY}, WORKFLOWS, (), id="one on the root, the other on a module"),
+        pytest.param({"a": POLICY, "b": POLICY}, "", ("rp_policy", "a", "b"), id="two modules"),
+        pytest.param(
+            {"a": POLICY}, POLICY, ("rp_policy", "a", "wrapper"), id="the root and a module"
+        ),
+        pytest.param(
+            {"a": WORKFLOWS, "b": WORKFLOWS}, "", ("rp_workflows", "a", "b"), id="two workflows"
+        ),
+    ],
+)
+def test_an_annotation_is_read_from_its_one_carrier_and_two_carriers_are_refused(
+    tmp_path: Path, modules: dict[str, str], root_body: str, named: tuple[str, ...]
+) -> None:
+    """TC-2.1-7: the root, else the one module that carries it; more than one is refused."""
+    path = _wrapper(tmp_path, modules, root_body)
     found = _problems(path)
-    assert len(found) == 1, f"one problem, got {found}"
-    assert "part" in found[0], f"names the module: {found}"
-    assert policy_of(load_schema(path)) is None, "an import's policy is not the root's"
+    if named:
+        assert len(found) == 1, f"one problem, got {found}"
+        assert all(part in found[0] for part in named), f"{found[0]!r} names {named}"
+        return
+    assert found == [], "no problem"
+    view = load_schema(path)
+    policy = policy_of(view)
+    assert policy is not None, "the policy is read from its carrier"
+    assert [r.role for r in policy.roles or []] == ["librarian", "reviewer"], "its roles"
+    assert [w.workflow_name for w in workflows_of(view)] == ["review"], "its workflow"
 
 
 @pytest.mark.parametrize(
