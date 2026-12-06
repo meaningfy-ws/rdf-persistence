@@ -1,6 +1,7 @@
 """The toy library served over the API with fakes, for the router's tests."""
 
 import uuid
+import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -88,8 +89,17 @@ def principal_of(sub: str) -> str:
 
 
 def body_of(model: BaseModel) -> dict:
-    """A request body: the slots set on a model built without ids (the service mints them)."""
-    return model.model_dump(mode="json", exclude_unset=True)
+    """A request body: the slots set on a model built without ids (the service mints them).
+
+    Such a model lacks its required ``id``, so pydantic's union serializer warns that a part has
+    one field fewer than its class (#786, #898); the model is built that way on purpose, so that
+    one warning is dropped here and every other one still fails the run.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", message="Pydantic serializer warnings", category=UserWarning
+        )
+        return model.model_dump(mode="json", exclude_unset=True)
 
 
 def dune_book(label: str = "Dune") -> Book:

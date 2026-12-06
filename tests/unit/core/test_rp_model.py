@@ -1,6 +1,7 @@
 """RpModel is the strict base of every metamodel class and of every consumer's generated class."""
 
 import json
+import warnings
 from importlib import import_module
 from pathlib import Path
 from typing import ClassVar
@@ -9,7 +10,7 @@ import pytest
 from pydantic import ConfigDict, ValidationError
 
 from rdf_persistence import IdKind, IdSpec, Principal, Problem, RpModel, TenantAccess
-from tests.fixtures.library.domain.generated.books import Book
+from tests.fixtures.library.domain.generated.books import Book, Chapter, MarginNote, Note
 from tests.unit.builders import ALICE, tenant_access
 
 pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
@@ -257,6 +258,27 @@ def test_a_marked_part_dumps_its_type_inside_its_holder_and_under_exclude_none()
     }, "a nested part is typed, the unset slot dropped"
     assert _MarkedHolder.model_validate(holder.model_dump(exclude_none=True)) == holder, (
         "and validates back"
+    )
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a dump validates back as the same member",
+)
+def test_a_part_union_holding_a_base_and_its_subclass_dumps_without_a_warning() -> None:  # #786
+    chapter = Chapter(
+        id="https://example.org/c1",
+        notes=[
+            Note(id="https://example.org/n1", label="a"),
+            MarginNote(id="https://example.org/n2", label="b"),
+        ],
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        dumped = chapter.model_dump(mode="json", exclude_unset=True)
+    assert [note["type"] for note in dumped["notes"]] == ["Note", "MarginNote"], (
+        "each member keeps its class"
     )
 
 
