@@ -22,8 +22,26 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the hits as lookup does. `testkit.search_conformance` runs the scenarios against any Catalogue.
   The kit call and the REST route come in stage 2. Nothing changes for a model that marks no slot
   `rp_search`.
+- **A typed TypeScript client** (`typed-ts-client`, stage 1, D-2 to D-4). `rp-generate` writes
+  `rp_client.ts` beside the TypeScript of the entry that sets `typescript-client = true` (the entry
+  with `toolkit-typescript` when several write TypeScript; refused elsewhere or without
+  `typescript`). It wraps openapi-fetch 0.17 (`createRpClient`, with the bearer token) and adds
+  `orThrow` and `ApiError` (the problem document), `versionOf`, `memberIdOf`, `pages` (cursor
+  listings, typed items), `upload` and `bytesBody`. New command `rp-openapi <module>:<app>
+  [--out <file>]` writes an application's OpenAPI document without serving it, for
+  `openapi-typescript`. Nothing changes for an entry without the key.
 
 ### Changed
+- **Listing pages build on `PagePosition`** (`typed-ts-client`, DD-8). A new abstract class
+  `PagePosition` (`total`, `limit`, `offset`, `next_cursor`) is the parent of `Page`, whose Python
+  fields are unchanged. In the OpenAPI document a listing page is `allOf: [PagePosition]` plus its
+  own `items`, no longer `allOf: [Page]`, so generated clients type a listing's items.
+- **The OpenAPI components follow the LinkML types more closely** (`typed-ts-client`, DD-9). `Any`
+  is any JSON value (an unconstrained schema, `unknown` in TypeScript); a bookkeeping slot that a
+  class requires is documented (`PrefixEntry.version`, which the prefix routes already send); an
+  abstract class's component no longer refuses additional properties. In the generated
+  TypeScript a slot fixed to one string is typed as that literal
+  (`BookCollection.member_class: "Book"`).
 - `Transaction` takes the session's scope, rules, reads, loaded graphs and logger instead of
   reading them from the session; construct it through `Session.transaction()`.
 - **`Documents` holds only its face** (`split-the-api-kit`, stage 1): it stays in
