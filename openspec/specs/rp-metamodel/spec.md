@@ -63,8 +63,9 @@ the token.
 
 An aggregate root class, or an abstract class whose concrete subclasses are aggregate roots, MAY
 carry the annotation `rp_dependent_on: <slot>`, naming its pointer slot to its whole. Such a class SHALL be a dependent aggregate: an aggregate in every respect (own
-graph, version token, `rp_path`, API resource, access) that cannot exist without its whole and is
-deleted with it. The annotation SHALL be read from the first class of the `is_a` chain that
+graph, version token, `rp_path`, API resource, access) that, while its pointer is set, cannot
+exist without its whole and is deleted with it; with an optional pointer left empty, it stands
+alone. The annotation SHALL be read from the first class of the `is_a` chain that
 carries it; a mixin's annotation SHALL NOT count.
 
 #### Scenario: a dependent result

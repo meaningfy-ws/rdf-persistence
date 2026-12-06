@@ -528,8 +528,9 @@ as the conventions page prescribes SHALL pass the check.
 
 `rp-uml2linkml` SHALL convert the part of an «own graph» composition that is a generated class into
 an aggregate root annotated `rp_dependent_on: <slot>`, where the slot is the association's role on
-the whole's end, required, single-valued and ranging over the whole. An association with no role on
-the whole's end, or whose multiplicity there is not `1`, SHALL be a problem naming it. A role on the
+the whole's end, single-valued and ranging over the whole: required when the multiplicity there is
+`1`, optional when it is `0..1`. An association with no role on the whole's end, or with any other
+multiplicity there, SHALL be a problem naming it. A role on the
 part's end SHALL not be converted and SHALL get a report line. `rp-generate` SHALL accept the output.
 
 #### Scenario: a generated «own graph» part
@@ -538,6 +539,12 @@ part's end SHALL not be converted and SHALL get a report line. `rp-generate` SHA
 - **WHEN** `rp-uml2linkml` runs
 - **THEN** `AuditResult` is a root annotated `rp_dependent_on: of_audit`, `of_audit` is required and
   ranges over `Audit`, `Audit` has no slot listing results, and `rp-generate` accepts the output
+
+#### Scenario: an optional pointer
+- **GIVEN** the same composition with multiplicity `0..1` on `Audit`'s end
+- **WHEN** `rp-uml2linkml` runs
+- **THEN** `AuditResult` is annotated `rp_dependent_on: of_audit`, `of_audit` is optional, and
+  `rp-generate` accepts the output
 
 #### Scenario: no pointer role
 - **GIVEN** the same composition with no role on `Audit`'s end

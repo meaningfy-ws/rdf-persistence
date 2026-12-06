@@ -470,7 +470,10 @@ its whole exists and is of the class the pointer ranges over (or a subclass). Ot
 SHALL raise `NotFound` naming the whole, and nothing SHALL be written; this holds also when the
 whole is removed after the check and before the write's request is applied. A whole added or
 replaced in the same transaction SHALL be judged by the triples collected for it. A part SHALL
-hold exactly one pointer value, other than its own IRI (`InvalidBody` otherwise). A replace that changes the pointer SHALL raise `Conflict` naming the slot, and nothing
+hold at most one pointer value, exactly one when the pointer slot is required, and never its own
+IRI (`InvalidBody` otherwise). A part with no pointer value stands alone, as a root of its own: it
+SHALL be written with no whole check. A replace that changes the pointer, from one whole to
+another, from none to one or from one to none, SHALL raise `Conflict` naming the slot, and nothing
 SHALL be written. A part write SHALL NOT read, guard or change the whole's version token.
 
 #### Scenario: the whole is there
@@ -497,6 +500,21 @@ SHALL be written. A part write SHALL NOT read, guard or change the whole's versi
 - **WHEN** R1 is replaced pointing at A2
 - **THEN** `Conflict` names `of_audit` and R1 is unchanged
 
+#### Scenario: a part with no whole
+- **GIVEN** `of_audit` optional
+- **WHEN** a session adds result R1 with no `of_audit`
+- **THEN** R1 is stored and no whole is read
+
+#### Scenario: a required pointer left empty
+- **GIVEN** `of_audit` required
+- **WHEN** a session adds result R1 with no `of_audit`
+- **THEN** `InvalidBody` is raised and R1 has no graph
+
+#### Scenario: the pointer cannot be added later
+- **GIVEN** `of_audit` optional, stored result R1 with no `of_audit`, and stored audit A1
+- **WHEN** R1 is replaced pointing at A1
+- **THEN** `Conflict` names `of_audit` and R1 is unchanged
+
 #### Scenario: parallel parts
 - **GIVEN** a stored audit A1
 - **WHEN** two sessions add results R1 and R2 of A1 at the same time
@@ -519,13 +537,19 @@ pointers of the cascade's own parts SHALL NOT count. The commit SHALL record one
 invalidation per removed aggregate. An error SHALL name a cascaded part only when the caller may
 read it. A unit of work committed in batches SHALL cascade each batch within its own limit, as one
 transaction: a batch that fails SHALL raise its own error, its message saying how many batches were
-committed before it, and SHALL leave the earlier batches committed.
+committed before it, and SHALL leave the earlier batches committed. A part with no pointer value
+SHALL be reached by no cascade.
 
 #### Scenario: a whole with parts on two levels
 - **GIVEN** audit A1 with results R1 and R2, R1 with finding F1 and a loaded graph L1
 - **WHEN** A1 is removed
 - **THEN** A1, R1, R2, F1 and L1 are gone, in one request, and one `Remove` activity holds four
   invalidations
+
+#### Scenario: a standalone part keeps out of the cascade
+- **GIVEN** `of_audit` optional, result R1 with no `of_audit`, and result R2 of audit A1
+- **WHEN** A1 is removed
+- **THEN** R2 is gone and R1 remains
 
 #### Scenario: above the limit
 - **GIVEN** `max_roots` 3 and audit A1 with three results
