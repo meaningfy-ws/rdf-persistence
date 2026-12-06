@@ -393,7 +393,9 @@ CLIENT_KEY_CASES = [
 ]
 
 
-@pytest.mark.spec("rp-generation", "the key on the wrong entry")
+@pytest.mark.spec(
+    "rp-generation", "A TypeScript target may hold the client runtime", "the key on the wrong entry"
+)
 @pytest.mark.parametrize(("toml", "words", "keyed"), CLIENT_KEY_CASES)
 def test_the_client_key_is_checked_across_entries(
     tmp_path: Path, toml: str, words: list[str] | None, keyed: list[str]
@@ -457,7 +459,9 @@ BEFORE_THE_KEY = {
 }
 
 
-@pytest.mark.spec("rp-generation", "no key, no change")
+@pytest.mark.spec(
+    "rp-generation", "A TypeScript target may hold the client runtime", "no key, no change"
+)
 @pytest.mark.parametrize("project", list(BEFORE_THE_KEY))
 def test_a_project_without_the_key_reads_as_before(project: str) -> None:
     """TC-1.1-7 (DD-5): the toy's and the examples' targets are unchanged; the key is False."""

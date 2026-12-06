@@ -50,7 +50,12 @@ def expected_text(module_dir: Path) -> str:
     return json.dumps(app.openapi(), indent=2) + "\n"
 
 
-@pytest.mark.spec("rp-typescript-client", "a consumer writes its document", confidence="high")
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The served document is written without serving it",
+    "a consumer writes its document",
+    confidence="high",
+)
 def test_the_document_is_written_to_the_out_file(module_in_cwd: Path):
     out = module_in_cwd / "openapi.json"
 
@@ -62,7 +67,12 @@ def test_the_document_is_written_to_the_out_file(module_in_cwd: Path):
     )
 
 
-@pytest.mark.spec("rp-typescript-client", "a consumer writes its document", confidence="high")
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The served document is written without serving it",
+    "a consumer writes its document",
+    confidence="high",
+)
 def test_the_document_goes_to_stdout_without_out(
     module_in_cwd: Path, capsys: pytest.CaptureFixture[str]
 ):
@@ -73,7 +83,12 @@ def test_the_document_goes_to_stdout_without_out(
     assert captured.out == expected_text(module_in_cwd), "stdout holds the same text the file would"
 
 
-@pytest.mark.spec("rp-typescript-client", "the module does not import", confidence="high")
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The served document is written without serving it",
+    "the module does not import",
+    confidence="high",
+)
 @pytest.mark.parametrize(
     ("target", "line_part"),
     [
