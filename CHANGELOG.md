@@ -22,6 +22,35 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   guards share its read cache by design.
 - `find_filters.items`, `filter_of` and `text_of` are now private (`_items`, `_filter_of`,
   `_text_of`); `filters` stays public.
+- **The router and its OpenAPI are split by route family** (`split-the-api-kit`, stage 3).
+  `install_service`, `install_openapi` and `limited_body` keep their paths; the served OpenAPI
+  document is unchanged but for a description on the move and transaction operations, which had
+  none: "The route admits a caller who may read; each change is then checked as its own route
+  would check it."
+  No shim is left at the old paths for these deep names (all under
+  `rdf_persistence.api.entrypoints`):
+  - `router.build_router`, `add_context_route`, `JsonLdResponse`, `CONTEXT_ROUTE` →
+    `route_assembly`
+  - `router.collection_items`, `member_query`, `referrer_query`, `cascade_of`, `CASCADE`,
+    `CASCADE_MEMBERS`, `WITH`, `WITH_LABEL`, `REFERRERS_REFUSAL` → `reach_queries`
+  - `router.DocumentApi` → `document_api`; `COLLECTIONS_REFUSAL` → `reach_api` (`ReachApi`);
+    `add_workflow_routes`, `TRANSITIONS_REFUSAL` → `workflow_routes` (`WorkflowApi`);
+    `add_aggregate_routes`, `add_collections_route` → `aggregate_routes`
+  - `router.TenantApi`, `add_tenant_routes` → `tenant_routes`; `add_transactions_route`,
+    `TRANSACTIONS_ROUTE` → `transaction_routes` (`TransactionApi`)
+  - `openapi.RouteDocs`, `route_options`, `EXPECTED_VERSION` → `route_docs`;
+    `openapi.TenantOpenApi` → `tenant_openapi`; `openapi.AggregateOpenApi` → `aggregate_openapi`;
+    `openapi.component_roots` → `openapi_components`; `openapi.BEARER_AUTH`, `DEEP`,
+    `TOOLKIT_BODIES`, `PREFIX_BODIES`, `DEFAULT`, `CURIE_NOTE`, `PATH_FILTER_DESCRIPTION` →
+    `route_doc_constants`
+
+  The private OpenAPI helpers are public in their new modules, without the underscore:
+  `route_docs.ref`, `media`, `problem`, `success`, `body`, `page_of`, `member_page_of`,
+  `parameter`, `header`, `query`, `with_caller_headers`, `server_sent_event`, `document_media`,
+  `PAGING`; `route_doc_constants.AUTHENTICATED`, `IN_A_TENANT`, `READS`, `WRITES`, `BODY`,
+  `CASCADE_NOTE`, `OPERATION_PARTS`; `filter_openapi.filter_parameter`, `contains_parameter`
+  (were `_filter`, `_contains`); `openapi_components.listed_refusals`, `refusal_components`,
+  `inline_property_refs`, `without_item_schemas`, `accepting_refusals`.
 
 ## [0.36.0] - 2026-12-06
 
