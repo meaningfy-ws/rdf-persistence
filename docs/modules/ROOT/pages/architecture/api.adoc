@@ -120,7 +120,12 @@ xref:architecture/data-flows.adoc#migrations[Start-up migrations].
 
 *Routes.* The routes are listed in xref:reference/http-api.adoc#routes[The routes]; `{t}` is the id in
 the tenant's IRI, as the IRI policy mints it (a UUID by default). Deleting a tenant needs
-`administer`.
+`administer`. In the code, `api/entrypoints/route_assembly.py` builds the router from the route
+modules: `tenant_routes.py`, `prefix_routes.py`, `sse.py`, `catalogue_routes.py` and, for each
+served class, `aggregate_routes.py`, with the comments of an aggregate in `thread_routes.py` and
+its assignees in `assignee_routes.py`. A route module that pages a list takes its paging from
+`api/services/paging.py`. The comment and assignee routes, and how a consumer declines them with
+`declined_routes`, are in xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].
 
 *Service-written roots.* A root annotated `rp_writes: service`, and every root that includes
 `StoredFile`, gets the listing and the read but not the generic `POST`, `PUT` and `DELETE`: the

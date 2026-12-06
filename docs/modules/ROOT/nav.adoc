@@ -19,6 +19,7 @@
 .How-to: set up and serve
 * xref:howto/install.adoc[Install and lay out]
 * xref:howto/serve.adoc[Serve the application]
+* xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]
 * xref:howto/settings.adoc[Configure the deployment values]
 * xref:howto/iri-policy.adoc[Configure the IRI policy]
 * xref:howto/test.adoc[Test the service]

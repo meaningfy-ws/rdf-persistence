@@ -15,10 +15,13 @@ tenant id taken from the path; `Action`, `Comment`, `Motivation` and the errors 
 `rdf_persistence`, except `LookupError`, which is Python's own.
 
 A *comment* is a remark on one aggregate, its *target*. It is an aggregate of its own, a W3C Web
-Annotation (`oa:Annotation`), and the target is never written. No generic route serves comments,
-because a comment can be limited to an audience: asked for a comment by its id, a generic route
-answers 404, as for a missing aggregate. You write your own routes for posting and reading, with
-the collaboration. The running example is the toy library: a reviewer comments on a book.
+Annotation (`oa:Annotation`), and the target is never written. No generic route serves one
+comment, because a comment can be limited to an audience: asked for a comment by its id, a generic
+route answers 404, as for a missing aggregate. The service lists and takes the comments on an
+aggregate over HTTP, at `…/{aggregate_id}/comments`: see
+xref:howto/serve-collaboration-routes.adoc#comments[Serve the collaboration routes]. This guide
+shows the collaboration calls behind them, for routes of your own. The running example is the toy
+library: a reviewer comments on a book.
 
 == Add comments to your schema
 
@@ -195,8 +198,9 @@ yours is affected.
 [#one-comment]
 == One comment: read, edit, delete
 
-The toolkit gives callers no way to read a comment except `thread` and `referrers`: no route, no
-listing, and a comment is never a member of a collection. It has no call to edit or to delete one
+The toolkit gives callers no way to read a comment except `thread` and `referrers` (and the
+`GET …/comments` route, which lists the thread): no route for one comment, no listing of comments
+across aggregates, and a comment is never a member of a collection. It has no call to edit or to delete one
 comment.
 
 Your own code that opens a session (`kit.session`, xref:howto/store-and-read.adoc[step 8]) is
@@ -239,7 +243,8 @@ Of `thread`:
 
 == Limits
 
-* *No paging yet.* `thread` answers in one piece. It is meant for hundreds of comments, not more.
+* *`thread` does not page.* It answers in one piece and is meant for hundreds of comments, not
+  more; the `GET …/comments` route pages that list, it does not shorten the read behind it.
 * *A comment is final for callers.* No editing, no reactions, no attachments, no rich text: the
   body is plain text. See <<one-comment>>.
 * *No notifications.* Posting, replying and referencing tell nobody.

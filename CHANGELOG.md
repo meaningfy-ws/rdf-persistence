@@ -24,6 +24,22 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
   `Session.stored_graph` is the toolkit's internal read.
 - `persistence.services.store.result_rows`: the rows of a `SELECT` answer, the one row filter of
   the services outside the session's parts.
+- **Threads, comments and assignees over REST** (`split-the-api-kit`, stage 4; how-to
+  `howto/serve-collaboration-routes.adoc`):
+  - `GET` and `POST {member}/comments` on every served root class when the schema imports
+    `rp_discussion`: the caller's page of the thread (`ThreadPage`, oldest first, `limit` and
+    `offset`), and a new comment (`CommentRequest`, gated on `annotate`, 201 with the comment).
+  - `PUT {member}/assignees` (`AssigneesRequest`, `If-Match`) on a class whose workflow is
+    assignable, and `GET {member}/assignments` (`AssignmentPage`) on a class under any workflow.
+  - `install_service(..., declined_routes=...)` takes `comments`, `assignees`, `files` and
+    `tenant-dump`; a declined family has no route and no operation. Another name raises
+    `ValueError`. A consumer route that repeats a route of a family it did not decline stops
+    start-up, naming `declined_routes`.
+  - The served OpenAPI document gains these operations and the components `Comment`,
+    `CommentRequest`, `Motivation`, `ThreadPage`, `AssigneesRequest`, `Assignment` and
+    `AssignmentPage`; nothing else in it changes.
+  - `api.services.paging` re-exports `page_request` for the route modules, which import no
+    library service directly (the `toolkit-route-modules` contract).
 
 ### Changed
 - `write_request.HOLDS_TOKEN` and `Ledger.holds` are removed; `at_version` builds the same pattern.
