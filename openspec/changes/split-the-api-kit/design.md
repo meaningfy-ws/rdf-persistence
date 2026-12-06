@@ -565,6 +565,34 @@ accept.
   each made public by dropping the underscore (the form of D-3's OpenAPI helpers; no code outside
   the kit calls them). `kit-parts` becomes `kit` | `kit_wiring` | `kit_arguments`; `wire` and
   `kit_wiring` keep `KitParts` and the order of construction. No ceiling is added.
+- **DD-11 (stage 2 review W1, re-labelled Critical by the lead: DEC-3, RISK-3):** the face's
+  `aggregates_with` re-yields the part's async generator, so a caller that stops early and calls
+  `aclose()` closes only the outer generator; the part's, holding the checked session, is closed
+  later by the loop's finaliser, and an error on close no longer reaches the caller. Before the
+  split the session closed inside `aclose()`. A move may not change that. Fix: the face iterates
+  the part's generator inside `contextlib.aclosing(...)`, so `aclose()` closes it in turn (the face
+  stays an async generator: the face test records that kind); one unit test stops after the first
+  item and asserts the session closed before `aclose()` returned.
+- **DD-12 (stage 2 review W2, the restore's part re-labelled Critical by the lead: RISK-12):** D-2's
+  docstring fallback dropped from the face, and so from the Python API reference, the restore's
+  warning to restore only an archive you trust; RISK-12 rests on users reading it. Fix: the face of
+  `restore_tenant` keeps that warning; each of the nine one-line delegates points to its part by
+  full dotted path (`rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant`), so a
+  reader can find the `Raises:` text; the reference regenerated.
+
+**Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
+Critical above; the rest not fixed in this stage):
+
+- L2 W (rest of W2): the other `Raises:` entries of the tenant and collaboration delegates live
+  only on the parts; the full-path pointer (DD-12) is the remedy D-2's fallback allows.
+- L3 W: `test_api_parts.py` does not flag a part that caches a kit attribute in `__init__`
+  (`self._tenancy = kit.tenancy`) or reads a private member through an alias (`k = self._kit;
+  k._x`); no part does either today (the review read them); a todo.
+- L3 S: the comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six; a
+  todo.
+- L3 S: `kit_arguments.py` and `kit_files.py` joined the PLR0913 debt list beside `kit_wiring.py`:
+  `write_transformers` takes six parameters and `remove_with_files` keeps its signature (DEC-3);
+  recorded here, no change.
 
 **Stage 1 review, under the floor** (no Critical; `L2+L3: critical=0 warning=3 suggestion=4`;
 none fixed in this stage):
