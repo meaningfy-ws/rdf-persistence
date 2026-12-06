@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.discussion import moment_of
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.mapper import Mapper
@@ -65,6 +66,19 @@ def activity_record[A: Activity](activity_class: type[A], command: A | None, **s
     if command is None:
         return activity_class(id=new_activity_id(), **slots)
     return command.replaced(**slots)
+
+
+def assignment_record(
+    iri: str, command: Assignment | None, added: set[str], removed: set[str]
+) -> Assignment:
+    """The ``Assignment`` of a change of the assignees of ``iri``: the principals added and released."""
+    return activity_record(
+        Assignment,
+        command,
+        used_resource=iri,
+        assigned_principals=sorted(added) or None,
+        released_principals=sorted(removed) or None,
+    )
 
 
 class _OfAnEntity(Protocol):

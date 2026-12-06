@@ -109,6 +109,18 @@
          "@type": "@id",
          "@id": "rp:callerAccess"
       },
+      "kind": {
+         "@id": "rp:kind",
+         "@type": "@vocab",
+         "@context": {
+            "aggregate": "https://meaningfy.ws/ns/rdf-persistence#Aggregate",
+            "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
+         }
+      },
+      "root": {
+         "@type": "@id",
+         "@id": "rp:root"
+      },
       "check_findings": {
          "@type": "@id",
          "@container": "@set",
@@ -379,14 +391,6 @@
       "key_values": {
          "@container": "@set",
          "@id": "rp:keyValues"
-      },
-      "kind": {
-         "@id": "rp:kind",
-         "@type": "@vocab",
-         "@context": {
-            "aggregate": "https://meaningfy.ws/ns/rdf-persistence#Aggregate",
-            "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
-         }
       },
       "label": {
          "@id": "skos:prefLabel"
@@ -685,10 +689,6 @@
          "@container": "@set",
          "@id": "rp:roles"
       },
-      "root": {
-         "@type": "@id",
-         "@id": "rp:root"
-      },
       "root_class": {
          "@type": "@id",
          "@id": "rp:rootClass"
@@ -856,6 +856,9 @@
       },
       "Comment": {
          "@id": "oa:Annotation"
+      },
+      "CommitChange": {
+         "@id": "rp:CommitChange"
       },
       "CommitMarker": {
          "@id": "rp:CommitMarker"

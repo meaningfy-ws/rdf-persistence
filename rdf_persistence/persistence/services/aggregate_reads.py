@@ -144,9 +144,20 @@ class AggregateReads:
         self, iri: str, predicates: Sequence[URIRef]
     ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
         """What the aggregate ``iri`` states of its root with each of ``predicates``."""
+        return await self._root_values(self._scope.graph(iri), iri, predicates)
+
+    async def assignees(self, iri: str) -> frozenset[str]:
+        """The principals the root ``iri`` is assigned to; the read is checked like any other (D-5)."""
+        graph = self._scope.graph(iri)
+        values = await self._root_values(graph, iri, [v.WORKFLOW_ASSIGNEES])
+        return frozenset(str(o) for o in values[v.WORKFLOW_ASSIGNEES])
+
+    async def _root_values(
+        self, graph: URIRef, iri: str, predicates: Sequence[URIRef]
+    ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
         text = fill(
             READ_ROOT_VALUES,
-            graph=term(self._scope.graph(iri)),
+            graph=term(graph),
             iri=term(URIRef(iri)),
             predicates=term_list(list(predicates)),
         )
@@ -195,9 +206,11 @@ class AggregateReads:
         for r in rows:
             types, _ = found.setdefault(str(r.m), (set(), str(r.version)))
             types.add(str(r.type))
+        guard = self._scope.checking
         return [
             AggregateHead(head_iri=iri, head_types=sorted(types), head_version=version)
             for iri, (types, version) in sorted(found.items())
+            if guard is None or guard.may_read(iri)
         ]
 
     async def graphs_with(
@@ -213,9 +226,10 @@ class AggregateReads:
             predicate=term(predicate),
             object=SparqlTerm("?any") if obj is None else term(obj),
         )
+        guard = self._scope.checking
         graphs: dict[str, Graph] = {}
         for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
+            if isinstance(row, ResultRow) and (guard is None or guard.may_read(str(row.root))):
                 graphs.setdefault(str(row.root), Graph()).add((row.s, row.p, row.o))
         return graphs
 

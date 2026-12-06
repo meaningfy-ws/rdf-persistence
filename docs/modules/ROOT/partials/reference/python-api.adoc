@@ -9,11 +9,16 @@ class
 
 [source,python]
 ----
-AccessPolicy(document: PolicyDocument, iris: Iris = <Iris>) -> None
+AccessPolicy(
+    rules: AccessRules,
+    ceilings: Mapping[str, set[Action]] | None = None,
+) -> None
 ----
 .Methods
 [source,python]
 ----
+# The policy of ``document``; ``iris`` says what an aggregate and its graph are (default: the default policy).
+from_document(document: PolicyDocument, iris: Iris = <Iris>) -> AccessPolicy
 # A policy over ``rules`` and no agent: any token that names an agent is refused.
 from_rules(rules: AccessRules) -> AccessPolicy
 # The role table this policy decides with.
@@ -23,17 +28,17 @@ with_rules(rules: AccessRules) -> AccessPolicy
 # The same roles and ceilings under the IRI policy ``iris``; this object is unchanged.
 with_iris(iris: Iris) -> AccessPolicy
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
-decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> None
+decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
 decide_application(caller: VerifiedCaller, action: Action) -> None
 # Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
 decide_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> None
 # True when ``decide`` would let ``caller`` take ``action`` on ``target_iri``.
-may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> bool
+may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> bool
 # ``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
-allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> list[Action]
+allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
 # The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
-roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> set[str]
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
 # ``AccessRules.prohibits``: a Prohibition is the user's, so an agent's ceiling changes nothing.
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.
@@ -71,21 +76,21 @@ undefined_roles(grants: Iterable[Grant], tenant: str) -> list[tuple[RoleLevel, s
 # True when a grant of ``grants`` gives ``administer`` on ``tenant``, by role or directly.
 administered(grants: Iterable[Grant], tenant: str) -> bool
 # Raise unless ``caller`` may take ``action`` on ``target_iri``.
-require(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> None
+require(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
 # Raise unless the caller's global roles permit ``action`` on the application's data (PD-9).
 require_application(caller: VerifiedCaller, action: Action) -> None
 # Raise unless the caller may create a tenant, by its global roles and ``creator_roles`` alone.
 require_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> None
 # True when ``require`` would let ``caller`` take ``action`` on ``target_iri``.
-may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> bool
+may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> bool
 # The names of the roles ``caller`` holds on ``target_iri``: its role grants in scope and those of its token's roles that the roles file defines at system level (a token role of another name, which the identity provider's administrator chose, counts for nothing; PD-30).
-roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> set[str]
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
 # True when a role of this name is defined at any level.
 defines(role: str) -> bool
 # True when a Prohibition forbids ``caller`` ``action`` on ``target_iri`` (a ban of ``read`` forbids all).
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # The actions of ``ACTIONS``, in that order, that the routes on ``target_iri`` allow ``caller``.
-allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> list[Action]
+allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
 # The graphs of the aggregates a Prohibition of ``read`` keeps from the caller, sorted.
 hidden_graphs(caller: VerifiedCaller, access: CallerAccess) -> list[str]
 ----
@@ -914,7 +919,7 @@ remove_with_files(
     mapper: Mapper | None = None,
     *,
     readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None,
-    may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None,
 ) -> None
 ----
 
@@ -925,8 +930,8 @@ left for the live-tenant sweep. The removal's activity is a ``DeleteFile``, buil
 without one it is the standard ``Remove``. ``readable`` is what ``Session.remove`` takes: a
 consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
 of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
-``may_read`` tells which aggregates the caller may read, so a delete rule's reader hides the
-others (``None``: the session's full reach); a route passes ``ServiceKit.readable_by``.
+``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
+(``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
 
 Raises:
     NotFound: The aggregate has no graph, or the tenant has no access record.
@@ -998,7 +1003,7 @@ dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
 # Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote, which ``src`` holds; ``creator`` (a principal IRI) is granted the creator role in it and no one else is.
 restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
 # Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in ``rp:fileKey``.
-remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, may_read: Callable[[str], bool] | None = None) -> None
+remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # The lookup service over the kit's current rules (a test may swap them).
 lookups  (property)
 # The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
@@ -1013,9 +1018,15 @@ release_assignees(tenant: str, caller: VerifiedCaller) -> None
 set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
 # Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
 release_assignees_everywhere() -> None
-# Whether ``caller``, holding ``access``, may read an aggregate IRI: what a session carries as ``may_read``.
+# Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``.
 readable_by(caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]
-# A session on the tenant's database for ``principal``.
+# The guard of ``caller`` holding ``access``: what a session of the caller is opened with.
+guard(caller: VerifiedCaller, access: CallerAccess) -> CallerGuard
+# A session on the tenant of ``access`` that checks every read and write of ``caller``.
+checked_session(caller: VerifiedCaller, access: CallerAccess) -> AbstractAsyncContextManager[Session]
+# ``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
+caller_session(caller: VerifiedCaller, tenant_id: str, action: Action = <Action.READ: 'read'>) -> AbstractAsyncContextManager[Session]
+# A session on the tenant's database for ``principal``: no access is checked; for trusted code; a caller's session is ``checked_session``.
 session(tenant: str, principal: str) -> AbstractAsyncContextManager[Session]
 # The caller's principal, once its token is verified and its global roles permit ``action`` on application data; ``checked_target`` is the application IRI.
 require_application(authorization: str | None, action: Action) -> Authorised
@@ -1398,6 +1409,7 @@ open_schema_session(
     record_activities: bool = True,
     on_commit: Callable[[Activity, Session], Awaitable[None]] | None = None,
     may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None = None,
 ) -> AbstractAsyncContextManager[Session]
 ----
 
@@ -1405,7 +1417,8 @@ open_schema_session(
 A session on ``database`` for ``principal`` that enforces ``view``'s invariants, but those named in ``without``.
 
 Every other argument is ``open_session``'s, with its default. Write guards are the caller's
-(``guards``), not derived.
+(``guards``), not derived. ``guard`` is the caller's check; none: system reach, every read and
+write allowed. The schema's invariants still apply under a guard.
 
 Raises:
     ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
@@ -2991,7 +3004,8 @@ send(command: Activity) -> None
 ----
 
 ....
-What a handler or an observer works with. A handler's ``served`` is its command's ``Served``.
+What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's
+checked session when the kit opened it with a guard. A handler's ``served`` is its command's ``Served``.
 ....
 
 === persistence
@@ -3204,6 +3218,7 @@ open_session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
 ) -> AsyncIterator[Session]
 ----
@@ -3224,11 +3239,12 @@ awaited with the completed activity and the session after each commit, and its f
 that commit. ``removals`` names the classes whose roots a removal refuses while another aggregate
 refers to them and builds the ``InUse`` (none: no removal is refused for it, as for ``keys``).
 ``may_read`` tells whether the principal may read an aggregate IRI; the session keeps it, exposes
-it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
-``dependence`` are the links of dependence (``schema_structure.dependence_links``) and
-``limits`` the central limits, whose ``max_roots`` bounds the roots of one commit (default: a
-fresh ``LimitSettings``). ``catalogue`` is the reads of many aggregates; none: a
-``SparqlCatalogue`` over the session's store.
+it as ``Session.may_read`` and, without a ``guard``, checks nothing with it (aggregate-validators
+PD-4); with a ``guard`` the guard's is the predicate, and ``may_read`` given too is refused.
+``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
+limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
+the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
+aggregates; none: a ``SparqlCatalogue`` over the store.
 ....
 
 [#api-Page]
@@ -3274,6 +3290,7 @@ Session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
 ) -> None
 ----
@@ -3290,10 +3307,14 @@ tenant  (property)
 dependence  (property)
 # The most roots one commit may hold, cascades included.
 max_roots  (property)
-# Whether the principal may read an aggregate IRI, as the caller gave it; ``None`` if none was given.
+# The caller's check this session was opened with; none: system reach.
+guard  (property)
+# Whether the principal may read an aggregate IRI: the guard's when the session has one, else the predicate the caller gave (``None`` if none).
 may_read  (property)
 # The time by this session's clock, the one its writes are stamped with.
 now() -> datetime
+# The principals assigned to ``root``, in one query; the read is checked by the guard.
+assignees(root: str) -> frozenset[str]
 # ``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping, the IRI of the named graph that holds them, and its version token.
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
 # The triples of the aggregates of one page of a listing, and the size of the whole listing.
@@ -3710,9 +3731,9 @@ Tenancy(
 [source,python]
 ----
 # A session on the database of ``tenant`` for ``principal``; it refuses application classes (PD-6).
-tenant_session(tenant: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None) -> AbstractAsyncContextManager[Session]
+tenant_session(tenant: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None, guard: ScopeGuard | None = None) -> AbstractAsyncContextManager[Session]
 # A session on the application database for ``principal``; it takes application classes only (PD-7).
-application_session(principal: Principal) -> AbstractAsyncContextManager[Session]
+application_session(principal: Principal, *, guard: ScopeGuard | None = None) -> AbstractAsyncContextManager[Session]
 # A new aggregate IRI of the application for the application class ``cls``.
 application_iri(cls: type[BaseModel]) -> str
 # The name of the system database.
@@ -3754,7 +3775,7 @@ tenant_of(record: TenantAccess) -> str
 # Every access record, in one query, ordered by IRI; it also fills the routing cache of each tenant.
 access_records() -> list[TenantAccess]
 # Give the tenant a new label, in its root and in its access record, whose description follows; answers the record's new version.
-rename(tenant: str, label: str, if_version: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None) -> str
+rename(tenant: str, label: str, if_version: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None, guard: ScopeGuard | None = None) -> str
 # Refuse a replacement body of the tenant's root that gives the tenant another label than its record has (PD-3), or that a root validator refuses.
 vet_root(tenant: str, triples: Iterable[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]], principal: Principal) -> None
 # Replace the grants and the prohibitions of the tenant's access record; answers the new version.

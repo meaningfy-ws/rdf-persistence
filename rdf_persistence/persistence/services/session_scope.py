@@ -6,14 +6,19 @@ rules a commit follows. Both are frozen dataclasses of behaviour objects (a ``St
 guards), not LinkML models: P-0007 covers data.
 """
 
-from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, cast
 
+from opentelemetry.trace import Span
+from opentelemetry.util.types import Attributes
 from rdflib import Graph, URIRef
 from rdflib.query import Result, ResultRow
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra, tracer
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
@@ -26,6 +31,7 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
+from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue, ScopeGuard
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -42,13 +48,31 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+@contextmanager
+def session_span(database: str, guard: ScopeGuard | None) -> Iterator[Span]:
+    """The span a session lives in; ``rp.access.reach`` names its reach, ``caller`` or ``system`` (no guard).
+
+    It only groups: a failure leaves it unmarked, for the span of the work that failed (a commit, a
+    relay's database) carries it. Like the write spans it names the database and no tenant id
+    (``reference/telemetry.adoc``).
+    """
+    context = LogContext(step="session", db_namespace=database)
+    attributes = cast(Attributes, log_extra(context))
+    with tracer.start_as_current_span(
+        "rp.session", attributes=attributes, record_exception=False, set_status_on_exception=False
+    ) as span:
+        span.set_attribute("rp.access.reach", "system" if guard is None else "caller")
+        yield span
+
+
 @dataclass(frozen=True)
 class SessionScope:
     """The store, tenant, principal and clock one session reads and writes with.
 
     Build it with ``SessionScope.of``. ``may_read`` is the read predicate the caller gave, kept for
-    the reader (the session checks nothing with it, PD-4); ``registry`` and ``provenance`` are the
-    tenant's graphs, derived from ``iris``.
+    the reader (without a ``guard`` the session checks nothing with it, PD-4; with one it is the guard's); ``registry`` and ``provenance`` are the
+    tenant's graphs, derived from ``iris``. ``guard`` is the caller's check below every surface
+    (enforcement-in-the-core D-4); none: system reach, nothing is checked.
     """
 
     store: Store
@@ -61,6 +85,7 @@ class SessionScope:
     provenance: URIRef
     may_read: Callable[[str], bool] | None
     catalogue: Catalogue
+    guard: ScopeGuard | None = None
 
     @classmethod
     def of(
@@ -74,9 +99,20 @@ class SessionScope:
         iris: Iris,
         may_read: Callable[[str], bool] | None,
         catalogue: Catalogue | None,
+        guard: ScopeGuard | None = None,
     ) -> Self:
-        """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``."""
+        """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``.
+
+        With a ``guard``, ``may_read`` is the guard's and the catalogue leaves the guard's hidden
+        graphs out.
+
+        Raises:
+            ValueError: Both ``guard`` and ``may_read`` are given (one source of the read predicate).
+        """
+        if guard is not None and may_read is not None:
+            raise ValueError("pass a guard or may_read, not both: the guard is the read predicate")
         registry = iris.registry(tenant_iri)
+        reads = SparqlCatalogue(store, database, registry) if catalogue is None else catalogue
         return cls(
             store=store,
             database=database,
@@ -86,14 +122,21 @@ class SessionScope:
             iris=iris,
             registry=registry,
             provenance=iris.provenance(tenant_iri),
-            may_read=may_read,
-            catalogue=SparqlCatalogue(store, database, registry)
-            if catalogue is None
-            else catalogue,
+            may_read=may_read if guard is None else guard.may_read,
+            catalogue=reads if guard is None else GuardedCatalogue(reads, guard),
+            guard=guard,
         )
+
+    @property
+    def checking(self) -> ScopeGuard | None:
+        """The guard to ask, or none when there is no guard or the task is inside a trusted block."""
+        guard = self.guard
+        return None if guard is None or guard.is_trusted else guard
 
     def graph(self, iri: str) -> URIRef:
         """The graph of the aggregate ``iri``, or the meta graph for the tenant root."""
+        if (guard := self.checking) is not None:
+            guard.require_read(iri)
         if not self.iris.is_aggregate(self.tenant, iri):
             raise InvalidIri(f"{iri!r} is not an aggregate IRI of the tenant {self.tenant!r}")
         if str(iri) == self.tenant:
@@ -124,6 +167,15 @@ class SessionScope:
     async def put_graph(self, graph: URIRef, data: Graph) -> None:
         """Replace the named graph ``graph`` with ``data``."""
         await self.store.put_graph(self.database, graph, data)
+
+
+def cascaded_graph(scope: SessionScope, iri: str) -> URIRef:
+    """The graph of a part a removal cascades to, claimed without the read check (DD-31).
+
+    Persistence-internal: only the cascade and the commit that follows it use it. The commit's
+    guard still judges the part (``ChangeKind.CASCADED``).
+    """
+    return replace(scope, guard=None).graph(iri)
 
 
 @dataclass(frozen=True)

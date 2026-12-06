@@ -131,6 +131,7 @@ LAYOUT: tuple[Move, ...] = (
             "stored_triples",
             "session_scope",
             "guard_port",
+            "scope_guard",
             "find_filters",
             "aggregate_reads",
             "outbox",
@@ -144,7 +145,14 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
     *_rows("migrations", "services", "migrations"),
     *_rows("access", "domain", created=("generated",)),
-    *_rows("access", "services", "access", "identity", "tokens", created=("policy_file", "policy")),
+    *_rows(
+        "access",
+        "services",
+        "access",
+        "identity",
+        "tokens",
+        created=("policy_file", "policy", "guard"),
+    ),
     *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),
     *_rows(
         "tenancy",
@@ -157,7 +165,10 @@ LAYOUT: tuple[Move, ...] = (
         "grant_report",
         "iri_policy_guard",
         "tenant_move",
-        created=("tenant_archive",),  # robustness-at-run-time DD-7
+        created=(
+            "tenant_archive",  # robustness-at-run-time DD-7
+            "store_wiring",  # enforcement-in-the-core 2.3
+        ),
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),
@@ -180,8 +191,13 @@ LAYOUT: tuple[Move, ...] = (
         "find_checks",
         "hidden_referrers",
         "collaboration",
+        created=(
+            "toolkit_writes",  # enforcement-in-the-core 2.4
+            "collection_check",  # enforcement-in-the-core 2.4, DD-31
+            "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+        ),
     ),
-    *_rows("messaging", "services", "messagebus"),
+    *_rows("messaging", "services", "messagebus", created=("binding",)),
     *_rows(
         "api",
         "services",
@@ -209,7 +225,7 @@ LAYOUT: tuple[Move, ...] = (
         "router",
         "service",
         "sse",
-        created=("create_body",),
+        created=("create_body", "caller_sessions", "assignee_release"),  # the last two: 2.4, D-6
     ),
 )
 

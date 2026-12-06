@@ -153,7 +153,9 @@ async def test_a_handler_gets_the_dependency_its_signature_names():  # TC-76
 
     bus = bootstrap(commands={ShelveBooks: shelve}, notifier=fake)
 
-    result = await bus.handle(command(ShelveBooks), SimpleNamespace(session=object()))  # type: ignore[arg-type]
+    result = await bus.handle(
+        command(ShelveBooks), SimpleNamespace(session=SimpleNamespace(guard=None))
+    )  # type: ignore[arg-type]
 
     assert (result, seen) == ("done", [fake]), "the handler received the notifier"
 
@@ -166,7 +168,7 @@ async def test_an_observer_gets_the_dependency_its_signature_names():
 
     await bootstrap(observers={Activity: [watch]}, notifier=fake).publish(
         command(ShelveBooks),
-        object(),  # type: ignore[arg-type]
+        SimpleNamespace(guard=None),  # type: ignore[arg-type]
     )
 
     assert seen == [fake], "the observer received the notifier"
@@ -196,7 +198,9 @@ async def test_a_parameter_with_a_default_needs_no_dependency():  # D-11 d
 
     bus = bootstrap(commands={ShelveBooks: shelve})
 
-    result = await bus.handle(command(ShelveBooks), SimpleNamespace(session=object()))  # type: ignore[arg-type]
+    result = await bus.handle(
+        command(ShelveBooks), SimpleNamespace(session=SimpleNamespace(guard=None))
+    )  # type: ignore[arg-type]
     assert result == 3, "the default stands"
 
 
@@ -208,7 +212,7 @@ async def test_a_command_handler_of_the_consumer_replaces_the_toolkits():  # TC-
     bus = bootstrap(commands={Transition: mine})
 
     result = await bus.handle(
-        command(Transition, used_resource=B1), SimpleNamespace(session=object())
+        command(Transition, used_resource=B1), SimpleNamespace(session=SimpleNamespace(guard=None))
     )  # type: ignore[arg-type]
 
     assert result == "mine", "the consumer's handler ran, not the toolkit's"

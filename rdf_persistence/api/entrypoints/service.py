@@ -211,7 +211,7 @@ def install_service(
         files=files,
         identity=identity,
         verifier=verifier,
-        rules=AccessPolicy(load_policy(rules)) if isinstance(rules, Path) else rules,
+        rules=AccessPolicy.from_document(load_policy(rules)) if isinstance(rules, Path) else rules,
         settings=settings,
         migrations=migrations,
         prefix=prefix,

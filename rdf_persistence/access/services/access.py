@@ -51,9 +51,6 @@ from rdf_persistence.schema.services import vocabulary as v
 
 # In ``tenant_creator_roles``, the entry that lets any verified caller create a tenant.
 CREATOR_ANY = "*"
-ASSIGNEE = (
-    RelationCondition.ASSIGNEE.value
-)  # the relation of a caller to an aggregate it is assigned
 
 # The access record's own statements, and the rules that name one principal with their parts.
 CONSTRUCT_CALLER_ACCESS = """
@@ -237,7 +234,7 @@ class AccessRules:
         target_iri: str,
         action: Action,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> None:
         """Raise unless ``caller`` may take ``action`` on ``target_iri``.
 
@@ -264,7 +261,7 @@ class AccessRules:
             return
         if (
             action != Action.READ
-            and ASSIGNEE in relations
+            and RelationCondition.ASSIGNEE in relations
             and action in self._relation_actions(caller, access, scope)
         ):
             return
@@ -305,7 +302,7 @@ class AccessRules:
         target_iri: str,
         action: Action,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> bool:
         """True when ``require`` would let ``caller`` take ``action`` on ``target_iri``."""
         try:
@@ -320,7 +317,7 @@ class AccessRules:
         access: CallerAccess,
         target_iri: str,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> set[str]:
         """The names of the roles ``caller`` holds on ``target_iri``: its role grants in scope and those of
         its token's roles that the roles file defines at system level (a token role of another name,
@@ -363,7 +360,7 @@ class AccessRules:
         access: CallerAccess,
         target_iri: str,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> list[Action]:
         """The actions of ``ACTIONS``, in that order, that the routes on ``target_iri`` allow ``caller``.
 
@@ -414,9 +411,11 @@ class AccessRules:
         )
         return set().union(*grants, self._system_actions(caller))
 
-    def _counts(self, role: str, level: RoleLevel, relations: frozenset[str]) -> bool:
+    def _counts(self, role: str, level: RoleLevel, relations: frozenset[RelationCondition]) -> bool:
         """True when ``role`` counts: it requires no relation, or ``relations`` holds the assignee."""
-        return ASSIGNEE in relations or (level, role) not in self._relation_permits
+        return (
+            RelationCondition.ASSIGNEE in relations or (level, role) not in self._relation_permits
+        )
 
     def _relation_actions(
         self, caller: VerifiedCaller, access: CallerAccess, scope: set[str]

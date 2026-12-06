@@ -2,7 +2,9 @@
 
 from collections.abc import Mapping
 
-from rdf_persistence.access.adapters.generated.rp_access_adapters import JwtClaims
+from pydantic import ValidationError
+
+from rdf_persistence.access.adapters.generated.rp_access_adapters import ActorClaim, JwtClaims
 from rdf_persistence.core.domain.exceptions import InvalidToken
 
 # A principal IRI ending in one of these is empty or a dot segment, which IRI normalisation resolves away (PD-14h).
@@ -23,8 +25,11 @@ def _usable_subject(act: object) -> str:
     """The ``sub`` of an ``act`` object that nests no other ``act``, else ``InvalidToken``."""
     if not isinstance(act, Mapping) or ACTOR_CLAIM in act:
         raise InvalidToken("the token's act claim is malformed")
-    subject = act.get("sub")
-    if not isinstance(subject, str) or subject in UNUSABLE_SUBJECTS:
+    try:
+        subject = ActorClaim.model_validate(act).sub
+    except ValidationError as error:
+        raise InvalidToken("the token's act claim names no usable agent") from error
+    if subject in UNUSABLE_SUBJECTS:
         raise InvalidToken("the token's act claim names no usable agent")
     return subject
 

@@ -23,32 +23,31 @@ LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
-    "rdf_persistence/api/entrypoints/kit.py": 1028,  # +16, enforcement-in-the-core DD-13, 1.4
+    "rdf_persistence/api/entrypoints/kit.py": 1027,  # +16, enforcement-in-the-core DD-13, 1.4; -1, 2.4
     "rdf_persistence/api/entrypoints/openapi.py": 984,
     "rdf_persistence/api/entrypoints/problems.py": 385,
     "rdf_persistence/api/entrypoints/router.py": 1174,
     "rdf_persistence/api/entrypoints/service.py": 315,
-    "rdf_persistence/api/services/aggregates.py": 472,
+    "rdf_persistence/api/services/aggregates.py": 470,
     "rdf_persistence/api/services/documents.py": 983,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 337,
-    "rdf_persistence/collaboration/services/discussion.py": 320,
-    "rdf_persistence/collaboration/services/reference_collections.py": 570,
+    "rdf_persistence/collaboration/services/discussion.py": 304,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4
+    "rdf_persistence/collaboration/services/reference_collections.py": 544,  # -26: rule_plan to collection_rules, DD-31
     "rdf_persistence/collaboration/services/workflows.py": 454,
-    "rdf_persistence/collaboration/services/write_guards.py": 470,
+    "rdf_persistence/collaboration/services/write_guards.py": 456,  # -14: CollectionCheck to collection_check, DD-31
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
-    "rdf_persistence/messaging/services/messagebus.py": 327,
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 579,
     "rdf_persistence/persistence/services/mapper.py": 677,
-    "rdf_persistence/persistence/services/session.py": 626,
+    "rdf_persistence/persistence/services/session.py": 625,  # was 626; to its count, enforcement-in-the-core DD-34
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
-    "rdf_persistence/tenancy/services/tenancy.py": 1072,  # +23, robustness-at-run-time DD-7; +2 generator-boundary DD-5
+    "rdf_persistence/tenancy/services/tenancy.py": 1057,  # was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence_generation/checks/boundary.py": 387,
     "rdf_persistence_generation/checks/hard.py": 667,

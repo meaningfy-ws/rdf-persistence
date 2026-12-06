@@ -91,7 +91,7 @@ class TenancyDouble:
         self.open_session = open_session
 
     @asynccontextmanager
-    async def tenant_session(self, tenant, principal, *, may_read=None):
+    async def tenant_session(self, tenant, principal, *, may_read=None, guard=None):
         yield self.open_session()
 
 
@@ -103,15 +103,15 @@ def body(*parts: dict) -> bytes:
 
 async def create(aggregates: Aggregates, data: bytes) -> str:
     iri, _ = await aggregates.create(
-        TENANT, ADA, DOCUMENTS.aggregates["books"], "books", data, JSON
+        TENANT, ADA, DOCUMENTS.aggregates["books"], "books", data, JSON, guard=None
     )
     return iri
 
 
 async def replace(aggregates: Aggregates, iri: str, data: bytes):
-    _, _, version = await aggregates.read(TENANT, ADA, iri, BOOK_CLASS)
+    _, _, version = await aggregates.read(TENANT, ADA, iri, BOOK_CLASS, guard=None)
     return await aggregates.replace(
-        TENANT, ADA, DOCUMENTS.aggregates["books"], iri, data, JSON, version
+        TENANT, ADA, DOCUMENTS.aggregates["books"], iri, data, JSON, version, guard=None
     )
 
 

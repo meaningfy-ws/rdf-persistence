@@ -919,7 +919,7 @@ def policy_with_agent(kit, *actions: Action) -> AccessPolicy:
         roles=load_role_definitions(ROLES),
         agents=[AgentCeiling(agent=principal_of("bot"), actions=list(actions))],
     )
-    return AccessPolicy(document).with_iris(kit.iris)
+    return AccessPolicy.from_document(document).with_iris(kit.iris)
 
 
 def bot_header(scene: Scene, user: str = "ada") -> str:

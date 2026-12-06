@@ -26,8 +26,9 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Workflow
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activities_about,
-    activity_record,
+    assignment_record,
 )
+from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
     assignees_of,
@@ -148,7 +149,9 @@ class Assignments:
             return held
         self._require_authority(iri, graph, workflow, added, removed)
         await self._require_readers(iri, added)
-        return await self._store(iri, graph, if_version, _record(iri, command, added, removed))
+        return await self._store(
+            iri, graph, if_version, assignment_record(iri, command, added, removed)
+        )
 
     async def assignments(self, iri: str) -> list[Assignment]:
         """The changes of the assignees of the aggregate ``iri``, oldest first, ties by IRI.
@@ -234,8 +237,8 @@ class Assignments:
                 graph, _, version = await self._session.get_graph(iri)
                 dropped = self._unreadable(iri, graph)
                 if dropped:  # else released meanwhile
-                    record = _record(iri, None, set(), dropped)
-                    await self._store(iri, graph, version, record)
+                    record = assignment_record(iri, None, set(), dropped)
+                    await self._store(iri, graph, version, record, by_verb=False)
                 return None
             except NotFound:  # deleted since the scan: nothing to release
                 return None
@@ -290,7 +293,9 @@ class Assignments:
             if not self._policy.may(reader, access, iri, Action.READ):
                 raise InvalidBody(f"{principal[:SHOWN]!r} may not read {iri}")
 
-    async def _store(self, iri: str, graph: Graph, version: str, record: Assignment) -> str:
+    async def _store(
+        self, iri: str, graph: Graph, version: str, record: Assignment, *, by_verb: bool = True
+    ) -> str:
         """Store ``iri``, read at ``version`` in ``graph``, with the ``record`` of its change.
 
         The set written is the stored one, plus the principals the record assigns, less those it releases.
@@ -298,20 +303,15 @@ class Assignments:
         wanted = (assignees_of(graph, iri) | set(record.assigned_principals or ())) - set(
             record.released_principals or ()
         )
-        async with self._session.transaction(served=self._mapper.served(record)) as transaction:
+        served = self._mapper.served(record)
+        opened = (  # the release is a system act: only a caller's assignment is a verb's block
+            trusted_transaction(self._session, "assign", served=served)
+            if by_verb
+            else self._session.transaction(served=served)
+        )
+        async with opened as transaction:
             transaction._allow_assignees(iri, frozenset(wanted))
             return await transaction.replace_graph(iri, _assigned(iri, graph, wanted), version)
-
-
-def _record(iri: str, command: Assignment | None, added: set[str], removed: set[str]) -> Assignment:
-    """The ``Assignment`` of a change of the assignees of ``iri``: the principals added and released."""
-    return activity_record(
-        Assignment,
-        command,
-        used_resource=iri,
-        assigned_principals=sorted(added) or None,
-        released_principals=sorted(removed) or None,
-    )
 
 
 def _assigned(iri: str, graph: Graph, wanted: set[str]) -> list[Triple]:

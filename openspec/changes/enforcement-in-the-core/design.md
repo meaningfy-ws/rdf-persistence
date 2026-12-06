@@ -615,3 +615,144 @@ Critical fix before stage 2 (lead, 2026-12-05, branch `fix/tenant-creation-ceili
   `AggregateReads.find` / `find_graphs` walk `scope.catalogue`, so `GuardedCatalogue` covers them.
   `CommitChange` and `ChangeKind` are LinkML (DD-19, P-0007), a generation input. Stage 2's lead
   finishes 0.2 (the D-6 site table's line numbers) before briefing 2.1.
+
+Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
+
+- **DD-24 Stage 2 runs in the session of the fix** (owner, 2026-12-05: "implement next stage now
+  here"), not a fresh one. Serena's `activate_project` needs a session id this harness does not
+  give, so builders and reviewers do not use Serena: they read and edit with absolute worktree
+  paths (`agents.adoc#serena-worktree`). Each wave-A builder has its own worktree, since 2.0a,
+  2.0c and 2.1 edit generation inputs.
+- **DD-25 D-4's `CommitChange` and `ChangeKind` are LinkML** (DD-19, P-0007): in
+  `model/technical/persistence/rp_persistence_services.yaml`, generated beside the persistence
+  services' other models; `scope_guard.py` holds only the `ScopeGuard` protocol.
+- **DD-26 0.2 closed: D-6 against the code** (lead; [evidence/stage-2-d6-sites.md](evidence/stage-2-d6-sites.md)
+  holds the corrected sites, which briefs cite instead of D-6's line numbers). Decided on what
+  changed: `Aggregates.read` (`aggregates.py:193`, unchecked today, reached by the GET read, the
+  version reader and the re-read after a transition) takes `guard` like its siblings and its three
+  router callers pass `guard(caller, access)`; `Tenancy.vet_root` stays system reach (a validator's
+  read of the root a checked replace is writing, as D-4's "system paths after a checked entry
+  point"); `ServiceKit.collaboration` passes `guard` where `_collaboration` passes `may_read` today
+  (same effect as D-6's `checked_session`); `ServiceKit.application_session` joins the named
+  system reach (incoming events only); `release_assignees_everywhere` opens no session of its own
+  any more (D-6's `:937` row is void); D-6's "`tenancy.py:739`" means `Tenancy`'s own system
+  sessions (`get`, `_records`, `:955`), which stay system reach; D-8's "`self._kit.readable_by`"
+  is `sse.py`'s local closure over `kit.policy.may` (`:89`), already the policy. The `rg` of
+  2.4's acceptance names `kit.py:440`, not `:430`.
+- **DD-27 What 2.1 built beyond D-4's words** (lead, accepting the builder's report).
+  `GuardedCatalogue` adds the hidden graphs to `page` and `lookup` too, not only `walk` and
+  `construct` (a guarded catalogue that let a page through would leak; `LookupPlan` has the slot).
+  `require_commit` runs before the served command is spent, so a refused commit spends none.
+  `SessionScope.checking` is the guard unless absent or trusted. With a guard the cascade's
+  `may_read` (it veils a hidden part's name, PD-10) is the guard's. Test-first lapse: the tests
+  were written after the code; the builder proved TC-2.1-1, -3, -4, -5 by disabling each check
+  and seeing them fail (as DD-17); -2, -6, -7, -8 were not probed. The test helper `guarded()`
+  rebuilds a session's private parts; 2.3 replaces it with the `guard` keyword.
+- **DD-28 Go on 2.3 and 2.4 at CRITICAL impact** (owner, 2026-12-05). The stage-start impact
+  rates `Tenancy.tenant_session` (14 direct callers, 35 flows) and `open_session` (36 flows)
+  CRITICAL; the owner chose to deliver 2.3 and 2.4 in this stage as planned (D-6), the REST
+  answers held unchanged by the existing feature tests and each newly red test triaged (RISK-2).
+- **DD-29 What 2.2 built, and a leak it showed** (lead). `require_commit` raises
+  `Forbidden("<action> is not permitted")`, chained from the first refusal and naming no IRI (a
+  relation role makes nothing visible, so a `NotFound` there becomes `Forbidden`); `require_read`
+  keeps the policy's `NotFound`/`Forbidden`, so a direct read of a hidden aggregate is still 404.
+  The span attribute `rp.access.verb` is a new `LogContext` slot `access_verb` (LinkML,
+  `rp_core_adapters.yaml`). The retry with the assignee condition follows `Forbidden` only, as D-5
+  words it. Leak: `AccessRules.require` names the target in its `NotFound` ("nothing of <iri> is
+  visible"), and the cascade claims each part through `scope.graph` (`commit_request.py:90`), so
+  under a guard a hidden part's IRI would reach the caller, against DD-22 and PD-10. Fix (2.3's
+  second round): under a guard, a refusal on a cascaded part is raised as `Forbidden` naming
+  the removed root the part came from (`Cascade.named`), never the part; a test pins it. Since
+  DD-31 the cascade reads its parts in system reach (`cascaded_graph`), so no read of a part can
+  refuse: the `try/except` that converted one was removed (review L23-W1).
+- **DD-30 No size ceiling rises in stage 2** (lead). `kit.py` (1028), `router.py` (1174),
+  `aggregates.py` (472), `assignments.py` (325), `discussion.py` (320), `messagebus.py` (327)
+  and `session.py` sit at their ceilings. Where a task must add lines, its builder moves one
+  cohesive block into a part the module composes (P-0059), the direction B6 split-the-api-kit
+  takes, and names it in its report; 2.3 did so (`store_wiring.py`, `session_span`). A ceiling a
+  task frees is lowered to the new count.
+- **DD-31 RISK-2 triage of 2.4** (owner on the cascade, 2026-12-06; lead on the rest, by the
+  stage rule "REST answers unchanged"). Nine existing tests went red, three classes:
+  - *Cascaded delete* (`test_dependent_delete_route.py`, 3; 204/409 → 403). DD-22 is superseded:
+    a cascaded part needs no grant of its own, the whole's `delete` is enough (DEC-2 of the
+    dependent-delete change stands), but an explicit Prohibition of `delete` on the part still
+    refuses (SC-A3). The cascade claims parts without the read check; the commit gives each
+    cascaded part a `CASCADED` change, which the guard refuses only on `policy.prohibits(...,
+    DELETE)`, naming nothing (DD-29's veil stays).
+  - *Write rules and validators* (`test_write_rule_hidden_referrers.py`, 2; 409 → 204, 422 → 200:
+    an integrity regression). The toolkit's own rule and validator reads judge integrity, not
+    what the caller sees: they read in system reach, as before the stage; their refusals keep
+    today's veil.
+  - *Collections' `hidden_count`* (`test_collections_of_route.py`, 4; 1 → 0). The count of holders
+    the reader may not see is kept as today; the holders stay unshown.
+  The comment and transition routes' reds (11) cleared with 2.4b's trusted blocks.
+- **DD-32 How DD-31 was built** (lead, accepting the fix pass). A cascaded part is claimed
+  through `session_scope.cascaded_graph` (no read check); the dependent records a removal drops
+  are found by one `SELECT` before `require_commit` and marked `CASCADED`; the commit diagnosis
+  reads unguarded, so a read-banned part still gives the in-use 409. `CallerGuard` refuses a
+  `CASCADED` change only on an explicit Prohibition of `delete` (on the part's graph or the
+  tenant), not through `policy.prohibits`, which counts a `read` ban as a ban on every action
+  implying read and would have refused the "unreadable part" rows. Write rules
+  (`WriteGuards.prepare`, `prepare_remove`) and the collections' holder count run in the
+  session's trusted block (`toolkit_writes.in_system_reach`, inside the fence). DD-29's leak test
+  now pins a guard refusing a cascaded part (no part IRI named). Lead-fixed: `guard.py` compared
+  `ChangeKind` with `is`, never true for the generated model's string values, so a create was
+  decided on the new root, not the tenant (D-5); now `==`. TC-2.4-3 and TC-2.4-5/-6 pin existing
+  behaviour (passed on first run).
+- **DD-33 Authority for the rest of this epic** (owner, 2026-12-06: "When in doubt, act as you
+  will recommend, i trust you. Drive results, don't ask."). The lead decides open questions by its
+  own recommendation, records each here, and shows them all at the end (R-0007); it pushes each
+  stage's PR and has the coordinator merge it on green local gates (`make check-all`, plus
+  `make check-spec` on the rebased head), showing the PR text in its report instead of asking
+  first. Limits kept: nothing destructive beyond the normal git flow, nothing outside the
+  repository, no release (the coordinator proposes releases to the owner); it ends with this
+  EPIC.
+- **DD-34 Stage 2's challenge: gates and review** (lead, under DD-33). `make check-all` on
+  `9646c96ce`: 9 unit tests red, all gates the task gate misses or intended changes to record:
+  the model guard (the moved `CollectionCheck`, review C1), two layout rows, the telemetry alias
+  count (`rp.access.verb`), B4's recorded `Session`/`open_session` face (`guard`, `assignees`), and
+  the relay's TC-35 (the new `rp.session` span ends in error without `rp.tenant.id`: the span
+  carries the tenant). Review `result: lenses=L2,L3 critical=1 warning=5 suggestion=6` and
+  `result: lenses=L1 critical=0 warning=5 suggestion=5`. Fixed in this stage (one fix pass,
+  then the full gates once more): L23-C1; L1-W3 (a per-aggregate grantee's guarded session lists
+  the whole tenant: a guarded listing whose caller may not read the tenant is refused); L1-W4
+  (a guarded removal's `InUse` defaults its veil to the guard's `may_read`); L1-W2/L23-W2 (the
+  fence names `in_system_reach` and `cascaded_graph`, matches `.trusted` as an attribute, and
+  allows named files only); L23-W3 (the guard's untested branches); L23-W4 (TC-2.4-5/-6 pin the
+  checked session); L23-W5 (the release test's marker); L23-W1/L1-S3 (the dead cascade veil
+  goes; DD-29's veil is the guard's nameless refusal); L1-S1/L23-S6 (`guard` required on the
+  aggregate services; `session.py`'s ceiling to its count); L23-S2, S3, S4/L1-S2, S1.
+  **Under the floor:** L1-W1 (a part re-pointed to a whole the caller may delete is deleted with
+  it: today's behaviour under DEC-2; todo for the epic-end review and `fine-grained-access`);
+  L1-W5 (`load_graph`, `mark_relayed`, `mark_failed` on a caller's session are reachable from
+  consumer code only, not caller data: named in 3.4's docs); L1-S4, L1-S5 (docs, 3.4); L23-S5
+  (Prohibition matching belongs in `AccessRules`: epic-end review); the collection-rule count
+  oracle (pre-existing, DD-31 keeps it).
+- **DD-35 `Assignments` and `Discussion` count no relation role** (lead, under DD-33; the DD-17
+  todo). Who may take the work cannot depend on being its assignee (circular); who sees a comment
+  has no story that asks for the assignee condition (R-0021). D-9 stays the transition edge and
+  `roles_held`. Stage 3 starts now on `feat/enforcement-in-the-core-3`, cut from stage 2's head,
+  its PR opened after stage 2 merges (owner: "do more in parallel").
+- **DD-36 How the fix pass built L1-W3, and two calls on its way** (lead, under DD-33). A guarded
+  enumeration (a list plan with no `iris`, or any lookup by text, whose plan has no `iris`
+  field) outside a trusted block calls `ScopeGuard.require_listing`,
+  which refuses with a nameless `Forbidden` when the tenant is not readable. A plan that names its
+  IRIs is no enumeration: it keeps the IRIs the guard's `may_read` allows, so the members route
+  (`router.py:393`) still serves a per-aggregate reader and its own pre-filter is no longer
+  load-bearing. The `rp.session` span only groups: it sets no error status and names no tenant,
+  like the write spans (`reference/telemetry.adoc`); the failure is on the span of the work that
+  failed. `ServiceKit.remove_with_files` keeps `guard=None` as its default (public API); the
+  service functions require `guard`. T1: the part-1 builder ran whole unit folders by hand;
+  re-briefed, no re-run needed (`make check-all` follows).
+- **DD-37 No coordinator at stage 2's close** (lead, under DD-33, 2026-12-06). The rdf-persistence
+  coordinator session had ended, and no listed session coordinates this repository. The lead takes
+  the slot's purpose itself: it runs `make reindex` only when no other `gitnexus analyze` runs on
+  the machine, and it merges its own stage PRs on green local gates, as DD-33 lets the coordinator
+  do. The first stage-2 `make check-all` was cut by the tool's 30-minute background limit, not by
+  a failure; long gates now start with the longest limit. `detect_changes` against develop rates
+  the stage CRITICAL (167 symbols, 299 flows: every read, listing, commit and move route), which is
+  the stage's intent (D-4: the check sits under every surface); the full gates cover those flows,
+  so the lead proceeds and reports it to the owner rather than asking (DD-33).
+- **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
+  subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
+  survive, not that the tables are not mixed up.

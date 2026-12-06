@@ -37,8 +37,9 @@ No test is removed.
 - [x] 0.1 The lead's choices of inputs/qa.md folded into proposal.md, design.md and this file;
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
-- [ ] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
-  drift in design.md DD-3; open: B4's stages 2 to 4 and D-4's table, before stage 2.)
+- [x] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
+  drift in design.md DD-3; stage-2 part done: B4 archived, D-6's sites re-read in
+  [evidence/stage-2-d6-sites.md](evidence/stage-2-d6-sites.md), drift in DD-26.)
   Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
   (`open_schema_session`, `tenant_creator_roles` present) and, before stage 2, B4's stages 2 to 4
   (`session_scope.py`, `aggregate_reads.py`, `commit_request.py`, `commit_state.py` present); re-read
@@ -139,9 +140,35 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
 
 ## 2. Stage 2: the check in the session
 
-Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
+Wave A: 2.0a ∥ 2.0c ∥ 2.0d+2.0e ∥ 2.1. Wave B: 2.2 (after 2.0a) ∥ 2.3 (after 2.1). Wave C: 2.4.
+Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
 
-- [ ] 2.1 The port on the scope ([D-4](design.md#d-4), DEC-2, DEC-5). Layer: persistence services.
+- [x] 2.0a The policy's rules injected; relations typed (DD-21: review L3 W2, L45 W1). Layer:
+  access services. Files: `rdf_persistence/access/services/{policy.py,access.py}` (a generation
+  input: `make generate` in the builder's worktree), `rdf_persistence/collaboration/services/
+  transitions.py`, the kit and service where they build a policy. `AccessPolicy(rules, ceilings)`
+  takes its `AccessRules` injected; `AccessPolicy.from_document(document, iris)` builds both;
+  `from_rules` and `with_rules` construct through `__init__` (no `cls.__new__`, no
+  `copy.copy`). `relations` is `frozenset[RelationCondition]` on every signature; the
+  `access.ASSIGNEE` string constant goes (the vocabulary's `ASSIGNEE` predicate keeps its name).
+  Tests: `tests/unit/access/test_policy.py` (a policy from rules alone refuses an unnamed agent;
+  `with_rules` keeps the ceilings). Accept: existing access tests green unchanged but for the
+  constructor call sites.
+- [x] 2.0c `act.sub` validated as `sub` is (DD-21: review L45 W2). Layer: access adapters.
+  Files: `rdf_persistence/model/technical/access/rp_access_adapters.yaml` (new class `ActorClaim`,
+  `sub` with the pattern `JwtClaims.sub` has; a generation input), `rdf_persistence/access/
+  adapters/jwt_claims.py`. Tests: `tests/unit/access/test_jwks_agent.py` (`act.sub = " a"` →
+  `InvalidToken`; a valid one still names the agent).
+- [x] 2.0d The ceiling cannot be skipped again (DD-21: review L1 S1, closes L3-S4). Files: new
+  `tests/unit/tooling/test_policy_decisions.py`: fails when `.rules.<name>(` or `_rules.<name>(`
+  for the 1.4 names plus `require_tenant_creation` appears outside
+  `rdf_persistence/access/services/`; a planted call in a temp file fails it.
+- [x] 2.0e The shapes copied off the event loop (DD-21: review L2 W3). Files:
+  `rdf_persistence/schema/services/shacl.py` (`require_conforms` copies the shapes inside the
+  worker thread), `tests/unit/schema/test_shacl.py` (the copy runs off the loop thread; the
+  shapes graph is unchanged after a call).
+
+- [x] 2.1 The port on the scope ([D-4](design.md#d-4), DEC-2, DEC-5). Layer: persistence services.
   Files: new `rdf_persistence/persistence/services/scope_guard.py`; B4's `session_scope.py`
   (`guard`, `GuardedCatalogue`, `ValueError` on both), `aggregate_reads.py` (`graphs_with`,
   `heads`), `commit_request.py` (the call before the update), `commit_state.py` (a read-only
@@ -161,7 +188,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
   | TC-2.1-7 | inside `guard.trusted("x")` | no check called |
   | TC-2.1-8 | `SessionScope.of(..., guard=g, may_read=f)` | `ValueError` |
 
-- [ ] 2.2 `CallerGuard` ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: access services. Files: new
+- [x] 2.2 `CallerGuard` ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: access services. Files: new
   `rdf_persistence/access/services/guard.py`. Tests: `tests/unit/access/test_caller_guard.py`
   (new, unit). Test first: TC-2.2-1 red. Accept: table green.
 
@@ -176,7 +203,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
   | TC-2.2-7 | `CallerGuard.application(policy, app-editor)`; `require_commit([x CREATED])` | passes; for a tenant owner, `Forbidden` |
   | TC-2.2-8 | `trusted("comment")` | one span `rp.access.trusted`, attribute `rp.access.verb=comment` |
 
-- [ ] 2.3 The `guard` keyword ([D-6](design.md#d-6), DEC-2), after 2.1. Layer: persistence,
+- [x] 2.3 The `guard` keyword ([D-6](design.md#d-6), DEC-2), after 2.1. Layer: persistence,
   tenancy, collaboration services. Files: `rdf_persistence/persistence/services/session.py`
   (`open_session`, `Session.__init__`), `rdf_persistence/tenancy/services/tenancy.py`
   (`tenant_session`, `application_session`, `_session`, `rename`, `_relabel_root`, the
@@ -195,7 +222,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
   | TC-2.3-6 | `open_schema_session(..., guard=g)`; a reader adds a book | `Forbidden`; the schema invariants still apply for an editor (duplicate key → `KeyConflict`) |
   | TC-2.3-7 | `Tenancy.rename(T, "new", editor, guard=g)` with g refusing `modify` on the tenant root | `Forbidden`, label unchanged |
   | TC-2.3-8 | the `assignees` reader on b1 assigned to p1 | `frozenset({p1})`, one store query |
-- [ ] 2.4 Guarded sessions in the kit and the bus ([D-6](design.md#d-6), DEC-3, DEC-4), after 2.2
+- [x] 2.4 Guarded sessions in the kit and the bus ([D-6](design.md#d-6), DEC-3, DEC-4), after 2.2
   and 2.3. Layer: entrypoints, services. Files: `rdf_persistence/api/entrypoints/{kit.py,router.py,
   catalogue_routes.py,sse.py}` (`guard`, `checked_session`, `caller_session`, every site of
   [D-6's table](design.md#d-6): `router.py:353`, `:377`, `:426`, `:463`, `:535`, `:568`, `:630`,
@@ -226,7 +253,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
   | TC-2.4-5 | the router's listing for an editor with a Prohibition of `read` on b1, through `checked_session` | same page as before this task (b2, b3) |
   | TC-2.4-6 | the SSE replay for a reader with a Prohibition of `read` on b1 | no b1 event replayed |
   | TC-2.4-7 | `kit.session(T, editor)` | unchecked (system reach), docstring says so |
-- [ ] 2.5 Feature tests through the core. Layer: feature tests. Files:
+- [x] 2.5 Feature tests through the core. Layer: feature tests. Files:
   `tests/feature/core_enforcement.feature` and its steps (new), each scenario run through
   `kit.caller_session` and, where it writes, through a message-bus handler, with no REST route.
   Scenario ids (used in the scenario map; spec file and scenario name):
@@ -244,7 +271,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
 
   Test first: SC-A1 red on a stub step. Accept: the eight green; no consumer term. (3.1 to 3.3 own
   SC-A6 to SC-A10 and SC-E1 to SC-E3; 1.5 owns SC-V3.)
-- [ ] 2.6 Close stage 2 (lead): `make check-all`, `make test-containers` (the session's store
+- [x] 2.6 Close stage 2 (lead): `make check-all`, `make test-containers` (the session's store
   calls changed); each newly red existing test triaged into `## Delivery decisions` of design.md
   (RISK-2); scenario-map rows; review set with the security lens on D-4; PR
   (`feat!: check access in the session for a caller`, body naming the `find` and cascade
@@ -293,6 +320,11 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Open issues
 
+- [ ] B4 DEC-7, issue #864: keep `Session.add_graph`, `replace_graph` and `remove` as shorthands
+  or deprecate them for `transaction()`. Not blocking: all three commit through
+  `CommitRequest.send`, where the guard checks (D-4). Decide with the owner before the epic
+  closes (lead's lean: keep them; the check does not depend on the choice). #865 (Transaction
+  reads Session's private attributes) is B4's follow-up; stage 2 needs none of them.
 - [ ] `require_principal` (`kit.py:538`) serves background jobs acting for a principal and carries
   no agent, so a job a service agent starts would run with the user's full rights (fresh gate,
   run 2; RISK-10). Before stage 3 closes, either give it an `agent` parameter fed from
@@ -308,10 +340,8 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   (`load_caller_access`, `_caller_access`, `_access_mapper`, `CONSTRUCT_CALLER_ACCESS`) to its
   own module and lower the size ceiling (DD-15 raised it to 475). It touches 15 importers, the
   public surface fixture and the generated reference, so it is its own small change.
-- [ ] Decide whether `Assignments` (who may take the work) and `Discussion` (who sees a comment)
-  count a relation role for the root's assignees; D-9 names only the transition edge and
-  `roles_held`, so 1.4 left them on plain roles (DD-17). Ask the owner before stage 2's guard
-  relies on either.
+- [x] Decide whether `Assignments` (who may take the work) and `Discussion` (who sees a comment)
+  count a relation role for the root's assignees: neither does (DD-35).
 - [ ] `fine-grained-access` reshaped onto the point (Q-27 (b)): its owner's change, not this one.
 - [ ] `graphql-read-api` moves onto `kit.caller_session` (B9).
 - [ ] Whether MWBv2 opens sessions directly for users (review Q-25): decides RISK-1's weight.
@@ -320,7 +350,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

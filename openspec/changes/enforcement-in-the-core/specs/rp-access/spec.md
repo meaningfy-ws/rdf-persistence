@@ -37,7 +37,7 @@ the caller whose commit they observe.
 
 #### Scenario: system reach
 - **GIVEN** a session opened with no caller
-- **WHEN** it reads a book under a Prohibition of `read` for every principal
+- **WHEN** it reads a book under a Prohibition of `read` for the principal it acts for
 - **THEN** the book is read, and the session's trace names its reach `system`
 
 ### Requirement: One policy file holds the roles and the agents

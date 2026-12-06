@@ -23,7 +23,9 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
+from rdf_persistence.collaboration.services.collection_rules import rule_filters, rule_plan
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
+from rdf_persistence.collaboration.services.toolkit_writes import trusted
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -36,11 +38,9 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
-    Filter,
     ListPlan,
-    ListRequest,
 )
-from rdf_persistence.persistence.services.listing import PATH, Listings
+from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
@@ -119,35 +119,6 @@ def decode_collection(
     """The collection of class ``name`` stored at ``iri`` in ``graph``, whose tracking is about ``graph_iri(iri)``."""
     model = models.named(name)
     return cast(ReferenceCollection, mapper.from_graph(model, iri, graph, graph_iri(iri)))
-
-
-def rule_filters(collection: ReferenceCollection) -> list[Filter]:
-    """The listing filters of the collection's rule: one per equality, none for no rule.
-
-    Raises:
-        BadQuery: An equality names a path through references (D-13): no path reaches a guard.
-    """
-    rule = collection.membership_rule
-    for e in rule.rule_equalities or [] if rule else []:
-        if PATH in e.equals_slot:
-            raise BadQuery(
-                f"a membership rule takes a slot of {collection.member_class}, not a path"
-            )
-    return [
-        Filter(slot=e.equals_slot, value=e.equals_value)
-        for e in (rule.rule_equalities or [] if rule else [])
-    ]
-
-
-def rule_plan(listings: Listings, collection: ReferenceCollection) -> ListPlan:
-    """The listing of the aggregates that meet the collection's rule.
-
-    Raises:
-        ValueError: The member class is not an aggregate root with a path.
-        BadQuery: The rule names a slot or value a listing of the class refuses.
-    """
-    root = listings.served_root(collection.member_class)
-    return listings.plan(root, ListRequest(filters=rule_filters(collection) or None))
 
 
 # The members of a collection: those it names, and those that only meet its rule.
@@ -545,20 +516,23 @@ class ReferenceCollections:
 
     async def _rule_holders(self, iri: str) -> set[str]:
         """The collections whose rule ``iri`` meets, of the class ``iri`` is (exactly, as ``find``)."""
-        heads = await self._session.heads([iri])
-        types = set(heads[0].head_types) if heads else set()
-        if not types:
-            return set()
-        held = set()
-        for root, graph in sorted((await self._session.graphs_with(v.MEMBERSHIP_RULE)).items()):
-            if collection_class(self._view, self._collection_classes, root, graph) is None:
-                continue  # a stray rule triple on another aggregate is no collection
-            collection = self._decoded(root, graph)
-            self._require_served(root, collection)  # a class the schema no longer has: no IRI
-            exact = self._view.get_uri(collection.member_class, expand=True)
-            if exact in types and await self._meets(root, collection, iri):
-                held.add(root)
-        return held
+        with trusted(
+            self._session, "collections-of"
+        ):  # system reach: hidden holders are counted (DD-31)
+            heads = await self._session.heads([iri])
+            types = set(heads[0].head_types) if heads else set()
+            if not types:
+                return set()
+            held = set()
+            for root, graph in sorted((await self._session.graphs_with(v.MEMBERSHIP_RULE)).items()):
+                if collection_class(self._view, self._collection_classes, root, graph) is None:
+                    continue  # a stray rule triple on another aggregate is no collection
+                collection = self._decoded(root, graph)
+                self._require_served(root, collection)  # a class the schema no longer has: no IRI
+                exact = self._view.get_uri(collection.member_class, expand=True)
+                if exact in types and await self._meets(root, collection, iri):
+                    held.add(root)
+            return held
 
     async def _meets(self, iri: str, collection: ReferenceCollection, member: str) -> bool:
         """Whether ``member`` meets the rule of the collection ``iri``, by the conditions ``find`` uses."""

@@ -37,6 +37,18 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class ChangeKind(str, _Enum):
+    "What one commit does to one aggregate."
+    CREATED = "created"
+    "The aggregate is new."
+    REPLACED = "replaced"
+    "The aggregate\u0027s stored graph is replaced."
+    REMOVED = "removed"
+    "The aggregate is removed."
+    CASCADED = "cascaded"
+    "The aggregate is removed because the whole it depends on is; the whole\u0027s right covers it."
+
+
 class ListProjection(str, _Enum):
     "What a page shows of each aggregate it lists."
     BODY = "body"
@@ -166,6 +178,12 @@ class AggregateHead(ConfiguredBaseModel):
     head_version: str = _Field(default=..., title="Head version", description="The version token of the stored aggregate\u0027s graph.")
 
 
+class CommitChange(ConfiguredBaseModel):
+    "What one commit does to one aggregate, as the session\u0027s guard is asked about it before the commit is sent; held for one call, not stored."
+    root: str = _Field(default=..., title="Change root", description="The IRI of the aggregate the commit changes.")
+    kind: ChangeKind = _Field(default=..., title="Change kind", description="What the commit does to the aggregate.")
+
+
 class PlannedWrite(ConfiguredBaseModel):
     "One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes."
     planned_method: WriteMethod = _Field(default=..., title="Planned method", description="Whether the write creates, replaces or deletes the aggregate.")
@@ -189,4 +207,5 @@ LookupPlan.model_rebuild()
 KeysetPosition.model_rebuild()
 ListCursor.model_rebuild()
 AggregateHead.model_rebuild()
+CommitChange.model_rebuild()
 PlannedWrite.model_rebuild()

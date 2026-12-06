@@ -267,13 +267,21 @@ async def read_model[M: BaseModel](request: Request, model: type[M], limit: int)
     return model.model_validate_json(await limited_body(request, limit))
 
 
+async def _read(
+    kit: ServiceKit, cls: ClassDefinition, caller: VerifiedCaller, access: CallerAccess, iri: str
+) -> Stored:
+    """The aggregate ``iri`` as stored, read in the caller's checked session."""
+    principal, guard = Principal(id=caller.principal), kit.guard(caller, access)
+    return await kit.aggregates.read(access.tenant, principal, iri, cls, guard=guard)
+
+
 def _version_reader(
-    kit: ServiceKit, cls: ClassDefinition, tenant: str, principal: Principal, iri: str
+    kit: ServiceKit, cls: ClassDefinition, caller: VerifiedCaller, access: CallerAccess, iri: str
 ) -> Callable[[], Awaitable[str]]:
-    """A read of the version ``iri`` has now, in the caller's session, for ``If-Match`` to match."""
+    """A read of the version ``iri`` has now, in the caller's checked session, for ``If-Match`` to match."""
 
     async def current() -> str:
-        return (await kit.aggregates.read(tenant, principal, iri, cls))[2]
+        return (await _read(kit, cls, caller, access, iri))[2]
 
     return current
 
@@ -324,9 +332,7 @@ class DocumentApi:
     ) -> Response:
         """The document at ``iri``, with what ``caller`` may do there in ``Allowed-Actions`` (PD-10)."""
         media_type = accepted_media_type(request.headers.get(ACCEPT))
-        read = await self._kit.aggregates.read(
-            access.tenant, Principal(id=caller.principal), iri, self._cls
-        )
+        read = await _read(self._kit, self._cls, caller, access, iri)
         response = await self._response(read, iri, media_type)
         actions = self._kit.policy.allowed_actions(caller, access, iri)
         response.headers[ALLOWED_ACTIONS] = allowed_actions_value(actions)
@@ -351,7 +357,7 @@ class DocumentApi:
             return await stream_listing(request, self._kit, self._cls, caller, access, asked, plan)
         if asked.fields is not None:
             return await summary_listing(self._kit, self._cls, caller, access, asked, plan)
-        async with self._kit.session(access.tenant, caller.principal) as session:
+        async with self._kit.checked_session(caller, access) as session:
             answer = await session.page(plan)
         items = [await self._item(*item, media_type) for item in items_of(answer, plan)]
         page = Page(items=items, total=total_of(answer, plan), limit=plan.limit, offset=plan.offset)
@@ -373,9 +379,9 @@ class DocumentApi:
         """
         media_type = accepted_listing_type(request.headers.get(ACCEPT))
         deep, limit, offset = member_query(request.query_params.multi_items())
-        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        iri = checked.checked_target
         documents = self._kit.documents
-        async with self._kit.session(tenant, caller.principal) as session:
+        async with self._kit.checked_session(caller, checked.caller_access) as session:
             await self._require_stored(session, iri)
             async with self._kit.collaboration(checked) as collaboration:
                 listed = await collaboration.members(iri, deep=deep)
@@ -423,8 +429,8 @@ class DocumentApi:
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
         labelled, paging = referrer_query(request.query_params.multi_items())
-        tenant, iri = checked.caller_access.tenant, checked.checked_target
-        async with self._kit.session(tenant, caller.principal) as session:
+        iri = checked.checked_target
+        async with self._kit.checked_session(caller, checked.caller_access) as session:
             await self._require_stored(session, iri)
         async with self._kit.collaboration(checked) as collaboration:
             listed = await collaboration.referrers(iri)
@@ -460,8 +466,8 @@ class DocumentApi:
             StoredDataInvalid: A stored collection holds a rule the schema no longer accepts.
         """
         paging = page_request(request.query_params.multi_items(), COLLECTIONS_REFUSAL)
-        tenant, iri = checked.caller_access.tenant, checked.checked_target
-        async with self._kit.session(tenant, caller.principal) as session:
+        iri = checked.checked_target
+        async with self._kit.checked_session(caller, checked.caller_access) as session:
             await self._require_stored(session, iri)
             async with self._kit.collaboration(checked) as collaboration:
                 listed = await collaboration.collections_of(iri)
@@ -533,7 +539,7 @@ class DocumentApi:
             data,
             body_type,
             represented_as=media_type,
-            may_read=self._kit.readable_by(caller, access),
+            guard=self._kit.guard(caller, access),
         )
         location = f"{request.url.path.rstrip('/')}/{_last_segment(iri)}"
         return await self._response(
@@ -541,32 +547,29 @@ class DocumentApi:
         )
 
     def _version_of(
-        self, tenant: str, principal: Principal, iri: str
+        self, caller: VerifiedCaller, access: CallerAccess, iri: str
     ) -> Callable[[], Awaitable[str]]:
         """A read of the version ``iri`` has now, in the caller's session, for ``If-Match`` to match."""
-        return _version_reader(self._kit, self._cls, tenant, principal, iri)
+        return _version_reader(self._kit, self._cls, caller, access, iri)
 
     async def replace(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess, iri: str
     ) -> Response:
-        tenant = access.tenant
         media_type = accepted_media_type(request.headers.get(ACCEPT))
-        principal = Principal(id=caller.principal)
-
         expected = await matched_version(
-            request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
+            request.headers.get(IF_MATCH), self._version_of(caller, access, iri)
         )
         data, body_type = await self._body(request)
         read = await self._kit.aggregates.replace(
-            tenant,
-            principal,
+            access.tenant,
+            Principal(id=caller.principal),
             self._cls,
             iri,
             data,
             body_type,
             expected,
             represented_as=media_type,
-            may_read=self._kit.readable_by(caller, access),
+            guard=self._kit.guard(caller, access),
         )
         return await self._response(read, iri, media_type)
 
@@ -582,11 +585,10 @@ class DocumentApi:
             NotAcceptable: ``Accept`` is neither JSON nor JSON-LD.
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
-        tenant, iri = checked.caller_access.tenant, checked.checked_target
-        principal = Principal(id=caller.principal)
+        access, iri = checked.caller_access, checked.checked_target
         media_type = accepted_media_type(request.headers.get(ACCEPT))
         expected = await matched_version(
-            request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
+            request.headers.get(IF_MATCH), self._version_of(caller, access, iri)
         )
         body = await read_model(request, TransitionRequest, self._kit.max_body_bytes)
         async with self._kit.collaboration(checked) as collaboration:
@@ -594,7 +596,7 @@ class DocumentApi:
             await collaboration.transition(
                 iri, body.target_state, if_version=expected, comment=body.comment
             )
-        read = await self._kit.aggregates.read(tenant, principal, iri, self._cls)
+        read = await _read(self._kit, self._cls, caller, access, iri)
         return await self._response(read, iri, media_type)
 
     async def remove(
@@ -608,27 +610,27 @@ class DocumentApi:
             BadQuery: ``cascade`` is not ``members`` given once, the class is no collection, or a
                 member is of a class the service writes (PD-7, DEC-13).
         """
-        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        access, iri = checked.caller_access, checked.checked_target
         principal = Principal(id=caller.principal)
 
         cascade = cascade_of(request.query_params.multi_items())
         if cascade and not self._cascades:
             raise BadQuery("only a collection deletes its members")
         expected = await matched_version(
-            request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
+            request.headers.get(IF_MATCH), self._version_of(caller, access, iri)
         )
         if cascade:
             await self._remove_with_members(checked, iri, expected)
             return Response(status_code=HTTPStatus.NO_CONTENT)
         async with self._kit.collaboration(checked) as collaboration:
             await self._kit.aggregates.remove(
-                tenant,
+                access.tenant,
                 principal,
                 iri,
                 expected,
                 self._cls,
                 readable=collaboration.readable_referrers,
-                may_read=self._kit.readable_by(caller, checked.caller_access),
+                guard=self._kit.guard(caller, access),
             )
         return Response(status_code=HTTPStatus.NO_CONTENT)
 
@@ -699,21 +701,20 @@ class TenantApi:
         limit = kit.mapper.max_roots
         if len(batch.operations) > limit:
             raise CommitTooLarge(f"a transaction holds at most {limit} operations")
-        principal = Principal(id=caller.principal)
         planned: list[PlannedWrite] = []
         mark = _operation_marker(request)
         for index, operation in enumerate(batch.operations):
             mark(index)
-            planned.append(await self._plan(operation, caller, access, principal, planned))
+            planned.append(await self._plan(operation, caller, access, planned))
         mark(None)
 
         async with kit.collaboration(kit.gate.authorised(caller, access, access.tenant)) as c:
             done = await kit.aggregates.write_all(
                 access.tenant,
-                principal,
+                Principal(id=caller.principal),
                 planned,
                 at=mark,
-                may_read=kit.readable_by(caller, access),
+                guard=kit.guard(caller, access),
                 readable=c.readable_referrers,
             )
         return model_response(WriteBatchResult(results=[self._result(write) for write in done]))
@@ -723,7 +724,6 @@ class TenantApi:
         operation: WriteOperation,
         caller: VerifiedCaller,
         access: CallerAccess,
-        principal: Principal,
         planned: list[PlannedWrite],
     ) -> PlannedWrite:
         """The checked write one operation asks for: its class, shape, IRI, permission and version (PD-11 step 3)."""
@@ -745,7 +745,7 @@ class TenantApi:
         if any(iri == write.planned_iri for write in planned):
             raise InvalidBody("an aggregate is written once per transaction")
         kit.policy.decide(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
-        current = _version_reader(kit, cls, tenant, principal, iri)
+        current = _version_reader(kit, cls, caller, access, iri)
         expected = await matched_version(operation.if_match, current)
         return PlannedWrite(
             planned_method=method,
@@ -860,7 +860,7 @@ class TenantApi:
             update.label,
             expected,
             Principal(id=caller.principal),
-            may_read=self._kit.readable_by(caller, access),
+            guard=self._kit.guard(caller, access),
         )
         summary = TenantSummary(id=access.tenant, label=update.label, state=TenantState.ACTIVE)
         return model_response(summary, version=version)

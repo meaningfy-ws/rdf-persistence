@@ -220,8 +220,8 @@ async def test_every_kind_of_callable_gets_its_dependency_as_handler_and_observe
     each = callables(seen)[kind]
     bus = bootstrap(commands={ShelveBooks: each}, observers={Activity: [each]}, notifier=fake)
 
-    await bus.handle(command(ShelveBooks), SimpleNamespace(session=object()))  # type: ignore[arg-type]
-    await bus.publish(command(ShelveBooks), object())  # type: ignore[arg-type]
+    await bus.handle(command(ShelveBooks), SimpleNamespace(session=SimpleNamespace(guard=None)))  # type: ignore[arg-type]
+    await bus.publish(command(ShelveBooks), SimpleNamespace(guard=None))  # type: ignore[arg-type]
 
     assert seen == [fake, fake], f"{kind}: the handler and the observer both got the dependency"
 
@@ -236,7 +236,9 @@ async def test_a_dependency_bound_to_a_var_positional_parameter_fails_at_bootstr
     except ValueError:
         return
 
-    result = await bus.handle(command(ShelveBooks), SimpleNamespace(session=object()))  # type: ignore[arg-type]
+    result = await bus.handle(
+        command(ShelveBooks), SimpleNamespace(session=SimpleNamespace(guard=None))
+    )  # type: ignore[arg-type]
     assert result == "done", "the handler ran"
 
 

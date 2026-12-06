@@ -119,9 +119,10 @@ class Cascade:
         """
         if self._links and roots:
             for part, (whole, class_iri, version) in (await self._discover(roots)).items():
+                origin = self._cascaded.get(whole, whole)
                 if held(part):
                     continue
-                self._cascaded[part] = self._cascaded.get(whole, whole)
+                self._cascaded[part] = origin
                 try:
                     await remove_read(part, version, class_iri)
                 except (Conflict, NotFound, Forbidden, RuntimeError) as error:

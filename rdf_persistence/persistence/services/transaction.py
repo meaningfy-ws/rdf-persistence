@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -14,19 +15,21 @@ from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
+from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
 from rdf_persistence.persistence.services.commit_request import CommitRequest
 from rdf_persistence.persistence.services.commit_state import Ledger, refuse_foreign
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import GuardContext
-from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.referrers import Readable, readable_by
 from rdf_persistence.persistence.services.stored_triples import payload_triples
 from rdf_persistence.persistence.services.unique_keys import claims_of
 from rdf_persistence.persistence.services.write_request import (
     NEVER_STORED,
     absent,
     add_parts,
+    registry_entries,
     remove_parts,
     replace_parts,
 )
@@ -126,7 +129,7 @@ class Transaction:
             ledger.marker_iri,
             len(ledger.roots),
             payload_triples(graph, version, tracking, triples),
-            session._entries(iri, graph, loaded_graphs),
+            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = ((str(iri), class_in(iri, triples), version), None)
         ledger.collect(iri, graph, None, version, parts, ledger.holds(graph, version), change)
@@ -184,7 +187,7 @@ class Transaction:
             ledger.marker_iri,
             if_version,
             payload_triples(graph, version, tracking, triples),
-            session._entries(iri, graph, loaded_graphs),
+            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = (
             (str(iri), class_in(iri, triples), version),
@@ -226,7 +229,7 @@ class Transaction:
     async def _remove_read(self, iri: str, version: str, class_iri: str | None) -> None:
         """Collect the removal of a part the cascade found, with the version and class discovery
         read instead of a ``_stored`` read per part (PD-6, A-15); otherwise ``remove``."""
-        await self._collect_removal(iri, self._ledger.claim(iri), version, class_iri)
+        await self._collect_removal(iri, self._ledger.claim(iri, cascaded=True), version, class_iri)
 
     async def _collect_removal(
         self, iri: str, graph: URIRef, if_version: str, was: str | None
@@ -286,7 +289,10 @@ class Transaction:
         ledger, cascade = self._ledger, self._cascade
         context = LogContext(step="commit", db_namespace=scope.database)
         with traced("rp.session.commit", context):
-            refusals = CommitRefusals(scope, rules, ledger, cascade, session._reads, self._readable)
+            # the diagnosis reads in system reach: a refused part the caller may not read still counts (DD-31)
+            reads = AggregateReads(replace(scope, guard=None), rules, None)
+            readable = self._readable or readable_by(scope.checking)  # L1-W4
+            refusals = CommitRefusals(scope, rules, ledger, cascade, reads, readable)
             request = CommitRequest(
                 scope, rules, ledger, cascade, refusals, session, session._log, self._remove_read
             )

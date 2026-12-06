@@ -22,6 +22,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.persistence.services.store import Store
@@ -87,11 +88,13 @@ def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed
     record_activities: bool = True,
     on_commit: OnCommit | None = None,
     may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None = None,
 ) -> AbstractAsyncContextManager[Session]:
     """A session on ``database`` for ``principal`` that enforces ``view``'s invariants, but those named in ``without``.
 
     Every other argument is ``open_session``'s, with its default. Write guards are the caller's
-    (``guards``), not derived.
+    (``guards``), not derived. ``guard`` is the caller's check; none: system reach, every read and
+    write allowed. The schema's invariants still apply under a guard.
 
     Raises:
         ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
@@ -112,6 +115,7 @@ def open_schema_session(  # noqa: PLR0913 - open_session's own arguments, passed
         record_activities=record_activities,
         on_commit=on_commit,
         may_read=may_read,
+        guard=guard,
     )
 
 
@@ -133,6 +137,7 @@ async def _opened(  # noqa: PLR0913 - open_session's own arguments, passed by na
     record_activities: bool,
     on_commit: OnCommit | None,
     may_read: Callable[[str], bool] | None,
+    guard: ScopeGuard | None,
 ) -> AsyncIterator[Session]:
     async with open_session(
         store,
@@ -153,5 +158,6 @@ async def _opened(  # noqa: PLR0913 - open_session's own arguments, passed by na
         may_read=may_read,
         dependence=invariants.dependence,
         limits=limits,
+        guard=guard,
     ) as session:
         yield session

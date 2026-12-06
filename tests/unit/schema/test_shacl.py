@@ -1,11 +1,13 @@
 """SHACL validation: the parser lock is held where the shapes are not warmed up, and not after a warm-up."""
 
 import shutil
+import threading
 import uuid
 from pathlib import Path
 
 import pytest
 from rdflib import RDF, SH, Graph, Namespace
+from rdflib.compare import isomorphic
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain import sparql_parsing
@@ -160,3 +162,31 @@ def test_load_warm_shapes_warms_once_per_content(monkeypatch, tmp_path):
     one.add((EX.extra, RDF.type, EX.Thing))
     assert (EX.extra, RDF.type, EX.Thing) not in two, "adding to one leaves the other unchanged"
     assert one is not two, "each caller gets a graph of its own"
+
+
+class ThreadNotingGraph(Graph):
+    """A shapes graph that notes the threads that read it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.readers: set[int] = set()
+
+    def triples(self, triple):
+        self.readers.add(threading.get_ident())
+        return super().triples(triple)
+
+
+async def test_require_conforms_copies_the_shapes_off_the_event_loop_and_leaves_them_unchanged(
+    shapes,
+):
+    noting = ThreadNotingGraph()
+    noting += shapes
+    noting.readers.clear()  # the set-up read above is not the call's
+    before = copy_of(noting)
+    noting.readers.clear()  # copy_of read it too
+
+    await shacl.require_conforms(thing(named=True), noting)
+
+    assert noting.readers, "the shapes were never read"
+    assert threading.get_ident() not in noting.readers, "the shapes were copied on the event loop"
+    assert isomorphic(noting, before), "the caller's shapes graph was changed"

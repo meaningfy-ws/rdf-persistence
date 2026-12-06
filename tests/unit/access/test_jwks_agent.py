@@ -56,8 +56,16 @@ async def test_a_token_without_act_has_no_agent(
         {"sub": "."},
         {"sub": ""},
         {"sub": "a1", "act": {"sub": "a2"}},
+        {"sub": " a"},
     ],
-    ids=["not-an-object", "no-subject", "unusable-subject", "empty-subject", "chain"],
+    ids=[
+        "not-an-object",
+        "no-subject",
+        "unusable-subject",
+        "empty-subject",
+        "chain",
+        "padded-subject",
+    ],
 )
 async def test_a_malformed_act_is_an_invalid_token(
     signer: TokenSigner, verifier: JwksTokenVerifier, act: object

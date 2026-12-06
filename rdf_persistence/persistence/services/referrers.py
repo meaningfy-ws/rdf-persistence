@@ -20,12 +20,14 @@ from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
     count,
+    fill_terms,
     fragment,
     join,
     term,
     term_list,
 )
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.schema.services import vocabulary as v
 
 # What the tenant's aggregate graphs say that refers to $iri: per solution, the referrer, its
@@ -55,6 +57,22 @@ FILTER NOT EXISTS {
 # The referrers among the rows that refer to a root, which the caller may read: given the root's IRI
 # and the rows, answers the referrer IRIs. Where none is given the session's full reach applies (PD-9).
 Readable = Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]]
+
+
+def readable_by(guard: ScopeGuard | None) -> Readable | None:
+    """The ``Readable`` of a guarded session: a referrer is readable when the guard lets the caller read it.
+
+    ``None`` for no guard (or one in a trusted block, which the caller leaves out): all are readable.
+    """
+    if guard is None:
+        return None
+
+    async def readable(root: str, rows: Sequence[ReferrerRow]) -> set[str]:
+        return {row.referrer for row in rows if guard.may_read(row.referrer)}
+
+    return readable
+
+
 # The (record class, predicate) pairs of a dependent record and the link to what it depends on.
 DependentRecords = Sequence[tuple[URIRef, URIRef]]
 
@@ -101,6 +119,29 @@ def referrers_pattern(
         rdf_type=term(RDF.type),
         dependents=_without_dependent_records(dependent_records, n),
         n=n,
+    )
+
+
+# The dependent records of the removed roots: the aggregates a removal drops with them (DD-31).
+_DEPENDENT_RECORDS_OF = """
+SELECT DISTINCT ?record WHERE {
+  VALUES (?type ?link) { $pairs } VALUES ?root { $roots }
+  GRAPH ?g { ?record ?link ?root ; a ?type }
+  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?record }
+}
+"""
+
+
+def dependent_records_query(
+    roots: Sequence[str], registry: URIRef, dependent_records: DependentRecords
+) -> str:
+    """The ``SELECT`` of the records of ``dependent_records`` pairs that point at one of ``roots``."""
+    return fill_terms(
+        _DEPENDENT_RECORDS_OF,
+        v.registry_terms(registry),
+        pairs=pair_values(dependent_records),
+        roots=join(term(URIRef(r)) for r in roots),
+        aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
     )
 
 

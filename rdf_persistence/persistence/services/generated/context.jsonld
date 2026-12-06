@@ -17,6 +17,20 @@
          "@type": "@id",
          "@id": "afterRoot"
       },
+      "kind": {
+         "@id": "changeKind",
+         "@type": "@vocab",
+         "@context": {
+            "created": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindCreated",
+            "replaced": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindReplaced",
+            "removed": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindRemoved",
+            "cascaded": "https://meaningfy.ws/ns/rdf-persistence#ChangeKindCascaded"
+         }
+      },
+      "root": {
+         "@type": "@id",
+         "@id": "changeRoot"
+      },
       "datatype": {
          "@type": "@id",
          "@id": "conditionDatatype"
@@ -218,6 +232,9 @@
       },
       "Any": {
          "@id": "linkml:Any"
+      },
+      "CommitChange": {
+         "@id": "CommitChange"
       },
       "Condition": {
          "@id": "Condition"

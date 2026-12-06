@@ -387,6 +387,18 @@ classes:
         required: true
     annotations:
       allows_extra: 'true'
+  ActorClaim:
+    title: Actor claim
+    description: >-
+      The act claim of a token (RFC 8693): the party acting for the subject, named by its subject.
+    class_uri: rp:ActorClaim
+    slots:
+      - jwt_subject
+    slot_usage:
+      jwt_subject:
+        required: true
+    annotations:
+      allows_extra: 'true'
   DiscoveryDocument:
     title: Discovery document
     description: >-

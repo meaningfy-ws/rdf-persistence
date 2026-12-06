@@ -66,6 +66,7 @@ class LogContext(ConfiguredBaseModel):
     event_origin: _Optional[str] = _Field(default=None, alias="rp.event.origin", title="Event origin", description="The deployment that published an event.")
     observer_name: _Optional[str] = _Field(default=None, alias="rp.observer.name", title="Observer name", description="The name of an observer of the message bus.")
     message_limit: _Optional[int] = _Field(default=None, alias="rp.message.limit", title="Message limit", description="The limit on the messages of a commit.")
+    access_verb: _Optional[str] = _Field(default=None, alias="rp.access.verb", title="Access verb", description="The verb a trusted block of the access guard acts for, such as a comment.")
     error_detail: _Optional[str] = _Field(default=None, alias="rp.error.detail", title="Error detail", description="The detail of a validation error, free of the data that failed it.")
     response_body: _Optional[str] = _Field(default=None, alias="rp.store.response_body", title="Response body", description="The body a store answered with; written at DEBUG only.")
     db_system_name: _Optional[str] = _Field(default=None, alias="db.system.name", title="Db system name", description="The database system, an OpenTelemetry stable attribute.")

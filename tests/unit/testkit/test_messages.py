@@ -53,7 +53,7 @@ async def test_a_bus_publish_reaches_it() -> None:
     observer = RecordingObserver()
     bus = MessageBus(commands={}, observers={Activity: [observer]})
     shelved = activity(ShelvedReplace, 1)
-    session = cast(Any, SimpleNamespace(name="session"))
+    session = cast(Any, SimpleNamespace(name="session", guard=None))
 
     await bus.publish(shelved, session)
 

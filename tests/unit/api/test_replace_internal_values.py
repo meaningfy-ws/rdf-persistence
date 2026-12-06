@@ -86,12 +86,21 @@ async def test_a_replace_keeps_the_internal_value_the_service_stored(documents: 
 
     aggregates = Aggregates(documents, TenancyDouble(lambda: session))  # type: ignore[arg-type]
     crate, body = documents.aggregates["crates"], json.dumps({"label": "A"}).encode()
-    iri, (triples, _, version) = await aggregates.create(TENANT, ADA, crate, "crates", body, JSON)
+    iri, (triples, _, version) = await aggregates.create(
+        TENANT, ADA, crate, "crates", body, JSON, guard=None
+    )
     await session.replace_graph(iri, [*triples, (URIRef(iri), SERIAL, Literal("S-1"))], version)
     _, _, stored = await session.get_graph(iri)
 
     replaced, _, _ = await aggregates.replace(
-        TENANT, ADA, crate, iri, json.dumps({"id": iri, "label": "B"}).encode(), JSON, stored
+        TENANT,
+        ADA,
+        crate,
+        iri,
+        json.dumps({"id": iri, "label": "B"}).encode(),
+        JSON,
+        stored,
+        guard=None,
     )
 
     assert (URIRef(iri), SERIAL, Literal("S-1")) in replaced, "the internal value is still there"
