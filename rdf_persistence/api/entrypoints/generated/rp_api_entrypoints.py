@@ -434,6 +434,32 @@ class ProblemKind(ConfiguredBaseModel):
         return v
 
 
+class ServedWorkflowClass(ConfiguredBaseModel):
+    "A served root class that follows a workflow, with the workflow\u0027s name."
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+    workflow_name: str = _Field(default=..., title="Workflow name", description="The name the workflow goes by, which the workflow annotation of a class refers to.")
+    moves_served: bool = _Field(default=..., title="Moves served", description="Whether the route that moves an aggregate of the class between states is mounted; false when the service declined it for the class.")
+
+    @field_validator("workflow_name")
+    def pattern_workflow_name(cls, v):
+        pattern=re.compile("^[a-z][a-z0-9-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid workflow_name format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid workflow_name format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+
+class ServedWorkflows(ConfiguredBaseModel):
+    "The workflows of the service, as the files define them, and the served root classes that follow each, sorted by class name; published at ``workflows.json`` beside the context."
+    workflows: _Optional[list[Workflow]] = _Field(default=None, title="Workflows", description="The workflows of the service, one per name.")
+    followed_by: _Optional[list[ServedWorkflowClass]] = _Field(default=None, title="Followed by", description="The served root classes that follow a workflow, sorted by class name.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 TenantCreate.model_rebuild()
@@ -461,3 +487,5 @@ WriteBatch.model_rebuild()
 WriteResult.model_rebuild()
 WriteBatchResult.model_rebuild()
 ProblemKind.model_rebuild()
+ServedWorkflowClass.model_rebuild()
+ServedWorkflows.model_rebuild()

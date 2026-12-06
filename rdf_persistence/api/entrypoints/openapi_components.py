@@ -23,6 +23,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     MemberPage,
     Problem,
     ReferrerPage,
+    ServedWorkflows,
     ThreadPage,
     TransitionPage,
     TransitionRequest,
@@ -82,6 +83,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
         *discussing,
         *assigning,
         ReferrerPage.__name__,
+        ServedWorkflows.__name__,
     ]
 
 

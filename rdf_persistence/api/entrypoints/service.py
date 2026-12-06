@@ -78,6 +78,7 @@ def install_service(
     refusal_problems: Iterable[type[BaseModel]] = (),
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
+    publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 
@@ -169,6 +170,9 @@ def install_service(
     ``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
     no OpenAPI operation. A repeated route of a family points at it in the start-up error.
 
+    ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
+    public, beside the context; false mounts and describes neither.
+
     Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
     ``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
     of the toolkit's routes.
@@ -243,7 +247,8 @@ def install_service(
         refusal_problems=kit.refusal_problems,
     )
     first = len(app.router.routes)
-    app.include_router(build_router(kit, frozenset(declined_moves), declined), prefix=prefix)
+    router = build_router(kit, frozenset(declined_moves), declined, publish_behaviour)
+    app.include_router(router, prefix=prefix)
     ours = app.router.routes[first:]
     install_openapi(app, kit)
     _run_at_startup(app, kit, ours)

@@ -23,6 +23,42 @@
         }
       }
     },
+    "/shapes.ttl": {
+      "get": {
+        "summary": "Shapes",
+        "operationId": "shapes_shapes_ttl_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows.json": {
+      "get": {
+        "summary": "Workflows",
+        "operationId": "workflows_workflows_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServedWorkflows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/libraries": {
       "get": {
         "tags": [
@@ -33897,6 +33933,62 @@
           }
         }
       },
+      "ServedWorkflowClass": {
+        "properties": {
+          "class_name": {
+            "type": "string",
+            "description": "The name of the schema class."
+          },
+          "moves_served": {
+            "type": "boolean",
+            "description": "Whether the route that moves an aggregate of the class between states is mounted; false when the service declined it for the class."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "workflow_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The name the workflow goes by, which the workflow annotation of a class refers to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "class_name",
+          "workflow_name",
+          "moves_served"
+        ],
+        "title": "ServedWorkflowClass",
+        "description": "A served root class that follows a workflow, with the workflow's name."
+      },
+      "ServedWorkflows": {
+        "properties": {
+          "followed_by": {
+            "items": {
+              "$ref": "#/components/schemas/ServedWorkflowClass"
+            },
+            "type": "array",
+            "description": "The served root classes that follow a workflow, sorted by class name."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/Workflow"
+            },
+            "type": "array",
+            "description": "The workflows of the service, one per name."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ServedWorkflows",
+        "description": "The workflows of the service, as the files define them, and the served root classes that follow each, sorted by class name; published at ``workflows.json`` beside the context."
+      },
       "Shelf": {
         "properties": {
           "description": {
@@ -34925,6 +35017,98 @@
         ],
         "title": "TransitionRequest",
         "description": "The body of a move of an aggregate along its workflow."
+      },
+      "Workflow": {
+        "properties": {
+          "assignable": {
+            "type": "boolean",
+            "description": "Whether the aggregates under the workflow may have assignees; no by default."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "initial_state": {
+            "type": "string",
+            "description": "The name of the state a new aggregate starts in, one of the states."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "workflow_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The name the workflow goes by, which the workflow annotation of a class refers to."
+          },
+          "workflow_states": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": "array",
+            "description": "The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow's identifier, a slash and its name."
+          },
+          "workflow_transitions": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowTransition"
+            },
+            "type": "array",
+            "description": "The transitions of the workflow; they are part of its definition."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workflow_name",
+          "workflow_states",
+          "initial_state"
+        ],
+        "title": "Workflow",
+        "description": "The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states."
+      },
+      "WorkflowTransition": {
+        "properties": {
+          "clears_assignees": {
+            "type": "boolean",
+            "description": "Whether the transition removes every assignee of the aggregate as it moves it; no by default. Only an edge of an assignable workflow may say yes."
+          },
+          "comment_required": {
+            "type": "boolean",
+            "description": "Whether the transition needs a comment; no by default."
+          },
+          "from_state": {
+            "type": "string",
+            "description": "The name of the state a transition leaves. A stored record gives an IRI in from_state_iri."
+          },
+          "to_state": {
+            "type": "string",
+            "description": "The name of the state a transition enters. A stored record gives an IRI in to_state_iri."
+          },
+          "transition_roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The names of the roles of which one is needed to make the transition."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from_state",
+          "to_state",
+          "transition_roles"
+        ],
+        "title": "WorkflowTransition",
+        "description": "One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs."
       },
       "WriteBatch": {
         "properties": {

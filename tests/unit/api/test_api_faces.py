@@ -274,6 +274,7 @@ BUILD_ROUTER_FACE = {
             ("kit", P, REQ),
             ("declined_moves", P, "frozenset()"),
             ("declined_routes", P, "frozenset()"),
+            ("publish_behaviour", P, "True"),
         ),
     ),
 }
@@ -295,6 +296,7 @@ INSTALL_SERVICE_FACE = {
             ("refusal_problems", K, "()"),
             ("declined_moves", K, "()"),
             ("declined_routes", K, "()"),
+            ("publish_behaviour", K, "True"),
         ),
     ),
 }

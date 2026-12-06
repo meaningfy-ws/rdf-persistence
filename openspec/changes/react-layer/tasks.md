@@ -56,7 +56,7 @@ No test is removed and no assertion is dropped.
 Wave A: 1.0. Wave B: 1.1, then 1.2, then 1.3 (each a manifest input, one after another). Wave C: 1.4.
 Wave D: 1.5.
 
-- [ ] 1.0 Stage start (lead): confirm B10 stage 3, B7 stage 1 and B6 stage 3 are on `develop`; read
+- [x] 1.0 Stage start (lead): confirm B10 stage 3, B7 stage 1 and B6 stage 3 are on `develop`; read
   `FORM_TERMS` (`extensions/shacl.py`), `rp_client.ts`'s exports, `_refuse_client_owner`,
   `CLIENT_MODULE`, `route_assembly.py` (`add_context_route`, `build_router`), `component_roots`;
   grep every `rglob` over `tests/` for task 1.4's neighbours list; fold drift into D-1 to D-3 and D-10
@@ -64,7 +64,7 @@ Wave D: 1.5.
   `_write_typescript`, `_toml_entries` and the SHACL step's entry. Accept: facts hold or are folded
   in; a HIGH or CRITICAL impact goes to the developer.
 
-- [ ] 1.1 The two routes ([D-1](design.md#d-1), DEC-5). Layer: library (entrypoint, collaboration
+- [x] 1.1 The two routes ([D-1](design.md#d-1), DEC-5). Layer: library (entrypoint, collaboration
   service, toolkit schema). Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`ServedWorkflows`, `ServedWorkflowClass`); `openapi_components.py` (`component_roots`);
   `collaboration/services/workflows.py` (`Workflows.followed`); `api/entrypoints/route_assembly.py`
@@ -547,7 +547,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 1.0 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

@@ -10,12 +10,17 @@ from collections.abc import Iterable, Iterator, Sequence
 from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Response
+from fastapi.responses import JSONResponse
 from fastapi.routing import iter_route_contexts
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
 from rdf_persistence.api.entrypoints.catalogue_routes import add_lookup_route
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    ServedWorkflowClass,
+    ServedWorkflows,
+)
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
@@ -25,11 +30,21 @@ from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
 from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
-from rdf_persistence.core.domain.media import JSON_LD
-from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
+from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
+from rdf_persistence.core.services.artifacts import (
+    COMPONENT_REFERENCES,
+    CONTEXT_FILE,
+    CONTEXT_KEY,
+    SHAPES_FILE,
+)
 from rdf_persistence.schema.services.schema_structure import stored_file_class
 
+# Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the
+# workflows file is no generator output (the route builds it at start-up).
+WORKFLOWS_FILE = "workflows.json"
 CONTEXT_ROUTE = "context"
+SHAPES_ROUTE = "shapes"
+WORKFLOWS_ROUTE = "workflows"
 
 COMMENTS = "comments"
 FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
@@ -74,17 +89,82 @@ def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
     )
 
 
+class TurtleResponse(Response):
+    """A response of media type ``text/turtle``."""
+
+    media_type = TURTLE
+
+
+def add_shapes_route(router: APIRouter, kit: ServiceKit) -> None:
+    """``GET /shapes.ttl``: the SHACL shapes the service validates with, public, serialised once."""
+    body = kit.documents.shapes.serialize(format="turtle")
+
+    async def shapes() -> Response:
+        return TurtleResponse(body)
+
+    router.add_api_route(
+        f"/{SHAPES_FILE}",
+        shapes,
+        methods=[HTTPMethod.GET],
+        name=SHAPES_ROUTE,
+        response_model=None,
+        response_class=TurtleResponse,
+        responses={HTTPStatus.OK: {"content": {TURTLE: {"schema": {"type": "string"}}}}},
+    )
+
+
+def add_workflows_route(router: APIRouter, kit: ServiceKit, declined_moves: frozenset[str]) -> None:
+    """``GET /workflows.json``: the workflows and the served root classes that follow each, public, built once.
+
+    ``moves_served`` is false for a class in ``declined_moves``.
+    """
+    served = {cls.name for cls in kit.documents.aggregates.values()}
+    body = ServedWorkflows(
+        workflows=kit.workflows.definitions(),
+        followed_by=[
+            ServedWorkflowClass(
+                class_name=name,
+                workflow_name=workflow.workflow_name,
+                moves_served=name not in declined_moves,
+            )
+            for name, workflow in kit.workflows.followed()
+            if name in served
+        ],
+    ).model_dump(mode="json", exclude_none=True)
+
+    async def workflows() -> JSONResponse:
+        return JSONResponse(body)
+
+    router.add_api_route(
+        f"/{WORKFLOWS_FILE}",
+        workflows,
+        methods=[HTTPMethod.GET],
+        name=WORKFLOWS_ROUTE,
+        response_model=None,
+        response_class=JSONResponse,
+        responses={
+            HTTPStatus.OK: {
+                "content": {
+                    JSON: {"schema": {"$ref": f"{COMPONENT_REFERENCES}{ServedWorkflows.__name__}"}}
+                }
+            }
+        },
+    )
+
+
 def build_router(
     kit: ServiceKit,
     declined_moves: frozenset[str] = frozenset(),
     declined_routes: frozenset[str] = frozenset(),
+    publish_behaviour: bool = True,
 ) -> APIRouter:
     """The router of the service: the context, the tenant routes, and the routes of each aggregate type.
 
     ``declined_moves`` are the served root classes under a workflow whose move ``POST`` is not
     mounted; a name that is none of them raises ``ValueError``. ``declined_routes`` are the families
     of ``FAMILIES`` the consumer serves itself (checked by ``checked_families``); each family is
-    mounted unless declined.
+    mounted unless declined. ``publish_behaviour`` mounts the shapes and workflows routes beside
+    the context.
     """
     movable = {
         cls.name
@@ -98,6 +178,9 @@ def build_router(
     router = APIRouter()
     gate = kit.gate
     add_context_route(router, kit)
+    if publish_behaviour:
+        add_shapes_route(router, kit)
+        add_workflows_route(router, kit, declined_moves)
     add_tenant_routes(router, kit, gate)
     if TENANT_DUMP not in declined_routes:
         add_tenant_dump_routes(router, kit, gate)

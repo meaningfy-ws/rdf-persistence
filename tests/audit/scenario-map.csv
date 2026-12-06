@@ -2299,6 +2299,14 @@ tests/unit/api/test_assignee_routes.py::test_a_refused_put_is_a_problem_and_chan
 tests/unit/api/test_assignee_routes.py::test_only_an_explicit_empty_list_clears_the_assignees,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_assignee_routes.py::test_the_changes_are_listed_oldest_first_and_paged,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_batch_refactor_attack.py::test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
+tests/unit/api/test_behaviour_routes.py::test_a_declined_move_shows_in_its_class_row,scenario,rp-service-api,The behaviour data is published,the workflows are read,high,marker
+tests/unit/api/test_behaviour_routes.py::test_a_service_mounted_under_a_prefix_serves_both_there,requirement,rp-service-api,The behaviour data is published,,high,marker
+tests/unit/api/test_behaviour_routes.py::test_a_service_with_publish_behaviour_off_serves_and_describes_neither,scenario,rp-service-api,The behaviour data is published,a deployment that keeps them closed,high,marker
+tests/unit/api/test_behaviour_routes.py::test_a_service_without_a_workflow_serves_two_empty_lists,scenario,rp-service-api,The behaviour data is published,a service without workflows,high,marker
+tests/unit/api/test_behaviour_routes.py::test_the_body_holds_exactly_the_keys_the_models_name,requirement,rp-service-api,The behaviour data is published,,high,marker
+tests/unit/api/test_behaviour_routes.py::test_the_openapi_document_describes_both_without_security,requirement,rp-service-api,The behaviour data is published,,high,marker
+tests/unit/api/test_behaviour_routes.py::test_the_shapes_are_served_as_turtle_without_a_token,scenario,rp-service-api,The behaviour data is published,the shapes are read,high,marker
+tests/unit/api/test_behaviour_routes.py::test_the_workflows_are_served_with_the_classes_that_follow_them,scenario,rp-service-api,The behaviour data is published,the workflows are read,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc243_an_agent_that_may_only_annotate_comments_but_cannot_replace,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -4320,6 +4328,7 @@ tests/unit/collaboration/test_workflows.py::test_a_workflow_id_that_makes_bad_st
 tests/unit/collaboration/test_workflows.py::test_a_workflow_that_is_inconsistent_is_refused_naming_the_element,scenario,rp-workflow,A workflow is defined in a file and validated,an undefined state,high,marker
 tests/unit/collaboration/test_workflows.py::test_a_workflow_that_leaves_a_state_without_transitions_is_valid,requirement,rp-workflow,A workflow is defined in a file and validated,,medium,marker
 tests/unit/collaboration/test_workflows.py::test_assignees_of_gives_the_principals_assigned_to_the_root_only,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,medium,marker
+tests/unit/collaboration/test_workflows.py::test_followed_gives_each_class_with_its_workflow_sorted_by_class_name,scenario,rp-service-api,The behaviour data is published,the workflows are read,high,marker
 tests/unit/collaboration/test_workflows.py::test_from_files_gives_the_same_workflows_as_the_constructor,requirement,rp-workflow,A workflow is defined in a file and validated,,medium,marker
 tests/unit/collaboration/test_workflows.py::test_state_name_is_the_inverse_of_state_iri,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,the inverse of state_iri,high,marker
 tests/unit/collaboration/test_workflows.py::test_state_name_refuses_an_iri_that_is_not_a_state_of_the_workflow,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,an IRI that is not a state,high,marker
