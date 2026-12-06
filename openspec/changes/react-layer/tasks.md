@@ -163,7 +163,7 @@ Wave D: 1.5.
   | TC-1.3-5 | `Book`'s `workflow_status` and `assigned_to`, and an `internal` slot of the toy | each has the read-only hint |
   | TC-1.3-6 | a fixture schema: class A with the `UnderWorkflow` mixin and no `workflow` annotation; class B `is_a` a class annotated `workflow` | A's state and assignee slots: no read-only hint from this rule; B's: the hint |
 
-- [ ] 1.4 The web project and the reader ([D-3](design.md#d-3), [D-10](design.md#d-10), DEC-1,
+- [x] 1.4 The web project and the reader ([D-3](design.md#d-3), [D-10](design.md#d-10), DEC-1,
   DEC-10). Layer: generator template, tests, tooling. Files: `tests/fixtures/library/pyproject.toml`
   (the domain entry gains `react-layer = true`; the lead runs `make generate`); new
   `templates/typescript/rp_react/shapes.ts`; new `tests/fixtures/library/web/{package.json,
@@ -547,7 +547,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

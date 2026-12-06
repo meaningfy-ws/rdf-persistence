@@ -1,0 +1,51 @@
+"""The React layer's component tests, run by Vitest over the toy's generated ``rp_react/`` (react-layer D-3, D-10).
+
+Needs Node 20 and ``make web-deps``; ``make test-client`` runs this folder.
+"""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parents[3]
+WEB = ROOT / "tests" / "fixtures" / "library" / "web"
+TIMEOUT = 280  # seconds, under the 300 s test timeout
+
+SPEC = ("rp-react-layer", "The layer reads the model from the service")
+
+
+def run_vitest(path: str | None = None) -> str:
+    """Run ``npx --prefix <web project> vitest run`` once; fail without Node or on a failing test."""
+    env = None if path is None else {"PATH": path}
+    try:
+        done = subprocess.run(
+            ["npx", "--prefix", str(WEB), "vitest", "run"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+            timeout=TIMEOUT,
+        )
+    except FileNotFoundError:
+        pytest.fail("npx is not on PATH: install Node 20 or later to run the component tests")
+    output = done.stdout + done.stderr
+    assert done.returncode == 0, f"the component tests failed:\n{output}"
+    return output
+
+
+@pytest.mark.spec(*SPEC)
+@pytest.mark.slow
+@pytest.mark.timeout(300)
+def test_the_component_tests_pass() -> None:
+    run_vitest()
+
+
+@pytest.mark.spec(*SPEC)
+def test_a_missing_node_is_a_failure_that_says_to_install_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(pytest.fail.Exception, match="install Node 20"):
+        run_vitest(path=str(tmp_path))
