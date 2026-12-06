@@ -162,6 +162,23 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4c-3 | `make typecheck-client` | green: `pages` over the books listing yields `Book[] \| BookSummary[]` (TC-1.4-12); TC-1.4-11 and -13 still refused |
   | TC-1.4c-4 | the golden's diff | only `PagePosition` added and the listing pages' `allOf` targets changed |
 
+- [ ] 1.4d The components agree with the LinkML types ([DD-9](design.md#delivery-decisions)).
+  Layer: generator (components, TypeScript step), golden. Needs 1.4c. Files:
+  `rdf_persistence_generation/components.py` (`Any`; `version` where the model requires it),
+  `extensions/typescript.py` (a one-value constraint as its literal), their tests, the regenerated
+  files and the golden (`make refresh-served-golden`, the diff reviewed);
+  `tests/integration/client/test_typescript_client.py` (`KNOWN_DIFFERENCES` emptied, `ONE_WAY`
+  for `Grant` and `GrantSet`). Own worktree, `make generate`. Test first: TC-1.4d-3 red. Accept:
+  table green; the conformance test green.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.4d-1 | the toy's served document | `Any` is an unconstrained schema; `paths.ts` renders it `unknown` |
+  | TC-1.4d-2 | a slot with a one-value constraint (`BookCollection.member_class`) | the generated interface types it as its literal |
+  | TC-1.4d-3 | the prefix route: create an entry, read the body | the body carries `version`; the document's `PrefixEntry` declares it |
+  | TC-1.4d-4 | the conformance test | every shared name equal both ways but `Grant` and `GrantSet`, which hold one way; `KNOWN_DIFFERENCES` empty |
+  | TC-1.4d-5 | `ONE_WAY` with an entry made equal both ways (edit undone) | fails naming the stale entry |
+
 - [ ] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
   tooling. Files: `.github/workflows/ci.yaml` (job "types", `:47-57`, gains nothing but the
   target's prerequisite, which `check-types` pulls; a new job `client`: checkout, the repository's
@@ -262,6 +279,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   the lanes and conformance (the rest), one after the other (handover.md).
 - [ ] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
   known-difference list is empty. Why: the list is the one place the two renderings disagree.
+  Taken into stage 1 as task 1.4d (DD-9, group A); tick with 1.4d.
 - [ ] Readable call names (operation ids set by the router): only if a consumer asks. Why:
   path-based calls need none (DEC-1).
 - [ ] React hooks over this client (openapi-react-query): B11's decision (DEC-6).

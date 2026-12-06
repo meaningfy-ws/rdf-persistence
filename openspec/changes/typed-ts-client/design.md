@@ -464,6 +464,19 @@ merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
   offset pages. Risk (RISK-10; the coordinator told, 2026-12-06): B6 stage 3 splits `openapi.py`
   and records this change in its hand-over; search (`SearchPage`) will likely merge first, and
   stage 1's rebase then builds `SearchPage` on `PagePosition` if it is `allOf: [Page]`.
+- **DD-9 (owner, 2026-12-06; amends D-5 and DD-4, adds task 1.4d):** task 1.4b's conformance test
+  runs over the files `index.ts` re-exports, `rp_service.ts` included: 97 shared names, 85 equal,
+  `Page` and twelve more differing; DD-4's "85 of 86 by inspection" was wrong for that set. A spike
+  (`evidence/spike-conformance.md`) found four causes. The owner chose, among fixing three at the
+  source, recording all twelve as known, and fixing only the prefix bug: (A) the document describes
+  `linkml:Any` as any JSON value (an unconstrained schema, rendered `unknown`), so the LinkML
+  TypeScript is unchanged and `Page` stops differing; (B) the TypeScript step renders a one-value
+  constraint as its literal (`BookCollection.member_class`); (D) the document shows `version` on a
+  class whose model requires it (`PrefixEntry`), after a test proves the prefix route sends it;
+  (C) `Grant` and `GrantSet` are checked one way, the component assignable to the LinkML interface,
+  because `exactly_one_of` narrows only the component. D-5's test gains `ONE_WAY = {"Grant": …,
+  "GrantSet": …}` beside an emptied `KNOWN_DIFFERENCES`; a one-way entry that becomes equal both
+  ways fails as stale. The open issue on `Page` (tasks.md) closes with (A).
 
 ## Open Questions
 
