@@ -155,7 +155,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "bddcd7d445723a05ba0c00aa11372af2967271f6a8480179c33d00bf8dd0d91e"
+      "sha256": "23c5dc5de4113418df89aae97ee93ba9383bf54d01a60703bac91e753a539e37"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -207,7 +207,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps.py",
-      "sha256": "8b03d60e51d113b1e76cee0029a09e9a3a6474c8f5d38a5380aff7d1f7f81ff6"
+      "sha256": "fae668b093304cc5d75a0249f611806f47b6688486ba9c0b34f504381bf17972"
     },
     {
       "path": "rdf_persistence_generation/technical_checks.py",
@@ -264,6 +264,10 @@
     {
       "path": "rdf_persistence_generation/templates/typescript/module.ts.jinja",
       "sha256": "906da19c29cf8449feeff68122b98e78b756fa397e40405c4aab9b708aa76913"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
+      "sha256": "c167c32bed63b677654b2cfe10ce9527e77a8e55bba40187b3833362a3d13f9c"
     },
     {
       "path": "rdf_persistence_generation/templating.py",

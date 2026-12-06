@@ -78,7 +78,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.1-6 | key absent everywhere | accepted; every target's `typescript_client` is `False` |
   | TC-1.1-7 | `read_targets` on the toy's and the example's `pyproject.toml` ([DD-5](design.md#delivery-decisions)) | the same targets as before the edit; `_refuse_client_owner` returns at its first statement when no target sets the key |
 
-- [ ] 1.2 The module ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-5). Layer: generator
+- [x] 1.2 The module ([D-2](design.md#d-2), [D-3](design.md#d-3), DEC-5). Layer: generator
   (TypeScript step). Files: new `templates/typescript/rp_client.ts.jinja`;
   `extensions/typescript.py` (`CLIENT_MODULE`, `OPENAPI_FETCH_PIN`, the reserved name, the file);
   `steps.py` (`_write_typescript` adds the file for a target with the key); tests in
