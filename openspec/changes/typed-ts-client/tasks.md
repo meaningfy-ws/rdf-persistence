@@ -215,7 +215,7 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
   golden), so `search.test.ts` stays a 2b condition. Accept: D-6's 2a rows and D-7 match
   `develop`; a HIGH or CRITICAL impact goes to the developer.
 
-- [ ] 2.1 The server and the run ([D-7](design.md#d-7), DEC-7). Layer: tests. Files:
+- [x] 2.1 The server and the run ([D-7](design.md#d-7), DEC-7). Layer: tests. Files:
   `pyproject.toml` (`uvicorn` in the dev group; the lead locks and syncs);
   `tests/integration/client/conftest.py` (the loopback server fixture of D-7 and the callers'
   tokens: `owner` and `other` in 2a; DD-3's test-only `rules=`, `workflows=`,
@@ -332,7 +332,7 @@ Wave A: 2.0. Wave B: 2.3. Wave C: 2.4b. Wave D: 2.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [ ] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [x] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.4b · [ ] 2.5
 
 ## Verification
 

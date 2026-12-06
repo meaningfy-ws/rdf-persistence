@@ -4,14 +4,20 @@ Needs Node 20 and ``make client-deps``; ``make test-client`` runs this folder.
 """
 
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from tests.integration.client.conftest import RunningToy
+
 ROOT = Path(__file__).parents[3]
 CLIENT = ROOT / "tests" / "client"
+OUT = CLIENT / "out"
+RUN_TIMEOUT = 120  # seconds, the one `node --test` call (D-7)
 GOLDEN = ROOT / "tests" / "fixtures" / "library" / "golden" / "openapi" / "openapi.json"
 GENERATED = ROOT / "tests" / "fixtures" / "library" / "web" / "src" / "domain" / "generated"
 PATHS = CLIENT / "paths.ts"
@@ -104,6 +110,37 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(
 def test_the_toy_client_compiles() -> None:
     write_paths()
     run_node(["tsc", "-p", str(CLIENT / "tsconfig.json"), "--noEmit"])
+
+
+@pytest.mark.spec("rp-typescript-client", "The client keeps the service's version rules")
+def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
+    write_paths()
+    # a file removed from run/ must not run from a stale build
+    shutil.rmtree(OUT, ignore_errors=True)
+    run_node(["tsc", "-p", str(CLIENT / "tsconfig.json")])
+    files = sorted(str(file) for file in (OUT / "client" / "run").glob("*.test.js"))
+    assert files, f"tsc wrote no run test under {OUT / 'client' / 'run'}"
+    env = {
+        **os.environ,
+        "RP_BASE_URL": toy_server.base_url,
+        "RP_TOKENS": json.dumps(toy_server.tokens),
+    }
+    try:
+        done = subprocess.run(
+            ["node", "--test", *files],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=RUN_TIMEOUT,
+        )
+    except FileNotFoundError:
+        pytest.fail("node is not on PATH: install Node 20 or later to run the client tests")
+    output = done.stdout + done.stderr
+    if done.returncode != 0:
+        print(output)
+    assert done.returncode == 0, f"node --test failed:\n{output}"
 
 
 def reexported_names() -> set[str]:
