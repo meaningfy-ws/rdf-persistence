@@ -10,7 +10,52 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **Access is checked inside a caller's session** (`enforcement-in-the-core`, stage 2, D-4 to
+  D-6). The kit, the routes and the message bus open a caller's session with a `guard`: every
+  read naming an aggregate, every listing and every commit is checked below every surface, not
+  only at the route. REST answers are unchanged. Below REST:
+  - `Session.find`, listings and lookups through a caller's session leave out what a Prohibition
+    of `read` hides, before paging;
+  - a message-bus command handler acting for a caller cannot write what the caller may not
+    (`Work.session`, `Work.unit_of_work` are the caller's checked session); observers keep today's
+    reach;
+  - a removal's cascaded parts and dependent records follow the whole's `delete`, but an explicit
+    Prohibition of `delete` on one refuses the removal (DD-31).
+  A session opened without a guard (`ServiceKit.session`, `Tenancy.tenant_session` without
+  `guard`) is system reach, as before, and its span says `rp.access.reach=system`.
+- **The aggregate services take `guard`, not `may_read`** (stage 2, D-6). In
+  `rdf_persistence.api.services.aggregates.Aggregates`, `create`, `replace`, `remove`,
+  `write_all` and `read`, and `remove_with_files` (`api/services/file_removal.py`, and
+  `ServiceKit.remove_with_files`), replace `may_read: Callable[[str], bool] | None` with
+  `guard: ScopeGuard | None`. Migration: pass `guard=kit.guard(caller, access)` where you passed
+  `may_read=kit.readable_by(caller, access)`.
+- **`AccessPolicy` takes its rules** (stage 2, DD-21). `AccessPolicy(document, iris)` is now
+  `AccessPolicy.from_document(document, iris)`; `AccessPolicy(rules, ceilings)` takes an
+  `AccessRules`. `relations` arguments are `frozenset[RelationCondition]`;
+  `rdf_persistence.access.services.access.ASSIGNEE` is removed (use `RelationCondition.ASSIGNEE`).
+
+### Added
+- **A caller's checked session** (stage 2, D-5, D-6). `ServiceKit.guard(caller, access)`,
+  `ServiceKit.checked_session(caller, access)` and `ServiceKit.caller_session(caller, tenant_id,
+  action)`; `CallerGuard` (`access/services/guard.py`), the `ScopeGuard` port
+  (`persistence/services/scope_guard.py`) with `CommitChange` and `ChangeKind`; the keyword
+  `guard` on `open_session`, `Tenancy.tenant_session`, `application_session`, `rename` and
+  `open_schema_session`; `Session.guard` and `Session.assignees`; the span `rp.session` with
+  `rp.access.reach`, and `rp.access.trusted` (`rp.access.verb`) for the toolkit's own writes.
+
+### Fixed
+- **A token's `act.sub` is validated as `sub` is** (stage 2, DD-21): a padded or malformed agent
+  subject is an invalid token (401), through the generated `ActorClaim`.
+- **SHACL shapes are copied off the event loop again** (stage 2, DD-21): `require_conforms` copies
+  them in its worker thread.
+
 ### Changed
+- **Deep paths moved in collaboration** (stage 2, DD-30): `rdf_persistence.collaboration.services.
+  discussion.mint_iri` → `rdf_persistence.collaboration.services.toolkit_writes.mint_iri`;
+  `rdf_persistence.collaboration.services.reference_collections.<name>` →
+  `rdf_persistence.collaboration.services.collection_rules.<name>` for `rule_filters`,
+  `rule_plan`.
 - **`testkit/fakes.py` holds only the face** (`split-the-themes`, stage 1): `FAKE_DATABASE`,
   `FAKE_TENANT`, `FAKE_PRINCIPAL` and `fake_session` stay; every name imported from
   `rdf_persistence.testkit` is unchanged. Migration: import the fakes from `rdf_persistence.testkit`;
