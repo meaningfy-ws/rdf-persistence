@@ -531,6 +531,18 @@ reached, failed 2. Accepted, both stale since task 1.4a set the key on the toy a
   (TC-1.1-7): its toy row expects `typescript_client` `True` on the domain entry (the toy sets it
   since 1.4a) and every other field as before; the examples remain the projects without the key.
 
+### Stage 1 review (L2 + L3, one pass, P-0005; lead's decisions, 2026-12-06)
+
+Nine findings. C-1 (no green `make check-all`; `test-client` never reached): the post-fix run.
+Fixed now: W-2 (the "types agree" scenario amended to DD-9), W-3 (spec deltas: rp-generation's
+"The components follow the LinkML types", rp-service-api's modified "The contract is published";
+the tests re-marked to them), W-5 (`Makefile` `.PHONY` had `testtest-unit`, from task 1.4), S-7
+(`tasks.md` trace, TC-1.4-3/-4 superseded), S-8 (`Any` asserted `unknown` in the conformance
+source). Under the floor: W-4 and S-6 (the generation page and the `version` slot's description)
+go to task 2.4, the docs task; S-9 (DD-8 puts `Page.items` after the inherited slots, so a listing
+body's JSON keys come in another order) is harmless: JSON object key order is no part of the
+contract, and TC-1.4c-2 holds the fields.
+
 `make check-map CHANGE=typed-ts-client` lists 7 ADDED scenarios with no test, all stage 2's run
 scenarios (version rules, refusals, five books in pages of two, files, dumps, assignees, comments);
 every stage 1 scenario has its test. The check passes at stage 2's close.

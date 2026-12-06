@@ -1,4 +1,4 @@
-> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check and DD-5 to DD-9 of stage 1 ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`; task gate
@@ -133,8 +133,8 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   |---|---|---|
   | TC-1.4-1 | `make typecheck-client` | `paths.ts` written from the golden; `tsc` passes over `rp_client.ts`, `paths.ts`, `misuse.ts` |
   | TC-1.4-2 | `misuse.ts` with one `@ts-expect-error` line's error fixed (the `bookz` path made valid) | `tsc` fails ("Unused '@ts-expect-error' directive") (edit undone) |
-  | TC-1.4-3 | the conformance test on the toy | every shared name of the re-exported files but `Page` checked equal (the count recorded in the PR); `Page` reported as known; `conformance.gen.ts` byte-identical on a second run (sorted lines) |
-  | TC-1.4-4 | the conformance test with `KNOWN_DIFFERENCES` emptied | fails naming `Page` (edit undone) |
+  | TC-1.4-3 | the conformance test on the toy | every shared name of the re-exported files but `Page` checked equal (the count recorded in the PR); `Page` reported as known; `conformance.gen.ts` byte-identical on a second run (sorted lines). Superseded by TC-1.4d-4 (DD-9): no known difference, `Grant` and `GrantSet` one way |
+  | TC-1.4-4 | the conformance test with `KNOWN_DIFFERENCES` emptied | fails naming `Page` (edit undone). Superseded by TC-1.4d-5 (DD-9): the stale check is proved on `ONE_WAY` |
   | TC-1.4-5 | `PATH` without `node`/`npx` | fails "install Node 20 or later" |
   | TC-1.4-6 | `OPENAPI_FETCH_PIN` set to `0.0.0` | `test_client_pin.py` fails naming both versions (edit undone) |
   | TC-1.4-7 | `make typecheck-ts` | passes; `rp_client.ts` not in its file list |
@@ -258,7 +258,12 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
   | TC-2.3-7 | only when search is on `develop` (DD-2): three matching books, search with `limit=2`, then with `offset` the first page's `next_offset` | pages of 2 and 1; no `next_offset` on the last |
 
-- [ ] 2.4 Docs ([D-8](design.md#d-8)). Layer: docs. Files: new
+- [ ] 2.4 Docs ([D-8](design.md#d-8); stage 1's review W-4 and S-6). Also, from stage 1:
+  `architecture/generation.adoc` (`:312` the TypeScript step row: the one-value literal and
+  `rp_client.ts`; `:319` `components.py`: `Any` unconstrained, a required bookkeeping slot shown,
+  abstract components open; move `:page-checked:`), and the description of the `version` slot in
+  `rdf_persistence/model/rp_core.yaml:182-183` ("no domain class carries it" is no longer true of
+  the served `PrefixEntry`; `make generate`). Why: stage 1 changed what both describe (DD-9). Layer: docs. Files: new
   `docs/modules/ROOT/pages/howto/typescript-client.adoc`, `reference/typescript.adoc`;
   `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`; the nav; CHANGELOG. New pages
   carry `:page-quadrant:` and `:page-checked:`; edited pages move `:page-checked:`. Accept: `make
