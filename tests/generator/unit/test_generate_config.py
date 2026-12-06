@@ -340,6 +340,45 @@ def test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries(
     assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project file"
 
 
+def _packaged(*entries: tuple[str, str]) -> str:
+    """A table of entries: (schema, package)."""
+    return "".join(
+        f'\n[[tool.rp-generate]]\nschema = "{schema}"\npackage = "{package}"\n'
+        for schema, package in entries
+    )
+
+
+SHARED_PACKAGE_CASES = [
+    pytest.param(
+        _packaged(("a.yaml", "app.a.generated"), ("b.yaml", "app.b.generated")),
+        None,
+        id="different-packages",
+    ),
+    pytest.param(
+        _packaged(("a.yaml", "app.shared.generated"), ("b.yaml", "app.shared.generated")),
+        ["app.shared.generated", "a.yaml", "b.yaml"],
+        id="same-package",
+    ),
+]
+
+
+@pytest.mark.spec("rp-generation", "The toolkit's TypeScript has one owner in a project")
+@pytest.mark.parametrize(("toml", "words"), SHARED_PACKAGE_CASES)
+def test_two_entries_naming_one_package_are_refused_before_any_step(
+    tmp_path: Path, toml: str, words: list[str] | None
+) -> None:
+    """#760: both would write the one package's rp-manifest.json."""
+    if words is None:
+        assert len(read(tmp_path, toml)) == 2, "a valid table was not read"
+        return
+    with pytest.raises(ConfigError) as refused:
+        read(tmp_path, toml)
+    message = str(refused.value)
+    for word in words:
+        assert word in message, f"the refusal lacks {word!r}: {message}"
+    assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project file"
+
+
 def _client_entries(*entries: tuple[str, str | None, bool, bool]) -> str:
     """Entries: (schema, typescript folder or None, owns the toolkit's TypeScript, has the key)."""
     return "".join(

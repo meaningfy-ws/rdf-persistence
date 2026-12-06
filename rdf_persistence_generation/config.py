@@ -215,6 +215,18 @@ def _refuse_shared_folder(writers: list[GenerationTarget], project: Path) -> Non
             )
 
 
+def _refuse_shared_package(targets: list[GenerationTarget], project: Path) -> None:
+    """No two entries name the same package: they would write one ``rp-manifest.json``."""
+    by_package: dict[str, list[str]] = {}
+    for target in targets:
+        by_package.setdefault(target.package, []).append(target.schema_file)
+    for package, names in by_package.items():
+        if len(names) > 1:
+            raise ConfigError(
+                f"{', '.join(names)} name the same package {package} in {project}: give each its own"
+            )
+
+
 def _toml_entries(project: Path, given: dict[str, str]) -> list[GenerationTarget]:
     """The targets of ``project``'s table, each row validated with the flags laid over it."""
     table = (
@@ -235,6 +247,7 @@ def _toml_entries(project: Path, given: dict[str, str]) -> list[GenerationTarget
         raise ConfigError(f"{project}: invalid entry: {_problems(error)}") from error
     _refuse_toolkit_owner(targets, project)
     _refuse_client_owner(targets, project)
+    _refuse_shared_package(targets, project)
     return targets
 
 

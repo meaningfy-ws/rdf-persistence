@@ -909,7 +909,7 @@ def test_the_boundary_step_passes_a_technical_target_in_the_api_entrypoints_gene
 PYPROJECT = REPO / "pyproject.toml"
 ACCESS_SERVICES_SCHEMA = "rdf_persistence/model/technical/access/rp_access_callers.yaml"
 ACCESS_SERVICES_PACKAGE = "rdf_persistence.access.adapters.generated.callers"
-WRONG_FOLDER = "rdf_persistence.access.domain.generated"
+WRONG_FOLDER = "rdf_persistence.access.domain.generated.callers"
 
 
 def toolkit_targets_from(project: Path) -> list[GenerationTarget]:

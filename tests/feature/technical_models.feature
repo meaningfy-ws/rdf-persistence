@@ -28,7 +28,7 @@ Feature: Technical models are kept apart from the domain
 
   # spec: rp-generation / a domain module in a technical target
   Scenario: A technical layer refuses a domain module
-    Given a copy of the toy library whose package is "tests.fixtures.library.services.generated"
+    Given a copy of the toy library whose package is "tests.fixtures.library.services.generated.library"
     When the models are generated
     Then generation fails
     And it names the package

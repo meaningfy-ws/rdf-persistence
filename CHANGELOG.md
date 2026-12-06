@@ -108,6 +108,10 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
   short page that carried no `next_cursor`, with no error and `total` still right. It hit summary
   listings since their cursor came, and full-body listings once they page by cursor. A summary item
   now reads its types and summary predicates from every visible aggregate graph of its root.
+- `rp-generate` refuses two `[[tool.rp-generate]]` entries that name the same `package` before
+  any step runs, naming the package, both schema files and the project file. They used to
+  overwrite each other's `rp-manifest.json` and fail later with an unrelated missing-module
+  error (#760).
 
 ## [0.37.0] - 2026-12-07
 
