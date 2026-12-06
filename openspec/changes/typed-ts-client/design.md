@@ -518,6 +518,23 @@ G-6 extended: `components.py` (321 lines, over the default 300) and `extensions/
 (607, over 594) grew in this stage too (1.2, 1.4d, G-1); their ceilings are raised with the reason,
 since splitting the generator modules is outside the stage.
 
+`make check-all` on the branch rebased onto `d2a87a66c` (#904, #906): quality, examples, unit and
+feature lanes green (11861 and 404 passed); the generator lane, which the two earlier runs never
+reached, failed 2. Accepted, both stale since task 1.4a set the key on the toy and missed by
+"Tests moved or rewritten":
+
+- **G-9:** `tests/generator/integration/test_stale_toolkit_typescript.py::test_the_old_toolkit_copy_is_removed_once_the_toolkit_has_an_owner`
+  copies the toy and removes its toolkit owner to simulate an older project; the key left on the
+  domain entry is then refused (D-2, off the owner). Its setup drops `typescript-client` with the
+  owner: a project before the owner had no key.
+- **G-10:** `tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before`
+  (TC-1.1-7): its toy row expects `typescript_client` `True` on the domain entry (the toy sets it
+  since 1.4a) and every other field as before; the examples remain the projects without the key.
+
+`make check-map CHANGE=typed-ts-client` lists 7 ADDED scenarios with no test, all stage 2's run
+scenarios (version rules, refusals, five books in pages of two, files, dumps, assignees, comments);
+every stage 1 scenario has its test. The check passes at stage 2's close.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each
