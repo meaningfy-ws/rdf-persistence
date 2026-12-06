@@ -274,7 +274,10 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
 [#reindex]
 * *Re-index GitNexus per stage, not per commit:* at the start of each stage, and again before an
   impact check on symbols an earlier task of the stage added or moved:
-  `make reindex` (≈ 20 s). Per-commit runs cost 151
+  `make reindex`. Before the stage's last commit, `detect_changes` needs only the graph (symbols,
+  calls, flows): run `make reindex-graph`, which skips the embeddings phase (the slow part, about
+  6 minutes of a full run on a loaded machine) and keeps the stored embeddings. Embeddings serve
+  the `query` tool's search by meaning, used when exploring. Per-commit runs cost 151
   re-indexes for 298 commits. If it errors (developer, 2026-11-09), do not retry or investigate:
   run `gitnexus clean --force`, then `gitnexus analyze --embeddings --force --skip-agents-md
   --skip-skills` (≈ 4 min, in the background), then revert anything it wrote to `AGENTS.md`,
