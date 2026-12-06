@@ -118,6 +118,14 @@ tests/feature/test_consumer_write_rules.py::test_a_holder_the_writer_may_not_rea
 tests/feature/test_consumer_write_rules.py::test_a_rule_refuses_with_the_consumers_problem_and_names_the_holder,scenario,rp-service-api,A consumer rule finds the aggregates that hold a value,another aggregate holds the value,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_rule_under_unit_test_with_the_testkits_reader,scenario,rp-testkit,A rule is unit-tested with the testkit's reader,a rule under unit test,high,marker
 tests/feature/test_consumer_write_rules.py::test_a_stale_ifmatch_is_a_conflict_before_any_rule_reads_the_stored_book,scenario,rp-aggregate-store,Stale writes are refused,a stale replace meets a rule that would refuse,high,marker
+tests/feature/test_core_enforcement.py::test_a_cascade_under_a_prohibition,scenario,rp-access,Access is checked below every surface,a cascade under a Prohibition,high,marker
+tests/feature/test_core_enforcement.py::test_a_handler_acting_for_a_reader_cannot_create,scenario,rp-access,Access is checked below every surface,a handler acting for a reader cannot create,high,marker
+tests/feature/test_core_enforcement.py::test_a_hidden_book_through_a_callers_session,scenario,rp-aggregate-store,find filters through references,a hidden book through a caller's session,high,marker
+tests/feature/test_core_enforcement.py::test_a_listing_through_a_checked_session,scenario,rp-access,Access is checked below every surface,a listing through a checked session,high,marker
+tests/feature/test_core_enforcement.py::test_a_reviewer_still_comments,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
+tests/feature/test_core_enforcement.py::test_a_surface_without_a_route,scenario,rp-service-api,Every surface reads and writes through a checked session,a surface without a route,high,marker
+tests/feature/test_core_enforcement.py::test_system_reach,scenario,rp-access,Access is checked below every surface,system reach,high,marker
+tests/feature/test_core_enforcement.py::test_the_rest_answers_do_not_change,scenario,rp-service-api,Every surface reads and writes through a checked session,the REST answers do not change,high,marker
 tests/feature/test_decimal_numbers.py::test_a_double_written_as_a_number_or_as_text_stays_a_double,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,a number or a string written to a double slot,high,marker
 tests/feature/test_decimal_numbers.py::test_a_yesorno_value_is_not_a_double,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,a boolean written to a double slot,high,marker
 tests/feature/test_decimal_numbers.py::test_each_kind_of_decimal_number_is_shown_in_its_agreed_form,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,reading the three ranges,high,marker
