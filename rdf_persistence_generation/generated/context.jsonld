@@ -781,6 +781,9 @@
       "typescript": {
          "@id": "typescriptFolder"
       },
+      "typescript_client": {
+         "@id": "typescriptClient"
+      },
       "uml_alias": {
          "@id": "umlAlias"
       },

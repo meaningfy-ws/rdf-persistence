@@ -860,6 +860,7 @@ tests/generator/unit/test_generate_config.py::test_a_bad_regenerate_command_name
 tests/generator/unit/test_generate_config.py::test_a_flag_overrides_the_only_entry,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_with_several_entries_is_an_error_naming_it,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_kind_spelt_target_kind_is_refused_naming_the_key,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
+tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before,requirement,rp-generation,"no key, no change",,high,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_spelt_with_an_underscore_is_refused_naming_the_key,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_blank_multiline_or_backticked_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_not_a_string_is_an_error_naming_the_toml_key,capability,rp-generation,,,medium,marker
@@ -877,6 +878,7 @@ tests/generator/unit/test_generate_config.py::test_schema_is_an_alias_and_kind_i
 tests/generator/unit/test_generate_config.py::test_t13_docs_is_read_from_its_toml_key,scenario,rp-generation,Each artefact goes to its declared place,the reference fragments from the table,medium,marker; part
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_sets_the_docs_folder_of_the_only_entry,scenario,rp-generation,Each artefact goes to its declared place,the docs flag,high,marker
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
+tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,requirement,rp-generation,the key on the wrong entry,,high,marker
 tests/generator/unit/test_generate_config.py::test_the_components_are_written_unless_an_entry_switches_them_off,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_flag_is_refused_by_the_parser,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not_a_flag,capability,rp-generation,,,medium,marker

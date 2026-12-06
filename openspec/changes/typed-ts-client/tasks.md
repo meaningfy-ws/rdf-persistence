@@ -62,7 +62,7 @@ assertion.
 Wave A: 1.1, then 1.2 (both generator inputs). Wave B: 1.3 (no shared file with wave A; may run
 beside it). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The key and its refusals ([D-2](design.md#d-2), DEC-2). Layer: generator (config).
+- [x] 1.1 The key and its refusals ([D-2](design.md#d-2), DEC-2). Layer: generator (config).
   Files: `rdf_persistence_generation/model/rp_generation.yaml` (slot `typescript_client`),
   `config.py` (`_refuse_client_owner`), the generated config; tests in
   `tests/generator/unit/test_generate_config.py` (unit). Own worktree, `make generate`. Test first:

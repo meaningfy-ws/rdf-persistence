@@ -340,6 +340,133 @@ def test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries(
     assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project file"
 
 
+def _client_entries(*entries: tuple[str, str | None, bool, bool]) -> str:
+    """Entries: (schema, typescript folder or None, owns the toolkit's TypeScript, has the key)."""
+    return "".join(
+        _entries((schema, folder, owns)) + ("typescript-client = true\n" if client else "")
+        for schema, folder, owns, client in entries
+    )
+
+
+# typed-ts-client D-2: (table, the words the refusal holds or None when valid, the entries that read True).
+CLIENT_KEY_CASES = [
+    pytest.param(
+        _client_entries(("a.yaml", "web/a", False, True)), None, ["a.yaml"], id="TC-1.1-1-one-entry"
+    ),
+    pytest.param(
+        _client_entries(("a.yaml", None, False, True)),
+        ["a.yaml: typescript-client needs typescript on the same [[tool.rp-generate]] entry in"],
+        [],
+        id="TC-1.1-2-no-typescript",
+    ),
+    pytest.param(
+        _client_entries(("a.yaml", "web/a", True, False), ("b.yaml", "web/b", False, True)),
+        [
+            "b.yaml: typescript-client goes on the entry with toolkit-typescript = true in",
+            "whose folder holds rp_service.ts",
+        ],
+        [],
+        id="TC-1.1-3-key-off-the-owner",
+    ),
+    pytest.param(
+        _client_entries(("a.yaml", "web/a", True, True), ("b.yaml", "web/b", False, False)),
+        None,
+        ["a.yaml"],
+        id="TC-1.1-4-key-on-the-owner",
+    ),
+    pytest.param(
+        _client_entries(
+            ("a.yaml", "web/a", True, True),
+            ("b.yaml", "web/b", False, True),
+            ("c.yaml", "web/c", False, False),
+        ),
+        ["typescript-client is set on a.yaml, b.yaml in", "set it on one"],
+        [],
+        id="TC-1.1-5-key-on-two",
+    ),
+    pytest.param(
+        _client_entries(("a.yaml", "web/a", True, False), ("b.yaml", "web/b", False, False)),
+        None,
+        [],
+        id="TC-1.1-6-no-key",
+    ),
+]
+
+
+@pytest.mark.spec("rp-generation", "the key on the wrong entry")
+@pytest.mark.parametrize(("toml", "words", "keyed"), CLIENT_KEY_CASES)
+def test_the_client_key_is_checked_across_entries(
+    tmp_path: Path, toml: str, words: list[str] | None, keyed: list[str]
+) -> None:
+    if words is not None:
+        with pytest.raises(ConfigError) as refused:
+            read(tmp_path, toml)
+        message = str(refused.value)
+        for word in words:
+            assert word in message, f"the refusal lacks {word!r}: {message}"
+        assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project"
+        return
+    targets = read(tmp_path, toml)
+    assert [t.schema_file for t in targets if t.typescript_client] == keyed, (
+        "the key read on the wrong entries"
+    )
+
+
+# What read_targets gave before the key existed: each target's non-default fields.
+BEFORE_THE_KEY = {
+    "tests/fixtures/library/pyproject.toml": [
+        {
+            "schema_file": "library.yaml",
+            "package": "tests.fixtures.library.domain.generated",
+            "python": "domain/generated",
+            "typescript": "web/src/domain/generated",
+            "toolkit_typescript": True,
+            "diagrams": "domain/generated/diagrams",
+            "docs": "domain/generated/docs",
+            "migrations": "migrations",
+        },
+        {
+            "schema_file": "values/loan_checks.yaml",
+            "package": "tests.fixtures.library.domain.generated.values",
+            "python": "domain/generated/values",
+            "typescript": "web/src/domain/generated/values",
+            "openapi": False,
+        },
+        {
+            "schema_file": "services/loan_checks_response.yaml",
+            "package": "tests.fixtures.library.services.generated",
+            "python": "services/generated",
+            "typescript": "web/src/services/generated",
+            "openapi": False,
+        },
+    ],
+    "examples/toy-library/pyproject.toml": [
+        {
+            "schema_file": "models/library.yaml",
+            "package": "library.domain.generated",
+            "migrations": "migrations",
+        },
+    ],
+    "examples/first-api/pyproject.toml": [
+        {
+            "schema_file": "models/library.yaml",
+            "package": "library.domain.generated",
+            "migrations": "migrations",
+        },
+    ],
+}
+
+
+@pytest.mark.spec("rp-generation", "no key, no change")
+@pytest.mark.parametrize("project", list(BEFORE_THE_KEY))
+def test_a_project_without_the_key_reads_as_before(project: str) -> None:
+    """TC-1.1-7 (DD-5): the toy's and the examples' targets are unchanged; the key is False."""
+    targets = read_targets(Path(__file__).parents[3] / project)
+    dumps = [t.model_dump(exclude_defaults=True, by_alias=False) for t in targets]
+    assert dumps == BEFORE_THE_KEY[project], "a target differs from what was read before the key"
+    assert not any(t.typescript_client for t in targets), "the key is set where none sets it"
+
+
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", "the docs flag")
 def test_t13_docs_out_sets_the_docs_folder_of_the_only_entry(tmp_path: Path) -> None:
     (target,) = read(tmp_path, SINGLE, "--docs-out", "pages")
