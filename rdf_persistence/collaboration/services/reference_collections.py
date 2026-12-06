@@ -244,7 +244,7 @@ class ReferenceCollections:
         self._require_collections()
         self._require_aggregate(collection)
         self._policy.decide(self._caller, self._access, collection, Action.DELETE)
-        stored = await self._collection(collection)
+        stored = await self._stored_collection(collection)
         self._require_served(collection, stored)
         found_named, found_ruled = await self._direct(collection, stored)
         # a rule member the caller may not read is no member for it: not deleted, and no refusal that
@@ -490,7 +490,13 @@ class ReferenceCollections:
         return named, matched - named
 
     async def _collection(self, iri: str) -> ReferenceCollection:
+        """The collection as the caller sees it: a ``members`` read, so a slot it may not read is empty."""
         graph, _, _ = await self._session.get_graph(iri)
+        return self._decoded(iri, graph)
+
+    async def _stored_collection(self, iri: str) -> ReferenceCollection:
+        """The collection as stored: the cascade must reach every member, whatever the caller may read."""
+        graph, _, _ = await self._session.stored_graph(iri)
         return self._decoded(iri, graph)
 
     def _decoded(self, iri: str, graph: Graph) -> ReferenceCollection:

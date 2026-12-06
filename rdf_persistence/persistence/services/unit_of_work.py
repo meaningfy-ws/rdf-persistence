@@ -187,7 +187,7 @@ class UnitOfWork:
         if iri in self._removed or iri in self._versions:
             return None
         try:
-            stored, graph_iri, version = await self._session.get_graph(iri)
+            stored, graph_iri, version = await self._session.stored_graph(iri)
         except NotFound:
             return None
         written = self._mapper.to_graph(self._objects[iri])
