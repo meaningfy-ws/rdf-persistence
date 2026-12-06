@@ -142,8 +142,25 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4-9 | `make client-deps` twice, lock unchanged | the second run does not call `npm ci` |
   | TC-1.4-10 | `test_lanes.py` with `test-client` in `LANES` and `QUEUED_LANES` | `test_lane_selection_excludes_quarantine[test-client]` and `test_every_queued_recipe_line_runs_pytest_through_the_queue[test-client]` pass; each fails if the recipe drops `$(NOT_QUARANTINE)` or the queue prefix (edit undone) |
   | TC-1.4-11 | `misuse.ts`: `pages` given a call whose page has `items` and `next_offset` (`SearchPage` from `paths` once the golden holds it, else a page type written in the file) | `@ts-expect-error` holds (DD-2) |
-  | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`BookSummaryPage`, an `allOf` intersection) | compiles; the yielded type is assignable to `BookSummary[]` (an assignment to a declared variable) |
+  | TC-1.4-12 | `misuse.ts`'s correct half: `pages` over `api.GET` of the books listing (`anyOf` a full page and `BookSummaryPage`) | compiles; the yielded type is assignable to `Book[] \| BookSummary[]` (an assignment to a declared variable); amended by [DD-8](design.md#delivery-decisions), green after 1.4c |
   | TC-1.4-13 | `misuse.ts`: `pages` given a call whose page has no `items` (a collection-members listing, `CollectionPage`) | `@ts-expect-error` holds |
+
+- [ ] 1.4c Listing pages on `PagePosition` ([DD-8](design.md#delivery-decisions)). Layer: library
+  model and API entrypoints, generator template. Needs 1.4a and 1.4b. Files:
+  `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml` (`PagePosition`,
+  `Page is_a: PagePosition`) and its regenerated code; `rdf_persistence/api/entrypoints/openapi.py`
+  `_page_of`; `catalogue_openapi.py` `summary_page_schema`; the template's `pages`; the golden
+  (`make refresh-served-golden`, the diff reviewed) and the toy's regenerated TypeScript;
+  `tests/client/types/misuse.ts` (TC-1.4-12's assignment). Own worktree, `make generate`. Test
+  first: TC-1.4c-1 red. Accept: table green; TC-1.4-1, -11, -12, -13 green; the conformance test
+  green with `Page` its one known difference.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.4c-1 | the served document of the toy | no listing page (the `allOf` of `_page_of` and of every `*SummaryPage`) refers to `Page`; each refers to `PagePosition` and declares its own `items` |
+  | TC-1.4c-2 | the generated Python `Page` | the same fields, required and optional, as before the change |
+  | TC-1.4c-3 | `make typecheck-client` | green: `pages` over the books listing yields `Book[] \| BookSummary[]` (TC-1.4-12); TC-1.4-11 and -13 still refused |
+  | TC-1.4c-4 | the golden's diff | only `PagePosition` added and the listing pages' `allOf` targets changed |
 
 - [ ] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
   tooling. Files: `.github/workflows/ci.yaml` (job "types", `:47-57`, gains nothing but the

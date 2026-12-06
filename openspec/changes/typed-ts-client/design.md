@@ -443,6 +443,27 @@ merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
   there meanwhile. While the machine's memory is held (2026-12-06, the coordinator), builders run
   no whole-suite collection: `make scenario-map`, `make check-map` and `make check-docs` move to
   the lead at stage close.
+- **DD-8 (owner, 2026-12-06; amends D-3's `pages` and TC-1.4-12, adds task 1.4c):** task 1.4a
+  found that `pages` types every listing's items as `Any`. Every aggregate listing answers
+  `anyOf` a full page (`allOf: [Page]` plus `items: X[]`, `openapi.py` `_page_of`) and a summary
+  page (`allOf: [Page]` plus `items: XSummary[]`, `catalogue_openapi.py` `summary_page_schema`);
+  `Page.items` is `Any[]`, so each page's `items` is `Any[] & X[]`, and openapi-fetch's `Readable`
+  (`T extends (infer E)[] ? Readable<E>[]`, openapi-typescript-helpers) keeps only `Any`. A spike
+  (`evidence/spike-pages.md`) tried four signatures: none types the items while `Page` declares
+  them. The owner chose, among shipping `Any` and typing it in stage 2, a path-keyed `pages`, and
+  changing the page model now, to change it now; then, given GitNexus's CRITICAL on `Page` (31
+  direct, 103 upstream), the narrow form: a new LinkML class `PagePosition` (`total`, `limit`,
+  `offset`, `next_cursor`; no `items`) in `rp_persistence_services.yaml`, `Page` `is_a:
+  PagePosition` with its slots and `slot_usage` unchanged, so the Python `Page` keeps every field and
+  no library code changes; `_page_of` and `summary_page_schema` build listing pages on
+  `PagePosition`, so each declares only its own `items`. The owner accepted `_page_of`'s HIGH (5
+  upstream, the router's listing routes; the edit changes only the `allOf` target). `pages` takes
+  the spike's candidate 4: generic over the page `P extends { items?: readonly unknown[];
+  next_cursor?: string; next_offset?: never }`, yielding `NonNullable<P["items"]>`, which gives
+  `Book[] | BookSummary[]` on the books listing and still refuses pages without `items` and
+  offset pages. Risk (RISK-10; the coordinator told, 2026-12-06): B6 stage 3 splits `openapi.py`
+  and records this change in its hand-over; search (`SearchPage`) will likely merge first, and
+  stage 1's rebase then builds `SearchPage` on `PagePosition` if it is `allOf: [Page]`.
 
 ## Open Questions
 
