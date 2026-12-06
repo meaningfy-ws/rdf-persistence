@@ -197,7 +197,11 @@ below say where each came from):
 - **A service agent is bounded on every verb and route** (DD-18, DD-20, 3.2). A workflow move and
   a change of assignees need `modify` in the agent's ceiling (a move with a comment also
   `annotate`); tenant creation runs through `AccessPolicy.decide_tenant_creation`;
-  `ServiceKit.require_principal` takes `agent` and holds a background job to the ceiling.
+  `ServiceKit.require_principal` takes `agent` as a required keyword and holds a background job to
+  the ceiling (DD-38): a job that forgot it would have run with the user's full rights.
+- **BREAKING (API kit)** `ServiceKit.require_principal(tenant, principal, action, *, agent)`: pass
+  the request's agent (`caller_of(request).agent`) or `None` for a job that acts for the user alone
+  (#886).
   `AccessPolicy` also gained `within_ceiling`, `from_rules`, `with_rules`, `with_iris`,
   `from_document` and `prohibits`; it takes its `AccessRules` injected (DD-21).
 - **More of the shapes are generated models** (P-0007, DD-19, DD-25, 2.0c): `Visibility`,
@@ -296,8 +300,8 @@ What was built against this shape (P-0004), stage by stage; rolling, one row per
 | 2 the check in the session | #883 | 2.0a to 2.0e the review warnings of stage 1; 2.1 `ScopeGuard`, `GuardedCatalogue`, `require_commit` before the update; 2.2 `CallerGuard`; 2.3 the `guard` keyword on every session opener; 2.4 `caller_session`, `checked_session`, trusted blocks for the verbs and observers, the checked bus; 2.5 `core_enforcement.feature`; 2.6 the gates | the cascade is not checked as a root: only an explicit Prohibition of `delete` refuses a cascaded part (DD-31, DD-32, supersedes DD-22); `CommitChange` and `ChangeKind` are LinkML (DD-25); `GuardedCatalogue` covers `page` and `lookup` too (DD-27); a guarded listing needs the right to read the tenant (DD-36); no size ceiling rose, blocks moved into parts (DD-30); no coordinator, the lead merged on green local gates (DD-33, DD-37) |
 | 3 conditions, agents and the stream | #886 | 3.1 the `assignee` condition end to end (`assignee_condition.feature`); 3.2 the service agent end to end, `require_principal` takes `agent` as a required keyword (DD-38, breaking), the Zitadel evidence; 3.3 the stream's promises pinned (`event_stream_access.feature`, `test_events_route.py`); 3.4 the docs, with a new how-to for a new surface; a text lookup refused like a listing; the observer-queued command pinned | `Assignments` and `Discussion` count no relation role (DD-35); the stream's promises are stated and pinned by tests (3.3); 3.5 the close is the lead's |
 
-Open when this table was written: stage 3's PR number and its merge (task 3.5), the owner message
-(4.1) and the hand-off of `fine-grained-access` and `graphql-read-api` (4.2).
+Closed after the table was written: 3.5 (#886 merged), 4.1 (the note handed to the owner, who
+passes it on), 4.2 (#887), the archive (#890).
 
 ### Spec deltas, checked against the code
 
@@ -330,9 +334,10 @@ Every scenario has a test row. Four statements were false or missing and were co
 - **Splitting `access/services/access.py`.** The file stays whole and its size ceiling rose to 475
   (DD-15) and 1.4 lowered it to 462; the access-record loading would touch 15 importers, the public surface
   and the generated reference, so it is its own small change (P-0059).
-- **`fine-grained-access` and `graphql-read-api`.** Reshaped by their owners' changes, not here
-  (DEC-10; tasks 4.2): `readable_slots` still answers "every slot", and the GraphQL surface moves
-  onto `kit.caller_session` in B9.
+- **`fine-grained-access` and the GraphQL surface.** Reshaped by their owners' changes, not here
+  (DEC-10; task 4.2, #887): `readable_slots` still answers "every slot", and the GraphQL surface
+  moves onto `kit.caller_session` in B9 (`gated-sparql-graphql`, which superseded
+  `graphql-read-api`).
 - **Checking the session's raw SPARQL paths.** As the rabbit-hole said: they stay unchecked and
   named, and `load_graph`, `mark_relayed` and `mark_failed` on a caller's session are reachable
   from consumer code only (DD-34, in the docs).
@@ -340,11 +345,18 @@ Every scenario has a test row. Four statements were false or missing and were co
   B8's work handle keeps a session across calls.
 - **Whether MWBv2 opens sessions directly** (review Q-25): unverified, it decides the consumer
   impact's weight.
-- **Open decision of B4 DEC-7** (#864): keep `Session.add_graph`, `replace_graph` and `remove` as
-  shorthands or deprecate them. The check does not depend on it; the lead's lean is to keep them.
-- **Under the floor, for the epic-end review:** a part re-pointed to a whole the caller may delete
-  is deleted with it (DD-34 L1-W1); Prohibition matching belongs in `AccessRules` (L23-S5); the
-  collection-rule count oracle, which was there before.
+- **The epic-end review's findings left under the floor** (DD-38), each filed:
+  - a part re-pointed to a whole the caller may delete is deleted with it (L1-W1): #887, with
+    `fine-grained-access`;
+  - the assignee relation decided in one place: #892;
+  - the rule table handed out without the ceiling (`kit.rules`): #894;
+  - a fence against system-reach sessions for a caller's data: #895;
+  - Prohibition matching in one place (L23-S5): #896;
+  - the small test debts, including the e2e agent-token test unrun since its fix: #897;
+  - the collection-rule count oracle, which was there before.
+
+B4 DEC-7 (#864), open when the table was written, is decided: the session's write shorthands stay
+(DD-39).
 
 "Three stages, one PR each" (Appetite) became six PRs: stage 1
 split in two (DD-1), one critical fix (DD-20) and one hand-over page.
