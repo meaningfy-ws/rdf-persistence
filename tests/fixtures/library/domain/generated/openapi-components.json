@@ -1578,7 +1578,6 @@
       "type": "object"
     },
     "Format": {
-      "additionalProperties": false,
       "description": "A format a book is published in; abstract, so a part is always one of its kinds.",
       "properties": {
         "description": {
@@ -1607,7 +1606,6 @@
       "type": "object"
     },
     "FormatWrite": {
-      "additionalProperties": false,
       "description": "A format a book is published in; abstract, so a part is always one of its kinds.",
       "properties": {
         "description": {
@@ -1829,7 +1827,6 @@
       "type": "object"
     },
     "LendingItem": {
-      "additionalProperties": false,
       "description": "Something the library lends; an abstract aggregate root, so a loan points at any of its kinds by IRI.",
       "properties": {
         "id": {
@@ -3194,7 +3191,6 @@
       "type": "string"
     },
     "Rule": {
-      "additionalProperties": false,
       "description": "An ODRL rule that gives an assignee a ruling on an action over a target.",
       "properties": {
         "action": {

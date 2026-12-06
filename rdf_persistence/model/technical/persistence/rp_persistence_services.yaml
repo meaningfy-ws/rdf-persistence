@@ -29,6 +29,7 @@ classes:
     title: Page position
     description: The position of one page in the whole listing, without its items.
     class_uri: rp:PagePosition
+    abstract: true
     slots:
       - total
       - limit

@@ -535,7 +535,6 @@
       "type": "object"
     },
     "PagePosition": {
-      "additionalProperties": false,
       "description": "The position of one page in the whole listing, without its items.",
       "properties": {
         "limit": {

@@ -306,6 +306,47 @@ def test_a_class_with_its_own_type_slot_keeps_its_definition(tmp_path: Path) -> 
     assert "Its own kind." in prop.get("description", ""), "its own description stays"
 
 
+ABSTRACT_SCHEMA = """
+id: https://example.org/ns/shapes
+name: shapes
+title: Shapes
+description: An abstract base and a concrete subclass.
+prefixes: {v: "https://example.org/ns/v#", linkml: "https://w3id.org/linkml/"}
+default_prefix: v
+default_range: string
+imports: [linkml:types]
+classes:
+  Base:
+    title: Base
+    description: An abstract base.
+    abstract: true
+    slots: [id]
+  Concrete:
+    title: Concrete
+    description: A concrete subclass.
+    is_a: Base
+    slots: [extra]
+slots:
+  id: {title: Id, description: The id., identifier: true, range: string}
+  extra: {title: Extra, description: Extra., range: string}
+"""
+
+
+@pytest.mark.parametrize(
+    ("name", "closed"),
+    [("Base", False), ("Concrete", True)],
+    ids=["abstract-is-open", "concrete-is-closed"],
+)
+def test_only_an_abstract_class_component_is_open(tmp_path: Path, name: str, closed: bool) -> None:
+    """typed-ts-client G-1: a subclass adds slots, so ``allOf: [Base]`` needs the base left open."""
+    (tmp_path / "shapes.yaml").write_text(ABSTRACT_SCHEMA, encoding="utf-8")
+    [file] = render(tmp_path / "shapes.yaml")
+    component = json.loads(file.text)["schemas"][name]
+    assert (component.get("additionalProperties") is False) is closed, (
+        f"{name} is {'closed' if closed else 'open'}"
+    )
+
+
 # --- decimal and float are strings, double a number (langstring-support PD-8) ---------------------
 
 MEASURES = Path(__file__).parents[2] / "fixtures" / "measures" / "measures.yaml"

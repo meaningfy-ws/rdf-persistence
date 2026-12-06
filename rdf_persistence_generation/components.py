@@ -160,6 +160,19 @@ def _shown_properties(
     return shown
 
 
+CLOSED_KEYS = frozenset({"additionalProperties"})  # what closes a definition to other properties
+
+
+def _open_when_abstract(view: SchemaView, name: str, definition: JsonSchema) -> JsonSchema:
+    """An abstract class's definition without ``additionalProperties: false``.
+
+    A subclass adds slots, so ``allOf: [Base]`` must not refuse them (typed-ts-client G-1).
+    """
+    if not view.get_class(name).abstract:
+        return definition
+    return {key: value for key, value in definition.items() if key not in CLOSED_KEYS}
+
+
 def _trimmed(view: SchemaView, name: str, definition: JsonSchema) -> JsonSchema:
     """The definition without the slots the API does not show, its identifier read-only.
 
@@ -179,7 +192,7 @@ def _trimmed(view: SchemaView, name: str, definition: JsonSchema) -> JsonSchema:
         trimmed["required"] = required
     else:
         trimmed.pop("required", None)
-    return trimmed
+    return _open_when_abstract(view, name, trimmed)
 
 
 def _retargeted(node: Any) -> Any:

@@ -511,6 +511,13 @@ merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
   packages, never a model.
 - **G-8 (theme layout):** `rdf_persistence.api.entrypoints.openapi_dump` gets its row in `LAYOUT`.
 
+Fix pass, as delivered (lead's decisions): G-1's rule opens every abstract class's component, so
+the toy's `Format`, `FormatWrite`, `LendingItem` and `Rule` open too (an abstract class is never
+sent as itself, only as a base whose subclasses add properties); the lead kept the general rule.
+G-6 extended: `components.py` (321 lines, over the default 300) and `extensions/typescript.py`
+(607, over 594) grew in this stage too (1.2, 1.4d, G-1); their ceilings are raised with the reason,
+since splitting the generator modules is outside the stage.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

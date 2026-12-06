@@ -25757,7 +25757,6 @@
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "title": "Format (write)",
         "description": "A format a book is published in; abstract, so a part is always one of its kinds."
@@ -26746,7 +26745,6 @@
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "total",

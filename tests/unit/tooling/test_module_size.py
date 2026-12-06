@@ -24,7 +24,7 @@ LIMIT: Final = 300
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
     "rdf_persistence/api/entrypoints/kit.py": 561,  # split-the-api-kit stage 2: the face of its parts (D-2)
-    "rdf_persistence/api/entrypoints/openapi.py": 984,
+    "rdf_persistence/api/entrypoints/openapi.py": 987,  # +3 typed-ts-client stage 1 (PagePosition); B6 stage 3 splits it
     "rdf_persistence/api/entrypoints/problems.py": 385,
     "rdf_persistence/api/entrypoints/router.py": 1174,
     "rdf_persistence/api/entrypoints/service.py": 315,
@@ -53,9 +53,10 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/checks/hard.py": 678,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
-    "rdf_persistence_generation/extensions/typescript.py": 594,
+    "rdf_persistence_generation/components.py": 321,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components)
+    "rdf_persistence_generation/extensions/typescript.py": 607,  # +13 typed-ts-client stage 1 (the client file, the one-value literal)
     "rdf_persistence_generation/lock.py": 321,
-    "rdf_persistence_generation/steps.py": 334,  # +17 generator-boundary stage 2: the policy step
+    "rdf_persistence_generation/steps.py": 336,  # +17 generator-boundary stage 2: the policy step; +2 typed-ts-client stage 1 (the client file)
 }
 EXEMPT: Final[Mapping[str, str]] = {
     "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",

@@ -506,6 +506,7 @@ tests/generator/unit/test_boundary_check.py::test_the_toolkits_own_schemas_pass,
 tests/generator/unit/test_boundary_check.py::test_the_toy_generates_a_frame_for_each_activity_class,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_boundary_check.py::test_the_toy_library_passes,requirement,rp-generation,Generation fails on boundary violations,,high,marker
 tests/generator/unit/test_check_problem_replaced.py::test_a_check_problem_replaced_keeps_what_it_does_not_name,capability,rp-generation,,,medium,marker
+tests/generator/unit/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_makes_the_merge_raise_naming_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
 tests/generator/unit/test_components_served.py::test_a_class_declared_by_two_served_schemas_stays_in_both_files,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
 tests/generator/unit/test_components_served.py::test_a_served_schema_listed_before_the_one_it_imports_is_an_error_naming_both,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
@@ -1153,6 +1154,7 @@ tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_
 tests/generator/unit/test_openapi_components.py::test_every_class_of_the_schema_has_a_component_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_schema_lists_an_optional_type_property,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_no_bookkeeping_slot_is_in_any_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_openapi_components.py::test_only_an_abstract_class_component_is_open,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_the_any_component_is_an_unconstrained_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_identifier_is_read_only_because_the_service_assigns_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -7341,7 +7343,6 @@ tests/unit/tooling/test_ci_workflows.py::test_the_nightly_shards_every_lane_and_
 tests/unit/tooling/test_ci_workflows.py::test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,the nightly refreshes the durations,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_pr_gate_ignores_the_spine_and_never_code,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the spine and the code,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
-tests/unit/tooling/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/unit/tooling/test_container_selection.py::test_a_generator_folder_stamps_its_test_type_and_containers,requirement,rp-generation,The generator has its own test pyramid,,high,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_its_name_or_its_type_and_never_an_address,scenario,rp-developer-checks,The generated reference is fresh,two runs give one text,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_written_as_text,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
