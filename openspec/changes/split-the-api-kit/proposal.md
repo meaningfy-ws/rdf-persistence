@@ -244,3 +244,13 @@ B7 (typed TypeScript client) needs B6: every route in the OpenAPI.
 The first consumer: unchanged at the root and on every kit method; a deep import of a moved name
 changes one line (RISK-1); a route of its own at a new toolkit path stops start-up until it declines
 the family or drops the route (DEC-12, RISK-4).
+
+## Reconciliation
+
+Rolling, one row per stage (P-0060); final at the last merge (P-0004).
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 `Documents` | #902 | `documents.py` a face over seven parts; the OpenAPI snapshot is the existing served golden (DD-5) | `double_values.py` added by D-1's fallback (DD-7); the parts read a frozen scope, so an instance override of a public method no longer reaches them (DD-8) |
+| 2 `ServiceKit` | #906 | `kit.py` a face over eight parts (561 lines); the parts test (D-5); the 32 attributes pinned | `kit_arguments.py` added (DD-10); B5's `CallerSessions` stays on the face (DD-9); D-2's docstring fallback with full-path pointers and the restore's trust warning kept (DD-12); the overrides still reach the parts |
+| 3 to 5 | | | |
