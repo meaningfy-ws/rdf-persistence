@@ -234,6 +234,14 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   homes; tell B6's lead before its stage 2 brief.
 - [ ] Case folding beyond ASCII and accented Latin on Fuseki against rdflib (RISK-2): if a
   disagreement is reported.
+- [ ] Re-map the three input-rule tests of `tests/unit/api/test_searches.py` (text and word
+  count, the type refusal, the limit and offset ranges) from "paged within the window" to the
+  rp-service-api scenarios "a window too deep" and "not a language tag", in task 2.1. Why: the map
+  should say paging is proven by paging tests (DD-7 F-1.3).
+- [ ] One rows builder shared by `Lookups` and `Searches`, and a public `labels_key(rows)` in
+  `lookup_query.py` in place of the private `_key` and `_label` imports, when B6 moves lookup (lookup
+  is a no-go here). Why: `Searches._iri` and `_rows` repeat lookup's, and `search_query.py` reaches
+  into lookup's private helpers (DD-4 (1), DD-7 F-1.5, F-1.6).
 
 ## Roadmap
 

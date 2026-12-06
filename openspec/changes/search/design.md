@@ -402,3 +402,29 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   `persistence.services.search_query`; (4) PD-1's test assumed `Book` has no `description`
   `slot_usage`; task 1.1 authors one (D-1), so the test now asserts that slot_usage holds only the
   authored `rp_search` annotation, nothing a default added. Its intent is kept.
+  The second full gates (`05d0af7a1`: unit and feature lanes green, `make test-containers` green)
+  stopped at the generator lane, 6 failed, again task 1.1's follow-ons: (5) `rp_search` gets the
+  `BOOLEAN` allowed-value rule beside `rp_lookup` (`checks/hard.py:131`, a generator input:
+  `make generate`; `hard.py`'s ceiling moves to its new count); (6) the asciidoc test of `Book`'s
+  slots and (7) the served TypeScript golden take the new mark (`make refresh-served-golden`, diff
+  reviewed: `rp_search` only); (8) the lock planted-fault tests merge into `Book`'s existing
+  `slot_usage`, as task 1.1's `_plant` does in `test_listing_marks.py`.
+- **DD-6 Stage 1 review set** (lead). One grouped L2+L3 pass per stage and the full review once at
+  the epic's end, by this repository's rule P-0005 (`develop/agents.adoc#challenge`), which
+  overrides `epic-delivery`'s MEDIUM default of two grouped runs; then the checker.
+- **DD-7 Stage 1 review findings** (lead; `result: stage=1 role=reviewer lens=L2+L3 findings=6`).
+  Accepted, re-labelled Critical: **F-1.2** (reviewer W2, `api/services/search.py:114`) at the
+  window's edge `next_offset` pointed to a page the service refuses (`offset=980, limit=20` with a
+  1,001st hit answered `next_offset=1000`, whose request is a `BadQuery`). Reason for the re-label:
+  a wrong answer, since a client following the answer's own `next_offset` is refused, against
+  DEC-10. Decision: no `next_offset` once `offset + limit` reaches `SEARCH_WINDOW`; the window is
+  the cap (DEC-10: a search page is read by a person, not walked). Tested in TC-1.3-3's window
+  case. Under the floor, one line each:
+  - F-1.1 (W1) no gate run on the head: answered by the second full gates on `05d0af7a1`.
+  - F-1.3 (S3) three input-rule tests mapped to "paged within the window": todo, stage 2 re-maps
+    them to "a window too deep" / "not a language tag" when those scenarios get their tests.
+  - F-1.4 (S4) `Searches` never runs over a `GuardedCatalogue` in stage 1: stage 2's TC-2.1-6
+    covers the combined path through `kit.search`.
+  - F-1.5 (S5) `Searches._iri`, `_rows` repeat `Lookups._iri`, `_rows`: todo, one shared rows
+    builder when B6 moves lookup.
+  - F-1.6 (S6) private `_key`, `_label` imported from `lookup_query`: DD-4 (1), the same todo.

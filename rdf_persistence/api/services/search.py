@@ -111,7 +111,8 @@ class Searches:
             scope,
             [URIRef(root) for root in hits.hit_roots],
         )
-        return items, offset + limit if hits.has_more else None
+        following = offset + limit
+        return items, following if hits.has_more and following < SEARCH_WINDOW else None
 
     @staticmethod
     def _check(text: str, found: list[str], lang: str | None, limit: int, offset: int) -> None:

@@ -194,6 +194,34 @@ async def test_a_page_holds_limit_items_and_names_the_next_offset_until_the_last
     assert (len(last), after_last) == (1, None), "the last one, and no next offset"
 
 
+class AlwaysMore(Recording):
+    """The Catalogue of a session, deep in a long result: the first hit, with a further one after it."""
+
+    async def search(self, plan):
+        hits = await super().search(plan.model_copy(update={"offset": 0}))
+        return hits.model_copy(update={"has_more": True})
+
+
+@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.parametrize(
+    ("limit", "offset", "expected"),
+    [(20, 980, None), (20, 960, 980)],
+    ids=["window-reached", "below-the-window"],
+)
+async def test_no_next_offset_names_a_page_beyond_the_window(
+    scene, limit, offset, expected
+) -> None:
+    await made(scene, "books", "Desert")
+    kit = scene.service.kit
+    caller = await kit.gate.caller(scene.headers("ada")["Authorization"])
+    access = await kit.gate.tenant_access(caller, scene.tenant.rsplit("/", 1)[1], Action.READ)
+    async with kit.session(access.tenant, caller.principal) as session:
+        _, next_offset = await Searches(kit.view, kit.lookups, kit.policy).find(
+            AlwaysMore(session.catalogue), caller, access, "desert", None, None, limit, offset
+        )
+    assert next_offset == expected, "a further hit follows; the window is the cap"
+
+
 @pytest.mark.spec("rp-catalogue", FINDS, "every word is required")
 async def test_an_item_has_the_keys_of_a_lookup_item(scene) -> None:
     iri = await made(scene, "books", "Desert")

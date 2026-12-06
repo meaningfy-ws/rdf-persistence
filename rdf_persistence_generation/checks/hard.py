@@ -129,6 +129,7 @@ ALLOWED_ANNOTATIONS = {
     RpAnnotation.RP_LOADED_GRAPH: BOOLEAN,
     RpAnnotation.RP_SUMMARY: BOOLEAN,
     RpAnnotation.RP_LOOKUP: BOOLEAN,
+    RpAnnotation.RP_SEARCH: BOOLEAN,
 }
 # The keys of a summary the toolkit writes itself (D-7); a slot of any of these names cannot be one.
 SUMMARY_KEYS = frozenset({"iri", "type", "rp_path", "id", "label"})
