@@ -580,6 +580,20 @@ accept.
   full dotted path (`rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant`), so a
   reader can find the `Raises:` text; the reference regenerated.
 
+- **DD-13 (stage 3 start, lead; RISK-2 drift at `29eeb09c3`, folds in B7, search and B5):**
+  `openapi.py` is 987 lines, `router.py` 1,174; D-3's line numbers are a few lines low, the
+  symbols are those it names. B7 stage 1 (#911) is on develop: `_page_of` answers
+  `allOf: [PagePosition]` plus the items, and `route_docs.page_of` takes that body unchanged; the
+  golden OpenAPI document (DD-5) changes only by task 3.5. Search stage 2 is not built (no search
+  route, no `TenantOpenApi.search`): per DD-1 it builds them in this stage's modules
+  (`tenant_openapi.py` and the catalogue's route module), noted in `handover.md`. B5's rename
+  (`policy.decide_tenant_creation`) touches no stage-3 module. A pin D-6 lacks:
+  `tests/unit/api/test_most_specific_callers.py:12` imports `collection_items` from `router`, an
+  import line D-6 allows; task 3.2 moves it to `reach_queries`. `openapi-parts` is added whole by
+  task 3.1; `route-parts` grows by task (3.2 to 3.4), as `kit-parts` did (DD-9). Each new module
+  gets its row in `tests/unit/layout_table.py`. GitNexus: the worktree has its own index, queried
+  by its path (the name `rdf-persistence` reads the main checkout's, 68 commits behind).
+
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):
 
