@@ -5446,6 +5446,7 @@ tests/unit/persistence/test_scope_guard.py::test_a_commit_the_guard_refuses_writ
 tests/unit/persistence/test_scope_guard.py::test_a_guarded_removal_names_only_the_referrers_the_guard_lets_the_caller_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_listing_leaves_out_the_graphs_the_guard_hides,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_listing_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_lookup_by_text_is_a_listing,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_plan_naming_its_iris_is_no_listing,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_read_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_removal_in_a_trusted_block_judges_no_referrer,requirement,rp-access,Access is checked below every surface,,high,marker
