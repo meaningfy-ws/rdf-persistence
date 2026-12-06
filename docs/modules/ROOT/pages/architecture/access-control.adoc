@@ -173,13 +173,16 @@ which aggregate graphs a Prohibition hides), `decide_application`, `decide_tenan
 A role definition may carry `relation: assignee`: its actions count only for a principal named as
 an assignee of the aggregate, passed as `relations` to the decision. A relation role never
 grants `read`, since a listing hides aggregates before it pages and cannot ask who is assigned to
-each.
-// 3.1: confirm (the assignee condition through REST and Held-Roles)
+each. `CallerGuard` reads the assignees only when a grant of the caller names a relation role, and
+the read route takes `Held-Roles` and `Allowed-Actions` from it (`CallerGuard.held`), so the
+headers and the decision agree.
 
 The agent comes from the token's `act` claim (RFC 8693) and rides on `VerifiedCaller.agent` and
 `Authorised.agent`; `ServiceKit.caller_of` is the one place that rebuilds a caller from an
-`Authorised`, so no path drops the agent and falls back to the user's full rights.
-// 3.2: confirm (a service agent end to end, including a caller that names its agent without a token)
+`Authorised`, so no path drops the agent and falls back to the user's full rights. Trusted code that
+acts without a request, such as a background job, names the agent itself:
+`ServiceKit.require_principal(..., agent=)` builds the caller with it, and the ceiling applies as it
+would to the request.
 
 [#below-the-surface]
 == The check below every surface
@@ -217,8 +220,9 @@ the graph through it, is refused for an aggregate the caller may not read (`NotF
 grants, `Forbidden` under a Prohibition of `read`).
 
 |`GuardedCatalogue`, around the session's listing
-|Adds the guard's hidden graphs to every listing, page and lookup before it is paged.
-// 3.x: confirm after merge (DD-34, L1-W3: a listing by a caller who may not read the tenant is refused)
+|`require_listing`: a listing, page or lookup by a caller who may not read the tenant is refused.
+A listing that names its IRIs keeps those the caller may read. Then the guard's hidden graphs are
+added before the plan is paged.
 
 |`CommitRequest.send`, before the update is sent
 |`require_commit`: one change per root, `CREATED` needs `modify` on the tenant, `REPLACED` needs

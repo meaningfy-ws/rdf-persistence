@@ -26,8 +26,8 @@ caller = await kit.gate.caller(authorization)  # VerifiedCaller; raises InvalidT
 `caller` holds the principal, the token's global roles and, when the token says a service acts for
 the user, the agent. The core never sees an unverified caller: pass it nothing you built from a
 header or a body yourself. A background job that has no request names its principal through
-`kit.require_principal(tenant, principal, action)`, with a principal a verified request gave it.
-// 3.2: confirm (require_principal with an agent: how a job names the service agent it acts for)
+`kit.require_principal(tenant, principal, action, agent=caller.agent)`, with the principal and the
+agent a verified request gave it, so the job is held to the agent's ceiling as the request was.
 
 == 2. Open the caller's session
 

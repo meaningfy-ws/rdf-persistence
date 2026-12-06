@@ -84,7 +84,12 @@ A role with `relation: assignee` is held only by a principal named as an assigne
 (see <<assignees>>). It never grants `read`, because a listing hides aggregates before it pages and
 cannot ask who is an assignee of each one. Give `read` through a plain role, as `reviewer` above
 would also hold `reader`.
-// 3.1: confirm (how the assignee condition decides a REST move and write, and what Held-Roles shows for a relation role)
+
+The condition holds on every surface: a workflow move whose edge names `reviewer`, or a write that
+needs an action only `reviewer` gives, succeeds for an assignee and is refused with 403 for
+another holder of the role, through a REST route and through `kit.caller_session` alike. The
+`Held-Roles` and `Allowed-Actions` headers of a read name the relation role and its actions only for
+an assignee of that aggregate.
 
 [#agents]
 == Limit a service agent
@@ -113,7 +118,22 @@ runs the user's step first, then the agent's:
 
 NOTE: A user is the principal, so an agent that needs rights of its own gets them through its
 user's grants, never through a ceiling. A ceiling only removes.
-// 3.2: confirm (a service agent end to end: require_principal(..., agent=...), how a background job names its agent)
+
+A background job that acts for a request's user through a service passes the agent on:
+`kit.require_principal(tenant, principal, action, agent=caller.agent)`, with the principal and the
+agent taken from the verified request (`kit.caller_of(request)`), never from an incoming message.
+The job is then held to the agent's ceiling as the request was. Without `agent=` the job acts as the
+user alone.
+
+The identity provider must issue the `act` claim. Zitadel, for one, does so only through token
+exchange (RFC 8693), and only after four steps: enable impersonation in the instance's security
+settings, give the service user an impersonator membership (`ORG_ADMIN_IMPERSONATOR`), allow the
+token-exchange grant on the OIDC application, and ask for `requested_token_type` JWT. The toolkit's
+end-to-end test runs this against Zitadel v4.20.1.
+
+WARNING: An impersonator at the identity provider can obtain a token for any user it may
+impersonate. Here, the ceiling in the policy file is the only bound on what such an agent does:
+name every agent in `agents` with the smallest ceiling it needs.
 
 [#caller-session]
 == Open a session that checks the caller
@@ -153,8 +173,9 @@ What the session then does for the caller:
 
 * A read of an aggregate the caller may not read raises `NotFound` (outside its grants) or
   `Forbidden` (a Prohibition of `read`), the same refusal order as xref:architecture/access-control.adoc#check[the check].
-* A listing leaves out the aggregates a Prohibition of `read` hides before it counts and pages.
-// 3.x: confirm after merge (DD-34, L1-W3: a guarded listing by a caller who may not read the tenant is refused with Forbidden; at the base this page was checked against, only the hidden graphs are left out)
+* A listing, or a lookup by text, by a caller who may not read the tenant is refused with
+  `Forbidden`. Otherwise it leaves out the aggregates a Prohibition of `read` hides before it counts
+  and pages, and a listing that names its IRIs keeps only those the caller may read.
 * A commit is checked before anything is written: creating needs `modify` on the tenant, replacing
   needs `modify` on the aggregate, removing needs `delete`. One refusal stops the whole commit and
   writes nothing, and its message names the action, never an IRI the caller may not read.
