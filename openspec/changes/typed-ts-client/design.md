@@ -430,6 +430,19 @@ merged; it touched none of stage 1's files; D-2's anchors hold, no line drift).
   builder reads and edits by absolute path with Read, Grep and Edit, not Serena
   (`develop/agents.adoc#serena-worktree`). Wave A's commits are cherry-picked onto
   `feat/typed-ts-client-1`.
+- **DD-7 (lead, 2026-12-06; splits task 1.4 as tasks.md's open issue allows):** 1.4a holds the
+  toy's key (`tests/fixtures/library/pyproject.toml`) and its regenerated `rp_client.ts`, the Node
+  project, `.gitignore`, `client-deps`, `typecheck-client` in `check-types`, `misuse.ts`, and the
+  three edits the key breaks at once: the `TOY_TS` filter and the two narrowed tests of "Tests moved
+  or rewritten" (TC-1.4-1, -2, -7, -9, -11 to -13). 1.4b holds the lane and the conformance test:
+  `test-client`, `LANES` and `QUEUED_LANES`, the `integration/client/` marker row, the
+  `test-containers` deselect, `test_typescript_client.py`, `test_client_pin.py`, `testing.adoc`
+  (TC-1.4-3 to -6, -8, -10). Reason: the hand-over put the filter and the two tests in 1.4b,
+  which would leave the branch red between the two briefs. 1.4a's builder has the stage worktree
+  to itself and runs `make generate` there for the toy's key (P-0047); the lead runs nothing
+  there meanwhile. While the machine's memory is held (2026-12-06, the coordinator), builders run
+  no whole-suite collection: `make scenario-map`, `make check-map` and `make check-docs` move to
+  the lead at stage close.
 
 ## Open Questions
 
