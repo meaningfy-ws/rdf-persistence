@@ -1012,15 +1012,15 @@ authorise(checked: Authorised, iri: str, action: Action) -> Authorised
 caller_of(checked: Authorised) -> VerifiedCaller
 # Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
 require_tenant_creator(caller: VerifiedCaller) -> None
-# The tenant's file bucket: the database name its access record stores (PD-6a).
+# The tenant's file bucket: the database name its access record stores; see ``KitTenants.bucket_of``.
 bucket_of(tenant: str) -> str
-# The store that holds the database of ``tenant``: its default store or a wired one (tenant-stores PD-9).
+# The store that holds the database of ``tenant``; see ``KitTenants.store_of``.
 store_of(tenant: str) -> Store
-# Find the loaded graphs no commit owns and the blobs no graph names in the active tenant, older than ``older_than``; delete the graphs if ``remove`` and the blobs if ``remove_blobs``.
+# Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``KitTenants.sweep_tenant``.
 sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, older_than: timedelta = <timedelta>) -> TenantSweepReport
-# Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; answers the manifest, the archive's first member.
+# Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``KitTenants.dump_tenant``.
 dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
-# Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote, which ``src`` holds; ``creator`` (a principal IRI) is granted the creator role in it and no one else is.
+# Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``KitTenants.restore_tenant``.
 restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
 # Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in ``rp:fileKey``.
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
@@ -1030,13 +1030,13 @@ lookups  (property)
 lookup(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, limit: int = 20) -> LookupPage
 # The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
 aggregates_with(checked: Authorised, cls: type[M], **equals: object) -> AsyncIterator[M]
-# A collaboration on the tenant of ``authorised``, acting as its principal with its global roles.
+# A collaboration on the tenant of ``authorised``, acting as its principal; see ``KitCollaboration.collaboration``.
 collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
-# Release, on every aggregate under a workflow, the assignees who may no longer read it.
+# Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``KitCollaboration.release_assignees``.
 release_assignees(tenant: str, caller: VerifiedCaller) -> None
-# Replace the grants of ``tenant`` and release the assignees who may no longer read it; answers the new version.
+# Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``KitCollaboration.set_grants``.
 set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
-# Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
+# Release the unreadable assignees of every active tenant; see ``KitCollaboration.release_assignees_everywhere``.
 release_assignees_everywhere() -> None
 # Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``.
 readable_by(caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]

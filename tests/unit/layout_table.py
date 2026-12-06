@@ -244,6 +244,10 @@ LAYOUT: tuple[Move, ...] = (
             "kit_arguments",  # split-the-api-kit DD-10
             "kit_events",  # split-the-api-kit D-2
             "kit_access",  # split-the-api-kit D-2
+            "kit_tenants",  # split-the-api-kit D-2
+            "kit_files",  # split-the-api-kit D-2
+            "kit_lookup",  # split-the-api-kit D-2
+            "kit_collaboration",  # split-the-api-kit D-2
         ),
     ),
 )
