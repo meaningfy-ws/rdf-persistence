@@ -90,7 +90,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.3a | the edited tests | green; the patches reach the call sites (the test's own assertion) |
   | TC-1.3b | `test_module_size.py` | each module at most 300 lines, else D-1's doubles fallback |
 
-- [ ] 1.4 `body_parsing.py`, `document_render.py` (D-1), after 1.3. Files: the modules (new),
+- [x] 1.4 `body_parsing.py`, `document_render.py` (D-1), after 1.3. Files: the modules (new),
   `documents.py`; the 22 test files importing `Documents` unchanged. Test first: the face test
   with `Documents.parse` removed from the face, red; restored as a delegate, green.
 
@@ -353,6 +353,9 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Routes for the sweep and application data, if a story asks (DEC-6). Why: R-0021.
 - [ ] Fold `tests/unit/persistence/test_session_face.py`'s own copy of the face helper into
   `tests/face_helpers.py` (found in task 1.1). Why: two copies of one comparison drift apart.
+- [ ] Parameter objects for `Documents.parse` and `BodyParser.parse`, `_parsed` (found in task
+  1.4): their six or seven parameters keep `documents.py` and `body_parsing.py` on `ruff.toml`'s
+  PLR0913 debt list. Why: a move may not change a signature (DEC-3), so the debt moved with them.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 

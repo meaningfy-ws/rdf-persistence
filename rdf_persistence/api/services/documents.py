@@ -10,54 +10,25 @@ frame, Turtle by serialising it. The statements the session makes about a graph 
 tracking) are bookkeeping, not content, and are left out.
 """
 
-import json
 from collections.abc import Iterable, Sequence
 from functools import cached_property
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
-import anyio.to_thread
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, Dataset, Graph, Literal, URIRef
+from rdflib import Graph, URIRef
 
-from rdf_persistence.api.services import summaries as summary_items
+from rdf_persistence.api.services.body_parsing import BodyParser
 from rdf_persistence.api.services.document_classes import DocumentClasses
-from rdf_persistence.api.services.document_scope import (
-    GRAPH_KEY,
-    LANGUAGE_KEY,
-    NATIVE,
-    PLAIN_ID,
-    VALUE_KEY,
-    XML_FORBIDDEN,
-    DocumentScope,
-)
+from rdf_persistence.api.services.document_render import Renderer
+from rdf_persistence.api.services.document_scope import DocumentScope
 from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
-from rdf_persistence.core.domain.exceptions import (
-    NotAcceptable,
-)
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.core.domain.media import DATASET_REPRESENTATIONS, JSON, JSON_LD, RDF_XML
 from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.core.services.artifacts import (
-    CONTEXT_KEY,
-)
-from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
-)
-from rdf_persistence.persistence.services.jsonld import (
-    LOADER,
-    dataset_of,
-)
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-)
-from rdf_persistence.schema.services.served_structure import (
-    refuse_internal,
 )
 from rdf_persistence.schema.services.shacl import require_conforms
 
@@ -81,6 +52,10 @@ class Documents:
         self._classes = DocumentClasses(self._scope)
         self._plain = PlainBodies(self._scope, self._classes)
         self._settler = PartSettler(self._scope, self._classes)
+        self._renderer = Renderer(self._scope, self._classes)
+        self._parser = BodyParser(
+            self._scope, self._classes, self._plain, self._settler, self._renderer
+        )
         # public attributes, as before: the face test reads the class, where a property would show
         self.context: dict = self._scope.context
         self.shapes = self._scope.shapes
@@ -184,23 +159,9 @@ class Documents:
                 describes anything but the one node and its parts; or a part needs a ``{type}`` in
                 its IRI and has no ``rdf:type`` that is an owned class of the schema.
         """
-        graph, named, _ = await self._parsed(data, media_type, cls, iri, creating, tenant)
-        return graph, named
-
-    async def _parsed(
-        self,
-        data: bytes,
-        media_type: str,
-        cls: ClassDefinition,
-        iri: str,
-        creating: bool,
-        tenant: str,
-    ) -> tuple[Graph, set[URIRef], set[URIRef]]:
-        """What ``parse`` answers, and the IRIs it minted for the parts."""
-        document = self._plain._document(data, media_type, cls)
-        graph = await anyio.to_thread.run_sync(self._plain._triples, document)
-        refuse_internal(graph, self._scope.internal)
-        return self._settler._settle(graph, cls, URIRef(iri), creating, tenant)
+        return await self._parser.parse(
+            data, media_type, cls, iri, creating=creating, tenant=tenant
+        )
 
     async def framed_body(
         self,
@@ -222,30 +183,7 @@ class Documents:
             InvalidBody: As ``parse`` for a JSON-LD body.
             PayloadTooLarge: As ``parse``.
         """
-        graph, _, minted = await self._parsed(data, JSON_LD, cls, iri, creating, tenant)
-        if creating:
-            minted = {*minted, URIRef(iri)}
-        kind = self._classes.stored_class(
-            cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))
-        )
-        framed = await anyio.to_thread.run_sync(self.frame, graph, kind)
-        framed.pop(CONTEXT_KEY, None)
-        plain = self._without_languages(framed, kind.name)
-        return cast(dict, self._without_ids(plain, {str(m) for m in minted}))
-
-    def _without_ids(self, value: Any, minted: set[str]) -> Any:
-        """``value`` without the ``id`` of each node whose IRI is in ``minted``, at any depth."""
-        if isinstance(value, list):
-            return [self._without_ids(item, minted) for item in value]
-        if not isinstance(value, dict):
-            return value
-        given = value.get(PLAIN_ID)
-        drop = isinstance(given, str) and self._classes.expand_iri(given) in minted
-        return {
-            k: self._without_ids(item, minted)
-            for k, item in value.items()
-            if k != PLAIN_ID or not drop
-        }
+        return await self._parser.framed_body(data, cls, iri, creating=creating, tenant=tenant)
 
     def body_class(self, body: dict, cls: ClassDefinition) -> ClassDefinition:
         """The class ``body`` says it is, ``cls`` or a subclass of it; ``cls`` when it names none.
@@ -317,42 +255,7 @@ class Documents:
             NotAcceptable: The aggregate has no form in ``media_type``; RDF/XML cannot write a
                 predicate that ends where no XML name can start.
         """
-        whole = Dataset() if media_type in DATASET_REPRESENTATIONS else Graph()
-        shown = whole.graph(graph_iri) if isinstance(whole, Dataset) else whole
-        framing = media_type in (JSON, JSON_LD)
-        for s, p, o in stored:
-            if s != graph_iri and p not in self._scope.internal:
-                if framing:  # a part with no identifier is framed inline, with no id (#729)
-                    s, o = unskolemised(graph_iri, s), unskolemised(graph_iri, o)
-                shown.add((s, p, o))
-        if not framing:
-            return await anyio.to_thread.run_sync(_serialised, whole, media_type)
-        if media_type == JSON:
-            self._scope.stored.refuse_invalid(shown, cls.name)  # DD-21
-        framed = await anyio.to_thread.run_sync(self.frame, shown, cls)
-        if media_type == JSON:
-            framed.pop(CONTEXT_KEY, None)
-            return json.dumps(self._without_languages(framed, cls.name), ensure_ascii=False)
-        return json.dumps(framed, ensure_ascii=False)
-
-    def _without_languages(self, value: Any, class_name: str) -> Any:
-        """``value``, a framed node of class ``class_name``, with each value object ``{"@value": v, "@language": l}`` replaced by ``v``, at any depth.
-
-        A language-string slot keeps its value objects (PD-15); a node is read as the class it says it
-        is, so the slots of a part or a subclass are looked up in their own class.
-        """
-        if isinstance(value, list):
-            return [self._without_languages(item, class_name) for item in value]
-        if not isinstance(value, dict):
-            return value
-        if value.keys() == {VALUE_KEY, LANGUAGE_KEY}:
-            return value[VALUE_KEY]
-        class_name = self._classes._named_class(value, class_name, everywhere=True)
-        kept = self._scope.lang_slots[class_name]
-        return {
-            key: item if key in kept else self._without_languages(item, class_name)
-            for key, item in value.items()
-        }
+        return await self._renderer.render(stored, graph_iri, cls, media_type)
 
     @staticmethod
     def require_form(triples: Iterable[Triple], media_type: str) -> None:
@@ -364,18 +267,11 @@ class Documents:
         Raises:
             NotAcceptable: ``triples`` have no form in ``media_type``.
         """
-        if media_type == RDF_XML:
-            graph = Graph()
-            for triple in triples:
-                graph.add(triple)
-            _serialised(graph, media_type)
+        Renderer.require_form(triples, media_type)
 
     def frame(self, graph: Graph, cls: ClassDefinition) -> dict:
         """The aggregate of class ``cls`` in ``graph``, framed with the generated frame and compacted with the generated context."""
-        frame = {**self._classes._frame_of(cls.name), CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
-        framed: dict = jsonld.frame(expanded, frame, LOADER)
-        return framed
+        return self._renderer.frame(graph, cls)
 
     def summary_predicates(
         self,
@@ -384,7 +280,7 @@ class Documents:
         readable: frozenset[str] | None = None,
     ) -> list[str]:
         """The predicates a summary page of ``cls`` reads (``ListPlan.summary_predicates``); ``fields`` and ``readable`` as ``summaries`` takes them."""
-        return summary_items.predicates(self._scope.view, cls, fields, readable)
+        return self._renderer.summary_predicates(cls, fields, readable)
 
     async def summaries(
         self,
@@ -400,41 +296,7 @@ class Documents:
         names the slots to show (``None``: the class's default); ``readable`` is the seam's answer
         for the caller (``AccessPolicy.readable_slots``, ``None`` for all).
         """
-        page = Graph()
-        for _, graph in items:
-            page += graph
-        nodes = await anyio.to_thread.run_sync(self._summary_nodes, page, cls)
-        keys = summary_items.item_keys(
-            summary_items.label_slot(self._scope.view, cls, readable),
-            summary_items.shown_slots(self._scope.view, cls, fields, readable),
-        )
-        result = []
-        for root, graph in items:
-            types = [str(t) for t in graph.objects(root, RDF.type)]
-            result.append(
-                summary_items.item_of(
-                    root,
-                    nodes.get(str(root)),
-                    self._classes.rendered_class(types).name,
-                    str(annotation_text(self._classes.served_class(types), RpAnnotation.RP_PATH)),
-                    keys,
-                )
-            )
-        return result
-
-    def _summary_nodes(self, page: Graph, cls: ClassDefinition) -> dict[str, Any]:
-        """The nodes of ``page`` framed once as the summary of ``cls`` and shown as plain JSON, by IRI."""
-        if cls.name not in self._scope.summary_frames:
-            self._scope.summary_frames[cls.name] = summary_items.summary_frame(
-                self._classes._frame_of(cls.name)
-            )
-        frame = {**self._scope.summary_frames[cls.name], CONTEXT_KEY: self._scope.context}
-        expanded = jsonld.from_rdf(dataset_of(page), NATIVE)
-        framed = jsonld.frame(expanded, frame, {**LOADER, **summary_items.FRAME_OPTIONS})
-        return {
-            self._classes.expand_iri(node[PLAIN_ID]): self._without_languages(node, cls.name)
-            for node in framed.get(GRAPH_KEY, [])
-        }
+        return await self._renderer.summaries(items, cls, fields=fields, readable=readable)
 
     def expand_iri(self, text: str) -> str:
         """``text`` as the generated context expands an IRI value: ``prefix:local`` becomes the full IRI.
@@ -446,15 +308,3 @@ class Documents:
         no pyld call, so nothing waits on the lock.
         """
         return self._classes.expand_iri(text)
-
-
-def _serialised(rdf: Graph, media_type: str) -> str:
-    """``rdf`` as the RDF serialisation ``media_type``; a dataset type takes a ``Dataset`` holding the named graph."""
-    if media_type != RDF_XML:
-        return str(rdf.serialize(format=media_type))
-    if any(isinstance(o, Literal) and XML_FORBIDDEN.search(str(o)) for o in rdf.objects()):
-        raise NotAcceptable(f"this aggregate has no {media_type} form: a value XML cannot hold")
-    try:
-        return str(rdf.serialize(format=media_type))
-    except ValueError as refusal:  # rdflib's RDF/XML writer: "Can't split <predicate>"
-        raise NotAcceptable(f"this aggregate has no {media_type} form") from refusal

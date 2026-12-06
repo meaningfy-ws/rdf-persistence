@@ -10,6 +10,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- **`Documents` holds only its face** (`split-the-api-kit`, stage 1): it stays in
+  `rdf_persistence.api.services.documents` with every public member and signature; its bodies
+  moved to parts beside it (`document_scope`, `document_classes`, `plain_bodies`,
+  `double_values`, `part_settling`, `document_render`, `body_parsing`). No shim is left at the old
+  path for these deep names (all under `rdf_persistence.api.services`):
+  - `documents.<name>` → `document_scope.<name>` for `NATIVE`, `NOT_INLINE`, `ONE_GRAPH`,
+    `TYPE_KEYS`, `PLAIN_ID`, `VALUE_KEY`, `GRAPH_KEY`, `LANGUAGE_KEY`, `XML_FORBIDDEN`
+  - `documents.dataset_of` (a re-import) → `rdf_persistence.persistence.services.jsonld.dataset_of`
+
 ## [0.35.0] - 2026-12-06
 
 ### ⚠ BREAKING

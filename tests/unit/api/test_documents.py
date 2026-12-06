@@ -11,7 +11,7 @@ import pytest
 from pyld import jsonld
 from rdflib import RDF, SKOS, XSD, BNode, Dataset, Graph, Literal, URIRef
 
-from rdf_persistence.api.services.documents import Documents, dataset_of
+from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotAcceptable,
@@ -39,6 +39,7 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.persistence.services.jsonld import dataset_of
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import iri_types

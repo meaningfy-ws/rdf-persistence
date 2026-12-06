@@ -29,7 +29,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/entrypoints/router.py": 1174,
     "rdf_persistence/api/entrypoints/service.py": 315,
     "rdf_persistence/api/services/aggregates.py": 470,
-    "rdf_persistence/api/services/documents.py": 983,
+    "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 337,
