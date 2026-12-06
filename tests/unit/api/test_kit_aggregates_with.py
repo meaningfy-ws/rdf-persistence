@@ -91,3 +91,38 @@ async def test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class(scene
     assert isinstance(by_label["Winter"], SpecialIssue), "the subclass is decoded as itself"
     assert getattr(by_label["Winter"], "theme", None) == "snow", "its own slot survives"
     assert type(by_label["Plain"]) is Magazine, "a plain magazine stays a Magazine"
+
+
+class SessionWatch:
+    """Stands in for ``kit.checked_session`` (a public attribute the part reads at call time) and counts exits."""
+
+    def __init__(self, opened) -> None:
+        self.opened = opened
+        self.exits = 0
+
+    def __call__(self, caller, access):
+        watch = self
+
+        class Watched:
+            async def __aenter__(self):
+                self.inner = watch.opened(caller, access)
+                return await self.inner.__aenter__()
+
+            async def __aexit__(self, *exc):
+                watch.exits += 1
+                return await self.inner.__aexit__(*exc)
+
+        return Watched()
+
+
+async def test_stopping_early_closes_the_session_before_aclose_returns(scene) -> None:
+    """DD-11: ``aclose()`` on the face closes the part's generator, so its checked session closes there."""
+    a, _ = await library(scene)
+    kit = scene.service.kit
+    watch = SessionWatch(kit.checked_session)
+    kit.checked_session = watch  # the part reads it at call time (D-2)
+    reading = kit.aggregates_with(await checked_for(scene), Book, written_by=a)
+    await anext(reading)
+    assert watch.exits == 0, "the session is still open after the first item"
+    await reading.aclose()
+    assert watch.exits == 1, "the session closed before aclose() returned"

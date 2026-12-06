@@ -5,8 +5,8 @@ Every public member of ``Documents``, ``ServiceKit`` and ``DocumentApi``, and th
 for a callable, its parameters as ``(name, kind, default)``. Annotations and module paths are not
 recorded. Taken on ``develop`` before any move; the pure moves of this change prove by this file
 that the surface did not change. The served OpenAPI is held by ``test_openapi_served.py``.
-Public instance attributes set in ``ServiceKit.__init__`` are not recorded: ``face_of`` reads the
-class, and building a kit needs a store and a schema (left out on purpose).
+Public instance attributes set in ``ServiceKit.__init__`` are not in the class face (``face_of`` reads
+the class); the last test records them from a kit built over the toy fixtures (TC-2.1b, DD-9).
 """
 
 import pytest
@@ -17,6 +17,9 @@ from rdf_persistence.api.entrypoints.router import DocumentApi, build_router
 from rdf_persistence.api.entrypoints.service import install_service
 from rdf_persistence.api.services.documents import Documents
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of
+from tests.fixtures.library.domain import generated
+from tests.toy import REVIEW_WORKFLOW, TOY_MIGRATIONS, TOY_SCHEMA
+from tests.toy_service import ToyService
 
 pytestmark = pytest.mark.spec(
     "rp-package-boundaries",
@@ -292,3 +295,58 @@ def test_a_planted_difference_names_its_member():
     found = differences(face_of(_planted()), SERVICE_KIT_FACE)
     assert len(found) == 1, f"expected one difference, got {found}"
     assert found[0].startswith("dump_tenant:"), f"the difference does not name dump_tenant: {found}"
+
+
+# TC-2.1b: the public instance attributes of a built kit, taken on the unmoved code (DD-9).
+SERVICE_KIT_ATTRIBUTES: dict[str, str] = {
+    "refusal_problems": "tuple",
+    "view": "SchemaView",
+    "toolkit": "ToolkitSettings",
+    "bus": "NoneType",
+    "chains": "tuple",
+    "listings": "Listings",
+    "store": "ToolkitStore",
+    "files": "FakeFileStore",
+    "identity": "NoIdentity",
+    "verifier": "JwksTokenVerifier",
+    "iris": "Iris",
+    "policy": "AccessPolicy",
+    "settings": "ServiceSettings",
+    "context_url": "str",
+    "max_body_bytes": "int",
+    "max_restore_bytes": "int",
+    "gate": "Gate",
+    "system_database": "str",
+    "generated_folder": "PosixPath",
+    "documents": "Documents",
+    "mapper": "Mapper",
+    "models": "GeneratedModels",
+    "workflows": "Workflows",
+    "dependence": "tuple",
+    "wholes": "frozenset",
+    "schema_folder": "PosixPath",
+    "write_set": "list",
+    "tenancy": "Tenancy",
+    "aggregates": "Aggregates",
+    "event_bus": "NoneType",
+    "hub": "EventHub",
+    "relay": "Relay",
+}
+
+
+def test_a_built_kit_has_the_recorded_public_attributes():
+    """TC-2.1b: the public instance attributes of a ServiceKit and their types, as a literal."""
+    toy = ToyService()
+    kit = ServiceKit(
+        schema=TOY_SCHEMA,
+        generated=generated,
+        store=toy.store,
+        files=toy.files,
+        verifier=toy.kit.verifier,
+        rules=toy.kit.rules,
+        settings=toy.settings,
+        workflows=[REVIEW_WORKFLOW],
+        migrations=TOY_MIGRATIONS,
+    )
+    found = {name: type(value).__name__ for name, value in vars(kit).items() if name[0] != "_"}
+    assert found == SERVICE_KIT_ATTRIBUTES, "the public instance attributes of ServiceKit moved"

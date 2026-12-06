@@ -23,7 +23,7 @@ LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
-    "rdf_persistence/api/entrypoints/kit.py": 1021,  # +16, enforcement-in-the-core DD-13, 1.4; -1, 2.4; -6, 3.2 (release_after_grants moved out)
+    "rdf_persistence/api/entrypoints/kit.py": 561,  # split-the-api-kit stage 2: the face of its parts (D-2)
     "rdf_persistence/api/entrypoints/openapi.py": 984,
     "rdf_persistence/api/entrypoints/problems.py": 385,
     "rdf_persistence/api/entrypoints/router.py": 1174,
