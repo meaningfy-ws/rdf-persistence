@@ -159,7 +159,7 @@ journey; a component test proves "elsewhere".
 | S4 approve only while open, if assigned | `s4_decide.feature`: assign, move, assigned vs unassigned, none after accepted | assignee condition: B5's features | none |
 | S5 live status, text search | `s5_live.feature`: live update, `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
 | S6 history, export | `s6_history.feature` | dump and restore: B6, B7 | cross-document audit: B9; provenance read: B12 (F-P5-012) |
-| S7 assistant | none: no screen | B8's MCP tests | none |
+| S7 assistant | none: no screen | none in this change (DD-1) | B8's MCP tests: checked when B8 lands (open issue) |
 | S8 add a field | none | the page picks up a new property: component test TC-2.3-7; migration: `rp-schema-migrations` tests; shapes served at run time: DEC-6, loaded by the S1 journey | a journey over a second model version (todo) |
 
 `evidence/story-ledger.md` holds it as delivered, with each step's test id or EPIC and its bespoke
@@ -293,4 +293,10 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
 
 ## Delivery decisions
 
-None yet.
+- **DD-1 Stage 3 no longer waits for B8; S7 waits for B8 instead** (owner, 2026-12-06). The owner
+  re-prioritised the backlog: the React layer (B11) and model extension stage 1 come before MCP
+  (B8) and gated SPARQL/GraphQL (B9), which move to the end. On the coordinator's recommendation
+  the owner decided: "reprioritisation makes sense". So task 3.0 confirms B3 only, not B8; story
+  S7 (the assistant over MCP) is no longer "proved elsewhere" by B8's tests at stage 3's close but
+  "waits" for B8 (DEC-9), and is checked when B8 lands (an open issue in tasks.md). This replaces
+  the proposal's "Stage 3: … B8 delivered" and "after B8" in its Dependencies and position.

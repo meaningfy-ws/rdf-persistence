@@ -410,7 +410,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
 Wave A: 3.0. Wave B: 3.1. Wave C: 3.2. Wave D: 3.3, 3.4, 3.5 in parallel (separate feature and page
 files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3.6, 3.7. Wave F: 3.8.
 
-- [ ] 3.0 Stage start (lead): confirm B3 and B8 on `develop`; read the toy's delivered policy and
+- [ ] 3.0 Stage start (lead): confirm B3 on `develop` (B8 is not awaited, DD-1); read the toy's delivered policy and
   review workflow (RISK-9: a `reviewer` with `relation: assignee`, the edges naming it), the comment
   role (`annotate`), the lane names B3 left; fold into D-10 to D-12; if the review workflow has no
   edge naming `reviewer`, add `reviewer` to its two `in_review` edges (additive), run `make
@@ -539,6 +539,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] Comment audience and references in the Discussion panel. Why: left out (D-9).
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
+- [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
+  "proved elsewhere" (DD-1). Why: the owner put B8 after this change (2026-12-06), so the story
+  is owed to B8 and checked when B8 lands.
 - [ ] The tutorial on the layer (B17, G2). Why: the tutorial example is not the attempt (DEC-8).
 
 ## Roadmap
