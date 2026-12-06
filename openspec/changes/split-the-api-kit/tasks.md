@@ -200,7 +200,8 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 4. Stage 4: threads, comments, assignees
 
-- [ ] 4.1 Declined families and the route contract ([D-4](design.md#d-4), [D-11](design.md#d-11)).
+- [x] 4.1 Declined families and the route contract ([D-4](design.md#d-4), [D-11](design.md#d-11)).
+  Done; the contract and TC-4.1c moved to 4.2 and 4.3 (DD-19).
   Layer: entrypoints. Files: `service.py` (`declined_routes` taken and passed; its shadowed-route
   check moved out, D-11, so it stays at or under 315), `route_assembly.py`, `.importlinter`
   (`toolkit-route-modules`), `tests/unit/api/test_declined_routes.py` (new), the face test
@@ -212,7 +213,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.1b | `declined_routes={"comments"}`, then `POST …/b1/comments` | 404 as for any unserved path; no operation in the OpenAPI |
   | TC-4.1c | a consumer route `POST …/{id}/comments` added after `install_service` | `ValueError` at start-up naming both |
 
-- [ ] 4.2 Threads and comments ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.1. Own
+- [x] 4.2 Threads and comments ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.1. Own
   worktree, `make generate` (`CommentRequest`, `ThreadPage`). Files: `rp_api_entrypoints.yaml`,
   new `thread_routes.py` (routes and docs), `route_assembly.py` (mounts it unless declined), `openapi_components.py` (`component_roots`),
   `tests/unit/api/test_thread_routes.py` (new), `tests/feature/thread_routes.feature` and its steps (new). Test first:
@@ -230,7 +231,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.2f | body `text/plain`; body missing `body_value` | 415; 422 |
   | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`) |
 
-- [ ] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
+- [x] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
   `make generate` (`AssigneesRequest`, `AssignmentPage`). Files: `rp_api_entrypoints.yaml`, new
   `assignee_routes.py`, `route_assembly.py` (mount), `openapi_components.py`, `tests/unit/api/test_assignee_routes.py` (new),
   `tests/feature/assignee_routes.feature` and steps (new). Test first: "a librarian assigns a
@@ -245,7 +246,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.3e | a class under no workflow | neither route |
   | TC-4.3f | a principal that is not an IRI; an added principal who may not read | 422 |
 
-- [ ] 4.4 Through B5's point (DEC-9, [D-4](design.md#d-4), [D-7](design.md#d-7)), after 4.3. Tier unit. Files:
+- [x] 4.4 Through B5's point (DEC-9, [D-4](design.md#d-4), [D-7](design.md#d-7)), after 4.3. Tier unit. Files:
   `tests/unit/api/test_route_modules_reach.py` (new). Test first: a planted route module calling
   `kit.session(` red.
 
@@ -254,7 +255,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.4a | `rg "kit\.session\(|tenant_session\(" rdf_persistence/api/entrypoints/{thread,assignee}_routes.py` | no match |
   | TC-4.4b | `make check-architecture` | `toolkit-route-modules` green |
 
-- [ ] 4.5 Docs ([D-12](design.md#d-12)), after 4.4: the how-to's comments and assignees sections,
+- [x] 4.5 Docs ([D-12](design.md#d-12)), after 4.4: the how-to's comments and assignees sections,
   `questions.adoc`, `architecture/api.adoc`. Accept: `make check-docs` (the checker) green; no
   consumer term.
 - [ ] 4.6 Close stage 4 (lead): the snapshot's diff against stage 3's read: only added
