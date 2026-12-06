@@ -179,7 +179,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4d-4 | the conformance test | every shared name equal both ways but `Grant` and `GrantSet`, which hold one way; `KNOWN_DIFFERENCES` empty |
   | TC-1.4d-5 | `ONE_WAY` with an entry made equal both ways (edit undone) | fails naming the stale entry |
 
-- [ ] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
+- [x] 1.5 The CI wiring ([D-7](design.md#d-7)). Needs 1.4 (it defines `client-deps`). Layer:
   tooling. Files: `.github/workflows/ci.yaml` (job "types", `:47-57`, gains nothing but the
   target's prerequisite, which `check-types` pulls; a new job `client`: checkout, the repository's
   setup action, Node 20 with npm cache on `tests/client/package-lock.json`, `make test-client`); its
