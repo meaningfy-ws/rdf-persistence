@@ -528,6 +528,15 @@ accept.
   rank C, so its three comprehensions became `_slots_of`, `_lang_slots_of`, `_families_of`, each
   body unchanged. Measured: `document_scope.py` 146, `document_classes.py` 216, `documents.py`
   840.
+- **DD-7 (task 1.3, builder, accepted by the lead; extends D-1's fallback):** `plain_bodies.py`
+  measured 319, so D-1's fallback ran: `double_values.py` holds `DoubleValues(scope, classes)`
+  with the doubles D-1 names and also `_type_of` and `_part_class`, which `_double_parts` calls
+  (left in `plain_bodies`, they would be an upward edge; D-4: move the symbol). `PlainBodies`
+  builds its `DoubleValues`. `document-parts` is `documents` | `part_settling` | `plain_bodies` |
+  `double_values` | `document_classes` | `document_scope` (1.4 adds its two modules above
+  `part_settling`). xenon refused `part_settling.py` at rank B: `_settle`'s root-class checks
+  became `PartSettler._refuse_wrong_class`, lines unchanged. Measured: `plain_bodies.py` 207,
+  `double_values.py` 144, `part_settling.py` 175, `documents.py` 460.
 
 ## Open Questions
 

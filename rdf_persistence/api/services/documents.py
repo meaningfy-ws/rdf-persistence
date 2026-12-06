@@ -11,73 +11,50 @@ tracking) are bookkeeping, not content, and are left out.
 """
 
 import json
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Sequence
 from functools import cached_property
 from pathlib import Path
 from typing import Any, cast
 
 import anyio.to_thread
-from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
-from linkml_runtime.utils.formatutils import camelcase
+from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
-from rdflib.term import Node
+from rdflib import RDF, Dataset, Graph, Literal, URIRef
 
 from rdf_persistence.api.services import summaries as summary_items
-from rdf_persistence.api.services.create_guard import refuse_served_elsewhere
-from rdf_persistence.api.services.document_classes import DocumentClasses, _bound, _tagged
+from rdf_persistence.api.services.document_classes import DocumentClasses
 from rdf_persistence.api.services.document_scope import (
     GRAPH_KEY,
     LANGUAGE_KEY,
     NATIVE,
-    NOT_INLINE,
-    ONE_GRAPH,
     PLAIN_ID,
-    TYPE_KEYS,
     VALUE_KEY,
     XML_FORBIDDEN,
     DocumentScope,
 )
-from rdf_persistence.api.services.part_types import named_part_class
+from rdf_persistence.api.services.part_settling import PartSettler
+from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.exceptions import (
-    InvalidBody,
     NotAcceptable,
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.media import DATASET_REPRESENTATIONS, JSON, JSON_LD, RDF_XML
-from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS, Triple
+from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
-    ID_KEY,
-    TYPE_KEY,
 )
-from rdf_persistence.iris.domain.layout import graph_iri, unskolemised
+from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.persistence.services.jsonld import (
-    ABSOLUTE_IRIS,
-    INVALID_IRI,
     LOADER,
-    OBJECT_OR_ARRAY,
-    InvalidIriRefused,
-    NamedGraphRefused,
-    NotADocumentRefused,
-    RelativeIriRefused,
-    RemoteContextRefused,
     dataset_of,
-    triples_of,
 )
-from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
-    holds_lang_string,
-    holds_owned_part,
-    iri_type_of,
-    is_internal,
-    json_name,
 )
 from rdf_persistence.schema.services.served_structure import (
     refuse_internal,
@@ -102,6 +79,8 @@ class Documents:
         given); with the byte bound, that keeps one request from costing a minute."""
         self._scope = DocumentScope.of(view, folder, iris, limits=limits)
         self._classes = DocumentClasses(self._scope)
+        self._plain = PlainBodies(self._scope, self._classes)
+        self._settler = PartSettler(self._scope, self._classes)
         # public attributes, as before: the face test reads the class, where a property would show
         self.context: dict = self._scope.context
         self.shapes = self._scope.shapes
@@ -218,10 +197,10 @@ class Documents:
         tenant: str,
     ) -> tuple[Graph, set[URIRef], set[URIRef]]:
         """What ``parse`` answers, and the IRIs it minted for the parts."""
-        document = self._document(data, media_type, cls)
-        graph = await anyio.to_thread.run_sync(self._triples, document)
+        document = self._plain._document(data, media_type, cls)
+        graph = await anyio.to_thread.run_sync(self._plain._triples, document)
         refuse_internal(graph, self._scope.internal)
-        return self._settle(graph, cls, URIRef(iri), creating, tenant)
+        return self._settler._settle(graph, cls, URIRef(iri), creating, tenant)
 
     async def framed_body(
         self,
@@ -274,16 +253,11 @@ class Documents:
         Raises:
             InvalidBody: The ``type`` names a class that is not ``cls`` or below it.
         """
-        named = next((body[key] for key in TYPE_KEYS if key in body), None)
-        if named is None:
-            return cls
-        return self._scope.class_of[URIRef(self._type_of(named, cls.name))]
+        return self._plain.body_class(body, cls)
 
     def field_names(self, cls: ClassDefinition) -> frozenset[str]:
         """The JSON names of the slots of ``cls`` a client writes: every one but the ``internal`` slots."""
-        return frozenset(
-            name for name, slot in self._scope.slots[cls.name].items() if not is_internal(slot)
-        )
+        return self._plain.field_names(cls)
 
     def plain_body(self, data: bytes) -> dict:
         """The JSON object ``data`` holds, within the bound on objects and values.
@@ -292,32 +266,7 @@ class Documents:
             InvalidBody: ``data`` is not valid JSON, or not an object.
             PayloadTooLarge: The body holds more objects and list values than the limit.
         """
-        try:
-            body = json.loads(data)
-        except (ValueError, RecursionError) as error:  # the second: brackets nested past the parser
-            raise InvalidBody(f"the body is not valid JSON: {str(error)[:200]}") from error
-        if not isinstance(body, dict):
-            raise InvalidBody("the body must be a JSON object")
-        _bound(body, self._scope.max_nodes)
-        return body
-
-    def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict:
-        body = self.plain_body(data)
-        if media_type == JSON_LD:
-            return dict(self._double_values(body, cls.name))
-        return self._plain_document(body, cls)
-
-    def _plain_document(self, body: dict, cls: ClassDefinition) -> dict:
-        """A plain JSON ``body`` as a JSON-LD document: typed by the schema, read with the generated context."""
-        body = {
-            key: value for key, value in body.items() if key != CONTEXT_KEY
-        }  # ours is the only one
-        try:
-            # the root's keys are the slots of the class it names, the route's class or a subclass
-            root = self._classes._named_class(body, cls.name)
-            return {**self._typed(body, root), CONTEXT_KEY: self._scope.context}
-        except RecursionError as error:
-            raise InvalidBody("the body is nested too deeply") from error
+        return self._plain.plain_body(data)
 
     def expand(self, body: dict, cls: ClassDefinition) -> Graph:
         """The triples of a plain JSON ``body`` of class ``cls``, as the router reads a JSON request.
@@ -329,277 +278,7 @@ class Documents:
             InvalidBody: A key is no slot of the class, or names an ``internal`` one, or the body is
                 not valid JSON-LD once typed.
         """
-        return self._triples(self._plain_document(body, cls))
-
-    def _typed(self, node: dict, class_name: str) -> dict:
-        """``node`` with an ``@type`` on it and on every owned part below, as the schema says.
-
-        A key is a slot of the class (by its JSON name), ``@id`` or the type; anything else, a compact
-        or full IRI included, is refused.
-        """
-        slots = self._scope.slots[class_name]
-        typed: dict = {TYPE_KEY: str(self._classes._iri_of(self._scope.view.get_class(class_name)))}
-        for key, value in node.items():
-            if key in TYPE_KEYS:
-                typed[TYPE_KEY] = self._type_of(value, class_name)
-            elif key == ID_KEY:
-                typed[key] = value
-            elif key in slots and is_internal(slots[key]):
-                raise InvalidBody(f"{key} is set by the service")
-            elif key in slots:
-                typed[key] = self._valued(slots[key], value)
-            else:
-                raise self._unknown(key, class_name)
-        return typed
-
-    def _type_of(self, value: Any, class_name: str) -> str:
-        """The IRI of the class a body names for a node: the class itself or one of its subclasses."""
-        family = {
-            camelcase(c): str(self._classes._iri_of(self._scope.view.get_class(c)))
-            for c in self._scope.view.class_descendants(class_name)
-        }
-        named = family.get(value) if isinstance(value, str) else None
-        if named is None and value in family.values():
-            named = value
-        if named is None:
-            raise InvalidBody(f"a {class_name} cannot be typed {value!r}")
-        return named
-
-    def _valued(self, slot: SlotDefinition, value: Any) -> Any:
-        if holds_owned_part(self._scope.view, slot):
-            return self._typed_parts(value, str(slot.range))
-        if self._is_double(slot):
-            return _typed_doubles(self._plain(value), json_name(slot))
-        if holds_lang_string(self._scope.view, slot):
-            return _tagged(self._plain_language_strings(value), json_name(slot))
-        return self._plain(value)
-
-    def _is_double(self, slot: SlotDefinition) -> bool:
-        """Whether ``slot`` takes ``xsd:double``: the context leaves it untagged, so a write is typed here (PD-9).
-
-        The range is a type whose nearest URI, up its ancestors, is ``xsd:double``: a type derived
-        from double is one too.
-        """
-        return self._nearest_uri(slot) == XSD.double
-
-    def _nearest_uri(self, slot: SlotDefinition) -> URIRef | None:
-        """The expanded ``uri`` of the type ``slot`` ranges over, or the nearest of its ancestors that has one."""
-        range_name = str(slot.range) if slot.range else None
-        if range_name is None or range_name not in self._scope.view.all_types():
-            return None
-        for ancestor in self._scope.view.type_ancestors(range_name):
-            curie = self._scope.view.get_type(ancestor).uri
-            if curie:
-                return URIRef(self._scope.view.expand_curie(str(curie)))
-        return None
-
-    def _double_values(self, node: Any, class_name: str) -> Any:
-        """``node``, a JSON-LD body of class ``class_name``, with the values of its double slots typed (PD-9).
-
-        Per class, as a plain JSON body is: a key is looked up in the slots of the node's class, and an
-        owned part is walked as its own class. ``@context`` and any key that is no slot stay as written.
-        """
-        if isinstance(node, list):
-            return [self._double_values(item, class_name) for item in node]
-        if not isinstance(node, dict):
-            return node
-        class_name = self._classes._named_class(node, class_name)
-        slots = self._scope.slots[class_name]
-        return {
-            key: self._double_value(slots.get(key), key, value, class_name)
-            for key, value in node.items()
-        }
-
-    def _double_value(
-        self, slot: SlotDefinition | None, key: str, value: Any, class_name: str
-    ) -> Any:
-        """One entry of a JSON-LD node: typed if ``slot`` is a double, walked if it holds a part or is ``@graph``."""
-        if key == GRAPH_KEY and isinstance(value, list):  # each node of the graph is its own class
-            return [
-                self._double_values(
-                    item, self._classes._named_class(item, class_name, everywhere=True)
-                )
-                if isinstance(item, dict)
-                else item
-                for item in value
-            ]
-        if slot is None:
-            return value
-        if holds_owned_part(self._scope.view, slot):
-            return self._double_parts(value, str(slot.range))
-        if self._is_double(slot):
-            return _typed_doubles(value, key)
-        return _tagged(value, key) if holds_lang_string(self._scope.view, slot) else value
-
-    def _double_parts(self, value: Any, range_name: str) -> Any:
-        """The owned parts ``value`` of a slot ranging over ``range_name``, each walked as the class it names (D-5)."""
-        if isinstance(value, list):
-            return [self._double_parts(item, range_name) for item in value]
-        if not isinstance(value, dict):
-            return value
-        part = self._part_class(value, range_name, linked=True)
-        # the type is decided: the node keeps that class alone, as a plain JSON part does (DD-8)
-        key = next((key for key in TYPE_KEYS if key in value), None)
-        typed = {k: (camelcase(part) if k == key else v) for k, v in value.items()}
-        return self._double_values(typed, part)
-
-    def _typed_parts(self, value: Any, class_name: str) -> Any:
-        if isinstance(value, list):
-            return [self._typed_parts(item, class_name) for item in value]
-        if not isinstance(value, dict):
-            return value
-        part = self._part_class(value, class_name)
-        # the type is decided: ``_typed`` gives the part the IRI of its class
-        return self._typed({k: v for k, v in value.items() if k not in TYPE_KEYS}, part)
-
-    def _part_class(self, node: dict, range_name: str, linked: bool = False) -> str:
-        """The class the part ``node`` of a slot ranging over ``range_name`` is (D-5); ``linked``: a JSON-LD body, whose names may be compact IRIs."""
-        named = next((node[key] for key in TYPE_KEYS if key in node), None)
-
-        def class_named(value: Any) -> str:
-            text = self._classes.expand_iri(value) if linked and isinstance(value, str) else value
-            return str(self._scope.class_of[URIRef(self._type_of(text, range_name))].name)
-
-        return named_part_class(self._scope.view, named, range_name, class_named)
-
-    def _plain(self, value: Any) -> Any:
-        """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``."""
-        if isinstance(value, list):
-            return [self._plain(item) for item in value]
-        if isinstance(value, dict) and set(value) != {ID_KEY}:
-            raise InvalidBody("a reference is an IRI, or an object with only an @id")
-        return value
-
-    def _plain_language_strings(self, value: Any) -> Any:
-        """The value of a language-string slot: a value object ``{"@value", "@language"}`` instead of a reference."""
-        if isinstance(value, list):
-            return [self._plain_language_strings(item) for item in value]
-        if (
-            isinstance(value, dict)
-            and value.keys() != {VALUE_KEY, LANGUAGE_KEY}
-            and set(value) != {ID_KEY}
-        ):
-            raise InvalidBody("a language string is a value object with an @value and a @language")
-        return value
-
-    def _unknown(self, key: str, class_name: str) -> InvalidBody:
-        """The refusal of a key the class has no slot for; it names the internal slot the key stands for."""
-        predicate = jsonld.expand_key(self._scope.terms, key)
-        if (
-            predicate is not None
-            and not predicate.startswith("@")
-            and URIRef(predicate) in self._scope.internal
-        ):
-            return InvalidBody(f"{self._scope.internal[URIRef(predicate)]} is set by the service")
-        return InvalidBody(f"a {class_name} has no field {key!r}")
-
-    @staticmethod
-    def _triples(document: dict) -> Graph:
-        try:
-            return triples_of(document)
-        except RemoteContextRefused as error:
-            raise InvalidBody(NOT_INLINE) from error
-        except NamedGraphRefused as error:
-            raise InvalidBody(ONE_GRAPH) from error
-        except RelativeIriRefused as error:
-            raise InvalidBody(ABSOLUTE_IRIS) from error
-        except InvalidIriRefused as error:
-            raise InvalidBody(INVALID_IRI) from error
-        except NotADocumentRefused as error:
-            raise InvalidBody(OBJECT_OR_ARRAY) from error
-        except Exception as error:  # pyld and the N-Quads parser raise their own types
-            raise InvalidBody(f"the body is not valid JSON-LD: {str(error)[:200]}") from error
-
-    def _part_iri(self, graph: Graph, node: Node, root: URIRef, tenant: str) -> URIRef:
-        """A fresh IRI for the part ``node`` of ``root``, by the class its ``rdf:type`` names (PD-7a)."""
-        types = list(graph.objects(node, RDF.type))
-        owned = self._scope.class_of.get(types[0]) if len(types) == 1 else None  # type: ignore[call-overload]
-        cls_type = iri_type_of(owned) if owned is not None else ""
-        if self._scope.iris.part_needs_type() and cls_type not in self._scope.iris.owned_types:
-            raise InvalidBody(
-                f"a part of {root} needs a type that is an owned class: {types or 'none given'}"
-            )
-        return self._scope.iris.mint_part(tenant, str(root), cls_type)
-
-    def _settle(
-        self, graph: Graph, cls: ClassDefinition, iri: URIRef, creating: bool, tenant: str
-    ) -> tuple[Graph, set[URIRef], set[URIRef]]:
-        """``graph`` rooted at ``iri``, its parts named, without the bookkeeping, the subjects the
-        body named itself (flat parts only) and the part IRIs minted now, or the refusal."""
-        root = self._root(graph, iri, creating)
-        # a create may name any class of the route's family (D-4); a replace keeps the route's own
-        accepted = self._scope.family[cls.name] if creating else {self._classes._iri_of(cls)}
-        if not any((root, RDF.type, accepted_type) in graph for accepted_type in accepted):
-            raise InvalidBody(f"the body must be a {cls.name}")
-        if creating:
-            refuse_served_elsewhere(self._scope.view, cls, graph, root, self._scope.class_of)
-        if not creating and any(
-            (root, RDF.type, other) in graph for other in self._scope.family[cls.name] - accepted
-        ):
-            raise InvalidBody(f"the body must be a {cls.name}")
-        names: dict[Node, URIRef] = {}
-
-        def named(node: Node) -> Node:
-            if node == root:
-                return iri
-            if isinstance(node, BNode) and self._has_identifier(graph, node):
-                if node not in names:
-                    names[node] = self._part_iri(graph, node, iri, tenant)
-                return names[node]
-            return node
-
-        settled = Graph()
-        for s, p, o in graph:
-            if p in v.BOOKKEEPING_PREDICATES:
-                continue
-            settled.add((named(s), p, named(o)))
-        _refuse_bad_iris(settled)
-        minted = set(names.values())
-        claimed = self._named_subjects(settled, iri, minted)
-        self._refuse_strays(settled, iri, cls)
-        return settled, claimed, minted
-
-    def _named_subjects(self, graph: Graph, iri: URIRef, minted: set[URIRef]) -> set[URIRef]:
-        """The subjects the body named itself when parts sit beside their root (none when nested); the
-        root's graph IRI is never a part, and a nested part must be inside the root (PD-7, PD-12d)."""
-        subjects = {s for s in graph.subjects() if isinstance(s, URIRef)}
-        if graph_iri(iri) in subjects:
-            raise InvalidBody(f"{graph_iri(iri)} is the aggregate's graph and cannot be a part")
-        if not self._scope.iris.nested_parts:
-            return subjects - {iri, *minted}
-        outside = [s for s in subjects if not _inside(iri, s)]
-        if outside:
-            raise InvalidBody(f"{outside[0]} is not inside the aggregate {iri}")
-        return set()
-
-    def _refuse_strays(self, graph: Graph, root: URIRef, cls: ClassDefinition) -> None:
-        """Only the root and the parts reached from it through owned-part slots, each of the slot's class, may be described."""
-        reached = self._reached(graph, root, cls)
-        stray = next((s for s in graph.subjects() if s not in reached), None)
-        if stray is not None:
-            raise InvalidBody(f"{stray} is not part of the aggregate {root}")
-
-    def _reached(self, graph: Graph, root: URIRef, cls: ClassDefinition) -> set[Node]:
-        reached: set[Node] = {root}
-        pending: list[tuple[Node, set[URIRef]]] = [(root, self._scope.family[cls.name])]
-        while pending:
-            node, classes = pending.pop()
-            types = set(graph.objects(node, RDF.type))
-            if not types or not types <= classes:
-                raise InvalidBody(
-                    f"{node} is not part of the aggregate {root}: it has the wrong type"
-                )
-            for part, part_classes in self._owned_parts(graph, node):
-                if part not in reached:
-                    reached.add(part)
-                    pending.append((part, part_classes))
-        return reached
-
-    def _owned_parts(self, graph: Graph, node: Node) -> Iterator[tuple[Node, set[URIRef]]]:
-        """The nodes ``node`` holds through owned-part slots, with the classes each slot takes."""
-        for predicate, part in graph.predicate_objects(node):
-            if predicate in self._scope.parts and not isinstance(part, Literal):
-                yield part, self._scope.parts[predicate]
+        return self._plain.expand(body, cls)
 
     def internal_values(self, stored: Graph, replacement: Iterable[Triple]) -> list[Triple]:
         """The statements of ``stored`` that give an ``internal`` slot a value, of the nodes ``replacement`` still describes.
@@ -607,36 +286,7 @@ class Documents:
         No body can set an internal slot, so a replacement is made without them; adding these keeps
         what the service stored for the root and the parts that persist, which a replace must not erase.
         """
-        nodes = {subject for subject, _, _ in replacement}
-        kept = [(s, p, o) for s, p, o in stored if p in self._scope.internal and s in nodes]
-        # a stored graph holds only URIs, literals and blank nodes; rdflib types its terms as Node
-        return cast(list[Triple], kept)
-
-    @staticmethod
-    def _root(graph: Graph, iri: URIRef, creating: bool) -> Node:
-        contained = set(graph.objects())
-        roots = [s for s in set(graph.subjects()) if s not in contained]
-        if len(roots) != 1:
-            raise InvalidBody(
-                f"the body must describe one node that holds the others, found {len(roots)}"
-            )
-        root = roots[0]
-        if isinstance(root, BNode):
-            return root
-        if creating:
-            raise InvalidBody(f"the service assigns the IRI of a new object; the body names {root}")
-        if root != iri:
-            raise InvalidBody(f"the id {root} differs from the path {iri}")
-        return root
-
-    def _has_identifier(self, graph: Graph, node: Node) -> bool:
-        """True when a typed blank node is an instance of a class with an identifier slot."""
-        return any(
-            (cls := self._scope.class_of.get(t)) is not None
-            and self._scope.view.get_identifier_slot(cls.name) is not None
-            for t in graph.objects(node, RDF.type)
-            if isinstance(t, URIRef)
-        )
+        return self._settler.internal_values(stored, replacement)
 
     # -- the shapes ----------------------------------------------------------------------------
 
@@ -808,33 +458,3 @@ def _serialised(rdf: Graph, media_type: str) -> str:
         return str(rdf.serialize(format=media_type))
     except ValueError as refusal:  # rdflib's RDF/XML writer: "Can't split <predicate>"
         raise NotAcceptable(f"this aggregate has no {media_type} form") from refusal
-
-
-def _typed_doubles(value: Any, term: str) -> Any:
-    """What a body wrote on the double term ``term``, as typed value objects (PD-9).
-
-    The context leaves a double untagged, so JSON-LD would read ``3`` as an integer and ``"3"`` as a
-    string. A number or a string becomes ``{"@value": v, "@type": xsd:double}``; a list is typed item
-    by item; anything else (a value object, say) is left to JSON-LD.
-
-    Raises:
-        InvalidBody: A boolean, which JSON-LD would read as ``xsd:boolean``.
-    """
-    if isinstance(value, list):
-        return [_typed_doubles(item, term) for item in value]
-    if isinstance(value, bool):
-        raise InvalidBody(f"{term} must be a number, not a boolean")
-    if isinstance(value, int | float | str):
-        return {VALUE_KEY: value, TYPE_KEY: str(XSD.double)}
-    return value
-
-
-def _refuse_bad_iris(graph: Graph) -> None:
-    """Raise unless every IRI of ``graph`` is one SPARQL can carry: the store would refuse it later."""
-    for term in {t for triple in graph for t in triple if isinstance(t, URIRef)}:
-        if FORBIDDEN_IRI_CHARS.search(term):
-            raise InvalidBody(f"{str(term)[:100]!r} is not a valid IRI")
-
-
-def _inside(root: URIRef, iri: URIRef) -> bool:
-    return iri == root or str(iri).startswith(f"{root}/")

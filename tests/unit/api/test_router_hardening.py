@@ -9,7 +9,7 @@ import pytest
 from fastapi import HTTPException
 
 from rdf_persistence import Page
-from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
 from rdf_persistence.iris.domain.layout import system_database_name
@@ -143,10 +143,10 @@ async def test_a_body_of_too_many_objects_is_a_413_before_it_is_typed_or_expande
         return wrapper
 
     monkeypatch.setattr(  # X2
-        Documents, "_plain_document", spied("typed", Documents._plain_document)
+        PlainBodies, "_plain_document", spied("typed", PlainBodies._plain_document)
     )
     monkeypatch.setattr(  # X2
-        Documents, "_triples", staticmethod(spied("expanded", Documents._triples))
+        PlainBodies, "_triples", staticmethod(spied("expanded", PlainBodies._triples))
     )
     chapters = [{"number": n} for n in range(LimitSettings().max_document_nodes + 1)]
     response = await scene.http.post(
