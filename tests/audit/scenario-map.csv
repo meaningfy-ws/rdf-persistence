@@ -793,7 +793,7 @@ tests/generator/unit/test_freshness.py::test_a_change_to_the_service_schema_make
 tests/generator/unit/test_freshness.py::test_a_changed_linkml_version_is_stale,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_freshness.py::test_a_consumer_generated_before_the_template_line_changed_is_stale_and_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",a consumer's generated code before it regenerates,high,marker
 tests/generator/unit/test_freshness.py::test_a_file_is_recorded_under_its_package_or_relative_to_the_base,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
-tests/generator/unit/test_freshness.py::test_a_fresh_project_through_the_installed_command_exits_0_silently,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
+tests/generator/unit/test_freshness.py::test_a_fresh_project_through_the_installed_command_exits_0_with_no_problem,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
 tests/generator/unit/test_freshness.py::test_a_fresh_run_passes_the_check,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_freshness.py::test_a_generated_file_edited_by_hand_is_named,scenario,rp-generation,Stale or edited generated output is detected,a generated file edited by hand,high,marker
 tests/generator/unit/test_freshness.py::test_a_missing_output_is_named,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
@@ -1180,6 +1180,8 @@ tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clas
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,technical modules,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,two classes on one IRI inside one target,high,marker
 tests/generator/unit/test_project_iris.py::test_the_index_counts_a_module_of_two_closures_once,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
+tests/generator/unit/test_provenance_warning.py::test_a_schema_that_reaches_provenance_is_not_warned_about,capability,rp-generation,,,medium,marker
+tests/generator/unit/test_provenance_warning.py::test_a_schema_with_roots_and_no_provenance_import_is_warned_about,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_python_package_rule.py::test_a_consumer_python_package_is_never_checked_and_leaves_the_output_unchanged,requirement,rp-generation,The metamodel declares where its generated classes are imported from,,high,marker
 tests/generator/unit/test_python_package_rule.py::test_a_toolkit_module_beside_the_root_naming_a_package_no_target_generates_is_refused,scenario,rp-generation,"A module of another target is imported, not generated again",a package no target generates,high,marker
 tests/generator/unit/test_python_package_rule.py::test_a_toolkit_module_beside_the_root_naming_another_toolkit_targets_package_passes,requirement,rp-generation,"A module of another target is imported, not generated again",,high,marker
@@ -4288,6 +4290,7 @@ tests/unit/core/test_rp_model.py::test_a_class_with_a_type_field_keeps_its_own_t
 tests/unit/core/test_rp_model.py::test_a_marked_class_serialization_schema_lists_its_fields_and_its_type,requirement,rp-generation,A slot over a class family is typed as its concrete classes,,high,marker
 tests/unit/core/test_rp_model.py::test_a_marked_part_dumps_its_type_inside_its_holder_and_under_exclude_none,scenario,rp-generation,A slot over a class family is typed as its concrete classes,a dump validates back as the same member,high,marker
 tests/unit/core/test_rp_model.py::test_a_part_type_is_checked_by_the_part_class,requirement,rp-service-api,A read body goes back unchanged,,medium,marker
+tests/unit/core/test_rp_model.py::test_a_part_union_holding_a_base_and_its_subclass_dumps_without_a_warning,scenario,rp-generation,A slot over a class family is typed as its concrete classes,a dump validates back as the same member,high,marker
 tests/unit/core/test_rp_model.py::test_a_read_body_validates_as_its_class,scenario,rp-service-api,A read body goes back unchanged,the generated class takes a read body,high,marker; part
 tests/unit/core/test_rp_model.py::test_an_unmarked_class_keeps_its_serialization_schema,requirement,rp-generation,A slot over a class family is typed as its concrete classes,,high,marker
 tests/unit/core/test_rp_model.py::test_every_generated_class_inherits_rp_model,capability,rp-generation,,,medium,marker

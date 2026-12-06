@@ -457,12 +457,16 @@ def test_the_installed_rp_generate_command_exits_1_and_hints_the_entry_command(
     "rp-generation", "Stale or edited generated output is detected", confidence="medium"
 )
 @pytest.mark.slow
-def test_a_fresh_project_through_the_installed_command_exits_0_silently(generated: Path) -> None:
+def test_a_fresh_project_through_the_installed_command_exits_0_with_no_problem(
+    generated: Path,
+) -> None:
     command = Path(sys.executable).parent / "rp-generate"
     done = subprocess.run(
         [str(command), "--project", str(generated), "--check"], capture_output=True, text=True
     )
-    assert (done.returncode, done.stderr) == (0, ""), "a fresh check was not silent success"
+    # the one-schema project imports no rp_provenance, so it is warned about (#781); nothing else
+    problems = [line for line in done.stderr.splitlines() if not line.startswith("warning:")]
+    assert (done.returncode, problems) == (0, []), "a fresh check was not a success"
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)

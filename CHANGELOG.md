@@ -80,6 +80,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   test helper `body_of`, which dumps parts built without their required `id`; valid `Note` and
   `MarginNote` parts dump without a warning. `body_of` drops that one warning, and `pytest.ini` now
   turns any `UserWarning` from `rdf_persistence.core.domain.base` into an error.
+- `rp-generate` warns when a schema with aggregate roots does not import
+  `rdf_persistence/model/rp_provenance`: every write records an activity, and without the module
+  the relay cannot decode it, so no event is published; `generation.adoc` says the import is
+  required (#781).
 
 ## [0.36.0] - 2026-12-06
 

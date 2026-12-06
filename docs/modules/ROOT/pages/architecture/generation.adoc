@@ -177,7 +177,10 @@ hold the commands of their area as activities, so both import it.
 The last three hold what a collaborative application needs beyond aggregates that own their parts:
 a group of aggregates it does not own (`rp_collections`), comments (`rp_discussion`) and review
 states (`rp_workflow`). Each is optional: a schema that does not import a module gets none of its
-behaviour, and the call that needs it raises `LookupError`. `rp_workflow` imports `rp_provenance`
+behaviour, and the call that needs it raises `LookupError`. `rp_provenance` is the exception: every
+write records an activity, and the relay cannot decode it without that module, so no event is
+published. A schema with aggregate roots must import it (directly, or through `rp_workflow` or
+`rp_discussion`), and `rp-generate` warns, without failing, when it does not. `rp_workflow` imports `rp_provenance`
 because a `Transition` is an `Activity`, and `rp_discussion` because a transition may post a
 comment: the two slots that say which state was left and which was entered (`from_state_iri`,
 `to_state_iri`) are defined once, in `rp_discussion`, and used by the comment and by the record.

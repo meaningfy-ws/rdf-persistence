@@ -126,6 +126,10 @@
       "sha256": "929669d0815d9317973edc771f3c9f86251f8e45b8e2d03ec5d90ccd3c913356"
     },
     {
+      "path": "rdf_persistence_generation/checks/provenance.py",
+      "sha256": "969e4594ac7553ce5234a0cbd017c4d5ed40946b7c7350c77903546d08f3e2bb"
+    },
+    {
       "path": "rdf_persistence_generation/checks/python_package.py",
       "sha256": "847cfe5553b547787be23d55cb874827b57c3cca3234d8147ed27b808c48934f"
     },
@@ -139,7 +143,7 @@
     },
     {
       "path": "rdf_persistence_generation/cli.py",
-      "sha256": "b4a6207dae0a8ffdf5112010374655cdf5c739e1eaf18db978663e92a53753cf"
+      "sha256": "91166399c4cc3f7e7bdebab2bcc928ad56c577d220818484ee908ae408dbbd6b"
     },
     {
       "path": "rdf_persistence_generation/components.py",
