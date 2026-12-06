@@ -60,6 +60,6 @@ def test_the_release_of_assignees_is_called_only_by_the_kit():  # T7
     assert defined == {"collaboration/services/assignments.py"}, (
         f"release_unreadable is defined in {sorted(defined)}; Collaboration has none"
     )
-    assert used == {"api/entrypoints/kit.py"}, (
-        f"release_unreadable is called by {sorted(used)}, expected only the kit"
+    assert used == {"api/entrypoints/kit_collaboration.py"}, (
+        f"release_unreadable is called by {sorted(used)}, expected only the kit's collaboration part"
     )

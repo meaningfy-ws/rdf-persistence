@@ -125,7 +125,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-2.2a | `tests/unit/api/test_receive.py`, `tests/feature/test_observability.py` | green; records on `rdf_persistence.api.entrypoints.kit` |
   | TC-2.2b | B5's tests of `checked_session`, `caller_session`, `caller_of` | green unchanged |
 
-- [ ] 2.3 `kit_tenants.py`, `kit_files.py`, `kit_lookup.py`, `kit_collaboration.py` (D-2), after
+- [x] 2.3 `kit_tenants.py`, `kit_files.py`, `kit_lookup.py`, `kit_collaboration.py` (D-2), after
   2.2. Files: the modules (new), `kit.py`, `test_toolkit_wiring_adversarial.py:86-87` (D-6). Test
   first: the edited patch target red.
 
