@@ -595,6 +595,36 @@ every stage 1 scenario has its test. The check passes at stage 2's close.
   the toy-library example's lock records this package's dev group, so 2.1's `uvicorn` staled it
   (fixed by `uv lock --directory examples/toy-library`, as `make lock` does).
 
+### Stage 2a review (L1+L2 and L3+L4+L5, MEDIUM; lead's decisions, 2026-12-06)
+
+21 findings, none Critical. The lead takes into the one fix pass those that make a proof claim
+false, work around our library, leave a task's Accept unmet or lose a failure's evidence:
+
+- **R2a-1** (L2 W1): the refusal scenario says "an `ApiError` … and a problem"; only the 404 case
+  checks `problem`. Every refusal in `problems.test.ts` asserts `problem` and its `type`.
+- **R2a-2** (L2 W2): `test_toy_server.py` tests the fixture, not a scenario: `spec(none=…)`.
+- **R2a-3** (L2 W3, a workaround of our library): the 403 case guesses `other`'s principal IRI by
+  string replace; the fixture passes each caller's principal from `principal_of` (`RP_PRINCIPALS`).
+- **R2a-4** (L2 W4, L5 S9; 2.4a's Accept "included, not copied"): the how-to's refusal snippet is
+  hand-written; it becomes a tagged region of `problems.test.ts`'s 409 case, included.
+- **R2a-5** (L2 W5): "`pages` SHALL throw as `orThrow` does when a page is refused" has no test; a
+  refused page (a cursor the service did not give: 400) is one.
+- **R2a-6** (L4 W1; amends D-7's 120 s): the `node --test` timeout equals the test's own limit, so
+  a hang loses node's output. The run's budget is 60 s, under the test limit, and a timeout
+  prints the partial output.
+- **R2a-7** (L4 W2, W3; L2 S2): a failure inside the server thread is lost and reported after 10 s
+  as "did not start"; a thread still alive after its join is not reported. The fixture carries the
+  thread's error to the caller and fails, naming it, when the thread outlives its join. With it,
+  L4 S6's constant-against-itself assert in `test_toy_server.py` goes (same file).
+
+Under the floor: L2 W6 (the marker "five books in pages of two" holds for the summary listing;
+task 2.6 proves it on the full listing, handover.md says so); L2 S1 (one client reads twice: the
+scenario's two clients are two reads of one version, which the test does); L2 S4 and L3 S4
+(helpers imported from `conftest`, the pattern of `tests/integration/api`); L2 S5 (TC-2.2-7 and
+the 404 overlap: the PLAN asks for them); L4 S5 (polling for the whole module: 10 ms, harmless);
+L4 S6's names; L5 S7 and S8 (the subprocess wrapper and the run files' shared set-up: a refactor,
+for 2b when four more run files arrive); L5 S10 (`ApiError`'s constructor in the reference: 2.4b).
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each
