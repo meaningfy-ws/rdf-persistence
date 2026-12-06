@@ -121,7 +121,9 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
   `make check-map`. The committed map is never edited or merged by hand. On a conflict in it, take
   develop's file, add `spec` markers to the branch's new or changed tests and run
   `make scenario-map`. A branch's new tests must carry markers before it merges: a hand row is no
-  longer generated, so `make check-map` fails under *Not generated* until the marker is added.
+  longer generated, so `make check-map` fails under *Not generated* until the marker is added. Before a change's last
+  stage PR and before its archive, the lead runs `make check-map CHANGE=<id>`, which fails while an
+  ADDED scenario of that change has no test marking it; plain `make check-map` only warns.
 . Tools: Serena for symbols, `ast-grep` for a shape, Grep for text; no impact run, no re-index (the
   lead's), no `s.shell`, no `s.mem`.
 

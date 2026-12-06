@@ -11,6 +11,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **`make check-map` checks scenarios too**: it warns about ADDED scenarios of open changes that no
+  test marks; `make check-map CHANGE=<id>` fails on them (#867).
 - **`testkit/fakes.py` holds only the face** (`split-the-themes`, stage 1): `FAKE_DATABASE`,
   `FAKE_TENANT`, `FAKE_PRINCIPAL` and `fake_session` stay; every name imported from
   `rdf_persistence.testkit` is unchanged. Migration: import the fakes from `rdf_persistence.testkit`;
