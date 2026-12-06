@@ -142,10 +142,19 @@ class AgentCeiling(ConfiguredBaseModel):
     actions: list[Action] = _Field(default=..., title="Actions", description="The actions the role permits.")
 
 
+class SlotRule(ConfiguredBaseModel):
+    "Protects one slot of one class: the roles that may read it and the roles that may modify it. A modifier may also read. At least one of the two role lists is non-empty (checked on loading)."
+    class_name: str = _Field(default=..., title="Class name", description="The name of a class of the served schema.")
+    slot_name: str = _Field(default=..., title="Slot name", description="The name of a slot of that class.")
+    reader_roles: _Optional[list[str]] = _Field(default=None, title="Reader roles", description="The roles that may read the protected slot.")
+    modifier_roles: _Optional[list[str]] = _Field(default=None, title="Modifier roles", description="The roles that may modify, and so read, the protected slot.")
+
+
 class PolicyDocument(ConfiguredBaseModel):
-    "The one policy file an application supplies, the role definitions and the agent ceilings."
+    "The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules."
     roles: _Optional[list[RoleDefinition]] = _Field(default=None, title="Roles", description="The role definitions of the policy file.")
     agents: _Optional[list[AgentCeiling]] = _Field(default=None, title="Agents", description="The agent ceilings of the policy file.")
+    slots: _Optional[list[SlotRule]] = _Field(default=None, title="Slots", description="The slot rules of the policy file.")
 
 
 # Model rebuild
@@ -156,4 +165,5 @@ Grant.model_rebuild()
 Prohibition.model_rebuild()
 RoleDefinition.model_rebuild()
 AgentCeiling.model_rebuild()
+SlotRule.model_rebuild()
 PolicyDocument.model_rebuild()

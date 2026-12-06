@@ -82,6 +82,7 @@ from rdf_persistence import (
     RoleLevel,
     RpAnnotation,
     Rule,
+    SlotRule,
     TenantAccess,
     TenantCreate,
     TenantLabelled,

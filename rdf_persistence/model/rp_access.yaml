@@ -96,13 +96,32 @@ classes:
     slot_usage:
       agent:
         required: true
+  SlotRule:
+    title: Slot rule
+    description: >-
+      Protects one slot of one class: the roles that may read it and the roles that may modify it. A
+      modifier may also read. At least one of the two role lists is non-empty (checked on loading).
+    class_uri: rp:SlotRule
+    slots:
+      - class_name
+      - slot_name
+      - reader_roles
+      - modifier_roles
+    slot_usage:
+      class_name:
+        required: true
+      slot_name:
+        required: true
   PolicyDocument:
     title: Policy document
-    description: The one policy file an application supplies, the role definitions and the agent ceilings.
+    description: >-
+      The one policy file an application supplies, the role definitions, the agent ceilings and the slot
+      rules.
     class_uri: rp:PolicyDocument
     slots:
       - roles
       - agents
+      - slots
 
 slots:
   assignee:
@@ -158,6 +177,35 @@ slots:
     description: The role definitions of the policy file.
     slot_uri: rp:roles
     range: RoleDefinition
+    multivalued: true
+    inlined_as_list: true
+  class_name:
+    title: Class name
+    description: The name of a class of the served schema.
+    slot_uri: rp:className
+    range: string
+  slot_name:
+    title: Slot name
+    description: The name of a slot of that class.
+    slot_uri: rp:slotName
+    range: string
+  reader_roles:
+    title: Reader roles
+    description: The roles that may read the protected slot.
+    slot_uri: rp:readerRoles
+    range: string
+    multivalued: true
+  modifier_roles:
+    title: Modifier roles
+    description: The roles that may modify, and so read, the protected slot.
+    slot_uri: rp:modifierRoles
+    range: string
+    multivalued: true
+  slots:
+    title: Slots
+    description: The slot rules of the policy file.
+    slot_uri: rp:slots
+    range: SlotRule
     multivalued: true
     inlined_as_list: true
   agents:

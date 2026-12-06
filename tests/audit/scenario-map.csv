@@ -2076,9 +2076,13 @@ tests/unit/access/test_policy.py::test_holds_relation_role_when_a_grant_names_a_
 tests/unit/access/test_policy.py::test_readable_slots_is_none_until_fine_grained_access,none,,,,none,design decision D-18; marker
 tests/unit/access/test_policy.py::test_visible_graphs_lists_what_a_prohibition_of_read_hides,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_policy.py::test_with_rules_keeps_the_agent_ceilings,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_policy_file.py::test_files_without_slots_have_none,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_policy_file.py::test_list_file_holds_roles_only,scenario,rp-access,One policy file holds the roles and the agents,today's file,high,marker
 tests/unit/access/test_policy_file.py::test_mapping_file_holds_roles_and_agents,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
 tests/unit/access/test_policy_file.py::test_refused_files,scenario,rp-access,One policy file holds the roles and the agents,a relation role that reads,high,marker
+tests/unit/access/test_policy_file.py::test_refused_slot_rules,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_file.py::test_slot_role_defined_at_another_level_counts,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_file.py::test_slot_rules_are_decoded,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_principal_iris_typing.py::test_an_iris_is_a_principal_iris_under_mypy,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_session_find.py::test_a_contains_refuses_a_text_that_is_not_a_string,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_filter_value_is_its_rdf_lexical_form,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker

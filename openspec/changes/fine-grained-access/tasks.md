@@ -52,7 +52,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3, then the tester on its diff (DD-9). Wave 
 1.3, DD-7). Wave E: 1.5. Wave F: 1.6. Files and seams as delivered: design.md DD-1 to DD-7, which
 override the file lists below where they differ.
 
-- [ ] 1.1 Slot rules in the policy file ([D-1](design.md#d-1), DEC-3, DEC-7). Layer: domain model
+- [x] 1.1 Slot rules in the policy file ([D-1](design.md#d-1), DEC-3, DEC-7). Layer: domain model
   (generated), access services. Files: `rdf_persistence/model/rp_access.yaml` (`SlotRule`,
   `PolicyDocument.slots`) and its regenerated code; `rdf_persistence/access/services/policy_file.py`;
   `tests/fixtures/library/library.slots.policy.yaml` (new, [D-9](design.md#d-9)). Own worktree,
@@ -282,6 +282,10 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 - [ ] A per-view version (ETag): only if the accepted leak (DEC-12) becomes a requirement.
 - [ ] Listings by aggregate-level roles (D-3 uses tenant roles): revisit if a consumer grants slot
   readers per aggregate.
+- [ ] Generation bootstraps from the library (found in 1.1): adding a class to `rp_access.yaml`
+  and importing it in `policy_file.py` in one change makes `rp-generate` fail on the import (the
+  generator imports `access.services.access` → `policy_file`), so the builder stubbed the name for
+  one run. Worth a generator issue so a schema class and its first use can land together.
 
 ## Roadmap
 

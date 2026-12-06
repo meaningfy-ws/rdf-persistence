@@ -372,7 +372,7 @@ The metamodel class: xref:reference/models.adoc#rp_PolicyDocument[]
 
 
 ....
-The one policy file an application supplies, the role definitions and the agent ceilings.
+The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules.
 ....
 
 [#api-PrincipalIris]
@@ -453,6 +453,18 @@ The metamodel class: xref:reference/models.adoc#rp_Rule[]
 
 ....
 An ODRL rule that gives an assignee a ruling on an action over a target.
+....
+
+[#api-SlotRule]
+==== SlotRule
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_SlotRule[]
+
+
+....
+Protects one slot of one class: the roles that may read it and the roles that may modify it. A modifier may also read. At least one of the two role lists is non-empty (checked on loading).
 ....
 
 [#api-TenantAccess]

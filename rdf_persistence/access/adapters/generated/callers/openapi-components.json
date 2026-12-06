@@ -206,7 +206,7 @@
     },
     "PolicyDocument": {
       "additionalProperties": false,
-      "description": "The one policy file an application supplies, the role definitions and the agent ceilings.",
+      "description": "The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules.",
       "properties": {
         "agents": {
           "description": "The agent ceilings of the policy file.",
@@ -219,6 +219,13 @@
           "description": "The role definitions of the policy file.",
           "items": {
             "$ref": "#/components/schemas/RoleDefinition"
+          },
+          "type": "array"
+        },
+        "slots": {
+          "description": "The slot rules of the policy file.",
+          "items": {
+            "$ref": "#/components/schemas/SlotRule"
           },
           "type": "array"
         },
@@ -343,6 +350,44 @@
         "target"
       ],
       "title": "Rule",
+      "type": "object"
+    },
+    "SlotRule": {
+      "additionalProperties": false,
+      "description": "Protects one slot of one class: the roles that may read it and the roles that may modify it. A modifier may also read. At least one of the two role lists is non-empty (checked on loading).",
+      "properties": {
+        "class_name": {
+          "description": "The name of a class of the served schema.",
+          "type": "string"
+        },
+        "modifier_roles": {
+          "description": "The roles that may modify, and so read, the protected slot.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reader_roles": {
+          "description": "The roles that may read the protected slot.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "slot_name": {
+          "description": "The name of a slot of that class.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name",
+        "slot_name"
+      ],
+      "title": "SlotRule",
       "type": "object"
     },
     "TenantAccess": {

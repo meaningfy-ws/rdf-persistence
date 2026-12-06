@@ -23,6 +23,12 @@ classDiagram
         +uri agent
         +List~Action~ actions
     }
+    class SlotRule {
+        +string class_name
+        +string slot_name
+        +List~string~ reader_roles
+        +List~string~ modifier_roles
+    }
     class PolicyDocument {
     }
     class Principal
@@ -31,3 +37,4 @@ classDiagram
     Rule <|-- Prohibition
     PolicyDocument "1" --> "*" RoleDefinition : roles
     PolicyDocument "1" --> "*" AgentCeiling : agents
+    PolicyDocument "1" --> "*" SlotRule : slots

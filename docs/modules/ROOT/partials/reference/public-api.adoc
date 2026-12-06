@@ -111,7 +111,7 @@
 |<<api-PendingLoad,`PendingLoad`>> |core |class |The registry marker of a load not yet committed: one triple saying when the graph was put.
 |<<api-PersistenceError,`PersistenceError`>> |core |class |Base of every error this toolkit raises on purpose.
 |<<api-Policy,`Policy`>> |access |class |A set of permissions and prohibitions.
-|<<api-PolicyDocument,`PolicyDocument`>> |access |class |The one policy file an application supplies, the role definitions and the agent ceilings.
+|<<api-PolicyDocument,`PolicyDocument`>> |access |class |The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules.
 |<<api-PostComment,`PostComment`>> |collaboration |class |The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment.
 |<<api-PostReply,`PostReply`>> |collaboration |class |The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 |<<api-PreconditionRequired,`PreconditionRequired`>> |core |class |An update or a delete came without the ``If-Match`` header that names the version it expects.
@@ -154,6 +154,7 @@
 |<<api-SessionInvariants,`SessionInvariants`>> |collaboration |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
 |<<api-settings_from_env,`settings_from_env`>> |api |function |Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
 |<<api-SlotEquality,`SlotEquality`>> |collaboration |class |One condition of a membership rule, a slot of the member class and the value it must equal.
+|<<api-SlotRule,`SlotRule`>> |access |class |Protects one slot of one class: the roles that may read it and the roles that may modify it.
 |<<api-SseSettings,`SseSettings`>> |api |class |The lifetime, the access check, the keep-alive and the resume window of the events route.
 |<<api-state_iri,`state_iri`>> |collaboration |function |The IRI of the state named ``state``: the workflow's identifier, a slash and the name.
 |<<api-state_name,`state_name`>> |collaboration |function |The name of the state with IRI ``iri``, the inverse of ``state_iri``.

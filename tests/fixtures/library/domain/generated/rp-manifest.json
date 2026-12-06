@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
+      "sha256": "8ec6b0deced4c89beaaf7fd4fa081f7dba0a1430c3c929be2d88c6a884332bfe"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -781,7 +781,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "43c656072d27079ad11fcbec94149352c1a9378c6f641588ed0533cd5b04b6f4"
+      "sha256": "0eb1a7d75366bdd362eff41fbc7655f40b893c573c323509603b0aa29486e312"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
@@ -845,7 +845,7 @@
     },
     {
       "path": "domain/generated/library.py",
-      "sha256": "724abeb4c37b72b4b752668447e72a8065ff478245b90411edc755081016da1d"
+      "sha256": "299b496a30b41de9732527b8cc7be02bf9c7d39c7ce11fee4143141b7940d50b"
     },
     {
       "path": "domain/generated/library.roles.yaml",
@@ -861,7 +861,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "b3e9751ba18f705bc760fc61ebd49f0815632bbde384960368e800aa3b55e79e"
+      "sha256": "53e50a6521f9a0201d6b8f974679382bda29f3b2aa59ad2e7c8881729e530a2b"
     },
     {
       "path": "domain/generated/scans.py",
@@ -869,7 +869,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "e8eaebf4af2d92b663a72fa8a50f2af2b8adde13b9727cdda1d84fc8a0ddfef7"
+      "sha256": "5c0dff8f5e1eb5ff2330679aad28eb1931faa1ae5f6010be1c8928fcbab8351f"
     },
     {
       "path": "domain/generated/templates.py",
@@ -909,7 +909,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_access.ts",
-      "sha256": "5b0318f5ef33297eec18d9036ad340cb19508343ced58bd58e07b8e59fab2a49"
+      "sha256": "79e55eac4d3b7a7d880b6785ed5f74c7bcc845490dd788ebf9d6901311fc2db4"
     },
     {
       "path": "web/src/domain/generated/rp_client.ts",

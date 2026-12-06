@@ -124,6 +124,9 @@
          "@type": "@id",
          "@id": "checkedTarget"
       },
+      "class_name": {
+         "@id": "className"
+      },
       "clears_assignees": {
          "@id": "clearsAssignees"
       },
@@ -430,6 +433,10 @@
          "@type": "xsd:dateTime",
          "@id": "dcterms:modified"
       },
+      "modifier_roles": {
+         "@container": "@set",
+         "@id": "modifierRoles"
+      },
       "more_count": {
          "@id": "moreCount"
       },
@@ -597,6 +604,10 @@
          "@container": "@set",
          "@id": "prohibition"
       },
+      "reader_roles": {
+         "@container": "@set",
+         "@id": "readerRoles"
+      },
       "referrer": {
          "@type": "@id",
          "@id": "referrer"
@@ -693,6 +704,14 @@
       "skipped_blobs": {
          "@container": "@set",
          "@id": "skippedBlob"
+      },
+      "slot_name": {
+         "@id": "slotName"
+      },
+      "slots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "slots"
       },
       "sort": {
          "@id": "sort"
@@ -1002,6 +1021,9 @@
       },
       "SearchPlan": {
          "@id": "SearchPlan"
+      },
+      "SlotRule": {
+         "@id": "SlotRule"
       },
       "TenantAccess": {
          "@id": "TenantAccess"
