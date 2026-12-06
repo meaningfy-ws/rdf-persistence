@@ -170,7 +170,7 @@ Wave D: 1.5.
   package-lock.json, tsconfig.json, vite.config.ts, index.html}`; `.gitignore` (the three of this task's spec);
   `tests/fixtures/library/web/src/layer-tests/shapes.test.ts` (new); new
   `tests/integration/client/test_react_layer.py` (`test_the_component_tests_pass`, the Node guard);
-  new `tests/unit/tooling/test_react_pins.py`; `Makefile` (`web-deps`, `typecheck-web` in
+  new `tests/generator/unit/test_react_pins.py` (moved from `tests/unit/tooling/`, DD-4); `Makefile` (`web-deps`, `typecheck-web` in
   `check-types`, `react-copy`); the rows of "Tests moved or rewritten" marked (1.4): the TypeScript
   golden globs, B7's tsconfig, the `node_modules` skips and `.ts`/`.tsx` in `check_docs.py`. Own
   worktree. Test first: TC-1.4-1 red. Accept: table green; `make

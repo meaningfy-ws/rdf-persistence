@@ -348,6 +348,10 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   - F3 (L2 W1): `reference/http-api.adoc` said every route but the context needs a token. Fixed,
     with the two routes and `publish_behaviour`.
 
+  The first full gate then failed five repository checks (module ceilings, the shape snapshot,
+  the model guard on the `rp_react` templates, an rdflib short format name, the pins test in the
+  library's pyramid); one fixer cleared them, moving `test_react_pins.py` to `tests/generator/unit/`.
+
   Under the floor (one line each, not fixed in this stage):
   - L2 W2: `generation.adoc`, `howto/generate.adoc` and `reference/typescript.adoc` say nothing of
     `react-layer` or the reserved `rp_react`; owed to task 3.7 (the docs).
