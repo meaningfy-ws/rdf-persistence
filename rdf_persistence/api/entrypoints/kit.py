@@ -9,25 +9,22 @@ from pathlib import Path
 from types import ModuleType
 from typing import BinaryIO, cast
 
-from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     GrantSet,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import (
-    TenantAccess,
     TenantState,
     TenantSweepReport,
 )
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
 from rdf_persistence.access.services.guard import CallerGuard
-from rdf_persistence.access.services.identity import Identity, NoIdentity
+from rdf_persistence.access.services.identity import Identity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.assignee_release import (
@@ -40,31 +37,19 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LookupItem,
     LookupPage,
-    Problem,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.services import file_removal
-from rdf_persistence.api.services.aggregates import Aggregates
-from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
-from rdf_persistence.collaboration.domain.generated import (
-    rp_collections,
-    rp_discussion,
-    rp_workflow,
-)
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
-    AggregateValidators,
     DeleteValidator,
-    DeleteValidators,
     WriteTransformer,
-    WriteTransformers,
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
 from rdf_persistence.collaboration.services.workflows import Workflows
-from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import (
@@ -73,49 +58,21 @@ from rdf_persistence.core.domain.exceptions import (
     NotFound,
     StoreNotWired,
 )
-from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.services.artifacts import CONTEXT_FILE
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
-from rdf_persistence.events.services.event_hub import EventHub
-from rdf_persistence.events.services.events import EventBus, context_link
-from rdf_persistence.events.services.relay import Relay
-from rdf_persistence.files.domain.generated import rp_files
+from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, Iris, draw_id
+from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
-from rdf_persistence.migrations.services.migrations import chain_of, current_version
 from rdf_persistence.persistence.services.decoding import error_text
-from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.mapper import Mapper, generated_models_of
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.persistence.services.store import (
-    Store,
-    ToolkitStore,
-    TracedStore,
-    system_name_of,
-)
-from rdf_persistence.provenance.domain.generated import rp_provenance
+from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_class_named
-from rdf_persistence.schema.services.schema import service_view
-from rdf_persistence.schema.services.schema_structure import (
-    client_written_roots,
-    derived_slots,
-    family,
-    write_set,
-)
-from rdf_persistence.schema.services.served_structure import (
-    iri_types,
-    root_paths,
-    tenant_access_class,
-    whole_class_iris,
-)
-from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
@@ -125,41 +82,9 @@ from rdf_persistence.tenancy.services.tenancy import (
     DEFAULT_STORE,
     GrantValidator,
     RootValidator,
-    Tenancy,
 )
 
 log = logging.getLogger(__name__)
-
-
-def toolkit_store(raw: Store) -> ToolkitStore:
-    """The store the kit's services use: ``raw`` traced under its system name, then guarded (DEC-6)."""
-    return ToolkitStore(TracedStore(raw, system_name_of(raw)))
-
-
-def _checked_refusal_problems(
-    classes: Iterable[type[BaseModel]],
-) -> tuple[type[BaseModel], ...]:
-    """``classes`` as a tuple (read once); ``TypeError`` naming the first that is not a subclass of ``Problem``."""
-    classes = tuple(classes)
-    for cls in classes:
-        if not (isinstance(cls, type) and issubclass(cls, Problem)):
-            raise TypeError(f"refusal problem {cls!r} is not a subclass of Problem")
-    return classes
-
-
-def _identity_or_none_wired(identity: Identity | None) -> Identity:
-    """``identity``, or a ``NoIdentity`` when none is given."""
-    return identity if identity is not None else NoIdentity()
-
-
-def _workflows_of(
-    workflows: Sequence[Path] | Workflows, view: SchemaView, rules: AccessRules
-) -> Workflows:
-    """A given ``Workflows`` re-checked against ``view`` and ``rules`` and kept; else the one loaded from the files."""
-    if isinstance(workflows, Workflows):
-        workflows.require_consistent(view, rules)
-        return workflows
-    return Workflows.from_files(workflows, view, rules)
 
 
 class ServiceKit:
@@ -238,113 +163,65 @@ class ServiceKit:
             TypeError: A rule of ``aggregate_validators``, ``delete_validators`` or ``write_transformers`` is not callable, or
                 a class of ``refusal_problems`` is not a subclass of ``Problem`` (the message names it).
         """
-        self.refusal_problems = _checked_refusal_problems(refusal_problems)
-        view = service_view(schema)
-        self.view = view
-        self.toolkit = toolkit or ToolkitSettings()
+        parts = wire(
+            schema=schema,
+            generated=generated,
+            store=store,
+            files=files,
+            identity=identity,
+            verifier=verifier,
+            rules=rules,
+            settings=settings,
+            migrations=migrations,
+            prefix=prefix,
+            id_source=id_source,
+            grant_validators=grant_validators,
+            root_validators=root_validators,
+            aggregate_validators=aggregate_validators,
+            delete_validators=delete_validators,
+            write_transformers=write_transformers,
+            workflows=workflows,
+            stores=stores,
+            event_bus=event_bus,
+            toolkit=toolkit,
+            refusal_problems=refusal_problems,
+            on_commit=self._publish,
+        )
+        self.refusal_problems = parts.refusal_problems
+        self.view = parts.view
+        self.toolkit = parts.toolkit
         # None at first, assignable: a handler's dependencies are often parts of this kit, so the bus
         # is built after it (message-bus PD-17)
         self.bus: MessageBus | None = None
-        self.chains = (
-            chain_of(metamodel(), TOOLKIT_MIGRATIONS),
-            chain_of(view, migrations),
-        )
-        self.listings = Listings(view)
-        self.store = toolkit_store(store)
-        # one wrapper per raw store, so Tenancy's identity check sees a store wired twice (PD-16)
-        wrapped = {id(store): self.store}
-        for other in stores.values():
-            wrapped.setdefault(id(other), toolkit_store(other))
-        self.files = files
-        self.identity = _identity_or_none_wired(identity)
-        self.verifier = verifier
-        self.iris = Iris(settings, *iri_types(view), id_source=id_source)
-        self.iris.require_roots_apart(root_paths(view))
-        policy = rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules)
-        self.policy = policy.with_iris(self.iris)
-        self.settings = settings
-        mounted = prefix.strip("/")
-        # from the service's own base, never from a request: a Host header is the caller's to forge
-        self.context_url = f"{settings.base}{mounted + '/' if mounted else ''}{CONTEXT_FILE}"
-        assert settings.max_body_bytes is not None, "ServiceSettings defaults it"
-        self.max_body_bytes: int = settings.max_body_bytes
-        assert settings.max_restore_bytes is not None, "ServiceSettings defaults it"
-        self.max_restore_bytes: int = settings.max_restore_bytes
+        self.chains = parts.chains
+        self.listings = parts.listings
+        self.store = parts.store
+        self.files = parts.files
+        self.identity = parts.identity
+        self.verifier = parts.verifier
+        self.iris = parts.iris
+        self.policy = parts.policy
+        self.settings = parts.settings
+        self.context_url = parts.context_url
+        self.max_body_bytes: int = parts.max_body_bytes
+        self.max_restore_bytes: int = parts.max_restore_bytes
         self.gate = Gate(self)
         self._sessions = CallerSessions(self)
-        self.system_database = system_database_name(settings.prefix)
-        self.generated_folder = Path(next(iter(generated.__path__)))
-        self.documents = Documents(
-            view, self.generated_folder, self.iris, limits=self.toolkit.limits
-        )
-        self.documents.require_frames()
-        models = generated_models_of(
-            generated,
-            rp_access,
-            rp_core,
-            rp_tenancy,
-            rp_collections,
-            rp_discussion,
-            rp_files,
-            rp_provenance,
-            rp_workflow,
-        )
-        mapper = Mapper(view, models, limits=self.toolkit.limits)
-        self.mapper, self.models = mapper, models
-        self.workflows = _workflows_of(workflows, view, self.rules)
-        invariants = schema_invariants(view, self.toolkit.limits)
-        self.dependence = tuple(invariants.dependence)
-        self.wholes = whole_class_iris(self.dependence)
-        self.schema_folder = schema.parent
-        self.write_set = write_set(view, self.schema_folder)
-        access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
-        self.tenancy = Tenancy(
-            self.store,
-            files,
-            settings,
-            mapper=mapper,
-            root_class=models.named(self.documents.tenant_root.name),
-            access_class=access_class,
-            rules=self.rules,
-            iris=self.iris,
-            listings=self.listings,
-            guards=WriteGuards(
-                mapper,
-                models,
-                self.listings,
-                self.workflows,
-                validators=AggregateValidators(view, aggregate_validators, schema.parent),
-                delete_validators=DeleteValidators(view, delete_validators, schema.parent),
-            ),
-            removals=invariants.removals,
-            grant_validators=grant_validators,
-            root_validators=root_validators,
-            dependent_records=invariants.dependent_records,
-            dependence=self.dependence,
-            limits=self.toolkit.limits,
-            stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],
-            on_commit=self._publish,
-            stores={name: wrapped[id(other)] for name, other in stores.items()},
-        )
-        self.aggregates = Aggregates(
-            self.documents,
-            self.tenancy,
-            self.iris,
-            transformers=self._write_transformers(write_transformers, self.schema_folder),
-        )
-        self.event_bus = event_bus
-        self.hub = EventHub(events=self.toolkit.events)
-        self.relay = Relay(
-            self.tenancy,
-            view,
-            models,
-            mapper,
-            event_bus,
-            self.hub,
-            deployment=settings.deployment or "",
-            context=context_link(settings.public_url, prefix),
-            events=self.toolkit.events,
-        )
+        self.system_database = parts.system_database
+        self.generated_folder = parts.generated_folder
+        self.documents = parts.documents
+        self.mapper = parts.mapper
+        self.models = parts.models
+        self.workflows = parts.workflows
+        self.dependence = parts.dependence
+        self.wholes = parts.wholes
+        self.schema_folder = parts.schema_folder
+        self.write_set = parts.write_set
+        self.tenancy = parts.tenancy
+        self.aggregates = parts.aggregates
+        self.event_bus = parts.event_bus
+        self.hub = parts.hub
+        self.relay = parts.relay
 
     @property
     def rules(self) -> AccessRules:
@@ -354,31 +231,6 @@ class ServiceKit:
     @rules.setter
     def rules(self, rules: AccessRules) -> None:
         self.policy = self.policy.with_rules(rules)
-
-    def _write_transformers(
-        self, mapping: Mapping[str, Sequence[WriteTransformer]], folder: Path
-    ) -> WriteTransformers:
-        """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
-        view, models, mapper = self.view, self.models, self.mapper
-        written = [cls.name for cls in client_written_roots(view)]
-
-        def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:
-            return mapper.from_graph(models.named(name), iri, graph, tracked_in)
-
-        registry = WriteTransformers(
-            view,
-            mapping,
-            folder,
-            decode=decode,
-            written=written,
-            tenant_root=self.documents.tenant_root.name,
-        )
-        for name in written:
-            for kind in family(view, name, concrete=True):
-                slots = derived_slots(view, kind.name)
-                if slots and not registry.select(kind.name):
-                    raise ValueError(f"{kind.name}: no write transformer derives {' '.join(slots)}")
-        return registry
 
     async def _publish(self, activity: Activity, session: Session) -> None:
         """The sessions' ``on_commit``: hand the activity to the bus, if one is set by now (PD-17), then wake the relay."""

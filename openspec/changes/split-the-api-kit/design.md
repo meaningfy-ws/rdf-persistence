@@ -542,6 +542,30 @@ accept.
   `stored_class` and the like on an instance or subclass, no longer reaches parsing, rendering
   or validation. Nothing in the repository does so; the CHANGELOG says it for consumers.
 
+- **DD-9 (stage 2 start, lead; RISK-2 drift at `a24ee6f5f`, changes D-2's rows):** `kit.py` is
+  1,021 lines. B5 already put the caller's sessions in a part, `CallerSessions` (`kit._sessions`),
+  so `guard`, `checked_session` and `caller_session` are one-line delegates today: they stay on the
+  face as they are, and `KitAccess` does not take them (a part reading `kit._sessions` would break
+  D-5's parts test); `KitAccess.readable_by` calls `kit.guard(...)`. `caller_of` is a staticmethod
+  and stays one on the face. The `rules` property and its setter (a test swaps the role table)
+  stay on the face; the parts read `kit.rules` and `kit.policy` at call time. `gate` (`Gate(kit)`)
+  and `_sessions` (`CallerSessions(kit)`) take the kit, so the face builds them, not `wire`;
+  `bus` (assignable, `None` at first) is set by the face too; `KitParts` holds what `wire` builds.
+  `kit-parts` grows with the stage: `kit` | `kit_wiring` at 2.1, the parts added at 2.2 and 2.3.
+  A pin D-6 lacks: `tests/unit/collaboration/test_private_transaction_pieces.py:63` names
+  `api/entrypoints/kit.py` as the one caller of `release_unreadable`; task 2.3 changes it to
+  `kit_collaboration.py` (D-6: a module path a structure test pins). Each new module gets its row
+  in `tests/unit/layout_table.py`. `wire`'s keywords keep PLR0913's debt: `kit_wiring.py` joins
+  `kit.py` on `ruff.toml`'s debt list (DEC-3, as stage 1 did). Search has not merged: DD-1's move
+  of `search` and `searches` falls to the search change when it rebases.
+- **DD-10 (task 2.1, lead; D-2 has no fallback for `kit_wiring.py`):** `kit_wiring.py` measured
+  343 lines (D-2's estimate 260; its imports alone about 75). The functions that turn a constructor
+  argument into what the kit wires move to `kit_arguments.py`, bodies unchanged: `toolkit_store`,
+  `_checked_refusal_problems`, `_identity_or_none_wired`, `_workflows_of`, `_write_transformers`,
+  each made public by dropping the underscore (the form of D-3's OpenAPI helpers; no code outside
+  the kit calls them). `kit-parts` becomes `kit` | `kit_wiring` | `kit_arguments`; `wire` and
+  `kit_wiring` keep `KitParts` and the order of construction. No ceiling is added.
+
 **Stage 1 review, under the floor** (no Critical; `L2+L3: critical=0 warning=3 suggestion=4`;
 none fixed in this stage):
 

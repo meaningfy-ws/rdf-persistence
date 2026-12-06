@@ -57,6 +57,8 @@ allow-magic-value-types = ["bytes"]
 # PLR0913 debt: parameter objects, tracked in the issue the lead opens; drop a file once clean
 "rdf_persistence/access/adapters/jwks.py" = ["PLR0913"]
 "rdf_persistence/api/entrypoints/kit.py" = ["PLR0913"]
+"rdf_persistence/api/entrypoints/kit_arguments.py" = ["PLR0913"]
+"rdf_persistence/api/entrypoints/kit_wiring.py" = ["PLR0913"]
 "rdf_persistence/api/entrypoints/openapi.py" = ["PLR0913"]
 "rdf_persistence/api/entrypoints/responses.py" = ["PLR0913"]
 "rdf_persistence/api/entrypoints/service.py" = ["PLR0913"]
