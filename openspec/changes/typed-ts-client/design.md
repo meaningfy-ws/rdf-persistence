@@ -594,6 +594,12 @@ every stage 1 scenario has its test. The check passes at stage 2's close.
   `openapi.json` and `served_typescript/rp_service.ts`. An earlier run stopped at `check-example`:
   the toy-library example's lock records this package's dev group, so 2.1's `uvicorn` staled it
   (fixed by `uv lock --directory examples/toy-library`, as `make lock` does).
+- **G-12 (a known flake, outside the change):** the post-fix run on `130224157` (1262 s, most of
+  it waiting in the shared queue): 1 failed, 11892 passed,
+  `tests/unit/testkit/test_test_control_shims.py::test_the_old_name_run_by_name_behaves_as_the_new_one[run_queue-args0]`
+  (`'7' == '8'`: two worker counts read a moment apart under load), the follow-up stage 1's
+  hand-over already names. No file of this change is involved; `check-all` stopped at the unit
+  lane, so the run is repeated once on the final head.
 
 ### Stage 2a review (L1+L2 and L3+L4+L5, MEDIUM; lead's decisions, 2026-12-06)
 
@@ -624,6 +630,22 @@ scenario's two clients are two reads of one version, which the test does); L2 S4
 the 404 overlap: the PLAN asks for them); L4 S5 (polling for the whole module: 10 ms, harmless);
 L4 S6's names; L5 S7 and S8 (the subprocess wrapper and the run files' shared set-up: a refactor,
 for 2b when four more run files arrive); L5 S10 (`ApiError`'s constructor in the reference: 2.4b).
+
+- **DD-13 (owner, 2026-12-06; a second fix pass, amends R2a-4):** the cold reader judged
+  `howto/typescript-client.adoc` not followable: its included regions use names defined outside
+  them, it shows no install or import step, and it leaves "entry", "summary listing" and the dump
+  module unexplained. The owner chose, among fixing it in 2a, shipping it and fixing it in 2.4b,
+  and holding the page for 2b, to fix it in 2a: one docs builder, one more cold read, `make
+  check-docs` and the client lane only (only docs and the type lane's `misuse.ts` change). The
+  how-to's snippets are self-contained regions of `misuse.ts`'s correct half, compiled by the type
+  lane; the refusal region moves there from `problems.test.ts` (R2a-4 asked for checked code, not
+  for the run's own lines). The second cold read still found three blockers (the command names
+  a `dump_app.py` the page never shows; the imports are the test fixture's paths, not the
+  reader's layout; the create is not checked with `orThrow`). The owner chose, among one narrow
+  pass then shipping, shipping as it is, and a full pass with a third cold read, **one narrow pass
+  on the three, checked by the lead, no third cold read**; the minor gaps (a `tsconfig`, getting a
+  token) go to task 2.4b. The imports are shown in the reader's layout as a plain block: a path
+  of the reader's own cannot be compiled here.
 
 ## Open Questions
 
