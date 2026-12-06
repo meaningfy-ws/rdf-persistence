@@ -2153,8 +2153,8 @@ tests/unit/access/test_zitadel.py::test_the_fixture_slugs_live_in_the_testkit_an
 tests/unit/access/test_zitadel.py::test_the_listing_of_an_account_ignores_the_grants_of_others,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/access/test_zitadel.py::test_the_page_size_is_the_directory_settings_page_size,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/access/test_zitadel.py::test_the_service_token_is_not_in_the_error,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
-tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_with_its_start_time_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
-tests/unit/api/test_activity_root_routes.py::test_two_invalidations_of_one_entity_are_answered_without_an_id,scenario,rp-service-api,The contract is published,the service keeps to its document,high,marker
+tests/unit/api/test_activity_root_routes.py::test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a class name that is not a root,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_answers_a_409_and_keeps_the_book,scenario,rp-service-api,A consumer refuses the delete of a root,a refused delete,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer refuses the delete of a root,a bad key,high,marker

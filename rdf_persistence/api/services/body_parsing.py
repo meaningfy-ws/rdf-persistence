@@ -23,6 +23,8 @@ from rdf_persistence.core.services.artifacts import (
 )
 from rdf_persistence.schema.services.served_structure import (
     refuse_internal,
+    refuse_toolkit_filled,
+    toolkit_filled_predicates,
 )
 
 
@@ -38,6 +40,7 @@ class BodyParser:
         renderer: Renderer,
     ) -> None:
         self._scope = scope
+        self._filled = toolkit_filled_predicates(scope.view)
         self._classes = classes
         self._plain = plain
         self._settler = settler
@@ -99,6 +102,7 @@ class BodyParser:
         document = self._plain._document(data, media_type, cls)
         graph = await anyio.to_thread.run_sync(self._plain._triples, document)
         refuse_internal(graph, self._scope.internal)
+        refuse_toolkit_filled(graph, self._filled)
         return self._settler._settle(graph, cls, URIRef(iri), creating, tenant)
 
     async def framed_body(

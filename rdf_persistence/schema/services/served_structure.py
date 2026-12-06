@@ -108,11 +108,34 @@ def internal_predicates(
     }
 
 
+def toolkit_filled_predicates(view: SchemaView) -> dict[Node, str]:
+    """The predicate of every ``toolkit_filled`` slot of the schema, with the JSON name of the slot."""
+    return {
+        URIRef(view.get_uri(slot, expand=True)): json_name(slot)
+        for name in view.all_classes()
+        for slot in view.class_induced_slots(name)
+        if flag(slot, RpAnnotation.TOOLKIT_FILLED)
+    }
+
+
 def refuse_internal(graph: Graph, internal: dict[Node, str]) -> None:
     """Raise ``InvalidBody`` when ``graph`` gives an ``internal`` slot a value: only the service sets those."""
     for predicate in set(graph.predicates()):
         if predicate in internal:
             raise InvalidBody(f"{internal[predicate]} is set by the service")
+
+
+def refuse_toolkit_filled(graph: Graph, filled: dict[Node, str]) -> None:
+    """Raise ``InvalidBody`` when ``graph`` gives a ``toolkit_filled`` slot a value: a caller never writes those.
+
+    The toolkit fills them in the record of a commit; a root that is an activity is written by its
+    caller, and the toolkit fills nothing there, so a value is refused as a command's is.
+    """
+    for predicate in set(graph.predicates()):
+        if predicate in filled:
+            raise InvalidBody(
+                f"{filled[predicate]} is filled by the toolkit: a body does not set it"
+            )
 
 
 def root_class_iris(view: SchemaView, database: DatabaseKind) -> frozenset[URIRef]:

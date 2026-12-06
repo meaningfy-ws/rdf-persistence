@@ -1,7 +1,5 @@
 """SPIKE-1 (DEC-4, S-6): the generic routes serve a root that is an ``Activity`` (PD-34)."""
 
-from datetime import UTC, datetime
-
 import httpx
 import pytest
 
@@ -13,29 +11,21 @@ pytestmark = pytest.mark.spec(
     "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
 )
 
-STARTED = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
-
 
 def a_review_body() -> dict:
     """A review as a client describes it: the service mints the id."""
-    review = Review.model_construct(
-        label="A review", description="A review of Dune.", started_at_time=STARTED
-    )
+    review = Review.model_construct(label="A review", description="A review of Dune.")
     return body_of(review)
 
 
-async def test_s6_a_review_is_posted_with_its_start_time_and_read_back(
-    scene: Scene, client: httpx.AsyncClient
-) -> None:
+async def test_s6_a_review_is_posted_and_read_back(scene: Scene, client: httpx.AsyncClient) -> None:
     made = await client.post(
         f"{scene.tenant}/reviews", json=a_review_body(), headers=scene.headers("ada")
     )
     assert made.status_code == 201, made.text
     read = await client.get(made.headers["location"], headers=scene.headers("ada"))
     assert read.status_code == 200, read.text
-    assert read.json()["started_at_time"].startswith("2026-11-20T09:00:00"), (
-        "the start time the client sent is served back"
-    )
+    assert read.json()["label"] == "A review"
 
 
 def invalidation(activity: str, at_time: str) -> dict:
@@ -47,22 +37,16 @@ def invalidation(activity: str, at_time: str) -> dict:
     }
 
 
-@pytest.mark.spec(
-    "rp-service-api", "The contract is published", "the service keeps to its document"
-)
-async def test_two_invalidations_of_one_entity_are_answered_without_an_id(
+async def test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored(
     scene: Scene, client: httpx.AsyncClient
 ) -> None:
-    """#729: the body schemathesis drew; an inline ``Invalidation`` has no ``id`` in its schema."""
+    """#741, the body of #729: a root activity's ``invalidations`` are the toolkit's, not the caller's."""
     body = {
         "label": "",
-        "invalidations": [
-            invalidation("https://0.dev", "2000-01-01T00:04:00+00:00"),
-            invalidation("https://0.com", "2000-01-04T00:00:00Z"),
-        ],
+        "invalidations": [invalidation("https://0.dev", "2000-01-01T00:04:00+00:00")],
     }
-    made = await client.post(f"{scene.tenant}/reviews", json=body, headers=scene.headers("ada"))
-    assert made.status_code == 201, made.text
-    answered = made.json()["invalidations"]
-    assert len(answered) == 2, answered
-    assert [each.get("id") for each in answered] == [None, None], "a skolem IRI is no part's id"
+    refused = await client.post(f"{scene.tenant}/reviews", json=body, headers=scene.headers("ada"))
+    assert refused.status_code == 422, refused.text
+    assert "invalidations is filled by the toolkit" in refused.text
+    listed = await client.get(f"{scene.tenant}/reviews", headers=scene.headers("ada"))
+    assert listed.json()["items"] == [], "the refused body stored nothing"
