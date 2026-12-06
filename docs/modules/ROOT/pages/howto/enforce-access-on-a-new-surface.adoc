@@ -1,0 +1,129 @@
+= Enforce access on a new surface
+:description: Add a surface of your own, such as a GraphQL resolver or an agent tool, so that it checks access as the REST routes do.
+:page-quadrant: how-to
+:page-checked: 2026-12-06
+
+_How does a new surface enforce access?_
+
+A surface is whatever takes a request from outside and reads or writes aggregates: a GraphQL
+resolver, an agent tool, a command-line job that acts for a user. The toolkit checks access below
+every surface, at the session a caller's request opens, so a surface that follows these six points
+is bound by the same rules as the REST routes. This page assumes a `ServiceKit` (`kit`) from
+xref:howto/serve.adoc[Serve the application] and the policy file of
+xref:howto/access.adoc[Control access]. Why the check sits at the session is in
+xref:architecture/access-control.adoc#below-the-surface[The check below every surface].
+
+== 1. Verify the token
+
+Verify the bearer token with the kit's verifier, and let a missing or refused token be the
+surface's own 401:
+
+[source,python]
+----
+caller = await kit.gate.caller(authorization)  # VerifiedCaller; raises InvalidToken
+----
+
+`caller` holds the principal, the token's global roles and, when the token says a service acts for
+the user, the agent. The core never sees an unverified caller: pass it nothing you built from a
+header or a body yourself. A background job that has no request names its principal through
+`kit.require_principal(tenant, principal, action)`, with a principal a verified request gave it.
+// 3.2: confirm (require_principal with an agent: how a job names the service agent it acts for)
+
+== 2. Open the caller's session
+
+Open `kit.caller_session(caller, tenant_id, action)` and read, list and write through it:
+
+[source,python]
+----
+async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
+    book = await session.get_graph(book_iri)
+    ...
+----
+
+`action` is what the whole request needs on the tenant (default `read`), checked once when the
+session opens; each read and each commit inside it is then checked again, per aggregate. For the
+comment, move and assignment verbs open `kit.collaboration(authorised)` instead, with an
+`Authorised` from `kit.require`, `kit.require_aggregate` or `kit.authorise`; it opens the same
+checked session. When you already hold the caller's `CallerAccess`, `kit.checked_session(caller,
+access)` skips the second access query.
+
+Never open `tenancy.tenant_session` or `kit.session` for a caller: with no guard the session is
+system reach and checks nothing (see xref:howto/access.adoc#system-reach[System reach]). Never
+build a `VerifiedCaller` from an `Authorised` by hand: `ServiceKit.caller_of` keeps the agent, and a
+hand-built caller drops it, so the service would act with its user's full rights.
+
+== 3. Map the core's refusals
+
+The core raises four errors that a surface turns into its own answers, as REST does in
+`api/entrypoints/problems.py`:
+
+[cols="2,2,2",options="header"]
+|===
+|The core raises |Meaning |REST answers
+
+|`NotFound` |The caller can see nothing of the tenant or the aggregate |404
+|`Forbidden` |It can see it, but not take the action; or its agent's ceiling forbids it |403
+|`InvalidBody` |The body breaks the shapes or a rule of yours |422
+|`Conflict` |The aggregate changed since the caller read it |409
+|===
+
+Map `NotFound` and `Forbidden` as they come. Do not turn a `NotFound` into a `Forbidden` to be
+helpful: the 404 is what keeps a hidden aggregate from being told apart from an absent one. A
+refused commit writes nothing, and its message names the action, never an IRI the caller may not
+read, so it is safe to show. An `InvalidToken` is the surface's 401 and does not come from the
+session.
+
+== 4. Validate a body before staging it
+
+A body is checked against the generated shapes before it is staged, so the surface refuses it with
+the same message as the REST routes. The kit's `documents` holds the shapes:
+
+[source,python]
+----
+await kit.documents.validate(graph)  # InvalidBody names the slots that break a shape
+----
+
+The toolkit's own function is `require_conforms(graph, shapes)` in
+`rdf_persistence.schema.services.shacl`; `Documents.validate` calls it with the shapes it
+warmed up. It runs the check in a worker thread on a copy of the shapes, so it can be awaited from
+a resolver without blocking the event loop.
+
+== 5. A read that cannot go through a session
+
+A surface that cannot use a session, such as a SPARQL endpoint of its own, asks the policy for what
+the caller may see and restricts its dataset to that:
+
+[source,python]
+----
+visible = kit.policy.visible_graphs(caller, access)  # Visibility(tenant_readable, hidden)
+if not visible.tenant_readable:
+    raise Forbidden("the tenant is not readable")
+# query the tenant's graphs, minus visible.hidden
+----
+
+`hidden` lists the aggregate graphs a Prohibition of `read` hides, and `access` is the caller's
+`CallerAccess` from `kit.require` or the gate. Refuse when `tenant_readable` is false. The check is
+yours to keep: nothing below your query checks it.
+
+== 6. Per-property filtering
+
+A property a caller may not read is not filtered anywhere yet. The slots a caller may read come from
+`kit.policy.readable_slots(caller, access, cls)`, which answers `None` (every listable slot) today
+and will answer the allowed set once `fine-grained-access` fills it. A surface that shapes a
+response by slot calls it once per request and honours the answer, so it needs no change then.
+
+== What you leave alone
+
+* *Trusted blocks.* Do not call `.trusted(` on `session.guard`. It is public because the toolkit's
+  verbs and the bus use it; inside a block the guard checks nothing.
+* *Toolkit-only calls.* `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` take
+  an IRI you must not read from a caller's data.
+* *An observer's own commands.* An observer runs in a block that checks nothing. Do not await
+  `bus.handle(...)` there for something a caller asked: queue it with `Work.send`.
+
+== Check that the surface holds
+
+Prove it through your surface, as the toolkit proves it through two (REST and `kit.caller_session`):
+a caller with a Prohibition of `read` on one aggregate cannot read it and does not see it listed; a
+caller with `read` only cannot create or replace one; an agent whose ceiling is `read` cannot
+replace one. Each test goes through the surface and asserts the answer you map in point 3.

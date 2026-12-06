@@ -198,6 +198,12 @@ grants and prohibitions; every tenant route checks the caller's token, then its 
 xref:howto/tenants.adoc[step 9], xref:howto/access.adoc[step 11] and
 xref:architecture/access-control.adoc[Access control and identity].
 
+*How does a new surface, such as a GraphQL resolver or an agent tool, enforce access?*::
+It opens `kit.caller_session` for the verified caller and reads and writes through it, so the
+session checks every read, listing and commit; it maps `NotFound`, `Forbidden`, `InvalidBody` and
+`Conflict` to its own answers. See xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on
+a new surface].
+
 *How does my UI know which buttons to show?*::
 Read the `Allowed-Actions` header of a tenant or of an aggregate, or the `allowed_actions` of the
 tenant's item in `GET /{tenant_segment}`; on another origin, expose the header in your CORS

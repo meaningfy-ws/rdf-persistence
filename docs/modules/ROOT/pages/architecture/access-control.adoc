@@ -1,17 +1,20 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
 vocabulary. Who the caller is comes from a token of the identity provider; the toolkit has no login
 of its own. The check runs per tenant and per aggregate, before a route's own code: the generic
 routes run it themselves, and your own routes through `kit.require`, `kit.require_aggregate` and
-`kit.authorise` (a further aggregate, from the access already held).
+`kit.authorise` (a further aggregate, from the access already held). It also runs below every
+surface, at the session a caller's request opens (<<below-the-surface>>).
 
-The parts are the access model (`rdf_persistence/model/rp_access.yaml`), the check
-(`rdf_persistence/access/services/access.py`) and the token verifier
+The parts are the access model (`rdf_persistence/model/rp_access.yaml`), the rule table
+(`rdf_persistence/access/services/access.py`), the one decision point over it
+(`access/services/policy.py`, `AccessPolicy`), the caller's guard
+(`access/services/guard.py`, `CallerGuard`) and the token verifier
 (`rdf_persistence/access/adapters/jwks.py`). How an application writes its roles and grants is in
 xref:howto/access.adoc[step 11 of Build an application, Control access]; why the toolkit decides
 access this way is in <<why>>.
@@ -96,8 +99,8 @@ _In which order is a request refused, and with which status?_
 
 Each route declares its action; the check runs as a route dependency, after the token is verified
 and before the handler (`api/entrypoints/auth.py`, `Gate.check`). It loads the caller's access to the
-tenant in one query (`load_caller_access`) and decides in `AccessRules.require`
-(`rdf_persistence/access/services/access.py`), in this order:
+tenant in one query (`load_caller_access`) and decides in `AccessPolicy.decide`, whose first step is
+`AccessRules.require` (`rdf_persistence/access/services/access.py`), in this order:
 
 [mermaid]
 ....
@@ -152,6 +155,112 @@ only refuse: `InvalidBody` answers 422 and nothing is written. They need no lock
 is conditional on the version read: two writes at one version cannot both land. How to write one
 is in xref:howto/access.adoc#validators[Enforce your own rules on tenant writes].
 
+[#policy]
+== One decision point
+
+_Who answers "may this caller do this"?_
+
+`AccessPolicy` (`access/services/policy.py`) is the only place a surface asks. It holds the
+`AccessRules` table and the ceilings of the agents the policy file names, and answers in two steps:
+the user's rule first (`AccessRules.require`), then, when the caller acts through an agent, the
+agent's ceiling. The user's step comes first, so a target the user cannot see stays 404 whatever
+the agent may do, and an agent never does more than its user. Its other questions are
+`may`, `allowed_actions`, `roles`, `prohibits`, `visible_graphs` (whether the tenant is readable and
+which aggregate graphs a Prohibition hides), `decide_application`, `decide_tenant_creation`,
+`within_ceiling` (for a verb that decides with the user's roles, such as a workflow move) and
+`readable_slots`, which is `None` until `fine-grained-access` narrows it.
+
+A role definition may carry `relation: assignee`: its actions count only for a principal named as
+an assignee of the aggregate, passed as `relations` to the decision. A relation role never
+grants `read`, since a listing hides aggregates before it pages and cannot ask who is assigned to
+each.
+// 3.1: confirm (the assignee condition through REST and Held-Roles)
+
+The agent comes from the token's `act` claim (RFC 8693) and rides on `VerifiedCaller.agent` and
+`Authorised.agent`; `ServiceKit.caller_of` is the one place that rebuilds a caller from an
+`Authorised`, so no path drops the agent and falls back to the user's full rights.
+// 3.2: confirm (a service agent end to end, including a caller that names its agent without a token)
+
+[#below-the-surface]
+== The check below every surface
+
+_Why is a surface that forgets the check still safe?_
+
+A route, a resolver or a tool can forget to ask. So the check also runs at the session a caller's
+request opens. `persistence` is below `access` in the layers, so the session cannot import the
+policy: it holds a port, `ScopeGuard` (`persistence/services/scope_guard.py`), that `access`
+implements with `CallerGuard`.
+
+[mermaid]
+....
+flowchart LR
+    S["surface<br/>(route, resolver, tool)"] --> G["Gate<br/>token, tenant access"]
+    G --> P["AccessPolicy"]
+    S --> K["kit.caller_session"]
+    K --> C["CallerGuard"]
+    C --> P
+    SC["SessionScope"] --> C
+    K --> SC
+....
+
+`CallerGuard` is built for one caller holding one access record, so it answers from memory and makes
+no store call, except to read an aggregate's assignees when the caller's role needs the relation.
+A session opened with a guard checks at four points:
+
+[cols="2,3",options="header"]
+|===
+|Point |Check
+
+|`SessionScope.graph(iri)`
+|`require_read`: every read that names an aggregate, and every add, replace and remove, which claim
+the graph through it, is refused for an aggregate the caller may not read (`NotFound` outside its
+grants, `Forbidden` under a Prohibition of `read`).
+
+|`GuardedCatalogue`, around the session's listing
+|Adds the guard's hidden graphs to every listing, page and lookup before it is paged.
+// 3.x: confirm after merge (DD-34, L1-W3: a listing by a caller who may not read the tenant is refused)
+
+|`CommitRequest.send`, before the update is sent
+|`require_commit`: one change per root, `CREATED` needs `modify` on the tenant, `REPLACED` needs
+`modify` on the root, `REMOVED` needs `delete` on it. A part a removal cascades to is `CASCADED`
+and is refused only under an explicit Prohibition of `delete`. The first refusal stops the commit
+before anything is written, and names the action, never an IRI.
+
+|`AggregateReads.graphs_with` and `heads`
+|Results are filtered by `may_read`.
+|===
+
+The raw paths (`scope.query`, `rows`, `ask`, `update`, `put_graph`) are not checked: they follow a
+checked entry point and serve invariants, such as a key duplicate or the outbox.
+
+A session opened without a guard is *system reach*: nothing is checked, and its span says
+`rp.access.reach=system`. That is right for the toolkit's own work, a migration, the relay, the
+tenant sweep and the incoming events' publication, and wrong for a caller. Making the guard
+required was weighed and left out: the toolkit cannot know which sessions a consumer opens for
+the toolkit and which for a caller. The cost is that a consumer who opens `tenant_session` itself
+for a caller stays unchecked; the span attribute shows it in a trace.
+
+*Trusted blocks.* A verb of the toolkit decides on the policy, then writes. Its write may touch
+more than the caller could (a comment is a new record, a move changes the state), so it runs in
+`guard.trusted(verb)`, a block in which the guard checks nothing, held in a context variable of the
+current task. The toolkit's verbs (a comment, a move, taking or dropping work) use it, so does the
+message bus for observers (`observe`), which react to a stored fact and not to a request, and the
+write rules and validators read in it, since they judge integrity. A command handler is not in a
+block: it is checked as the caller.
+
+The block is as strong as the places that open it, so a test
+(`tests/unit/tooling/test_trusted_blocks.py`) fails when `.trusted`, the helpers that open it
+(`trusted`, `trusted_transaction`, `in_system_reach` from `toolkit_writes.py`) or `cascaded_graph`
+appear outside a short list of named files. The test reads this repository only: a consumer who calls
+`Session.guard.trusted(...)` is not seen by it, and `Session.guard` is public because the verbs
+and the bus need it. The rule for consumer code is that it opens no block.
+
+Three things stay inside the trust of consumer and toolkit code and are not guarded against caller
+data: `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` (the first checks one
+read; the other two take any activity IRI); an observer runs inside its block, so a command it
+awaits through `bus.handle(...)` directly runs unchecked, whereas one it queues with `Work.send`
+runs after the block closes.
+
 [#collaboration]
 == Comments, transitions and what stays hidden
 
@@ -159,7 +268,8 @@ _What does the check decide for a comment, a move through a workflow, and a list
 the caller may not read?_
 
 These calls are methods of `Collaboration` (`kit.collaboration(authorised)`), which asks the same
-`AccessRules` on every call, with the caller and the access the gate loaded. The generic router
+`AccessPolicy` on every call, with the caller and the access the gate loaded, and opens its session
+with the caller's guard. The generic router
 serves `referrers`, `members`, `collections_of` and the transitions over them, and no route posts a
 comment.
 
@@ -272,8 +382,11 @@ flowchart LR
 The API checks signature, issuer, audience and expiry against the provider's published keys (cached).
 This needs *JWT* access tokens: Zitadel issues opaque ones by default, so each application is set to
 the JWT access-token type, and clients request the project audience and roles scopes.
-Signing in "through the API" therefore means obtaining a token with one of these flows. Token exchange
-(acting on behalf of another user) is not used: Zitadel's support is a first iteration. Why the
+Signing in "through the API" therefore means obtaining a token with one of these flows. A service
+that acts for a user carries the user as the subject and itself in the `act` claim of the token
+(RFC 8693); the toolkit reads the claim and bounds the service by the ceiling of the policy file
+(<<policy>>), but it does not perform the token exchange: the identity provider does, and Zitadel's
+support is a first iteration. Why the
 verifier caches the keys itself is xref:adr/adr-002-jwks-cache.adoc[ADR-002]; which signature
 algorithms it accepts is xref:adr/adr-004-signing-algorithms.adoc[ADR-004].
 
