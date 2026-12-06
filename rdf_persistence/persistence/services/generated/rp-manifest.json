@@ -15,7 +15,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/persistence/rp_persistence_services.yaml",
-      "sha256": "dfafc76b5ea4c901e0e41caed40845a3fc4b7c8e565286d7601a07eb7820a2af"
+      "sha256": "b06d4622a231200658a9f9f3002e25e57ab88230299b2d8b00e4fbb7de7ab832"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
@@ -99,7 +99,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "720b40acd689582d9ccc90453c13705c52e415b5bf946d47ce55c99a7fdb8523"
+      "sha256": "bac6763d07339d3025c50a94e0d1a4c9254d3eee2f36c223fb9daa34ae234d40"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -147,7 +147,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "23c5dc5de4113418df89aae97ee93ba9383bf54d01a60703bac91e753a539e37"
+      "sha256": "5193ccbd55f89ab69c155756376654e47a35a35222843507e1df5092e8928342"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -259,7 +259,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "c167c32bed63b677654b2cfe10ce9527e77a8e55bba40187b3833362a3d13f9c"
+      "sha256": "6f53cacc9d21cdb4114942a22c28f8c8b589d39a275c317a77201ed4d28950a8"
     },
     {
       "path": "rdf_persistence_generation/templating.py",
@@ -537,19 +537,19 @@
     },
     {
       "path": "rdf_persistence/persistence/services/generated/context.jsonld",
-      "sha256": "54628ae400226f23d7997075cf51b356066a60e3ef91123ce32560b5bf88a56b"
+      "sha256": "24f66fc2effc183c6c4e1e1cec5724b4834e07770e7473db3cce6bd926d82db4"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/openapi-components.json",
-      "sha256": "0c9e305f6acdbcfedc0f9f0570190c279bb211b0bb05706756e62eaa5e4072ad"
+      "sha256": "2b5259a542fb410a905006576aa0bf838dd80aa8af7ca7a5c3b39891dee110e2"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/rp_persistence_services.py",
-      "sha256": "f3202aeea765c457bfaa9c21e6e63043cb5d98bc8323a4da7c654b571923a89d"
+      "sha256": "9dc439415dc4f8e2766b9e5efc8e0074ba6ff9748520b1376a54ecd9bed8ebf7"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/shapes.ttl",
-      "sha256": "f6e7eead164d3968fbb381122c12daff63aa0823edcbe383a3cbee083e5b915c"
+      "sha256": "2f62127bbb6202fb13e77e9933dfc6e2aaa6da3dd0b670e761a8d970cb092976"
     }
   ]
 }

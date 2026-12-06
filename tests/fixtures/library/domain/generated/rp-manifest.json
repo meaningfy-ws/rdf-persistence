@@ -107,7 +107,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/persistence/rp_persistence_services.yaml",
-      "sha256": "dfafc76b5ea4c901e0e41caed40845a3fc4b7c8e565286d7601a07eb7820a2af"
+      "sha256": "b06d4622a231200658a9f9f3002e25e57ab88230299b2d8b00e4fbb7de7ab832"
     },
     {
       "path": "rdf_persistence/model/technical/tenancy/rp_tenancy_services.yaml",
@@ -195,7 +195,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "720b40acd689582d9ccc90453c13705c52e415b5bf946d47ce55c99a7fdb8523"
+      "sha256": "bac6763d07339d3025c50a94e0d1a4c9254d3eee2f36c223fb9daa34ae234d40"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -243,7 +243,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "23c5dc5de4113418df89aae97ee93ba9383bf54d01a60703bac91e753a539e37"
+      "sha256": "5193ccbd55f89ab69c155756376654e47a35a35222843507e1df5092e8928342"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -355,7 +355,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "c167c32bed63b677654b2cfe10ce9527e77a8e55bba40187b3833362a3d13f9c"
+      "sha256": "6f53cacc9d21cdb4114942a22c28f8c8b589d39a275c317a77201ed4d28950a8"
     },
     {
       "path": "rdf_persistence_generation/templating.py",
@@ -857,7 +857,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "4b80421b16e4fddd83c5c9960d495a84bd814100e3d7d39af16c310adc1f8bda"
+      "sha256": "b3e9751ba18f705bc760fc61ebd49f0815632bbde384960368e800aa3b55e79e"
     },
     {
       "path": "domain/generated/scans.py",
@@ -885,7 +885,7 @@
     },
     {
       "path": "web/src/domain/generated/books.ts",
-      "sha256": "7e2a15d0c95f5cd63bba50c9284172c6576753dfb32b02465116ea10f9d6438b"
+      "sha256": "96ca0e11442060890dd3741def7d962946c8b2c50fe7d6384760805d7b465988"
     },
     {
       "path": "web/src/domain/generated/books_activities.ts",
@@ -909,7 +909,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_client.ts",
-      "sha256": "37c6a721603a1182959b764a63a100f5e9dd0878bc21cbfde0f0e4bab4ef7460"
+      "sha256": "acbdf5f2fe1623b41db0cba05cc4493bd3e23c4c00800e69181a22497c4d63bb"
     },
     {
       "path": "web/src/domain/generated/rp_collections.ts",
@@ -937,7 +937,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "1736f11ed6d92cb238d1bf5b01624734a01e62ce23b4d44d756e0f7f6e6ad5f5"
+      "sha256": "877833a60240c597cfedb16d380d12738121523006fdc87a6eb81b9e227f1721"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",
