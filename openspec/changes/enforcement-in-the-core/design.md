@@ -697,6 +697,35 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   `ChangeKind` with `is`, never true for the generated model's string values, so a create was
   decided on the new root, not the tenant (D-5); now `==`. TC-2.4-3 and TC-2.4-5/-6 pin existing
   behaviour (passed on first run).
+- **DD-33 Authority for the rest of this epic** (owner, 2026-12-06: "When in doubt, act as you
+  will recommend, i trust you. Drive results, don't ask."). The lead decides open questions by its
+  own recommendation, records each here, and shows them all at the end (R-0007); it pushes each
+  stage's PR and has the coordinator merge it on green local gates (`make check-all`, plus
+  `make check-spec` on the rebased head), showing the PR text in its report instead of asking
+  first. Limits kept: nothing destructive beyond the normal git flow, nothing outside the
+  repository, no release (the coordinator proposes releases to the owner); it ends with this
+  EPIC.
+- **DD-34 Stage 2's challenge: gates and review** (lead, under DD-33). `make check-all` on
+  `9646c96ce`: 9 unit tests red, all gates the task gate misses or intended changes to record:
+  the model guard (the moved `CollectionCheck`, review C1), two layout rows, the telemetry alias
+  count (`rp.access.verb`), B4's recorded `Session`/`open_session` face (`guard`, `assignees`), and
+  the relay's TC-35 (the new `rp.session` span ends in error without `rp.tenant.id`: the span
+  carries the tenant). Review `result: lenses=L2,L3 critical=1 warning=5 suggestion=6` and
+  `result: lenses=L1 critical=0 warning=5 suggestion=5`. Fixed in this stage (one fix pass,
+  then the full gates once more): L23-C1; L1-W3 (a per-aggregate grantee's guarded session lists
+  the whole tenant: a guarded listing whose caller may not read the tenant is refused); L1-W4
+  (a guarded removal's `InUse` defaults its veil to the guard's `may_read`); L1-W2/L23-W2 (the
+  fence names `in_system_reach` and `cascaded_graph`, matches `.trusted` as an attribute, and
+  allows named files only); L23-W3 (the guard's untested branches); L23-W4 (TC-2.4-5/-6 pin the
+  checked session); L23-W5 (the release test's marker); L23-W1/L1-S3 (the dead cascade veil
+  goes; DD-29's veil is the guard's nameless refusal); L1-S1/L23-S6 (`guard` required on the
+  aggregate services; `session.py`'s ceiling to its count); L23-S2, S3, S4/L1-S2, S1.
+  **Under the floor:** L1-W1 (a part re-pointed to a whole the caller may delete is deleted with
+  it: today's behaviour under DEC-2; todo for the epic-end review and `fine-grained-access`);
+  L1-W5 (`load_graph`, `mark_relayed`, `mark_failed` on a caller's session are reachable from
+  consumer code only, not caller data: named in 3.4's docs); L1-S4, L1-S5 (docs, 3.4); L23-S5
+  (Prohibition matching belongs in `AccessRules`: epic-end review); the collection-rule count
+  oracle (pre-existing, DD-31 keeps it).
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
