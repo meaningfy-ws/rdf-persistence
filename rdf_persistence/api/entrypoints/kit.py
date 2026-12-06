@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, aclosing, asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
 from types import ModuleType
@@ -351,11 +351,11 @@ class ServiceKit:
         self._access.require_tenant_creator(caller)
 
     async def bucket_of(self, tenant: str) -> str:
-        """The tenant's file bucket: the database name its access record stores; see ``KitTenants.bucket_of``."""
+        """The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``."""
         return await self._tenants.bucket_of(tenant)
 
     async def store_of(self, tenant: str) -> Store:
-        """The store that holds the database of ``tenant``; see ``KitTenants.store_of``."""
+        """The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``."""
         return await self._tenants.store_of(tenant)
 
     async def sweep_tenant(
@@ -366,19 +366,25 @@ class ServiceKit:
         remove_blobs: bool = False,
         older_than: timedelta = timedelta(hours=1),
     ) -> TenantSweepReport:
-        """Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``KitTenants.sweep_tenant``."""
+        """Find the loaded graphs no commit owns and the blobs no graph names in the active tenant; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.sweep_tenant``."""
         return await self._tenants.sweep_tenant(
             tenant, remove=remove, remove_blobs=remove_blobs, older_than=older_than
         )
 
     async def dump_tenant(self, tenant: str, out: BinaryIO) -> TenantDump:
-        """Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``KitTenants.dump_tenant``."""
+        """Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``."""
         return await self._tenants.dump_tenant(tenant, out)
 
     async def restore_tenant(
         self, src: BinaryIO, creator: str, *, store: str = DEFAULT_STORE
     ) -> TenantSummary:
-        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``KitTenants.restore_tenant``."""
+        """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
+
+        Restore only an archive your own deployment wrote, or one from a party you trust as much as a
+        tenant creator: the restore checks the archive's structure (its graph names, its root, its blob
+        keys), not each object against its shapes, and not the workflow rule: the states of the
+        aggregates and their transition records are restored as they were dumped.
+        """
         return await self._tenants.restore_tenant(src, creator, store=store)
 
     async def remove_with_files(
@@ -464,27 +470,28 @@ class ServiceKit:
                 value of its slot (see ``Session.find``).
             ValueError: ``cls`` is not an aggregate root with a path.
         """
-        async for found in self._lookup.aggregates_with(checked, cls, **equals):
-            yield found
+        async with aclosing(self._lookup.aggregates_with(checked, cls, **equals)) as found_all:
+            async for found in found_all:
+                yield found
 
     @asynccontextmanager
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:
-        """A collaboration on the tenant of ``authorised``, acting as its principal; see ``KitCollaboration.collaboration``."""
+        """A collaboration on the tenant of ``authorised``, acting as its principal; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.collaboration``."""
         async with self._collab.collaboration(authorised) as opened:
             yield opened
 
     async def release_assignees(self, tenant: str, caller: VerifiedCaller) -> None:
-        """Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``KitCollaboration.release_assignees``."""
+        """Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``."""
         await self._collab.release_assignees(tenant, caller)
 
     async def set_grants(
         self, tenant: str, grants: GrantSet, if_version: str, principal: Principal
     ) -> str:
-        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``KitCollaboration.set_grants``."""
+        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``."""
         return await self._collab.set_grants(tenant, grants, if_version, principal)
 
     async def release_assignees_everywhere(self) -> None:
-        """Release the unreadable assignees of every active tenant; see ``KitCollaboration.release_assignees_everywhere``."""
+        """Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``."""
         await self._collab.release_assignees_everywhere()
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
