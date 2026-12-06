@@ -416,8 +416,8 @@ reindex: ## Re-index GitNexus (the lead, at stage start and before the stage's l
 check-quality: check-style check-types check-architecture check-bindings check-spec-docs check-freshness ## All static checks: the groups above, without the slower check-generated
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
-	@ uv run python -m tests.audit.refresh_map --check
+check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s); CHANGE=<id> also fails on that change's ADDED scenarios no test marks
+	@ uv run python -m tests.audit.refresh_map --check $(if $(CHANGE),--change $(CHANGE))
 
 check-example: ## The toy-library and first-api examples generate and run as their tutorials show, against this tree (CI job "example")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the toy-library and first-api examples$(END_BUILD_PRINT)"

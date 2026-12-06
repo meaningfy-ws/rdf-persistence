@@ -13,7 +13,8 @@ through a temporary file, so the map is replaced whole or not at all.
 `--allow-unmapped`), the malformed markers, the names no spec holds, the rows whose level, columns
 and confidence disagree and the rows the committed file and the generated map do not share, each
 under its heading, and exits 5 when any list is not empty (2 when the collection failed, 4 when the
-map is malformed); a sound map prints one line and exits 0. The map is read and validated before
+map is malformed); a sound map prints one line and exits 0. It also warns, per open change, how many
+ADDED scenarios no scenario-level row marks; `--change <id>` lists that change's and fails on them. The map is read and validated before
 the suite is collected, and `--allow-unmapped` without `--check` is a usage error (exit 2) before
 anything is read.
 """
@@ -56,6 +57,9 @@ UNKNOWN_HEADING = "Unknown names"
 INCONSISTENT_HEADING = "Inconsistent rows"
 MALFORMED_HEADING = "Malformed markers"
 NOT_GENERATED_HEADING = "Not generated"
+ADDED_HEADING = "## ADDED Requirements"
+UNTESTED_HEADING = "ADDED scenarios with no test"
+UNTESTED_WARNING_HEADING = f"{UNTESTED_HEADING} (warning)"
 CHECK_HEADINGS = (
     UNMAPPED_HEADING,
     UNKNOWN_HEADING,
@@ -142,6 +146,36 @@ def spec_names(openspec: Path) -> dict[str, SpecNames]:
             elif line.startswith(SCENARIO_HEADING) and requirement is not None:
                 capability.scenarios[requirement].add(line.removeprefix(SCENARIO_HEADING).strip())
     return names
+
+
+def open_changes(openspec: Path) -> list[str]:
+    """The ids of the open changes: the folders of `changes/` but the archive."""
+    changes = openspec / "changes"
+    if not changes.is_dir():
+        return []
+    return sorted(p.name for p in changes.iterdir() if p.is_dir() and p.name != ARCHIVE_FOLDER)
+
+
+def unmarked_added(openspec: Path, change: str, rows: Sequence[MapRow]) -> list[str]:
+    """`<capability>: <requirement>: <scenario>` of each scenario the open `change` adds, under
+    `## ADDED Requirements`, that no scenario-level row of `rows` names; MODIFIED, REMOVED and
+    RENAMED sections do not count, a requirement- or capability-level row does not cover one."""
+    marked = {
+        (row.capability, row.requirement, row.scenario) for row in rows if row.level == "scenario"
+    }
+    lines: list[str] = []
+    for path in sorted((openspec / "changes" / change).glob("specs/*/spec.md")):
+        added, requirement = False, None
+        for line in path.read_text().splitlines():
+            if line.startswith("## "):
+                added, requirement = line.strip() == ADDED_HEADING, None
+            elif line.startswith(REQUIREMENT_HEADING):
+                requirement = line.removeprefix(REQUIREMENT_HEADING).strip()
+            elif added and requirement is not None and line.startswith(SCENARIO_HEADING):
+                scenario = line.removeprefix(SCENARIO_HEADING).strip()
+                if (path.parent.name, requirement, scenario) not in marked:
+                    lines.append(f"{path.parent.name}: {requirement}: {scenario}")
+    return lines
 
 
 def _inconsistency(row: dict[str, str]) -> str | None:
@@ -293,7 +327,22 @@ def _check_main(
             _print_list(heading, lines)
     if report[NOT_GENERATED_HEADING]:
         print(f"Run `{MAKE_SCENARIO_MAP}` to write the generated map")
-    if any(report.values()):
+    unsound = any(report.values())
+    if args.change:
+        untested = unmarked_added(args.openspec, args.change, result.rows)
+        if untested:
+            _print_list(UNTESTED_HEADING, untested)
+        unsound = unsound or bool(untested)
+    else:
+        counts = {
+            c: len(unmarked_added(args.openspec, c, result.rows))
+            for c in open_changes(args.openspec)
+        }
+        counts = {change: count for change, count in counts.items() if count}
+        if counts:
+            _print_list(UNTESTED_WARNING_HEADING, [f"{c}: {n}" for c, n in counts.items()])
+            print("`make check-map CHANGE=<id>` lists them")
+    if unsound:
         return EXIT_MAP_UNSOUND
     print(PASS_LINE.format(rows=rows, ids=len(collected)))
     return EXIT_OK
@@ -345,9 +394,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=DEFAULT_OPENSPEC,
         help="the openspec folder whose specs name the capabilities, requirements and scenarios",
     )
+    parser.add_argument(
+        "--change",
+        help="with --check, also fail on the ADDED scenarios of this open change that no test marks",
+    )
     args = parser.parse_args(argv)
     if args.allow_unmapped and not args.check:
         parser.error("--allow-unmapped applies only with --check")
+    if args.change and not args.check:
+        parser.error("--change applies only with --check")
+    if args.change and args.change not in open_changes(args.openspec):
+        parser.error(f"--change {args.change!r} is not an open change folder under changes/")
     with args.map.open("r", newline="") as handle:
         map_text = handle.read()
     try:

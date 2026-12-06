@@ -667,8 +667,8 @@ def test_check_of_a_sound_map_prints_one_pass_line(
     status = _check(tmp_path, openspec_dir, (record,))
 
     assert status == EXIT_OK, "a sound map passes"
-    assert capsys.readouterr().out == "scenario map in step: 1 rows, 1 collected tests\n", (
-        "the pass line counts the rows and the collected tests"
+    assert capsys.readouterr().out.endswith("scenario map in step: 1 rows, 1 collected tests\n"), (
+        "the pass line, after any warning, counts the rows and the collected tests"
     )
 
 
@@ -721,3 +721,104 @@ def test_check_on_an_interrupted_collection_exits_two_naming_make_install(
     assert "make install" in out, "the message says how to get the extras"
     assert NOT_GENERATED not in out, "no row is judged"
     assert csv_path.read_text() == original, "the map is unchanged"
+
+
+# --- ADDED scenarios no test marks (#867) ---------------------------------------------------------
+
+REQUIREMENT_SPEC = "The scenario map is in step with the suite and the specs"
+CHANGE_ID = "open-change"
+UNMARKED_LINE = "cap: Req A: sc added"
+
+
+@pytest.fixture
+def added_dir(tmp_path: Path) -> Path:
+    """An open change adding one scenario and modifying one, a second open change adding none, and
+    an archived change adding one."""
+    root = tmp_path / "openspec"
+    files = {
+        f"changes/{CHANGE_ID}/specs/cap/spec.md": _spec({"Req A": ("sc added",)})
+        + _spec({"Req A": ("sc modified",)}, "MODIFIED"),
+        "changes/quiet-change/specs/cap/spec.md": _spec({"Req A": ("sc kept",)}, "MODIFIED"),
+        "changes/archive/2025-old/specs/cap/spec.md": _spec({"Req A": ("sc archived",)}),
+    }
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    return root
+
+
+def _added(tmp_path: Path, root: Path, marks: tuple[tuple[str, ...], ...], *flags: str) -> int:
+    records = tuple(
+        _record(f"tests/unit/test_c.py::test_{n}", _mark(*mark)) for n, mark in enumerate(marks)
+    )
+    return _check(tmp_path, root, records or (_record(CHECKED_TEST),), *flags, "--allow-unmapped")
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+def test_plain_check_warns_with_the_count_per_open_change_and_passes(
+    tmp_path: Path, added_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status = _added(tmp_path, added_dir, ())
+
+    out = capsys.readouterr().out
+    assert status == EXIT_OK, "a warning never fails the plain check"
+    assert "ADDED scenarios with no test (warning)" in out, "the warning section"
+    assert f"{CHANGE_ID}: 1" in out, "the open change and its count"
+    assert "quiet-change" not in out, "a change with no unmarked ADDED scenario is not listed"
+    assert "archived" not in out, "the archive is never read"
+    assert "make check-map CHANGE=<id>" in out, "the hint names the command that lists them"
+    assert out.endswith("1 collected tests\n"), "the pass line still closes the output"
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+def test_check_of_a_change_lists_its_unmarked_added_scenarios_and_fails(
+    tmp_path: Path, added_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status = _added(tmp_path, added_dir, (), "--change", CHANGE_ID)
+
+    out = capsys.readouterr().out
+    assert status == EXIT_MAP_UNSOUND, "an unmarked ADDED scenario fails the change's check"
+    assert f"  {UNMARKED_LINE}\n" in out, "one line: capability, requirement, scenario"
+    assert "sc modified" not in out, "a MODIFIED scenario is ignored"
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+def test_check_of_a_change_passes_when_a_scenario_row_marks_each_added_scenario(
+    tmp_path: Path, added_dir: Path
+) -> None:
+    status = _added(tmp_path, added_dir, (("cap", "Req A", "sc added"),), "--change", CHANGE_ID)
+
+    assert status == EXIT_OK, "a scenario-level row covers the scenario"
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+@pytest.mark.parametrize(
+    "mark", [("cap", "Req A"), ("cap",)], ids=["requirement-level", "capability-level"]
+)
+def test_a_row_above_scenario_level_does_not_cover_an_added_scenario(
+    tmp_path: Path, added_dir: Path, mark: tuple[str, ...]
+) -> None:
+    status = _added(tmp_path, added_dir, (mark,), "--change", CHANGE_ID)
+
+    assert status == EXIT_MAP_UNSOUND, "only a scenario row covers a scenario"
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+def test_check_of_a_change_with_only_modified_scenarios_passes(
+    tmp_path: Path, added_dir: Path
+) -> None:
+    status = _added(tmp_path, added_dir, (), "--change", "quiet-change")
+
+    assert status == EXIT_OK, "MODIFIED sections are not counted"
+
+
+@pytest.mark.spec("rp-developer-checks", REQUIREMENT_SPEC)
+@pytest.mark.parametrize("change", ["no-such-change", "archive", "2025-old"])
+def test_a_change_that_is_not_open_is_a_usage_error(
+    tmp_path: Path, added_dir: Path, capsys: pytest.CaptureFixture[str], change: str
+) -> None:
+    with pytest.raises(SystemExit) as stop:
+        _added(tmp_path, added_dir, (), "--change", change)
+
+    assert stop.value.code == 2, "an unknown or archived change is refused"
+    assert change in capsys.readouterr().err, "the message names the id"
