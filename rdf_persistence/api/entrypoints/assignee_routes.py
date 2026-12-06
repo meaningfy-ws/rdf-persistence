@@ -121,7 +121,7 @@ class AssigneeApi:
         wanted = await read_model(request, AssigneesRequest, self._kit.max_body_bytes)
         async with self._kit.collaboration(checked) as collaboration:
             await documents._require_stored(collaboration.session, iri)
-            await collaboration.assign(iri, wanted.assigned_to or [], if_version=expected)
+            await collaboration.assign(iri, wanted.assigned_to, if_version=expected)
         read = await _read(self._kit, documents._cls, caller, access, iri)
         return await documents._response(read, iri, media_type)
 

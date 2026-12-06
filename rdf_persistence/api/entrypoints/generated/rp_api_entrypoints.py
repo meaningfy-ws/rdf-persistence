@@ -372,8 +372,8 @@ class ThreadPage(ConfiguredBaseModel):
 
 
 class AssigneesRequest(ConfiguredBaseModel):
-    "The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them."
-    assigned_to: _Optional[list[str]] = _Field(default=None, title="Assigned to", description="The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.")
+    "The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused."
+    assigned_to: list[str] = _Field(default=..., title="Assigned to", description="The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.")
 
 
 class AssignmentPage(ConfiguredBaseModel):

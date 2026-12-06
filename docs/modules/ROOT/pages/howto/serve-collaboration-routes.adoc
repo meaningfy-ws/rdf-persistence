@@ -108,8 +108,8 @@ Content-Type: application/json
 {"assigned_to": ["https://idp.example.org/users/rita"]}
 ----
 
-* The body is an `AssigneesRequest`: `assigned_to`, the principals' IRIs. An empty list, or none,
-  clears the set.
+* The body is an `AssigneesRequest`: `assigned_to`, the principals' IRIs, required. Only an empty
+  list (`"assigned_to": []`) clears the set; a body without `assigned_to` is refused with `422`.
 * The route asks only `read` on the aggregate; then the assignment decides who may change the set,
   exactly as `collab.assign` does: a caller who may modify the aggregate, an assignee dropping
   itself, or the holder of a role on a transition that leaves the aggregate's state, taking the

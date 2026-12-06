@@ -70,6 +70,25 @@ async def test_a_refused_put_is_a_problem_and_changes_nothing(
     assert page.total == 0, "no assignment was stored"
 
 
+@pytest.mark.parametrize(
+    ("body", "status", "changes"),
+    [
+        pytest.param({}, 422, 1, id="no-list-is-refused"),
+        pytest.param({"assigned_to": []}, 200, 2, id="an-empty-list-clears-the-set"),
+    ],
+)
+async def test_only_an_explicit_empty_list_clears_the_assignees(
+    assignable: Scene, body: dict, status: int, changes: int
+) -> None:
+    first = await assign(assignable, "ada", [REVIEWER], assignable.book_etag)
+    assert first.status_code == 200, first.text
+    headers = assignable.headers("ada", **{"If-Match": first.headers["etag"]})
+    answer = await assignable.http.put(f"{assignable.book}/assignees", json=body, headers=headers)
+    assert answer.status_code == status, answer.text
+    page = AssignmentPage.model_validate((await assignments(assignable)).json())
+    assert page.total == changes, "a body without the list changed nothing; the empty list released"
+
+
 async def test_the_changes_are_listed_oldest_first_and_paged(assignable: Scene) -> None:
     first = await assign(assignable, "ada", [REVIEWER], assignable.book_etag)
     assert first.status_code == 200, first.text

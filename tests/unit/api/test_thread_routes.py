@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
+from rdflib import RDF, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ThreadPage
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
@@ -136,6 +137,23 @@ async def test_a_comment_the_library_refuses_stores_nothing(
     commenting: Scene, body: dict, status: int, slug: str
 ) -> None:
     assert_problem(await post(commenting, body), status, slug)
+    page = ThreadPage.model_validate((await thread(commenting)).json())
+    assert page.total == 0, "nothing was stored"
+
+
+async def test_a_target_written_by_the_toolkit_takes_no_comment(commenting: Scene) -> None:
+    """The library refuses an aggregate typed with a class the toolkit writes (a prefix declaration, a transition record).
+
+    No served class is toolkit-written, so the book is retyped through a session to reach the check.
+    """
+    kit = commenting.service.kit
+    assert kit.view.get_class("PrefixDeclaration") is not None, "the toy schema carries the class"
+    toolkit_class = URIRef(kit.view.get_uri("PrefixDeclaration", expand=True))
+    async with kit.session(commenting.tenant_iri, "ada") as session:
+        graph, _, version = await session.get_graph(commenting.book_iri)
+        triples = [*graph, (URIRef(commenting.book_iri), RDF.type, toolkit_class)]
+        await session.replace_graph(commenting.book_iri, triples, version)
+    assert_problem(await post(commenting, {"body_value": "hi"}), 422, "invalid-body")
     page = ThreadPage.model_validate((await thread(commenting)).json())
     assert page.total == 0, "nothing was stored"
 

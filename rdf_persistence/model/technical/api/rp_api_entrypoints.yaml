@@ -329,11 +329,14 @@ classes:
   AssigneesRequest:
     title: Assignees request
     description: >-
-      The body that replaces the assignees of an aggregate: the principals it is assigned to, none
-      to clear them.
+      The body that replaces the assignees of an aggregate: the principals it is assigned to; an
+      empty list clears them, a body without the list is refused.
     class_uri: rp:AssigneesRequest
     slots:
       - assigned_to
+    slot_usage:
+      assigned_to:
+        required: true
 
   AssignmentPage:
     title: Assignment page

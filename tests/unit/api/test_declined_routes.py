@@ -7,7 +7,9 @@ import pytest
 from tests.toy_service import ToyService
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, written
 
-pytestmark = pytest.mark.spec("rp-service-api", "A misspelt family")
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer may decline a family of toolkit routes", "a misspelt family"
+)
 
 # (declined_routes, the name the ValueError must carry or None when accepted)
 FAMILIES = [

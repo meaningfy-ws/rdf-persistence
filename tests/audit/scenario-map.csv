@@ -2276,6 +2276,7 @@ tests/unit/api/test_assignee_routes.py::test_a_class_under_a_workflow_that_is_no
 tests/unit/api/test_assignee_routes.py::test_a_class_under_no_workflow_has_neither_route,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_assignee_routes.py::test_a_query_other_than_limit_and_offset_in_range_is_refused,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_assignee_routes.py::test_a_refused_put_is_a_problem_and_changes_nothing,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
+tests/unit/api/test_assignee_routes.py::test_only_an_explicit_empty_list_clears_the_assignees,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_assignee_routes.py::test_the_changes_are_listed_oldest_first_and_paged,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_batch_refactor_attack.py::test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -2362,7 +2363,7 @@ tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario
 tests/unit/api/test_declined_routes.py::test_a_consumers_assignees_route_without_the_decline_stops_the_start,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_assignees_family_leaves_the_path_to_the_consumers_own_route,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
-tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,requirement,rp-service-api,A misspelt family,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a misspelt family,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_that_is_not_declined_is_served_and_documented,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_route_that_repeats_an_undeclined_family_stops_the_start_naming_both,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_another_book_is_the_sequel_of_is_still_deleted,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
@@ -3356,6 +3357,7 @@ tests/unit/api/test_thread_routes.py::test_a_caller_who_sees_nothing_is_told_not
 tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_nothing,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_target_written_by_the_toolkit_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_still_answered_with_the_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_iri_of_another_class_is_not_found_and_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_gate_refuses_before_the_body_is_read,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker

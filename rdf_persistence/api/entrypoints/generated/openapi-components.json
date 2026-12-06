@@ -108,7 +108,7 @@
     },
     "AssigneesRequest": {
       "additionalProperties": false,
-      "description": "The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them.",
+      "description": "The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused.",
       "properties": {
         "assigned_to": {
           "description": "The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.",
@@ -123,6 +123,9 @@
           "type": "string"
         }
       },
+      "required": [
+        "assigned_to"
+      ],
       "title": "AssigneesRequest",
       "type": "object"
     },

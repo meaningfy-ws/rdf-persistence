@@ -791,10 +791,10 @@ export interface ThreadPage {
   offset: number;
 }
 
-/** The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them. */
+/** The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused. */
 export interface AssigneesRequest {
   /** The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it. */
-  assigned_to?: string[];
+  assigned_to: string[];
 }
 
 /** One page of the changes of the assignees of an aggregate, oldest first. */
