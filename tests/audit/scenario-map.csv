@@ -283,6 +283,9 @@ tests/feature/test_tenant_stores.py::test_two_libraries_on_two_servers_keep_thei
 tests/feature/test_testkit_faults.py::test_a_change_planted_between_a_read_and_a_write,scenario,rp-testkit,A test can plant a change between a read and a write,a change planted after a read,high,marker
 tests/feature/test_testkit_faults.py::test_the_request_takes_the_armed_fault,scenario,rp-testkit,A fault test can keep the relay out,the request takes the armed fault,high,marker
 tests/feature/test_testkit_faults.py::test_two_writers_at_one_version,scenario,rp-testkit,A test can hold concurrent writes,two writers at one version,high,marker
+tests/feature/test_thread_feature.py::test_a_reader_may_not_comment,scenario,rp-service-api,The router serves an aggregate's thread,a reader may not comment,high,marker
+tests/feature/test_thread_feature.py::test_a_reviewer_comments_on_a_book,scenario,rp-service-api,The router serves an aggregate's thread,a reviewer comments on a book,high,marker
+tests/feature/test_thread_feature.py::test_an_audience_hides_a_comment_from_the_thread,scenario,rp-service-api,The router serves an aggregate's thread,an audience hides a comment from the thread,high,marker
 tests/feature/test_token_algorithms.py::test_a_key_published_without_its_algorithm,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a key published without its algorithm,high,marker
 tests/feature/test_token_algorithms.py::test_a_sharedsecret_algorithm_in_the_configuration,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a shared-secret algorithm in the configuration,high,marker
 tests/feature/test_token_algorithms.py::test_a_small_clock_skew,scenario,rp-identity,The token verifier follows the provider's signing algorithm,a small clock skew,high,marker
@@ -2351,6 +2354,8 @@ tests/unit/api/test_contract.py::test_the_refusing_toy_keeps_to_its_document_on_
 tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario,rp-service-api,The contract is published,the service keeps to its document,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,requirement,rp-service-api,A misspelt family,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_family_that_is_not_declined_is_served_and_documented,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_route_that_repeats_an_undeclined_family_stops_the_start_naming_both,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_another_book_is_the_sequel_of_is_still_deleted,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_that_refers_to_the_author_refuses_its_deletion,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the in-use problem,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_comment_on_the_author_goes_with_it,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
@@ -2881,6 +2886,7 @@ tests/unit/api/test_openapi.py::test_the_shelves_create_body_leaves_out_the_subc
 tests/unit/api/test_openapi.py::test_the_tenant_listing_and_the_members_route_document_no_ndjson_answer,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_the_tenant_listing_answers_a_page_of_tenant_summaries,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_the_tenant_routes_answer_their_models,requirement,rp-service-api,The contract is published,,high,marker
+tests/unit/api/test_openapi.py::test_the_thread_operations_name_their_bodies_and_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_openapi.py::test_two_problems_with_an_equal_definition_list_it_once,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker
 tests/unit/api/test_openapi_dump.py::test_a_bad_target_exits_1_with_one_line_naming_the_cause,scenario,rp-typescript-client,The served document is written without serving it,the module does not import,high,marker
 tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-typescript-client,,,high,marker
@@ -3333,6 +3339,15 @@ tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_root_put_on_a
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_root_put_to_an_unknown_tenant_is_a_404_with_validators_installed,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_root_put_with_a_stale_etag_and_a_refusing_validator_still_reports_one_problem,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_toolkit_validation_error_on_rename_is_still_a_422_with_validators_installed,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_body_that_is_not_json_is_unsupported,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_caller_who_sees_nothing_is_told_not_found,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_nothing,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_still_answered_with_the_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_iri_of_another_class_is_not_found_and_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_gate_refuses_before_the_body_is_read,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_thread_is_paged_oldest_first_with_the_whole_total,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_events_route_gets_every_slot_of_the_sse_group,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_kit_keeps_the_toolkit_it_was_given_and_hands_each_group_on,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_restore_gets_the_limits_group_of_the_kit,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker

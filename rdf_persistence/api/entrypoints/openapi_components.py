@@ -16,16 +16,19 @@ from pydantic import BaseModel
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
+    CommentRequest,
     InUseProblem,
     MemberPage,
     Problem,
     ReferrerPage,
+    ThreadPage,
     TransitionPage,
     TransitionRequest,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_doc_constants import PREFIX_BODIES, TOOLKIT_BODIES
 from rdf_persistence.api.services.components import JsonSchema
+from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import PROBLEM_JSON
@@ -62,6 +65,9 @@ def component_roots(kit: ServiceKit) -> list[str]:
     )
     moving = [TransitionRequest.__name__, TransitionPage.__name__] if _has_workflow(kit) else []
     prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
+    discussing = (
+        [CommentRequest.__name__, ThreadPage.__name__] if kit.view.get_class(COMMENT) else []
+    )
     return [
         *_class_names(kit),
         *(write_form(name) for name in kit.write_set),
@@ -70,6 +76,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
         *refusing,
         *collecting,
         *moving,
+        *discussing,
         ReferrerPage.__name__,
     ]
 

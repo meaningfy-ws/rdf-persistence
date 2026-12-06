@@ -15,11 +15,14 @@ from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
 from rdf_persistence.api.entrypoints.catalogue_routes import add_lookup_route
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
+from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
+from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
@@ -27,7 +30,8 @@ from rdf_persistence.schema.services.schema_structure import stored_file_class
 
 CONTEXT_ROUTE = "context"
 
-FAMILIES = frozenset({"comments", "assignees", "files", "tenant-dump"})
+COMMENTS = "comments"
+FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
 """The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
@@ -100,6 +104,8 @@ def build_router(
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())
     has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
+    # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
+    discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
     for rp_path, cls in kit.documents.aggregates.items():
         add_aggregate_routes(
             router,
@@ -111,6 +117,10 @@ def build_router(
             has_collections=has_collections,
             declined_moves=declined_moves,
         )
+        if discussed:
+            api = DocumentApi(kit, cls, cascades=cls.name in collections)
+            member = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}/{{aggregate_id}}"
+            add_thread_routes(router, gate, api, member, rp_path)
     return router
 
 

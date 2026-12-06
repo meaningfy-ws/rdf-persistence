@@ -64,6 +64,25 @@ class Scene:
         return scene
 
 
+def commenting_rules() -> AccessRules:
+    """The toy's roles and a ``reviewer`` (tenant level) who reads and annotates, for the thread routes."""
+    reviewer = RoleDefinition(
+        role="reviewer", level=RoleLevel.TENANT, actions=[Action.READ, Action.ANNOTATE]
+    )
+    return AccessRules([*load_role_definitions(ROLES), reviewer])
+
+
+async def grant_role(scene: Scene, who: str, role: str) -> None:
+    """Add ``role`` on the tenant for ``who`` to the grants ada holds, and keep the new access ETag on the scene."""
+    held = GrantSet.model_validate(
+        (await scene.http.get(f"{scene.tenant}/grants", headers=scene.headers(ADA))).json()
+    )
+    added = Grant(assignee=principal_of(who), target=scene.tenant_iri, role=role)
+    scene.access_etag = await scene.set_grants(
+        GrantSet(grants=[*(held.grants or []), added], prohibitions=held.prohibitions)
+    )
+
+
 def problem_of(response: httpx.Response) -> Problem:
     assert response.headers["content-type"] == PROBLEM_JSON, response.text
     return Problem.model_validate(response.json())

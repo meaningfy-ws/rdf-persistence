@@ -355,6 +355,22 @@ class TransitionPage(ConfiguredBaseModel):
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
 
 
+class CommentRequest(ConfiguredBaseModel):
+    "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers."
+    body_value: str = _Field(default=..., title="Body value", description="The text of the comment.")
+    comment_audience: _Optional[list[str]] = _Field(default=None, title="Comment audience", description="The names of the roles that may see the comment; none means everyone who may read the aggregate.")
+    comment_references: _Optional[list[str]] = _Field(default=None, title="Comment references", description="The IRIs of other aggregates the comment points to.")
+    replies_to: _Optional[str] = _Field(default=None, title="Replies to", description="The IRI of the comment this one answers.")
+
+
+class ThreadPage(ConfiguredBaseModel):
+    "One page of the comments on an aggregate, oldest first."
+    comments: list[Comment] = _Field(default=..., title="Comments", description="The comments on the aggregate on this page, oldest first.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
 class WriteOperation(ConfiguredBaseModel):
     "One write of a transaction a client asks for: the method, the path of the aggregate\u0027s class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
     method: WriteMethod = _Field(default=..., title="Operation method", description="`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate.")
@@ -422,6 +438,8 @@ LookupPage.model_rebuild()
 SearchPage.model_rebuild()
 TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
+CommentRequest.model_rebuild()
+ThreadPage.model_rebuild()
 WriteOperation.model_rebuild()
 WriteBatch.model_rebuild()
 WriteResult.model_rebuild()

@@ -560,9 +560,24 @@ layers =
     aggregate_routes
     tenant_routes
     document_api | transaction_routes
-    reach_api | workflow_routes
+    reach_api | workflow_routes | thread_routes
     reach_queries
     router
 ignore_imports =
     rdf_persistence.api.entrypoints.reach_api -> rdf_persistence.api.entrypoints.document_api
     rdf_persistence.api.entrypoints.workflow_routes -> rdf_persistence.api.entrypoints.document_api
+    rdf_persistence.api.entrypoints.thread_routes -> rdf_persistence.api.entrypoints.document_api
+
+; split-the-api-kit D-4, DD-20: a route module reaches the library through the kit and `api/services`;
+; direct imports only (the kit itself imports these services).
+[importlinter:contract:toolkit-route-modules]
+name = a route module imports no library service or file module directly (split-the-api-kit D-4)
+type = forbidden
+source_modules =
+    rdf_persistence.api.entrypoints.thread_routes
+forbidden_modules =
+    rdf_persistence.persistence.services
+    rdf_persistence.collaboration.services
+    rdf_persistence.tenancy.services
+    rdf_persistence.files
+allow_indirect_imports = True

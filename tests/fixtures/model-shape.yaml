@@ -666,6 +666,24 @@
     required: false
     multivalued: false
     range: uri
+- class_name: CommentRequest
+  slots:
+  - name: body_value
+    required: true
+    multivalued: false
+    range: string
+  - name: comment_audience
+    required: false
+    multivalued: true
+    range: string
+  - name: comment_references
+    required: false
+    multivalued: true
+    range: uri
+  - name: replies_to
+    required: false
+    multivalued: false
+    range: uri
 - class_name: CommitChange
   slots:
   - name: change_kind
@@ -2878,6 +2896,24 @@
     required: false
     multivalued: true
     range: lang_string
+- class_name: ThreadPage
+  slots:
+  - name: comments
+    required: true
+    multivalued: true
+    range: Comment
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
 - class_name: Tracked
   slots:
   - name: contributor

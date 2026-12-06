@@ -163,6 +163,11 @@
       "comment_required": {
          "@id": "commentRequired"
       },
+      "comments": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "comments"
+      },
       "id": "@id",
       "datatype": {
          "@type": "@id",
@@ -857,6 +862,9 @@
       "Comment": {
          "@id": "oa:Annotation"
       },
+      "CommentRequest": {
+         "@id": "CommentRequest"
+      },
       "CommitChange": {
          "@id": "CommitChange"
       },
@@ -1036,6 +1044,9 @@
       },
       "TenantSweepReport": {
          "@id": "TenantSweepReport"
+      },
+      "ThreadPage": {
+         "@id": "ThreadPage"
       },
       "Tracked": {
          "@id": "Tracked"
