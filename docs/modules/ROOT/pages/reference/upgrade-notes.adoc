@@ -13,8 +13,8 @@ Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry a
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
-[#unreleased]
-== Unreleased
+[#v0-35-0]
+== 0.35.0
 
 *What breaks.*
 
@@ -118,7 +118,7 @@ it answers 403.
   hand-written files are read, with a warning, until 0.35.0 (<<v0-34-0>>). A schema with both the
   annotation and the file fails the run, naming both.
 
-*Known issue, fixed in the next release (<<unreleased>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/871[#871]. If your
+*Known issue, fixed in 0.35.0 (<<v0-35-0>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/871[#871]. If your
 `rp-generate` root is a schema of your own that imports the converted root, `rp-generate` fails
 the hard rule `behaviour`: `rp_policy is on the module <converted>: put it on the root schema
 <yours>`. Until it is fixed, generate from the converted root, or move the two annotations onto
@@ -215,7 +215,7 @@ with the test-control tools from their new package: no `FutureWarning` names an 
 schemas in your LinkML files and regenerate. Change each deep import the changelog lists, or import
 the name from `rdf_persistence`.
 
-*Known issue, fixed in the next release (<<unreleased>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/872[#872]. Under
+*Known issue, fixed in 0.35.0 (<<v0-35-0>>):* https://github.com/meaningfy-ws/rdf-persistence/issues/872[#872]. Under
 strict mypy, `iris=Iris(settings)` fails: `Iris` does not satisfy `PrincipalIris` as typed, and
 `PrincipalIris` is not exported from `rdf_persistence`. Until it is fixed, write
 `iris=cast(PrincipalIris, Iris(settings))` with

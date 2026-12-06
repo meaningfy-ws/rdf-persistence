@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-06
+
 ### ⚠ BREAKING
 - **Access is checked inside a caller's session** (`enforcement-in-the-core`, stage 2, D-4 to
   D-6). The kit, the routes and the message bus open a caller's session with a `guard`: every
@@ -107,6 +109,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `selection_data.<name>` → `seed_cache.<name>` for `ENTRY_SUFFIX`, `DIGEST_LENGTH`, `KEPT_ENTRIES`, `TEMPORARY_MAX_AGE`
   - `changed_tests.<name>` → `changed_selection.<name>` for `NO_DATA_HINT`, `DIST`, `TESTMON`
   - `changed_tests.SHA_FORM` → `changed_git.SHA_FORM`
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.35.0).
 
 ## [0.34.0] - 2026-12-05
 
@@ -2037,7 +2041,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...v0.32.0
