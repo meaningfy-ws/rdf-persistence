@@ -85,6 +85,11 @@
          "@type": "@id",
          "@id": "ODRL:assignee"
       },
+      "assignments": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "assignments"
+      },
       "at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
@@ -844,8 +849,14 @@
       "Any": {
          "@id": "linkml:Any"
       },
+      "AssigneesRequest": {
+         "@id": "AssigneesRequest"
+      },
       "Assignment": {
          "@id": "Assignment"
+      },
+      "AssignmentPage": {
+         "@id": "AssignmentPage"
       },
       "Authorised": {
          "@id": "Authorised"

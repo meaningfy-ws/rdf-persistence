@@ -371,6 +371,19 @@ class ThreadPage(ConfiguredBaseModel):
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
 
 
+class AssigneesRequest(ConfiguredBaseModel):
+    "The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them."
+    assigned_to: _Optional[list[str]] = _Field(default=None, title="Assigned to", description="The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.")
+
+
+class AssignmentPage(ConfiguredBaseModel):
+    "One page of the changes of the assignees of an aggregate, oldest first."
+    assignments: list[Assignment] = _Field(default=..., title="Assignments", description="The changes of the aggregate\u0027s assignees on this page, oldest first.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
 class WriteOperation(ConfiguredBaseModel):
     "One write of a transaction a client asks for: the method, the path of the aggregate\u0027s class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
     method: WriteMethod = _Field(default=..., title="Operation method", description="`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate.")
@@ -440,6 +453,8 @@ TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 CommentRequest.model_rebuild()
 ThreadPage.model_rebuild()
+AssigneesRequest.model_rebuild()
+AssignmentPage.model_rebuild()
 WriteOperation.model_rebuild()
 WriteBatch.model_rebuild()
 WriteResult.model_rebuild()

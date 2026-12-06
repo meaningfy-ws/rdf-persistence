@@ -106,6 +106,26 @@
       "title": "Add",
       "type": "object"
     },
+    "AssigneesRequest": {
+      "additionalProperties": false,
+      "description": "The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them.",
+      "properties": {
+        "assigned_to": {
+          "description": "The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "title": "AssigneesRequest",
+      "type": "object"
+    },
     "Assignment": {
       "additionalProperties": false,
       "description": "One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.",
@@ -191,6 +211,48 @@
         "id"
       ],
       "title": "Assignment",
+      "type": "object"
+    },
+    "AssignmentPage": {
+      "additionalProperties": false,
+      "description": "One page of the changes of the assignees of an aggregate, oldest first.",
+      "properties": {
+        "assignments": {
+          "description": "The changes of the aggregate's assignees on this page, oldest first.",
+          "items": {
+            "$ref": "#/components/schemas/Assignment"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "The number of objects in the whole listing.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assignments",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "title": "AssignmentPage",
       "type": "object"
     },
     "Authorised": {

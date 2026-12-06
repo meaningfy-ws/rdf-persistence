@@ -21,6 +21,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
+from rdf_persistence.api.entrypoints.assignee_routes import add_assignee_routes
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
@@ -69,11 +70,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     stored_file: str | None,
     has_collections: bool,
     declined_moves: frozenset[str] = frozenset(),
+    declined_routes: frozenset[str] = frozenset(),
 ) -> None:
     """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
-    ``declined_moves`` names the classes whose move ``POST`` is left to the consumer.
+    ``declined_moves`` names the classes whose move ``POST`` is left to the consumer;
+    ``declined_routes`` the families of toolkit routes it serves itself (D-11).
     ``has_collections`` is true when some served class is a collection, found once too: every
     aggregate type then has ``…/{aggregate_id}/collections``.
     """
@@ -153,6 +156,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     add_workflow_routes(
         router, kit, gate, cls, api, docs, member, rp_path, declined=cls.name in declined_moves
     )
+    # the assignees and their history, under a workflow, unless the consumer serves them (D-7, D-11)
+    add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined_routes)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

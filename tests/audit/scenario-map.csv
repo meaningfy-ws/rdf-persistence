@@ -30,6 +30,8 @@ tests/feature/test_application_data.py::test_the_sweep_leaves_the_application_da
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_a_callers_session,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_the_rest_route,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_roles_held_name_the_condition,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
+tests/feature/test_assignee_routes.py::test_a_librarian_assigns_a_reviewer,scenario,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,a librarian assigns a reviewer,high,marker
+tests/feature/test_assignee_routes.py::test_a_stale_version_is_refused,scenario,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,a stale version is refused,high,marker
 tests/feature/test_assignees.py::test_a_queue_lists_only_the_books_the_caller_may_read,scenario,rp-workflow,A person's queue is one listing,someone's work the caller may partly read,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,a member leaves,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,access kept another way,high,marker
@@ -2270,6 +2272,11 @@ tests/unit/api/test_assignee_release.py::test_the_release_is_a_system_act_and_it
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_goes_on_after_a_tenant_fails_and_never_raises,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_never_raises_when_the_tenants_cannot_be_listed,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_skips_a_deleting_and_a_set_aside_tenant,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
+tests/unit/api/test_assignee_routes.py::test_a_class_under_a_workflow_that_is_not_assignable_has_only_the_history,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
+tests/unit/api/test_assignee_routes.py::test_a_class_under_no_workflow_has_neither_route,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
+tests/unit/api/test_assignee_routes.py::test_a_query_other_than_limit_and_offset_in_range_is_refused,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
+tests/unit/api/test_assignee_routes.py::test_a_refused_put_is_a_problem_and_changes_nothing,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
+tests/unit/api/test_assignee_routes.py::test_the_changes_are_listed_oldest_first_and_paged,requirement,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,,high,marker
 tests/unit/api/test_batch_refactor_attack.py::test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -2352,6 +2359,8 @@ tests/unit/api/test_contract.py::test_the_context_route_answers_the_media_type_i
 tests/unit/api/test_contract.py::test_the_delete_of_a_refusing_class_documents_the_in_use_problem,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the contract,high,marker
 tests/unit/api/test_contract.py::test_the_refusing_toy_keeps_to_its_document_on_create,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,medium,marker; part
 tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario,rp-service-api,The contract is published,the service keeps to its document,high,marker
+tests/unit/api/test_declined_routes.py::test_a_consumers_assignees_route_without_the_decline_stops_the_start,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_declined_assignees_family_leaves_the_path_to_the_consumers_own_route,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,requirement,rp-service-api,A misspelt family,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_that_is_not_declined_is_served_and_documented,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker

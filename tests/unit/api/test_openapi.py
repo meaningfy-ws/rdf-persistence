@@ -119,6 +119,8 @@ ROUTES = [
         REPLACE,
     ),  # the one class under a workflow
     (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
+    # under a workflow that is not assignable: the history, no put (split-the-api-kit D-7)
+    (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),

@@ -15,6 +15,8 @@ from fastapi.openapi.models import OpenAPI
 from pydantic import BaseModel
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssigneesRequest,
+    AssignmentPage,
     CollectionPage,
     CommentRequest,
     InUseProblem,
@@ -64,6 +66,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
         [MemberPage.__name__, CollectionPage.__name__] if collection_classes(kit.view) else []
     )
     moving = [TransitionRequest.__name__, TransitionPage.__name__] if _has_workflow(kit) else []
+    assigning = [AssigneesRequest.__name__, AssignmentPage.__name__] if _has_workflow(kit) else []
     prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
     discussing = (
         [CommentRequest.__name__, ThreadPage.__name__] if kit.view.get_class(COMMENT) else []
@@ -77,6 +80,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
         *collecting,
         *moving,
         *discussing,
+        *assigning,
         ReferrerPage.__name__,
     ]
 

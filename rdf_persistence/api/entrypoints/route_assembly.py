@@ -116,6 +116,7 @@ def build_router(
             stored_file=stored_file,
             has_collections=has_collections,
             declined_moves=declined_moves,
+            declined_routes=declined_routes,
         )
         if discussed:
             api = DocumentApi(kit, cls, cascades=cls.name in collections)
@@ -128,6 +129,7 @@ def build_router(
 _FAMILY_SEGMENTS = {
     "comments": "comments",
     "assignees": "assignees",
+    "assignments": "assignees",
     "dump": "tenant-dump",
     "restore": "tenant-dump",
 }

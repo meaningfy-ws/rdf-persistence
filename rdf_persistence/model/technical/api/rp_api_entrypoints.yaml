@@ -326,6 +326,35 @@ classes:
       offset:
         required: true
 
+  AssigneesRequest:
+    title: Assignees request
+    description: >-
+      The body that replaces the assignees of an aggregate: the principals it is assigned to, none
+      to clear them.
+    class_uri: rp:AssigneesRequest
+    slots:
+      - assigned_to
+
+  AssignmentPage:
+    title: Assignment page
+    description: One page of the changes of the assignees of an aggregate, oldest first.
+    class_uri: rp:AssignmentPage
+    slots:
+      - assignments
+      - total
+      - limit
+      - offset
+    slot_usage:
+      assignments:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
   WriteOperation:
     title: Write operation
     description: >-
@@ -575,6 +604,12 @@ slots:
     description: The comments on the aggregate on this page, oldest first.
     slot_uri: rp:comments
     range: Comment
+    multivalued: true
+  assignments:
+    title: Assignments
+    description: The changes of the aggregate's assignees on this page, oldest first.
+    slot_uri: rp:assignments
+    range: Assignment
     multivalued: true
   collections:
     title: Collections

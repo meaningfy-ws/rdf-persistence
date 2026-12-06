@@ -279,6 +279,7 @@ LAYOUT: tuple[Move, ...] = (
             "aggregate_routes",  # split-the-api-kit D-3
             "tenant_routes",  # split-the-api-kit D-3
             "transaction_routes",  # split-the-api-kit D-3
+            "assignee_routes",  # split-the-api-kit D-7
         ),
     ),
 )

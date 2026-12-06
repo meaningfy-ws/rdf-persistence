@@ -2,7 +2,7 @@
 import type { Action, Grant, Prohibition } from "./rp_access";
 import type { Comment } from "./rp_discussion";
 import type { TenantState } from "./rp_tenancy";
-import type { Transition } from "./rp_workflow";
+import type { Assignment, Transition } from "./rp_workflow";
 
 /** The ways an id is drawn. */
 export type IdKind =
@@ -783,6 +783,24 @@ export interface CommentRequest {
 export interface ThreadPage {
   /** The comments on the aggregate on this page, oldest first. */
   comments: Comment[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+}
+
+/** The body that replaces the assignees of an aggregate: the principals it is assigned to, none to clear them. */
+export interface AssigneesRequest {
+  /** The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it. */
+  assigned_to?: string[];
+}
+
+/** One page of the changes of the assignees of an aggregate, oldest first. */
+export interface AssignmentPage {
+  /** The changes of the aggregate's assignees on this page, oldest first. */
+  assignments: Assignment[];
   /** The number of objects in the whole listing. */
   total: number;
   /** The most objects the page can hold. */
