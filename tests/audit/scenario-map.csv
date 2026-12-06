@@ -1215,6 +1215,15 @@ tests/generator/unit/test_python_package_rule.py::test_a_toolkit_module_naming_a
 tests/generator/unit/test_python_package_rule.py::test_generated_by_is_asked_only_for_toolkit_packages_and_never_on_an_applications_run,requirement,rp-generation,"A module of another target is imported, not generated again",,medium,marker
 tests/generator/unit/test_python_package_rule.py::test_rp_generate_refuses_a_disagreeing_package_naming_both_values_and_writes_nothing,scenario,rp-generation,The metamodel declares where its generated classes are imported from,an annotation that disagrees,high,marker
 tests/generator/unit/test_python_package_rule.py::test_rp_generate_refuses_a_module_without_python_package_and_writes_nothing,requirement,rp-generation,The metamodel declares where its generated classes are imported from,,high,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_a_non_boolean_key_is_read_as_its_neighbour_is,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_a_run_from_flags_alone_has_no_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_a_session_start_stops_on_the_key_without_the_client,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_deleted_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_file_added_to_the_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_an_edited_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_the_key_is_judged_per_entry,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_two_projects_write_the_same_layer_bytes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_a_consumer_module_named_like_the_layer_is_refused,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_layer_folder_holds_one_headed_file_per_template,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_packages_with_a_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
