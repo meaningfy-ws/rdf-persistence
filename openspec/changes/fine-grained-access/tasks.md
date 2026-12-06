@@ -96,7 +96,8 @@ override the file lists below where they differ.
   persistence and access services. Files: `persistence/services/scope_guard.py` (`visible`,
   `refuses_predicate`); `access/services/guard.py`; `persistence/services/session.py` (the façade's
   `get_graph`, new `stored_graph`, DD-2); every internal caller DD-3 lists (collaboration, `api/`,
-  `mapper.py`) moved to `stored_graph`. Tests:
+  `mapper.py`) moved to `stored_graph`; the `with_slot_rules(view)` call in
+  `api/entrypoints/kit_wiring.py` (DD-10). Tests:
   `tests/unit/access/test_guard_visible.py` (new, unit, in-memory graphs),
   `tests/unit/persistence/test_session_visible.py` (new, unit, the in-memory store). Test first:
   TC-1.3-1 red. Accept: tables green; `tests/unit/persistence/` green unchanged.

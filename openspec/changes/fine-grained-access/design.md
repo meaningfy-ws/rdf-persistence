@@ -524,6 +524,12 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   input): adding `triples` is a schema edit, so 2.2 works in its own worktree and runs
   `make generate`. `ChangeKind.CASCADED` gets no slot check, as `REMOVED`. The `stored(root)` reader
   is wired like `assignees` (`api/entrypoints/caller_sessions.py:30-43`), an `api/` edit in stage 2.
+- **DD-10 (D-2) Where the rules meet the schema.** `AccessPolicy.from_document` keeps the decoded
+  `SlotRule`s; the kit has the schema view only in `api/entrypoints/kit_wiring.py`, where it
+  already chains `.with_iris(iris)` on the policy. So 1.2 adds `AccessPolicy.with_slot_rules(view)`
+  (resolves with `SlotRules.of`, refuses at that call, returns a new policy as `with_iris` does),
+  unit-tested; the one-line call in `kit_wiring.py` lands with 1.3, which already edits `api/`
+  after B6 stage 3. Until then a policy built by the kit has no slot rules (`SlotRules.any` false).
 - **DD-9 (stage 1) Tester.** The PLAN has no `## Invariants`; stage 1 is a security boundary
   (RISK-3), so the lead asks for the adversarial tester once, right after task 1.3's commit
   (riskiest: 1.3, the read filter every surface relies on).
