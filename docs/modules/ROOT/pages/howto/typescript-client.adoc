@@ -6,28 +6,39 @@
 _How do I call the service from TypeScript with typed calls?_
 
 The service's routes come from its model, and so does its OpenAPI document. This page turns that
-document into a typed client in three commands, then shows the calls a front end makes: create,
-read and replace an aggregate, handle a refusal, and walk a listing. What `rp_client.ts` exports,
-one by one, is in xref:reference/typescript.adoc[The generated TypeScript]. The toolkit tests the
-client against openapi-fetch 0.17.0 and openapi-typescript 7.13.0; the header of `rp_client.ts` names the
-version it was tested with.
+document into a typed client in three steps, then shows the calls a front end makes: create a
+tenant, then create, read and replace a book in it, handle a refusal, and walk a listing. What
+`rp_client.ts` exports, one by one, is in xref:reference/typescript.adoc[The generated TypeScript].
+
+The examples use the toy library's model, so the routes read `/libraries/{t}/books`. Yours read as
+your model names them, and the compiler checks every call against your own document.
+
+*Before you start:*
+
+. A project with a LinkML schema and a service built with `install_service`, such as the one in
+xref:tutorials/first-api.adoc[Your first API]. Run the commands in its root.
+. The toolkit installed with the `generate` extra: `uv add --dev 'rdf-persistence[generate]'`. The
+wheel carries the two commands used here, `rp-generate` and `rp-openapi`, so run them as
+`uv run rp-generate` and `uv run rp-openapi`. The `make generate` of the toolkit's own repository
+is not your command: your project runs `rp-generate` itself.
+. Node 20 or later, and a front end folder (here `web/`) with a `package.json`.
 
 [#pipeline]
 == Generate the client in three steps
 
-Three commands, in this order. Each is rerun when its input changes.
+Each step is rerun when its input changes.
 
 [cols="1,3,2,2",options="header"]
 |===
 |Step |Command |Writes |Rerun when
 
 |1
-|`rp-generate`, with `typescript-client = true` on the entry
+|`uv run rp-generate`, with `typescript-client = true` on the entry
 |the TypeScript types and `rp_client.ts`
 |the schema or the toolkit changes
 
 |2
-|`uv run rp-openapi app:app --out web/openapi.json`
+|`uv run rp-openapi dump_app:app --out web/openapi.json`
 |the served OpenAPI document
 |the schema, the toolkit or the arguments of `install_service` change
 
@@ -37,8 +48,11 @@ Three commands, in this order. Each is rerun when its input changes.
 |step 2's output changes
 |===
 
-*Step 1.* Set the key on the entry that writes the TypeScript (the one with `toolkit-typescript =
-true` when several entries do), then run `make generate`:
+=== Step 1: write the types and the client
+
+`rp-generate` reads one or more _entries_ from your `pyproject.toml`: each `[[tool.rp-generate]]`
+table is one run over one schema, with the folders it writes. To get the client, the entry that
+writes the TypeScript carries two more keys:
 
 [source,toml]
 ----
@@ -51,22 +65,56 @@ toolkit-typescript = true
 typescript-client = true
 ----
 
-`rp_client.ts` appears beside the generated types. It imports `openapi-fetch`, so add that package
-and `openapi-typescript` to the front end's dependencies, at the versions the header names.
+* `typescript` is the folder that receives the types.
+* `toolkit-typescript = true` makes that folder also hold the toolkit's own types, such as
+  `Problem`, which `rp_client.ts` imports. With one entry that writes TypeScript it is the only one
+  to mark; with several, exactly one carries it.
+* `typescript-client = true` also writes `rp_client.ts` beside the types.
 
-*Step 2.* `rp-openapi` takes `<module>:<attribute>`: the module that holds your FastAPI
-application and the name of the application in it. It puts the working folder first on the import
-path, imports the module, calls the application's `openapi()` and writes the document, without
-serving anything. It exits 0 on success, 2 for a usage error, and 1 with one line on stderr
-(`rp-openapi: cannot import <module>: <error>`) when the module does not import or the attribute is
-no application.
+Run `uv run rp-generate`.
+
+Then set up the Node side. `rp_client.ts` imports `openapi-fetch`, and step 3 needs
+`openapi-typescript`. Install the versions the toolkit tests, which the first line of `rp_client.ts`
+names:
+
+[source,shell]
+----
+cd web
+npm install --save-dev openapi-typescript@7.13.0
+npm install openapi-fetch@0.17.0
+----
+
+The generated files use ES modules: set `"type": "module"` in `web/package.json`, and write the
+`.js` suffix on a relative import (`./rp_client.js`, even though the file is `rp_client.ts`), as the
+imports below do.
+
+=== Step 2: dump the OpenAPI document
+
+`rp-openapi` takes `<module>:<attribute>`: the Python module that holds your FastAPI application
+and the name of the application in it. It puts the working folder first on the import path,
+imports the module, calls the application's `openapi()` and writes the document, without serving
+anything. It exits 0 on success, 2 for a usage error, and 1 with one line on stderr
+(`rp-openapi: cannot import <module>: <error>`) when the module does not import or the attribute
+is no application.
 
 A module that connects to its stores when it is imported fails here, in a build that has no
-stores. Give the dump its own small module that builds the application over the testkit's fakes
-(see xref:howto/test.adoc[Test the service]) with the same `install_service` arguments, so the
-document is the same one.
+stores. So the command names a small module of its own, `dump_app.py` above, that builds the
+application over the toolkit's in-memory fakes (see xref:howto/test.adoc[Test the service]) with
+the same `install_service` arguments as the real one, so the document is the same. The toy
+library's `app.py` is such a module: `settings` and `verifier` first, then the application.
 
-*Step 3.* `openapi-typescript` turns the document into the `paths` type that types every call.
+[source,python]
+----
+include::example$toy-library/app.py[tags=setup;service,indent=0]
+----
+
+`install_service` is the toolkit's one call that adds the routes of the model to a FastAPI
+application; its arguments (the schema, the generated package, the stores, the settings) decide
+which routes exist, which is why the dump must pass the same ones.
+
+=== Step 3: type the paths
+
+`openapi-typescript` turns the document into the `paths` type that types every call.
 
 Put steps 2 and 3 behind one `make` target, and fail CI when the committed `paths.ts` differs from
 a fresh run:
@@ -74,7 +122,7 @@ a fresh run:
 [source,make]
 ----
 api-types: ## the served OpenAPI document and the paths type
-	uv run rp-openapi app:app --out web/openapi.json
+	uv run rp-openapi dump_app:app --out web/openapi.json
 	npx openapi-typescript web/openapi.json -o web/src/api/paths.ts
 ----
 
@@ -89,8 +137,18 @@ version, so the diff is the check that `paths.ts` is not older than the service.
 [#client]
 == Make the client
 
+The snippets below are one file's worth of code. Each function declares what it takes and imports
+come first. The import paths are relative to the file: adjust them to where you put it
+(`rp_client` is the generated client, `paths` the file of step 3).
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=imports,indent=0]
+----
+
 The front end builds one client over the `paths` type, with a function that gives the bearer
-token. The client sets `Authorization: Bearer <token>` on each request that has none:
+token. The client sets `Authorization: Bearer <token>` on each request that has none. The
+functions that follow use this `api`:
 
 [source,typescript]
 ----
@@ -99,12 +157,26 @@ include::example$client-types/misuse.ts[tag=client,indent=0]
 
 `baseUrl` is the service's root; `fetch` may be given to replace the global one in a test.
 
+[#create-tenant]
+== Create a tenant
+
+A tenant is the space that holds the aggregates of one group; its id is the `t` in every path
+below. It is created by a call to the tenant collection (`/libraries` here), which the service
+accepts only from a caller whose token carries one of the tenant-creator roles of its settings. The
+id comes back in the `Location` header, and `memberIdOf` reads it:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=create-tenant,indent=0]
+----
+
 [#create-read-replace]
 == Create, read and replace
 
 A call names the route's path template and takes its parameters and body typed from the document.
 A route the service does not serve, a body of the wrong type or a missing `If-Match` header is a
-compile error. The calls below create a book, read it back and replace it:
+compile error. The function takes the tenant id `t` and creates a book in it, reads it back and
+replaces it:
 
 [source,typescript]
 ----
@@ -121,22 +193,26 @@ include::example$client-types/misuse.ts[tag=create-read-replace,indent=0]
 
 A call returns `data` or `error`, never throws for a refusal. `orThrow` turns an `error` into an
 `ApiError`, which carries the HTTP `status` and, when the body is a problem document, the
-`problem` with its `type`, `title` and `status`:
+`problem`. Here `version` is the `ETag` read earlier through `versionOf`. When someone replaced the
+book since, the service answers 409:
 
 [source,typescript]
 ----
-include::example$client-run/problems.test.ts[tag=refusal,indent=0]
+include::example$client-types/misuse.ts[tag=refusal,indent=0]
 ----
 
-A refusal that is not a problem document, such as a proxy's error page, still gives an `ApiError`
-with its `status` and no `problem`. A network failure is the `TypeError` that `fetch` throws, not
-an `ApiError`.
+A problem document has a `type` (an IRI naming the kind of problem), a `title` and a `status`. A
+refusal whose body is not one, such as a proxy's error page, still gives an `ApiError` with its
+`status` and no `problem`, which is why the code falls back to the status. Any other error, a
+failed network call for one, is no `ApiError` and is thrown again.
 
 [#paging]
 == Walk a listing
 
 `pages` calls a listing with no cursor, yields each page's items as an array and follows
-`next_cursor` until there is none. The items are typed by the page the call answers:
+`next_cursor` until there is none. The items are typed by the page the call answers. A listing
+that is given `fields` (the names of the members to return, here only `label`) is a _summary
+listing_: it returns short items instead of whole aggregates.
 
 [source,typescript]
 ----
@@ -145,7 +221,7 @@ include::example$client-types/misuse.ts[tag=pages,indent=0]
 
 An error on page _n_ throws as `orThrow` does; the pages before it were already yielded.
 
-`pages` walks a summary listing, one given `fields`, which is the listing the service pages by
-cursor today. On a listing without `fields` it reads only the first page, without an error. A
-listing whose page has no `items`, or that is paged by `offset`, is refused at compile time
-instead of stopping after the first page; read it call by call with `limit` and `offset`.
+`pages` walks a summary listing, which is the listing the service pages by cursor today. On a
+listing without `fields` it reads only the first page, without an error. A listing whose page has
+no `items`, or that is paged by `offset`, is refused at compile time instead of stopping after the
+first page; read it call by call with `limit` and `offset`.

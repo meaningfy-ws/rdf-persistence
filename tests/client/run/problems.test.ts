@@ -56,26 +56,17 @@ test("a write with a stale version is a 409 and the first writer's label stands"
   });
   orThrow(won);
 
-  let caught: unknown;
-  // tag::refusal[]
-  try {
-    orThrow(
-      await owner.PUT(route, {
-        params: { path: member, header: { "If-Match": versionOf(second.response) } },
-        body: { label: "Second writer" },
-      }),
-    );
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 409) {
-      // someone else replaced the book: read it again and retry
-      console.log(error.problem?.type);
-      caught = error;
-    } else {
-      throw error;
-    }
-  }
-  // end::refusal[]
-  assert.ok(refusedWith(409, "conflict")(caught), "the stale write is a 409 conflict problem");
+  await assert.rejects(
+    async () =>
+      orThrow(
+        await owner.PUT(route, {
+          params: { path: member, header: { "If-Match": versionOf(second.response) } },
+          body: { label: "Second writer" },
+        }),
+      ),
+    refusedWith(409, "conflict"),
+    "the stale write is a 409 conflict problem",
+  );
 
   const fresh = await owner.GET(route, { params: { path: member } });
   assert.equal(orThrow(fresh).label, "First writer", "a fresh read has the first writer's label");
