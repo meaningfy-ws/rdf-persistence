@@ -44,7 +44,9 @@ export async function correctCalls(): Promise<Array<Book | BookSummary>> {
   const all: Array<Book | BookSummary> = [];
   // tag::pages[]
   for await (const items of pages((cursor) =>
-    api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
+    api.GET("/libraries/{t}/books", {
+      params: { path, query: { cursor, fields: ["label"] } },
+    }),
   )) {
     const typed: Book[] | BookSummary[] = items;
     all.push(...typed);

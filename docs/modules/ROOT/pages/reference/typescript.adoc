@@ -75,7 +75,7 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 
 |`pages`
 |`<P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never }>(call: (cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<NonNullable<P["items"]>>`
-|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
+|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent; the service sends `next_cursor` only to a summary listing (one given `fields`), so any other listing yields its first page only. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
 
 |`upload`
 |`(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }`

@@ -159,6 +159,7 @@ include::example$client-types/misuse.ts[tag=pages,indent=0]
 
 An error on page _n_ throws as `orThrow` does; the pages before it were already yielded.
 
-`pages` is for the cursor-paged listings of aggregates and tenants. A listing whose page has no
-`items`, or that is paged by `offset`, is refused at compile time instead of stopping after the
-first page; read it call by call with `limit` and `offset`.
+`pages` walks a summary listing, one given `fields`, which is the listing the service pages by
+cursor today. On a listing without `fields` it reads only the first page, without an error. A
+listing whose page has no `items`, or that is paged by `offset`, is refused at compile time
+instead of stopping after the first page; read it call by call with `limit` and `offset`.
