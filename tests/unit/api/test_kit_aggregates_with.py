@@ -115,9 +115,6 @@ class SessionWatch:
         return Watched()
 
 
-@pytest.mark.spec(
-    "rp-catalogue", "Aggregates are read by slot value", "an early stop closes the session"
-)
 async def test_stopping_early_closes_the_session_before_aclose_returns(scene) -> None:
     """DD-11: ``aclose()`` on the face closes the part's generator, so its checked session closes there."""
     a, _ = await library(scene)
