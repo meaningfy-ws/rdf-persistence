@@ -144,7 +144,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
   | TC-1.3-9 | an item | keys `iri`, `type`, `rp_path`, `id`, `label`, as lookup's |
   | TC-1.3-10 | a book's description replaced by "The desert planet" through a session, the commit returned; then `find(text="desert planet")` | the book is answered (DEC-6) |
 
-- [ ] 1.4 Close stage 1 ([D-1](design.md#d-1) to [D-5](design.md#d-5), [D-7](design.md#d-7))
+- [x] 1.4 Close stage 1 ([D-1](design.md#d-1) to [D-5](design.md#d-5), [D-7](design.md#d-7))
   (lead): the rows, the CHANGELOG entry, the gates and the review set of the
   preamble; PR `feat: add search by words to the catalogue`.
 
@@ -245,7 +245,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 
