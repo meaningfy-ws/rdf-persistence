@@ -669,6 +669,21 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   cohesive block into a part the module composes (P-0059), the direction B6 split-the-api-kit
   takes, and names it in its report; 2.3 did so (`store_wiring.py`, `session_span`). A ceiling a
   task frees is lowered to the new count.
+- **DD-31 RISK-2 triage of 2.4** (owner on the cascade, 2026-12-06; lead on the rest, by the
+  stage rule "REST answers unchanged"). Nine existing tests went red, three classes:
+  - *Cascaded delete* (`test_dependent_delete_route.py`, 3; 204/409 → 403). DD-22 is superseded:
+    a cascaded part needs no grant of its own, the whole's `delete` is enough (DEC-2 of the
+    dependent-delete change stands), but an explicit Prohibition of `delete` on the part still
+    refuses (SC-A3). The cascade claims parts without the read check; the commit gives each
+    cascaded part a `CASCADED` change, which the guard refuses only on `policy.prohibits(...,
+    DELETE)`, naming nothing (DD-29's veil stays).
+  - *Write rules and validators* (`test_write_rule_hidden_referrers.py`, 2; 409 → 204, 422 → 200:
+    an integrity regression). The toolkit's own rule and validator reads judge integrity, not
+    what the caller sees: they read in system reach, as before the stage; their refusals keep
+    today's veil.
+  - *Collections' `hidden_count`* (`test_collections_of_route.py`, 4; 1 → 0). The count of holders
+    the reader may not see is kept as today; the holders stay unshown.
+  The comment and transition routes' reds (11) cleared with 2.4b's trusted blocks.
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
