@@ -102,6 +102,7 @@ _MARKERS_BY_DIR = (
     DirectoryMarkers("integration/files/", ("integration", FILES)),
     DirectoryMarkers("integration/identity/", ("integration", IDENTITY)),
     DirectoryMarkers("integration/adapters/", ("integration", EVENTS)),
+    DirectoryMarkers("integration/client/", ("integration", "client")),
     DirectoryMarkers("integration/network/", ("integration",)),
     DirectoryMarkers("e2e/", ("e2e", STORE, FILES, IDENTITY)),
     DirectoryMarkers("perf/store/", ("perf", STORE)),

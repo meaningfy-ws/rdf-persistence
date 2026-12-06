@@ -908,6 +908,10 @@
       "sha256": "5b0318f5ef33297eec18d9036ad340cb19508343ced58bd58e07b8e59fab2a49"
     },
     {
+      "path": "web/src/domain/generated/rp_client.ts",
+      "sha256": "37c6a721603a1182959b764a63a100f5e9dd0878bc21cbfde0f0e4bab4ef7460"
+    },
+    {
       "path": "web/src/domain/generated/rp_collections.ts",
       "sha256": "94d475775770f26c13ebc070105e7dc328f9155ca2c6c2fb2a8d91dd13b2dce6"
     },

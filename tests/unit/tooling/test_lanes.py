@@ -35,6 +35,7 @@ LANES = [
     "coverage-report",
     "profile-tests",
     "test-containers",
+    "test-client",
     "test-e2e",
     "test-perf",
 ]
@@ -555,7 +556,7 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
     assert "needs:" not in job, "the job waits for no other job"
 
 
-QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
+QUEUED_LANES = [*PARALLEL_LANES, "test-containers", "test-client"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
 # The knobs a child make must not inherit: the three pytest ones, the parent make's own, and the
 # lane variables a parent make exports from its command line (`make test-unit-ci GROUP=1

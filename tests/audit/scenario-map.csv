@@ -860,7 +860,7 @@ tests/generator/unit/test_generate_config.py::test_a_bad_regenerate_command_name
 tests/generator/unit/test_generate_config.py::test_a_flag_overrides_the_only_entry,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_with_several_entries_is_an_error_naming_it,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_kind_spelt_target_kind_is_refused_naming_the_key,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
-tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before,requirement,rp-generation,"no key, no change",,high,marker
+tests/generator/unit/test_generate_config.py::test_a_project_without_the_key_reads_as_before,scenario,rp-generation,A TypeScript target may hold the client runtime,"no key, no change",high,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_spelt_with_an_underscore_is_refused_naming_the_key,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_blank_multiline_or_backticked_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_regenerate_command_that_is_not_a_string_is_an_error_naming_the_toml_key,capability,rp-generation,,,medium,marker
@@ -878,7 +878,7 @@ tests/generator/unit/test_generate_config.py::test_schema_is_an_alias_and_kind_i
 tests/generator/unit/test_generate_config.py::test_t13_docs_is_read_from_its_toml_key,scenario,rp-generation,Each artefact goes to its declared place,the reference fragments from the table,medium,marker; part
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_sets_the_docs_folder_of_the_only_entry,scenario,rp-generation,Each artefact goes to its declared place,the docs flag,high,marker
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
-tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,requirement,rp-generation,the key on the wrong entry,,high,marker
+tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
 tests/generator/unit/test_generate_config.py::test_the_components_are_written_unless_an_entry_switches_them_off,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_flag_is_refused_by_the_parser,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not_a_flag,capability,rp-generation,,,medium,marker
@@ -1250,6 +1250,11 @@ tests/generator/unit/test_toolkit_roots_readers.py::test_the_defining_module_is_
 tests/generator/unit/test_toolkit_roots_readers.py::test_the_word_in_a_comment_or_a_string_is_not_a_reader,capability,rp-developer-checks,,,low,marker
 tests/generator/unit/test_transform.py::test_a_root_inheriting_from_an_abstract_root_builds_without_a_description,scenario,rp-metamodel,Instances of aggregate roots and owned classes are described,a root and its subclass need no description,high,marker
 tests/generator/unit/test_transform.py::test_the_generated_toy_classes_reflect_the_transform,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_a_consumer_module_named_like_the_runtime_is_refused,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_a_target_with_the_key_writes_the_runtime_with_its_exact_surface,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_the_header_names_the_pin_and_no_toolkit_version,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_the_key_adds_the_runtime_and_changes_no_other_file,scenario,rp-generation,A TypeScript target may hold the client runtime,"no key, no change",high,marker
+tests/generator/unit/test_typescript_client_module.py::test_two_runs_write_the_same_runtime,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_flags_only_run_over_a_project_with_no_table_copies,requirement,rp-generation,"A module another target writes as TypeScript is imported, not copied",,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_nested_owner_folder_gives_a_dotted_relative_specifier,scenario,rp-generation,"A module another target writes as TypeScript is imported, not copied",the owner's folder is under the importer's,high,marker
 tests/generator/unit/test_typescript_imports.py::test_an_imported_module_is_not_copied_and_is_imported_from_its_owner,scenario,rp-generation,"A module another target writes as TypeScript is imported, not copied",the owner writes TypeScript,high,marker
@@ -1717,6 +1722,11 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
+tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,misuse does not compile,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,the toy's client compiles,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,Listings are read page by page,an offset-paged listing does not compile in `pages`,high,marker
 tests/integration/files/test_garage_smoke.py::test_garage_lists_buckets_with_the_created_key,requirement,rp-testkit,Adapters are tested against real containers,,medium,marker
 tests/integration/files/test_s3.py::test_a_key_that_climbs_is_refused_before_it_reaches_the_object_store,requirement,rp-file-store,"Files are kept byte for byte, per tenant, over S3",,medium,marker
 tests/integration/files/test_s3.py::test_a_multi_megabyte_blob_comes_back_with_the_same_digest,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",round trip,high,marker
@@ -2798,10 +2808,10 @@ tests/unit/api/test_openapi.py::test_the_tenant_listing_and_the_members_route_do
 tests/unit/api/test_openapi.py::test_the_tenant_listing_answers_a_page_of_tenant_summaries,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_the_tenant_routes_answer_their_models,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_two_problems_with_an_equal_definition_list_it_once,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker
-tests/unit/api/test_openapi_dump.py::test_a_bad_target_exits_1_with_one_line_naming_the_cause,requirement,rp-typescript-client,the module does not import,,high,marker
+tests/unit/api/test_openapi_dump.py::test_a_bad_target_exits_1_with_one_line_naming_the_cause,scenario,rp-typescript-client,The served document is written without serving it,the module does not import,high,marker
 tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-typescript-client,,,high,marker
-tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,requirement,rp-typescript-client,a consumer writes its document,,high,marker
-tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,requirement,rp-typescript-client,a consumer writes its document,,high,marker
+tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
+tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
@@ -7322,6 +7332,7 @@ tests/unit/tooling/test_ci_workflows.py::test_the_nightly_shards_every_lane_and_
 tests/unit/tooling/test_ci_workflows.py::test_the_nightly_uploads_the_durations_of_every_lane_and_merges_them,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,the nightly refreshes the durations,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_pr_gate_ignores_the_spine_and_never_code,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the spine and the code,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
+tests/unit/tooling/test_client_pin.py::test_the_pin_in_the_generated_header_is_the_version_in_the_lock,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/unit/tooling/test_container_selection.py::test_a_generator_folder_stamps_its_test_type_and_containers,requirement,rp-generation,The generator has its own test pyramid,,high,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_its_name_or_its_type_and_never_an_address,scenario,rp-developer-checks,The generated reference is fresh,two runs give one text,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_written_as_text,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker

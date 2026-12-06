@@ -205,7 +205,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts client-deps typecheck-client test-client check-architecture testtest-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -226,7 +226,8 @@ typecheck: ## Run mypy type checks
 # The Python folders of every [[tool.rp-generate]] entry, so a new entry is checked without an edit here.
 # A folder inside another listed folder (the service module's) is checked with its parent.
 GENERATED_PY = $(shell { uv run rp-generate --list-python-folders; uv run rp-generate --list-python-folders --project $(TOY_PROJECT); } | sort | awk '{ for (i in kept) if (index($$0, kept[i] "/") == 1) next; kept[NR] = $$0; print }')
-TOY_TS = $(wildcard tests/fixtures/library/web/src/domain/generated/*.ts) $(wildcard tests/fixtures/library/web/src/domain/generated/values/*.ts) $(wildcard tests/fixtures/library/web/src/services/generated/*.ts)
+# rp_client.ts imports openapi-fetch, which bare npx tsc cannot resolve: make typecheck-client compiles it.
+TOY_TS = $(filter-out %/rp_client.ts,$(wildcard tests/fixtures/library/web/src/domain/generated/*.ts)) $(wildcard tests/fixtures/library/web/src/domain/generated/values/*.ts) $(wildcard tests/fixtures/library/web/src/services/generated/*.ts)
 
 typecheck-generated: ## Run mypy on the generated Python only, with mypy-generated.ini (PD-27)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running mypy on generated code$(END_BUILD_PRINT)"
@@ -246,6 +247,28 @@ typecheck-openapi-ts: ## Run openapi-typescript (7.13.0) on the toy service's Op
 	@ npx -y -p typescript@5.9.3 tsc --noEmit --strict temp/toy-openapi.ts
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) OpenAPI TypeScript type checks passed$(END_BUILD_PRINT)"
 
+CLIENT_DIR = tests/client
+SERVED_GOLDEN = tests/fixtures/library/golden/openapi/openapi.json
+
+# The Node dependencies of the typed client's tests, installed from the lock only when the lock is newer.
+$(CLIENT_DIR)/node_modules/.package-lock.json: $(CLIENT_DIR)/package-lock.json
+	@ command -v npm >/dev/null || { echo -e "$(ICON_ERROR) install Node 20 or later"; exit 1; }
+	@ npm ci --prefix $(CLIENT_DIR)
+
+client-deps: $(CLIENT_DIR)/node_modules/.package-lock.json ## Install the Node dependencies of tests/client from its lock (needs Node)
+
+typecheck-client: client-deps ## Run tsc --noEmit on the toy's rp_client.ts, the golden's paths and the misuse cases (needs Node)
+	@ command -v npx >/dev/null || { echo -e "$(ICON_ERROR) install Node 20 or later"; exit 1; }
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running tsc on the typed client$(END_BUILD_PRINT)"
+	@ npx --prefix $(CLIENT_DIR) openapi-typescript $(SERVED_GOLDEN) -o $(CLIENT_DIR)/paths.ts
+	@ npx --prefix $(CLIENT_DIR) tsc -p $(CLIENT_DIR)/tsconfig.json --noEmit
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Typed client type checks passed$(END_BUILD_PRINT)"
+
+test-client: client-deps ## Run the typed client's tests against the toy service (needs Node 20)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the typed client tests$(END_BUILD_PRINT)"
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Typed client tests passed$(END_BUILD_PRINT)"
+
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
@@ -261,7 +284,7 @@ test: ## Run the library's unit and feature tests and the generator's, each with
 
 test-containers: ## Run the integration and e2e tests against Docker containers (no coverage floor)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running container tests$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_WORKERS) --dist loadgroup -m "(integration or e2e) $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_WORKERS) --dist loadgroup -m "(integration or e2e) and not client $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Container tests passed$(END_BUILD_PRINT)"
 
 # A worker and its stack take 3072 MB and one core slot (test-queue-core-slots D-7, D-12); the range is above.
@@ -381,7 +404,7 @@ test-e2e: ## Run end-to-end tests only
 check-style: lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Style checks passed$(END_BUILD_PRINT)"
 
-check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts ## mypy on the code and the generated code, tsc on the generated TypeScript and on that of the OpenAPI document (CI job "types")
+check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts typecheck-client ## mypy on the code and the generated code, tsc on the generated TypeScript, on that of the OpenAPI document and on the typed client (CI job "types")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
 check-spec-docs: check-spec check-docs check-version ## The OpenSpec spine and the docs checks (CI job "spec, docs and generation")
@@ -435,7 +458,7 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
-check-all: check-quality check-example check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
+check-all: check-quality check-example check-map test test-client ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

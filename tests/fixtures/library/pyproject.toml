@@ -6,6 +6,8 @@ typescript = "web/src/domain/generated"
 # The entry whose TypeScript folder holds the toolkit's shared modules (rp_core.ts,
 # rp_service.ts, ...); the other TypeScript entries import them (typescript-toolkit-modules).
 toolkit-typescript = true
+# The same folder gains rp_client.ts, the typed client runtime (typed-ts-client D-2).
+typescript-client = true
 diagrams = "domain/generated/diagrams"
 docs = "domain/generated/docs"
 migrations = "migrations"
