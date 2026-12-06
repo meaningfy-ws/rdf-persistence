@@ -40,17 +40,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `TRANSACTIONS_ROUTE` → `transaction_routes` (`TransactionApi`)
   - `openapi.RouteDocs`, `route_options`, `EXPECTED_VERSION` → `route_docs`;
     `openapi.TenantOpenApi` → `tenant_openapi`; `openapi.AggregateOpenApi` → `aggregate_openapi`;
-    `openapi.component_roots` → `openapi_components`; `openapi.BEARER_AUTH`, `DEEP`,
-    `TOOLKIT_BODIES`, `PREFIX_BODIES`, `DEFAULT`, `CURIE_NOTE`, `PATH_FILTER_DESCRIPTION` →
-    `route_doc_constants`
+    `openapi.component_roots`, `FASTAPI_COMPONENTS` → `openapi_components`;
+    `openapi.BEARER_AUTH`, `DEEP`, `CASCADE`, `MEMBERS`, `TOOLKIT_BODIES`, `PREFIX_BODIES`,
+    `DEFAULT`, `CURIE_NOTE`, `PATH_FILTER_DESCRIPTION` → `route_doc_constants`
 
   The private OpenAPI helpers are public in their new modules, without the underscore:
   `route_docs.ref`, `media`, `problem`, `success`, `body`, `page_of`, `member_page_of`,
   `parameter`, `header`, `query`, `with_caller_headers`, `server_sent_event`, `document_media`,
   `PAGING`; `route_doc_constants.AUTHENTICATED`, `IN_A_TENANT`, `READS`, `WRITES`, `BODY`,
   `CASCADE_NOTE`, `OPERATION_PARTS`; `filter_openapi.filter_parameter`, `contains_parameter`
-  (were `_filter`, `_contains`); `openapi_components.listed_refusals`, `refusal_components`,
-  `inline_property_refs`, `without_item_schemas`, `accepting_refusals`.
+  (were `_filter`, `_contains`); `openapi_components.listed_refusals` (was `_listed`),
+  `refusal_components`, `inline_property_refs`, `without_item_schemas`, `accepting_refusals`.
 
 ## [0.36.0] - 2026-12-06
 

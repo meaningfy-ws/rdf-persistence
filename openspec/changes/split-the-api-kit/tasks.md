@@ -371,6 +371,17 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   "read the kit at call time" is checked by reading only.
 - [ ] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
   2 review, L3). Why: it misleads the next reader.
+- [ ] The router face's shared helpers public (stage 3 review, L3 S3; DD-17): `_read`,
+  `_version_reader`, `_operation_marker`, `_media_type_of`, `_last_segment` are imported by
+  `document_api`, `workflow_routes`, `transaction_routes`; name `openapi.py`'s two missing parts
+  (`filter_openapi`, `route_doc_constants`) in its docstring (L2 S1). Why: the parts' interface
+  is private names, and the face's docstring misleads.
+- [ ] `predicate(LABEL)` once per `DocumentApi` again (stage 3 review, L3 S2), if a profile shows
+  it: each reach request builds a `ReachApi` and looks it up. Why: start-up work moved into
+  requests.
+- [ ] An upgrade note for this change's moved deep paths (stage 3 review, L2 S4), in
+  `reference/upgrade-notes.adoc` at the release that ships stages 1 to 3. Why: the page requires a
+  note whenever the changelog asks for an import change.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 

@@ -635,6 +635,23 @@ accept.
   most 300, and `router.py` and `openapi.py` left the ceilings list. The architecture pages name
   the new modules (paths only; `:page-checked:` not moved).
 
+**Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
+
+- L2 W1 (CHANGELOG misses `CASCADE`, `MEMBERS`, `FASTAPI_COMPONENTS` and names `_listed`'s
+  rename wrongly): confirmed and corrected by the lead in its own task-3.7 entry (text, no code,
+  no gate re-run).
+- Under the floor, not fixed in this stage:
+  - L2 S1: `openapi.py`'s module docstring lists its parts without `filter_openapi` and
+    `route_doc_constants`; a todo.
+  - L3 S2: `predicate(LABEL)` is computed per `members`/`referrers`/`collections` request (each
+    builds a `ReachApi`), no longer once per `DocumentApi`; no state lost, one cached SchemaView
+    lookup per request; a todo if it shows in a profile.
+  - L3 S3: `workflow_routes.py` and `document_api.py` import the face's private `_read`, which D-3
+    and DD-17 do not name beside `_version_reader`, `_operation_marker`, `_media_type_of`,
+    `_last_segment`; recorded here (DEC-3).
+  - L2 S4: `reference/upgrade-notes.adoc` owes a note for the moved deep paths of this change;
+    written at the release that ships it (with stages 1 and 2's moves).
+
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):
 
