@@ -2,13 +2,13 @@
 as literals, taken on ``develop`` before the split.
 
 The classes are imported from the package root, which the split does not move, so this file needs
-no edit when a class changes module. ``face_of`` and ``differences`` are the session's face test's.
+no edit when a class changes module. ``face_of`` and ``differences`` are the shared face helpers.
 """
 
 import pytest
 
 from rdf_persistence import Listings, Mapper, UnitOfWork
-from tests.unit.persistence.test_session_face import REQ, SELF, K, P, differences, face_of
+from tests.face_helpers import REQ, SELF, K, P, differences, face_of
 
 pytestmark = pytest.mark.spec(
     "rp-package-boundaries",

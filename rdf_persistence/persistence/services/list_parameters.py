@@ -1,7 +1,7 @@
 """The query parameters only an HTTP listing takes: ``id``, ``fields`` and ``cursor`` (D-9, D-19).
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
-``listing.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
+``schema_structure.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
 a slot of any of these names (RISK-7). ``cursor`` pages a summary listing (D-11, Q-18): it is read
 here as text; ``cursor.position_after`` checks it against the listing that gives it.
 """

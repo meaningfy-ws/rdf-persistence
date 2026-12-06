@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
-      "sha256": "2490c27c410e831d1bab991fbccde67e80d37c9b3d9d03674563dcbd2e8ef29a"
+      "sha256": "5961880555e40a0863cceafd03db65725d530b3a50865155f538e9a36658b832"
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",

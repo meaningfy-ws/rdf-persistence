@@ -1,11 +1,10 @@
-"""Listings (PD-15): what a page of aggregates asks for, and the one query that reads it.
+"""Listings (PD-15): the plan of a page of aggregates.
 
 A listing is the aggregates of one type in a tenant, filtered on the type's slots (equality, or
-contains for a name ending in ``~``), ordered by IRI or by one slot, and cut into a page. The
-query string becomes a ``ListRequest``; against the
-type's slots it becomes a ``ListPlan`` of typed terms (a filter value is typed by the range of its
-slot, never pasted into the query as text); the plan becomes one ``CONSTRUCT`` that returns the
-triples of the page's aggregates and the size of the whole listing.
+contains for a name ending in ``~``), ordered by IRI or by one slot, and cut into a page. Against
+the type's slots, a ``ListRequest`` (``list_request``) becomes a ``ListPlan`` of typed terms (a
+filter value is typed by the range of its slot, never pasted into the query as text), with the
+patterns of its conditions; ``listing_query`` turns the plan into the one query that reads it.
 """
 
 from collections.abc import Callable, Iterable, Mapping

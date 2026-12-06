@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -391,8 +391,9 @@ it outgrows the limit.
 |8
 |Parse the JSON, and count its objects and list values against `max_document_nodes` (10 000 by
 default).
-|`api/services/documents.py`, `Documents._document` and `_bound`, called by `Documents.parse` from
-`Aggregates.replace` (`api/services/aggregates.py`)
+|`PlainBodies._document` (`api/services/plain_bodies.py`) and `_bound`
+(`api/services/document_classes.py`), called by `BodyParser.parse` (`api/services/body_parsing.py`)
+behind `Documents.parse`, from `Aggregates.replace` (`api/services/aggregates.py`)
 |422, 413
 
 |9
@@ -402,7 +403,7 @@ a remote context is refused. A JSON-LD body is expanded with its own inline cont
 loaded JSON-LD file, goes through one function that refuses a remote context, a second graph, a
 relative IRI that has no `@base`, an IRI that is not valid and a document that is not an object or
 array.
-|`Documents._plain_document` and `_typed`; `Documents._triples` and `persistence/services/jsonld.py` (`triples_of`, pyld `to_rdf`)
+|`PlainBodies._plain_document` and `_typed`; `PlainBodies._triples` (`api/services/plain_bodies.py`) and `persistence/services/jsonld.py` (`triples_of`, pyld `to_rdf`)
 |422
 
 |10
@@ -413,7 +414,7 @@ else 422); every IRI one SPARQL can carry; every subject reached from the root t
 slots, typed with a class the slot takes, and, when the part template starts with `{root}/` (the
 default), inside the aggregate. With parts beside their root, a body may name only parts its
 aggregate stores: a create names none, a replace names none that the stored graph lacks (422).
-|`Documents.parse` (the internal-slot refusal), `Documents._settle`, `_root`, `_refuse_strays`
+|`PlainBodies._unknown` (the internal-slot refusal), `PartSettler._settle`, `_root`, `_refuse_strays` (`api/services/part_settling.py`), called through `BodyParser.parse`
 |422
 
 |11
@@ -479,7 +480,7 @@ query.
 |Parse the query string: `id`, `fields` and `cursor` first, then filters, `absent`, `sort`,
 `limit` and `offset`.
 |`persistence/services/list_parameters.py`, `http_list_request`, which calls `list_request`
-(`listing.py`) for the rest
+(`list_request.py`) for the rest
 |400
 
 |4

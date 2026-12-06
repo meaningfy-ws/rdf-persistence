@@ -147,7 +147,7 @@
   "Transition": "rdf_persistence.core.domain.generated.rp_workflow",
   "UnderWorkflow": "rdf_persistence.core.domain.generated.rp_workflow",
   "UniqueScope": "rdf_persistence.domain.generated.rp_core",
-  "UnitOfWork": "rdf_persistence.services.mapper",
+  "UnitOfWork": "rdf_persistence.persistence.services.unit_of_work",
   "UnknownRole": "rdf_persistence.domain.exceptions",
   "UnsupportedMediaType": "rdf_persistence.domain.exceptions",
   "VerifiedCaller": "rdf_persistence.services.generated.service.rp_service",
