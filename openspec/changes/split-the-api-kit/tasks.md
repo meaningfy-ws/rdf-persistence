@@ -229,7 +229,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.2h | audience `nosuchrole`; empty `body_value` | 422; 422 |
   | TC-4.2i | a toy schema without `rp_discussion` | no `…/comments` route, no operation |
   | TC-4.2f | body `text/plain`; body missing `body_value` | 415; 422 |
-  | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`) |
+  | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`; proven by `test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method`) |
 
 - [x] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
   `make generate` (`AssigneesRequest`, `AssignmentPage`). Files: `rp_api_entrypoints.yaml`, new
@@ -385,6 +385,21 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   note whenever the changelog asks for an import change.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
+- [ ] Who may read the assignment history (stage 4 review, L1 W2): today `read` on the aggregate
+  shows every change, its agent and the principals, and the history outlives a delete. The owner
+  confirms D-7 or the library narrows it. Why: a read of the aggregate shows only the current set.
+- [ ] One mount site for the member route modules (stage 4 review, L3 S3, S4): mount
+  `thread_routes` from `aggregate_routes` beside `assignee_routes` with the same `DocumentApi`,
+  and make the `DocumentApi` members the route modules call public. Why: two mount sites, a
+  second `DocumentApi` per class, and private names as the modules' interface.
+- [ ] Small guards on stage 4's routes (stage 4 review, L2 S5, L1 S3): a bad-query case for
+  `GET …/comments`; a type guard so `declined_routes="comments"` names the mistake. Why: the
+  shared shape is proven on the assignments route only, and a bare string fails naming `c`.
+- [ ] `component_roots` per mounted family (stage 4 review): leave out a declined family's
+  components, and the assignment bodies for a schema with no assignable workflow. Why: the
+  document keeps components no operation references.
+- [ ] A stable blank-node order in the generated `shapes.ttl` (stage 4): each `make generate`
+  rewrites thousands of lines for a few added shapes. Why: the diff hides what changed.
 
 ## Roadmap
 

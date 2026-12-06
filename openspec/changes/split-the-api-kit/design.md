@@ -672,6 +672,44 @@ accept.
     or refusing an audience the author is not in (a library rule, not the route's).
   - Both comment routes check the route's class first (`_require_stored`, 404), as the move and
     the assignees routes do, so `…/books/{id}/comments` on another class's IRI is 404.
+- **DD-22 (stage 4 review, the lead, 2026-12-06; D-8, L1 W1):** `AssigneesRequest.assigned_to`
+  is required (`slot_usage`). A `PUT …/assignees` with `{}` cleared every assignee; now clearing
+  takes an explicit `"assigned_to": []`, which D-8's "may be empty" still allows, and `{}` is 422.
+
+**Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
+suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
+
+- Accepted for the fix pass, re-labelled Critical:
+  - F1 (L2 W2): the spec's 422 for a comment on "a target written by the toolkit"
+    (`specs/rp-service-api/spec.md:17`) had no test.
+  - F2 (L1 W1): DD-22.
+  - F3: the `spec` marker of `test_a_family_name_is_checked_before_anything_is_created` named a
+    requirement that does not exist ("A misspelt family" is a scenario).
+- No change: L2 W1 (TC-4.2g untested) is proven by
+  `test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method`.
+- Under the floor, not fixed in this stage:
+  - L1 W2: any caller who may read gets `GET …/assignments`, the full history (agents, principals
+    added and released), which outlives a delete of the aggregate. D-7 as written; the library's
+    `Collaboration.assignments` already gives readers the same. For the owner to confirm.
+  - L3 S3: `thread_routes` is mounted from `route_assembly` (a second `DocumentApi` per class),
+    `assignee_routes` from `aggregate_routes`; one mount site is a todo.
+  - L3 S4: the route modules read `DocumentApi`'s private members (`_kit`, `_require_stored`,
+    `_version_of`, `_response`, `_cls`) and `router._read`, as `workflow_routes` does (DD-17);
+    making them public is a todo.
+  - L2 S5: `GET …/comments` has no bad-query test of its own (the assignments route has one; the
+    shape is shared); a todo.
+  - L1 S1: a consumer route registered before `install_service` still answers instead of the
+    toolkit's, unchecked (as before this stage; the how-to says so).
+  - L1 S2: `files` and `tenant-dump` are accepted names before stage 5 mounts them; a consumer route
+    on a file path then gets no `declined_routes` hint. Stage 5 adds the segments (DD-19).
+  - L1 S3: `declined_routes="comments"` (a bare string) fails with `ValueError` naming `c`; a type
+    guard is a todo.
+  - `component_roots` lists `AssigneesRequest` and `AssignmentPage` for any workflow and keeps the
+    components of a declined family, unreferenced.
+  - The 4.3 feature and decline tests and the 4.4 test were not seen red before green; 4.4's
+    planted cases stand in.
+  - `make generate` rewrites `shapes.ttl` in a new blank-node order (graph diff: additions only);
+    a todo for the generator's serialisation.
 
 **Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
 
