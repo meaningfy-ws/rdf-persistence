@@ -5022,6 +5022,7 @@ tests/unit/package/test_public_surface.py::test_the_snapshot_holds_the_names_of_
 tests/unit/package/test_removed_keywords_adversarial.py::test_a_removed_keyword_is_a_type_error_naming_it,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/package/test_removed_keywords_adversarial.py::test_no_constructor_or_function_of_the_package_has_a_removed_keyword,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/package/test_session_scope.py::test_an_emptied_contract_lists_no_session_module,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
+tests/unit/package/test_session_scope.py::test_the_face_skips_only_the_private_read_check,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/package/test_session_scope.py::test_the_planted_cases,scenario,rp-aggregate-store,A session reaches its store through one scope,a part calls the store directly,high,marker
 tests/unit/package/test_session_scope.py::test_the_planted_cases,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,a part imports the face,high,marker
 tests/unit/package/test_session_scope.py::test_the_session_parts_never_go_round_the_scope,scenario,rp-aggregate-store,A session reaches its store through one scope,a part calls the store through the scope,high,marker
