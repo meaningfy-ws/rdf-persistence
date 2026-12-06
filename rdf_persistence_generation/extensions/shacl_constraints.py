@@ -39,6 +39,34 @@ def shape_uri(sv: SchemaView, cls: ClassDefinition) -> URIRef:
     return URIRef(sv.get_uri(cls, expand=True, native=True))
 
 
+def property_shapes(
+    g: Graph, sv: SchemaView, cls: ClassDefinition, *, identifier_dropped: bool = False
+) -> list[tuple[SlotDefinition, Node]]:
+    """Each induced slot of the class with its property shape, which the stock generator numbers by it.
+
+    The stock generator gives a property shape the ``sh:order`` of its slot's index in
+    ``class_induced_slots``; the identifier's two shapes share a path, so the path alone is no key.
+    A slot with no shape means the stock generator changed: an internal invariant, so it raises.
+    ``identifier_dropped`` says the identifier slot's shape is already gone (#277), so that slot is left out.
+    """
+    by_order = {
+        int(str(order)): prop
+        for prop in g.objects(shape_uri(sv, cls), SH.property)
+        for order in g.objects(prop, SH.order)
+    }
+    shapes = []
+    for index, slot in enumerate(sv.class_induced_slots(cls.name)):
+        if identifier_dropped and slot.identifier:
+            continue
+        if index not in by_order:
+            raise RuntimeError(
+                f"internal: the shape of {cls.name} has no property shape numbered {index} "
+                f"for its slot {slot.name}; the stock shapes generator changed its numbering"
+            )
+        shapes.append((slot, by_order[index]))
+    return shapes
+
+
 def _path(sv: SchemaView, slot: SlotDefinition) -> URIRef:
     return URIRef(sv.get_uri(slot, expand=True))
 

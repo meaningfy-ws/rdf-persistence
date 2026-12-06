@@ -11,7 +11,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import LOAD_ERRORS, load_schema
 from rdf_persistence_generation import manifest
-from rdf_persistence_generation.config import python_folder
+from rdf_persistence_generation.config import is_plain_name, python_folder
 from rdf_persistence_generation.exceptions import SchemaGenerationError, StepError
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -22,8 +22,6 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.schema_cache import cached_schema_loads
 
 STAGING_PREFIX = ".rp-generate-"
-NOT_PLAIN_NAMES = ("", ".", "..")  # what a path component can be without naming a file
-PATH_SEPARATORS = ("/", "\\")
 ProjectCheck = Callable[[Sequence[SchemaView], Path], list[CheckProblem]]
 """A check over the loaded schemas of every target, given the project folder."""
 
@@ -93,7 +91,7 @@ def stage(run: Run, folder: Path, files: Iterable[GeneratedFile]) -> None:
         StepError: When a name, which may come from the schema, is not a plain file name.
     """
     for file in files:
-        if file.name in NOT_PLAIN_NAMES or any(sep in file.name for sep in PATH_SEPARATORS):
+        if not is_plain_name(file.name):
             problem = CheckProblem(
                 element=repr(file.name), message="an output name must be a plain file name"
             )

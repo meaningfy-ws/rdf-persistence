@@ -7,6 +7,7 @@
       "rp": "https://meaningfy.ws/ns/rdf-persistence#",
       "schema": "http://schema.org/",
       "shex": "http://www.w3.org/ns/shex#",
+      "shui": "http://www.w3.org/ns/shacl-ui/",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
       "actions": {

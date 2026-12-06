@@ -88,17 +88,19 @@ def test_a_package_with_no_class_or_enumeration_exits_one_and_writes_nothing(tmp
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing(
     tmp_path, capsys, monkeypatch
 ):
     from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
-    from rdf_persistence_generation.uml.adapters import staged_behaviour
+    from rdf_persistence_generation import behaviour_documents
 
     def refuse(path):
         raise InvalidRoleDefinition("entry 1: refused")
 
-    monkeypatch.setattr(staged_behaviour, "load_policy", refuse)  # X3
+    monkeypatch.setattr(behaviour_documents, "load_policy", refuse)  # X3
     builder, ids = build_library(tmp_path)
     role_definition = builder.cls(ids["library"], "rp:RoleDefinition")
     builder.object_(
@@ -587,3 +589,136 @@ def test_a_reader_problem_short_circuits_check_and_is_the_only_output(tmp_path, 
     assert len(stderr) == 1, f"the problem only: {stderr}"
     assert stderr[0].startswith("[no_rule] "), f"it is the reader's: {stderr}"
     assert not stdout, f"the convention lines wait until it is fixed (A-21): {stdout}"
+
+
+# --- --compare, the drift check (D-9, DEC-8) ----------------------------------------------------
+
+DRIFT = "The drift check compares a fresh conversion with the committed files"
+
+
+def _compare_argv(tmp_path: Path, qea: Path, *options: str) -> list[str]:
+    return [str(qea), "--package", ROOT, "--prefixes", str(prefixes_file(tmp_path)), *options]
+
+
+def _no_drift(folder: Path) -> list[str]:
+    return []
+
+
+def _edit_root(folder: Path) -> list[str]:
+    root = folder / "app.yaml"
+    root.write_text(root.read_text(encoding="utf-8") + "# a hand edit\n", encoding="utf-8")
+    return ["changed app.yaml"]
+
+
+def _delete_module(folder: Path) -> list[str]:
+    module = sorted(file.name for file in folder.glob("app_*.yaml"))[0]
+    (folder / module).unlink()
+    return [f"missing {module}"]
+
+
+def _add_orphan(folder: Path) -> list[str]:
+    (folder / "app_old.yaml").write_text("name: app_old\n", encoding="utf-8")
+    return ["extra app_old.yaml"]
+
+
+def _add_notes(folder: Path) -> list[str]:
+    (folder / "notes.md").write_text("by hand\n", encoding="utf-8")
+    return []
+
+
+def _assert_compare(tmp_path, capsys, drift, code) -> None:
+    """Write, apply ``drift`` to the folder, compare: one line per drifted file, exit 1 only then."""
+    builder, _ = noted_library(tmp_path)
+    qea = builder.finish()
+    out = tmp_path / "out"
+    assert main(_compare_argv(tmp_path, qea, "--out", str(out))) == 0, "the write succeeds"
+    capsys.readouterr()
+    expected = drift(out)
+
+    result = main(_compare_argv(tmp_path, qea, "--compare", str(out)))
+
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == expected, "one line per drifted file, sorted by path"
+    assert result == code, "exit 1 when a line was printed, else 0"
+    assert not captured.err, f"nothing on stderr: {captured.err}"
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "no drift")
+def test_compare_on_a_folder_without_drift_prints_nothing_and_exits_zero(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _no_drift, 0)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a hand edit of the LinkML")
+def test_compare_names_a_hand_edited_file_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _edit_root, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a module removed from the folder")
+def test_compare_names_a_module_removed_from_the_folder_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _delete_module, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "an orphaned module")
+def test_compare_names_an_orphaned_module_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _add_orphan, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a hand-written file beside the model")
+def test_compare_ignores_a_hand_written_file_beside_the_model(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _add_notes, 0)
+
+
+def _assert_usage_error(tmp_path, capsys, options, message) -> None:
+    builder, _ = noted_library(tmp_path)
+    folders = {name: str(tmp_path / name) for name in ("out", "other", "missing")}
+    (tmp_path / "out").mkdir()
+    argv = _compare_argv(tmp_path, builder.finish(), *(o.format(**folders) for o in options))
+
+    code = main(argv)
+
+    captured = capsys.readouterr()
+    assert code == 2, "a usage error exits 2"
+    assert captured.err.startswith(PREFIX), f"one usage line: {captured.err}"
+    assert message in captured.err, f"it says why: {captured.err}"
+    assert not (tmp_path / "other").exists(), "nothing is written"
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "compare and write together")
+def test_compare_with_out_is_a_usage_error(tmp_path, capsys):
+    _assert_usage_error(
+        tmp_path,
+        capsys,
+        ["--compare", "{out}", "--out", "{other}"],
+        "--compare cannot be given with",
+    )
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT)
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        (["--compare", "{out}", "--check"], "--compare cannot be given with"),
+        (["--compare", "{missing}"], "missing is not a folder"),
+    ],
+    ids=["with check", "no such folder"],
+)
+def test_compare_with_check_or_a_missing_folder_is_a_usage_error(
+    tmp_path, capsys, options, message
+):
+    _assert_usage_error(tmp_path, capsys, options, message)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT)
+def test_compare_on_a_model_with_a_problem_prints_it_and_exits_one_without_comparing(
+    tmp_path, capsys
+):
+    builder, ids = build_library(tmp_path)
+    builder.realisation(ids["book"], ids["chapter"])
+    (tmp_path / "out").mkdir()
+
+    code = main(_compare_argv(tmp_path, builder.finish(), "--compare", str(tmp_path / "out")))
+
+    captured = capsys.readouterr()
+    assert code == 1, "a problem exits 1"
+    assert captured.err.startswith("[no_rule] "), f"the problem is printed: {captured.err}"
+    assert not captured.out, f"no comparison line though the folder is empty: {captured.out}"

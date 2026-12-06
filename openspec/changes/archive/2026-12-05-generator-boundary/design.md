@@ -319,7 +319,9 @@ of a class and each property shape of a slot:
 | editor | the slot is annotated `rp_editor: <name>` | `<prop> <EDITOR> <term of name>` |
 | viewer | the slot is annotated `rp_viewer: <name>` | `<prop> <VIEWER> <term of name>` |
 
-- `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
+- (As delivered: the names and terms are the generator model's enums `FormEditor` and
+  `FormViewer`, each term a value's `meaning`, every term `shui:`; the three predicates are
+  constants of `rdf_persistence_generation/form_terms.py`; DD-18, fix passes A and E.) `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
   `FORM_TERMS` in `extensions/shacl.py`, filled in task 3.1 from the SHACL 1.2 UI Working Draft
   (the term where the draft defines one; else `rp:readOnly`, `rp:editor`, `rp:viewer` and `rp:`
   names), and the table is copied into the reference page. `sh:group`, `sh:PropertyGroup` and
@@ -471,7 +473,9 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   (F-P4-014); `FORM_TERMS` is the one place to change.
 - **RISK-8** A module the reading interface imports and that is not itself listed (today only
   `core/domain/exceptions.py` and the generated models, imported by `schema_structure.py:30-39`
-  and `vocabulary.py:18-20`) changes output without staling a manifest. Likelihood low, impact a stale artefact
+  and `vocabulary.py:18-20`; and, through `persistence/services/list_parameters.py`, an input,
+  the listing module `persistence/services/listing.py`, which is not one, S-L3-3) changes output
+  without staling a manifest. Likelihood low, impact a stale artefact
   undetected until the next regeneration. Accepted, as today; the test of D-1 makes the list
   visible, and an edit known to change output adds its module to `READING`.
 - **RISK-9** B6 moves `Documents` out of `api/services/documents.py`. Likelihood low: B6's plan
@@ -690,3 +694,100 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   changelog lines inside `[0.32.0]` by context; they are under `[Unreleased]`. The fix pass's
   `recorded_outputs_of` takes as base the nearest folder above a manifest holding a
   `pyproject.toml`, the folder the generator records from (L2-1).
+- **DD-18 (3.1, lead, 2026-12-05; fills D-10's `FORM_TERMS`).** Source: SHACL 1.2 UI, W3C Working
+  Draft of **1 December 2026** (<https://www.w3.org/TR/2026/WD-shacl12-ui-20261201/>), prefix
+  `shui:` = `http://www.w3.org/ns/shacl-ui/`. The draft defines a term for every row, so no `rp:`
+  term is needed:
+
+  | D-10 row | Term | Draft |
+  |---|---|---|
+  | read-only | `shui:readOnly`, value `true` | § 10.6: "the values of a shape or property group are not editable by the user"; a node expression whose only output is `true` or `false` (a constant `true` is one; Example 26 uses `shui:readOnly true`) |
+  | editor | `shui:editor <instance>` | § 6.1: "Property shapes can pin the editor for their values using `shui:editor`"; at most one per shape |
+  | viewer | `shui:viewer <instance>` | § 6.2, the same for viewers |
+
+  The editor and viewer names an `rp_editor` / `rp_viewer` annotation may use are the draft's
+  built-in instances (§ 13.1, § 13.2), named in lower camel case without the `Editor` / `Viewer`
+  suffix, so `rp_editor: textArea` gives `shui:editor shui:TextAreaEditor`. Editors (16):
+  `autoComplete`, `blankNode`, `boolean`, `datePicker`, `dateTimePicker`, `details`, `enumSelect`,
+  `instancesSelect`, `iri` (`IRIEditor`), `numberField`, `richText`, `subClass`, `textArea`,
+  `textAreaWithLang`, `textField`, `textFieldWithLang`. Viewers (10): `blankNode`, `details`,
+  `html` (`HTMLViewer`), `hyperlink`, `image`, `iri` (`IRIViewer`), `label`, `langString`,
+  `literal`, `valueTable`. `sh:group`, `sh:PropertyGroup` and `sh:order` stay SHACL core: the
+  draft uses them as they are (Appendix F, "non-validating property shape characteristics"); its
+  open issue 824 asks whether they move to `shui:`, a move this table would then follow. Risk the
+  owner accepted (F-P4-014): a Working Draft's terms can change before Recommendation; the one
+  table and the reference page are the places to change.
+- **DD-19 (3.2, lead).** The `rp_editor` / `rp_viewer` value check is its own hard rule,
+  `form_hints` (a new `HardRule` value), not part of `behaviour`: it checks slot annotations, not
+  the root schema's policy and workflows, and its problems then name their own rule. Wave B (3.2)
+  started beside 3.3 rather than after it: 3.2 depends only on 3.1, and each builder has its own
+  worktree, so the staleness guard does not cross; the regenerated manifests are reconciled at
+  the merge by P-0003.
+- **DD-20 (3.2, lead).** 3.2's builder wrote the hint code before its tests, so TC-3.2-1 was never
+  seen red for its own reason (as DD-12); the six rows are green and each asserts its own outcome.
+  TC-3.2-7 is held by the library's SHACL validation files, green unchanged (D-10's proof), and by
+  the lead's check: in each of the seven regenerated `shapes.ttl`, the graph without its `shui:`
+  triples is isomorphic to the old one, and `shui:readOnly` is the only new predicate (the
+  toolkit's schemas use no slot group, `rp_editor` or `rp_viewer`). `test_module_size.py`:
+  `checks/hard.py` 666 → 667, the one ceiling raised (the import of the form-hints check and its
+  call; the check itself lives in `checks/form_hints.py`).
+- **Final review, L1, L3 and L4+L5 (DD-9: the full review over the whole change; L2 runs after
+  the fix pass, on the final code, with the gate report): 0 Critical; L1 2 Suggestion, L3 1
+  Warning 2 Suggestion, L4 1 Warning 2 Suggestion, L5 2 Warning 3 Suggestion.** The epic closes
+  here, so the lead takes into one fix pass (three builders, disjoint files, each in its own
+  worktree) the findings worth doing, with the open stage-1 and stage-2 ones:
+  - Fix pass A (form hints): L3-1/L5-2 one helper finds a class's property shape by the stock
+    generator's `sh:order` (also used by `_require_iri_nodes`), a slot without its shape raises
+    instead of being skipped, and a test pins the numbering (`sh:path` alone cannot tell the
+    identifier's two shapes apart); L5-4/L3-2/L4-2 `FORM_TERMS` moves to its own module
+    `form_terms.py` with the full local names, no re-export from `shacl.py`; L5-5 the
+    `_annotated_elements` move reverted; L1-1 a slot group name that is not a URL segment is a
+    `form_hints` problem.
+  - Fix pass B (behaviour files and the converter): L5-1 (= stage 2's L3-3, L3-4) one load-back
+    shared by the policy step and the converter's check, in a module free of `pipeline`; L5-3 (=
+    DD-15's todo) the converter's dead `files` plumbing removed; L1-2 `compare` refuses a schema
+    name that is not a plain file name, through the guard `stage()` uses; stage 2's L2-5 (TC-2.2-3
+    from a generated folder); the reference page's "(no workflow of that name)" (todo).
+  - Fix pass C (the boundary test): stage 1's W-L2-1 to W-L2-4 and S-L3-4.
+  - Under the floor, not done: L4-1 (a LinkML enum for the editor and viewer names; the table is an
+    index, P-0007 allows it, and the draft's names may still move: when B11 wants typed names);
+    L3-3 (`compare` in a module named `write`: one reader, the name still fits its pair
+    `schema_text`); L4-3 (`_dump` names: go with L5-1); S-L3-1 (rename the listing's `ABSENT`: a
+    public constant a consumer may import, for a clarity gain only).
+  - Lead: RISK-8 names `listing.py`'s reach through `list_parameters.py` (S-L3-3); the reference
+    page names the schema whose prefix a group IRI takes (L5).
+- **Final review, L2 (after the fix pass, on `438c84554`): 0 Critical reported, 5 Warning, 4
+  Suggestion; the lead raised L2-4 to Critical.** L2-4: task 3.3's builder deleted the last
+  assertion of `test_a_reader_problem_short_circuits_check_and_is_the_only_output`
+  (`assert not stdout`, A-21) as a "stray line"; the lead checked `b73c20ce8`: it was the test's
+  own line, so an existing assertion was removed against the stage rule. Fix pass D (one builder,
+  tests, markers and docs only) takes L2-4 (restore), L2-1 (a test for "validation unchanged":
+  the same conformance with and without the hint triples, beyond DD-20's one-off check), L2-2 (the
+  drift-check rows name their scenarios), L2-3 (a row derived through an `is_a` ancestor), L2-5
+  (the group-name rule and the hints on the two pages), stage 2's L2-3 (the four markers, now
+  named, and a fifth from stage 3) and L2-6 (five stage-2 scenarios the map did not link). Under
+  the floor: L2-7 (two requirement-level guards marked with a scenario), L2-8 (an early `return`
+  in two table tests), L2-9 (TC-3.3-6's trailing slash: `Path` drops it).
+- **`make check-all`, first run on `438c84554`: stopped at `make lint`** (C901 and PT018 in fix
+  pass C's `test_library_interface.py`, which its builder reported green: the rebase onto
+  `d6bd35e2f` came between). The lead split the scan's name check (`lead-fixed: fix-c-lint`).
+- **`make check-all`, second run on `e46e16cd0`: quality, docs, examples and the map green; unit
+  2 failed of 11,590 (feature and generator lanes not reached).** Both caused by this stage,
+  treated as Critical: (1) a monkeypatch of an interface table without its kind marker in fix pass
+  C's test (`test_patch_markers.py`; marked `# X1`, `lead-fixed: patch-marker`); (2) the model
+  guard refuses `FormTerms`, a hand-written `NamedTuple` (principle 2, P-0007 [hard]): the lead
+  had put L4-1 under the floor, wrongly. Fix pass E models the editor and viewer names as the
+  generator model's enums `FormEditor` and `FormViewer`, each term the value's `meaning`; the
+  three predicates stay module constants. L4-1 is no longer under the floor.
+- **`make check-all`, third run on `9f91f3cc3` (rebased on `b2c13b1b5`, fix passes D and E in):
+  quality (43 items), docs, examples and the map green; unit 11,592 and feature 382 passed;
+  generator 4 failed of 2,873**, all `test_extension_register.py` for the new module
+  `extensions/form_hints.py` (PD-25, PD-27: its own `test_ext_form_hints.py`, a golden, a row in
+  `generation.adoc#extensions`). The registry lesson again: no brief named that register. Fix pass
+  F moves the form-hint tests into their own file with a golden and adds the row.
+- **Checker (one pass, on `e46e16cd0`): `met=7 not_met=2 not_checked=0`.** Both unmet items are
+  in fix pass D, raised before the checker reported: (7) the six drift-check scenarios unnamed by a
+  marker (L2-2); (8) the deleted A-21 assertion (L2-4). Its other notes were folded in by the lead:
+  the hard.py ceiling recorded (DD-20), D-10 points at the delivered table, reconciliation row 11
+  names `behaviour_documents.py`, the form-hints page's group-name rule (fix pass D).
+

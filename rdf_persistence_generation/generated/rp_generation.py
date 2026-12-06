@@ -37,6 +37,66 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class FormEditor(str, _Enum):
+    "The names an `rp_editor` annotation may take, each with the editor instance of the SHACL 1.2 UI Working Draft of 1 December 2026 it stands for (`shui:editor`, section 13.1)."
+    AUTOCOMPLETE = "autoComplete"
+    "An input that suggests values while the user types."
+    BLANKNODE = "blankNode"
+    "A nested editor for a blank node value."
+    BOOLEAN = "boolean"
+    "A true or false input."
+    DATEPICKER = "datePicker"
+    "A picker for a date."
+    DATETIMEPICKER = "dateTimePicker"
+    "A picker for a date and time."
+    DETAILS = "details"
+    "A nested form for the properties of the value."
+    ENUMSELECT = "enumSelect"
+    "A selection among the values of an enumeration."
+    INSTANCESSELECT = "instancesSelect"
+    "A selection among the existing instances of a class."
+    IRI = "iri"
+    "An input for an IRI."
+    NUMBERFIELD = "numberField"
+    "An input for a number."
+    RICHTEXT = "richText"
+    "An editor for formatted text."
+    SUBCLASS = "subClass"
+    "A selection among the subclasses of a class."
+    TEXTAREA = "textArea"
+    "A multi-line text input."
+    TEXTAREAWITHLANG = "textAreaWithLang"
+    "A multi-line text input with a language tag."
+    TEXTFIELD = "textField"
+    "A single-line text input."
+    TEXTFIELDWITHLANG = "textFieldWithLang"
+    "A single-line text input with a language tag."
+
+
+class FormViewer(str, _Enum):
+    "The names an `rp_viewer` annotation may take, each with the viewer instance of the SHACL 1.2 UI Working Draft of 1 December 2026 it stands for (`shui:viewer`, section 13.2)."
+    BLANKNODE = "blankNode"
+    "A nested display of a blank node value."
+    DETAILS = "details"
+    "A nested display of the properties of the value."
+    HTML = "html"
+    "The value shown as HTML."
+    HYPERLINK = "hyperlink"
+    "The value shown as a link."
+    IMAGE = "image"
+    "The value shown as an image."
+    IRI = "iri"
+    "The value shown as an IRI."
+    LABEL = "label"
+    "The value shown as the label of the resource."
+    LANGSTRING = "langString"
+    "The value shown as text with its language tag."
+    LITERAL = "literal"
+    "The value shown as a plain literal."
+    VALUETABLE = "valueTable"
+    "The values shown as a table."
+
+
 class HardRule(str, _Enum):
     "The rules of the hard check; a problem line starts with its rule."
     IRI = "iri"
@@ -69,6 +129,8 @@ class HardRule(str, _Enum):
     "A class of the application does not give `slot_usage`, `ifabsent` or an attribute of its own to a slot annotated `toolkit_filled`, gives no slot of its own the `slot_uri` of one, and has no slot that is both `payload` and required."
     TOOLKIT_SLOT_NAME = "toolkit_slot_name"
     "A slot of the application does not take the name of a toolkit slot that a toolkit class carries under another `slot_uri`: LinkML keeps one slot per name, so one of the two would be lost. A toolkit slot that no toolkit class carries gives way to the application\u0027s."
+    FORM_HINTS = "form_hints"
+    "An `rp_editor` or `rp_viewer` annotation names a value of `FormEditor` or `FormViewer`, and a slot group name is a URL segment."
     SLOT_IRI = "slot_iri"
     "Two slots of different names do not resolve to one IRI, whether by the same `slot_uri` or by one slot\u0027s default IRI equal to another\u0027s `slot_uri`: the triples of the two would merge. A slot or attribute marked `identifier` is exempt. Reported by the target that declares one of the slots."
     WRITE_FORM = "write_form"
@@ -1024,7 +1086,7 @@ class DocWorkflow(ConfiguredBaseModel):
     "The workflow of a class in a reference fragment; when no workflow file defines it, only its name."
     name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
     iri: _Optional[str] = _Field(default=None, title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
-    found: bool = _Field(default=..., title="Found", description="Whether a workflow file beside the schema defines the workflow.")
+    found: bool = _Field(default=..., title="Found", description="Whether a workflow of that name is defined, in the root schema\u0027s `rp_workflows` or a deprecated workflow file beside it.")
     initial_state: _Optional[str] = _Field(default=None, title="Initial state", description="The initial state of a workflow.")
     states: _Optional[list[str]] = _Field(default=None, title="States", description="The states of a workflow, in file order.")
     doc_transitions: _Optional[list[DocTransition]] = _Field(default=None, title="Reference transitions", description="The transitions of a workflow, in file order.")

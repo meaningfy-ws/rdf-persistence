@@ -609,7 +609,59 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
 
 ## Delivery decisions
 
-(none)
+- **DD-1 Stage 1's map, re-read on `develop` at `b2c13b1b5`** (D-14; after B14 stage 3, #841).
+  No drift by D-14's definition: every mapped symbol of D-2 is present, line numbers shifted by
+  at most a few lines. What changes in the stage, not in the map:
+  - B14 already did three of task 1.3's edits: the three tools live in
+    `test-control/rdf_persistence_test_control/`; `PACKAGES` holds that package (DEC-9);
+    `CEILINGS` names the three at their new path; `.importlinter` `root_packages` holds
+    `rdf_persistence_test_control`. Task 1.3 keeps the split, `test-control-parts` and the
+    ceilings' removal.
+  - The FutureWarning shims at `rdf_persistence/testkit/{run_queue,selection_data,changed_tests}.py`
+    star-import their face; DEC-16 keeps each face's `__all__`, so the shims stay untouched and
+    keep working (`test_test_control_shims.py` proves it). They are not split and not listed.
+  - D-1.5 also makes public the two names of `fake_instruments` its siblings import:
+    `_Instrumented` → `Instrumented`, `_PROLOGUE` → `PROLOGUE` (lead-fixed after task 1.2).
+    In `FakeStore.update` the local `operations` became `parts`, since it would shadow the now
+    public function `operations` (the one body change beyond D-10's, forced by D-1.5).
+  - `HAND_WRITTEN` also lists `run_queue.py:_Settings`, which stays on the face.
+  - `test_test_control_imports.py` checks only the modules in `ALLOWED`, so each new tool module
+    gets a row (as D-10 says); TC-1.3a adds the test-control rows to g1's table.
+  - B4's `test_session_face.py` keeps its own `face_of`; task 1.1's `tests/face_helpers.py` is
+    the helper from this stage on. Moving B4's test onto it is a todo, not this stage.
+  - D-14's five planned changes: none in delivery (no branch, no open PR) on this day.
+- **DD-2 Task 1.3 as built.**
+  - D-1.5 renames: `queue_slots`: `_holder_line` → `holder_line`, `_collect` → `collect`;
+    `selection_files`: `_delete` → `delete`, `_fold_into_one_file` → `fold_into_one_file`,
+    `_seed_commit` → `seed_commit`; `seed_cache`: `_store_or_warn` → `store_or_warn`;
+    `changed_git`: `_git` → `git`. Kept private for `HAND_WRITTEN` and the patch: `_Admission`,
+    `_Plan`, `_delete_seed_files`.
+  - Deviation from D-2 forced by the quality gate: `_say_waiting` and `_write_commit` stay private
+    on the `selection_data` face (moving them raised xenon's average for the face to B; the gate
+    requires A).
+  - `test-control-parts` is one `layers` contract with `|` rows: the three faces; the four parts
+    (`queue_slots`, `seed_cache`, `changed_selection`, `changed_git`); then `queue_rule` and
+    `selection_files`. Simpler than three chains, but `|` rows are independent siblings, so it does
+    not catch a part importing another tool's lower part (for example `queue_slots` importing
+    `selection_files`).
+  - `test_test_control_imports.py`'s "testmon at top" planted case now plants into
+    `selection_files`, which owns the `testmon` import.
+- **DD-3 Stage 1's review: three Warnings fixed, four Notes under the floor** (one L2+L3 pass,
+  P-0005; `review L2+L3: critical=0 warning=3 note=4`). The lead takes the three Warnings into
+  the fix pass, though below Critical: the face test is the stage's proof (DEC-13) and every
+  later stage reuses `face_of`. Fixed: `face_of` records a class's public members over its MRO
+  (the fakes inherit `on` and `sent` from `Instrumented`); `run_queue`'s `__all__` is pinned;
+  `InMemoryBroker` joins the face test. Under the floor:
+  - N1: the scenario "a face does not list a moved name" has no test yet; no face of this stage
+    has an `__all__` it applies to (stage 2 onwards).
+  - N2: `FAKE_DATABASE`, `FAKE_TENANT`, `FAKE_PRINCIPAL` are not in the face literals; their
+    values are pinned by their many importers.
+  - N3: `seed_commit` has two homes with two meanings (todo under task 1.4).
+  - N4: some old deep paths still import, because a face imports the name for its own use
+    (D-12's error-matrix row): `fakes.FakeStore` (for `fake_session`), and, outside the tools'
+    `__all__`, `run_queue.Demand`, `run_queue.mem_available_mb`, `selection_data.DATA`, `SEED`,
+    `SIDE_FILES`, `RED_SEED_MESSAGE`, `changed_tests.TESTMON` (the checker's list). Nothing in
+    the repository imports them there, and the CHANGELOG names each new home.
 
 ## Open Questions
 

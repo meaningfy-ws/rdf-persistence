@@ -35,13 +35,25 @@ from .uml_role_rows import (
     _valid,
 )
 
-pytestmark = pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy"
+_POLICY = "Role definitions drawn in UML convert to the schema's policy"
+pytestmark = pytest.mark.spec("rp-uml-import", _POLICY)
+
+
+_ANOTHER_CLASS = (
+    "a domain class as classifier is no rule"  # the row of "an object of another class"
 )
 
 
-@pytest.mark.parametrize("row", [pytest.param(r, id=r.case) for r in ROLE_ROWS])
+@pytest.mark.parametrize(
+    "row", [pytest.param(r, id=r.case) for r in ROLE_ROWS if r.case != _ANOTHER_CLASS]
+)
 def test_a_role_object_row(row: RoleRow) -> None:
+    row.check(run(_uml(*row.objects)))
+
+
+@pytest.mark.spec("rp-uml-import", _POLICY, "an object of another class")
+def test_an_object_classified_by_a_domain_class_is_refused() -> None:
+    (row,) = [r for r in ROLE_ROWS if r.case == _ANOTHER_CLASS]
     row.check(run(_uml(*row.objects)))
 
 
@@ -75,13 +87,6 @@ REALISATION_ROWS = [
         id="agreeing_with_the_classifier",
     ),
     pytest.param(
-        _uml(
-            _realising(_given(*READER, name="reader at tenant", classifier=None), ROLE_DEFINITION)
-        ),
-        _valid,
-        id="no_classifier_takes_the_target",
-    ),
-    pytest.param(
         _in_outside_model(
             _realising(
                 _given(*READER, name="reader at tenant", classifier=None), OUTSIDE_ROLE_DEFINITION
@@ -89,11 +94,6 @@ REALISATION_ROWS = [
         ),
         _valid,
         id="no_classifier_takes_a_target_outside_the_subtree",
-    ),
-    pytest.param(
-        _uml(_realising(_given(*READER), BOOK)),
-        _named("the reader", "realises Book", "classifier is RoleDefinition"),
-        id="disagreeing_with_the_classifier",
     ),
     pytest.param(
         _uml(_realising(_given(*READER, classifier=None), ROLE_DEFINITION, BOOK)),
@@ -121,6 +121,19 @@ REALISATION_ROWS = [
 @pytest.mark.parametrize(("uml", "check"), REALISATION_ROWS)
 def test_a_realisation_row(uml, check: Check) -> None:
     check(run(uml))
+
+
+@pytest.mark.spec("rp-uml-import", _POLICY, "a Realisation in place of the classifier")
+def test_a_realisation_in_place_of_the_classifier_is_read_as_a_role_definition() -> None:
+    drawn = _given(*READER, name="reader at tenant", classifier=None)
+    _valid(run(_uml(_realising(drawn, ROLE_DEFINITION))))
+
+
+@pytest.mark.spec("rp-uml-import", _POLICY, "a Realisation that disagrees with the classifier")
+def test_a_realisation_that_disagrees_with_the_classifier_is_refused() -> None:
+    _named("the reader", "realises Book", "classifier is RoleDefinition")(
+        run(_uml(_realising(_given(*READER), BOOK)))
+    )
 
 
 def _policy(converted) -> object:

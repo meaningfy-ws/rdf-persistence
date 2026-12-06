@@ -28,5 +28,22 @@ rules:
       # PD-10): the wire value of `content_type` is the media type itself.
       - application/json
       - application/ld+json
+      # The names an `rp_editor` or `rp_viewer` annotation takes (`FormEditor`, `FormViewer`,
+      # generator-boundary D-10): the permissible value is the annotation's own text, lower camel case.
+      - autoComplete
+      - blankNode
+      - datePicker
+      - dateTimePicker
+      - enumSelect
+      - instancesSelect
+      - numberField
+      - richText
+      - subClass
+      - textArea
+      - textAreaWithLang
+      - textField
+      - textFieldWithLang
+      - langString
+      - valueTable
   canonical_prefixes:
     level: error

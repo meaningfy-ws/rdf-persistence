@@ -7,12 +7,11 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 
 from rdf_persistence_generation.exceptions import OutputError
 from rdf_persistence_generation.generated.rp_generation import ReportKind
-from rdf_persistence_generation.uml.adapters.write import STAGING_PREFIX, write
+from rdf_persistence_generation.uml.adapters.write import STAGING_PREFIX, compare, write
 from tests.generator.unit.uml_cli_run import PREFIX, build_library, run
 from tests.generator.unit.uml_write_rows import ROOT, _loan, _report, _schemas, _write
 
@@ -74,7 +73,7 @@ def previous_run(tmp_path: Path) -> Path:
     """An ``out`` holding an earlier, different run, with its report."""
     out = tmp_path / "out"
     converted = _loan()
-    write(list(converted.schemas.values()), [], out, ROOT, files=converted.files)
+    write(list(converted.schemas.values()), [], out, ROOT)
     assert (out / REPORT).exists(), "the earlier run left its report"
     return out
 
@@ -109,7 +108,6 @@ def test_a_move_failing_at_a_position_leaves_no_report_names_the_target_and_reru
         write_args.report,
         tmp_path / "count",
         ROOT,
-        files=write_args.files,
         move=move,
     )
     failing = targets[position].relative_to(tmp_path / "count")
@@ -121,7 +119,6 @@ def test_a_move_failing_at_a_position_leaves_no_report_names_the_target_and_reru
             write_args.report,
             out,
             ROOT,
-            files=write_args.files,
             move=_failing_move(lambda _, target: target.relative_to(out) == failing),
         )
 
@@ -152,41 +149,11 @@ def test_files_moved_before_the_failure_stay_and_the_later_ones_are_absent(tmp_p
             converted.report,
             out,
             ROOT,
-            files=converted.files,
             move=_failing_move(lambda index, _: index == 2),
         )
 
     names = sorted(_tree(out))
     assert len(names) == 2, f"exactly the two files moved before the failure stay: {names}"
-
-
-@pytest.mark.spec(
-    "rp-uml-import",
-    "The model is read without change and the output is written whole or visibly not",
-    "an interrupted write",
-    confidence="medium",
-    part=True,
-)
-def test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_target(
-    tmp_path: Path,
-) -> None:
-    """probe of PD-3 'A subfolder of --out on another filesystem' (EXDEV)."""
-    converted = _loan()
-    out = tmp_path / "out"
-
-    with pytest.raises(OutputError) as raised:
-        write(
-            list(converted.schemas.values()),
-            converted.report,
-            out,
-            ROOT,
-            files={"sub/other.txt": "x"},
-            move=_failing_move(lambda _, target: target.parent.name == "sub", errno.EXDEV),
-        )
-
-    assert raised.value.path == out / "sub" / "other.txt", raised.value.path
-    assert raised.value.reason == os.strerror(errno.EXDEV), raised.value.reason
-    assert not (out / REPORT).exists(), "no report"
 
 
 # --- a failure while dumping or staging (matrix: disk full or error while dumping or staging) ----
@@ -203,32 +170,20 @@ def test_a_schema_that_cannot_be_dumped_changes_nothing_and_keeps_the_old_report
     """probe of PD-3 'Disk full or error while dumping'."""
     before = _tree(previous_run)
 
-    def full(schema: SchemaDefinition, to_file: str) -> None:
-        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), to_file)
+    real = Path.write_text
 
-    monkeypatch.setattr(yaml_dumper, "dump", full)  # X3: a full disk no real folder gives here
+    def full(self: Path, *args: object, **kwargs: object) -> int:
+        if self.name == "lib_books.yaml":
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), str(self))
+        return real(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "write_text", full)  # X3: a full disk no real folder gives here
 
     with pytest.raises(OutputError) as raised:
         write(_schemas(), _report(), previous_run, ROOT)
 
     assert raised.value.path.name == "lib_books.yaml", f"names the staged file: {raised.value.path}"
     assert _tree(previous_run) == before, "--out is unchanged, the old report included"
-    assert _no_staging(previous_run), "the staging folder is removed"
-
-
-@pytest.mark.spec(
-    "rp-uml-import",
-    "The model is read without change and the output is written whole or visibly not",
-    confidence="medium",
-)
-def test_an_other_file_that_cannot_be_staged_changes_nothing(previous_run: Path) -> None:
-    """probe of PD-3 'error while staging' (a file path under a name the schemas already used)."""
-    before = _tree(previous_run)
-
-    with pytest.raises(OutputError):
-        write(_schemas(), _report(), previous_run, ROOT, files={"lib_books.yaml/x.txt": "x"})
-
-    assert _tree(previous_run) == before, "--out is unchanged"
     assert _no_staging(previous_run), "the staging folder is removed"
 
 
@@ -468,3 +423,31 @@ def test_a_failed_run_then_a_rerun_with_a_left_stale_file_reports_it_in_the_repo
     added = write(_schemas(), _report(), out, ROOT)
 
     assert added == [], f"the file the failed run moved is this run's own: {added}"
+
+
+@pytest.mark.spec(
+    "rp-uml-import", "The drift check compares a fresh conversion with the committed files"
+)
+@pytest.mark.parametrize(
+    ("name", "refused"),
+    [
+        pytest.param("lib_books", False, id="a plain name is compared"),
+        pytest.param("../outside", True, id="a name with a separator names no file here"),
+        pytest.param("..", True, id="a dot name names no file"),
+    ],
+)
+def test_compare_refuses_a_schema_name_that_is_not_a_plain_file_name(
+    tmp_path: Path, name: str, refused: bool
+) -> None:  # L1-2: the same guard as the pipeline's stage()
+    schema = SchemaDefinition(id="https://example.org/ns/library", name="lib_books")
+    schema.name = (
+        name  # the metamodel's NCName check runs in __init__ only; a name can change after it
+    )
+    schemas = [schema]
+
+    if refused:
+        with pytest.raises(OutputError) as raised:
+            compare(schemas, ROOT, tmp_path)
+        assert raised.value.path == tmp_path / name, f"names the path: {raised.value.path}"
+    else:
+        assert compare(schemas, ROOT, tmp_path) == [f"missing {name}.yaml"], "compared as ever"

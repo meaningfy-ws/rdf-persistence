@@ -26,6 +26,7 @@ with.
 |What each kind of schema change needs from a migration, and what a migration file holds |xref:reference/migration-files.adoc[The rules for a change and the migration file]
 |In what order the access check answers, and what it refuses |xref:reference/access-rules.adoc[What the access check answers]
 |The rules and checks the toolkit applies |xref:reference/rules-and-checks.adoc[Rules and checks]
+|The form hints the generated shapes carry, and the editors a schema may ask for |xref:reference/form-hints.adoc[The form hints of the shapes]
 |What is inside the archive that a tenant dump writes |xref:reference/tenant-archive.adoc[The tenant archive format]
 |The spans and attributes |xref:reference/telemetry.adoc[The spans and attributes]
 |The metamodel's classes and annotations |xref:reference/models.adoc[Models], xref:architecture/generation.adoc#annotations[Annotations]

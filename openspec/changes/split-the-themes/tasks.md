@@ -59,7 +59,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 1. Stage 1: the testkit (D-2). Waits: B4 merged; B14 stage 3 merged.
 
-- [ ] 1.1 The faces' test ([D-12](design.md#d-12)). Tier unit. Files:
+- [x] 1.1 The faces' test ([D-12](design.md#d-12)). Tier unit. Files:
   `tests/unit/testkit/test_testkit_faces.py` (new): a helper `face_of(obj)` in
   `tests/face_helpers.py` (new, beside `tests/dump_helpers.py`; every stage's face test imports
   it), and the literals of `FakeStore`, `FakeFileStore`, `FakeIdentity`,
@@ -75,12 +75,12 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-1.1d | `face_of` on a callable default `clock=utc_now` | recorded as `utc_now`, not an address |
 
   Accept: green on `develop` before any move.
-- [ ] 1.2 `fakes.py` ([D-2](design.md#d-2) rows `fake_instruments` to `fakes`), after 1.1. Files: the five modules
+- [x] 1.2 `fakes.py` ([D-2](design.md#d-2) rows `fake_instruments` to `fakes`), after 1.1. Files: the five modules
   (new); `fakes.py`; `testkit/__init__.py:13-21`; the importers of D-10 (`test_fake_identity.py:10`,
   `sparql_threads.py:26`, `test_mapper_unit_of_work.py:18`, `test_listing_query.py:38`); the patch
   target `test_fakes.py:257`; `layout_table.py`; `.importlinter` `testkit-fakes-parts`. Accept: the
   general accept line; about 55 files importing `FAKE_*` from `fakes` unchanged.
-- [ ] 1.3 The three tools ([D-2](design.md#d-2) rows `queue_rule` to `changed_tests`), after 1.1,
+- [x] 1.3 The three tools ([D-2](design.md#d-2) rows `queue_rule` to `changed_tests`), after 1.1,
   parallel to 1.2.
   Files: the six modules (new) under `test-control/rdf_persistence_test_control/`; the three
   faces (`selection_data`, `changed_tests` list their moved `__all__` names, DEC-16); the test
@@ -98,7 +98,12 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-1.3c | `test_selection_data.py:289` (patch of `_delete_seed_files` on the face) | green |
 
   Accept: the general accept line; `CEILINGS` holds none of the four testkit modules.
-- [ ] 1.4 Close stage 1 (lead): as "Each stage ends".
+- [x] 1.4 Close stage 1 (lead): as "Each stage ends".
+  - [ ] Todo: move B4's `tests/unit/persistence/test_session_face.py` onto `tests/face_helpers.py`.
+    Why: two copies of `face_of` exist until then.
+  - [ ] Todo: `selection_files.seed_commit` and `changed_git.seed_commit` share a name with different
+    meanings (the commit the seed vouches for vs. the seed's commit file). Why: rename one in a later
+    change, not in a move PR (DEC-4).
 
 ## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: B4; B14 stage 1; B5 stage 2; B6.
 

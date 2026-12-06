@@ -49,12 +49,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1057,  # was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
-    "rdf_persistence/testkit/fakes.py": 737,
-    "test-control/rdf_persistence_test_control/changed_tests.py": 402,
-    "test-control/rdf_persistence_test_control/run_queue.py": 425,
-    "test-control/rdf_persistence_test_control/selection_data.py": 409,
     "rdf_persistence_generation/checks/boundary.py": 387,
-    "rdf_persistence_generation/checks/hard.py": 666,
+    "rdf_persistence_generation/checks/hard.py": 667,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/extensions/typescript.py": 594,
@@ -110,9 +106,22 @@ def _write(root: Path, name: str, lines: int) -> None:
 @pytest.mark.spec(
     "rp-developer-checks", "A module holds at most 300 lines", "a module at the limit"
 )
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A module holds at most 300 lines",
+    "a module of the test-control distribution over the limit",
+)
 @pytest.mark.parametrize(
     ("package", "lines", "problems"),
     [
+        ("test-control/rdf_persistence_test_control", 300, []),
+        (
+            "test-control/rdf_persistence_test_control",
+            301,
+            [
+                "test-control/rdf_persistence_test_control/big.py: 301 lines, over 300: split it by concern"
+            ],
+        ),
         ("rdf_persistence", 300, []),
         (
             "rdf_persistence",

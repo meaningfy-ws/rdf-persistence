@@ -12,6 +12,7 @@ from linkml_runtime.linkml_model.meta import Annotation, ClassDefinition, Schema
 from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation import behaviour_documents
 from rdf_persistence_generation.exceptions import OutputError, StagedFileRefused
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -22,7 +23,6 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.manifest import MANIFEST_NAME
 from rdf_persistence_generation.model_behaviour import policy_of, workflows_of
 from rdf_persistence_generation.problems import format_problem, format_problems
-from rdf_persistence_generation.uml.adapters import staged_behaviour
 from rdf_persistence_generation.uml.adapters import write as write_module
 from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import (
@@ -204,7 +204,6 @@ def test_the_roles_and_the_workflow_are_annotations_of_the_root_and_no_file_is_w
     found = _annotations(converted)
     assert found["rp_policy"] == {"roles": LOAN_ROLES}, "three roles, sorted by role and level"
     assert found["rp_workflows"] == [yaml.safe_load(LOAN_YAML)], "the loan workflow, as the design"
-    assert converted.files == {}, "no roles or workflow file is handed to the writer"
     assert sorted(path.name for path in tmp_path.iterdir()) == [
         "lib.uml-report.txt",
         "lib.yaml",
@@ -233,12 +232,13 @@ def test_no_role_object_and_no_statechart_annotate_nothing(tmp_path: Path) -> No
 
     _write(converted, tmp_path)
 
-    assert converted.files == {}, "nothing drawn, nothing to write"
     assert _annotations(converted) == {}, "the root schema holds no behaviour annotation"
     assert "rp_" not in (tmp_path / "lib.yaml").read_text(encoding="utf-8"), "none in the file"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
+)
 def test_a_second_run_with_roles_and_a_workflow_is_byte_identical(tmp_path: Path) -> None:
     _write(_loan(), tmp_path)
     first = _files(tmp_path)
@@ -298,14 +298,16 @@ def test_the_outputs_a_manifest_in_out_records_are_not_stale(tmp_path: Path) -> 
     assert added == [], f"files the generator wrote are not stale: {added}"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_staged_file_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(path: Path):
         raise InvalidRoleDefinition(f"{path.name}: entry 1: refused")
 
-    monkeypatch.setattr(staged_behaviour, "load_policy", refuse)  # X3
+    monkeypatch.setattr(behaviour_documents, "load_policy", refuse)  # X3
     out = tmp_path / "out"
     out.mkdir()
     (out / "lib_main.yaml").write_text("kept: yes\n", encoding="utf-8")
@@ -362,7 +364,7 @@ def test_a_staged_workflow_the_loader_refuses_moves_nothing(
     def refuse(path: Path):
         raise InvalidWorkflow(f"{path.name}: refused")
 
-    monkeypatch.setattr(staged_behaviour, "load_workflow", refuse)  # X3
+    monkeypatch.setattr(behaviour_documents, "load_workflow", refuse)  # X3
     out = tmp_path / "out"
     out.mkdir()
 

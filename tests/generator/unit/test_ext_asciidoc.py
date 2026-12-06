@@ -638,7 +638,7 @@ def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path)
 def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
     thing = section(small, "m", "Thing", "tst")
     assert "`missing`" in line_with(thing, "Workflow::"), "the name"
-    assert "(no workflow file beside the schema)" in thing, "(no workflow of that name) is said"
+    assert "(no workflow of that name)" in thing, "the workflows live in the model, not beside it"
 
 
 @pytest.mark.spec(

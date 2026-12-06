@@ -7,7 +7,7 @@ import pytest
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, NotFound
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
-from rdf_persistence.testkit.fakes import FakeIdentity
+from rdf_persistence.testkit.fake_ports import FakeIdentity
 from rdf_persistence.testkit.identity_conformance import CASES, ROLE, run_case
 
 pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", confidence="medium")

@@ -16,8 +16,140 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
-*What breaks.* `Tenancy.restore` takes its blobs as an async iterable. A list raises `TypeError`.
-The documented call, `kit.restore_tenant`, is unchanged.
+*What breaks.* Only deep imports of the testkit's fakes and of the test-control modules' inner
+names. Every name imported from `rdf_persistence.testkit`, and every name in a test-control tool's
+`+__all__+`, is unchanged.
+
+* `rdf_persistence.testkit.fakes` keeps `FAKE_DATABASE`, `FAKE_TENANT`, `FAKE_PRINCIPAL` and
+  `fake_session`. `FakeStore` moved to `rdf_persistence.testkit.fake_store`; `FakeFileStore` and
+  `FakeIdentity` to `rdf_persistence.testkit.fake_ports`; `FakeAggregateReader` to
+  `rdf_persistence.testkit.fake_reader`; `InMemoryBroker`, `InMemoryEventBus` and `Message` to
+  `rdf_persistence.testkit.fake_event_bus`.
+* In `rdf_persistence_test_control`, names outside a tool's `+__all__+` moved out of `run_queue`,
+  `selection_data` and `changed_tests` into `queue_rule`, `queue_slots`, `selection_files`,
+  `seed_cache`, `changed_selection` and `changed_git`. The changelog lists each name and its module.
+  The deprecated shims `rdf_persistence.testkit.{run_queue,selection_data,changed_tests}` re-export
+  only `+__all__+`.
+
+*What to do.* Import the fakes from `rdf_persistence.testkit`. Import a test-control name in a
+tool's `+__all__+` from the tool, and any other moved name from its new module.
+
+*How to check.* Run your tests: an import of a moved deep path fails with `ImportError`.
+
+[#v0-34-0]
+== 0.34.0
+
+*What breaks.*
+
+* Creating a tenant is bounded by the agent's ceiling. Since 0.33.0, `POST /{tenant_segment}` and
+  `kit.require_tenant_creator` checked only the user's global roles. A token whose `act` claim
+  names an agent the policy file does not list, or one whose ceiling lacks `modify`, is now
+  refused (403). Users without an agent are unchanged.
+* `rdf_persistence.persistence.services.session` holds only its face: `Session` and
+  `open_session`, and every root name (`from rdf_persistence import …`), are unchanged.
+  `Transaction` moved to `rdf_persistence.persistence.services.transaction`. Names moved in 0.32.0
+  and 0.33.0 but not listed then are listed now, under `write_request`, `stored_triples`,
+  `guard_port`, `aggregate_reads`, `outbox` and `loaded_graphs`; the changelog of 0.34.0 lists
+  each name.
+
+*What to do.* Change every deep import from `rdf_persistence.persistence.services.session` to the
+module the changelog names, or to `from rdf_persistence import …` where the name is exported there.
+If an agent of yours creates tenants, list it in the policy file with `modify` in its ceiling.
+The hand-written roles and workflow files beside the schema are read until 0.35.0, not 0.34.0
+as 0.33.0 announced: move their content into the `rp_policy` and `rp_workflows` annotations
+before you upgrade to 0.35.0 (see <<v0-33-0>>). The `rp-generate: deprecated:` warning computes its
+own date as two minor releases after the installed one, so at 0.34.0 it prints a later version;
+take 0.35.0.
+
+*How to check.* Import your modules after the upgrade: no `ImportError` names
+`persistence.services.session`. Create a tenant with a token whose `act` names an unlisted agent:
+it answers 403.
+
+[#v0-33-0]
+== 0.33.0
+
+*What breaks.*
+
+* Every access decision goes through `AccessPolicy`. A token whose `act` claim names a service
+  agent is refused (403) unless the policy file lists that agent; a listed agent may do at most
+  what both its user and its ceiling allow, on every route, workflow move and change of assignees.
+* The collaboration services (`Collaboration`, `Transitions`, `Assignments`, `Discussion`,
+  `PrefixRegistry`, `ReferenceCollections`), `Lookups` and `Tenancy.visible_tenants` take
+  `policy: AccessPolicy` where they took `rules: AccessRules`. `AccessRules.readable_slots` is
+  removed.
+* `rp-uml2linkml` no longer writes `<root>.roles.yaml` or `workflows/*.workflow.yaml`. It writes
+  the roles and the workflows into the root schema it converts, as the annotations `rp_policy` and
+  `rp_workflows`, and reports each old file under `--out` as `stale-file`; it never deletes one.
+  `rp-generate` writes the files into the target's Python folder (`<root name>.roles.yaml` and
+  `workflows/<workflow_name>.workflow.yaml`).
+
+*What to do.*
+
+* If your identity provider issues `act` claims, list each agent under `agents` in the policy file.
+* If you build a collaboration service yourself, replace `rules=rules` by
+  `policy=AccessPolicy.from_rules(rules)`, or pass `kit.policy`. Call
+  `AccessPolicy.readable_slots` for the readable slots.
+* If you convert from UML, delete the `stale-file` files the converter reports, run
+  `rp-generate`, and pass the files it writes to `install_service(rules=..., workflows=...)`.
+  If you write the schema by hand, move the content of your roles and workflow files into
+  `rp_policy` and `rp_workflows` on the root schema
+  (xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]); the
+  hand-written files are read, with a warning, until 0.35.0 (<<v0-34-0>>). A schema with both the
+  annotation and the file fails the run, naming both.
+
+*Known issue, open:* https://github.com/meaningfy-ws/rdf-persistence/issues/871[#871]. If your
+`rp-generate` root is a schema of your own that imports the converted root, `rp-generate` fails
+the hard rule `behaviour`: `rp_policy is on the module <converted>: put it on the root schema
+<yours>`. Until it is fixed, generate from the converted root, or move the two annotations onto
+your root schema in a scripted step after `rp-uml2linkml`.
+
+*How to check.* Run `rp-generate --check`: it prints no `behaviour` problem and no deprecation
+warning. Start the service with the generated roles and workflow files. Call a route with a token
+whose `act` names an unlisted agent: it answers 403.
+
+[#v0-32-0]
+== 0.32.0
+
+*What breaks.*
+
+* `Tenancy.restore` takes its blobs as an async iterable. A list raises `TypeError`. The
+  documented call, `kit.restore_tenant`, is unchanged.
+* The test-control tools (`run_queue`, `selection_data`, `changed_tests`, `wide_run`) left
+  `rdf_persistence.testkit` for a second distribution, `rdf-persistence-test-control`, whose
+  import package is `rdf_persistence_test_control`. Without it, each old path raises
+  `ModuleNotFoundError` with the install line in the message. With it, each old path is a shim that
+  warns with a `FutureWarning` naming the new path; a later minor release removes the shims (they
+  are still there at 0.34.0).
+* Schema readers moved out of `rdf_persistence.schema.services.schema_structure`; top-level names
+  are the same objects. The names only the generator uses moved to
+  `rdf_persistence_generation.schema_reading`; those only the library uses to
+  `rdf_persistence.schema.services.served_structure`. `listable_slots`, `family_kinds`,
+  `family_listable_slots` and the listing's reserved parameters moved from
+  `rdf_persistence.persistence.services.listing` to `schema_structure`. The changelog of 0.32.0
+  lists each name.
+* `require_conforms` moved from `rdf_persistence.api.services.shacl` to
+  `rdf_persistence.schema.services.shacl`.
+* `Catalogue` gains `construct`: an implementation of the port of your own must provide it.
+* Deep imports from `rdf_persistence.persistence.services.session` moved to `write_request`,
+  `stored_triples`, `guard_port` and `session_scope` (the changelog lists each name; more moved in
+  0.33.0 and 0.34.0).
+
+*What to do.*
+
+* If you call `Tenancy.restore` yourself, pass an async iterable of blobs.
+* If your Makefile, `conftest.py` or code uses the test-control tools, install the distribution at
+  the same tag as `rdf-persistence`:
+  `uv add --dev "rdf-persistence-test-control @ git+https://github.com/meaningfy-ws/rdf-persistence@vX.Y.Z#subdirectory=test-control"`,
+  and change the names to `rdf_persistence_test_control.<module>`, including the plugin
+  (`-p rdf_persistence_test_control.wide_run` or `pytest_plugins`). The other way to install, from
+  the two wheels of the GitHub Release, is in
+  xref:howto/test.adoc#install-test-control[Test control for your project].
+* Change each deep import the changelog lists. Import `iri_types` and `aggregate_keys` with
+  `from rdf_persistence import iri_types, aggregate_keys`: the old `schema_structure` path still
+  works but warns with a `DeprecationWarning` and will be removed.
+* Run `rp-generate` once: the first `rp-generate --check` after the upgrade reports every target
+  stale, because the library inputs of each manifest changed. No generated file other than
+  `rp-manifest.json` changes.
 
 *What changes, with no code of yours to change.*
 
@@ -33,36 +165,43 @@ The documented call, `kit.restore_tenant`, is unchanged.
   `u` and the four hex digits), not as the raw characters. Any JSON parser reads the same value;
   a reader that split a line on them no longer does.
 
-*What to do.* If you call `Tenancy.restore` yourself, pass an async iterable of blobs. Check the
-503 time of a dropped-packet store against your own timeouts, and lower `max_attempts` or
-`connect_timeout_seconds` if 15.5 s is too long. The settings are in
+Check the 503 time of a dropped-packet store against your own timeouts, and lower
+`max_attempts` or `connect_timeout_seconds` if 15.5 s is too long. The settings are in
 xref:reference/settings.adoc[The settings].
 
-*The test-control tools moved.* `run_queue`, `selection_data`, `changed_tests` and `wide_run` left
-`rdf_persistence.testkit` for a second distribution, `rdf-persistence-test-control`, whose import
-package is `rdf_persistence_test_control`. A project that uses these tools must install the new
-distribution in this release: without it, each old path raises `ModuleNotFoundError` with the
-install line in the message. With it, each old path (`rdf_persistence.testkit.run_queue` and the
-other three) is a shim that warns with a `FutureWarning` naming the new path, then runs the new
-module. The next minor release removes the shims; then the old paths fail whatever is installed.
+*How to check.* Run `rp-generate`, then `rp-generate --check`: nothing is stale. Run your tests
+with the test-control tools from their new package: no `FutureWarning` names an old
+`rdf_persistence.testkit` path.
 
-*What to do about the move.* If your Makefile, `conftest.py` or code uses the old paths, install the
-distribution at the same tag as `rdf-persistence`, for example
-`uv add --dev "rdf-persistence-test-control @ git+https://github.com/meaningfy-ws/rdf-persistence@vX.Y.Z#subdirectory=test-control"`,
-and change the names to `rdf_persistence_test_control.<module>`, including the plugin
-(`-p rdf_persistence_test_control.wide_run` or `pytest_plugins`). The other way to install, from
-the two wheels of the GitHub Release, is in
-xref:howto/test.adoc#install-test-control[Test control for your project].
+[#v0-31-0]
+== 0.31.0
 
-*Access goes through one policy.* A token whose `act` claim names a service agent is refused (403)
-unless the policy file lists that agent; a listed agent may do at most what its user may and what
-its entry lists. The collaboration services (`Collaboration`, `Transitions`, `Assignments`,
-`Discussion`, `PrefixRegistry`, `ReferenceCollections`), `Lookups` and `Tenancy.visible_tenants` take
-`policy=` where they took `rules=`; `AccessRules.readable_slots` is removed.
+*What breaks.*
 
-*What to do about access.* If your identity provider issues `act` claims, list each agent under
-`agents` in the policy file. If you build a collaboration service yourself, pass `kit.policy`, or
-`AccessPolicy.from_rules(rules)`; call `AccessPolicy.readable_slots` for the readable slots.
+* `JwksTokenVerifier` requires `iris`. The keyword no longer defaults; a call without it raises
+  `TypeError` naming `iris`.
+* Three technical schemas are renamed. A schema of yours that imports one by its path changes the
+  import; class URIs and the served OpenAPI document are unchanged:
+** `rdf_persistence/model/technical/core/rp_core_services` is now `…/core/rp_core_adapters`;
+** `rdf_persistence/model/technical/access/rp_access_services` is now `…/access/rp_access_callers`;
+** `rdf_persistence/model/technical/events/rp_events_services` is now `…/events/rp_events_adapters`.
+* Adapters import no services any more, so the generated technical models, the telemetry helpers,
+  `Receive` and `EpochClock` moved from `services` to `adapters` modules. Top-level names are the
+  same objects; a deep import changes its path (the changelog of 0.31.0 lists each one).
+
+*What to do.* Pass the service's IRI policy to `JwksTokenVerifier`, or `iris=DEFAULT_IRIS`
+(`from rdf_persistence import DEFAULT_IRIS`) for the default one. Change the imports of the three
+schemas in your LinkML files and regenerate. Change each deep import the changelog lists, or import
+the name from `rdf_persistence`.
+
+*Known issue, open:* https://github.com/meaningfy-ws/rdf-persistence/issues/872[#872]. Under
+strict mypy, `iris=Iris(settings)` fails: `Iris` does not satisfy `PrincipalIris` as typed, and
+`PrincipalIris` is not exported from `rdf_persistence`. Until it is fixed, write
+`iris=cast(PrincipalIris, Iris(settings))` with
+`from rdf_persistence.access.adapters.ports import PrincipalIris`.
+
+*How to check.* Run `rp-generate --check` and your type checker; start the service: it starts
+without a `TypeError` naming `iris`.
 
 [#v0-29-0]
 == 0.29.0

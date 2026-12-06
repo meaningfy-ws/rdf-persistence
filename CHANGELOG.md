@@ -11,6 +11,45 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Changed
+- **`testkit/fakes.py` holds only the face** (`split-the-themes`, stage 1): `FAKE_DATABASE`,
+  `FAKE_TENANT`, `FAKE_PRINCIPAL` and `fake_session` stay; every name imported from
+  `rdf_persistence.testkit` is unchanged. Migration: import the fakes from `rdf_persistence.testkit`;
+  these deep paths moved:
+  - `rdf_persistence.testkit.fakes.FakeStore` → `rdf_persistence.testkit.fake_store.FakeStore`
+  - `rdf_persistence.testkit.fakes.<name>` → `rdf_persistence.testkit.fake_ports.<name>` for `FakeFileStore`, `FakeIdentity`
+  - `rdf_persistence.testkit.fakes.FakeAggregateReader` → `rdf_persistence.testkit.fake_reader.FakeAggregateReader`
+  - `rdf_persistence.testkit.fakes.<name>` → `rdf_persistence.testkit.fake_event_bus.<name>` for `InMemoryBroker`, `InMemoryEventBus`, `Message`
+- **The three test-control tools hold only their face** (`split-the-themes`, stage 1):
+  `run_queue`, `selection_data` and `changed_tests` in `rdf_persistence_test_control` keep their
+  `__all__` unchanged, and every name in it stays importable from the tool. Migration: import the
+  names in each tool's `__all__` from the tool; import any other moved name from its new module.
+  The deprecated shims `rdf_persistence.testkit.{run_queue,selection_data,changed_tests}`
+  re-export only `__all__`. These deep paths moved (all under `rdf_persistence_test_control`):
+  - `run_queue.<name>` → `queue_rule.<name>` for `Demand`, `admit`, `mem_available_mb`, `RESERVED_SLOTS`, `ELASTIC_FLOOR`
+  - `run_queue.<name>` → `queue_slots.<name>` for `RETRY_SECONDS`, `RECORD_BYTES`, `RESERVE_KEY`, `LABEL_WORDS`
+  - `selection_data.<name>` → `selection_files.<name>` for `DATA`, `SEED`, `LOCK`, `SIDE_FILES`, `RED_SEED_MESSAGE`, `DAMAGED_MESSAGE`, `PACKAGES_MESSAGE`
+  - `selection_data.<name>` → `seed_cache.<name>` for `ENTRY_SUFFIX`, `DIGEST_LENGTH`, `KEPT_ENTRIES`, `TEMPORARY_MAX_AGE`
+  - `changed_tests.<name>` → `changed_selection.<name>` for `NO_DATA_HINT`, `DIST`, `TESTMON`
+  - `changed_tests.SHA_FORM` → `changed_git.SHA_FORM`
+
+## [0.34.0] - 2026-12-05
+
+### Added
+- **`rp-uml2linkml --compare FOLDER`, a drift check for CI** (`generator-boundary`, stage 3, D-9,
+  DEC-8). It converts, writes nothing and prints `missing`, `changed` or `extra` with the path of
+  each schema file of the folder that differs from the conversion; exit 1 when there is a line.
+  How to use it: the how-to "Generate the model from UML", section "Check for drift in CI".
+- **Form hints on the generated shapes** (stage 3, D-10, DEC-9). A slot with `slot_group` gets
+  `sh:group` and a `sh:PropertyGroup`; a derived or toolkit-filled slot gets `shui:readOnly true`;
+  `rp_editor` and `rp_viewer` give `shui:editor` and `shui:viewer`, from the SHACL 1.2 UI terms.
+  The new hard rule `form_hints` refuses an editor or viewer name the table does not define, and a
+  slot group name that is not a URL segment. The table and the group form are on the reference
+  page "The form hints of the shapes".
+
+### Changed
+- **Every generated `shapes.ttl` gains `shui:readOnly true`** on its derived and toolkit-filled
+  properties (`generator-boundary`, stage 3, D-10). The hint is non-validating, so no graph
+  validates differently. Regenerate.
 - **`persistence/services/session.py` holds only the face** (`split-the-session`, stage 4):
   `Session` and `open_session`, and every root name, are unchanged. These deep paths moved:
   - `rdf_persistence.persistence.services.session.Transaction` → `rdf_persistence.persistence.services.transaction.Transaction`
@@ -20,6 +59,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `READ_STORED`, `READ_ROOT_VALUES`, `READ_ROOT_TEXTS`, `READ_NAMED_KEYS`, `READ_GRAPHS_WITH`, `MATCHES` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.outbox.<name>` for `READ_ACTIVITIES`, `READ_PENDING`, `READ_RELAYED`, `READ_RELAYED_AT`, `MARK_ACTIVITY` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.loaded_graphs.<name>` for `MARK_LOAD`, `OWNED_ELSEWHERE`, `READ_LOADED` (moved in stage 3, not listed then)
+
+### Deprecated
+- **The hand-written roles and workflow files beside the schema are read until 0.35.0**, not
+  0.34.0 as 0.33.0 announced (`generator-boundary`): the removal of that path, and of the
+  `schema_structure` shim, did not land in this release. Move their content into the
+  annotations before 0.35.0.
 
 ### Fixed
 - **Security: creating a tenant is bounded by the agent's ceiling** (`enforcement-in-the-core`,
@@ -33,6 +78,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   stage 2, D-6). The scenario map is generated from `spec` markers only: a hand row is no longer
   kept, `--moved` and `--base` are removed, and `make check-map` lists a hand row under *Not
   generated*. Use `make scenario-map`. Contributors only; nothing in the wheel changes.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.34.0).
 
 ## [0.33.0] - 2026-12-05
 
@@ -1914,7 +1961,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...v0.31.0

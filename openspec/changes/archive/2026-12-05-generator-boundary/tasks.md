@@ -254,12 +254,12 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
 
 Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
-- [ ] 3.1 The form terms ([D-10](design.md#d-10), DEC-9) (lead, or a builder with web access).
+- [x] 3.1 (DD-18) The form terms ([D-10](design.md#d-10), DEC-9) (lead, or a builder with web access).
   Read the SHACL 1.2 UI Working Draft at w3.org (the latest dated version) and record, in
   `design.md` `## Delivery decisions`, the draft's date and, for read-only, editor, viewer and the
   editor and viewer names used, the draft's term or "none: `rp:<name>`". Accept: every row of
   D-10's table has its term; nothing in code.
-- [ ] 3.2 The hints ([D-10](design.md#d-10), DEC-9), after 3.1. Layer: generator extension, hard
+- [x] 3.2 (DD-19, DD-20) The hints ([D-10](design.md#d-10), DEC-9), after 3.1. Layer: generator extension, hard
   check. Files: `extensions/shacl.py` (`FORM_TERMS`, the four hints), `checks/hard.py` (the
   `rp_editor`/`rp_viewer` value check), golden files and snapshots regenerated. Own worktree,
   `make generate`. Tests: `tests/generator/unit/test_ext_shacl.py` (new cases). Test first:
@@ -275,7 +275,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   | TC-3.2-6 | a slot with no group or annotation | no new triple |
   | TC-3.2-7 | a valid and an invalid body validated against the new shapes | the same conformance as against the old shapes |
 
-- [ ] 3.3 The drift check ([D-9](design.md#d-9), DEC-8). Layer: converter entrypoint. Files:
+- [x] 3.3 The drift check ([D-9](design.md#d-9), DEC-8). Layer: converter entrypoint. Files:
   `uml/entrypoints/cli.py`; `uml/adapters/write.py` (`schema_text(schema)`, the one renderer
   `write` and `--compare` share, D-9); tests `tests/generator/unit/test_uml_cli.py` (new cases, the existing
   `.qea` fixture builders). Own worktree, `make generate`. Test first: TC-3.3-1 red. Accept: table
@@ -292,18 +292,18 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   | TC-3.3-6 | `--compare missing/` | exit 2, `missing/ is not a folder` |
   | TC-3.3-7 | a model with a conversion problem | the problem printed, exit 1, no comparison line |
 
-- [ ] 3.4 Docs ([D-11](design.md#d-11)). Files: new `reference/form-hints.adoc` (+ its question in
+- [x] 3.4 Docs ([D-11](design.md#d-11)). Files: new `reference/form-hints.adoc` (+ its question in
   `questions.adoc`), `howto/uml-to-linkml.adoc` (the drift check as a CI step). Accept:
   `make check-docs` green (checker).
-- [ ] 3.5 Close stage 3 (lead): scenario-map rows; `make check-all`; review set; PR into
+- [x] 3.5 (#854) Close stage 3 (lead): scenario-map rows; `make check-all`; review set; PR into
   `develop` (`feat: check model drift and generate form hints`); GitNexus `detect_changes`.
 
 ## 4. After merge
 
-- [ ] 4.1 Tell MWBv2's owner (through the owner; nothing sent without consent): the moved
+- [x] 4.1 (the note drafted by the lead and accepted by the owner, 2026-12-05; the owner sends it) Tell MWBv2's owner (through the owner; nothing sent without consent): the moved
   `schema_structure` names, the annotations, the generated file paths for `install_service`, the
   EA converter's new output, the drift check; this change id to name (lead).
-- [ ] 4.2 Tell the planners of B6 (RISK-9: `TESTKIT_ONLY` names `api/services/documents.py`; keep `Documents` there), B7
+- [x] 4.2 (`inputs/from-generator-boundary.md` in `split-the-api-kit`, `typed-ts-client`, `react-layer`, #854) Tell the planners of B6 (RISK-9: `TESTKIT_ONLY` names `api/services/documents.py`; keep `Documents` there), B7
   and B11 (design § "What B7 and B11 receive") (lead).
 
 ## Open issues
@@ -318,18 +318,18 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Move `examples/first-api`'s hand-written `library.roles.yaml` into its root schema's
   `rp_policy` when its pinned release (`check-example-release`) is this one or later (DD-16).
   Why: until then it is the one example still on the deprecated path.
-- [ ] Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
+- [x] (stage 3 fix pass B, except L2-3, which the final L2 review names) Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
   final review. Worth doing: L3-3 and L3-4 (move `render_files` out of `behaviour_files` and share
   one load-back between the policy step and the converter's check: two copies drift); L2-2 (TC-2.3-2
   compares the pages); L2-3 (the four markers); L2-5 (TC-2.2-3 from a generated folder). Why: each
   is a requirement proven loosely or a duplicate that can drift.
-- [ ] Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
+- [x] (fix pass B) Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
   to "(no workflow of that name)" (`module.adoc.jinja:59`, its test `test_t8_…`): since stage 2
   workflows live in the model, the text points the reader at the wrong place.
-- [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
+- [x] (fix pass B) Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
   fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
   radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.
-- [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
+- [x] (fix pass C and the lead; S-L3-1 stays under the floor: design.md "Final review") Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
   the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
   `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the
   facade readers' `__all__`-only use, or reword the delta and `generator.adoc`) (W-L2-1 to -3);
@@ -339,6 +339,8 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   claims to close.
 - [ ] Why `make refresh-surface` and the committed `public-surface.json` disagree on
   `SessionInvariants`, `open_schema_session`, `schema_invariants` (DD-4).
+- [ ] Final review, under the floor (design.md "Final review"): rename the listing's `ABSENT`
+  (S-L3-1) with the next breaking change of the listing (L4-1 was done in fix pass E). Why: each is a clarity gain the epic did not need.
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
 - [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
@@ -346,7 +348,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 half done) · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 ∥ [x] 3.3 · [x] 3.2 · [x] 3.4 · [x] 3.5 · [x] 4.1 · [x] 4.2
 
 ## Verification
 

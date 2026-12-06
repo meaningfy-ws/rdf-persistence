@@ -4,6 +4,9 @@ The flow: parse, read the prefixes file into ``UmlSettings``, read the ``.qea``,
 Exit 0 written; 1 the model has problems (all printed, sorted, nothing written); 2 the setup is
 unusable (arguments, prefixes file, ``.qea`` file or package) or ``--out`` cannot be written, one ``rp-uml2linkml: <message>`` line.
 ``--check`` (PD-14) converts and writes nothing: the convention lines go to stdout, exit 1 when there is one.
+``--compare FOLDER`` (D-9) converts and writes nothing: a line ``missing``, ``changed`` or ``extra`` and
+the path to stdout for each schema file of FOLDER that differs from the conversion, sorted, exit 1 when
+there is one; it excludes ``--out`` and ``--check`` (exit 2), and a model with problems prints them, exit 1.
 """
 
 import argparse
@@ -12,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import yaml
+from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.metamodelcore import NCName
 from linkml_runtime.utils.uri_validator import validate_uri
 
@@ -34,7 +38,7 @@ from rdf_persistence_generation.problems import format_problems
 from rdf_persistence_generation.schema_reading import is_dotted_name
 from rdf_persistence_generation.uml.adapters.qea import read_qea
 from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
-from rdf_persistence_generation.uml.adapters.write import report_text, write
+from rdf_persistence_generation.uml.adapters.write import compare, report_text, write
 from rdf_persistence_generation.uml.services.conventions.lines import CONVENTION_KINDS
 from rdf_persistence_generation.uml.services.convert import convert
 
@@ -75,6 +79,17 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "convert and report, write nothing; prints the convention lines the model breaks on "
             "standard output and exits 1 when there is one, 0 when there is none"
+        ),
+    )
+    parser.add_argument(
+        "--compare",
+        type=Path,
+        metavar="FOLDER",
+        help=(
+            "the drift check: convert, write nothing, and print `missing`, `changed` or `extra` "
+            "with the path of each schema file of FOLDER that differs from the conversion (an "
+            "`extra` is a `<root name>_*.yaml` it does not produce); exits 1 when there is a "
+            "line, 0 when there is none; not with `--out` or `--check`"
         ),
     )
     parser.add_argument(
@@ -220,12 +235,33 @@ def _check_conventions(report: Sequence[ReportLine]) -> int:
     return EXIT_OK
 
 
+def _check_mode(args: argparse.Namespace) -> None:
+    """One mode per run: ``--compare`` alone, else ``--out``, or ``--check`` (``--out`` optional)."""
+    if args.compare is not None:
+        if args.out is not None or args.check:
+            raise UsageError("--compare cannot be given with --out or --check")
+        if not args.compare.is_dir():
+            raise UsageError(f"{args.compare} is not a folder")
+    elif args.out is None and not args.check:
+        raise UsageError("--out is required unless --check is given")
+
+
+def _compare_drift(schemas: Sequence[SchemaDefinition], root_name: str, folder: Path) -> int:
+    """``--compare`` (D-9): the drift lines on stdout, exit 1 when there is one, else 0."""
+    try:
+        lines = compare(schemas, root_name, folder)
+    except OutputError as error:
+        return _usage_error(f"cannot compare {error.path}: {error.reason}")
+    for line in lines:
+        print(line)
+    return EXIT_FAILED if lines else EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run ``rp-uml2linkml``; return the exit code: 0 written or checked, 1 problems, 2 unusable setup."""
     args = build_parser().parse_args(argv)
     try:
-        if args.out is None and not args.check:
-            raise UsageError("--out is required unless --check is given")
+        _check_mode(args)
         _check_root_name(args.root_name)
         settings = load_settings(args.prefixes, args)
         model = read_qea(args.qea, args.package, args.exclude_package)
@@ -235,13 +271,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _usage_error(error.message)
     if not isinstance(model, UmlModel):
         return _problems_found(model)
-    schemas, report, problems, files = convert(model, settings, load_toolkit())
+    schemas, report, problems = convert(model, settings, load_toolkit())
     if problems:
         return _problems_found(problems)
+    if args.compare is not None:
+        return _compare_drift(schemas, args.root_name, args.compare)
     if args.check:
         return _check_conventions(report)
     try:
-        write(schemas, report, args.out, args.root_name, files)
+        write(schemas, report, args.out, args.root_name)
     except StagedFileRefused as error:
         print(f"{PROG}: {error}", file=sys.stderr)
         return EXIT_FAILED

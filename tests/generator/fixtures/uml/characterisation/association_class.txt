@@ -3,4 +3,3 @@
 [no_rule] Shelf.loans: association class: no rule converts it
 # report
 root | Shelf: parts Book
-# files
