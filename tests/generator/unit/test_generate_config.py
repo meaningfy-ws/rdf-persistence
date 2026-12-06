@@ -423,6 +423,7 @@ BEFORE_THE_KEY = {
             "python": "domain/generated",
             "typescript": "web/src/domain/generated",
             "toolkit_typescript": True,
+            "typescript_client": True,  # typed-ts-client G-10: task 1.4a set the key on the toy
             "diagrams": "domain/generated/diagrams",
             "docs": "domain/generated/docs",
             "migrations": "migrations",
@@ -468,7 +469,8 @@ def test_a_project_without_the_key_reads_as_before(project: str) -> None:
     targets = read_targets(Path(__file__).parents[3] / project)
     dumps = [t.model_dump(exclude_defaults=True, by_alias=False) for t in targets]
     assert dumps == BEFORE_THE_KEY[project], "a target differs from what was read before the key"
-    assert not any(t.typescript_client for t in targets), "the key is set where none sets it"
+    keyed = ["typescript_client" in row for row in BEFORE_THE_KEY[project]]
+    assert [t.typescript_client for t in targets] == keyed, "the key is set where none sets it"
 
 
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", "the docs flag")
