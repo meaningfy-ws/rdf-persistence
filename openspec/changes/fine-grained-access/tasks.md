@@ -288,7 +288,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   and importing it in `policy_file.py` in one change makes `rp-generate` fail on the import (the
   generator imports `access.services.access` → `policy_file`), so the builder stubbed the name for
   one run. Worth a generator issue so a schema class and its first use can land together.
-- [ ] `Transaction._keep_pointer` (`transaction.py`, found in 1.4) reads `root_values` with the
+- [x] (fixed, e4d876468, DD-14 F-2) `Transaction._keep_pointer` (`transaction.py`, found in 1.4) reads `root_values` with the
   caller's guard: a protected pointer slot reads empty, so "a part keeps its whole" would not fire.
   Fix pass: an unfiltered read there, or `SlotRules.of` refusing a pointer slot.
 - [ ] `visible` judges typed subjects only (tester, 1.3a): an untyped subject keeps every
