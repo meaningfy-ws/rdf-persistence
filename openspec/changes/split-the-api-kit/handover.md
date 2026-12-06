@@ -21,8 +21,12 @@ the face's `log` injected (no `KIT_LOGGER`). DD-5: the contract snapshot is the 
   `ServiceKit`'s instance attributes are not pinned (task 1.1's report); TC-2.1b's check of the 32
   attributes needs its own assertion in task 2.1.
 - xenon's module rank refused two extractions in stage 1 (DD-6, DD-7): expect it in stage 2.
-- The coordinator planned a parallel stage-2 session (owner, "Prioritise b7 ASAP", 2026-12-06):
-  it starts from `develop` once this PR merges.
+- Stage 5 drift (found by the B7 readiness session, 2026-12-06): D-7's restore row and DEC-15 say
+  `require_tenant_restorer` calls `AccessRules.require_tenant_creation`; since B5,
+  `ServiceKit.require_tenant_creator` calls `self.policy.decide_tenant_creation(caller, roles)`
+  (`access/services/policy.py`). Stage 5's start re-reads it and follows the policy form.
+- B7 stage 1 no longer waits for B6 stage 3 (typed-ts-client DD-1, #903); B7 stage 2 waits for
+  stage 5.
 
 ## Next
 
