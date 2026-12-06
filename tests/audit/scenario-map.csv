@@ -3037,6 +3037,7 @@ tests/unit/api/test_searches.py::test_a_slot_the_caller_may_not_read_is_never_se
 tests/unit/api/test_searches.py::test_a_text_is_one_to_200_characters_of_at_most_8_distinct_words,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
 tests/unit/api/test_searches.py::test_a_type_that_is_no_served_path_is_refused_naming_it,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
 tests/unit/api/test_searches.py::test_an_item_has_the_keys_of_a_lookup_item,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
+tests/unit/api/test_searches.py::test_no_next_offset_names_a_page_beyond_the_window,scenario,rp-catalogue,Search finds aggregates by the words in their text,paged within the window,high,marker
 tests/unit/api/test_searches.py::test_words_are_the_distinct_white_space_separated_words_in_text_order,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/api/test_served_components.py::test_a_name_in_two_files_is_an_error_naming_it_and_both_files,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_served_components.py::test_the_application_folder_may_redeclare_a_served_class,requirement,rp-service-api,The contract is published,,medium,marker
