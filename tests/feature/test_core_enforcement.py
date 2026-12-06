@@ -27,7 +27,7 @@ from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.messaging.services.messagebus import Work, command
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.listing import items_of, total_of
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene, use_roles

@@ -19,8 +19,8 @@ from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services import write_request as session_module
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, toy_mapper
 

@@ -20,7 +20,7 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri, tenant_name_prefix
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel

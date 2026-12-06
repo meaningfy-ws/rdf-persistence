@@ -343,6 +343,7 @@ source_modules =
     rdf_persistence.provenance.services.provenance
 forbidden_modules =
     rdf_persistence.persistence.services.mapper
+    rdf_persistence.persistence.services.unit_of_work
 
 [importlinter:contract:session-parts]
 name = the session imports its parts, the request text imports the stored triples, never the other way (split-the-session D-7)

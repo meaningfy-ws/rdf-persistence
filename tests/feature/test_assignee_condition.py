@@ -13,7 +13,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import ASSIGNED_REVIEWER, REVIEW_WORKFLOW, ROLES
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of

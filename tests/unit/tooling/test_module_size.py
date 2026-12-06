@@ -37,15 +37,17 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/write_guards.py": 456,  # -14: CollectionCheck to collection_check, DD-31
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
+    # +1: the import of UnitOfWork from its own module (#862)
+    "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 579,
-    "rdf_persistence/persistence/services/mapper.py": 677,
+    "rdf_persistence/persistence/services/mapper.py": 444,  # was 677; UnitOfWork to unit_of_work (#862)
     "rdf_persistence/persistence/services/session.py": 625,  # was 626; to its count, enforcement-in-the-core DD-34
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
-    "rdf_persistence/tenancy/services/tenancy.py": 1057,  # was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
+    "rdf_persistence/tenancy/services/tenancy.py": 1058,  # +1 UnitOfWork's import (#862); was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence_generation/checks/boundary.py": 387,
     "rdf_persistence_generation/checks/hard.py": 678,

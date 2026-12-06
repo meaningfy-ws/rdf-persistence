@@ -15,7 +15,7 @@ from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import context_link
 from rdf_persistence.events.services.relay import Relay
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Add
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore

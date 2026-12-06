@@ -24,7 +24,8 @@ from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.mapper import Mapper, UnitOfWork, generated_models
+from rdf_persistence.persistence.services.mapper import Mapper, generated_models
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy
 from rdf_persistence.testkit import FakeFileStore, FakeStore
