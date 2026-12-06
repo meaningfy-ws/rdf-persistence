@@ -74,6 +74,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `started_at_time`, `ended_at_time`, `was_associated_with`, ...) is refused with 422 on a create
   or replace, JSON or JSON-LD, as a command's value already was (#741). A root that is an
   `Activity` stored them as sent; a client that sent `started_at_time` to such a root now omits it.
+- `SparqlProtocolStore.__new__` returns `Self`, so a type checker types `FusekiStore(...)` as
+  `FusekiStore`, not as the base class (#737).
 
 ## [0.36.0] - 2026-12-06
 

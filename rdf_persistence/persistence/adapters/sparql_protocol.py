@@ -10,7 +10,7 @@ import logging
 from abc import ABC, abstractmethod
 from http import HTTPMethod, HTTPStatus
 from io import BytesIO
-from typing import ClassVar
+from typing import ClassVar, Self
 
 import httpx
 from rdflib import Graph, URIRef
@@ -41,7 +41,7 @@ class SparqlProtocolStore(HttpAdapter, ABC):
 
     db_system_name: ClassVar[str]
 
-    def __new__(cls, *args: object, **kwargs: object) -> "SparqlProtocolStore":
+    def __new__(cls, *args: object, **kwargs: object) -> Self:
         """Refuse a subclass that names no ``db_system_name``, as ABC refuses a missing method."""
         store = super().__new__(cls)  # the abstract methods are refused here first
         if not hasattr(cls, "db_system_name"):
