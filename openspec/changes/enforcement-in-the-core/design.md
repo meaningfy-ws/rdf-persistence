@@ -734,7 +734,8 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   `roles_held`. Stage 3 starts now on `feat/enforcement-in-the-core-3`, cut from stage 2's head,
   its PR opened after stage 2 merges (owner: "do more in parallel").
 - **DD-36 How the fix pass built L1-W3, and two calls on its way** (lead, under DD-33). A guarded
-  enumeration (a plan with no `iris`) outside a trusted block calls `ScopeGuard.require_listing`,
+  enumeration (a list plan with no `iris`, or any lookup by text, whose plan has no `iris`
+  field) outside a trusted block calls `ScopeGuard.require_listing`,
   which refuses with a nameless `Forbidden` when the tenant is not readable. A plan that names its
   IRIs is no enumeration: it keeps the IRIs the guard's `may_read` allows, so the members route
   (`router.py:393`) still serves a per-aggregate reader and its own pre-filter is no longer
