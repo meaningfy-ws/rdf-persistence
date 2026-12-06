@@ -2139,6 +2139,19 @@ tests/unit/access/test_token_verifier.py::test_global_roles_come_from_an_object_
 tests/unit/access/test_token_verifier.py::test_hs256_is_refused_for_its_algorithm,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_token_verifier.py::test_the_roles_claim_is_configurable,capability,rp-identity,,,medium,marker
 tests/unit/access/test_token_verifier.py::test_the_subject_is_percent_encoded_in_the_principal,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_cycle_among_hidden_parts_vanishes_whole,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_part_cut_from_the_root_does_not_leak_its_hidden_notes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_part_reachable_through_an_open_slot_too_stays,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_reference_to_another_aggregate_leaves_no_trace_in_the_hidden_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_rule_on_a_class_binds_its_subclass_instances,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_subject_typed_with_a_second_class_is_still_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_an_agent_not_named_by_the_policy_sees_no_protected_slot_even_as_librarian,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_an_aggregate_level_role_on_this_root_only_lifts_the_hiding_here,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_blank_node_parts_vanish_with_their_blank_children,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_nested_trusted_blocks_end_with_the_outer_one,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_refuses_predicate_covers_a_subclass_and_an_unknown_class,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_the_filter_keeps_namespaces_and_graph_identifier_and_spares_its_input,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_the_root_pointing_at_itself_through_a_hidden_predicate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_wire_models.py::test_every_wire_class_is_generated_in_the_access_adapters_package,requirement,rp-generation,Technical models are generated apart from domain models,,high,marker
 tests/unit/access/test_wire_models.py::test_every_wire_class_is_generated_in_the_access_adapters_package,scenario,rp-generation,Technical models are generated apart from domain models,a wire record,high,marker
 tests/unit/access/test_wire_models.py::test_no_domain_package_declares_a_wire_class,scenario,rp-package-boundaries,Layers import downward only,a domain module imports a technical model,medium,marker

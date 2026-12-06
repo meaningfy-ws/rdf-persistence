@@ -38,7 +38,7 @@ _ACTIONS = {
 }
 
 
-def _reachable(graph: Graph, starts: Iterable[URIRef]) -> set[Node]:
+def _reachable(graph: Graph, starts: Iterable[Node]) -> set[Node]:
     """``starts`` and every subject ``graph`` links to from them, through any chain of objects."""
     seen: set[Node] = set(starts)
     pending: list[Node] = list(seen)
@@ -48,6 +48,16 @@ def _reachable(graph: Graph, starts: Iterable[URIRef]) -> set[Node]:
                 seen.add(obj)
                 pending.append(obj)
     return seen
+
+
+def _behind(graph: Graph, hidden: set[tuple[Node, Node]]) -> set[Node]:
+    """Every subject ``graph`` links to, through any chain, from the objects of the ``hidden`` pairs."""
+    behind: set[Node] = set()
+    for subject, predicate in hidden:
+        for obj in graph.objects(subject, predicate):
+            if isinstance(obj, URIRef | BNode) and obj not in behind:
+                behind |= _reachable(graph, [obj])
+    return behind
 
 
 class CallerGuard:
@@ -149,8 +159,9 @@ class CallerGuard:
             if (s, p) not in hidden:
                 kept.add((s, p, o))
         starts = [URIRef(root) for root in roots]
-        lost = _reachable(graph, starts) - _reachable(kept, starts)
-        for subject in lost:
+        # Everything a hidden value reaches, unless a root still reaches it through an open slot.
+        # Not "whatever the roots miss": the tracking subjects are not reached from them either.
+        for subject in _behind(graph, hidden) - _reachable(kept, starts):
             kept.remove((subject, None, None))
         return kept
 
