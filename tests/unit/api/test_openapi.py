@@ -12,9 +12,10 @@ from openapi_spec_validator import validate
 from pydantic import create_model
 
 from rdf_persistence import Problem
-from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION, AggregateOpenApi
+from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
+from rdf_persistence.api.entrypoints.route_doc_constants import PATH_FILTER_DESCRIPTION
 from rdf_persistence.core.domain.media import (
     JSON,
     JSON_LD,

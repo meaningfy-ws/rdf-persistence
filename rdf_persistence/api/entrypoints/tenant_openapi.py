@@ -1,0 +1,198 @@
+"""What the OpenAPI document says about the tenant routes, whose bodies the router reads by hand (PD-13)."""
+
+from http import HTTPStatus
+
+from fastapi.openapi.models import Header, ParameterInType, Response, Schema
+from fastapi.sse import EventSourceResponse
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
+from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints.catalogue_openapi import lookup_media, lookup_parameters
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    LabelUpdate,
+    TenantCreate,
+    WriteBatch,
+    WriteBatchResult,
+)
+from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK, RECORD_ETAG
+from rdf_persistence.api.entrypoints.route_doc_constants import (
+    AUTHENTICATED,
+    BODY,
+    IN_A_TENANT,
+    READS,
+    WRITES,
+)
+from rdf_persistence.api.entrypoints.route_docs import (
+    EXPECTED_VERSION,
+    PAGING,
+    RouteDocs,
+    body,
+    document_media,
+    media,
+    page_of,
+    parameter,
+    ref,
+    route_options,
+    server_sent_event,
+    success,
+    with_caller_headers,
+)
+from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.schema.services.served_structure import refusing_classes
+from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
+
+
+class TenantOpenApi:
+    """What the document says about each tenant route (PD-13); ``root`` is the tenant root's class."""
+
+    TAG = "tenants"
+
+    def __init__(self, root: ClassDefinition, view: SchemaView | None = None) -> None:
+        self._root = ref(root.name)
+        self._view = view
+
+    def listing(self) -> RouteDocs:
+        page = success(media(page_of(ref(TenantSummary.__name__)), JSON))
+        kinds = (*AUTHENTICATED, problems.BAD_QUERY, problems.NOT_ACCEPTABLE)
+        return route_options(
+            "List the tenants the caller may read",
+            self.TAG,
+            (HTTPStatus.OK, page),
+            kinds,
+            parameters=PAGING,
+        )
+
+    def create(self) -> RouteDocs:
+        created = success(media(ref(TenantSummary.__name__), JSON), located=True)
+        return route_options(
+            "Create a tenant",
+            self.TAG,
+            (HTTPStatus.CREATED, created),
+            (*AUTHENTICATED, *BODY),
+            request=body(ref(TenantCreate.__name__)),
+        )
+
+    def read_root(self) -> RouteDocs:
+        read = with_caller_headers(success(document_media(self._root), versioned=True))
+        read.headers = {
+            **(read.headers or {}),
+            RECORD_ETAG: Header(
+                description="the access record's version; send it as `If-Match` to rename the tenant",
+                schema=Schema(type="string"),
+            ),
+        }
+        return route_options(
+            "Read the root object of a tenant", self.TAG, (HTTPStatus.OK, read), READS
+        )
+
+    def replace_root(self) -> RouteDocs:
+        replaced = success(document_media(self._root), versioned=True)
+        kinds = (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED)
+        return route_options(
+            "Replace the root object of a tenant",
+            self.TAG,
+            (HTTPStatus.OK, replaced),
+            kinds,
+            parameters=[EXPECTED_VERSION],
+            request=body(self._root, documents=True),
+        )
+
+    def delete(self) -> RouteDocs:
+        deleted = (HTTPStatus.NO_CONTENT, success(description="Deleted"))
+        kinds = (*WRITES, problems.PRECONDITION_REQUIRED)
+        return route_options(
+            "Delete a tenant and everything in it",
+            self.TAG,
+            deleted,
+            kinds,
+            parameters=[EXPECTED_VERSION],
+        )
+
+    def grants(self) -> RouteDocs:
+        read = success(media(ref(GrantSet.__name__), JSON), versioned=True)
+        return route_options(
+            "Read the grants and prohibitions of a tenant",
+            self.TAG,
+            (HTTPStatus.OK, read),
+            (*AUTHENTICATED, *IN_A_TENANT),
+        )
+
+    def events(self) -> RouteDocs:
+        """The stream of a tenant's activities: server-sent events, resumed with ``Last-Event-ID``."""
+        stream = Response(
+            description="The activities of the tenant, as server-sent events, until the client leaves",
+            headers={LINK: Header(description="The JSON-LD context", schema=Schema(type="string"))},
+            content=media(server_sent_event(), EventSourceResponse.media_type),
+        )
+        resume = parameter(
+            LAST_EVENT_ID,
+            ParameterInType.header,
+            Schema(type="string"),
+            required=False,
+            description="The IRI of the last activity received: the stream continues after it.",
+        )
+        return route_options(
+            "Follow the activities of a tenant",
+            self.TAG,
+            (HTTPStatus.OK, stream),
+            (*AUTHENTICATED, *IN_A_TENANT),
+            parameters=[resume],
+        )
+
+    def lookup(self) -> RouteDocs:
+        """The aggregates of any served type that a text finds, as JSON only (catalogue-port D-14)."""
+        found = success(lookup_media())
+        return route_options(
+            "Look up aggregates across types by text",
+            self.TAG,
+            (HTTPStatus.OK, found),
+            (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            parameters=lookup_parameters(),
+        )
+
+    def transactions(self) -> RouteDocs:
+        """Several aggregates written in one transaction, all or none (PD-14)."""
+        written = success(media(ref(WriteBatchResult.__name__), JSON))
+        kinds = [
+            *AUTHENTICATED,
+            *IN_A_TENANT,
+            problems.CONFLICT,
+            problems.KEY_CONFLICT,
+            problems.REFUSED,
+            problems.PRECONDITION_REQUIRED,
+            *BODY,
+        ]
+        if self._view is not None and refusing_classes(self._view):
+            kinds.append(problems.IN_USE)
+        return route_options(
+            "Write several aggregates in one transaction",
+            self.TAG,
+            (HTTPStatus.OK, written),
+            kinds,
+            request=body(ref(WriteBatch.__name__)),
+            indexed=True,
+        )
+
+    def set_grants(self) -> RouteDocs:
+        replaced = success(media(ref(GrantSet.__name__), JSON), versioned=True)
+        return route_options(
+            "Replace the grants and prohibitions of a tenant",
+            self.TAG,
+            (HTTPStatus.OK, replaced),
+            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            parameters=[EXPECTED_VERSION],
+            request=body(ref(GrantSet.__name__)),
+        )
+
+    def set_label(self) -> RouteDocs:
+        renamed = success(media(ref(TenantSummary.__name__), JSON), versioned=True)
+        return route_options(
+            "Rename a tenant",
+            self.TAG,
+            (HTTPStatus.OK, renamed),
+            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            parameters=[EXPECTED_VERSION],
+            request=body(ref(LabelUpdate.__name__)),
+        )

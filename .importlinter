@@ -507,6 +507,21 @@ layers =
     document_classes
     document_scope
 
+; split-the-api-kit D-4: the parts of the OpenAPI document form a chain, the face on top.
+; `aggregate_openapi` and `tenant_openapi` are independent siblings (one layer line).
+[importlinter:contract:openapi-parts]
+name = the parts of the OpenAPI document keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    openapi
+    openapi_components
+    aggregate_openapi | tenant_openapi
+    filter_openapi
+    route_docs
+    route_doc_constants
+
 ; split-the-api-kit D-4, DD-9: the parts of ServiceKit form a chain, the face on top. `kit_access` and
 ; `kit_events`, `kit_tenants`, `kit_files`, `kit_lookup` and `kit_collaboration` are independent siblings
 ; (one layer line). A part holds the kit

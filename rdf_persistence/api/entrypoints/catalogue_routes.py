@@ -42,7 +42,7 @@ from rdf_persistence.persistence.services.listing import PAGE
 from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
 
 if TYPE_CHECKING:
-    from rdf_persistence.api.entrypoints.openapi import RouteDocs
+    from rdf_persistence.api.entrypoints.route_docs import RouteDocs
 
 log = logging.getLogger(__name__)
 

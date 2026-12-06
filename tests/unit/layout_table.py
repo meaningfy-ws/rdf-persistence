@@ -251,6 +251,12 @@ LAYOUT: tuple[Move, ...] = (
             "kit_files",  # split-the-api-kit D-2
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2
+            "route_docs",  # split-the-api-kit D-3
+            "route_doc_constants",  # split-the-api-kit D-3 (its fallback)
+            "tenant_openapi",  # split-the-api-kit D-3
+            "aggregate_openapi",  # split-the-api-kit D-3
+            "openapi_components",  # split-the-api-kit D-3
+            "filter_openapi",  # split-the-api-kit D-3 (its fallback: aggregate_openapi was over 300)
         ),
     ),
 )

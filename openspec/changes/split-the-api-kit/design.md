@@ -593,6 +593,21 @@ accept.
   task 3.1; `route-parts` grows by task (3.2 to 3.4), as `kit-parts` did (DD-9). Each new module
   gets its row in `tests/unit/layout_table.py`. GitNexus: the worktree has its own index, queried
   by its path (the name `rdf-persistence` reads the main checkout's, 68 commits behind).
+- **DD-14 (task 3.1, builder, accepted by the lead; extends D-3's fallback and D-4's
+  `openapi-parts`):** `route_docs.py` measured about 315, so D-3's fallback ran: its constants
+  (`PATH_FILTER_DESCRIPTION`, `DEEP`, `BEARER_AUTH` and the rest) are in `route_doc_constants.py`,
+  and their importers read them there. `aggregate_openapi.py` measured 313 with no fallback in
+  D-3: `_filter` and `_contains` moved to `filter_openapi.py` as `filter_parameter` and
+  `contains_parameter`, bodies unchanged. xenon refused `openapi_components.py` at average rank B:
+  `_class_names`, `_has_workflow`, `_parameters_of`, `_bring_definitions` extracted and `widen`
+  made module-level `_widen`, lines unchanged; the helpers `install_openapi` calls are public
+  (`listed_refusals`, `refusal_components`, `inline_property_refs`, `without_item_schemas`,
+  `accepting_refusals`), the form of F-P1B-009. `openapi-parts` is `openapi` |
+  `openapi_components` | `aggregate_openapi`, `tenant_openapi` | `filter_openapi` | `route_docs` |
+  `route_doc_constants`. PLR0913's debt moved from `openapi.py` to `aggregate_openapi.py` and
+  `route_docs.py` (DEC-3). Measured: face 74, `route_docs.py` 280, `route_doc_constants.py` 82,
+  `tenant_openapi.py` 198, `aggregate_openapi.py` 286, `openapi_components.py` 200,
+  `filter_openapi.py` 36. The golden document is byte-equal.
 
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):

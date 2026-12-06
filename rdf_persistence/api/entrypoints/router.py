@@ -28,6 +28,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
+from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.catalogue_routes import (
     accepted_aggregate_listing_type,
@@ -64,14 +65,15 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.openapi import DEEP, AggregateOpenApi, TenantOpenApi
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.responses import (
     document_response,
     model_response,
     page_response,
 )
+from rdf_persistence.api.entrypoints.route_doc_constants import DEEP
 from rdf_persistence.api.entrypoints.sse import add_events_route
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.collaboration.services.referrer_naming import located

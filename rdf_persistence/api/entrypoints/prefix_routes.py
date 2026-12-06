@@ -27,22 +27,24 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import IF_MATCH, matched_version
-from rdf_persistence.api.entrypoints.openapi import (
-    _AUTHENTICATED,
-    _BODY,
-    _IN_A_TENANT,
-    _WRITES,
+from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.route_doc_constants import (
+    AUTHENTICATED,
+    BODY,
+    IN_A_TENANT,
+    WRITES,
+)
+from rdf_persistence.api.entrypoints.route_docs import (
     EXPECTED_VERSION,
     RouteDocs,
-    TenantOpenApi,
-    _body,
-    _media,
-    _problem,
-    _ref,
-    _success,
+    body,
+    media,
+    problem,
+    ref,
     route_options,
+    success,
 )
-from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     PrefixEntry,
     PrefixList,
@@ -72,48 +74,48 @@ class PrefixOpenApi:
         """
         docs = route_options(summary, self.TAG, success, kinds, **options)
         responses = docs.responses or {}
-        either = Schema(anyOf=[_ref(Problem.__name__), _ref(PrefixProblem.__name__)])
+        either = Schema(anyOf=[ref(Problem.__name__), ref(PrefixProblem.__name__)])
         for kind in (k for k in self._PREFIX_KINDS if k in kinds):
             title = responses[str(kind.status)].description
-            answer = _problem(kind, title)
-            answer.content = _media(either, PROBLEM_JSON)
+            answer = problem(kind, title)
+            answer.content = media(either, PROBLEM_JSON)
             responses[str(kind.status)] = answer
         docs.responses = responses
         return docs
 
     def listing(self) -> RouteDocs:
-        listed = _success(_media(_ref(PrefixList.__name__), JSON))
+        listed = success(media(ref(PrefixList.__name__), JSON))
         return self._operation(
             "List the prefixes a tenant declares",
             (HTTPStatus.OK, listed),
-            (*_AUTHENTICATED, *_IN_A_TENANT),
+            (*AUTHENTICATED, *IN_A_TENANT),
         )
 
     def declare(self) -> RouteDocs:
-        created = _success(_media(_ref(PrefixEntry.__name__), JSON), versioned=True, located=True)
+        created = success(media(ref(PrefixEntry.__name__), JSON), versioned=True, located=True)
         return self._operation(
             "Declare a prefix of a tenant",
             (HTTPStatus.CREATED, created),
-            (*_WRITES, *_BODY, *self._PREFIX_KINDS),
-            request=_body(_ref(PrefixDeclarationBody.__name__)),
+            (*WRITES, *BODY, *self._PREFIX_KINDS),
+            request=body(ref(PrefixDeclarationBody.__name__)),
         )
 
     def replace(self) -> RouteDocs:
-        replaced = _success(_media(_ref(PrefixEntry.__name__), JSON), versioned=True)
+        replaced = success(media(ref(PrefixEntry.__name__), JSON), versioned=True)
         return self._operation(
             "Replace a prefix declaration of a tenant",
             (HTTPStatus.OK, replaced),
-            (*_WRITES, *_BODY, problems.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
+            (*WRITES, *BODY, problems.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
             parameters=[EXPECTED_VERSION],
-            request=_body(_ref(PrefixDeclarationBody.__name__)),
+            request=body(ref(PrefixDeclarationBody.__name__)),
         )
 
     def remove(self) -> RouteDocs:
-        removed = _success(description="Removed")
+        removed = success(description="Removed")
         return self._operation(
             "Remove a prefix declaration of a tenant",
             (HTTPStatus.NO_CONTENT, removed),
-            (*_WRITES, problems.PRECONDITION_REQUIRED),
+            (*WRITES, problems.PRECONDITION_REQUIRED),
             parameters=[EXPECTED_VERSION],
         )
 
