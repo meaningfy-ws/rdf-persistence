@@ -38,10 +38,10 @@ _ACTIONS = {
 }
 
 
-def _reachable(graph: Graph, start: URIRef) -> set[Node]:
-    """``start`` and every subject ``graph`` links to from it, through any chain of objects."""
-    seen: set[Node] = {start}
-    pending: list[Node] = [start]
+def _reachable(graph: Graph, starts: Iterable[URIRef]) -> set[Node]:
+    """``starts`` and every subject ``graph`` links to from them, through any chain of objects."""
+    seen: set[Node] = set(starts)
+    pending: list[Node] = list(seen)
     while pending:
         for obj in graph.objects(pending.pop(), None):
             if isinstance(obj, URIRef | BNode) and obj not in seen:
@@ -126,15 +126,20 @@ class CallerGuard:
         a trusted block, ``graph`` itself is returned. An application guard has no roles: it hides
         every protected slot.
         """
+        return self._without_hidden([root], graph, root)
+
+    def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
+        """As ``visible`` for ``graph`` holding the aggregates ``roots`` of a listing, with the tenant's roles (D-3).
+
+        A listing is not on one aggregate, so no aggregate's roles count. ``graph`` itself comes back
+        when nothing is hidden, there are no slot rules or the task is trusted.
+        """
+        return self._without_hidden(list(roots), graph, None)
+
+    def _without_hidden(self, roots: list[str], graph: Graph, target_iri: str | None) -> Graph:
         if not self._policy.has_slot_rules or self.is_trusted:
             return graph
-        hidden_of: dict[str, frozenset[str]] = {}
-        hidden = set[tuple[Node, Node]]()  # (subject, predicate) pairs of the slots to drop
-        for subject, class_ref in graph.subject_objects(RDF.type):
-            for predicate in hidden_of.setdefault(
-                str(class_ref), self._hidden(str(class_ref), root)
-            ):
-                hidden.add((subject, URIRef(predicate)))
+        hidden = self._hidden_statements(graph, target_iri)
         if not hidden:
             return graph
         kept = Graph(identifier=graph.identifier)
@@ -143,18 +148,45 @@ class CallerGuard:
         for s, p, o in graph:
             if (s, p) not in hidden:
                 kept.add((s, p, o))
-        start = URIRef(root)
-        lost = _reachable(graph, start) - _reachable(kept, start)
+        starts = [URIRef(root) for root in roots]
+        lost = _reachable(graph, starts) - _reachable(kept, starts)
         for subject in lost:
             kept.remove((subject, None, None))
         return kept
+
+    def _hidden_statements(self, graph: Graph, target_iri: str | None) -> set[tuple[Node, Node]]:
+        """The ``(subject, predicate)`` pairs of ``graph`` whose slot the caller may not read."""
+        hidden_of: dict[str, frozenset[str]] = {}
+        hidden = set[tuple[Node, Node]]()
+        for subject, class_ref in graph.subject_objects(RDF.type):
+            for predicate in hidden_of.setdefault(
+                str(class_ref), self._hidden(str(class_ref), target_iri)
+            ):
+                hidden.add((subject, URIRef(predicate)))
+        return hidden
 
     def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
         """Whether ``predicate`` is a protected slot the caller may not read in any of ``class_iris``.
 
         The roles counted are the tenant's, as for a listing: a filter or sort is not on one aggregate.
         """
-        return any(predicate in self._hidden(class_iri) for class_iri in class_iris)
+        return self.refused_slot(predicate, class_iris) is not None
+
+    def refused_slot(self, predicate: str, class_iris: Iterable[str] | None = None) -> str | None:
+        """The name of the protected slot ``predicate`` that the caller may not read, or none.
+
+        ``class_iris`` are the classes asked, or every class with a protected slot when none are given.
+        The roles counted are the tenant's (``refuses_predicate``).
+        """
+        classes = self._policy.classes_with_rules if class_iris is None else class_iris
+        for class_iri in classes:
+            if predicate in self._hidden(class_iri):
+                return self._policy.slot_name(class_iri, predicate)
+        return None
+
+    def protects(self, predicate: str) -> bool:
+        """Whether ``predicate`` is protected in any class, for every caller and trusted or not."""
+        return self._policy.protects(predicate)
 
     def _hidden(self, class_iri: str, target_iri: str | None = None) -> frozenset[str]:
         if self._access is None:

@@ -137,14 +137,35 @@ class AggregateReads:
                 URIRef(iri), self._scope.registry, self._rules.dependent_records, SparqlTerm("")
             ),
         )
-        results = await self._scope.rows(text)
-        return [row_of(r) for r in results]
+        rows = [row_of(r) for r in await self._scope.rows(text)]
+        guard = self._scope.checking
+        if guard is None:
+            return rows
+        classes: dict[str, set[str]] = {}
+        for row in rows:
+            classes.setdefault(row.referrer, set()).add(row.referrer_class)
+        # the predicate is the statement's subject's: the part's class, else the referrer's own
+        return [
+            row
+            for row in rows
+            if not guard.refuses_predicate(
+                [row.subject_class] if row.subject_class else classes[row.referrer], row.predicate
+            )
+        ]
 
     async def root_values(
         self, iri: str, predicates: Sequence[URIRef]
     ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
-        """What the aggregate ``iri`` states of its root with each of ``predicates``."""
-        return await self._root_values(self._scope.graph(iri), iri, predicates)
+        """What the aggregate ``iri`` states of its root with each of ``predicates``.
+
+        Outside a trusted block, a predicate the caller may not read in some class states nothing.
+        """
+        found = await self._root_values(self._scope.graph(iri), iri, predicates)
+        if (guard := self._scope.checking) is not None:
+            for predicate in found:
+                if guard.refused_slot(str(predicate)) is not None:
+                    found[predicate] = set()
+        return found
 
     async def assignees(self, iri: str) -> frozenset[str]:
         """The principals the root ``iri`` is assigned to; the read is checked like any other (D-5)."""
@@ -167,8 +188,13 @@ class AggregateReads:
         return found
 
     async def root_texts(self, iris: Sequence[str], predicate: URIRef) -> dict[str, str]:
-        """The text each of ``iris`` states of its root with ``predicate``."""
+        """The text each of ``iris`` states of its root with ``predicate``.
+
+        Outside a trusted block, a predicate the caller may not read in some class gives no text.
+        """
         if not iris:
+            return {}
+        if (guard := self._scope.checking) is not None and guard.refused_slot(str(predicate)):
             return {}
         pairs = join(
             fragment("($s $g)", s=term(URIRef(i)), g=term(self._scope.graph(i)))

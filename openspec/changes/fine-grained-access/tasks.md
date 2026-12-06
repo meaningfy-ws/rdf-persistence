@@ -112,7 +112,7 @@ override the file lists below where they differ.
   | TC-1.3-6 | a write rule reading b1 in the reader's session | sees `published` (internal read) |
   | TC-1.3-7 | `get_graph` version triple for reader and librarian | equal (DEC-12) |
 
-- [ ] 1.4 Listings, rules and referrers ([D-4](design.md#d-4), DD-4 to DD-6), after 1.3 (DD-7:
+- [x] 1.4 Listings, rules and referrers ([D-4](design.md#d-4), DD-4 to DD-6), after 1.3 (DD-7:
   both edit `scope_guard.py` and `guard.py`). Layer: persistence services (B5's
   `GuardedCatalogue`), collaboration services. Files: `persistence/services/scope_guard.py`
   (`GuardedCatalogue._hiding` refusal; `construct`, `page`, `walk` results through `visible`, which

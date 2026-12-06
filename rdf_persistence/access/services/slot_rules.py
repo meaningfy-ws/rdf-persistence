@@ -86,6 +86,16 @@ class SlotRules:
         """The protected slots of the class ``class_iri``, by predicate IRI; empty when no rule names it."""
         return self._entries.get(class_iri, {})
 
+    @property
+    def class_iris(self) -> frozenset[str]:
+        """The IRIs of every class that has a protected slot, each descendant of a rule's class included."""
+        return frozenset(self._entries)
+
+    def slot_name(self, class_iri: str, predicate: str) -> str | None:
+        """The name the rule gave the protected slot of ``predicate`` in ``class_iri``; none if it is not protected."""
+        access = self._entries.get(class_iri, {}).get(predicate)
+        return None if access is None else access.slot_name
+
     def class_iri(self, class_name: str) -> str:
         """The IRI of the class ``class_name`` of the schema these rules were resolved against."""
         view = self._resolved()

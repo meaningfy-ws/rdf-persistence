@@ -71,7 +71,16 @@ class FakeGuard:
     def visible(self, root: str, graph: Graph) -> Graph:
         return graph
 
+    def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
+        return graph
+
     def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
+        return False
+
+    def refused_slot(self, predicate: str, class_iris: Iterable[str] | None = None) -> str | None:
+        return None
+
+    def protects(self, predicate: str) -> bool:
         return False
 
     def require_listing(self) -> None:

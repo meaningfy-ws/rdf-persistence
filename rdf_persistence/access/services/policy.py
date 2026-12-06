@@ -105,6 +105,19 @@ class AccessPolicy:
         """Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles)."""
         return frozenset(self._slot_rules.protected(class_iri))
 
+    @property
+    def classes_with_rules(self) -> frozenset[str]:
+        """The IRIs of the classes that have a protected slot, descendants of a rule's class included."""
+        return self._slot_rules.class_iris
+
+    def protects(self, predicate: str) -> bool:
+        """Whether ``predicate`` is a protected slot in any class, whoever asks."""
+        return any(predicate in self.protected_predicates(c) for c in self.classes_with_rules)
+
+    def slot_name(self, class_iri: str, predicate: str) -> str | None:
+        """The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected."""
+        return self._slot_rules.slot_name(class_iri, predicate)
+
     def decide(
         self,
         caller: VerifiedCaller,

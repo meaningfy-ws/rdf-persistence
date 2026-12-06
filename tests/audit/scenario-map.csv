@@ -4122,6 +4122,7 @@ tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answe
 tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answer_is_false_and_the_slot_is_still_checked,scenario,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,no caller still refuses an unknown slot,high,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_a_hidden_book_of_another_tenant_does_not_count,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_the_call_changes_nothing_and_asks_the_store_once,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
+tests/unit/collaboration/test_membership_rule_slots.py::test_a_rule_naming_a_protected_slot_is_refused_for_every_writer,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
@@ -4156,6 +4157,9 @@ tests/unit/collaboration/test_referrer_location.py::test_a_root_of_two_classes_l
 tests/unit/collaboration/test_referrer_location.py::test_a_row_of_an_unlocated_class_keeps_its_three_names,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_location.py::test_located_is_the_path_and_id_of_a_served_aggregate_or_none,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_naming.py::test_a_referrer_stored_with_several_types_is_named_once_as_its_most_specific,scenario,rp-reverse-references,A session lists the referrers of a resource,a referrer stored with two types,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_hidden_value_of_the_root_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_label_in_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_referrer_through_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_only_the_assignee_makes_a_move_that_names_a_relation_role,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_the_roles_held_name_the_relation_role_only_for_an_assignee,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_duplicate_key_is_refused,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,a duplicate key is refused,high,marker
@@ -5291,6 +5295,10 @@ tests/unit/persistence/test_fuseki_store.py::test_the_store_closes_its_client,ca
 tests/unit/persistence/test_fuseki_store.py::test_the_store_waits_as_its_http_settings_say,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_update_posts_sparql_update,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store_parity.py::test_every_status_maps_to_the_old_error_with_the_old_text,capability,rp-aggregate-store,,,medium,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_filter_or_sort_on_a_slot_the_caller_may_not_read_is_refused,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_stored_rule_on_a_protected_slot_is_refused_by_find,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_trusted_block_refuses_no_filter,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_the_results_of_a_listing_leave_out_hidden_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_naming_a_graph_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_a_relative_reference_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_an_iri_that_is_not_valid_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker

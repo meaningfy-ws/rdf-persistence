@@ -36,6 +36,12 @@ with_slot_rules(view: SchemaView) -> AccessPolicy
 has_slot_rules  (property)
 # Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
 protected_predicates(class_iri: str) -> frozenset[str]
+# The IRIs of the classes that have a protected slot, descendants of a rule's class included.
+classes_with_rules  (property)
+# Whether ``predicate`` is a protected slot in any class, whoever asks.
+protects(predicate: str) -> bool
+# The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected.
+slot_name(class_iri: str, predicate: str) -> str | None
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
