@@ -182,6 +182,22 @@ def test_a_generated_file_edited_by_hand_is_named_by_the_check(tmp_path: Path) -
 
 
 @pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
+def test_a_wrapper_root_gets_the_files_of_the_module_it_imports(tmp_path: Path) -> None:
+    """The annotations are on the imported module, not on the root."""
+    (tmp_path / "gen").mkdir()
+    converted = HEADER.replace("name: library", "name: converted") + BOTH
+    (tmp_path / "converted.yaml").write_text(converted, encoding="utf-8")
+    wrapper = HEADER.replace("name: library", "name: wrapper")
+    wrapper += "  - converted\n  - rdf_persistence/model/rp_prefixes\n"
+    (tmp_path / "wrapper.yaml").write_text(wrapper, encoding="utf-8")
+    target = GenerationTarget(schema_file="wrapper.yaml", package="app.gen", python="gen")
+    found = format_problems(generate([target], tmp_path, (POLICY_STEP,), check=False))
+    assert found == "", f"the run succeeds: {found}"
+    assert (tmp_path / "gen/wrapper.roles.yaml").is_file(), "the roles file"
+    assert (tmp_path / REVIEW).is_file(), "the workflow file"
+
+
+@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
 def test_a_model_without_the_annotations_writes_no_behaviour_file(tmp_path: Path) -> None:
     """TC-2.2-6."""
     assert _run(_project(tmp_path)) == [], "the run succeeds"

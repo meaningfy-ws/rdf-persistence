@@ -95,6 +95,7 @@
   "PrefixList": "rdf_persistence.collaboration.services.generated.rp_collaboration_services",
   "PrefixTaken": "rdf_persistence.domain.exceptions",
   "Principal": "rdf_persistence.domain.generated.rp_core",
+  "PrincipalIris": "rdf_persistence.access.adapters.ports",
   "Problem": "rdf_persistence.services.generated.service.rp_service",
   "ProblemKind": "rdf_persistence.services.generated.service.rp_service",
   "Prohibition": "rdf_persistence.core.domain.generated.rp_access",

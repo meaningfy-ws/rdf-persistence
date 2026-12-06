@@ -14,10 +14,15 @@ EpochClock = Callable[[], float]
 
 
 class PrincipalPolicy(Protocol):
-    """The part of an IRI policy that shapes a principal."""
+    """The part of an IRI policy that shapes a principal.
+
+    The generated policy leaves the template optional, so the protocol admits ``None``; the effective
+    policy (``Iris.effective_policy``) always fills it with the default, so a verifier never sees
+    ``None`` in practice.
+    """
 
     @property
-    def principal_template(self) -> str: ...
+    def principal_template(self) -> str | None: ...
 
 
 class PrincipalIris(Protocol):

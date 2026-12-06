@@ -1656,7 +1656,7 @@ slots:
     slot_uri: rp:docOfWorkflow
   found:
     title: Found
-    description: Whether a workflow of that name is defined, in the root schema's `rp_workflows` or a deprecated workflow file beside it.
+    description: Whether a workflow of that name is defined, in the `rp_workflows` annotation.
     slot_uri: rp:docFound
     range: boolean
   initial_state:
@@ -2626,9 +2626,9 @@ enums:
         title: Behaviour
         description: >-
           The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document
-          and a list of workflows that the library's models accept, no two workflows of one name, neither
-          annotation on a module that is not the root, and no roles or workflow file of the same kind
-          beside the root schema that the generator did not write.
+          and a list of workflows that the library's models accept, no two workflows of one name, each
+          annotation on one schema only (the root schema, or else one module in its folder), and no roles
+          or workflow file of the same kind beside the root schema that the generator did not write.
         meaning: rp:HardRuleBehaviour
   LockRule:
     title: Lock rule

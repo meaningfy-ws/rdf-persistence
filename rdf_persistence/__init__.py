@@ -136,6 +136,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         JwksSettings,
     )
     from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
+    from rdf_persistence.access.adapters.ports import PrincipalIris
     from rdf_persistence.access.adapters.zitadel import ZitadelIdentity, zitadel_roles_claim
     from rdf_persistence.access.services.access import (
         AccessRules,
@@ -298,6 +299,7 @@ _LAZY_MODULES = {
     **dict.fromkeys(("Contains", "Page"), _PERSISTENCE_MODELS),
     "FusekiStore": "rdf_persistence.persistence.adapters.fuseki",
     "JwksTokenVerifier": f"{_ACCESS_ADAPTERS}.jwks",
+    "PrincipalIris": f"{_ACCESS_ADAPTERS}.ports",
     "S3FileStore": _S3,
     "ZitadelIdentity": f"{_ACCESS_ADAPTERS}.zitadel",
     "zitadel_roles_claim": f"{_ACCESS_ADAPTERS}.zitadel",
@@ -461,6 +463,7 @@ __all__ = [
     "Policy",
     "PolicyDocument",
     "Principal",
+    "PrincipalIris",
     "Problem",
     "ProblemKind",
     "Prohibition",

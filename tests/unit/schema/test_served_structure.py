@@ -22,18 +22,10 @@ def test_the_facade_gives_the_functions_of_served_structure():  # TC-1.4-1
         assert name in rdf_persistence.__all__, f"{name} is public"
 
 
-def test_the_old_import_still_works_and_names_the_new_one():  # TC-1.4-2
-    with pytest.warns(DeprecationWarning) as caught:
-        function = schema_structure.iri_types
-    assert function is served_structure.iri_types, "the same function"
-    assert len(caught) == 1, "one warning"
-    assert "from rdf_persistence import iri_types" in str(caught[0].message), "names the new import"
-    assert caught[0].filename == __file__, "stacklevel points at the importer"
-
-
-def test_another_moved_name_is_an_import_error():  # TC-1.4-3
+@pytest.mark.parametrize("name", ["summary_slots", "iri_types", "aggregate_keys"])
+def test_a_moved_name_is_an_import_error_in_the_old_module(name: str):  # TC-1.4-3
     with pytest.raises(ImportError):
-        exec("from rdf_persistence.schema.services.schema_structure import summary_slots", {})
+        exec(f"from rdf_persistence.schema.services.schema_structure import {name}", {})
 
 
 @pytest.mark.spec(

@@ -317,7 +317,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `SessionInvariants`, so one type holds the four fields.
 - [ ] **B14's shims at the old testkit paths**: removed in B14's next release; stage 1's maps
   name the new paths.
-- [ ] **B10's `__getattr__` shim in `schema_structure.py`**: removed when B10 says.
+- [x] **B10's `__getattr__` shim in `schema_structure.py`**: removed in 0.35.0 by
+  `consumer-upgrade-fixes` task 1.3 (D-4, #869).
 
 ## Roadmap
 

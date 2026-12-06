@@ -1,7 +1,7 @@
 = Your first API
 :description: A tutorial: install the current release, model a book in LinkML, generate its code, then serve it as an HTTP API over in-memory fakes and create and read a book with curl.
 :page-quadrant: tutorial
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 :page-aliases: tutorials/getting-started.adoc
 
 In this tutorial you go from an empty folder to an HTTP API that stores books. In part 1 you
@@ -27,8 +27,7 @@ Make a folder `first-api/`. At the end of the tutorial it holds:
 first-api/                      <- the project folder; run every command here
 ├── pyproject.toml              <- dependencies and the [tool.rp-generate] table (part 1)
 ├── models/
-│   ├── library.yaml            <- the model (part 1)
-│   └── library.roles.yaml      <- what each role may do (part 2)
+│   └── library.yaml            <- the model (part 1), with what each role may do (part 2)
 ├── library/domain/generated/   <- written by rp-generate; never edit it
 ├── migrations/                 <- written by rp-generate: the schema lock
 ├── app.py                      <- the service (part 2)
@@ -110,7 +109,7 @@ The whole file, in order:
 
 [source,yaml]
 ----
-include::example$first-api/models/library.yaml[tags=**]
+include::example$first-api/models/library.yaml[tags=**;!roles]
 ----
 
 NOTE: The toy library keeps these classes in separate files. This example uses one, and so leaves
@@ -150,17 +149,15 @@ You write no `+__init__.py+` for `library/` or `library/domain/`: the generator 
 [#roles]
 === 4. Say what each role may do
 
-Create `models/library.roles.yaml`:
+Add the roles to `models/library.yaml`, as its `rp_policy` annotation:
 
 [source,yaml]
 ----
-include::example$first-api/models/library.roles.yaml[]
+include::example$first-api/models/library.yaml[tag=roles]
 ----
 
-A model on this release puts the roles in the root schema's `rp_policy` annotation instead, and
-`rp-generate` writes the file (xref:howto/access.adoc#define-the-roles[Define the roles],
-xref:howto/workflow.adoc#write-the-workflow[Write the workflow in the schema]); this tutorial keeps
-the hand-written file because it runs against a pinned release.
+Run `rp-generate` again: it writes `library/domain/generated/library.roles.yaml` from the
+annotation (xref:howto/access.adoc#define-the-roles[Define the roles]). Never edit that file.
 
 The service checks every call against these role definitions, so it needs the file to start: the
 `librarian`, held on one library, may read, change, delete and grant access in it.

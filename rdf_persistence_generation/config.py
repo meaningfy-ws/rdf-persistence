@@ -5,7 +5,6 @@ import posixpath
 import tomllib
 from argparse import Namespace
 from importlib import resources
-from importlib.metadata import version
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -77,7 +76,7 @@ def _files_ending(folder: Path, suffix: str) -> list[Path]:
 def workflow_files(schema_path: Path) -> list[Path]:
     """The workflow files of a schema: those beside it, then those under its ``workflows/`` folder (DEC-5).
 
-    Each group is sorted; files only, no recursion.
+    Never read: the ``behaviour`` check refuses the hand-written ones (D-3). Each group is sorted; files only, no recursion.
     """
     folder = schema_path.parent
     return [
@@ -89,22 +88,6 @@ def workflow_files(schema_path: Path) -> list[Path]:
 def roles_files(schema_path: Path) -> list[Path]:
     """The roles files beside a schema, sorted; files only, no recursion (DEC-6)."""
     return _files_ending(schema_path.parent, ROLES_SUFFIX)
-
-
-def removal_version() -> str:
-    """The release that stops reading hand-written behaviour files: the minor after the next one (D-7)."""
-    major, minor, *_ = version("rdf-persistence").split(".")
-    return f"{major}.{int(minor) + 2}.0"
-
-
-def deprecated_files_warning(files: list[str], annotation: str) -> str:
-    """The warning for hand-written behaviour ``files`` that stand in for the root schema's ``annotation`` (D-7)."""
-    names = ", ".join(files)
-    verb = "is" if len(files) == 1 else "are"
-    return (
-        f"rp-generate: deprecated: {names} {verb} hand-written; move it into the root schema as "
-        f"the annotation {annotation}; hand-written files are read until {removal_version()}"
-    )
 
 
 def python_folder(target: GenerationTarget) -> Path:

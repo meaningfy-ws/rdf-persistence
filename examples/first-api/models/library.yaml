@@ -21,6 +21,15 @@ imports:
   - rdf_persistence/model/rp_provenance
 # end::header[]
 
+# tag::roles[]
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+# end::roles[]
+
 classes:
   # tag::book[]
   Book:

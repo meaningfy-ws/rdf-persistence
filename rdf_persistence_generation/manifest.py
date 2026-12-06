@@ -20,8 +20,6 @@ from rdf_persistence_generation.config import (
     GENERATOR_DIR,
     GENERATOR_PACKAGE,
     python_folder,
-    roles_files,
-    workflow_files,
 )
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -129,11 +127,6 @@ def current_inputs(target: GenerationTarget, base: Path) -> list[ManifestEntry]:
     if target.typescript and target.toolkit_typescript:
         schemas.append(METAMODEL)
     files = [f for schema in schemas for f in _schema_files(schema)]
-    if target.docs:  # the docs step reads these beside the schema (D-4, D-9)
-        files += [
-            *workflow_files(base / target.schema_file),
-            *roles_files(base / target.schema_file),
-        ]
     return _entries([*files, *_toolkit_files()], base)
 
 

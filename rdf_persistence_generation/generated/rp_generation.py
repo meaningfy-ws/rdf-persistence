@@ -144,7 +144,7 @@ class HardRule(str, _Enum):
     PROJECT_IRI = "project_iri"
     "One expanded IRI names one element across the targets of a run: two classes or enums, a class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are refused. Checked once over every target\u0027s schemas, technical modules left out."
     BEHAVIOUR = "behaviour"
-    "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, neither annotation on a module that is not the root, and no roles or workflow file of the same kind beside the root schema that the generator did not write."
+    "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, each annotation on one schema only (the root schema, or else one module in its folder), and no roles or workflow file of the same kind beside the root schema that the generator did not write."
 
 
 class LockRule(str, _Enum):
@@ -1086,7 +1086,7 @@ class DocWorkflow(ConfiguredBaseModel):
     "The workflow of a class in a reference fragment; when no workflow file defines it, only its name."
     name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
     iri: _Optional[str] = _Field(default=None, title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
-    found: bool = _Field(default=..., title="Found", description="Whether a workflow of that name is defined, in the root schema\u0027s `rp_workflows` or a deprecated workflow file beside it.")
+    found: bool = _Field(default=..., title="Found", description="Whether a workflow of that name is defined, in the `rp_workflows` annotation.")
     initial_state: _Optional[str] = _Field(default=None, title="Initial state", description="The initial state of a workflow.")
     states: _Optional[list[str]] = _Field(default=None, title="States", description="The states of a workflow, in file order.")
     doc_transitions: _Optional[list[DocTransition]] = _Field(default=None, title="Reference transitions", description="The transitions of a workflow, in file order.")
