@@ -375,6 +375,26 @@ The metamodel class: xref:reference/models.adoc#rp_PolicyDocument[]
 The one policy file an application supplies, the role definitions and the agent ceilings.
 ....
 
+[#api-PrincipalIris]
+==== PrincipalIris
+
+class
+
+[source,python]
+----
+PrincipalIris(*args, **kwargs)
+----
+.Methods
+[source,python]
+----
+principal(issuer: str, sub: str) -> URIRef
+effective_policy  (property)
+----
+
+....
+What the verifier needs of an IRI policy: the principal it mints, and the template it mints by.
+....
+
 [#api-Prohibition]
 ==== Prohibition
 

@@ -120,6 +120,7 @@
 |<<api-PrefixList,`PrefixList`>> |collaboration |class |The prefix declarations of the tenant, ordered by prefix.
 |<<api-PrefixTaken,`PrefixTaken`>> |core |class |A tenant already declares the prefix name that a declaration sends (tenant-prefix-registry D-4).
 |<<api-Principal,`Principal`>> |core |class |A reference to a user account in the identity provider, by IRI only.
+|<<api-PrincipalIris,`PrincipalIris`>> |access |class |What the verifier needs of an IRI policy: the principal it mints, and the template it mints by.
 |<<api-Problem,`Problem`>> |api |class |An RFC 9457 problem detail, the body of every error answer of the service.
 |<<api-ProblemKind,`ProblemKind`>> |api |class |A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
 |<<api-Prohibition,`Prohibition`>> |access |class |The ODRL prohibition that forbids an assignee an action on a target; it wins over any permission.
