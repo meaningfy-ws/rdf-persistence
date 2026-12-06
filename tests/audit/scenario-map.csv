@@ -2767,6 +2767,7 @@ tests/unit/api/test_openapi.py::test_a_problem_response_is_an_rfc_9457_problem_w
 tests/unit/api/test_openapi.py::test_a_read_answers_every_representation_and_the_version,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_read_documents_the_allowed_actions_header,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
 tests/unit/api/test_openapi.py::test_a_registered_refusal_problem_is_a_component,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
+tests/unit/api/test_openapi.py::test_a_route_that_checks_each_change_says_who_it_admits,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_route_without_subclasses_names_its_class_alone,scenario,rp-service-api,A route serves its class's subclasses as themselves,the OpenAPI lists the family,high,marker
 tests/unit/api/test_openapi.py::test_a_write_that_a_unique_key_can_refuse_lists_the_key_conflict,requirement,rp-service-api,A key clash is a problem of its own type,,high,marker
 tests/unit/api/test_openapi.py::test_an_aggregate_listing_describes_its_path_filters_and_no_other_operation_does,requirement,rp-service-api,A listing filters through references,,high,marker
