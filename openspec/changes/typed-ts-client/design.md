@@ -547,6 +547,22 @@ contract, and TC-1.4c-2 holds the fields.
 scenarios (version rules, refusals, five books in pages of two, files, dumps, assignees, comments);
 every stage 1 scenario has its test. The check passes at stage 2's close.
 
+### Stage 2 split (2026-12-06)
+
+- **DD-10 (owner, 2026-12-06; amends D-9 and tasks.md § 2):** stage 2 splits in two. The owner
+  made B7 the priority ("Prioritise b7 ASAP") and, on the coordinator's recommendation to split
+  it, answered "Yes please". **Stage 2a**, now, against the routes `develop` holds: task 2.1 (the
+  server and the run), task 2.2 (problems and paging) and the parts of task 2.4 that describe no
+  family of B6. **Stage 2b**, after B6 stage 5 merges: task 2.0's B6 checks (the upload, content,
+  dump and restore bodies, RISK-4; DD-3's assignable review and `tenant_restorer_roles`; DD-2's
+  search), task 2.3, the rest of task 2.4 and task 2.5. What follows from the split, decided by
+  the lead: 2.1's fixture serves `owner` and `other` in 2a and gains DD-3's test-only
+  configuration (`commenter`, the assignable review, the `restorer` caller) in 2b, where the
+  families that need it run; at 2a's close `make check-map CHANGE=typed-ts-client` still lists the
+  four scenarios of B6's families (a file round trip, a dump restored, assignees, a comment), and
+  passes at 2b's close. Reason: 2.1, 2.2 and most of 2.4 need no route of B6, so the client is
+  proved against the served toy while B6 stages 3 to 5 run.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

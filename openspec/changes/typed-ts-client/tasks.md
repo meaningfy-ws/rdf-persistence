@@ -1,4 +1,4 @@
-> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check and DD-5 to DD-9 of stage 1 ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review. Decisions: DEC-1 to DEC-10 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-9 ([design.md#decisions](design.md#decisions)), DD-1 to DD-4 of the 2026-12-06 re-check DD-5 to DD-9 of stage 1 and DD-10, stage 2's split ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-B7-1 to Q-B7-5 answered by the developer, (a) each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`; task gate
@@ -200,25 +200,27 @@ beside it). Wave C: 1.4. Wave D: 1.5.
 
 ## 2. Stage 2: proved against the served toy, and the docs
 
-Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files). Wave D: 2.4.
+Split in two stages, one PR each ([DD-10](design.md#stage-2-split-2026-12-06), owner,
+2026-12-06): 2a now, against the routes `develop` holds; 2b after B6 stage 5 merges. Task ids kept;
+2.4 splits into 2.4a and 2.4b; 2a has its own start (2.0a) and close (2.5a).
 
-- [ ] 2.0 Stage 2 start (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
-  DD-2, DD-3): confirm B6 stage 5 is on `develop`; read the merged golden
-  document's upload (`POST` on a file class), content read, content replace (`PUT {member}/content`:
-  which parts its body names; B6's design routes it through the create's upload, so `document` is
-  expected, D-3, DD-4), dump and restore operations and the comment and assignee bodies; amend D-3's
-  `upload`/`bytesBody` and D-6 where they differ (RISK-4); for DD-3, confirm B6 mounts `PUT
-  …/assignees` for a book once the review workflow is loaded assignable
-  (`assignees_world.assignable_review()`), and whether B6 stage 5 gave `ToyService` a
-  `tenant_restorer_roles` keyword; for DD-2, whether search is on `develop` (then
-  `search.test.ts` joins 2.3); refresh the golden-driven `paths.ts` (`make typecheck-client`).
-  Accept: D-3, D-6, D-7 match `develop`.
+### Stage 2a: the server, problems and paging, the docs
+
+Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wave D: 2.5a.
+
+- [ ] 2.0a Stage 2a start (lead; [D-7](design.md#d-7), DD-2, DD-10): worktree
+  `.worktrees/typed-ts-client-2a` off `develop`, `make install`; the reindex slot from the
+  coordinator, `make reindex`; GitNexus impact on what 2a touches; refresh the golden-driven
+  `paths.ts` (`make typecheck-client`); DD-2: search not on `develop` (no `SearchPage` in the
+  golden), so `search.test.ts` stays a 2b condition. Accept: D-6's 2a rows and D-7 match
+  `develop`; a HIGH or CRITICAL impact goes to the developer.
 
 - [ ] 2.1 The server and the run ([D-7](design.md#d-7), DEC-7). Layer: tests. Files:
   `pyproject.toml` (`uvicorn` in the dev group; the lead locks and syncs);
-  `tests/integration/client/conftest.py` (the loopback server fixture of D-7, the three callers'
-  tokens, the test-only `rules=`, `workflows=` and `tenant_restorer_roles` of DD-3);
-  `tests/toy_service.py` only if B6 stage 5 gave it no `tenant_restorer_roles` keyword; `tests/integration/client/test_typescript_client.py` gains
+  `tests/integration/client/conftest.py` (the loopback server fixture of D-7 and the callers'
+  tokens: `owner` and `other` in 2a; DD-3's test-only `rules=`, `workflows=`,
+  `tenant_restorer_roles` and the `restorer` caller join in 2b, task 2.3, DD-10);
+  `tests/integration/client/test_typescript_client.py` gains
   `test_the_client_runs_against_the_toy` (compiles with `tsc -p tests/client/tsconfig.json` to
   `tests/client/out/`, runs `node --test tests/client/out/client/run/` with `RP_BASE_URL` and
   `RP_TOKENS`, prints the output on failure); `tests/client/run/aggregates.test.ts`. Test first:
@@ -244,9 +246,51 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   | TC-2.2-6 | five books, `pages` with `limit=2` | yields 2, 2, 1 items; the five ids once each |
   | TC-2.2-7 | `pages` over a listing filtered `genre=FICTION` (two of five) | one page of 2 |
 
+- [ ] 2.4a Docs, but for B6's families ([D-8](design.md#d-8); stage 1's review W-4 and S-6;
+  DD-10). From stage 1: `architecture/generation.adoc` (`:312` the TypeScript step row: the
+  one-value literal and `rp_client.ts`; `:319` `components.py`: `Any` unconstrained, a required
+  bookkeeping slot shown, abstract components open; the three refusals of D-2 in the list of
+  configuration refusals; move `:page-checked:`), and the description of the `version` slot in
+  `rdf_persistence/model/rp_core.yaml:182-183` ("no domain class carries it" is no longer true of
+  the served `PrefixEntry`; the lead runs `make generate`). Why: stage 1 changed what both
+  describe (DD-9). Layer: docs. Files: new `docs/modules/ROOT/pages/howto/typescript-client.adoc`
+  (D-1's pipeline, a create-read-replace, a refusal, a page loop, the CI freshness line; the upload
+  waits for 2.4b), `reference/typescript.adoc` (the types, `rp_service.ts`, `rp_client.ts` export
+  by export as D-3, the key); `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`;
+  `develop/testing.adoc` (the run of D-7, where 1.4b's text does not cover it); the nav;
+  CHANGELOG. New pages carry `:page-quadrant:` and `:page-checked:`; edited pages move
+  `:page-checked:`. Accept: `make check-docs` green; every snippet's calls exist in the toy's
+  `paths.ts` (the how-to's code is a tagged region of `tests/client/types/misuse.ts`'s correct
+  half, included, not copied).
+
+- [ ] 2.5a Stage 2a close (lead; [D-7](design.md#d-7), DD-10): rebase on `develop` (P-0050), `make
+  typecheck-client` after B6 stage 3 if it merged; `make check-all`; `openspec validate
+  typed-ts-client --strict`; `make scenario-map` and `make check-map CHANGE=typed-ts-client`, whose
+  only untested ADDED scenarios are the four of B6's families (DD-10); handover.md for 2b; PR.
+
+### Stage 2b: B6's families, after B6 stage 5
+
+Wave A: 2.0. Wave B: 2.3. Wave C: 2.4b. Wave D: 2.5.
+
+- [ ] 2.0 Stage 2b start (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
+  DD-2, DD-3): confirm B6 stage 5 is on `develop`; read the merged golden
+  document's upload (`POST` on a file class), content read, content replace (`PUT {member}/content`:
+  which parts its body names; B6's design routes it through the create's upload, so `document` is
+  expected, D-3, DD-4), dump and restore operations and the comment and assignee bodies; amend D-3's
+  `upload`/`bytesBody` and D-6 where they differ (RISK-4); for DD-3, confirm B6 mounts `PUT
+  …/assignees` for a book once the review workflow is loaded assignable
+  (`assignees_world.assignable_review()`), and whether B6 stage 5 gave `ToyService` a
+  `tenant_restorer_roles` keyword; for DD-2, whether search is on `develop` (then
+  `search.test.ts` joins 2.3); refresh the golden-driven `paths.ts` (`make typecheck-client`).
+  Accept: D-3, D-6, D-7 match `develop`.
+
 - [ ] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
   Files: `tests/client/run/{discussion, assignees, files, tenant-dump}.test.ts`, and
-  `search.test.ts` when search is on `develop` (DD-2). Accept: table green.
+  `search.test.ts` when search is on `develop` (DD-2); `tests/integration/client/conftest.py`
+  gains DD-3's test-only `rules=` (`commenter`), `workflows=` (the assignable review),
+  `tenant_restorer_roles=["restorer"]` and the `restorer` caller in `RP_TOKENS` (DD-10);
+  `tests/toy_service.py` only if B6 stage 5 gave it no `tenant_restorer_roles` keyword. Accept:
+  table green.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -258,19 +302,13 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
   | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
   | TC-2.3-7 | only when search is on `develop` (DD-2): three matching books, search with `limit=2`, then with `offset` the first page's `next_offset` | pages of 2 and 1; no `next_offset` on the last |
 
-- [ ] 2.4 Docs ([D-8](design.md#d-8); stage 1's review W-4 and S-6). Also, from stage 1:
-  `architecture/generation.adoc` (`:312` the TypeScript step row: the one-value literal and
-  `rp_client.ts`; `:319` `components.py`: `Any` unconstrained, a required bookkeeping slot shown,
-  abstract components open; move `:page-checked:`), and the description of the `version` slot in
-  `rdf_persistence/model/rp_core.yaml:182-183` ("no domain class carries it" is no longer true of
-  the served `PrefixEntry`; `make generate`). Why: stage 1 changed what both describe (DD-9). Layer: docs. Files: new
-  `docs/modules/ROOT/pages/howto/typescript-client.adoc`, `reference/typescript.adoc`;
-  `questions.adoc`; `howto/generate.adoc`; `architecture/api.adoc`; the nav; CHANGELOG. New pages
-  carry `:page-quadrant:` and `:page-checked:`; edited pages move `:page-checked:`. Accept: `make
-  check-docs` green; every snippet's calls exist in the toy's `paths.ts` (the how-to's code is a
-  tagged region of `tests/client/types/misuse.ts`'s correct half, included, not copied).
+- [ ] 2.4b Docs of B6's families ([D-8](design.md#d-8), DD-10). Layer: docs. Files:
+  `howto/typescript-client.adoc` gains the upload (D-8) as task 2.0 read the bodies;
+  `reference/typescript.adoc`'s `upload` and `bytesBody` rows follow any amendment of D-3 at task
+  2.0; CHANGELOG if either changed. Edited pages move `:page-checked:`. Accept: `make check-docs`
+  green; the upload snippet's calls exist in the toy's `paths.ts`.
 
-- [ ] 2.5 Stage close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
+- [ ] 2.5 Stage 2b close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
   `openspec validate typed-ts-client --strict`; `make scenario-map` and `make check-map
   CHANGE=typed-ts-client` (every ADDED scenario); the consumer trace (D-12): one
   line in the PR body for the first consumer's change to name `typed-ts-client`; PR.
@@ -294,7 +332,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [ ] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.4b · [ ] 2.5
 
 ## Verification
 
