@@ -530,6 +530,12 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
   (resolves with `SlotRules.of`, refuses at that call, returns a new policy as `with_iris` does),
   unit-tested; the one-line call in `kit_wiring.py` lands with 1.3, which already edits `api/`
   after B6 stage 3. Until then a policy built by the kit has no slot rules (`SlotRules.any` false).
+- **DD-11 (tasks) 1.3 in two parts, one PR.** To use the wait for B6 stage 3 and #862: **1.3a**
+  (now) adds `visible` and `refuses_predicate` to the port and `CallerGuard`, the façade's filtered
+  `get_graph`, `stored_graph`, and re-points the collaboration callers; **1.4** follows 1.3a;
+  **1.3b** (after the coordinator's notice) re-points the `api/` and `mapper.py` callers and adds
+  the `kit_wiring.py` call (DD-10). The stage's PR holds all three, so `develop` never has the
+  filter without every internal read re-pointed (DD-3 holds).
 - **DD-9 (stage 1) Tester.** The PLAN has no `## Invariants`; stage 1 is a security boundary
   (RISK-3), so the lead asks for the adversarial tester once, right after task 1.3's commit
   (riskiest: 1.3, the read filter every surface relies on).
