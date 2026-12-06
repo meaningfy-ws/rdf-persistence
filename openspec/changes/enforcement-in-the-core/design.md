@@ -753,6 +753,24 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   the stage CRITICAL (167 symbols, 299 flows: every read, listing, commit and move route), which is
   the stage's intent (D-4: the check sits under every surface); the full gates cover those flows,
   so the lead proceeds and reports it to the owner rather than asking (DD-33).
+- **DD-38 Stage 3's review and the epic-end review, triaged** (lead, under DD-33, 2026-12-06).
+  Results: `L1,L2 critical=0 warning=4 suggestion=3`; `L3,L4,L5 critical=0 warning=6
+  suggestion=11`; `epic-end L1,L2 critical=0 warning=4 suggestion=3`. No Critical, but the lead
+  accepts into the fix pass what bears on the epic's risk or is cheap and real:
+  `require_principal` takes `agent` as a required keyword (both runs and the epic-end review: a
+  forgotten agent fell back to the user's full rights, RISK-10), so stage 3 is breaking; `held`
+  answers an application guard instead of asserting; the event-stream revoke gets a positive
+  control, the observer pin a refusal, the e2e test restores Zitadel's impersonation setting;
+  the docs' old `require_principal` examples, the tenant `Held-Roles` claim and the Zitadel steps;
+  the delta gains tenant creation bounded by the ceiling (#855) and the ceiling tests the rows a
+  mutation of `_ceiling_allows` survived; a token without `act` carries no ceiling (docs).
+  Under the floor: L1-W1 (re-pointing a part at a whole the caller may delete launders the part's
+  delete; needs `modify` on the part, follows DEC-2; to `fine-grained-access`); the assignee test
+  in three places (`relations_for`, follow-up) and `Collaboration.roles_held` beside `held`;
+  `kit.rules` and `AccessPolicy.rules` still hand out the ceiling-free API (follow-up: narrow
+  them or add `decide_verb`); no contract for "never `kit.session` for a caller"; L23-S5 (three
+  copies of Prohibition matching); `test_assignee_condition`'s per-step event loops; naming and
+  sentinel-timeout suggestions; no route-level pin for an agent creating a tenant.
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.

@@ -17,6 +17,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   only at the route. REST answers are unchanged. Below REST:
   - `Session.find`, listings and lookups through a caller's session leave out what a Prohibition
     of `read` hides, before paging;
+  - a listing or a lookup by text through a caller's session is refused with `Forbidden` when the
+    caller may not read the tenant; a listing that names its IRIs keeps those the caller may read
+    (DD-36);
   - a message-bus command handler acting for a caller cannot write what the caller may not
     (`Work.session`, `Work.unit_of_work` are the caller's checked session); observers keep today's
     reach;
@@ -28,7 +31,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rdf_persistence.api.services.aggregates.Aggregates`, `create`, `replace`, `remove`,
   `write_all` and `read`, and `remove_with_files` (`api/services/file_removal.py`, and
   `ServiceKit.remove_with_files`), replace `may_read: Callable[[str], bool] | None` with
-  `guard: ScopeGuard | None`. Migration: pass `guard=kit.guard(caller, access)` where you passed
+  a required `guard: ScopeGuard` (`ServiceKit.remove_with_files` keeps `guard=None`, system reach).
+  Migration: pass `guard=kit.guard(caller, access)` where you passed
   `may_read=kit.readable_by(caller, access)`.
 - **`AccessPolicy` takes its rules** (stage 2, DD-21). `AccessPolicy(document, iris)` is now
   `AccessPolicy.from_document(document, iris)`; `AccessPolicy(rules, ceilings)` takes an
