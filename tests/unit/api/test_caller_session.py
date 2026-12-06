@@ -85,11 +85,17 @@ async def test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book(librar
             await session.get_graph(scene.book_iri)
 
 
-async def test_tc245_the_listing_route_answers_what_the_caller_may_read(library) -> None:
+def reaches_of(spans) -> list[str]:
+    """The ``rp.access.reach`` values of the spans finished so far."""
+    return [s.attributes["rp.access.reach"] for s in spans() if "rp.access.reach" in s.attributes]
+
+
+async def test_tc245_the_listing_route_answers_what_the_caller_may_read(library, spans) -> None:
     scene, _, readable = library
     listed = await scene.http.get(f"{scene.tenant}/books", headers=scene.headers("ada"))
     assert listed.status_code == 200, listed.text
     assert sorted(item["id"] for item in listed.json()["items"]) == readable, "b2 and b3 only"
+    assert "caller" in reaches_of(spans), "the route read through the caller's checked session"
 
 
 @pytest.fixture
@@ -108,7 +114,7 @@ async def streams() -> AsyncIterator[set[asyncio.Task]]:
 
 
 async def test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book(
-    scene: Scene, fast: str, streams: set[asyncio.Task]
+    scene: Scene, fast: str, streams: set[asyncio.Task], spans
 ) -> None:
     kit = scene.service.kit
     await kit.relay.run_once()
@@ -123,6 +129,7 @@ async def test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book(
             made = [iri for iri, _ in await session.pending_activities()]
     await kit.relay.run_once()
     anchor, *after = made
+    before = reaches_of(spans).count("caller")  # the puts above also ran in checked sessions
     carol = opening(streams, scene, "carol", events=1, **{"Last-Event-ID": anchor})
     await listening(kit.hub, scene.tenant_iri)
     opened = await asyncio.wait_for(carol, FOLLOW_TIMEOUT)
@@ -131,6 +138,9 @@ async def test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book(
         for event in opened.events
     ]
     assert after, "commits came after the anchor"
+    assert reaches_of(spans).count("caller") > before, (
+        "the replay opened the caller's checked session"
+    )
     assert entities == [[emma_iri]], (
         "the replay holds the visible book's event, not the hidden one's"
     )

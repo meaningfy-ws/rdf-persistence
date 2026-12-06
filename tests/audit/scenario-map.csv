@@ -4667,7 +4667,7 @@ tests/unit/iris/test_wrappers_removed.py::test_a_removed_wrapper_is_no_longer_in
 tests/unit/messaging/test_checked_bus.py::test_a_verb_writes_in_its_trusted_block_and_the_session_does_not,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
 tests/unit/messaging/test_checked_bus.py::test_tc241_a_handler_run_for_a_reader_cannot_add_a_book,scenario,rp-access,Access is checked below every surface,a handler acting for a reader cannot create,high,marker
 tests/unit/messaging/test_checked_bus.py::test_tc244_an_observer_writes_after_a_comment_the_caller_may_make,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
-tests/unit/messaging/test_checked_bus.py::test_the_release_of_unreadable_assignees_opens_no_trusted_block,scenario,rp-access,Access is checked below every surface,system reach,high,marker
+tests/unit/messaging/test_checked_bus.py::test_the_release_of_unreadable_assignees_opens_no_trusted_block,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_an_observer_sends_runs_after_the_handler_returned,requirement,rp-messages,Messages raised while handling stay bounded,,high,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_gets_a_fresh_urn_uuid_id,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_that_sends_itself_again_stops_at_the_limit,scenario,rp-messages,Messages raised while handling stay bounded,a loop,high,marker

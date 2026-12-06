@@ -186,8 +186,10 @@ class SpyGuard(CallerGuard):
         return super().trusted(verb)
 
 
-@pytest.mark.spec("rp-access", "Access is checked below every surface", "system reach")
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
 async def test_the_release_of_unreadable_assignees_opens_no_trusted_block(world) -> None:
+    """A guarded session releases through its own rule and opens no block. It does not prove the kit's
+    system reach: ``ServiceKit.release_assignees`` needs a built kit, which is not a unit test."""
     made, store = world
     async with fake_session(store, tenant_iri=TENANT) as system:
         await replace(system, a_book(frozenset({NOBODY})), allowing=frozenset({NOBODY}))
@@ -214,4 +216,4 @@ async def test_the_release_of_unreadable_assignees_opens_no_trusted_block(world)
 
     async with fake_session(store, tenant_iri=TENANT) as system:
         assert await assignees_of(system) == frozenset(), "the assignee who cannot read is released"
-    assert getattr(guard, "opened", []) == [], "the release is system reach: no trusted block"
+    assert getattr(guard, "opened", []) == [], "the release opens no trusted block"

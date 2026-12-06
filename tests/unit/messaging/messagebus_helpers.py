@@ -55,7 +55,7 @@ class ShelvedReplace(Replace):
 
 def fakes() -> tuple[SimpleNamespace, SimpleNamespace]:
     """A session and a collaboration that holds it."""
-    session = SimpleNamespace(name="session")
+    session = SimpleNamespace(name="session", guard=None)
     return session, SimpleNamespace(name="collaboration", session=session)
 
 

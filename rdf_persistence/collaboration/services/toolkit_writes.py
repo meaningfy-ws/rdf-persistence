@@ -33,7 +33,7 @@ def mint_iri(cls: ClassDefinition, iris: Iris, tenant: str) -> str:
 
 def trusted(session: Session, verb: str) -> AbstractContextManager[None]:
     """The block named ``verb`` of the session's guard, or none for a session with no guard."""
-    guard = getattr(session, "guard", None)  # the bus's tests publish with a stand-in for a session
+    guard = session.guard
     return nullcontext() if guard is None else guard.trusted(verb)
 
 
