@@ -66,6 +66,20 @@ MARK_ACTIVITY = (
 _OF_ENTITY = "?activity $generation ?of_part . ?of_part $p_entity $entity ."
 
 
+def _grouped(
+    rows: list[ResultRow], mark: str | None = None
+) -> tuple[dict[str, Graph], dict[str, object]]:
+    """The rows' triples ``(s, p, o)`` per ``activity``, and the value of each activity's column
+    ``mark`` (none when ``mark`` is none)."""
+    graphs: dict[str, Graph] = {}
+    marks: dict[str, object] = {}
+    for row in rows:
+        graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
+        if mark is not None:
+            marks[str(row.activity)] = Literal(row[mark]).toPython()
+    return graphs, marks
+
+
 def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
     """Total sort key of a pending mark: a zoned time by its value, any other mark (a string, a
     naive time) after every valid one, so one bad mark never stalls the relay of a database."""
@@ -105,10 +119,7 @@ class Outbox:
             invalidation=term(v.HAS_INVALIDATION),
             plumbing=term_list(v.RELAY_PLUMBING),
         )
-        graphs: dict[str, Graph] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
+        graphs, _ = _grouped(await self._scope.rows(text))
         return graphs
 
     async def pending_activities(self) -> list[tuple[str, Graph]]:
@@ -121,12 +132,7 @@ class Outbox:
             invalidation=term(v.HAS_INVALIDATION),
             plumbing=term_list(v.RELAY_PLUMBING),
         )
-        graphs: dict[str, Graph] = {}
-        since: dict[str, object] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
-                since[str(row.activity)] = Literal(row.since).toPython()
+        graphs, since = _grouped(await self._scope.rows(text), "since")
         return [(iri, graphs[iri]) for iri in sorted(graphs, key=lambda i: _mark_key(since[i], i))]
 
     async def relayed_since(
@@ -136,7 +142,7 @@ class Outbox:
         named = URIRef(iri)
         marks = [
             Literal(row.at).toPython()
-            for row in await self._scope.query(
+            for row in await self._scope.rows(
                 fill(
                     READ_RELAYED_AT,
                     provenance=term(self._scope.provenance),
@@ -144,7 +150,6 @@ class Outbox:
                     relayed_at=term(v.RELAYED_AT),
                 ),
             )
-            if isinstance(row, ResultRow)
         ]
         at = marks[0] if marks else None
         if not isinstance(at, datetime) or at.tzinfo is None or at < now - window:
@@ -159,12 +164,7 @@ class Outbox:
             invalidation=term(v.HAS_INVALIDATION),
             plumbing=term_list(v.RELAY_PLUMBING),
         )
-        graphs: dict[str, Graph] = {}
-        relayed: dict[str, object] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
-                relayed[str(row.activity)] = Literal(row.at).toPython()
+        graphs, relayed = _grouped(await self._scope.rows(text), "at")
         return [(i, graphs[i]) for i in sorted(graphs, key=lambda i: _mark_key(relayed[i], i))]
 
     async def mark_relayed(self, iri: str) -> None:

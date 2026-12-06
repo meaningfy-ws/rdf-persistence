@@ -9,7 +9,6 @@ from typing import cast
 
 from pydantic import BaseModel
 from rdflib import BNode, Graph, Literal, URIRef
-from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
@@ -17,6 +16,7 @@ from rdf_persistence.core.domain.generated.rp_core import KeyDuplicate, Registry
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     fill,
+    fill_terms,
     fragment,
     join,
     term,
@@ -162,9 +162,8 @@ class AggregateReads:
             predicates=term_list(list(predicates)),
         )
         found: dict[URIRef, set[URIRef | Literal | BNode]] = {p: set() for p in predicates}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                found[cast(URIRef, row.p)].add(cast(URIRef | Literal | BNode, row.o))
+        for row in await self._scope.rows(text):
+            found[cast(URIRef, row.p)].add(cast(URIRef | Literal | BNode, row.o))
         return found
 
     async def root_texts(self, iris: Sequence[str], predicate: URIRef) -> dict[str, str]:
@@ -177,8 +176,8 @@ class AggregateReads:
         )
         text = fill(READ_ROOT_TEXTS, pairs=pairs, predicate=term(predicate))
         found: dict[str, str] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow) and isinstance(row.o, Literal):
+        for row in await self._scope.rows(text):
+            if isinstance(row.o, Literal):
                 value = str(row.o)
                 key = str(row.s)
                 found[key] = min(value, found.get(key, value))
@@ -192,12 +191,10 @@ class AggregateReads:
         """The IRI, types and version of each of ``iris`` that is a registered aggregate."""
         if not iris:
             return []
-        text = fill(
+        text = fill_terms(
             READ_HEADS,
-            registry=term(self._scope.registry),
-            p_kind=term(v.REGISTRY_KIND),
+            v.registry_terms(self._scope.registry),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
             p_version=term(v.VERSION),
             members=join(term(URIRef(i)) for i in iris),
         )
@@ -217,19 +214,17 @@ class AggregateReads:
         self, predicate: URIRef, obj: URIRef | Literal | None = None
     ) -> dict[str, Graph]:
         """The stored triples of each registered aggregate whose root has ``predicate``."""
-        text = fill(
+        text = fill_terms(
             READ_GRAPHS_WITH,
-            registry=term(self._scope.registry),
-            p_kind=term(v.REGISTRY_KIND),
+            v.registry_terms(self._scope.registry),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
             predicate=term(predicate),
             object=SparqlTerm("?any") if obj is None else term(obj),
         )
         guard = self._scope.checking
         graphs: dict[str, Graph] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow) and (guard is None or guard.may_read(str(row.root))):
+        for row in await self._scope.rows(text):
+            if guard is None or guard.may_read(str(row.root)):
                 graphs.setdefault(str(row.root), Graph()).add((row.s, row.p, row.o))
         return graphs
 

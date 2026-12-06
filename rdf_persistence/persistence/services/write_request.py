@@ -100,7 +100,6 @@ WHERE {{ {MARKED}
 """
 # What the transaction wrote, in one ASK (PD-3), and which graph holds what, for the diagnosis (PD-4).
 CONFIRM = "ASK { $patterns }"
-HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
 # The same as a guard of a transaction: its variables carry $n, the guard's index in the transaction,
 # so the guards never join.
 PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"

@@ -61,7 +61,7 @@ class CommitRefusals:
         """An add or replace of this commit that names a removed root of a refusing class is refused
         before anything is sent (PD-5); the types are read only when there is such a link."""
         removals = self._rules.removals
-        removed = set(self._ledger.removed_graphs().values())
+        removed = self._ledger.removed
         named = sorted({target for target, _ in self._ledger.links if target in removed})
         if not named or removals is None:  # links are kept only with removals
             return
@@ -80,7 +80,7 @@ class CommitRefusals:
         Raises:
             Conflict: Naming the record and the removed root.
         """
-        removed = set(self._ledger.removed_graphs().values())
+        removed = self._ledger.removed
         pairs = self._rules.dependent_records
         if not removed or not pairs:
             return
@@ -104,7 +104,7 @@ class CommitRefusals:
         removals = self._rules.removals
         if removals is None or not removals.refusing:
             return None
-        removed = set(self._ledger.removed_graphs().values())
+        removed = self._ledger.removed
         referenced: dict[str, list[ReferrerRow]] = {}
         for root in await self._refusing_among(sorted(removed)):
             rows = [r for r in await self._reads.referrer_rows(root) if r.referrer not in removed]
@@ -159,7 +159,7 @@ class CommitRefusals:
                 reasons[root] = reason
         for graph, root in self._ledger.required.items():
             if found.get(graph) is None:
-                reasons[root] = f"{root} was removed by someone else since it was read"
+                reasons[root] = changed_text(root, None)
         for graph, (root, version) in self._ledger.relied.items():
             if (now := found.get(graph)) != version:
                 reasons[root] = changed_text(root, now)
