@@ -584,6 +584,17 @@ every stage 1 scenario has its test. The check passes at stage 2's close.
   direct callers), read-only in 2a, so nothing went to the owner; a 2b edit of it (the
   `tenant_restorer_roles` keyword) goes to the owner first.
 
+### Stage 2a gate findings (lead, 2026-12-06)
+
+- **G-11 (stale golden, from 2.4a):** `make check-all` on `452327665`, rebased onto `a9c5299ae`
+  (752 s): 1 failed, 11892 passed. `test_openapi_served.py::test_the_document_equals_the_golden_file`:
+  the served `PrefixEntry` shows the `version` slot (DD-9), whose description task 2.4a changed;
+  the served goldens kept the old text (the 2.4a brief named `make generate`, not the served
+  goldens). Fixed by `make refresh-served-golden`, its diff that one description in
+  `openapi.json` and `served_typescript/rp_service.ts`. An earlier run stopped at `check-example`:
+  the toy-library example's lock records this package's dev group, so 2.1's `uvicorn` staled it
+  (fixed by `uv lock --directory examples/toy-library`, as `make lock` does).
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each

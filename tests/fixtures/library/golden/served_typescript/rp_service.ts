@@ -564,7 +564,7 @@ export interface PrefixEntry {
   prefix_name: string;
   /** The namespace IRI a prefix stands for. */
   namespace_iri: string;
-  /** The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it. */
+  /** The version token of an aggregate, stated about its graph IRI. The session writes it. A class that requires it (such as the prefix entry) shows it in the served API. */
   version: string;
 }
 
