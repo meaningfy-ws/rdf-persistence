@@ -10,6 +10,17 @@ export type IdKind =
   /** Characters drawn at random from an alphabet. */
   | "random";
 
+/** What one commit does to one aggregate. */
+export type ChangeKind =
+  /** The aggregate is new. */
+  | "created"
+  /** The aggregate's stored graph is replaced. */
+  | "replaced"
+  /** The aggregate is removed. */
+  | "removed"
+  /** The aggregate is removed because the whole it depends on is; the whole's right covers it. */
+  | "cascaded";
+
 /** What a page shows of each aggregate it lists. */
 export type ListProjection =
   /** The aggregate's full body. */
@@ -301,6 +312,14 @@ export interface AggregateHead {
   head_types: string[];
   /** The version token of the stored aggregate's graph. */
   head_version: string;
+}
+
+/** What one commit does to one aggregate, as the session's guard is asked about it before the commit is sent; held for one call, not stored. */
+export interface CommitChange {
+  /** The IRI of the aggregate the commit changes. */
+  root: string;
+  /** What the commit does to the aggregate. */
+  kind: ChangeKind;
 }
 
 /** One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes. */
