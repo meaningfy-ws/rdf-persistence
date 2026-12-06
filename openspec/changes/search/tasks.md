@@ -52,7 +52,7 @@ review set and the checker; GitNexus `detect_changes`; PR into `develop`.
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-22 and Q-B13-1 to Q-B13-4 in `inputs/qa.md`: option (a)
   each, 2026-12-05; folded in by the planner, no re-plan needed.
-- [ ] 0.3 With B5 done (`enforcement-in-the-core` archived or its stage 3 merged), at stage 1's
+- [x] 0.3 With B5 done (`enforcement-in-the-core` archived or its stage 3 merged), at stage 1's
   start (lead): `git log` since `0353cee86` on `kit.py`, `router.py`, `openapi.py`,
   `catalogue_routes.py`, `catalogue_openapi.py`, `scope_guard.py`, `lookup.py`,
   `served_structure.py`, `schema_structure.py`, `policy.py`. Each one changed: re-read its symbols
@@ -237,7 +237,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

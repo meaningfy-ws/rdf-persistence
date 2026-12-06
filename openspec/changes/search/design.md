@@ -371,3 +371,9 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   optional: D-5 copies `Lookups.plan`. (5) `FakeStore` is in `fake_store.py`, `sent` in
   `fake_instruments.py` (D-7). (6) Line anchors re-read. DEC-9's `caller_session` holds: the kit
   makes its two calls itself, as `lookup` does (D-6).
+- **DD-2 Task 0.3 at stage 1's start** (lead, 2026-12-06, `develop` at `31bbfa702`). Since
+  `0353cee86` only B5 stage 3 touched the listed files: `kit.py` (`tenant_access` callers and the
+  job ceiling, `76c02f1f5`, `379e7d13c`) and `router.py` (`DocumentApi`, `67b2bfa62`). No symbol
+  named in D-2, D-3 or D-5 changed. D-6's homes hold; its `kit.py` anchors moved: `lookups` `:785`,
+  `lookup` `:789`, `caller_session` `:971`; `build_router` `:1136` and `add_lookup_route`'s mount
+  `:1158` unchanged. Nothing else to fold in.
