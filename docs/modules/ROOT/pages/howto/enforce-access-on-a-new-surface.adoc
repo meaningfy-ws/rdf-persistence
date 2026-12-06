@@ -7,8 +7,9 @@ _How does a new surface enforce access?_
 
 A surface is whatever takes a request from outside and reads or writes aggregates: a GraphQL
 resolver, an agent tool, a command-line job that acts for a user. The toolkit checks access below
-every surface, at the session a caller's request opens, so a surface that follows these six points
-is bound by the same rules as the REST routes. This page assumes a `ServiceKit` (`kit`) from
+every surface, at the session a caller's request opens, so a surface that follows these five points
+is bound by the same rules as the REST routes. A sixth section states a limit that holds today, not
+a step. This page assumes a `ServiceKit` (`kit`) from
 xref:howto/serve.adoc[Serve the application] and the policy file of
 xref:howto/access.adoc[Control access]. Why the check sits at the session is in
 xref:architecture/access-control.adoc#below-the-surface[The check below every surface].
@@ -105,7 +106,7 @@ if not visible.tenant_readable:
 `CallerAccess` from `kit.require` or the gate. Refuse when `tenant_readable` is false. The check is
 yours to keep: nothing below your query checks it.
 
-== 6. Per-property filtering
+== Limit: per-property filtering
 
 A property a caller may not read is not filtered anywhere yet. The slots a caller may read come from
 `kit.policy.readable_slots(caller, access, cls)`, which answers `None` (every listable slot) today

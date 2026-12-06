@@ -150,7 +150,7 @@ class World:
 
     async def comment_as(self, who: str, book: str) -> str:
         authorised = await self.kit.require_principal(
-            self.scene.tenant_iri, principal_of(who), Action.READ
+            self.scene.tenant_iri, principal_of(who), Action.READ, agent=None
         )
         async with self.kit.collaboration(authorised) as collaboration:
             return await collaboration.comment(self.iris[book], "a note")
@@ -245,7 +245,7 @@ def _handler_adds(world: World) -> None:
 
     async def handle() -> None:
         authorised = await world.kit.require_principal(
-            world.scene.tenant_iri, principal_of(RITA), Action.READ
+            world.scene.tenant_iri, principal_of(RITA), Action.READ, agent=None
         )
         async with world.kit.collaboration(authorised) as collaboration:
             await bus.handle(command(ShelveBooks), collaboration)
@@ -302,7 +302,7 @@ def _removes(world: World, book: str) -> None:
 def _mia_comments(world: World, book: str) -> None:
     async def comment() -> None:
         authorised = await world.kit.require_principal(
-            world.scene.tenant_iri, principal_of(MIA), Action.ANNOTATE
+            world.scene.tenant_iri, principal_of(MIA), Action.ANNOTATE, agent=None
         )
         async with world.kit.collaboration(authorised) as collaboration:
             world.iris["comment"] = await collaboration.comment(world.iris[book], "well done")

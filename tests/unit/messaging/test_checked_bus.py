@@ -186,19 +186,21 @@ async def test_a_command_an_observer_queues_runs_checked_for_the_caller(world) -
     ran: list[bool] = []
     in_observer: list[bool] = []
 
-    async def comment(_command: Activity, work: Work) -> None:
+    async def comment_then_commit(_command: Activity, work: Work) -> None:
         await work.collaboration.comment(B, "looks fine")  # commits, so the observer fires
 
-    async def queue_one(_activity: Activity, work: Work) -> None:
+    async def observer_queues_shelve(_activity: Activity, work: Work) -> None:
         in_observer.append(work.session.guard.is_trusted)
         await work.send(command(ShelveBooks))
 
-    async def queued(_command: Activity, work: Work) -> None:
+    async def queued_command(command_: Activity, work: Work) -> None:
         ran.append(work.session.guard.is_trusted)
+        with pytest.raises(Forbidden):  # the reviewer may not modify: the queued write is refused
+            await add_book(command_, work)
 
     bus = bootstrap(
-        commands={Replace: comment, ShelveBooks: queued},
-        observers={PostComment: [queue_one]},
+        commands={Replace: comment_then_commit, ShelveBooks: queued_command},
+        observers={PostComment: [observer_queues_shelve]},
         mapper=toy_mapper(),
     )
     async with checked(made, store, REVIEWER, on_commit=bus.publish) as (_session, collaboration):
@@ -208,6 +210,7 @@ async def test_a_command_an_observer_queues_runs_checked_for_the_caller(world) -
     assert ran == [False], (
         "the queued command runs after the observer's block closed, checked for the caller"
     )
+    assert await stored_by_system(store, NEW) == [], "the refused write stored no book"
 
 
 class SpyGuard(CallerGuard):

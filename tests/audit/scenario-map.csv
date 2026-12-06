@@ -1976,8 +1976,10 @@ tests/unit/access/test_caller_guard.py::test_a_reader_may_not_create,requirement
 tests/unit/access/test_caller_guard.py::test_a_relation_role_counts_for_the_assignee_only,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_relation_role_without_the_action_does_not_let_the_assignee_through,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_tenant_wide_delete_ban_refuses_a_cascaded_part_alone,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_an_agent_without_modify_still_holds_the_role_but_not_the_action,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_always_lists,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_decides_on_the_application,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_an_application_guard_holds_no_roles,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker

@@ -18,7 +18,9 @@ pytestmark = pytest.mark.spec("rp-service-api", "Trusted code acts as a principa
 
 async def test_a_principal_with_a_grant_gets_its_access_to_the_tenant(scene: Scene) -> None:
     kit = scene.service.kit
-    answer = await kit.require_principal(scene.tenant_iri, principal_of(RITA), Action.READ)
+    answer = await kit.require_principal(
+        scene.tenant_iri, principal_of(RITA), Action.READ, agent=None
+    )
     assert isinstance(answer, Authorised), "the model the routes use"
     assert answer.principal == principal_of(RITA), "the principal that was named"
     assert answer.global_roles == [], "no global role counts"
@@ -38,7 +40,9 @@ async def test_a_principal_with_a_grant_gets_its_access_to_the_tenant(scene: Sce
 
 async def test_the_answer_works_with_authorise_and_collaboration(scene: Scene) -> None:
     kit = scene.service.kit
-    answer = await kit.require_principal(scene.tenant_iri, principal_of(RITA), Action.READ)
+    answer = await kit.require_principal(
+        scene.tenant_iri, principal_of(RITA), Action.READ, agent=None
+    )
     again = kit.authorise(answer, scene.book_iri, Action.READ)
     assert again.principal == principal_of(RITA), "authorise keeps the principal"
     assert again.checked_target == scene.book_iri, "and names the aggregate"
@@ -62,7 +66,7 @@ async def test_a_principal_or_tenant_that_cannot_be_read_is_refused(
     named = tenant_of(scene, tenant)
     principal = who if who.startswith("<") else principal_of(who)
     with pytest.raises(expected):
-        await kit.require_principal(named, principal, Action.READ)
+        await kit.require_principal(named, principal, Action.READ, agent=None)
 
 
 @pytest.mark.spec(
@@ -77,7 +81,7 @@ async def test_a_system_role_of_a_token_does_not_count_for_a_principal_named_by_
     through_token = await kit.require(token, tenant_id, Action.READ)
     assert through_token.global_roles == ["admin"], "the token reads the tenant by its system role"
     with pytest.raises(NotFound):
-        await kit.require_principal(scene.tenant_iri, principal_of("omar"), Action.READ)
+        await kit.require_principal(scene.tenant_iri, principal_of("omar"), Action.READ, agent=None)
 
 
 def tenant_of(scene: Scene, which: str | None) -> str:
@@ -94,11 +98,11 @@ def tenant_of(scene: Scene, which: str | None) -> str:
 async def test_a_grant_removed_between_two_calls_is_refused_at_the_second(scene: Scene) -> None:
     kit = scene.service.kit
     rita = principal_of(RITA)
-    await kit.require_principal(scene.tenant_iri, rita, Action.READ)
+    await kit.require_principal(scene.tenant_iri, rita, Action.READ, agent=None)
     ada = Grant(assignee=principal_of(ADA), target=scene.tenant_iri, role="librarian")
     await scene.set_grants(GrantSet(grants=[ada]))
     with pytest.raises(NotFound):
-        await kit.require_principal(scene.tenant_iri, rita, Action.READ)
+        await kit.require_principal(scene.tenant_iri, rita, Action.READ, agent=None)
 
 
 async def test_a_tenant_being_deleted_is_refused(scene: Scene) -> None:
@@ -108,7 +112,9 @@ async def test_a_tenant_being_deleted_is_refused(scene: Scene) -> None:
     )
     assert stuck.status_code == 503, stuck.text
     with pytest.raises(NotFound):
-        await scene.service.kit.require_principal(scene.tenant_iri, principal_of(ADA), Action.READ)
+        await scene.service.kit.require_principal(
+            scene.tenant_iri, principal_of(ADA), Action.READ, agent=None
+        )
 
 
 @pytest.mark.spec(
@@ -121,6 +127,6 @@ async def test_a_prohibition_of_the_action_on_the_tenant_is_forbidden(scene: Sce
     await scene.set_grants(GrantSet(grants=[grant], prohibitions=[ban]))
     kit = scene.service.kit
     with pytest.raises(Forbidden):
-        await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY)
-    allowed = await kit.require_principal(scene.tenant_iri, ada, Action.READ)
+        await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY, agent=None)
+    allowed = await kit.require_principal(scene.tenant_iri, ada, Action.READ, agent=None)
     assert allowed.principal == ada, "the prohibition is of one action only"

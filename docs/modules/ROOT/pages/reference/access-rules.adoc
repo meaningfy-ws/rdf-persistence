@@ -26,7 +26,8 @@ needs `read` on the tenant and leaves out the aggregates a `read` prohibition hi
 caller. Creating an aggregate needs `modify` on the tenant.
 
 *Trusted code with no token*, such as a background job, runs the same check with
-`kit.require_principal(tenant, principal, action)`. It reads the principal's stored grants and
+`kit.require_principal(tenant, principal, action, agent=agent)`, where `agent` is the request's
+service agent or `None` (a required keyword). It reads the principal's stored grants and
 prohibitions at the time of the call and answers an `Authorised` that `kit.authorise` and
 `kit.collaboration` take, or refuses as above. It verifies no token: it trusts the code that calls
 it, so pass a principal that an authorised request gave you, never one read from a message body or

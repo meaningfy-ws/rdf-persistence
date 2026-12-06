@@ -125,14 +125,18 @@ user's grants, never through a ceiling. A ceiling only removes.
 A background job that acts for a request's user through a service passes the agent on:
 `kit.require_principal(tenant, principal, action, agent=caller.agent)`, with the principal and the
 agent taken from the verified request (`kit.caller_of(request)`), never from an incoming message.
-The job is then held to the agent's ceiling as the request was. Without `agent=` the job acts as the
-user alone.
+The job is then held to the agent's ceiling as the request was. `agent=` is a required keyword, so a
+job cannot forget it: pass `agent=None` where the job acts for the user alone (a system job, or one
+no service agent starts).
 
 The identity provider must issue the `act` claim. Zitadel, for one, does so only through token
-exchange (RFC 8693), and only after four steps: enable impersonation in the instance's security
-settings, give the service user an impersonator membership (`ORG_ADMIN_IMPERSONATOR`), allow the
-token-exchange grant on the OIDC application, and ask for `requested_token_type` JWT. The toolkit's
-end-to-end test runs this against Zitadel v4.20.1.
+exchange (RFC 8693), and only after five steps: leave the `oidcTokenExchange` feature on (it is on
+by default), enable impersonation in the instance's security settings (off by default, and it takes
+a moment to apply), give the service user an impersonator membership (`ORG_ADMIN_IMPERSONATOR`),
+allow the token-exchange grant on an OIDC application of the project (an API application answers
+`invalid_client`), and ask for `requested_token_type` JWT, with the scope
+`urn:zitadel:iam:org:project:id:<project>:aud` that puts the project in `aud`, which the verifier
+requires. The toolkit's end-to-end test runs this against Zitadel v4.20.1.
 
 WARNING: An impersonator at the identity provider can obtain a token for any user it may
 impersonate. Here, the ceiling in the policy file is the only bound on what such an agent does:
@@ -305,7 +309,7 @@ and who may make a move.
 * In code, `Collaboration.roles_held(iri)` answers them as a set of names. The caller must be able
   to read `iri`: one who may not gets the refusal `Collaboration.thread` gives, `Forbidden` or
   `NotFound`. The schema needs no discussion module.
-* Over HTTP, the read of an aggregate (and of the tenant) answers them in the `Held-Roles` header,
+* Over HTTP, the read of an aggregate answers them in the `Held-Roles` header,
   beside `Allowed-Actions`: the names sorted and separated by commas, as in
   `Held-Roles: editor,reader`. A caller that holds no role, one that acts through direct grants,
   gets the header with an empty value. A refused read carries neither header. The OpenAPI document

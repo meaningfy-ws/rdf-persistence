@@ -93,11 +93,12 @@ it gets `NotFound`.
 
 *A job* has no request and no token, so it asks for the access of the principal it acts for.
 `member` is that principal's IRI, which the job must have from a verified request, never from an
-incoming message:
+incoming message. `agent` is the request's service agent (`kit.caller_of(request).agent`), or
+`None` when no agent acts:
 
 [source,python]
 ----
-authorised = await kit.require_principal(t, member, Action.READ)
+authorised = await kit.require_principal(t, member, Action.READ, agent=agent)
 async with kit.collaboration(authorised) as collaboration:
     mapping = await collaboration.prefixes.mapping()
 ----

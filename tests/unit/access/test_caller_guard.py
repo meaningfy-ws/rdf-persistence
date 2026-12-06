@@ -3,8 +3,9 @@
 import anyio
 import pytest
 
-from rdf_persistence import Action
+from rdf_persistence import Action, VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import (
+    AgentCeiling,
     PolicyDocument,
     RelationCondition,
     RoleDefinition,
@@ -148,6 +149,29 @@ def test_a_listing_asks_a_read_on_the_tenant(access, outcome):
 @pytest.mark.spec("rp-access", "Access is checked below every surface")
 def test_an_application_guard_always_lists():
     CallerGuard.application(POLICY, caller("owner")).require_listing()
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_an_application_guard_holds_no_roles():
+    guard = CallerGuard.application(POLICY, caller("owner"))
+    assert await guard.held(B1) == ([], set()), "no access record, so no action and no role"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_an_agent_without_modify_still_holds_the_role_but_not_the_action():
+    agent = "https://example.org/agents/reader"
+    policy = AccessPolicy.from_document(
+        PolicyDocument(
+            roles=[_definition("editor", [Action.READ, Action.MODIFY])],
+            agents=[AgentCeiling(agent=agent, actions=[Action.READ])],
+        )
+    )
+    on_behalf = VerifiedCaller(principal=ADA, global_roles=None, agent=agent)
+    guard = CallerGuard(policy, on_behalf, held(role("editor")))
+    actions, roles = await guard.held(B1)
+    assert roles == {"editor"}, "the role is the user's: the ceiling removes none"
+    assert Action.MODIFY not in actions, "the ceiling lacks modify, so the action is not allowed"
+    assert Action.READ in actions, "read is within the ceiling"
 
 
 @pytest.mark.spec("rp-access", "Access is checked below every surface")

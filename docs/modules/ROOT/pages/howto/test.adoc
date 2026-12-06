@@ -368,7 +368,7 @@ from rdf_persistence.testkit import prohibit
 
 version = await prohibit(kit, tenant, pia, shelf2_iri)   # action defaults to Action.READ
 
-checked = await kit.require_principal(tenant, pia, Action.READ)
+checked = await kit.require_principal(tenant, pia, Action.READ, agent=None)  # no agent acts
 async with kit.collaboration(checked) as collab:
     found = await collab.collections_of(book_iri)   # book_iri is held by shelf1 and shelf2
 

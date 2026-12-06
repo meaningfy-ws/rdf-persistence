@@ -536,7 +536,7 @@ class ServiceKit:
         return self.gate.authorised(caller, access, access.tenant)
 
     async def require_principal(
-        self, tenant: str, principal: str, action: Action, agent: str | None = None
+        self, tenant: str, principal: str, action: Action, *, agent: str | None
     ) -> Authorised:
         """The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code
         that acts for a principal without a request, such as a background job.
@@ -549,8 +549,8 @@ class ServiceKit:
             tenant: The IRI of the tenant.
             principal: The IRI of the principal to act for.
             action: What the principal means to do there.
-            agent: The service agent the job acts through, from ``caller_of(request).agent``; it
-                holds the job to the agent's ceiling. A job a service agent starts must pass it.
+            agent: Required keyword: the agent the job acts through (``caller_of(request).agent``),
+                which holds it to the ceiling; ``None``: the job acts for the user alone.
 
         Raises:
             NotFound: The tenant has no access record, is not active, is not a tenant IRI, or the
