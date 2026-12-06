@@ -210,11 +210,20 @@ def test_a_hand_written_file_of_the_same_kind_is_refused(
     assert Path(file).name in found[0], f"names the file: {found[0]!r}"
 
 
-def test_a_file_without_the_annotation_is_not_a_problem(tmp_path: Path) -> None:
-    """The deprecated path: the files beside a schema that has no annotation."""
-    path = _root(tmp_path)
-    (tmp_path / "library.roles.yaml").write_text("roles: []\n", encoding="utf-8")
-    assert _problems(path) == [], "no annotation, no conflict"
+@pytest.mark.parametrize(
+    "file",
+    ["library.roles.yaml", "review.workflow.yaml", "workflows/review.workflow.yaml"],
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "Roles and workflows are generated from the model",
+    "an annotation and a hand-written file",
+)
+def test_a_hand_written_file_without_the_annotation_is_ignored(tmp_path: Path, file: str) -> None:
+    path = _root(tmp_path, "")
+    (tmp_path / file).parent.mkdir(exist_ok=True)
+    (tmp_path / file).write_text("roles: []\n", encoding="utf-8")
+    assert _problems(path) == [], "no carrier, no conflict: the service may read the file"
 
 
 def test_an_agent_ceiling_is_kept(tmp_path: Path) -> None:

@@ -4,12 +4,10 @@ The stock ``gen-doc`` writes one Markdown page per element and knows nothing of 
 subclass keeps its ``cardinality`` and ``uri`` helpers, opens the schema through the metamodel import
 map, and fills the generated view-models (``DocModule`` and the ones it holds); the template writes
 every line of AsciiDoc. Aggregate roles come from the ``schema_structure`` helpers the diagram and the
-lock use (D-3), workflows and roles from the root schema's annotations, or, deprecated, from the
-files beside it (D-4, D-9, generator-boundary D-7).
+lock use (D-3), workflows and roles from the annotations ``model_behaviour`` reads, never from files (D-4, D-9).
 """
 
 import re
-import sys
 from pathlib import Path
 
 from linkml.generators.docgen import DocGenerator
@@ -42,7 +40,6 @@ from rdf_persistence.schema.services.schema_structure import (
     workflow_name_of,
 )
 from rdf_persistence_generation.checks.boundary import technical_classes
-from rdf_persistence_generation.documented_behaviour import documented_behaviour
 from rdf_persistence_generation.generated.rp_generation import (
     DocClass,
     DocEnum,
@@ -58,6 +55,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
     ReferenceRole,
 )
+from rdf_persistence_generation.model_behaviour import policy_of, workflows_of
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "asciidoc"
@@ -105,9 +103,9 @@ class ToolkitDocGenerator(DocGenerator):
         self.iris = {
             str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()
         }
-        self.workflows, self.definitions, warnings = documented_behaviour(view, self.source)
-        for warning in warnings:
-            print(warning, file=sys.stderr)
+        self.workflows = {str(item.workflow_name): item for item in workflows_of(view)}
+        policy = policy_of(view)
+        self.definitions = (policy.roles or []) if policy is not None else []
         self.roles, self.roles_module = self._roles()
 
     # --- roles ---------------------------------------------------------------------------------

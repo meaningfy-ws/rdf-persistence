@@ -171,9 +171,11 @@ def _carrier_problems(view: SchemaView) -> Iterator[CheckProblem]:
 def _file_problems(
     view: SchemaView, schema_path: Path, recorded: Collection[Path]
 ) -> Iterator[CheckProblem]:
-    """A file of the same kind beside the root schema, with the annotation present: which of the two counts?
+    """A roles or workflow file beside the root schema, with the annotation of its kind present.
 
-    A file the target's manifest records as an output is the generator's own, so it is not one.
+    The generator never reads such a file (D-3). With the annotation present the two conflict and the
+    file is refused; without it the file is ignored, and the service may read it. A file the target's
+    manifest records as an output is the generator's own, so it is not one.
     """
     written = {path.resolve() for path in recorded}
     for tag, files in (

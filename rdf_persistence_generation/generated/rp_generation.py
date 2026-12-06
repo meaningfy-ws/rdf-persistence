@@ -1086,7 +1086,7 @@ class DocWorkflow(ConfiguredBaseModel):
     "The workflow of a class in a reference fragment; when no workflow file defines it, only its name."
     name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
     iri: _Optional[str] = _Field(default=None, title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
-    found: bool = _Field(default=..., title="Found", description="Whether a workflow of that name is defined, in the root schema\u0027s `rp_workflows` or a deprecated workflow file beside it.")
+    found: bool = _Field(default=..., title="Found", description="Whether a workflow of that name is defined, in the `rp_workflows` annotation.")
     initial_state: _Optional[str] = _Field(default=None, title="Initial state", description="The initial state of a workflow.")
     states: _Optional[list[str]] = _Field(default=None, title="States", description="The states of a workflow, in file order.")
     doc_transitions: _Optional[list[DocTransition]] = _Field(default=None, title="Reference transitions", description="The transitions of a workflow, in file order.")

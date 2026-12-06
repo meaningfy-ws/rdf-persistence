@@ -350,7 +350,7 @@ def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> N
     "The reference shows a class's workflow and the roles from the model",
     part=True,
 )
-def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(
+def test_t12_t11_the_workflow_and_roles_files_are_not_inputs(
     tmp_path: Path,
 ) -> None:
     from rdf_persistence_generation import manifest
@@ -372,6 +372,5 @@ def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(
         "m.roles.yaml",
         "other.roles.yaml",
     }
-    assert side <= asked, f"missing inputs: {sorted(side - asked)}"
-    assert "workflows/deep/c.workflow.yaml" not in asked, "no recursion"
-    assert not side & plain, "a target without docs keeps its inputs as they are"
+    assert not side & asked, f"hand-written files are no inputs: {sorted(side & asked)}"
+    assert asked == plain, "docs adds no input"

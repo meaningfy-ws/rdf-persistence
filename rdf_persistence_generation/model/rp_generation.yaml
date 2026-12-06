@@ -1656,7 +1656,7 @@ slots:
     slot_uri: rp:docOfWorkflow
   found:
     title: Found
-    description: Whether a workflow of that name is defined, in the root schema's `rp_workflows` or a deprecated workflow file beside it.
+    description: Whether a workflow of that name is defined, in the `rp_workflows` annotation.
     slot_uri: rp:docFound
     range: boolean
   initial_state:

@@ -38,7 +38,7 @@ kit = install_service(
     verifier=verifier,
     settings=settings,
     migrations=Path("migrations"),
-    rules=Path("models/library.roles.yaml"),
+    rules=Path("library/domain/generated/library.roles.yaml"),
 )
 # end::service[]
 

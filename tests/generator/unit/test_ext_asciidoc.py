@@ -12,8 +12,8 @@ import pytest
 import yaml
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.exceptions import StepError
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.model_behaviour import behaviour_problems
 from rdf_persistence_generation.pipeline import Run, Step
 
 from .golden import TOY, TOY_TARGET, assert_matches_toy, run_toy
@@ -188,26 +188,13 @@ classes:
     description: An amount.
     class_uri: tst:Money
 """
-ROLES = "- {role: editor, level: tenant, actions: [read, modify]}\n"
-# the same roles as the root schema's annotation (generator-boundary D-5)
+# the roles as the root schema's annotation (generator-boundary D-5)
 ROLES_ANNOTATION = (
     "  rp_policy:\n"
     "    tag: rp_policy\n"
     "    value:\n"
     "      roles:\n"
     "        - {role: editor, level: tenant, actions: [read, modify]}\n"
-)
-WORKFLOW = (
-    "id: https://example.org/ns/workflows/{name}\n"
-    "workflow_name: {name}\n"
-    "workflow_states: [open, done]\n"
-    "initial_state: {initial}\n"
-    "workflow_transitions:\n"
-    "  - {{from_state: open, to_state: done, transition_roles: [editor]}}\n"
-)
-# the loader refuses a state listed twice (it does not check that the initial state is a state)
-INVALID_WORKFLOW = WORKFLOW.format(name="bad", initial="open").replace(
-    "[open, done]", "[open, open]"
 )
 
 
@@ -477,23 +464,21 @@ def test_the_annotations_give_the_pages_the_files_gave(
     "The reference shows a class's workflow and the roles from the model",
     "hand-written files of an older schema",
 )
-def test_files_beside_a_schema_without_annotations_are_read_with_a_warning_per_kind(
+def test_files_beside_a_schema_without_annotations_are_not_read(
     folder: Path, staging: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """TC-2.3-2: the same pages as the annotations give, and one warning per kind of file."""
+    """TC-2.3-2: the files are ignored: no page shows their content, no warning, no problem."""
     root = toy_with_files(folder)
-    run = Run(DOCS_TARGET, folder, staging, load_schema(root), targets=(DOCS_TARGET,))
+    view = load_schema(root)
+    run = Run(DOCS_TARGET, folder, staging, view, targets=(DOCS_TARGET,))
     docs_step().run(run)
     for module in ("books", "library_access"):
-        committed = (TOY / DOCS_FOLDER / f"{module}.adoc").read_text(encoding="utf-8")
-        assert page(staging / DOCS_FOLDER, module) == committed, (
-            f"{module}.adoc as from the annotations"
-        )
-    warnings = [line for line in capsys.readouterr().err.splitlines() if "deprecated" in line]
-    assert len(warnings) == 2, f"one warning per kind, got {warnings}"
-    assert any("library.roles.yaml" in w and "rp_policy" in w for w in warnings), "the roles file"
-    assert any("review.workflow.yaml" in w and "rp_workflows" in w for w in warnings), "workflow"
-    assert all(re.search(r"read until \d+\.\d+\.0$", w) for w in warnings), "the release is named"
+        text = page(staging / DOCS_FOLDER, module)
+        assert "== Roles" not in text, f"{module}: the roles file is not read"
+        assert "in_review" not in text, f"{module}: the workflow file is not read"
+    seen = capsys.readouterr()
+    assert "deprecated" not in seen.out + seen.err, "no deprecation warning"
+    assert behaviour_problems(view, root) == [], "no problem: the files are the service's"
 
 
 # --- small schemas -------------------------------------------------------------------------------
@@ -648,56 +633,6 @@ def test_t8_no_roles_file_means_no_roles_table(small: Path) -> None:
     assert "== Roles" not in page(small, "m"), "no roles file, no table"
 
 
-@pytest.fixture
-def broken(folder: Path, staging: Path) -> Path:
-    write(folder, "m.yaml", module_text("m", THING))
-    return folder
-
-
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow and the roles from the model",
-)
-def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing(
-    broken: Path, staging: Path
-) -> None:
-    write(broken, "bad.workflow.yaml", INVALID_WORKFLOW)
-    with pytest.raises(StepError, match=r"bad\.workflow\.yaml"):
-        run_small(broken, staging)
-    assert not list(staging.iterdir()), "nothing was staged"
-
-
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow and the roles from the model",
-)
-def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, staging: Path) -> None:
-    write(broken, "workflows/bad.workflow.yaml", INVALID_WORKFLOW)
-    with pytest.raises(StepError, match=r"workflows/bad\.workflow\.yaml"):
-        run_small(broken, staging)
-
-
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow and the roles from the model",
-)
-def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
-    broken: Path, staging: Path
-) -> None:
-    write(broken, "a.workflow.yaml", WORKFLOW.format(name="same", initial="open"))
-    write(
-        broken,
-        "workflows/b.workflow.yaml",
-        WORKFLOW.format(name="same", initial="open").replace("/same", "/other"),
-    )
-    with pytest.raises(StepError) as failure:
-        run_small(broken, staging)
-    message = str(failure.value)
-    assert "a.workflow.yaml" in message, f"the first file is not named in {message!r}"
-    assert "workflows/b.workflow.yaml" in message, f"the second file is not named in {message!r}"
-    assert not list(staging.iterdir()), "nothing was staged"
-
-
 @pytest.mark.spec(
     "rp-generation",
     "A module's class reference is generated as an includable AsciiDoc fragment",
@@ -706,31 +641,6 @@ def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
 def test_t11_a_target_without_docs_writes_no_page(tmp_path: Path) -> None:
     run_toy(docs_step(), tmp_path, DOCS_TARGET.model_copy(update={"docs": None}))
     assert not list(tmp_path.iterdir()), "no docs folder, no output"
-
-
-@pytest.mark.spec(
-    "rp-generation",
-    "The reference shows a class's workflow and the roles from the model",
-)
-def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, staging: Path) -> None:
-    write(broken, "m.roles.yaml", "- {role: editor, level: planet, actions: [read]}\n")
-    with pytest.raises(StepError, match=r"m\.roles\.yaml"):
-        run_small(broken, staging)
-    assert not list(staging.iterdir()), "nothing was staged"
-
-
-@pytest.mark.spec(
-    "rp-generation", "The reference shows a class's workflow and the roles from the model"
-)
-def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Path) -> None:
-    write(broken, "a.roles.yaml", ROLES)
-    write(broken, "b.roles.yaml", ROLES)
-    with pytest.raises(StepError) as failure:
-        run_small(broken, staging)
-    message = str(failure.value)
-    assert "a.roles.yaml" in message, f"the first file is not named in {message!r}"
-    assert "b.roles.yaml" in message, f"the second file is not named in {message!r}"
-    assert not list(staging.iterdir()), "nothing was staged"
 
 
 @pytest.mark.spec(

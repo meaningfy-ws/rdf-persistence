@@ -6,19 +6,15 @@ generated classes and the generated shapes both enforce: the presence alternativ
 (``exactly_one_of``, ``any_of``) and the keyed slots (``unique_keys``). Needs only ``linkml-runtime``,
 so the mapper and the freshness check can use it without the ``generate`` extra.
 
-The names only the served library reads moved to ``served_structure`` (generator-boundary D-2). This
-module never imports it at its top; the module ``__getattr__`` at the end returns ``iri_types`` and
-``aggregate_keys`` from it, with a ``DeprecationWarning``, because the user docs named them as deep
-imports. That shim goes in the next minor release.
+The names only the served library reads moved to ``served_structure`` (generator-boundary D-2);
+``iri_types`` and ``aggregate_keys`` are imported as ``from rdf_persistence import iri_types``.
 """
 
 import keyword
 import re
-import warnings
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 from linkml_runtime.linkml_model.meta import (
     ClassDefinition,
@@ -682,21 +678,3 @@ def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, S
         for key, slots in sorted(by_name.items())
         if key not in hidden and (key in own or len({shape(slot) for slot in slots}) == 1)
     }
-
-
-_MOVED_WITH_SHIM = ("iri_types", "aggregate_keys")
-
-
-def __getattr__(name: str) -> Callable[..., Any]:
-    """The two moved names the user docs named, from ``served_structure``, for one more minor release."""
-    if name not in _MOVED_WITH_SHIM:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from rdf_persistence.schema.services import served_structure  # lazy: no import cycle
-
-    warnings.warn(
-        f"{__name__}.{name} moved: use `from rdf_persistence import {name}`; this shim goes in the next minor release",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    function: Callable[..., Any] = getattr(served_structure, name)
-    return function
