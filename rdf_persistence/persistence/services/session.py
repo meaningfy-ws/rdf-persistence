@@ -120,7 +120,6 @@ class Session:
         self._reads = AggregateReads(self._scope, self._rules, listings)
         self._outbox = Outbox(self._scope)
         self._loaded = LoadedGraphs(self._scope, self._reads)
-        self._log = log  # handed to the commit's request through ``Transaction`` (DD-9)
 
     @property
     def catalogue(self) -> Catalogue:
@@ -546,7 +545,8 @@ class Session:
                 same commit names; nothing changed. ``readable`` is the callable ``removals`` asks
                 which referrers the caller may see (none: the session's full reach).
         """
-        transaction = Transaction(self, served, readable)
+        parts = self._scope, self._rules, self._reads, self._loaded, log  # the module's log (DD-9)
+        transaction = Transaction(*parts, self, served, readable)
         try:
             yield transaction
             await transaction.commit()

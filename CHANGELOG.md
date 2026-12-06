@@ -24,6 +24,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rp_search`.
 
 ### Changed
+- `Transaction` takes the session's scope, rules, reads, loaded graphs and logger instead of
+  reading them from the session; construct it through `Session.transaction()`.
 - **`Documents` holds only its face** (`split-the-api-kit`, stage 1): it stays in
   `rdf_persistence.api.services.documents` with every public member and signature; its bodies
   moved to parts beside it (`document_scope`, `document_classes`, `plain_bodies`,
