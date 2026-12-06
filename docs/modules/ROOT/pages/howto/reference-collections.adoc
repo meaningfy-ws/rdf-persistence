@@ -183,7 +183,8 @@ member's access with `require_principal`, then reads as a route does:
 
 [source,python]
 ----
-checked = await kit.require_principal(tenant, principal, Action.READ)
+# principal and agent come from the queued request's kit.caller_of(request); agent is None for no agent
+checked = await kit.require_principal(tenant, principal, Action.READ, agent=agent)
 async with kit.collaboration(checked) as collab:
     found = await collab.members(shelf_iri)
     shelves = await collab.collections_of(b3_iri)

@@ -32,7 +32,7 @@ async def checked_by_require_aggregate(scene: Scene):
 
 async def checked_by_require_principal(scene: Scene):
     return await scene.service.kit.require_principal(
-        scene.tenant_iri, principal_of("ada"), Action.READ
+        scene.tenant_iri, principal_of("ada"), Action.READ, agent=None
     )
 
 

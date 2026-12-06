@@ -1004,5 +1004,5 @@ async def test_a_job_started_by_an_agent_is_held_to_its_ceiling(scene: Scene) ->
         await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY, agent=principal_of("bot"))
     with pytest.raises(Forbidden, match="agent"):
         await kit.require_principal(scene.tenant_iri, ada, Action.READ, agent=principal_of("who"))
-    own = await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY)
+    own = await kit.require_principal(scene.tenant_iri, ada, Action.MODIFY, agent=None)
     assert own.agent is None, "a job with no agent acts for the principal itself"

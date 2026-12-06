@@ -93,7 +93,9 @@ class World:
         """What a job does: check as Pia now, open a collaboration, ask ``read`` of ``name``; keep the answer or the refusal."""
         self.answer = self.refusal = None
         try:
-            checked = await self.kit.require_principal(self.tenant, principal_of(PIA), Action.READ)
+            checked = await self.kit.require_principal(
+                self.tenant, principal_of(PIA), Action.READ, agent=None
+            )
             async with self.kit.collaboration(checked) as collaboration:
                 self.answer = await getattr(collaboration, read)(self.iris[name])
         except (NotFound, Forbidden) as refused:
@@ -131,7 +133,9 @@ def _books(world: World) -> None:
 
 @given("Pia may read the library")
 def _pia_reads(world: World) -> None:
-    checked = world.run(world.kit.require_principal(world.tenant, principal_of(PIA), Action.READ))
+    checked = world.run(
+        world.kit.require_principal(world.tenant, principal_of(PIA), Action.READ, agent=None)
+    )
     assert checked.principal == principal_of(PIA), "the scene's reader may read the library"
 
 
@@ -187,7 +191,9 @@ def _reads_shelves(world: World, name: str) -> None:
 @when("the job asks to read the library as Pia")
 def _asks(world: World) -> None:
     try:
-        world.run(world.kit.require_principal(world.tenant, principal_of(PIA), Action.READ))
+        world.run(
+            world.kit.require_principal(world.tenant, principal_of(PIA), Action.READ, agent=None)
+        )
     except (NotFound, Forbidden) as refused:
         world.refusal = refused
 

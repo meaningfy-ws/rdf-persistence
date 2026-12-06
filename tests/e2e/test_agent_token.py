@@ -9,6 +9,8 @@ needs for it, and its version, are in
 """
 
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
@@ -24,6 +26,23 @@ JWT = "urn:ietf:params:oauth:token-type:jwt"
 IMPERSONATOR = "ORG_ADMIN_IMPERSONATOR"  # the org role that lets a user act through another's token
 
 
+@asynccontextmanager
+async def impersonation_on(client: httpx.AsyncClient) -> AsyncIterator[None]:
+    """Turn impersonation on for the instance, and put the previous setting back on exit.
+
+    Token exchange is on by default in this version; impersonation is not. The instance is shared.
+    """
+    read = await client.get("/v2/settings/security")
+    assert read.is_success, read.text
+    previous = bool(read.json().get("settings", {}).get("enableImpersonation", False))
+    enabled = await client.put("/v2/settings/security", json={"enableImpersonation": True})
+    assert enabled.is_success, enabled.text
+    try:
+        yield
+    finally:
+        await client.put("/v2/settings/security", json={"enableImpersonation": previous})
+
+
 async def test_the_provider_issues_act_by_token_exchange(zitadel_project) -> None:
     server, project_id = zitadel_project.server, zitadel_project.project_id
     user = next(u for u in zitadel_project.machine_users if u.name == "librarian")
@@ -32,10 +51,10 @@ async def test_the_provider_issues_act_by_token_exchange(zitadel_project) -> Non
         "Authorization": f"Bearer {server.admin_pat}",
         "x-zitadel-orgid": zitadel_project.organisation_id,
     }
-    async with httpx.AsyncClient(base_url=server.url, headers=admin, timeout=30) as client:
-        # Token exchange is on by default in this version; impersonation is not.
-        enabled = await client.put("/v2/settings/security", json={"enableImpersonation": True})
-        assert enabled.is_success, enabled.text
+    async with (
+        httpx.AsyncClient(base_url=server.url, headers=admin, timeout=30) as client,
+        impersonation_on(client),
+    ):
         member = await client.post(
             "/management/v1/orgs/me/members",
             json={"userId": agent.user_id, "roles": [IMPERSONATOR]},

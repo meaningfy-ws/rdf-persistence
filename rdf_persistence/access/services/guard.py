@@ -80,12 +80,14 @@ class CallerGuard:
     async def held(self, iri: str) -> tuple[list[Action], set[str]]:
         """What the caller may do on ``iri`` and the roles it holds there, a relation role counting for an assignee only (D-9).
 
-        The root's assignees are read only when a grant of the caller names a relation role.
+        The root's assignees are read only when a grant of the caller names a relation role. An
+        application guard has no access record and holds no roles: it answers ``([], set())``.
 
         Raises:
             NotFound: ``iri`` is not the tenant or one of its aggregates.
         """
-        assert self._access is not None, "an application guard holds no roles"
+        if self._access is None:
+            return [], set()
         assigned = await self._assigned(iri)
         relations = frozenset({RelationCondition.ASSIGNEE}) if assigned else frozenset()
         return (

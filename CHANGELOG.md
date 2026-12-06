@@ -51,6 +51,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   them in its worker thread.
 
 ### Changed
+- **BREAKING: `ServiceKit.require_principal` takes `agent=` as a required keyword** (`enforcement-in-the-core`,
+  stage 3, RISK-10): pass the request's agent (`caller_of(request).agent`) or `None`. A job that forgot
+  the argument used to run with the user's full rights.
 - **Deep paths moved in collaboration** (stage 2, DD-30): `rdf_persistence.collaboration.services.
   discussion.mint_iri` → `rdf_persistence.collaboration.services.toolkit_writes.mint_iri`;
   `rdf_persistence.collaboration.services.reference_collections.<name>` →

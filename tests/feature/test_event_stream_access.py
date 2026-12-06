@@ -166,9 +166,12 @@ def _revoked_then_replaced(following):
             keep = [g for g in held.grants or [] if g.assignee != principal_of("carol")]
             return GrantSet(grants=keep, prohibitions=None)
 
+        # the positive control: while the grant holds, the follower hears a replace
+        etag = await replace(scene, scene.book, scene.book_etag, "Heard")
+        await drained(scene.service.kit.hub, scene.tenant_iri)  # taken before the revoke
         await reshape_grants(scene, without_carol)
         following.now[0] += timedelta(seconds=TTL + 1)
-        await replace(scene, scene.book, scene.book_etag, "Not heard")
+        await replace(scene, scene.book, etag, "Not heard")
         await drained(scene.service.kit.hub, scene.tenant_iri)
 
     following.run(go())
@@ -176,4 +179,7 @@ def _revoked_then_replaced(following):
 
 @then("the reader receives no event of the replace")
 def _replace_not_heard(following):
-    assert following.run(following.opened()).events == [], "the stream is over, no event came"
+    events = following.run(following.opened()).events
+    assert [e.event for e in events] == ["Replace"], (
+        "the replace before the revoke is heard, the one after ttl + 1 s is not"
+    )

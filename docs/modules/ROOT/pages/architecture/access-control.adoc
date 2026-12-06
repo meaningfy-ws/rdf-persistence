@@ -389,8 +389,11 @@ the JWT access-token type, and clients request the project audience and roles sc
 Signing in "through the API" therefore means obtaining a token with one of these flows. A service
 that acts for a user carries the user as the subject and itself in the `act` claim of the token
 (RFC 8693); the toolkit reads the claim and bounds the service by the ceiling of the policy file
-(<<policy>>), but it does not perform the token exchange: the identity provider does, and Zitadel's
-support is a first iteration. Why the
+(<<policy>>), but it does not perform the token exchange: the identity provider does. Zitadel issues
+the `act` claim by token exchange, tested on v4.20.1 (the setup it needs is in the
+xref:howto/access.adoc[access how-to]); it names the exchange impersonation, and an impersonator may
+act as any user of the organisation, so the ceiling is the only bound on the agent. Another provider
+or version is untested. Why the
 verifier caches the keys itself is xref:adr/adr-002-jwks-cache.adoc[ADR-002]; which signature
 algorithms it accepts is xref:adr/adr-004-signing-algorithms.adoc[ADR-004].
 

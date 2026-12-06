@@ -163,7 +163,7 @@ class World:
         self.refusal = None
         try:
             principal = await self.kit.require_principal(
-                self.tenants[tenant], principal_of(MEMBERS[who]), Action.MODIFY
+                self.tenants[tenant], principal_of(MEMBERS[who]), Action.MODIFY, agent=None
             )
             async with self.kit.collaboration(principal) as collaboration:
                 await collaboration.prefixes.declare(prefix, namespace)
@@ -173,7 +173,7 @@ class World:
     async def read(self, who: str, tenant: str) -> dict[str, str]:
         """The prefix mapping of ``tenant`` as ``who`` reads it (a member or a job acting for one)."""
         principal = await self.kit.require_principal(
-            self.tenants[tenant], principal_of(MEMBERS[who]), Action.READ
+            self.tenants[tenant], principal_of(MEMBERS[who]), Action.READ, agent=None
         )
         async with self.kit.collaboration(principal) as collaboration:
             return await collaboration.prefixes.mapping()
@@ -197,7 +197,9 @@ def _tenant_t1(world: World) -> None:
 @given(parsers.re(r'a member "mia" allowed to modify "t1"'))
 def _mia(world: World) -> None:
     principal = world.run(
-        world.kit.require_principal(world.tenants["t1"], principal_of(ADA), Action.MODIFY)
+        world.kit.require_principal(
+            world.tenants["t1"], principal_of(ADA), Action.MODIFY, agent=None
+        )
     )
     assert principal.principal == principal_of(ADA), "mia may modify t1"
 
@@ -205,7 +207,9 @@ def _mia(world: World) -> None:
 @given(parsers.re(r'a reader "rob" allowed only to read "t1"'))
 def _rob(world: World) -> None:
     principal = world.run(
-        world.kit.require_principal(world.tenants["t1"], principal_of(RITA), Action.READ)
+        world.kit.require_principal(
+            world.tenants["t1"], principal_of(RITA), Action.READ, agent=None
+        )
     )
     assert principal.principal == principal_of(RITA), "rob may read t1"
 
@@ -354,7 +358,9 @@ def _bare_service_told(world: World) -> None:
 
     async def reads() -> None:
         kit = bare.service.kit
-        principal = await kit.require_principal(bare.tenant_iri, principal_of(ADA), Action.READ)
+        principal = await kit.require_principal(
+            bare.tenant_iri, principal_of(ADA), Action.READ, agent=None
+        )
         async with kit.collaboration(principal) as collaboration:
             collaboration.prefixes  # noqa: B018
 
