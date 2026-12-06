@@ -70,7 +70,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.1c | the toy OpenAPI document with one operation removed | fails showing the operation |
 
   Accept: green on `develop` before any move.
-- [ ] 1.2 `document_scope.py`, `document_classes.py` (rows of [D-1](design.md#d-1)), after 1.1.
+- [x] 1.2 `document_scope.py`, `document_classes.py` (rows of [D-1](design.md#d-1)), after 1.1.
   Files: the two modules (new), `documents.py`, `.importlinter` (`document-parts`, D-4),
   `tests/unit/testkit/test_model_guard.py` (`DocumentScope` in `HAND_WRITTEN`, D-6),
   `tests/unit/api/test_toolkit_wiring_adversarial.py:46`, `tests/unit/api/test_iri_policy_wiring.py:85`
@@ -358,7 +358,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

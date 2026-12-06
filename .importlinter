@@ -488,3 +488,15 @@ forbidden_modules =
     pyld
 ignore_imports =
     rdf_persistence.persistence.services.jsonld -> pyld
+
+; split-the-api-kit DEC-2, D-4: the parts of Documents form a strict chain, the face on top.
+; Later stages' tasks add `body_parsing`, `part_settling`, `document_render`, `plain_bodies`.
+[importlinter:contract:document-parts]
+name = the parts of Documents keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.services
+layers =
+    documents
+    document_classes
+    document_scope

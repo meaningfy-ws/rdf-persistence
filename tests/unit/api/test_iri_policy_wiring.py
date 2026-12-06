@@ -88,7 +88,7 @@ async def test_the_kit_hands_one_policy_to_every_service_it_wires(consumer) -> N
         "the rules the consumer built are rebound to the kit's policy"
     )
     held = {
-        "documents": kit.documents._iris,
+        "documents": kit.documents._scope.iris,
         "tenancy": kit.tenancy._iris,
         "aggregates": kit.aggregates._iris,
     }

@@ -49,7 +49,7 @@ def test_the_kit_keeps_the_toolkit_it_was_given_and_hands_each_group_on() -> Non
     kit = ToyService(toolkit=ODD).kit
     assert kit.toolkit is ODD, "the kit replaced the settings it was given"
     assert kit.mapper.max_roots == 7, "Mapper did not get limits.max_roots"
-    assert kit.documents._max_nodes == 33, "Documents did not get limits.max_document_nodes"
+    assert kit.documents._scope.max_nodes == 33, "Documents did not get limits.max_document_nodes"
     assert kit.hub._max_queue == 11, "EventHub did not get events.hub_queue_size"
     assert kit.relay._interval == 17.5, "Relay did not get events.relay_interval_seconds"
     assert kit.relay._publish_timeout == 19.5, "Relay did not get events.publish_timeout_seconds"

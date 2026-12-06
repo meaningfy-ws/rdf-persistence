@@ -519,6 +519,15 @@ accept.
   `test_openapi_snapshot.py`, `openapi-toy.json` or `refresh-openapi-snapshot`, and every later
   "retake" or "snapshot" in this PLAN means that test and that target. A dropped operation fails
   it as a byte difference (TC-1.1c holds without a planted copy).
+- **DD-6 (task 1.2, builder, accepted by the lead; changes D-1's rows):** `context` and `shapes`
+  stay public instance attributes set from the scope, not properties (a property shows on the
+  class and the face test would see a new member). `class_iri` and `part_predicates` are module
+  functions in `document_scope.py`, since `DocumentScope.of` needs them and the scope is the
+  bottom of `document-parts`; `DocumentClasses._iri_of` and `_part_predicates` delegate to them.
+  The scope also holds `stored` (the `StoredParts`). `make clean-code` (xenon) refused `of` at
+  rank C, so its three comprehensions became `_slots_of`, `_lang_slots_of`, `_families_of`, each
+  body unchanged. Measured: `document_scope.py` 146, `document_classes.py` 216, `documents.py`
+  840.
 
 ## Open Questions
 
