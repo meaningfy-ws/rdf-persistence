@@ -2,14 +2,14 @@
 
 import logging
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
-from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import BinaryIO, cast
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 from rdflib import RDF
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -39,6 +39,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     LookupPage,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.api.entrypoints.kit_access import KitAccess
+from rdf_persistence.api.entrypoints.kit_events import KitEvents
 from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.services import file_removal
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
@@ -50,14 +52,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows
-from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import error_type, log_extra
-from rdf_persistence.core.domain.exceptions import (
-    DatabaseGone,
-    MessageLimitExceeded,
-    NotFound,
-    StoreNotWired,
-)
+from rdf_persistence.core.domain.exceptions import StoreNotWired
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.events import EventBus
@@ -66,13 +61,10 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
-from rdf_persistence.persistence.services.decoding import error_text
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.store import Store
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.provenance import activity_class_named
 from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
@@ -163,6 +155,8 @@ class ServiceKit:
             TypeError: A rule of ``aggregate_validators``, ``delete_validators`` or ``write_transformers`` is not callable, or
                 a class of ``refusal_problems`` is not a subclass of ``Problem`` (the message names it).
         """
+        self._events = KitEvents(self, log)
+        self._access = KitAccess(self)
         parts = wire(
             schema=schema,
             generated=generated,
@@ -185,7 +179,7 @@ class ServiceKit:
             event_bus=event_bus,
             toolkit=toolkit,
             refusal_problems=refusal_problems,
-            on_commit=self._publish,
+            on_commit=self._events.publish,
         )
         self.refusal_problems = parts.refusal_problems
         self.view = parts.view
@@ -232,12 +226,6 @@ class ServiceKit:
     def rules(self, rules: AccessRules) -> None:
         self.policy = self.policy.with_rules(rules)
 
-    async def _publish(self, activity: Activity, session: Session) -> None:
-        """The sessions' ``on_commit``: hand the activity to the bus, if one is set by now (PD-17), then wake the relay."""
-        if self.bus is not None:
-            await self.bus.publish(activity, session)
-        self.relay.wake()
-
     async def receive(self, envelope: EventEnvelope, body: bytes) -> None:
         """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 
@@ -251,115 +239,7 @@ class ServiceKit:
             TenantBehind: The tenant's migration failed at start-up.
             StoreUnavailable: The store does not answer.
         """
-        if envelope.origin == self.settings.deployment:
-            log.debug(
-                "skipped an event this deployment published",
-                extra=log_extra(
-                    LogContext(step="receive-own-event", activity_class_iri=envelope.activity_class)
-                ),
-            )
-        elif self.bus is None:
-            log.debug(
-                "skipped an event: the kit has no message bus",
-                extra=log_extra(
-                    LogContext(step="receive-no-bus", activity_class_iri=envelope.activity_class)
-                ),
-            )
-        elif (activity := self._incoming(envelope, body)) is not None:
-            await self._hand_over(envelope.tenant, activity, self.bus)
-
-    def _incoming(self, envelope: EventEnvelope, body: bytes) -> Activity | None:
-        """The activity the message carries; None, logged, if its class is unknown here or its body invalid."""
-        try:
-            cls = activity_class_named(self.view, self.models, envelope.activity_class)
-            return cls.model_validate_json(body)
-        except (LookupError, ValidationError) as error:
-            # no exc_info: a validation error's traceback would print the body's values (PD-8)
-            log.warning(
-                "skipped an event whose class is unknown or whose body is invalid",
-                extra=log_extra(
-                    LogContext(
-                        step="receive-invalid-event",
-                        activity_class_iri=envelope.activity_class,
-                        event_origin=envelope.origin,
-                        error_type=error_type(error),
-                        error_detail=error_text(error),
-                    )
-                ),
-            )
-            return None
-
-    async def _hand_over(self, tenant: str, activity: Activity, bus: MessageBus) -> None:
-        """Publish ``activity`` to ``bus`` in a session of the toolkit on ``tenant``, once the store answers."""
-        toolkit = self.tenancy.toolkit.id
-        try:
-            # only a schema with no application class is a skip (D-6); a LookupError later is a failure
-            opening = (
-                self.application_session(toolkit)
-                if tenant == self.tenancy.application
-                else self.session(tenant, toolkit)
-            )
-        except (LookupError, ValueError) as error:
-            log.warning(
-                "skipped an event whose tenant has no session here",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-no-session",
-                        activity_id=activity.id,
-                        tenant_id=tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
-            return
-        try:
-            async with AsyncExitStack() as stack:
-                try:
-                    session = await stack.enter_async_context(opening)
-                    # the probe: the database is there, the store answers
-                    await session.is_recorded(activity.id)
-                except ValueError as error:  # a tenant that is no IRI (D-19); never the observers'
-                    log.warning(
-                        "skipped an event whose tenant is no IRI",
-                        exc_info=error,
-                        extra=log_extra(
-                            LogContext(
-                                step="receive-invalid-tenant",
-                                activity_id=activity.id,
-                                tenant_id=tenant,
-                                error_type=error_type(error),
-                            )
-                        ),
-                    )
-                    return
-                await bus.publish(activity, session)
-        except (DatabaseGone, NotFound) as error:
-            log.warning(
-                "skipped an event of a tenant this deployment lacks",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-unknown-tenant",
-                        activity_id=activity.id,
-                        tenant_id=tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
-        except MessageLimitExceeded as error:
-            log.error(
-                "an incoming event exceeded the message limit",
-                exc_info=error,
-                extra=log_extra(
-                    LogContext(
-                        step="receive-message-limit",
-                        activity_id=activity.id,
-                        message_limit=error.limit,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
+        await self._events.receive(envelope, body)
 
     def tenant_iri(self, tenant_id: str) -> str:
         """The IRI of the tenant whose id is ``tenant_id`` in a path.
@@ -367,7 +247,7 @@ class ServiceKit:
         Raises:
             NotFound: ``tenant_id`` is not an id the IRI policy mints, so no tenant has it.
         """
-        return str(self.iris.tenant(tenant_id))
+        return self._access.tenant_iri(tenant_id)
 
     async def require(
         self, authorization: str | None, tenant_id: str, action: Action
@@ -383,9 +263,7 @@ class ServiceKit:
             NotFound: The tenant is not a tenant, or not visible to the caller.
             Forbidden: The caller may see the tenant but not take ``action`` in it.
         """
-        caller = await self.gate.caller(authorization)
-        access = await self.gate.tenant_access(caller, tenant_id, action)
-        return self.gate.authorised(caller, access, access.tenant)
+        return await self._access.require(authorization, tenant_id, action)
 
     async def require_principal(
         self, tenant: str, principal: str, action: Action, *, agent: str | None
@@ -410,9 +288,7 @@ class ServiceKit:
             Forbidden: A Prohibition of ``action`` on the tenant, ``action`` is not permitted, or
                 the agent is unnamed by the policy or its ceiling lacks ``action``.
         """
-        caller = VerifiedCaller(principal=principal, global_roles=[], agent=agent)
-        access = await self.gate.check(caller, tenant, tenant, action)
-        return self.gate.authorised(caller, access, tenant)
+        return await self._access.require_principal(tenant, principal, action, agent=agent)
 
     async def require_aggregate(
         self,
@@ -431,8 +307,9 @@ class ServiceKit:
             NotFound: The tenant or the aggregate id is not one, or not visible to the caller.
             Forbidden: The caller may see the aggregate but not take ``action`` on it.
         """
-        caller = await self.gate.caller(authorization)
-        return await self.gate.aggregate_access(caller, tenant_id, rp_path, aggregate_id, action)
+        return await self._access.require_aggregate(
+            authorization, tenant_id, rp_path, aggregate_id, action
+        )
 
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
         """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
@@ -459,21 +336,12 @@ class ServiceKit:
             Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
                 take ``action``.
         """
-        if checked.caller_access.tenant == str(self.iris.application):
-            raise ValueError(
-                "authorise needs an authorisation on a tenant; "
-                "an application authorisation comes from require_application"
-            )
-        caller = self.caller_of(checked)
-        self.policy.decide(caller, checked.caller_access, iri, action)
-        return self.gate.authorised(caller, checked.caller_access, iri)
+        return self._access.authorise(checked, iri, action)
 
     @staticmethod
     def caller_of(checked: Authorised) -> VerifiedCaller:
         """The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3)."""
-        return VerifiedCaller(
-            principal=checked.principal, global_roles=checked.global_roles, agent=checked.agent
-        )
+        return KitAccess.caller_of(checked)
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
         """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
@@ -484,7 +352,7 @@ class ServiceKit:
         Raises:
             Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.
         """
-        self.policy.decide_tenant_creation(caller, self.settings.tenant_creator_roles or ())
+        self._access.require_tenant_creator(caller)
 
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores (PD-6a).
@@ -808,7 +676,7 @@ class ServiceKit:
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
         """Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``."""
-        return self.guard(caller, access).may_read
+        return self._access.readable_by(caller, access)
 
     def guard(self, caller: VerifiedCaller, access: CallerAccess) -> CallerGuard:
         """The guard of ``caller`` holding ``access``: what a session of the caller is opened with."""

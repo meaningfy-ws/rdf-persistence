@@ -168,7 +168,7 @@ def wire(
     """Build what ``ServiceKit`` holds from the constructor's arguments; ``on_commit`` is the sessions' hook.
 
     The arguments are the constructor's of the same names (see ``ServiceKit.__init__`` for what each
-    does and what is raised); ``on_commit`` is the kit's ``_publish``.
+    does and what is raised); ``on_commit`` is the kit's ``KitEvents.publish``.
     """
     checked_problems = checked_refusal_problems(refusal_problems)
     view = service_view(schema)
