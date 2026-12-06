@@ -109,7 +109,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.3-5 | `main(["mod:value"])`, `value = 3` | exit 1; stderr says it has no `openapi()` |
   | TC-1.3-6 | `main(["mod"])` (no colon); `main([])` | exit 2 (usage) |
 
-- [ ] 1.4 The toy's client and the type lane ([D-7](design.md#d-7), [D-5](design.md#d-5), DEC-3,
+- [x] 1.4 The toy's client and the type lane ([D-7](design.md#d-7), [D-5](design.md#d-5), DEC-3,
   DEC-7). Layer: tooling and tests. Needs 1.2. Files: `tests/fixtures/library/pyproject.toml` (the
   domain entry gains `typescript-client = true`) and its regenerated `rp_client.ts` (the lead runs
   `make generate`); new `tests/client/{package.json, package-lock.json, tsconfig.json}` (D-7's
@@ -162,7 +162,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.4c-3 | `make typecheck-client` | green: `pages` over the books listing yields `Book[] \| BookSummary[]` (TC-1.4-12); TC-1.4-11 and -13 still refused |
   | TC-1.4c-4 | the golden's diff | only `PagePosition` added and the listing pages' `allOf` targets changed |
 
-- [ ] 1.4d The components agree with the LinkML types ([DD-9](design.md#delivery-decisions)).
+- [x] 1.4d The components agree with the LinkML types ([DD-9](design.md#delivery-decisions)).
   Layer: generator (components, TypeScript step), golden. Needs 1.4c. Files:
   `rdf_persistence_generation/components.py` (`Any`; `version` where the model requires it),
   `extensions/typescript.py` (a one-value constraint as its literal), their tests, the regenerated
@@ -277,7 +277,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 - [ ] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
   lead may split it into the Node project and `typecheck-client` (TC-1.4-1, -2, -9, -11 to -13) and
   the lanes and conformance (the rest), one after the other (handover.md).
-- [ ] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
+- [x] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
   known-difference list is empty. Why: the list is the one place the two renderings disagree.
   Taken into stage 1 as task 1.4d (DD-9, group A); tick with 1.4d.
 - [ ] Readable call names (operation ids set by the router): only if a consumer asks. Why:
@@ -288,7 +288,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
 
 ## Verification
 
