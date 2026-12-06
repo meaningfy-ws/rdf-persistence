@@ -75,12 +75,36 @@ def _imports_session(node: ast.AST) -> bool:
     return False
 
 
-def scope_violations(source: str, module: str, methods: frozenset[str]) -> list[str]:
-    """``module:line: why`` for each way ``source`` goes round the scope."""
+def _is_session(receiver: ast.expr) -> bool:
+    """The parts hold the session as ``session`` or ``_session`` by convention; an alias
+    (``s = self._session; s._rules``) is not caught."""
+    if isinstance(receiver, ast.Name):
+        return receiver.id == "session"
+    return isinstance(receiver, ast.Attribute) and receiver.attr == "_session"
+
+
+def _is_private(name: str) -> bool:
+    return name.startswith("_") and not name.startswith("__")
+
+
+def scope_violations(
+    source: str, module: str, methods: frozenset[str], private_reads: bool = True
+) -> list[str]:
+    """``module:line: why`` for each way ``source`` goes round the scope.
+
+    ``private_reads=False`` skips the ``session._x`` check, for the face that owns those attributes.
+    """
     tree = ast.parse(source)
     guarded = _type_checking_lines(tree)
     found = []
     for node in ast.walk(tree):
+        if (
+            private_reads
+            and isinstance(node, ast.Attribute)
+            and _is_private(node.attr)
+            and _is_session(node.value)
+        ):
+            found.append(f"{module}:{node.lineno}: session.{node.attr} read by a part")
         if isinstance(node, ast.Call):
             func = node.func
             if (
@@ -129,8 +153,15 @@ def test_the_store_methods_are_read_from_the_port():
         ("c = SparqlCatalogue(store, db, reg)\n", ["x:1: SparqlCatalogue built"]),
         # TC-2.3c
         ("async def f(self):\n    await self._scope.update('t')\n", []),
-        ("async def f(session):\n    await session._scope.query('t')\n", []),
+        ("async def f(self):\n    await self._scope.query('t')\n", []),
         ("async def f(scope):\n    await scope.rows('t')\n", []),
+        # a part reads no private attribute of the session (split-the-session #865)
+        ("def f(session):\n    return session._rules.guards\n", ["x:2: session._rules read"]),
+        (
+            "async def f(self, t):\n    return self._session._scope.rows(t)\n",
+            ["x:2: session._scope read"],
+        ),
+        ("async def f(session, iri):\n    await guards.prepare(session, iri)\n", []),
         # TC-2.3d
         (
             f"from {SESSION_MODULE} import Session\n",
@@ -147,8 +178,11 @@ def test_the_store_methods_are_read_from_the_port():
         "self._store.export_quads",
         "SparqlCatalogue",
         "self._scope.update",
-        "session._scope.query",
+        "self._scope.query",
         "scope.rows",
+        "session._rules.guards",
+        "self._session._scope.rows",
+        "guards.prepare(session, iri)",
         "module-level import",
         "import under TYPE_CHECKING",
     ],
@@ -158,6 +192,15 @@ def test_the_planted_cases(source, expected):
 
     assert [f for f in found if any(f.startswith(e) for e in expected)] == found, found
     assert len(found) == len(expected), f"expected {expected}, found {found}"
+
+
+def test_the_face_skips_only_the_private_read_check():
+    """A planted store call in the session module is still caught with ``private_reads=False``."""
+    source = "async def f(self):\n    await self._store.query('d', 'q')\n    return self._session._rules\n"
+
+    found = scope_violations(source, "x", METHODS, private_reads=False)
+
+    assert [f[:22] for f in found] == ["x:2: Store.query calle"], found
 
 
 def test_an_emptied_contract_lists_no_session_module():
@@ -182,5 +225,8 @@ def test_the_session_parts_never_go_round_the_scope():
     found = []
     for module in modules:
         path = ROOT.joinpath(*module.split(".")).with_suffix(".py")
-        found += scope_violations(path.read_text("utf-8"), module, METHODS)
+        # the session module keeps the store, catalogue and import checks; the face owns its attributes
+        found += scope_violations(
+            path.read_text("utf-8"), module, METHODS, private_reads=module != SESSION_MODULE
+        )
     assert found == [], "a session part goes round the scope:\n" + "\n".join(found)

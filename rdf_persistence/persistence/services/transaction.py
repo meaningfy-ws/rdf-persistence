@@ -1,5 +1,6 @@
 """The transaction: aggregate writes collected in a ``Ledger``, sent as one request (PD-2 to PD-6)."""
 
+import logging
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
@@ -7,7 +8,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from rdflib import URIRef
-from rdflib.query import ResultRow
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
@@ -22,7 +22,9 @@ from rdf_persistence.persistence.services.commit_request import CommitRequest
 from rdf_persistence.persistence.services.commit_state import Ledger, refuse_foreign
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import GuardContext
+from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
 from rdf_persistence.persistence.services.referrers import Readable, readable_by
+from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
 from rdf_persistence.persistence.services.stored_triples import payload_triples
 from rdf_persistence.persistence.services.unique_keys import claims_of
 from rdf_persistence.persistence.services.write_request import (
@@ -47,31 +49,34 @@ class Transaction:
     (PD-6).
     """
 
-    def __init__(
-        self, session: "Session", served: Served | None = None, readable: Readable | None = None
+    def __init__(  # noqa: PLR0913 - the session's parts, handed in, plus the served command and reach
+        self,
+        scope: SessionScope,
+        rules: CommitRules,
+        reads: AggregateReads,
+        loaded: LoadedGraphs,
+        log: logging.Logger,
+        session: "Session",
+        served: Served | None = None,
+        readable: Readable | None = None,
     ) -> None:
-        if served is not None and not (
-            session._rules.record_activities or session._rules.on_commit
-        ):
+        if served is not None and not (rules.record_activities or rules.on_commit):
             raise ValueError(
                 "a served command needs a session that records activities or has a hook"
             )
-        self._readable = readable
-        self._session = session
-        self._ledger = Ledger.of(session._scope, session._rules, served)
+        self._scope, self._rules, self._reads = scope, rules, reads
+        self._loaded, self._log, self._readable = loaded, log, readable
+        self._session = session  # only passed on: to the write guards and to the commit request
+        self._ledger = Ledger.of(scope, rules, served)
         self._cascade = Cascade(
-            session._rules.dependence,
-            session._rules.max_roots,
-            session._scope.registry,
-            session._scope.may_read,
-            graph_of=session._scope.graph,
-            query=self._rows,
-            asked=session._scope.asked,
+            rules.dependence,
+            rules.max_roots,
+            scope.registry,
+            scope.may_read,
+            graph_of=scope.graph,
+            query=scope.rows,
+            asked=scope.asked,
         )
-
-    async def _rows(self, text: str) -> list[ResultRow]:
-        """The rows of the ``SELECT`` ``text``, for the cascade."""
-        return await self._session._scope.rows(text)
 
     def _end(self) -> None:
         """Refuse every later change: the block is over, so a change would be dropped."""
@@ -106,11 +111,11 @@ class Transaction:
         aggregate has a change in this transaction already.
         """
         session, ledger = self._session, self._ledger
-        triples = refuse_foreign(session._rules, iri, triples)
+        triples = refuse_foreign(self._rules, iri, triples)
         graph = ledger.claim(iri)
-        await session._loaded.check(iri, loaded_graphs)
-        if session._rules.guards is not None:
-            triples = await session._rules.guards.prepare(
+        await self._loaded.check(iri, loaded_graphs)
+        if self._rules.guards is not None:
+            triples = await self._rules.guards.prepare(
                 session,
                 iri,
                 triples,
@@ -120,16 +125,16 @@ class Transaction:
                 context=self._context(),
             )
         self._cascade.note_part(iri, triples)
-        key_claims = claims_of(session._rules.keys, iri, triples)
+        key_claims = claims_of(self._rules.keys, iri, triples)
         version = str(uuid.uuid4())
-        tracking = Tracked(created=session._scope.clock(), creator=session._scope.principal.id)
+        tracking = Tracked(created=self._scope.clock(), creator=self._scope.principal.id)
         parts = add_parts(
             graph,
-            session._scope.registry,
+            self._scope.registry,
             ledger.marker_iri,
             len(ledger.roots),
             payload_triples(graph, version, tracking, triples),
-            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
+            registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = ((str(iri), class_in(iri, triples), version), None)
         ledger.collect(iri, graph, None, version, parts, ledger.holds(graph, version), change)
@@ -149,17 +154,17 @@ class Transaction:
         """Collect the replacement of the aggregate if it still has ``if_version``; returns the new
         version. ``loaded_graphs`` is as in ``Session.replace_graph``."""
         session, ledger = self._session, self._ledger
-        triples = refuse_foreign(session._rules, iri, triples)
+        triples = refuse_foreign(self._rules, iri, triples)
         graph = ledger.claim(iri)
-        await session._loaded.check(iri, loaded_graphs or [])
-        found, stored, was = await session._reads.stored(graph, iri)
+        await self._loaded.check(iri, loaded_graphs or [])
+        found, stored, was = await self._reads.stored(graph, iri)
         if found != if_version:
             # the precondition comes first (#708, RFC 9110 §13.2.2): no guard reads a stale copy,
             # and a guard on a version no store holds makes the commit fail whatever happens to
             # the graph meanwhile, its diagnosis naming this root with every other stale one
             if_version = NEVER_STORED
-        elif session._rules.guards is not None:
-            triples = await session._rules.guards.prepare(
+        elif self._rules.guards is not None:
+            triples = await self._rules.guards.prepare(
                 session,
                 iri,
                 triples,
@@ -170,29 +175,26 @@ class Transaction:
             )
         if (link := self._cascade.note_part(iri, triples)) is not None:
             await self._keep_pointer(iri, link)
-        key_claims = claims_of(session._rules.keys, iri, triples)
+        key_claims = claims_of(self._rules.keys, iri, triples)
         if loaded_graphs is None:
-            loaded_graphs = await session._loaded.registered(iri)
+            loaded_graphs = await self._loaded.registered(iri)
         tracking = Tracked(
             created=stored.created,
             creator=stored.creator,
-            modified=session._scope.clock(),
-            contributor=sorted({*(stored.contributor or []), session._scope.principal.id}),
+            modified=self._scope.clock(),
+            contributor=sorted({*(stored.contributor or []), self._scope.principal.id}),
         )
         version = str(uuid.uuid4())
         parts = replace_parts(
             graph,
-            session._scope.registry,
+            self._scope.registry,
             URIRef(iri),
             ledger.marker_iri,
             if_version,
             payload_triples(graph, version, tracking, triples),
-            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
+            registry_entries(self._scope.tenant, iri, graph, loaded_graphs),
         )
-        change: Change = (
-            (str(iri), class_in(iri, triples), version),
-            (str(iri), was, if_version),
-        )
+        change: Change = ((str(iri), class_in(iri, triples), version), (str(iri), was, if_version))
         ledger.collect(iri, graph, if_version, version, parts, ledger.holds(graph, version), change)
         ledger.collected[str(iri)] = tuple(triples)
         ledger.read_cache.pop(str(iri), None)
@@ -207,7 +209,7 @@ class Transaction:
             Conflict: Naming the part; the message names the slot.
         """
         slot, whole = URIRef(link.pointer), self._cascade.whole_of(iri)
-        stored = (await self._session._reads.root_values(iri, [slot]))[slot]
+        stored = (await self._reads.root_values(iri, [slot]))[slot]
         if stored and stored != {URIRef(whole)}:
             raise Conflict(
                 f"{slot} of {iri} cannot change: a part keeps its whole", iris=(str(iri),)
@@ -223,7 +225,7 @@ class Transaction:
             NotFound: The aggregate has no graph.
         """
         graph = self._ledger.claim(iri)
-        _, _, was = await self._session._reads.stored(graph, iri)
+        _, _, was = await self._reads.stored(graph, iri)
         await self._collect_removal(iri, graph, if_version, was)
 
     async def _remove_read(self, iri: str, version: str, class_iri: str | None) -> None:
@@ -236,17 +238,17 @@ class Transaction:
     ) -> None:
         """The body of ``remove`` once the aggregate's graph is claimed and its class known."""
         session, ledger = self._session, self._ledger
-        if session._rules.guards is not None:
-            await session._rules.guards.prepare_remove(
+        if self._rules.guards is not None:
+            await self._rules.guards.prepare_remove(
                 session, iri, if_version, context=self._context()
             )
         parts = remove_parts(
             graph,
-            session._scope.registry,
+            self._scope.registry,
             URIRef(iri),
             ledger.marker_iri,
             if_version,
-            session._rules.dependent_records,
+            self._rules.dependent_records,
         )
         change: Change = (None, (str(iri), was, if_version))
         ledger.collect(
@@ -284,8 +286,7 @@ class Transaction:
         """
         if not self._ledger.roots:
             return
-        session = self._session
-        scope, rules = session._scope, session._rules
+        session, scope, rules = self._session, self._scope, self._rules
         ledger, cascade = self._ledger, self._cascade
         context = LogContext(step="commit", db_namespace=scope.database)
         with traced("rp.session.commit", context):
@@ -294,6 +295,6 @@ class Transaction:
             readable = self._readable or readable_by(scope.checking)  # L1-W4
             refusals = CommitRefusals(scope, rules, ledger, cascade, reads, readable)
             request = CommitRequest(
-                scope, rules, ledger, cascade, refusals, session, session._log, self._remove_read
+                scope, rules, ledger, cascade, refusals, session, self._log, self._remove_read
             )
             await request.send()

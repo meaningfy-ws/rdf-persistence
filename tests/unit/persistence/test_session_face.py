@@ -198,7 +198,17 @@ SESSION_FACE = {
 TRANSACTION_FACE = {
     "__init__": (
         "method",
-        (SELF, ("session", P, REQ), ("served", P, "None"), ("readable", P, "None")),
+        (
+            SELF,
+            ("scope", P, REQ),
+            ("rules", P, REQ),
+            ("reads", P, REQ),
+            ("loaded", P, REQ),
+            ("log", P, REQ),
+            ("session", P, REQ),
+            ("served", P, "None"),
+            ("readable", P, "None"),
+        ),
     ),
     "add_graph": (
         "async method",
