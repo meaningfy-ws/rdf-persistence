@@ -77,6 +77,22 @@ class CallerGuard:
             return False
         return True
 
+    async def held(self, iri: str) -> tuple[list[Action], set[str]]:
+        """What the caller may do on ``iri`` and the roles it holds there, a relation role counting for an assignee only (D-9).
+
+        The root's assignees are read only when a grant of the caller names a relation role.
+
+        Raises:
+            NotFound: ``iri`` is not the tenant or one of its aggregates.
+        """
+        assert self._access is not None, "an application guard holds no roles"
+        assigned = await self._assigned(iri)
+        relations = frozenset({RelationCondition.ASSIGNEE}) if assigned else frozenset()
+        return (
+            self._policy.allowed_actions(self._caller, self._access, iri, relations=relations),
+            self._policy.roles(self._caller, self._access, iri, relations=relations),
+        )
+
     def hidden(self) -> frozenset[str]:
         """The graphs a Prohibition of ``read`` hides from the caller; none in the application."""
         if self._access is None:

@@ -280,7 +280,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
 
 Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
-- [ ] 3.1 The `assignee` condition end to end ([D-9](design.md#d-9), DEC-8). Layer: collaboration
+- [x] 3.1 The `assignee` condition end to end ([D-9](design.md#d-9), DEC-8). Layer: collaboration
   services, feature tests. Files: `rdf_persistence/collaboration/services/{transitions.py,
   collaboration.py}` (`relations` passed), `tests/feature/assignee_condition.feature` (new), the
   toy roles in `tests/toy.py` (a `reviewer` with `relation: assignee`). Test first: "a reviewer not

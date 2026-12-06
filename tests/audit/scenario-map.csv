@@ -26,6 +26,9 @@ tests/feature/test_application_data.py::test_a_tenant_owner_is_not_an_applicatio
 tests/feature/test_application_data.py::test_an_application_aggregate_is_not_in_any_tenant,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,an application aggregate is not in any tenant,high,marker
 tests/feature/test_application_data.py::test_application_writes_are_versioned,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,application writes are versioned,high,marker
 tests/feature/test_application_data.py::test_the_sweep_leaves_the_application_database_alone,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,the sweep leaves the application database alone,high,marker
+tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_a_callers_session,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
+tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_the_rest_route,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
+tests/feature/test_assignee_condition.py::test_roles_held_name_the_condition,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/feature/test_assignees.py::test_a_queue_lists_only_the_books_the_caller_may_read,scenario,rp-workflow,A person's queue is one listing,someone's work the caller may partly read,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,a member leaves,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,access kept another way,high,marker
