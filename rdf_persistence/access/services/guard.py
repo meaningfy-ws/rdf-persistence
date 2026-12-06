@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-from rdflib import RDF, BNode, Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -17,6 +17,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.services.hidden_statements import without_hidden
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
@@ -36,28 +37,6 @@ _ACTIONS = {
     ChangeKind.REMOVED: Action.DELETE,
     ChangeKind.CASCADED: Action.DELETE,
 }
-
-
-def _reachable(graph: Graph, starts: Iterable[Node]) -> set[Node]:
-    """``starts`` and every subject ``graph`` links to from them, through any chain of objects."""
-    seen: set[Node] = set(starts)
-    pending: list[Node] = list(seen)
-    while pending:
-        for obj in graph.objects(pending.pop(), None):
-            if isinstance(obj, URIRef | BNode) and obj not in seen:
-                seen.add(obj)
-                pending.append(obj)
-    return seen
-
-
-def _behind(graph: Graph, hidden: set[tuple[Node, Node]]) -> set[Node]:
-    """Every subject ``graph`` links to, through any chain, from the objects of the ``hidden`` pairs."""
-    behind: set[Node] = set()
-    for subject, predicate in hidden:
-        for obj in graph.objects(subject, predicate):
-            if isinstance(obj, URIRef | BNode) and obj not in behind:
-                behind |= _reachable(graph, [obj])
-    return behind
 
 
 class CallerGuard:
@@ -152,18 +131,7 @@ class CallerGuard:
         hidden = self._hidden_statements(graph, target_iri)
         if not hidden:
             return graph
-        kept = Graph(identifier=graph.identifier)
-        for prefix, namespace in graph.namespaces():
-            kept.bind(prefix, namespace, override=False)
-        for s, p, o in graph:
-            if (s, p) not in hidden:
-                kept.add((s, p, o))
-        starts = [URIRef(root) for root in roots]
-        # Everything a hidden value reaches, unless a root still reaches it through an open slot.
-        # Not "whatever the roots miss": the tracking subjects are not reached from them either.
-        for subject in _behind(graph, hidden) - _reachable(kept, starts):
-            kept.remove((subject, None, None))
-        return kept
+        return without_hidden(graph, roots, hidden)
 
     def _hidden_statements(self, graph: Graph, target_iri: str | None) -> set[tuple[Node, Node]]:
         """The ``(subject, predicate)`` pairs of ``graph`` whose slot the caller may not read."""

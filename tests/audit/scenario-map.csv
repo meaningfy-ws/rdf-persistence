@@ -4104,6 +4104,8 @@ tests/unit/collaboration/test_collection_class.py::test_a_cascade_deletes_a_coll
 tests/unit/collaboration/test_collection_class.py::test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_study_shelf,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker; part
 tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_the_most_specific_of_the_collection_types,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker
 tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_rule_reads_a_protected_slot_is_not_named,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -6022,6 +6024,7 @@ tests/unit/persistence/test_store.py::test_tc18_no_span_holds_the_text_of_an_upd
 tests/unit/persistence/test_store.py::test_tc25_each_port_method_is_one_client_span_named_after_it,requirement,rp-observability,Store calls are traced with database conventions,,high,marker
 tests/unit/persistence/test_store.py::test_tc26_system_name_of_reads_the_attribute_and_falls_back_to_sparql,requirement,rp-observability,Store calls are traced with database conventions,,high,marker
 tests/unit/persistence/test_store.py::test_the_dataset_level_export_and_import_pass_through_unchanged,requirement,rp-aggregate-store,A store exports and imports a whole database as N-Quads,,high,marker
+tests/unit/persistence/test_unit_of_work_slots.py::test_the_version_decision_compares_the_stored_graph_whatever_the_caller_reads,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_is_timezone_aware_utc,capability,rp-aggregate-store,,,low,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_reads_the_current_time,capability,rp-aggregate-store,,,low,marker
 tests/unit/provenance/test_activity_root.py::test_s3_committing_a_review_records_one_separate_add_generating_the_review,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker

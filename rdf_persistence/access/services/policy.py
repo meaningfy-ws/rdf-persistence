@@ -22,8 +22,10 @@ from rdf_persistence.access.domain.generated.rp_access import (
     SlotRule,
 )
 from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.agent_ceilings import AgentCeilings
+from rdf_persistence.access.services.slot_policy import SlotPolicy
 from rdf_persistence.access.services.slot_rules import SlotRules
-from rdf_persistence.core.domain.exceptions import Forbidden, InvalidRoleDefinition, NotFound
+from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 
@@ -48,22 +50,8 @@ class AccessPolicy:
         self._ceilings: dict[str, set[Action]] = dict(ceilings or {})
         self._declared_slots = tuple(declared_slots)
         self._resolved_slots = slot_rules
-
-    @property
-    def _slot_rules(self) -> SlotRules:
-        """The resolved slot rules; none declared: none protect.
-
-        Raises:
-            InvalidRoleDefinition: Slots are declared but ``with_slot_rules(view)`` was never called.
-        """
-        if self._resolved_slots is not None:
-            return self._resolved_slots
-        if self._declared_slots:
-            raise InvalidRoleDefinition(
-                "the policy declares slot rules that are not resolved: call "
-                "policy.with_slot_rules(view) with the schema view before the policy guards a read"
-            )
-        return SlotRules()
+        self._agents = AgentCeilings(self._ceilings)
+        self._slots = SlotPolicy(self._declared_slots, slot_rules, self.roles, self._agents.allows)
 
     @classmethod
     def from_document(cls, document: PolicyDocument, iris: Iris = DEFAULT_IRIS) -> "AccessPolicy":
@@ -89,11 +77,11 @@ class AccessPolicy:
 
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings and slot rules over another role table; this object is unchanged."""
+        return self._with(rules, self._resolved_slots)
+
+    def _with(self, rules: AccessRules, slot_rules: SlotRules | None) -> "AccessPolicy":
         return AccessPolicy(
-            rules,
-            self._ceilings,
-            declared_slots=self._declared_slots,
-            slot_rules=self._resolved_slots,
+            rules, self._ceilings, declared_slots=self._declared_slots, slot_rules=slot_rules
         )
 
     def with_iris(self, iris: Iris) -> "AccessPolicy":
@@ -106,29 +94,21 @@ class AccessPolicy:
         Raises:
             InvalidRoleDefinition: As ``SlotRules.of``.
         """
-        return AccessPolicy(
-            self._rules,
-            self._ceilings,
-            declared_slots=self._declared_slots,
-            slot_rules=SlotRules.of(self._declared_slots, view),
-        )
+        return self._with(self._rules, SlotRules.of(self._declared_slots, view))
 
     @property
     def has_slot_rules(self) -> bool:
-        """False when no slot is protected, so a read can return at once.
-
-        Raises:
-            InvalidRoleDefinition: Slots are declared and not resolved (``with_slot_rules``)."""
-        return self._slot_rules.any
+        """False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``."""
+        return self._slots.rules.any
 
     def protected_predicates(self, class_iri: str) -> frozenset[str]:
         """Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles)."""
-        return frozenset(self._slot_rules.protected(class_iri))
+        return frozenset(self._slots.rules.protected(class_iri))
 
     @property
     def classes_with_rules(self) -> frozenset[str]:
         """The IRIs of the classes that have a protected slot, descendants of a rule's class included."""
-        return self._slot_rules.class_iris
+        return self._slots.rules.class_iris
 
     def protects(self, predicate: str) -> bool:
         """Whether ``predicate`` is a protected slot in any class, whoever asks."""
@@ -136,7 +116,7 @@ class AccessPolicy:
 
     def slot_name(self, class_iri: str, predicate: str) -> str | None:
         """The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected."""
-        return self._slot_rules.slot_name(class_iri, predicate)
+        return self._slots.rules.slot_name(class_iri, predicate)
 
     def decide(
         self,
@@ -212,7 +192,7 @@ class AccessPolicy:
             for action in self._rules.allowed_actions(
                 caller, access, target_iri, relations=relations
             )
-            if self._ceiling_allows(caller, action)
+            if self._agents.allows(caller, action)
         ]
 
     def roles(
@@ -274,23 +254,9 @@ class AccessPolicy:
         target_iri: str | None = None,
         relations: frozenset[RelationCondition] = frozenset(),
     ) -> frozenset[str]:
-        """The predicates of ``class_iri``'s protected slots the caller may not read.
-
-        The roles counted are those on ``target_iri``, or on the tenant without it (a listing). An
-        agent whose ceiling has no action that implies ``read``, or that the policy does not name,
-        reads no protected slot. A grant naming an action and no role counts as no role.
-
-        Raises:
-            NotFound: ``target_iri`` is not the tenant or one of its aggregates.
-        """
-        protected = self._slot_rules.protected(class_iri)
-        if not protected:
-            return frozenset()
-        if not self._ceiling_allows(caller, Action.READ):
-            return frozenset(protected)
-        held = self.roles(caller, access, target_iri or access.tenant, relations=relations)
-        return frozenset(
-            predicate for predicate, slot in protected.items() if not held & slot.readable_by
+        """The predicates of ``class_iri``'s protected slots the caller may not read (``SlotPolicy``; ``NotFound`` as ``roles``)."""
+        return self._slots.hidden_predicates(
+            caller, access, class_iri, target_iri=target_iri, relations=relations
         )
 
     def frozen_predicates(
@@ -302,21 +268,9 @@ class AccessPolicy:
         target_iri: str | None = None,
         relations: frozenset[RelationCondition] = frozenset(),
     ) -> frozenset[str]:
-        """The predicates of ``class_iri``'s protected slots the caller may not modify.
-
-        As ``hidden_predicates``, with ``modifier_roles`` and an agent ceiling that lacks ``modify``.
-
-        Raises:
-            NotFound: ``target_iri`` is not the tenant or one of its aggregates.
-        """
-        protected = self._slot_rules.protected(class_iri)
-        if not protected:
-            return frozenset()
-        if not self._ceiling_allows(caller, Action.MODIFY):
-            return frozenset(protected)
-        held = self.roles(caller, access, target_iri or access.tenant, relations=relations)
-        return frozenset(
-            predicate for predicate, slot in protected.items() if not held & slot.modifiers
+        """The predicates of ``class_iri``'s protected slots the caller may not modify (``SlotPolicy``; ``NotFound`` as ``roles``)."""
+        return self._slots.frozen_predicates(
+            caller, access, class_iri, target_iri=target_iri, relations=relations
         )
 
     def readable_slots(
@@ -327,23 +281,8 @@ class AccessPolicy:
         *,
         target_iri: str | None = None,
     ) -> frozenset[str] | None:
-        """The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (D-18).
-
-        The one place every new read takes its slot set from, once per request: the JSON names of
-        the induced slots of ``cls`` whose predicate is not hidden (``hidden_predicates``).
-        """
-        if not self._slot_rules.any:
-            return None
-        hidden = self.hidden_predicates(
-            caller, access, self._slot_rules.class_iri(cls.name), target_iri=target_iri
-        )
-        if not hidden:
-            return None
-        return frozenset(
-            name
-            for predicate, name in self._slot_rules.json_names(cls.name)
-            if predicate not in hidden
-        )
+        """The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18)."""
+        return self._slots.readable_slots(caller, access, cls, target_iri=target_iri)
 
     def within_ceiling(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
@@ -355,18 +294,4 @@ class AccessPolicy:
             Forbidden: The agent is not named in the policy, or its ceiling lacks ``action``
                 (``read`` is allowed by any action of the ceiling).
         """
-        if caller.agent is None:
-            return
-        if caller.agent not in self._ceilings:
-            raise Forbidden("the agent may not act for users")
-        if not self._ceiling_allows(caller, action):
-            raise Forbidden(f"{action.value} is beyond the agent's ceiling")
-
-    def _ceiling_allows(self, caller: VerifiedCaller, action: Action) -> bool:
-        """True without an agent; else when the agent is named and its ceiling allows ``action``."""
-        if caller.agent is None:
-            return True
-        ceiling = self._ceilings.get(caller.agent)
-        return ceiling is not None and (
-            action in ceiling or (action == Action.READ and bool(ceiling))
-        )
+        self._agents.require(caller, action)

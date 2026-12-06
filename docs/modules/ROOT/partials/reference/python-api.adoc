@@ -32,7 +32,7 @@ with_rules(rules: AccessRules) -> AccessPolicy
 with_iris(iris: Iris) -> AccessPolicy
 # The same policy with its declared slot rules resolved against ``view``; this object is unchanged.
 with_slot_rules(view: SchemaView) -> AccessPolicy
-# False when no slot is protected, so a read can return at once.
+# False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``.
 has_slot_rules  (property)
 # Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
 protected_predicates(class_iri: str) -> frozenset[str]
@@ -60,11 +60,11 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
 # True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
 holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
-# The predicates of ``class_iri``'s protected slots the caller may not read.
+# The predicates of ``class_iri``'s protected slots the caller may not read (``SlotPolicy``; ``NotFound`` as ``roles``).
 hidden_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
-# The predicates of ``class_iri``'s protected slots the caller may not modify.
+# The predicates of ``class_iri``'s protected slots the caller may not modify (``SlotPolicy``; ``NotFound`` as ``roles``).
 frozen_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
-# The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (D-18).
+# The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18).
 readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition, *, target_iri: str | None = None) -> frozenset[str] | None
 # Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
 within_ceiling(caller: VerifiedCaller, action: Action) -> None

@@ -15,7 +15,7 @@ from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.vocabulary import VERSION
 from tests.toy import BIBO, book_iri, caller, held, role
-from tests.unit.access.test_guard_visible import DOCUMENT, FIXTURES, NOTES, PUBLISHED, VIEW
+from tests.unit.access.slot_fixtures import DOCUMENT, FIXTURES, NOTES, PUBLISHED, VIEW
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 

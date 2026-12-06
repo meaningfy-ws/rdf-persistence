@@ -125,6 +125,7 @@
   "Session": "rdf_persistence.services.session",
   "SessionInvariants": "rdf_persistence.collaboration.services.schema_sessions",
   "SlotEquality": "rdf_persistence.core.domain.generated.rp_collections",
+  "SlotRule": "rdf_persistence.core.domain.generated.rp_access",
   "SseSettings": "rdf_persistence.services.generated.settings.rp_settings",
   "Store": "rdf_persistence.services.store",
   "StoreNotWired": "rdf_persistence.domain.exceptions",

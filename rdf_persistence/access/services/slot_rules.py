@@ -6,7 +6,6 @@ hold is refused there, naming the class and the slot.
 """
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
 
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -16,18 +15,14 @@ from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.schema.services.schema_structure import json_name
 
 
-@dataclass(frozen=True)
-class SlotAccess:
-    """The roles of one protected slot: who may read it, who may modify it (a modifier may also read)."""
+def modifiable_by(rule: SlotRule) -> frozenset[str]:
+    """The roles that may modify the slot the rule protects."""
+    return frozenset(rule.modifier_roles or [])
 
-    slot_name: str
-    readers: frozenset[str]
-    modifiers: frozenset[str]
 
-    @property
-    def readable_by(self) -> frozenset[str]:
-        """The roles that may read the slot: readers and modifiers."""
-        return self.readers | self.modifiers
+def readable_by(rule: SlotRule) -> frozenset[str]:
+    """The roles that may read the slot the rule protects: its readers and its modifiers."""
+    return frozenset(rule.reader_roles or []) | modifiable_by(rule)
 
 
 class SlotRules:
@@ -35,10 +30,10 @@ class SlotRules:
 
     def __init__(
         self,
-        entries: Mapping[str, Mapping[str, SlotAccess]] | None = None,
+        entries: Mapping[str, Mapping[str, SlotRule]] | None = None,
         view: SchemaView | None = None,
     ) -> None:
-        self._entries: dict[str, dict[str, SlotAccess]] = {
+        self._entries: dict[str, dict[str, SlotRule]] = {
             iri: dict(slots) for iri, slots in (entries or {}).items()
         }
         self._view = view
@@ -53,25 +48,23 @@ class SlotRules:
                 resolve to one predicate of one class with different roles. The message names the
                 class and the slot.
         """
-        entries: dict[str, dict[str, SlotAccess]] = {}
+        entries: dict[str, dict[str, SlotRule]] = {}
         for rule in rules:
             label = f"{rule.class_name}.{rule.slot_name}"
             if view.get_class(rule.class_name) is None:
                 raise InvalidRoleDefinition(f"slot rule {label}: {rule.class_name} is not a class")
             if rule.slot_name not in {s.name for s in view.class_induced_slots(rule.class_name)}:
                 raise InvalidRoleDefinition(f"slot rule {label}: not a slot of {rule.class_name}")
-            access = SlotAccess(
-                slot_name=rule.slot_name,
-                readers=frozenset(rule.reader_roles or []),
-                modifiers=frozenset(rule.modifier_roles or []),
-            )
             for member in view.class_descendants(rule.class_name):
                 slot = view.induced_slot(rule.slot_name, member)
                 _refuse_unprotectable(view, member, slot, label)
                 predicate = str(view.get_uri(slot, expand=True))
                 class_iri = str(view.get_uri(view.get_class(member), expand=True))
-                known = entries.setdefault(class_iri, {}).setdefault(predicate, access)
-                if known != access:
+                known = entries.setdefault(class_iri, {}).setdefault(predicate, rule)
+                same_roles = readable_by(known) == readable_by(rule) and modifiable_by(
+                    known
+                ) == modifiable_by(rule)
+                if not same_roles:
                     raise InvalidRoleDefinition(
                         f"slot rule {label}: another rule gives {member}.{rule.slot_name} other roles"
                     )
@@ -82,7 +75,7 @@ class SlotRules:
         """False when the file names no slot, so every check can return at once."""
         return bool(self._entries)
 
-    def protected(self, class_iri: str) -> Mapping[str, SlotAccess]:
+    def protected(self, class_iri: str) -> Mapping[str, SlotRule]:
         """The protected slots of the class ``class_iri``, by predicate IRI; empty when no rule names it."""
         return self._entries.get(class_iri, {})
 
@@ -93,8 +86,8 @@ class SlotRules:
 
     def slot_name(self, class_iri: str, predicate: str) -> str | None:
         """The name the rule gave the protected slot of ``predicate`` in ``class_iri``; none if it is not protected."""
-        access = self._entries.get(class_iri, {}).get(predicate)
-        return None if access is None else access.slot_name
+        rule = self._entries.get(class_iri, {}).get(predicate)
+        return None if rule is None else rule.slot_name
 
     def class_iri(self, class_name: str) -> str:
         """The IRI of the class ``class_name`` of the schema these rules were resolved against."""

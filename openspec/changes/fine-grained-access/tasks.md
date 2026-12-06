@@ -91,7 +91,7 @@ override the file lists below where they differ.
   | TC-1.2-12 | a direct-action grant `modify` on b1 (no role): `hidden_predicates(Book, target_iri=b1)` | `{published}` (D-1: no role, no slot) |
   | TC-1.2-13 | rule on a slot with `ifabsent` (test schema built in the test from the toy view) | `InvalidRoleDefinition` |
 
-- [ ] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2, and only
+- [x] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2, and only
   after B6 stage 3 and #862 merge and the branch is rebased on them (DD-3, owner). Layer:
   persistence and access services. Files: `persistence/services/scope_guard.py` (`visible`,
   `refuses_predicate`); `access/services/guard.py`; `persistence/services/session.py` (the façade's
@@ -293,10 +293,13 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   Fix pass: an unfiltered read there, or `SlotRules.of` refusing a pointer slot.
 - [ ] `visible` judges typed subjects only (tester, 1.3a): an untyped subject keeps every
   predicate, since slot rules bind classes. Under the floor; the writer always types parts.
+- [ ] Module ceilings raised in stage 1 (`test_module_size.py`): `session.py` 625 → 652 for
+  `stored_graph`, `reference_collections.py` 544 → 561, `write_guards.py` 456 → 461. A real
+  split of `Session` is a follow-up; it is already past the 600 a split usually starts at.
 
 ## Roadmap
 
-[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
+[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
 
 ## Verification
 

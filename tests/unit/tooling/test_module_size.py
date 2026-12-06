@@ -32,9 +32,9 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 337,
     "rdf_persistence/collaboration/services/discussion.py": 304,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4
-    "rdf_persistence/collaboration/services/reference_collections.py": 544,  # -26: rule_plan to collection_rules, DD-31
+    "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
     "rdf_persistence/collaboration/services/workflows.py": 454,
-    "rdf_persistence/collaboration/services/write_guards.py": 456,  # -14: CollectionCheck to collection_check, DD-31
+    "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
     # +1: the import of UnitOfWork from its own module (#862)
@@ -42,7 +42,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 353,  # was 579; split by concern (#862)
     "rdf_persistence/persistence/services/mapper.py": 444,  # was 677; UnitOfWork to unit_of_work (#862)
-    "rdf_persistence/persistence/services/session.py": 625,  # was 626; to its count, enforcement-in-the-core DD-34
+    "rdf_persistence/persistence/services/session.py": 652,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

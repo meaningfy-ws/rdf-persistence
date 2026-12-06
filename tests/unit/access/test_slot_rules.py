@@ -4,7 +4,7 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.domain.generated.rp_access import SlotRule
-from rdf_persistence.access.services.slot_rules import SlotAccess, SlotRules
+from rdf_persistence.access.services.slot_rules import SlotRules
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import BIBO, TOY_SCHEMA
@@ -34,9 +34,7 @@ def _rule(class_name: str, slot_name: str, readers=(), modifiers=("librarian",))
 def test_a_rule_reaches_the_class_and_its_descendants(view) -> None:
     """TC-1.2-1: a rule on ``Note.text`` is an entry for ``Note`` and for ``MarginNote``."""
     rules = SlotRules.of([_rule("Note", "text", readers=["reader"])], view)
-    expected = SlotAccess(
-        slot_name="text", readers=frozenset({"reader"}), modifiers=frozenset({"librarian"})
-    )
+    expected = _rule("Note", "text", readers=["reader"])
     assert rules.protected(NOTE) == {TEXT: expected}, "the class itself is protected"
     assert rules.protected(MARGIN_NOTE) == {TEXT: expected}, "so is its descendant"
     assert rules.protected(BIBO + "Book") == {}, "a class with no rule has no entry"

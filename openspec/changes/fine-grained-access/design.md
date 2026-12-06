@@ -562,6 +562,14 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
     with `guard=None`. A regression test now pins it. Surface reads stay filtered.
   - F-3 (L2+L3 W2): a policy that declares slots but was never resolved fails closed.
   - F-4 (L2+L3 W1): a kit test proves a bad slot rule stops start-up.
+  - Checker: `reference_collections._collection` was a second internal `get_graph` caller DD-3
+    missed. It is split by use. `delete_cascade` reads the new `_stored_collection` (a cascade
+    must reach every member). `members` and nesting keep the caller's view, so a hidden
+    `has_part` names no member: a stored read there would leak the slot's values.
+  - Full gates: `SlotAccess` (a hand-written dataclass the model guard refuses) is replaced by
+    the generated `SlotRule`. `guard.py`, `policy.py` and `aggregate_reads.py` are split by
+    concern into `hidden_statements.py`, `slot_policy.py`, `agent_ceilings.py` and
+    `key_reads.py`; the public API is unchanged.
 - **DD-15 (stage 1) Under the floor.** Each item is recorded, not fixed:
   - L2+L3 W3: the port has overlapping methods; `refuses_predicate` is `refused_slot(...) is not
     None`. Fold it in stage 2.

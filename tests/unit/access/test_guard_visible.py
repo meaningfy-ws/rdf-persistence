@@ -1,32 +1,24 @@
 """The guard's filtered read (fine-grained-access D-4, DD-2, DD-11): ``visible`` and ``refuses_predicate``."""
 
-from pathlib import Path
-
 import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.compare import isomorphic
 
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import VERSION
-from tests.toy import BIBO, TOY_SCHEMA, book_iri, caller, dune, held, role, toy_mapper
+from tests.toy import BIBO, book_iri, caller, dune, held, role, toy_mapper
+from tests.unit.access.slot_fixtures import DOCUMENT, NOTES, PUBLISHED, VIEW
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 
-FIXTURES = Path(__file__).parents[2] / "fixtures" / "library"
 B1 = book_iri(1)
 BOOK = BIBO + "Book"
 CHAPTER = BIBO + "Chapter"
-PUBLISHED = URIRef("http://purl.org/dc/terms/issued")
 TITLE = URIRef("http://purl.org/dc/terms/title")
-NOTES = URIRef("https://example.org/ns/library#note")
 
-VIEW = load_schema(TOY_SCHEMA)
-DOCUMENT = load_policy(FIXTURES / "library.slots.policy.yaml")
 POLICY = AccessPolicy.from_document(DOCUMENT).with_slot_rules(VIEW)
 OPEN_POLICY = AccessPolicy.from_document(
     DOCUMENT.model_copy(update={"slots": None})

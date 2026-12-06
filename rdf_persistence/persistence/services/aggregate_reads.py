@@ -12,7 +12,7 @@ from rdflib import BNode, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
-from rdf_persistence.core.domain.generated.rp_core import KeyDuplicate, RegistryKind
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     fill,
@@ -39,7 +39,6 @@ from rdf_persistence.persistence.services.referrers import (
 )
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
 from rdf_persistence.persistence.services.stored_triples import tracking_of
-from rdf_persistence.persistence.services.unique_keys import duplicates, duplicates_query
 from rdf_persistence.provenance.services.provenance import first_class
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -61,9 +60,6 @@ SELECT ?version ?created ?creator ?contributor ?type WHERE {
 READ_GRAPH = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph { ?s ?p ?o } }"
 READ_ROOT_VALUES = "SELECT ?p ?o WHERE { GRAPH $graph { $iri ?p ?o FILTER (?p IN ($predicates)) } }"
 READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
-READ_NAMED_KEYS = (
-    "SELECT DISTINCT ?key WHERE { GRAPH ?g { ?s $p_file_key ?key } FILTER (?key IN ($keys)) }"
-)
 # The registered aggregates among $members: each one's types and version (PD-6).
 READ_HEADS = """
 SELECT ?m ?type ?version WHERE {
@@ -302,20 +298,3 @@ class AggregateReads:
         definition = self._listings.served_root(cls.__name__)
         request = ListRequest(filters=filters(equals) or None)
         return self._listings.plan(definition, request, hidden).replaced(projection=projection)
-
-    async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
-        """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
-        wanted = [Literal(k) for k in keys]
-        if not wanted:
-            return set()
-        text = fill(READ_NAMED_KEYS, p_file_key=term(v.FILE_KEY), keys=term_list(wanted))
-        rows = await self._scope.rows(text)
-        return {str(r.key) for r in rows}
-
-    async def key_duplicates(self) -> list[KeyDuplicate]:
-        """The key values two aggregates of the tenant or more hold now, for the keys of the session."""
-        found: list[KeyDuplicate] = []
-        for key in self._rules.keys:
-            result = await self._scope.query(duplicates_query(key, self._scope.registry))
-            found.extend(duplicates(key, result))
-        return sorted(found, key=lambda d: (d.key_name, d.key_values, d.key_roots))

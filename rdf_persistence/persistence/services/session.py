@@ -39,6 +39,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.guard_port import WriteGuard
+from rdf_persistence.persistence.services.key_reads import KeyReads
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
 from rdf_persistence.persistence.services.outbox import Outbox
@@ -118,6 +119,7 @@ class Session:
             max_roots=(limits or LimitSettings()).max_roots,
         )
         self._reads = AggregateReads(self._scope, self._rules, listings)
+        self._keys = KeyReads(self._scope, self._rules)
         self._outbox = Outbox(self._scope)
         self._loaded = LoadedGraphs(self._scope, self._reads)
 
@@ -503,7 +505,7 @@ class Session:
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
         """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
-        return await self._reads.named_file_keys(keys)
+        return await self._keys.named_file_keys(keys)
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
         """The key values two aggregates of the tenant or more hold now, for the keys of the session.
@@ -517,7 +519,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._reads.key_duplicates()
+        return await self._keys.key_duplicates()
 
     async def remove(
         self,
