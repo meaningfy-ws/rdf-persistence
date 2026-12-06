@@ -108,7 +108,7 @@ Wave D: 1.5.
   | TC-1.1-8 | the keys of the `/workflows.json` body, at every level | exactly a set literal in the test: top `{workflows, followed_by}`; a row `{class_name, workflow_name, moves_served}`; a workflow and a transition the keys the toy's delivered workflow has (task 1.0 reads them); a slot added to `Workflow` fails it naming the key |
   | TC-1.1-9 | the toy installed with `publish_behaviour=False` | `/shapes.ttl` and `/workflows.json` answer 404 and are absent from the OpenAPI document; `/context.jsonld` still answers |
 
-- [ ] 1.2 The key and the step ([D-2](design.md#d-2), DEC-2, DEC-12). Needs B7's key on `develop`.
+- [x] 1.2 The key and the step ([D-2](design.md#d-2), DEC-2, DEC-12). Needs B7's key on `develop`.
   Layer: generator (config, TypeScript step). Files: `model/rp_generation.yaml` (`react_layer`),
   `config.py` (`_refuse_react_owner`), `extensions/typescript.py` (`REACT_MODULE`,
   `REACT_LAYER_PINS`, the reserved name), `steps.py` (`_write_typescript` writes `rp_react/`), new
@@ -547,7 +547,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

@@ -174,6 +174,16 @@ def _refuse_client_owner(targets: list[GenerationTarget], project: Path) -> None
     _refuse_client_off_the_owner(keyed[0], targets, project)
 
 
+def _refuse_react_owner(targets: list[GenerationTarget], project: Path) -> None:
+    """The React layer's key rides on the typed client: an entry with it also has ``typescript-client``."""
+    for target in targets:
+        if target.react_layer and not target.typescript_client:
+            raise ConfigError(
+                f"{target.schema_file}: react-layer needs typescript-client on the same "
+                f"[[tool.rp-generate]] entry in {project}"
+            )
+
+
 def _refuse_client_off_the_owner(
     target: GenerationTarget, targets: list[GenerationTarget], project: Path
 ) -> None:
@@ -248,6 +258,7 @@ def _toml_entries(project: Path, given: dict[str, str]) -> list[GenerationTarget
     _refuse_toolkit_owner(targets, project)
     _refuse_client_owner(targets, project)
     _refuse_shared_package(targets, project)
+    _refuse_react_owner(targets, project)
     return targets
 
 

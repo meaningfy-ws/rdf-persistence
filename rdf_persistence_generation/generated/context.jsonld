@@ -561,6 +561,9 @@
          "@container": "@set",
          "@id": "umlReachedFrom"
       },
+      "react_layer": {
+         "@id": "reactLayer"
+      },
       "realised_ids": {
          "@container": "@set",
          "@id": "umlRealisedIds"

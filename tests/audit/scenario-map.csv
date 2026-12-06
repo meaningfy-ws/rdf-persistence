@@ -1209,6 +1209,12 @@ tests/generator/unit/test_python_package_rule.py::test_a_toolkit_module_naming_a
 tests/generator/unit/test_python_package_rule.py::test_generated_by_is_asked_only_for_toolkit_packages_and_never_on_an_applications_run,requirement,rp-generation,"A module of another target is imported, not generated again",,medium,marker
 tests/generator/unit/test_python_package_rule.py::test_rp_generate_refuses_a_disagreeing_package_naming_both_values_and_writes_nothing,scenario,rp-generation,The metamodel declares where its generated classes are imported from,an annotation that disagrees,high,marker
 tests/generator/unit/test_python_package_rule.py::test_rp_generate_refuses_a_module_without_python_package_and_writes_nothing,requirement,rp-generation,The metamodel declares where its generated classes are imported from,,high,marker
+tests/generator/unit/test_react_layer_module.py::test_a_consumer_module_named_like_the_layer_is_refused,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_the_layer_folder_holds_one_headed_file_per_template,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_packages_with_a_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_through_a_module_attribute_without_roots_is_named,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_without_roots_is_named_by_file_and_line,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_folder_without_the_calls_has_no_problem,capability,rp-generation,,,medium,marker
