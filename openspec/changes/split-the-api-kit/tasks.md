@@ -366,6 +366,11 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
   `services.documents.TYPE_KEYS`; `tests/perf/test_write_costs.py:125,134` patch
   `documents.validate_warm`, which no longer exists. Why: both mislead the next reader.
+- [ ] The parts test misses a cached kit attribute in a part's `__init__` and a private read
+  through an alias of the kit (stage 2 review, L3): flag both, a planted case each. Why: D-2's
+  "read the kit at call time" is checked by reading only.
+- [ ] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
+  2 review, L3). Why: it misleads the next reader.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 
