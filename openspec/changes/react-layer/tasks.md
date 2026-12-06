@@ -531,8 +531,13 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   (`evidence/clarity-gate.md`).
 - [ ] Structured per-field problems (a `violations` list on a 422). Why: the form shows the
   server's refusal as one string (proposal Rabbit-holes, error-matrix row 14).
-- [ ] B10's contract row promises `sh:class` (RISK-13): task 1.3's PR corrects it. Why: a later
-  EPIC would plan on a constraint the shapes do not carry.
+- [x] B10's contract row promises `sh:class` (RISK-13): corrected by task 1.3 on
+  `reference/form-hints.adoc` (`#contract`), since `generator-boundary` is archived.
+- [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
+  in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
+  freshness check; a fix belongs to the generator's check, outside this change.
+- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and `sh:pattern` safety
+  in stage 2; the `react-layer` and `rp_react` docs in task 3.7. Why: kept out of stage 1's fix pass.
 - [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
   forms (inputs/generic-share.md).
 - [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a

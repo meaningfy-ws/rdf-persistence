@@ -339,3 +339,34 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   developer accepted the edit with an adversarial tester right after 1.2 (tests only: entries,
   flags and TOML shapes around the two keys). `build_router` was not in the index yet (B6 stage 3
   added it); its callers by text search are `install_service` (LOW) and two unit tests.
+- **DD-4 Stage 1's review: three Critical, the rest under the floor** (lead, 2026-12-06). Five
+  single lenses (risk recorded) found no Critical by their own rating; the lead raised three:
+  - F1 (L1 W1): with `publish_behaviour=False` the OpenAPI document still describes
+    `ServedWorkflows`; the rp-service-api requirement says "describe neither". Fixed.
+  - F2 (L2 S3): TC-1.1-2 passed on an empty `review` workflow. Fixed with the `Book` row and
+    non-empty states and transitions.
+  - F3 (L2 W1): `reference/http-api.adoc` said every route but the context needs a token. Fixed,
+    with the two routes and `publish_behaviour`.
+
+  Under the floor (one line each, not fixed in this stage):
+  - L2 W2: `generation.adoc`, `howto/generate.adoc` and `reference/typescript.adoc` say nothing of
+    `react-layer` or the reserved `rp_react`; owed to task 3.7 (the docs).
+  - L4 W1: `shapes.ts` `readField` (~65 lines) mixes key, hints, constraints and kind, and ends in a
+    double cast; split it when stage 2 touches the reader.
+  - L4 W2: `add_workflows_route` builds and registers in one function (~37 lines).
+  - L5 W1: the Makefile's `REACT_TEMPLATES` variable is unused (`react-copy` calls `react_files()`).
+  - L5 W2: the `node_modules` skip is written three ways (`tests/conftest.py`, `check_docs.py`,
+    `test_technical_split.py` `SKIPPED_PARTS`).
+  - L1 S1: `workflows.json` lists every workflow, `followed_by` only served classes; accepted:
+    workflows are public by design (RISK-7).
+  - L1 S2: `shapes.ts` passes `sh:pattern` through raw and lets an n3 parse error escape unwrapped;
+    stage 2's form compiles the pattern inside a `try` and wraps the parse error in `ShapeError`.
+  - L2 S4 to S6: TC-1.4-1's order check is self-referential; the `rp:references` fallback to a raw
+    IRI is untested; an expanded `@prefix: true` term is read as a plain term.
+  - L3 S1, L5 S4: `WORKFLOWS_FILE` lives beside the routes, not in `core.services.artifacts` (a
+    manifest input); the namespaces in `shapes.ts` copy `form_terms.py` with no test tying them.
+  - L4 S1 to S8, L5 S3, S5, S6: naming, constants and signature suggestions (keyword-only
+    `publish_behaviour`, a datatype table, `pickKey`'s mixed return).
+  - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
+    (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
+    no seam for its templates folder (no speculative parameter).
