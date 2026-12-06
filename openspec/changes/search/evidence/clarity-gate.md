@@ -61,7 +61,8 @@ Each item checked in the PLAN and the code before the fold-in; not re-scored by 
 | - | loose | `PAGE` path; the fake's query count | D-5 names `rdf_persistence/persistence/services/listing.py:65`; TC-1.2-10 and D-7 name `FakeStore.sent("query")` (`testkit/fakes.py:86`; the reviewer's `:87` is the docstring) |
 
 No gap accepted below the bar; no `DEC-` needed. Q-22 and Q-B13-1 to Q-B13-4 answered by the
-developer, option (a) each, 2026-12-05 (`inputs/qa.md`); no re-score needed. Scenario sign-off: before stage 1 (task 0.3).
+developer, option (a) each, 2026-12-05 (`inputs/qa.md`); no re-score needed. Scenario sign-off: signed off by the developer, 2026-12-06 (the 15
+scenarios of `specs/rp-catalogue`, `specs/rp-metamodel` and `specs/rp-service-api`, task 0.3).
 
 ## Re-score, 2026-12-06
 
