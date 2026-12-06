@@ -120,6 +120,11 @@ ROWS = [
         id="failure: two roles on the whole's end",
     ),
     pytest.param(
+        drawn(link(1, RESULT, AUDIT, target_role="prov:used", target_card="1")),
+        _refused("AuditResult.used", "toolkit's used_resource", "own IRI"),
+        id="failure: the pointer's IRI is a toolkit slot's",
+    ),
+    pytest.param(
         under_two_wholes(),
         _refused("AuditResult", "Audit", "Review", "one whole"),
         id="failure: a part with two «own graph» wholes",

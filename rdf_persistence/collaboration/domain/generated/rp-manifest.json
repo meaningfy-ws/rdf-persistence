@@ -487,11 +487,11 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/dependent_parts.py",
-      "sha256": "82eba8e7827fa9e2ee05e7cc17aede438130f8b48b564c1eca667c2ba17e41c0"
+      "sha256": "e5290fddfc1ebcfc46967c157a79e0ca83472bb3f4e27987da3d9c5db7e75c63"
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/link_slots.py",
-      "sha256": "379f794054723170b9448b0948f72c363d40d26945643284b81a46dc2d1be058"
+      "sha256": "a55d2ae0059b1a6cad8f4f7839067df9c3e38f2114f3ba36a24508ed4b66645f"
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/refusals.py",
