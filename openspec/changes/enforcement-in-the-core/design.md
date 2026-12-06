@@ -771,6 +771,11 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   them or add `decide_verb`); no contract for "never `kit.session` for a caller"; L23-S5 (three
   copies of Prohibition matching); `test_assignee_condition`'s per-step event loops; naming and
   sentinel-timeout suggestions; no route-level pin for an agent creating a tenant.
+- **DD-39 The session's write shorthands stay** (lead, under DD-33, 2026-12-06; #864, B4 DEC-7).
+  `Session.add_graph`, `replace_graph` and `remove` are kept as shorthands for a transaction of
+  one change: all three commit through `CommitRequest.send`, where the guard checks, so access
+  does not depend on the choice, and deprecating them would break consumers for no gain in
+  safety. #864 is closed with this decision.
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
