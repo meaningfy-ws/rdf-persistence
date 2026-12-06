@@ -726,6 +726,11 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   consumer code only, not caller data: named in 3.4's docs); L1-S4, L1-S5 (docs, 3.4); L23-S5
   (Prohibition matching belongs in `AccessRules`: epic-end review); the collection-rule count
   oracle (pre-existing, DD-31 keeps it).
+- **DD-35 `Assignments` and `Discussion` count no relation role** (lead, under DD-33; the DD-17
+  todo). Who may take the work cannot depend on being its assignee (circular); who sees a comment
+  has no story that asks for the assignee condition (R-0021). D-9 stays the transition edge and
+  `roles_held`. Stage 3 starts now on `feat/enforcement-in-the-core-3`, cut from stage 2's head,
+  its PR opened after stage 2 merges (owner: "do more in parallel").
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
