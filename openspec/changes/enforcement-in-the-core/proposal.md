@@ -175,6 +175,52 @@ before the first new surface is written.
 - Docs: `user-manual/access.adoc` (the policy file, agents, the assignee condition, system reach),
   a new page answering "how does a new surface enforce access?".
 
+### What Changes, as delivered
+
+The list above holds as planned, with these differences (the rows of the reconciliation table
+below say where each came from):
+
+- **The cascade is not checked as a root** (DD-31, DD-32; supersedes DD-22). The BREAKING line
+  above said a commit whose cascade touches a root the caller may not `delete` or `modify` is
+  refused. As built, a part a removal cascades to needs no grant of its own, because the whole's
+  `delete` is enough (DEC-2 of `dependent-delete`); a cascaded part is refused only on an explicit
+  Prohibition of `delete` on it or on the tenant, and the refusal names the removed root, never the
+  part. DEC-5 ("every root in the ledger after the cascade") holds for roots, not for cascaded
+  parts. Nine existing tests went red on the first reading and the owner chose this line.
+- **A guarded enumeration needs the right to list** (DD-34, DD-36). A guarded session refuses a
+  listing, or a lookup by text, to a caller who may not read the tenant (`ScopeGuard.require_listing`);
+  a plan that names its IRIs keeps the IRIs the guard allows. Not in the plan; found by the stage-2
+  review (a per-aggregate grantee's session listed the whole tenant).
+- **Toolkit reads that judge integrity run in system reach** (DD-31, DD-32). Write rules,
+  validators and the collections' hidden-holder count read in the session's trusted block
+  (`toolkit_writes.in_system_reach`), as before; their refusals keep today's veil.
+- **A service agent is bounded on every verb and route** (DD-18, DD-20, 3.2). A workflow move and
+  a change of assignees need `modify` in the agent's ceiling (a move with a comment also
+  `annotate`); tenant creation runs through `AccessPolicy.decide_tenant_creation`;
+  `ServiceKit.require_principal` takes `agent` and holds a background job to the ceiling.
+  `AccessPolicy` also gained `within_ceiling`, `from_rules`, `with_rules`, `with_iris`,
+  `from_document` and `prohibits`; it takes its `AccessRules` injected (DD-21).
+- **More of the shapes are generated models** (P-0007, DD-19, DD-25, 2.0c): `Visibility`,
+  `CommitChange`, `ChangeKind` and `ActorClaim` are LinkML classes, not dataclasses; `agent` is one
+  optional slot reused by `AgentCeiling`, `VerifiedCaller` and `Authorised` (DD-4); the `act`
+  claim helpers sit in `access/adapters/jwt_claims.py` (DD-9).
+- **The check is a port with three parts**: `ScopeGuard` (`persistence/services/scope_guard.py`),
+  `CallerGuard` (`access/services/guard.py`, with `trusted`, `application`, `require_commit`,
+  `require_listing`) and `GuardedCatalogue`; the kit holds `guard`, `checked_session`,
+  `caller_session`, `caller_of`. The guard refuses a commit before the served command is spent
+  (DD-27).
+- **`Aggregates.*` and `remove_with_files`** take `guard`, required on the service functions;
+  `ServiceKit.remove_with_files` keeps `guard=None` as its public default (DD-36).
+- **`kit.session` stays public as system reach**, and `Tenancy.vet_root`, `Tenancy`'s own sessions
+  and `application_session` (incoming events) stay named system reach (DD-26).
+- **Docs**: `howto/access.adoc` and `architecture/access-control.adoc` revised, and
+  `howto/enforce-access-on-a-new-surface.adoc` added (task 3.4), not `user-manual/access.adoc`.
+- **Evidence**: `evidence/agent-token.md` records that Zitadel v4.20.1 issues `act` by token
+  exchange once the instance's impersonation setting is on (RISK-6, answered yes).
+- **Tests moved**: one test removed with its method (DD-16, `readable_slots` on `AccessRules`),
+  the only exception to "no test is removed"; nine tests went red at 2.4 and were triaged one
+  by one, in three classes, in DD-31.
+
 ## Capabilities
 
 ### New Capabilities
@@ -188,6 +234,11 @@ None.
 - `rp-aggregate-store`: `find` on a guarded session honours Prohibitions of `read`.
 - `rp-events`: what a delete event discloses; the delivery guarantee and the revocation bound.
 - `rp-service-api`: one checked session per caller for every surface; SHACL in the library.
+
+As delivered: the same four capabilities, no new one. The `rp-access` delta also states that a
+cascaded part is refused only on an explicit Prohibition of `delete`, that a listing needs the
+right to read the tenant, and that a command an observer queues runs checked (corrected in
+reconciliation, below).
 
 ## Impact
 
@@ -213,3 +264,83 @@ None.
   2 to 4 delivered (`SessionScope`, `AggregateReads`, `CommitRequest`). Consumed by B6 (the API
   kit split), B8 (MCP), B9 (gated SPARQL, GraphQL; `graphql-read-api` moves onto the point), B13
   (search), and by `fine-grained-access` reshaped (DEC-10).
+
+### Impact, as delivered
+
+- Code, beyond the list above: `rdf_persistence/access/services/{guard.py, policy_file.py}`,
+  `access/adapters/jwt_claims.py`, `persistence/services/scope_guard.py`, `api/entrypoints/assignee_release.py`, the models
+  `rp_access.yaml`, `rp_access_callers.yaml`, `rp_access_adapters.yaml`,
+  `rp_persistence_services.yaml`, `rp_core_adapters.yaml` (the `access_verb` log slot) and
+  `rp_api_entrypoints.yaml`, with their generated code and the served TypeScript golden.
+- The blast radius was larger than the plan said: the stage-start impact rated `AccessRules`
+  HIGH, `ServiceKit.collaboration` CRITICAL, and `Tenancy.tenant_session` and `open_session`
+  CRITICAL; `detect_changes` rated stage 2 CRITICAL (every read, listing, commit and move route),
+  which is its intent. The owner decided each (DD-1, DD-28, DD-37).
+- MWBv2 (consumer): as planned, medium. The extra points for its owner (task 4.1): a token whose
+  agent the policy does not name is refused with 403 on every route (DD-14); a listing by a
+  per-aggregate grantee is refused; the Zitadel instance needs impersonation enabled before it
+  issues `act`.
+- Public names added to `rdf_persistence`: `AgentCeiling`, `PolicyDocument`, `RelationCondition`
+  (DD-7).
+
+## Reconciliation
+
+What was built against this shape (P-0004), stage by stage; rolling, one row per merged PR:
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 one decision point, part one | #838 | 1.1 the policy file (`load_policy`, `PolicyDocument`, `AgentCeiling`, `RelationCondition`); 1.2 `agent` on `VerifiedCaller` and `Authorised`, the verifier reads `act`; 1.5 SHACL in `schema/services/shacl.py` with `require_conforms` | split in two after the impact rated `AccessRules` HIGH and `ServiceKit.collaboration` CRITICAL (DD-1, owner); merged on the local gate, without the stage review or CI (DD-8, owner); `jwks.py` claim helpers moved to `jwt_claims.py` (DD-9); `Documents._check` removed (DD-5) |
+| 1b one decision point, part two | #845 | 1.3 `AccessPolicy` (`decide`, `visible_graphs`, `readable_slots`, the agent ceiling, the relation roles); 1.4 every caller of `AccessRules` on the policy, `caller_of`, `install_service` takes a path, rules or policy | `Visibility` a LinkML class, not a dataclass (DD-19, P-0007); `readable_slots` left `AccessRules` in 1.4 (DD-11); `router.py` and the tenant listing joined 1.4 (DD-12); `kit.py` and `access.py` ceilings rose (DD-13, DD-15); a workflow move and a change of assignees bound by the agent's ceiling after the review (DD-18); one test removed with its method (DD-16) |
+| Fix before stage 2 | #855 | `AccessPolicy.decide_tenant_creation`: tenant creation bounded by the agent's ceiling | not in the plan: stage 1's review found `require_tenant_creator` skipped the ceiling (DD-20); a security fix with its own PR |
+| Hand-over | #857 | the stage-2 hand-over notes | docs only |
+| 2 the check in the session | #883 | 2.0a to 2.0e the review warnings of stage 1; 2.1 `ScopeGuard`, `GuardedCatalogue`, `require_commit` before the update; 2.2 `CallerGuard`; 2.3 the `guard` keyword on every session opener; 2.4 `caller_session`, `checked_session`, trusted blocks for the verbs and observers, the checked bus; 2.5 `core_enforcement.feature`; 2.6 the gates | the cascade is not checked as a root: only an explicit Prohibition of `delete` refuses a cascaded part (DD-31, DD-32, supersedes DD-22); `CommitChange` and `ChangeKind` are LinkML (DD-25); `GuardedCatalogue` covers `page` and `lookup` too (DD-27); a guarded listing needs the right to read the tenant (DD-36); no size ceiling rose, blocks moved into parts (DD-30); no coordinator, the lead merged on green local gates (DD-33, DD-37) |
+| 3 conditions, agents and the stream | stage 3 (PR to come) | 3.1 the `assignee` condition end to end (`assignee_condition.feature`); 3.2 the service agent end to end, `require_principal` takes `agent`, the Zitadel evidence; 3.3 the stream's promises pinned (`event_stream_access.feature`, `test_events_route.py`); 3.4 the docs, with a new how-to for a new surface; a text lookup refused like a listing; the observer-queued command pinned | `Assignments` and `Discussion` count no relation role (DD-35); the stream's promises are stated and pinned by tests (3.3); 3.5 the close is the lead's |
+
+Open when this table was written: stage 3's PR number and its merge (task 3.5), the owner message
+(4.1) and the hand-off of `fine-grained-access` and `graphql-read-api` (4.2).
+
+### Spec deltas, checked against the code
+
+Each requirement and scenario of `specs/` was read against the code and `tests/audit/scenario-map.csv`.
+Every scenario has a test row. Three statements were false or missing and were corrected:
+
+1. `rp-access`, "Access is checked below every surface": the delta said the roots a cascade adds
+   need `delete`. The code refuses a cascaded part only on an explicit Prohibition of `delete`
+   (DD-31, DD-32); the sentence now says so.
+2. Same requirement: a listing or text lookup refused to a caller who may not read the tenant
+   (DD-36) was not stated; it is now.
+3. Same requirement: the scenario "a command an observer queues runs checked" was marked by
+   `test_checked_bus.py` and named in the scenario map, but absent from the delta (`make check-map`
+   reported it as an unknown name); it is now a scenario.
+
+### Promised but not delivered
+
+- **`prov:actedOnBehalfOf` in the commit's PROV activity.** The activity's agent stays the user.
+  Left out to keep the activity's shape (the rabbit-hole above); B8 needs it for the assistant's
+  audit and does it there.
+- **A commit-time SHACL guard.** A no-go here (DEC-9): a body and a stored aggregate validate
+  differently, so a surface that writes without a body (B8 tools may) is not checked against the
+  shapes. Decide when B8 writes.
+- **Relations beyond `assignee`** (author, member of), and any relation condition on `read`.
+  A no-go: only when a story needs one (R-0021).
+- **Splitting `access/services/access.py`.** The file stays whole and its size ceiling rose to 475
+  (DD-15) and 1.4 lowered it to 462; the access-record loading would touch 15 importers, the public surface
+  and the generated reference, so it is its own small change (P-0059).
+- **`fine-grained-access` and `graphql-read-api`.** Reshaped by their owners' changes, not here
+  (DEC-10; tasks 4.2): `readable_slots` still answers "every slot", and the GraphQL surface moves
+  onto `kit.caller_session` in B9.
+- **Checking the session's raw SPARQL paths.** As the rabbit-hole said: they stay unchecked and
+  named, and `load_graph`, `mark_relayed` and `mark_failed` on a caller's session are reachable
+  from consumer code only (DD-34, in the docs).
+- **Revocation inside a long session.** Access is read once when the session opens; revisit if
+  B8's work handle keeps a session across calls.
+- **Whether MWBv2 opens sessions directly** (review Q-25): unverified, it decides the consumer
+  impact's weight.
+- **Open decision of B4 DEC-7** (#864): keep `Session.add_graph`, `replace_graph` and `remove` as
+  shorthands or deprecate them. The check does not depend on it; the lead's lean is to keep them.
+- **Under the floor, for the epic-end review:** a part re-pointed to a whole the caller may delete
+  is deleted with it (DD-34 L1-W1); Prohibition matching belongs in `AccessRules` (L23-S5); the
+  collection-rule count oracle, which was there before.
+
+"Three stages, one PR each" (Appetite) became five PRs before stage 3 and a sixth to come: stage 1
+split in two (DD-1), one critical fix (DD-20) and one hand-over page.

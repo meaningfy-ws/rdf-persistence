@@ -6,8 +6,10 @@ One policy object SHALL make every access decision, for the REST gate and for a 
 a caller. A session opened for a caller SHALL refuse a read naming an aggregate the caller may not
 read, SHALL leave out of every listing, before paging, the aggregates a Prohibition of `read`
 hides, and SHALL refuse a commit, before anything is written, unless the caller may `modify` the
-tenant for each root it creates, `modify` each root it replaces and `delete` each root it removes,
-the roots a cascade adds included. Refusals SHALL follow the order of "Access is decided per
+tenant for each root it creates, `modify` each root it replaces and `delete` each root it removes.
+A part a removal cascades to needs no grant of its own, but SHALL still be refused where an explicit
+Prohibition of `delete` covers it, the refusal naming no hidden IRI. A listing, or a lookup by
+text, SHALL be refused to a caller who may not read the tenant. Refusals SHALL follow the order of "Access is decided per
 tenant and per aggregate" (`NotFound` for what the caller cannot see, `Forbidden` otherwise). A
 message-bus handler and a unit of work SHALL work through the caller's checked session. A session
 opened without a caller SHALL be system reach, named so in its documentation and its trace. The
@@ -34,6 +36,13 @@ the caller whose commit they observe.
 - **GIVEN** a principal granted a tenant role with actions `read` and `annotate`
 - **WHEN** it comments on a book through a session opened for it
 - **THEN** the comment is stored, and a modify of the book through the same session is refused
+
+#### Scenario: a command an observer queues runs checked
+- **GIVEN** a principal granted `read` and `annotate`, and an observer of its comments that queues a
+  command with `Work.send`
+- **WHEN** the principal comments on a book
+- **THEN** the queued command runs through the principal's checked session, outside the observer's
+  trusted block
 
 #### Scenario: system reach
 - **GIVEN** a session opened with no caller
