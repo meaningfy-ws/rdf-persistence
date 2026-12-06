@@ -12,6 +12,9 @@ class
 AccessPolicy(
     rules: AccessRules,
     ceilings: Mapping[str, set[Action]] | None = None,
+    *,
+    declared_slots: Sequence[SlotRule] = (),
+    slot_rules: SlotRules | None = None,
 ) -> None
 ----
 .Methods
@@ -23,10 +26,12 @@ from_document(document: PolicyDocument, iris: Iris = <Iris>) -> AccessPolicy
 from_rules(rules: AccessRules) -> AccessPolicy
 # The role table this policy decides with.
 rules  (property)
-# The same agent ceilings over another role table; this object is unchanged.
+# The same agent ceilings and slot rules over another role table; this object is unchanged.
 with_rules(rules: AccessRules) -> AccessPolicy
-# The same roles and ceilings under the IRI policy ``iris``; this object is unchanged.
+# The same roles, ceilings and slot rules under the IRI policy ``iris``; this object is unchanged.
 with_iris(iris: Iris) -> AccessPolicy
+# The same policy with its declared slot rules resolved against ``view``; this object is unchanged.
+with_slot_rules(view: SchemaView) -> AccessPolicy
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
@@ -45,8 +50,12 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
 # True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
 holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
-# The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
-readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition) -> frozenset[str] | None
+# The predicates of ``class_iri``'s protected slots the caller may not read.
+hidden_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
+# The predicates of ``class_iri``'s protected slots the caller may not modify.
+frozen_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
+# The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (D-18).
+readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition, *, target_iri: str | None = None) -> frozenset[str] | None
 # Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
 within_ceiling(caller: VerifiedCaller, action: Action) -> None
 ----

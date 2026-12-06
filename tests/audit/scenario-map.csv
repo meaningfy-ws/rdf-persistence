@@ -2083,6 +2083,11 @@ tests/unit/access/test_policy_file.py::test_refused_files,scenario,rp-access,One
 tests/unit/access/test_policy_file.py::test_refused_slot_rules,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_policy_file.py::test_slot_role_defined_at_another_level_counts,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_policy_file.py::test_slot_rules_are_decoded,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_slots.py::test_a_direct_action_grant_opens_no_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_a_reader_cannot_read_a_protected_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_an_aggregate_role_counts_on_its_target_only,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_readable_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_roles_decide_hidden_and_frozen,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_principal_iris_typing.py::test_an_iris_is_a_principal_iris_under_mypy,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_session_find.py::test_a_contains_refuses_a_text_that_is_not_a_string,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_filter_value_is_its_rdf_lexical_form,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
@@ -2108,6 +2113,11 @@ tests/unit/access/test_session_find.py::test_find_refuses_none_inside_a_list,sce
 tests/unit/access/test_session_find.py::test_find_returns_an_aggregate_the_principal_may_not_read,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_find_returns_exactly_the_aggregate_with_the_value,scenario,rp-aggregate-store,A session finds aggregates by slot values,one match,high,marker
 tests/unit/access/test_session_find.py::test_find_without_listings_says_how_to_get_them,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_rule_reaches_the_class_and_its_descendants,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_rule_that_cannot_hold_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_slot_with_a_default_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_no_rule_is_no_table,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_two_rules_on_one_predicate_agree,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_token_verifier.py::test_a_roles_claim_of_another_shape_gives_no_roles,capability,rp-identity,,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_token_refused_by_pyjwt_chains_its_message_as_the_cause,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_valid_token_gives_the_caller_with_the_principal_from_sub,requirement,rp-identity,Every request carries a valid token,,high,marker

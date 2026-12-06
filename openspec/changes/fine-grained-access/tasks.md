@@ -67,7 +67,7 @@ override the file lists below where they differ.
   | TC-1.1-4 | `reader_roles: [curator]`, `curator` undefined | `InvalidRoleDefinition` naming `curator` |
   | TC-1.1-5 | today's list file | `slots == []` |
 
-- [ ] 1.2 Rules resolved and the policy's answers ([D-2](design.md#d-2), [D-3](design.md#d-3),
+- [x] 1.2 Rules resolved and the policy's answers ([D-2](design.md#d-2), [D-3](design.md#d-3),
   DEC-6, DEC-7, DEC-8), after 1.1. Layer: access services. Files: new
   `rdf_persistence/access/services/slot_rules.py`; `policy.py` (`hidden_predicates`,
   `frozen_predicates`, `readable_slots` filled, `target_iri`). Tests:
@@ -290,7 +290,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 
 ## Roadmap
 
-[x] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 ∥ [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
+[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
 
 ## Verification
 
