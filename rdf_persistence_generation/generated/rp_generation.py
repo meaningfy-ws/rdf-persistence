@@ -144,7 +144,7 @@ class HardRule(str, _Enum):
     PROJECT_IRI = "project_iri"
     "One expanded IRI names one element across the targets of a run: two classes or enums, a class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are refused. Checked once over every target\u0027s schemas, technical modules left out."
     BEHAVIOUR = "behaviour"
-    "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, neither annotation on a module that is not the root, and no roles or workflow file of the same kind beside the root schema that the generator did not write."
+    "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, each annotation on one schema only (the root schema, or else one module in its folder), and no roles or workflow file of the same kind beside the root schema that the generator did not write."
 
 
 class LockRule(str, _Enum):
