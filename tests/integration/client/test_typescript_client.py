@@ -113,6 +113,19 @@ def test_the_toy_client_compiles() -> None:
 
 
 @pytest.mark.spec("rp-typescript-client", "The client keeps the service's version rules")
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "The client keeps the service's version rules",
+    "a stale write through the client",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Refusals reach the caller as typed errors",
+    "Outline of the toy's refusals",
+)
+@pytest.mark.spec(
+    "rp-typescript-client", "Listings are read page by page", "five books in pages of two"
+)
 def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
     write_paths()
     # a file removed from run/ must not run from a stale build
