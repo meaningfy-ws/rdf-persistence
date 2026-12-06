@@ -37,6 +37,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   rebinding `documents.context` or `documents.shapes`, or overriding a public method such as
   `frame` or `stored_class` on an instance or a subclass, no longer changes parsing, rendering or
   validation. Wire a different folder instead.
+- **`ServiceKit` holds only its face** (`split-the-api-kit`, stage 2): it stays in
+  `rdf_persistence.api.entrypoints.kit` with every public member, signature and instance
+  attribute; its bodies moved to parts beside it (`kit_wiring`, `kit_arguments`, `kit_events`,
+  `kit_access`, `kit_tenants`, `kit_files`, `kit_lookup`, `kit_collaboration`). The parts read the
+  kit's public attributes and call its public methods at call time, so setting `kit.view` or
+  `kit.release_assignees` on an instance, or overriding a public method in a subclass, still
+  reaches them. No shim is left at the old path for this deep name (under
+  `rdf_persistence.api.entrypoints`):
+  - `kit.toolkit_store` → `kit_arguments.toolkit_store`
+
+  The private `ServiceKit._publish`, `_incoming` and `_hand_over` are gone
+  (`KitEvents.publish`, `incoming`, `hand_over`). A test that patches
+  `rdf_persistence.api.entrypoints.kit.tenant_dump` patches `kit_tenants.tenant_dump` instead.
 
 ## [0.35.0] - 2026-12-06
 
