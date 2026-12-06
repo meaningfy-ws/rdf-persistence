@@ -55,7 +55,8 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 1. Stage 1: `Documents`
 
-- [ ] 1.1 The face test and the contract snapshot ([D-5](design.md#d-5)). Tier unit. Files:
+- [x] 1.1 The face test and the contract snapshot (the snapshot is the existing
+  `test_openapi_served.py`, DD-5) ([D-5](design.md#d-5)). Tier unit. Files:
   `tests/unit/api/test_api_faces.py`, `tests/unit/api/test_openapi_snapshot.py`,
   `tests/unit/api/data/openapi-toy.json` (new), `Makefile` (`refresh-openapi-snapshot`, which
   rewrites the JSON from the toy service). Test first: `face_of(obj)` on a planted class with
@@ -69,7 +70,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.1c | the toy OpenAPI document with one operation removed | fails showing the operation |
 
   Accept: green on `develop` before any move.
-- [ ] 1.2 `document_scope.py`, `document_classes.py` (rows of [D-1](design.md#d-1)), after 1.1.
+- [x] 1.2 `document_scope.py`, `document_classes.py` (rows of [D-1](design.md#d-1)), after 1.1.
   Files: the two modules (new), `documents.py`, `.importlinter` (`document-parts`, D-4),
   `tests/unit/testkit/test_model_guard.py` (`DocumentScope` in `HAND_WRITTEN`, D-6),
   `tests/unit/api/test_toolkit_wiring_adversarial.py:46`, `tests/unit/api/test_iri_policy_wiring.py:85`
@@ -80,7 +81,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.2a | the two edited tests | green, expected values unchanged |
   | TC-1.2b | `make check-architecture` | `document-parts` green |
 
-- [ ] 1.3 `plain_bodies.py`, `part_settling.py` (D-1), after 1.2. Files: the modules (new),
+- [x] 1.3 `plain_bodies.py`, `part_settling.py` (D-1), after 1.2. Files: the modules (new),
   `documents.py`, `tests/unit/persistence/test_jsonld_threads.py:72`,
   `tests/unit/api/test_router_hardening.py:140-144` (D-6). Test first: both red.
 
@@ -89,7 +90,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.3a | the edited tests | green; the patches reach the call sites (the test's own assertion) |
   | TC-1.3b | `test_module_size.py` | each module at most 300 lines, else D-1's doubles fallback |
 
-- [ ] 1.4 `body_parsing.py`, `document_render.py` (D-1), after 1.3. Files: the modules (new),
+- [x] 1.4 `body_parsing.py`, `document_render.py` (D-1), after 1.3. Files: the modules (new),
   `documents.py`; the 22 test files importing `Documents` unchanged. Test first: the face test
   with `Documents.parse` removed from the face, red; restored as a delegate, green.
 
@@ -98,7 +99,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-1.4a | `test_api_faces.py`, `test_openapi_snapshot.py` | green |
   | TC-1.4b | `uv run pytest tests/unit/api/test_documents.py` | green unchanged |
 
-- [ ] 1.5 Close stage 1 (lead): if B10's allowed-import test is on `develop`, the six new modules
+- [x] 1.5 Close stage 1 (lead): if B10's allowed-import test is on `develop`, the six new modules
   added to its list (RISK-10); `documents.py`'s ceiling to its measured size (off the list at 300
   or under; [D-6](design.md#d-6)); CHANGELOG ([D-12](design.md#d-12)); `make check-all`; review
   set; checker; PR `refactor: split Documents into parts behind its face`.
@@ -350,12 +351,27 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] Anchored comments (`oa:Selector`, F-P5-007): the comment route takes a selector once the
   library does. Why: S3's anchoring stays missing.
 - [ ] Routes for the sweep and application data, if a story asks (DEC-6). Why: R-0021.
+- [ ] Fold `tests/unit/persistence/test_session_face.py`'s own copy of the face helper into
+  `tests/face_helpers.py` (found in task 1.1). Why: two copies of one comparison drift apart.
+- [ ] Parameter objects for `Documents.parse` and `BodyParser.parse`, `_parsed` (found in task
+  1.4): their six or seven parameters keep `documents.py` and `body_parsing.py` on `ruff.toml`'s
+  PLR0913 debt list. Why: a move may not change a signature (DEC-3), so the debt moved with them.
+- [ ] The parts of `Documents` talk through public names (stage 1 review, L3): make the members
+  one part calls on another public, move `_tagged`, `_bound`, `_type_of`, `_part_class` to a
+  module named for them, drop the uncalled `DocumentClasses._part_predicates`, give
+  `DocumentScope` `eq=False` and a note that its frame caches are mutable. Why: DEC-3 forbade it
+  in the move.
+- [ ] A positive control in `test_router_hardening.py` (stage 1 review, L2): a plain body records
+  `["typed", "expanded"]`. Why: a patch that misses its call site passes today.
+- [ ] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
+  `services.documents.TYPE_KEYS`; `tests/perf/test_write_costs.py:125,134` patch
+  `documents.validate_warm`, which no longer exists. Why: both mislead the next reader.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

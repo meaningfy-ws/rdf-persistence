@@ -1,0 +1,146 @@
+"""What the parts of ``Documents`` share: the constants of a body and the scope read once at start-up.
+
+The scope holds the schema view, the generated context and shapes, the IRI policy and the tables
+derived from the schema; ``Documents`` builds it and every part reads it (split-the-api-kit D-1).
+"""
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
+from linkml_runtime.utils.schemaview import SchemaView
+from rdflib import Graph, URIRef
+from rdflib.term import Node
+
+from rdf_persistence.api.services.stored_parts import StoredParts
+from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY, SHAPES_FILE, TYPE_KEY
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services import jsonld
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import TermMap
+from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
+    LimitSettings,
+)
+from rdf_persistence.schema.services.schema_structure import (
+    family,
+    holds_lang_string,
+    holds_owned_part,
+    is_internal,
+    json_name,
+)
+from rdf_persistence.schema.services.served_structure import internal_predicates
+from rdf_persistence.schema.services.shacl import load_warm_shapes
+
+NATIVE = {"useNativeTypes": True}
+NOT_INLINE = "a JSON-LD context must be inline: remote contexts are not followed"
+ONE_GRAPH = "a body describes one graph"
+TYPE_KEYS = ("type", TYPE_KEY)
+PLAIN_ID = "id"  # the key of a node's IRI in a framed, context-compacted body
+VALUE_KEY = "@value"
+GRAPH_KEY = "@graph"
+LANGUAGE_KEY = "@language"
+# What XML 1.0 forbids in text: rdflib's RDF/XML writer passes it through, and no XML parser reads it.
+XML_FORBIDDEN = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def class_iri(view: SchemaView, cls: ClassDefinition) -> URIRef:
+    """The expanded IRI of ``cls``."""
+    return URIRef(view.get_uri(cls, expand=True))
+
+
+def part_predicates(
+    view: SchemaView,
+    slots: dict[str, dict[str, SlotDefinition]],
+    family_iris: dict[str, set[URIRef]],
+) -> dict[Node, set[URIRef]]:
+    """The predicates of the owned-part slots, by the classes they take."""
+    parts: dict[Node, set[URIRef]] = {}  # keyed by Node: rdflib types the predicates of a graph so
+    for class_slots in slots.values():
+        for slot in class_slots.values():
+            if not is_internal(slot) and holds_owned_part(view, slot):
+                predicate = URIRef(view.get_uri(slot, expand=True))
+                parts.setdefault(predicate, set()).update(family_iris[str(slot.range)])
+    return parts
+
+
+def _slots_of(view: SchemaView) -> dict[str, dict[str, SlotDefinition]]:
+    return {
+        name: {json_name(slot): slot for slot in view.class_induced_slots(name)}
+        for name in view.all_classes()
+    }
+
+
+def _lang_slots_of(
+    view: SchemaView, slots: dict[str, dict[str, SlotDefinition]]
+) -> dict[str, set[str]]:
+    return {
+        name: {key for key, slot in named.items() if holds_lang_string(view, slot)}
+        for name, named in slots.items()
+    }
+
+
+def _families_of(view: SchemaView) -> dict[str, set[URIRef]]:
+    return {
+        name: {class_iri(view, kind) for kind in family(view, name)} for name in view.all_classes()
+    }
+
+
+@dataclass(frozen=True)
+class DocumentScope:
+    """The schema's context, shapes and derived tables, read once; the frame caches fill as they are asked."""
+
+    view: SchemaView
+    iris: Iris
+    max_nodes: int
+    folder: Path
+    frames: dict[str, dict]
+    summary_frames: dict[str, dict]
+    context: dict
+    shapes: Graph
+    class_of: dict[URIRef, ClassDefinition]
+    slots: dict[str, dict[str, SlotDefinition]]
+    lang_slots: dict[str, set[str]]
+    family: dict[str, set[URIRef]]
+    internal: dict[Node, str]
+    parts: dict[Node, set[URIRef]]
+    terms: TermMap
+    stored: StoredParts
+
+    @classmethod
+    def of(
+        cls,
+        view: SchemaView,
+        folder: Path,
+        iris: Iris = DEFAULT_IRIS,
+        *,
+        limits: LimitSettings | None = None,
+    ) -> "DocumentScope":
+        """Read the artefacts the generator wrote to ``folder`` for the schema ``view``; new parts get
+        their IRIs from ``iris`` (default: the default policy). A body holds at most
+        ``limits.max_document_nodes`` objects and list values (a fresh ``LimitSettings`` unless
+        given); with the byte bound, that keeps one request from costing a minute."""
+        context: dict = json.loads((folder / CONTEXT_FILE).read_text(encoding="utf-8"))[CONTEXT_KEY]
+        # warmed, so that validation in worker threads needs no parser lock
+        shapes = load_warm_shapes(folder / SHAPES_FILE)
+        class_of = {class_iri(view, c): c for c in view.all_classes().values()}
+        slots = _slots_of(view)
+        family_iris = _families_of(view)
+        return cls(
+            view=view,
+            iris=iris,
+            max_nodes=(limits or LimitSettings()).max_document_nodes,
+            folder=folder,
+            frames={},
+            summary_frames={},
+            context=context,
+            shapes=shapes,
+            class_of=class_of,
+            slots=slots,
+            lang_slots=_lang_slots_of(view, slots),
+            family=family_iris,
+            internal=internal_predicates(view),
+            parts=part_predicates(view, slots, family_iris),
+            terms=jsonld.term_map(context),
+            stored=StoredParts(view),
+        )

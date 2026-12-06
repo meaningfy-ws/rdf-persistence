@@ -489,7 +489,79 @@ accept.
 
 ## Delivery decisions
 
-(none)
+- **DD-1 (stage start, lead; the search change's DD-1, folded in at the owner's request on
+  2026-12-06):** search sits beside lookup in `kit.py` and `catalogue_routes.py`. Task 2.3's
+  `kit_lookup.py` also takes `ServiceKit.search` and `searches`; stage 3 takes the search route and
+  `TenantOpenApi.search`. If search merges before a stage, that stage rebases onto it and its map
+  takes the new symbols.
+- **DD-2 (stage start, lead; changes D-2's `KIT_LOGGER` and D-9 step 5):** a part that logs takes
+  the face's `log` injected as `log: logging.Logger` and calls `self._log.<level>`, the form of
+  `split-the-session` DD-9, which `tests/unit/package/test_log_calls.py` holds; no
+  `getLogger(<constant>)` in a part. `kit.py` keeps `log = logging.getLogger(__name__)`, so the
+  logger name `rdf_persistence.api.entrypoints.kit` is unchanged (TC-2.2a). `Documents` does not
+  log: no effect on stage 1.
+- **DD-3 (stage 1 start, lead; RISK-2 drift at `31bbfa702`):** `documents.py` is 962 lines
+  (ceiling 983); `_local` no longer exists (D-1's `part_settling.py` row loses it); `dataset_of` is
+  no longer defined in `documents.py`, only re-imported, and `test_documents.py:14` imports it from
+  there. D-6's rows now sit at `test_toolkit_wiring_adversarial.py:52`,
+  `test_iri_policy_wiring.py:91`, `test_jsonld_threads.py:76`, `test_router_hardening.py:146-149`.
+  RISK-10 does not fire: B10's list (`library_interface.py` `TESTKIT_ONLY`) checks direct imports
+  only, and `documents.py` is not a `READING` module, so no stage-1 edit makes a manifest stale and
+  no `make generate` is needed.
+- **DD-4 (stage 1 start, lead; review set):** per `develop/agents.adoc#challenge` (P-0005), each
+  stage gets one review pass of L2 and L3 together, focused on RISK-3 (a move that changes
+  behaviour), and the checker; the full review set runs once at the end of the epic. Tester: no,
+  stage 1 is pure moves guarded by the face test and the OpenAPI snapshot (no `## Invariants`).
+- **DD-5 (stage 1 start, lead; changes D-5's contract snapshot and task 1.1):** the snapshot exists
+  already: `tests/unit/api/test_openapi_served.py` compares the toy service's `/openapi.json` byte
+  for byte with `tests/fixtures/library/golden/openapi/openapi.json`, and `make
+  refresh-served-golden` rewrites it. It is D-5's snapshot; task 1.1 adds no
+  `test_openapi_snapshot.py`, `openapi-toy.json` or `refresh-openapi-snapshot`, and every later
+  "retake" or "snapshot" in this PLAN means that test and that target. A dropped operation fails
+  it as a byte difference (TC-1.1c holds without a planted copy).
+- **DD-6 (task 1.2, builder, accepted by the lead; changes D-1's rows):** `context` and `shapes`
+  stay public instance attributes set from the scope, not properties (a property shows on the
+  class and the face test would see a new member). `class_iri` and `part_predicates` are module
+  functions in `document_scope.py`, since `DocumentScope.of` needs them and the scope is the
+  bottom of `document-parts`; `DocumentClasses._iri_of` and `_part_predicates` delegate to them.
+  The scope also holds `stored` (the `StoredParts`). `make clean-code` (xenon) refused `of` at
+  rank C, so its three comprehensions became `_slots_of`, `_lang_slots_of`, `_families_of`, each
+  body unchanged. Measured: `document_scope.py` 146, `document_classes.py` 216, `documents.py`
+  840.
+- **DD-7 (task 1.3, builder, accepted by the lead; extends D-1's fallback):** `plain_bodies.py`
+  measured 319, so D-1's fallback ran: `double_values.py` holds `DoubleValues(scope, classes)`
+  with the doubles D-1 names and also `_type_of` and `_part_class`, which `_double_parts` calls
+  (left in `plain_bodies`, they would be an upward edge; D-4: move the symbol). `PlainBodies`
+  builds its `DoubleValues`. `document-parts` is `documents` | `part_settling` | `plain_bodies` |
+  `double_values` | `document_classes` | `document_scope` (1.4 adds its two modules above
+  `part_settling`). xenon refused `part_settling.py` at rank B: `_settle`'s root-class checks
+  became `PartSettler._refuse_wrong_class`, lines unchanged. Measured: `plain_bodies.py` 207,
+  `double_values.py` 144, `part_settling.py` 175, `documents.py` 460.
+- **DD-8 (stage 1 review, lead; DEC-2's frozen scope stated):** the parts read the scope and call
+  each other, so rebinding `Documents.context` or `.shapes`, or overriding `frame`,
+  `stored_class` and the like on an instance or subclass, no longer reaches parsing, rendering
+  or validation. Nothing in the repository does so; the CHANGELOG says it for consumers.
+
+**Stage 1 review, under the floor** (no Critical; `L2+L3: critical=0 warning=3 suggestion=4`;
+none fixed in this stage):
+
+- L2 W: `architecture/api.adoc:394,405,416` still names private members of `documents.py` that
+  moved to the parts; task 4.5 rewrites the page's API section (D-12).
+- L2 W: `test_router_hardening.py:158` asserts only `reached == []`, so a patch that misses its
+  call site would pass; a positive control (a plain body records `["typed", "expanded"]`) is a
+  todo. The lead read the call sites: the patches reach them.
+- L2 W: the frozen scope's behaviour change, recorded as DD-8 and in the CHANGELOG.
+- L3 S: private names serve as the parts' interfaces (`_document`, `_triples`, `_settle`,
+  `_bound`, `_tagged`, `_iri_of`, …) and `_tagged`, `_bound`, `_type_of`, `_part_class` sit in
+  modules named for other concerns: the D-1/DD-7 choice under DEC-3; a todo.
+- L3 S: `DocumentScope` is frozen but holds the frame caches and gets a default `__hash__` that
+  raises on its dict fields: `eq=False` and a docstring line, a todo.
+- L2 S: `LimitSettings()` is now built after the context and shapes are read, so a bad limit with
+  a missing context file raises `FileNotFoundError` first; accepted (start-up fails either way).
+- L2 S: `rdf_persistence_generation/components.py:76`'s comment names
+  `services.documents.TYPE_KEYS`; a todo.
+- Outside the lens: `DocumentClasses._part_predicates` has no caller; `tests/perf/test_write_costs.py`
+  patches `documents.validate_warm`, absent on `develop` too: both todos.
 
 ## Open Questions
 

@@ -73,7 +73,7 @@ def test_triples_of_makes_locked_calls_only(calls: list[tuple[str, bool]]) -> No
     "request_path",
     [
         lambda documents: documents.expand_iri("ex:a"),
-        lambda documents: documents._unknown("title", "Book"),
+        lambda documents: documents._plain._unknown("title", "Book"),
     ],
     ids=["expand_iri", "_unknown"],
 )
