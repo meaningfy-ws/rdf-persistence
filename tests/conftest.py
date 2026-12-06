@@ -38,6 +38,13 @@ from tests.audit.spec_markers import apply_scenario_table
 
 # Path constants — single source of truth for the test directory structure.
 TESTS_ROOT_DIR = Path(__file__).parent
+NODE_MODULES = "node_modules"
+
+
+def under_node_modules(path: Path) -> bool:
+    """True when ``path`` has a ``node_modules`` segment: a tree walker over the tests skips it (D-10)."""
+    return NODE_MODULES in path.parts
+
 
 # CI runs the same examples every time (checklist 8); locally Hypothesis explores. Registered and
 # loaded at import of this root conftest, so every xdist worker has them.

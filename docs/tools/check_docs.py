@@ -28,6 +28,7 @@ OWED_KEYS = ("path", "gap", "nav", "change")
 CODE_DIRS = ["rdf_persistence", "rdf_persistence_generation", "tests", "examples"]
 BYTECODE_DIR = "__pycache__"
 VENV_DIR = ".venv"
+NODE_DIR = "node_modules"
 ALL_NAME = "__all__"
 MERMAID_PIN = "mermaid@"
 CODE_SUFFIXES = {
@@ -41,6 +42,8 @@ CODE_SUFFIXES = {
     ".json",
     ".ini",
     ".md",
+    ".ts",
+    ".tsx",
 }
 FORBIDDEN = [
     "MWB",
@@ -64,7 +67,8 @@ def code_files() -> list[Path]:
         f
         for d in CODE_DIRS
         for f in (ROOT / d).rglob("*")
-        if f.suffix in CODE_SUFFIXES and BYTECODE_DIR not in f.parts and VENV_DIR not in f.parts
+        if f.suffix in CODE_SUFFIXES
+        and not {BYTECODE_DIR, VENV_DIR, NODE_DIR} & set(f.relative_to(ROOT).parts)
     )
 
 

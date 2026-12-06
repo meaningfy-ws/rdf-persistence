@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import TESTS_ROOT_DIR
+from tests.conftest import TESTS_ROOT_DIR, under_node_modules
 
 pytestmark = pytest.mark.spec(
     "rp-developer-checks", "A test cannot hang the checks", "a timeout mark where none is allowed"
@@ -50,6 +50,17 @@ def timeout_violations(source: str, relative_path: str) -> list[str]:
                 found.append(f"class {node.name}: a timeout mark stands on a test, never a class")
         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             found += _function_problems(node, relative_path)
+    return found
+
+
+def tree_timeout_violations(root: Path) -> list[str]:
+    """The violations of every ``*.py`` file below ``root``, a ``node_modules`` folder left out."""
+    found: list[str] = []
+    for path in sorted(root.rglob("*.py")):
+        if under_node_modules(path.relative_to(root)):
+            continue
+        relative = path.relative_to(root).as_posix()
+        found += [f"{relative}: {v}" for v in timeout_violations(path.read_text(), relative)]
     return found
 
 
@@ -144,8 +155,23 @@ def test_each_timeout_rule_has_its_case(
     confidence="medium",
 )
 def test_the_repository_tests_pass_the_timeout_rules() -> None:
-    found: list[str] = []
-    for path in sorted(TESTS_ROOT_DIR.rglob("*.py")):
-        relative = path.relative_to(TESTS_ROOT_DIR).as_posix()
-        found += [f"{relative}: {v}" for v in timeout_violations(Path(path).read_text(), relative)]
+    found = tree_timeout_violations(TESTS_ROOT_DIR)
     assert found == [], f"timeout marks that break the rules: {found}"
+
+
+@pytest.mark.spec("rp-developer-checks", "A test cannot hang the checks", confidence="medium")
+@pytest.mark.parametrize(
+    ("relative", "expected"),
+    [
+        ("unit/test_x.py", 1),
+        ("fixtures/library/web/node_modules/x.py", 0),
+    ],
+    ids=["a-test-file-is-read", "node_modules-is-skipped"],
+)
+def test_the_timeout_walk_skips_node_modules(tmp_path: Path, relative: str, expected: int) -> None:
+    """TC-1.4-13: a test-like file under ``node_modules`` is not read."""
+    planted = tmp_path / relative
+    planted.parent.mkdir(parents=True)
+    planted.write_text("@pytest.mark.timeout(90)\ndef test_a():\n    pass\n")
+
+    assert len(tree_timeout_violations(tmp_path)) == expected, f"{relative}: {expected} violations"

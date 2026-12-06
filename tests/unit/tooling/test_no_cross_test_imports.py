@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import under_node_modules
+
 pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
 
 REPO = Path(__file__).resolve().parents[3]
@@ -61,6 +63,8 @@ def cross_test_imports(root: Path) -> list[str]:
     messages: list[str] = []
     for path in sorted((root / TESTS).rglob("*.py")):
         relative = path.relative_to(root)
+        if under_node_modules(relative):
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=relative.as_posix())
         messages += [
             f"{relative.as_posix()}:{line} imports the test module {module}"
@@ -164,6 +168,19 @@ def test_an_import_that_is_not_of_a_test_module_is_left_alone(tmp_path: Path, so
     _tests_tree(tmp_path, {"tests/unit/a/test_user.py": source})
 
     assert cross_test_imports(tmp_path) == [], "the checker flagged an import of a helper"
+
+
+def test_a_file_under_node_modules_is_not_read(tmp_path: Path) -> None:
+    """TC-1.4-13: a Python file of an installed package, test-like and even unparsable, is skipped."""
+    _tests_tree(
+        tmp_path,
+        {
+            "tests/fixtures/library/web/node_modules/pkg/x.py": "from . import test_source\n",
+            "tests/fixtures/library/web/node_modules/pkg/y.py": "def (\n",
+        },
+    )
+
+    assert cross_test_imports(tmp_path) == [], "the checker read a file under node_modules"
 
 
 def test_no_test_file_imports_a_test_module() -> None:

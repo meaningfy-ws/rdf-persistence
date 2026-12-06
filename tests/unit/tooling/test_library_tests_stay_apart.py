@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import under_node_modules
+
 pytestmark = pytest.mark.spec(
     "rp-package-boundaries", "The library never imports the generator", confidence="medium"
 )
@@ -85,7 +87,7 @@ def generator_users(root: Path) -> set[str]:
     found: set[str] = set()
     for path in sorted((root / "tests").rglob("*.py")):
         relative = path.relative_to(root).as_posix()
-        if relative.startswith(GENERATOR_TESTS):
+        if relative.startswith(GENERATOR_TESTS) or under_node_modules(Path(relative)):
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=relative)
         if any(_is_generator(module) for module in _named_modules(tree)):
@@ -181,6 +183,19 @@ def test_a_library_test_not_reaching_the_generator_is_left_alone(
     _tests_tree(tmp_path, {"tests/unit/services/test_thing.py": source})
 
     assert problems(tmp_path, frozenset()) == [], "the checker flagged a file that is not a user"
+
+
+def test_a_file_under_node_modules_is_not_read(tmp_path: Path) -> None:
+    """TC-1.4-13: a Python file of an installed package is skipped, even one naming the generator."""
+    _tests_tree(
+        tmp_path,
+        {
+            "tests/fixtures/library/web/node_modules/pkg/x.py": f"import {GENERATOR}\n",
+            "tests/fixtures/library/web/node_modules/pkg/y.py": "def (\n",
+        },
+    )
+
+    assert problems(tmp_path, frozenset()) == [], "the checker read a file under node_modules"
 
 
 @pytest.mark.spec(

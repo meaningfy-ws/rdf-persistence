@@ -5234,6 +5234,7 @@ tests/unit/package/test_no_old_module_paths.py::test_a_row_that_is_off_is_not_se
 tests/unit/package/test_no_old_module_paths.py::test_every_test_path_a_doc_or_a_test_docstring_names_exists,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_no_old_module_paths.py::test_every_way_to_name_the_old_module_is_found,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_no_old_module_paths.py::test_no_file_names_the_old_path_of_a_row_that_is_on,capability,rp-package-boundaries,,,medium,marker
+tests/unit/package/test_no_old_module_paths.py::test_the_named_test_paths_walk_skips_node_modules,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_no_old_module_paths.py::test_the_new_path_a_lookalike_and_the_exempt_files_are_not_hits,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_no_old_module_paths.py::test_the_old_path_of_every_moved_generated_module_is_scanned_for,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_no_old_module_paths.py::test_the_pairs_of_a_theme_turned_on_are_its_old_and_new_paths,capability,rp-package-boundaries,,,medium,marker
@@ -7686,6 +7687,7 @@ tests/unit/tooling/test_lanes.py::test_the_served_golden_has_a_refresh_target_of
 tests/unit/tooling/test_lanes.py::test_the_test_target_runs_the_three_lanes,requirement,rp-developer-checks,The unit and feature lanes run on the queue's worker count,,medium,marker
 tests/unit/tooling/test_lanes.py::test_the_whole_seed_cycle_runs_inside_the_queue,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,high,marker
 tests/unit/tooling/test_lanes.py::test_without_ci_the_queue_runs_pytest_and_the_workers_are_left_to_it,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,medium,marker
+tests/unit/tooling/test_library_tests_stay_apart.py::test_a_file_under_node_modules_is_not_read,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_a_library_test_naming_the_generator_is_named_by_the_checker,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,high,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_a_library_test_not_reaching_the_generator_is_left_alone,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_a_listed_file_that_does_not_exist_is_named_as_stale,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
@@ -7704,6 +7706,7 @@ tests/unit/tooling/test_markers.py::test_hook_adds_each_marker_to_the_item,capab
 tests/unit/tooling/test_markers.py::test_path_outside_the_table_gets_no_marker,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_markers.py::test_path_outside_the_tests_tree_gets_no_marker,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_markers.py::test_the_hypothesis_profile_is_derandomized_under_ci,scenario,rp-developer-checks,Property-based tests are derandomised in CI on every worker,a property test on any worker,high,marker
+tests/unit/tooling/test_markers.py::test_the_marker_walk_skips_node_modules,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_markers.py::test_the_slow_marker_is_registered_and_not_slow_deselects_it,requirement,rp-developer-checks,The fast lane leaves out slow tests,,high,marker
 tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a module at the limit,high,marker
 tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a module of the test-control distribution over the limit,high,marker
@@ -7714,6 +7717,7 @@ tests/unit/tooling/test_module_size.py::test_g3_a_listed_or_exempt_path_that_is_
 tests/unit/tooling/test_module_size.py::test_g4_the_real_tree_has_no_size_problem,requirement,rp-developer-checks,A module holds at most 300 lines,,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,a generated module,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,an exempt module,high,marker
+tests/unit/tooling/test_no_cross_test_imports.py::test_a_file_under_node_modules_is_not_read,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_an_import_of_a_test_module_is_named,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_an_import_that_is_not_of_a_test_module_is_left_alone,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_no_test_file_imports_a_test_module,capability,rp-developer-checks,,,low,marker
@@ -7773,6 +7777,7 @@ tests/unit/tooling/test_system_reach_sessions.py::test_the_check_names_a_planted
 tests/unit/tooling/test_system_reach_sessions.py::test_the_entrypoints_open_system_reach_sessions_only_at_the_named_sites,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_timeouts.py::test_each_timeout_rule_has_its_case,scenario,rp-developer-checks,A test cannot hang the checks,a timeout mark where none is allowed,high,marker
 tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_rules,scenario,rp-developer-checks,A test cannot hang the checks,a whole-pipeline test on a loaded runner,medium,marker
+tests/unit/tooling/test_timeouts.py::test_the_timeout_walk_skips_node_modules,requirement,rp-developer-checks,A test cannot hang the checks,,medium,marker
 tests/unit/tooling/test_toy_vocabulary.py::test_book_json_is_new_on_each_call,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus,requirement,rp-access,Access is checked below every surface,,high,marker
