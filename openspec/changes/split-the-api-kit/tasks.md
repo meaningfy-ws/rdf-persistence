@@ -194,7 +194,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   [D-7](design.md#d-7) would repeat, or whose feature a family would serve. Accept: the list in
   `inputs/consumer-routes.md` of this change; the developer told which families the consumer
   would decline or which routes it would drop; nothing sent outside without consent.
-- [ ] 3.7 Close stage 3 (lead): ceilings of `router.py`, `openapi.py`; CHANGELOG (the renamed
+- [x] 3.7 Close stage 3 (lead): ceilings of `router.py`, `openapi.py`; CHANGELOG (the renamed
   helpers listed); `make check-all`; review set; checker; PR `refactor: split the router and its
   OpenAPI by route family`.
 
@@ -387,7 +387,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 
