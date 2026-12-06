@@ -279,9 +279,10 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 - [x] Q-B7-1 to Q-B7-5: answered (a) each by the developer, 2026-12-04 (`inputs/qa.md`).
 - [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06.
-- [ ] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
+- [x] Task 1.4 is large (about 14 file groups, 13 TCs). Why: one builder may stall; the stage-1
   lead may split it into the Node project and `typecheck-client` (TC-1.4-1, -2, -9, -11 to -13) and
-  the lanes and conformance (the rest), one after the other (handover.md).
+  the lanes and conformance (the rest), one after the other (handover.md). Split as 1.4a and 1.4b
+  (DD-7), stage 1.
 - [x] `Page` differs between its component and `rp_service.ts` (D-5): align the generator so the
   known-difference list is empty. Why: the list is the one place the two renderings disagree.
   Taken into stage 1 as task 1.4d (DD-9, group A); tick with 1.4d.
