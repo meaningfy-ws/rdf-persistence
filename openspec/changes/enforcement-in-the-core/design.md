@@ -744,6 +744,15 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   failed. `ServiceKit.remove_with_files` keeps `guard=None` as its default (public API); the
   service functions require `guard`. T1: the part-1 builder ran whole unit folders by hand;
   re-briefed, no re-run needed (`make check-all` follows).
+- **DD-37 No coordinator at stage 2's close** (lead, under DD-33, 2026-12-06). The rdf-persistence
+  coordinator session had ended, and no listed session coordinates this repository. The lead takes
+  the slot's purpose itself: it runs `make reindex` only when no other `gitnexus analyze` runs on
+  the machine, and it merges its own stage PRs on green local gates, as DD-33 lets the coordinator
+  do. The first stage-2 `make check-all` was cut by the tool's 30-minute background limit, not by
+  a failure; long gates now start with the longest limit. `detect_changes` against develop rates
+  the stage CRITICAL (167 symbols, 299 flows: every read, listing, commit and move route), which is
+  the stage's intent (D-4: the check sits under every surface); the full gates cover those flows,
+  so the lead proceeds and reports it to the owner rather than asking (DD-33).
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.

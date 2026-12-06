@@ -37,8 +37,9 @@ No test is removed.
 - [x] 0.1 The lead's choices of inputs/qa.md folded into proposal.md, design.md and this file;
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
-- [ ] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
-  drift in design.md DD-3; open: B4's stages 2 to 4 and D-4's table, before stage 2.)
+- [x] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
+  drift in design.md DD-3; stage-2 part done: B4 archived, D-6's sites re-read in
+  [evidence/stage-2-d6-sites.md](evidence/stage-2-d6-sites.md), drift in DD-26.)
   Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
   (`open_schema_session`, `tenant_creator_roles` present) and, before stage 2, B4's stages 2 to 4
   (`session_scope.py`, `aggregate_reads.py`, `commit_request.py`, `commit_state.py` present); re-read
@@ -154,7 +155,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   `with_rules` keeps the ceilings). Accept: existing access tests green unchanged but for the
   constructor call sites.
 - [x] 2.0c `act.sub` validated as `sub` is (DD-21: review L45 W2). Layer: access adapters.
-  Files: `rdf_persistence/model/technical/access/rp_access_callers.yaml` (new class `ActorClaim`,
+  Files: `rdf_persistence/model/technical/access/rp_access_adapters.yaml` (new class `ActorClaim`,
   `sub` with the pattern `JwtClaims.sub` has; a generation input), `rdf_persistence/access/
   adapters/jwt_claims.py`. Tests: `tests/unit/access/test_jwks_agent.py` (`act.sub = " a"` →
   `InvalidToken`; a valid one still names the agent).
@@ -270,7 +271,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
 
   Test first: SC-A1 red on a stub step. Accept: the eight green; no consumer term. (3.1 to 3.3 own
   SC-A6 to SC-A10 and SC-E1 to SC-E3; 1.5 owns SC-V3.)
-- [ ] 2.6 Close stage 2 (lead): `make check-all`, `make test-containers` (the session's store
+- [x] 2.6 Close stage 2 (lead): `make check-all`, `make test-containers` (the session's store
   calls changed); each newly red existing test triaged into `## Delivery decisions` of design.md
   (RISK-2); scenario-map rows; review set with the security lens on D-4; PR
   (`feat!: check access in the session for a caller`, body naming the `find` and cascade
@@ -349,7 +350,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
