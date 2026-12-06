@@ -142,7 +142,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
 Wave A: 2.0a ∥ 2.0c ∥ 2.0d+2.0e ∥ 2.1. Wave B: 2.2 (after 2.0a) ∥ 2.3 (after 2.1). Wave C: 2.4.
 Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
 
-- [ ] 2.0a The policy's rules injected; relations typed (DD-21: review L3 W2, L45 W1). Layer:
+- [x] 2.0a The policy's rules injected; relations typed (DD-21: review L3 W2, L45 W1). Layer:
   access services. Files: `rdf_persistence/access/services/{policy.py,access.py}` (a generation
   input: `make generate` in the builder's worktree), `rdf_persistence/collaboration/services/
   transitions.py`, the kit and service where they build a policy. `AccessPolicy(rules, ceilings)`
@@ -153,21 +153,21 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   Tests: `tests/unit/access/test_policy.py` (a policy from rules alone refuses an unnamed agent;
   `with_rules` keeps the ceilings). Accept: existing access tests green unchanged but for the
   constructor call sites.
-- [ ] 2.0c `act.sub` validated as `sub` is (DD-21: review L45 W2). Layer: access adapters.
+- [x] 2.0c `act.sub` validated as `sub` is (DD-21: review L45 W2). Layer: access adapters.
   Files: `rdf_persistence/model/technical/access/rp_access_callers.yaml` (new class `ActorClaim`,
   `sub` with the pattern `JwtClaims.sub` has; a generation input), `rdf_persistence/access/
   adapters/jwt_claims.py`. Tests: `tests/unit/access/test_jwks_agent.py` (`act.sub = " a"` →
   `InvalidToken`; a valid one still names the agent).
-- [ ] 2.0d The ceiling cannot be skipped again (DD-21: review L1 S1, closes L3-S4). Files: new
+- [x] 2.0d The ceiling cannot be skipped again (DD-21: review L1 S1, closes L3-S4). Files: new
   `tests/unit/tooling/test_policy_decisions.py`: fails when `.rules.<name>(` or `_rules.<name>(`
   for the 1.4 names plus `require_tenant_creation` appears outside
   `rdf_persistence/access/services/`; a planted call in a temp file fails it.
-- [ ] 2.0e The shapes copied off the event loop (DD-21: review L2 W3). Files:
+- [x] 2.0e The shapes copied off the event loop (DD-21: review L2 W3). Files:
   `rdf_persistence/schema/services/shacl.py` (`require_conforms` copies the shapes inside the
   worker thread), `tests/unit/schema/test_shacl.py` (the copy runs off the loop thread; the
   shapes graph is unchanged after a call).
 
-- [ ] 2.1 The port on the scope ([D-4](design.md#d-4), DEC-2, DEC-5). Layer: persistence services.
+- [x] 2.1 The port on the scope ([D-4](design.md#d-4), DEC-2, DEC-5). Layer: persistence services.
   Files: new `rdf_persistence/persistence/services/scope_guard.py`; B4's `session_scope.py`
   (`guard`, `GuardedCatalogue`, `ValueError` on both), `aggregate_reads.py` (`graphs_with`,
   `heads`), `commit_request.py` (the call before the update), `commit_state.py` (a read-only
@@ -187,7 +187,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   | TC-2.1-7 | inside `guard.trusted("x")` | no check called |
   | TC-2.1-8 | `SessionScope.of(..., guard=g, may_read=f)` | `ValueError` |
 
-- [ ] 2.2 `CallerGuard` ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: access services. Files: new
+- [x] 2.2 `CallerGuard` ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: access services. Files: new
   `rdf_persistence/access/services/guard.py`. Tests: `tests/unit/access/test_caller_guard.py`
   (new, unit). Test first: TC-2.2-1 red. Accept: table green.
 
@@ -202,7 +202,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   | TC-2.2-7 | `CallerGuard.application(policy, app-editor)`; `require_commit([x CREATED])` | passes; for a tenant owner, `Forbidden` |
   | TC-2.2-8 | `trusted("comment")` | one span `rp.access.trusted`, attribute `rp.access.verb=comment` |
 
-- [ ] 2.3 The `guard` keyword ([D-6](design.md#d-6), DEC-2), after 2.1. Layer: persistence,
+- [x] 2.3 The `guard` keyword ([D-6](design.md#d-6), DEC-2), after 2.1. Layer: persistence,
   tenancy, collaboration services. Files: `rdf_persistence/persistence/services/session.py`
   (`open_session`, `Session.__init__`), `rdf_persistence/tenancy/services/tenancy.py`
   (`tenant_session`, `application_session`, `_session`, `rename`, `_relabel_root`, the
@@ -221,7 +221,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   | TC-2.3-6 | `open_schema_session(..., guard=g)`; a reader adds a book | `Forbidden`; the schema invariants still apply for an editor (duplicate key → `KeyConflict`) |
   | TC-2.3-7 | `Tenancy.rename(T, "new", editor, guard=g)` with g refusing `modify` on the tenant root | `Forbidden`, label unchanged |
   | TC-2.3-8 | the `assignees` reader on b1 assigned to p1 | `frozenset({p1})`, one store query |
-- [ ] 2.4 Guarded sessions in the kit and the bus ([D-6](design.md#d-6), DEC-3, DEC-4), after 2.2
+- [x] 2.4 Guarded sessions in the kit and the bus ([D-6](design.md#d-6), DEC-3, DEC-4), after 2.2
   and 2.3. Layer: entrypoints, services. Files: `rdf_persistence/api/entrypoints/{kit.py,router.py,
   catalogue_routes.py,sse.py}` (`guard`, `checked_session`, `caller_session`, every site of
   [D-6's table](design.md#d-6): `router.py:353`, `:377`, `:426`, `:463`, `:535`, `:568`, `:630`,
@@ -252,7 +252,7 @@ Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
   | TC-2.4-5 | the router's listing for an editor with a Prohibition of `read` on b1, through `checked_session` | same page as before this task (b2, b3) |
   | TC-2.4-6 | the SSE replay for a reader with a Prohibition of `read` on b1 | no b1 event replayed |
   | TC-2.4-7 | `kit.session(T, editor)` | unchecked (system reach), docstring says so |
-- [ ] 2.5 Feature tests through the core. Layer: feature tests. Files:
+- [x] 2.5 Feature tests through the core. Layer: feature tests. Files:
   `tests/feature/core_enforcement.feature` and its steps (new), each scenario run through
   `kit.caller_session` and, where it writes, through a message-bus handler, with no REST route.
   Scenario ids (used in the scenario map; spec file and scenario name):

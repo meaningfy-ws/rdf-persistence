@@ -684,6 +684,19 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   - *Collections' `hidden_count`* (`test_collections_of_route.py`, 4; 1 → 0). The count of holders
     the reader may not see is kept as today; the holders stay unshown.
   The comment and transition routes' reds (11) cleared with 2.4b's trusted blocks.
+- **DD-32 How DD-31 was built** (lead, accepting the fix pass). A cascaded part is claimed
+  through `session_scope.cascaded_graph` (no read check); the dependent records a removal drops
+  are found by one `SELECT` before `require_commit` and marked `CASCADED`; the commit diagnosis
+  reads unguarded, so a read-banned part still gives the in-use 409. `CallerGuard` refuses a
+  `CASCADED` change only on an explicit Prohibition of `delete` (on the part's graph or the
+  tenant), not through `policy.prohibits`, which counts a `read` ban as a ban on every action
+  implying read and would have refused the "unreadable part" rows. Write rules
+  (`WriteGuards.prepare`, `prepare_remove`) and the collections' holder count run in the
+  session's trusted block (`toolkit_writes.in_system_reach`, inside the fence). DD-29's leak test
+  now pins a guard refusing a cascaded part (no part IRI named). Lead-fixed: `guard.py` compared
+  `ChangeKind` with `is`, never true for the generated model's string values, so a create was
+  decided on the new root, not the tenant (D-5); now `==`. TC-2.4-3 and TC-2.4-5/-6 pin existing
+  behaviour (passed on first run).
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
