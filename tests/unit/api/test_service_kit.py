@@ -30,7 +30,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,
 )
-from rdf_persistence.api.entrypoints.router import build_router
+from rdf_persistence.api.entrypoints.route_assembly import build_router
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import (
     CommitTooLarge,

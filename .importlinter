@@ -544,3 +544,15 @@ ignore_imports =
     rdf_persistence.api.entrypoints.kit_files -> rdf_persistence.api.entrypoints.kit
     rdf_persistence.api.entrypoints.kit_lookup -> rdf_persistence.api.entrypoints.kit
     rdf_persistence.api.entrypoints.kit_collaboration -> rdf_persistence.api.entrypoints.kit
+
+; split-the-api-kit D-4: the parts of the routes; the order grows by task (DD-13), 3.3 and 3.4 add the
+; route modules as they leave `router`.
+[importlinter:contract:route-parts]
+name = the parts of the routes keep their order (split-the-api-kit D-4)
+type = layers
+containers =
+    rdf_persistence.api.entrypoints
+layers =
+    route_assembly
+    router
+    reach_queries

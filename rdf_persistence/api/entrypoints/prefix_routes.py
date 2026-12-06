@@ -44,6 +44,7 @@ from rdf_persistence.api.entrypoints.route_docs import (
     route_options,
     success,
 )
+from rdf_persistence.api.entrypoints.router import read_model
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     PrefixEntry,
@@ -130,9 +131,6 @@ def add_prefix_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
         return
     # the path is the class's ``rp_path``, as the service mints and resolves it
     rp_path = annotation_text(declaration, RpAnnotation.RP_PATH)
-    # router.py imports this module to mount it, and holds ``read_model``: import it once mounted
-    from rdf_persistence.api.entrypoints.router import read_model
-
     as_caller = Depends(gate.caller)
     may_read = Depends(gate.tenant(Action.READ))
     may_modify = Depends(gate.tenant(Action.MODIFY))

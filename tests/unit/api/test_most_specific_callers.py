@@ -9,7 +9,7 @@ from collections.abc import Callable
 import pytest
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.api.entrypoints.router import collection_items
+from rdf_persistence.api.entrypoints.reach_queries import collection_items
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList

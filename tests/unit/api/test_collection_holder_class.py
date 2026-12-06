@@ -6,7 +6,7 @@ The write path writes one type, so the heads are built by hand, as ``test_collec
 
 import pytest
 
-from rdf_persistence.api.entrypoints.router import collection_items
+from rdf_persistence.api.entrypoints.reach_queries import collection_items
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from tests.toy_service import ToyService

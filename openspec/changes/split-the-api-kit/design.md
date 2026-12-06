@@ -608,6 +608,14 @@ accept.
   `route_docs.py` (DEC-3). Measured: face 74, `route_docs.py` 280, `route_doc_constants.py` 82,
   `tenant_openapi.py` 198, `aggregate_openapi.py` 286, `openapi_components.py` 200,
   `filter_openapi.py` 36. The golden document is byte-equal.
+- **DD-15 (task 3.2, builder, accepted by the lead; changes D-3's `reach_api.py` row):**
+  `REFERRERS_REFUSAL` sits in `reach_queries.py`, beside `referrer_query`, which raises it (left
+  for `reach_api.py`, it would be an upward edge; D-4: move the symbol). xenon refused
+  `reach_queries.py` at rank B: `_collection_ref` and `_deep_values` extracted, lines unchanged.
+  `route-parts` starts as `route_assembly` | `router` | `reach_queries` and reaches D-4's order
+  in 3.3 and 3.4 (DD-13); `router.py` keeps `ServiceKit` at runtime until `DocumentApi` and
+  `TenantApi` leave it. Measured: `router.py` 1,015, `route_assembly.py` 88, `reach_queries.py`
+  131.
 
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):

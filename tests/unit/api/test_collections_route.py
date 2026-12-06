@@ -24,7 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     CollectionRef,
 )
-from rdf_persistence.api.entrypoints.router import collection_items
+from rdf_persistence.api.entrypoints.reach_queries import collection_items
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,

@@ -257,6 +257,8 @@ LAYOUT: tuple[Move, ...] = (
             "aggregate_openapi",  # split-the-api-kit D-3
             "openapi_components",  # split-the-api-kit D-3
             "filter_openapi",  # split-the-api-kit D-3 (its fallback: aggregate_openapi was over 300)
+            "route_assembly",  # split-the-api-kit D-3
+            "reach_queries",  # split-the-api-kit D-3
         ),
     ),
 )

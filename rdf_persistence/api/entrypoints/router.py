@@ -1,4 +1,8 @@
-"""The generic router: tenant routes, and aggregate routes for every type of the schema (PD-13, PD-14).
+"""The generic router's routes: tenant routes, and aggregate routes for every type of the schema (PD-13, PD-14).
+
+The router itself is built in ``route_assembly`` and the queries of the reach routes are in
+``reach_queries``; this module imports no route module, so ``prefix_routes`` imports ``read_model`` from it
+at the top.
 
 The routes are built when the service is installed, from the schema as it is then: a class added to the
 model and a restart add its routes. Each route names the action it needs (PD-9); the access check runs
@@ -12,12 +16,11 @@ caller, before it counts and pages. It is JSON or JSON-LD, never Turtle (PD-15).
 
 import json
 import logging
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable
 from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
@@ -32,14 +35,12 @@ from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.catalogue_routes import (
     accepted_aggregate_listing_type,
-    add_lookup_route,
     stream_listing,
     summary_listing,
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     CollectionPage,
-    CollectionRef,
     LabelUpdate,
     MemberPage,
     ReferrerPage,
@@ -65,18 +66,19 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
+from rdf_persistence.api.entrypoints.reach_queries import (
+    cascade_of,
+    collection_items,
+    member_query,
+    referrer_query,
+)
 from rdf_persistence.api.entrypoints.responses import (
     document_response,
     model_response,
     page_response,
 )
-from rdf_persistence.api.entrypoints.route_doc_constants import DEEP
-from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
-from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
-from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -93,14 +95,10 @@ from rdf_persistence.core.domain.media import (
     JSON_LD,
     NDJSON,
 )
-from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.catalogue import members_plan
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
-    AggregateHead,
-    ListRequest,
     Page,
     PlannedWrite,
     WriteMethod,
@@ -117,57 +115,18 @@ from rdf_persistence.schema.services.schema_structure import (
     is_service_written,
     stored_file_class,
 )
-from rdf_persistence.schema.services.specificity import most_specific
 from rdf_persistence.schema.services.vocabulary import predicate
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 log = logging.getLogger(__name__)
 
-CONTEXT_ROUTE = "context"
 TRANSACTIONS_ROUTE = "rp-transactions"
-CASCADE = "cascade"
-CASCADE_MEMBERS = "members"
-REFERRERS_REFUSAL = "the referrers of an aggregate are listed by IRI and slot; only with, limit and offset are taken"
-WITH = "with"  # the query parameter that adds to a listed item what it names
-WITH_LABEL = "label"
 TRANSITIONS_REFUSAL = (
     "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
 COLLECTIONS_REFUSAL = (
     "the collections of an aggregate are listed by IRI; only limit and offset are taken"
 )
-
-
-def collection_items(
-    view: SchemaView, iris: Iris, listed: MemberList, heads: Iterable[AggregateHead]
-) -> list[CollectionRef]:
-    """One ``CollectionRef`` per head that is of a collection class, in head order (DEC-1, DEC-2).
-
-    ``collection_class`` is the most specific of the collection classes among the head's types;
-    ``by_rule`` is membership of ``listed.by_rule_iris``; the address is ``located``'s (that of the most
-    specific served root that holds it), or neither part. An IRI of ``listed`` with no head (deleted
-    since) gives no item.
-    """
-    classes = collection_classes(view)
-    by_rule = set(listed.by_rule_iris or [])
-    items: list[CollectionRef] = []
-    for head in heads:
-        chosen = most_specific(
-            view, {classes[URIRef(t)] for t in head.head_types if URIRef(t) in classes}
-        )
-        if chosen is None:
-            continue
-        path, found = located(view, iris, chosen, head.head_iri) or (None, None)
-        items.append(
-            CollectionRef(
-                collection=head.head_iri,
-                collection_class=chosen,
-                collection_rp_path=path,
-                collection_id=found,
-                by_rule=head.head_iri in by_rule,
-            )
-        )
-    return items
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -200,61 +159,6 @@ async def limited_body(request: Request, limit: int) -> bytes:
             raise refusal
         chunks.append(chunk)
     return b"".join(chunks)
-
-
-def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
-    """``(deep, limit, offset)`` of the query string of a collection's members (PD-4).
-
-    ``deep`` is ``true`` or ``false`` in lower case, given once, and ``false`` when absent; paging is
-    the listings' own. A filter, ``absent`` or ``sort`` is refused: the members are listed by IRI.
-
-    Raises:
-        BadQuery: ``deep`` is neither ``true`` nor ``false`` or is given twice, paging is out of
-            range, or the query holds a filter, ``absent`` or ``sort``.
-    """
-    pairs = list(params)
-    deep = [value for name, value in pairs if name == DEEP]
-    if len(deep) > 1 or any(value not in ("true", "false") for value in deep):
-        raise BadQuery("deep is true or false")
-    request = page_request(
-        ((name, value) for name, value in pairs if name != DEEP),
-        "the members of a collection are listed by IRI; only deep, limit and offset are taken",
-    )
-    return deep == ["true"], request.limit, request.offset
-
-
-def referrer_query(params: Iterable[tuple[str, str]]) -> tuple[bool, ListRequest]:
-    """``(labelled, paging)`` of the query string of an aggregate's referrers (D-3).
-
-    ``labelled`` is ``True`` for ``with=label`` given once, ``False`` when ``with`` is absent;
-    paging is the listings' own. A filter, ``absent`` or ``sort`` is refused.
-
-    Raises:
-        BadQuery: ``with`` is not ``label`` or is given twice, paging is out of range, or the query
-            holds a filter, ``absent`` or ``sort``.
-    """
-    pairs = list(params)
-    asked = [value for name, value in pairs if name == WITH]
-    if asked not in ([], [WITH_LABEL]):
-        raise BadQuery("with is label, given once")
-    request = page_request(((n, v) for n, v in pairs if n != WITH), REFERRERS_REFUSAL)
-    return bool(asked), request
-
-
-def cascade_of(params: Iterable[tuple[str, str]]) -> bool:
-    """Whether the query string of a delete asks for the members to go too (PD-7).
-
-    Absent is ``False``; ``cascade=members`` given once is ``True``.
-
-    Raises:
-        BadQuery: ``cascade`` is given twice or with another value.
-    """
-    values = [value for name, value in params if name == CASCADE]
-    if not values:
-        return False
-    if values != [CASCADE_MEMBERS]:
-        raise BadQuery("cascade is members")
-    return True
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:
@@ -1109,68 +1013,3 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     docs.create().add_to(router, collection, HTTPMethod.POST, create)
     docs.replace().add_to(router, member, HTTPMethod.PUT, replace)
     docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)
-
-
-class JsonLdResponse(Response):
-    """A response of media type ``application/ld+json``: the class the document names for the route."""
-
-    media_type = JSON_LD
-
-
-def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
-    """``GET /context.jsonld``: the generated context, public, so the ``Link`` header leads somewhere."""
-
-    async def context() -> Response:
-        body = {CONTEXT_KEY: kit.documents.context}
-        return JsonLdResponse(json.dumps(body, ensure_ascii=False))
-
-    router.add_api_route(
-        f"/{CONTEXT_FILE}",
-        context,
-        methods=[HTTPMethod.GET],
-        name=CONTEXT_ROUTE,
-        response_model=None,
-        response_class=JsonLdResponse,
-        responses={HTTPStatus.OK: {"content": {JSON_LD: {"schema": {"type": "object"}}}}},
-    )
-
-
-def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) -> APIRouter:
-    """The router of the service: the context, the tenant routes, and the routes of each aggregate type.
-
-    ``declined_moves`` are the served root classes under a workflow whose move ``POST`` is not
-    mounted; a name that is none of them raises ``ValueError``.
-    """
-    movable = {
-        cls.name
-        for cls in kit.documents.aggregates.values()
-        if kit.workflows.for_class(cls.name) is not None
-    }
-    if unknown := sorted(declined_moves - movable):
-        raise ValueError(
-            f"declined_moves names {unknown[0]}, which is no served root class under a workflow"
-        )
-    router = APIRouter()
-    gate = kit.gate
-    add_context_route(router, kit)
-    add_tenant_routes(router, kit, gate)
-    add_prefix_routes(router, kit, gate)
-    # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
-    add_events_route(router, kit, sse=kit.toolkit.sse)
-    add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup())
-    stored_file = stored_file_class(kit.view)
-    # a served class is a collection; the mixin itself, which the map also holds, never is
-    collections = set(collection_classes(kit.view).values())
-    has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
-    for rp_path, cls in kit.documents.aggregates.items():
-        add_aggregate_routes(
-            router,
-            kit,
-            gate,
-            rp_path,
-            cls,
-            stored_file=stored_file,
-            has_collections=has_collections,
-            declined_moves=declined_moves,
-        )
-    return router

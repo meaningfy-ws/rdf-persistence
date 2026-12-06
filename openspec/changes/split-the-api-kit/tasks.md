@@ -152,7 +152,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.1b | `tests/unit/package/test_technical_split.py` (patches `openapi.served_folders`) | green unchanged |
   | TC-3.1c | `rg "from rdf_persistence.api.entrypoints.openapi import _" rdf_persistence` | no match |
 
-- [ ] 3.2 `router.py` face, `route_assembly.py`, `reach_queries.py` (D-3), after 3.1. Files: the
+- [x] 3.2 `router.py` face, `route_assembly.py`, `reach_queries.py` (D-3), after 3.1. Files: the
   modules, `service.py`, `prefix_routes.py` (`read_model` imported at the top, the local import
   `:131-132` gone), D-6's rows for `build_router`, `collection_items`. Test first: the edited
   imports red.
