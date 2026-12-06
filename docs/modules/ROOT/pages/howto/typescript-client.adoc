@@ -1,0 +1,164 @@
+= Call the service from TypeScript
+:description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse and page through aggregates.
+:page-quadrant: how-to
+:page-checked: 2026-12-06
+
+_How do I call the service from TypeScript with typed calls?_
+
+The service's routes come from its model, and so does its OpenAPI document. This page turns that
+document into a typed client in three commands, then shows the calls a front end makes: create,
+read and replace an aggregate, handle a refusal, and walk a listing. What `rp_client.ts` exports,
+one by one, is in xref:reference/typescript.adoc[The generated TypeScript]. The toolkit tests the
+client against openapi-fetch 0.17.0 and openapi-typescript 7.13.0; the header of `rp_client.ts` names the
+version it was tested with.
+
+[#pipeline]
+== Generate the client in three steps
+
+Three commands, in this order. Each is rerun when its input changes.
+
+[cols="1,3,2,2",options="header"]
+|===
+|Step |Command |Writes |Rerun when
+
+|1
+|`rp-generate`, with `typescript-client = true` on the entry
+|the TypeScript types and `rp_client.ts`
+|the schema or the toolkit changes
+
+|2
+|`uv run rp-openapi app:app --out web/openapi.json`
+|the served OpenAPI document
+|the schema, the toolkit or the arguments of `install_service` change
+
+|3
+|`npx openapi-typescript web/openapi.json -o web/src/api/paths.ts`
+|the `paths` type
+|step 2's output changes
+|===
+
+*Step 1.* Set the key on the entry that writes the TypeScript (the one with `toolkit-typescript =
+true` when several entries do), then run `make generate`:
+
+[source,toml]
+----
+# pyproject.toml
+[[tool.rp-generate]]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+typescript = "web/src/domain/generated"
+toolkit-typescript = true
+typescript-client = true
+----
+
+`rp_client.ts` appears beside the generated types. It imports `openapi-fetch`, so add that package
+and `openapi-typescript` to the front end's dependencies, at the versions the header names.
+
+*Step 2.* `rp-openapi` takes `<module>:<attribute>`: the module that holds your FastAPI
+application and the name of the application in it. It puts the working folder first on the import
+path, imports the module, calls the application's `openapi()` and writes the document, without
+serving anything. It exits 0 on success, 2 for a usage error, and 1 with one line on stderr
+(`rp-openapi: cannot import <module>: <error>`) when the module does not import or the attribute is
+no application.
+
+A module that connects to its stores when it is imported fails here, in a build that has no
+stores. Give the dump its own small module that builds the application over the testkit's fakes
+(see xref:howto/test.adoc[Test the service]) with the same `install_service` arguments, so the
+document is the same one.
+
+*Step 3.* `openapi-typescript` turns the document into the `paths` type that types every call.
+
+Put steps 2 and 3 behind one `make` target, and fail CI when the committed `paths.ts` differs from
+a fresh run:
+
+[source,make]
+----
+api-types: ## the served OpenAPI document and the paths type
+	uv run rp-openapi app:app --out web/openapi.json
+	npx openapi-typescript web/openapi.json -o web/src/api/paths.ts
+----
+
+[source,shell]
+----
+make api-types && git diff --exit-code web/openapi.json web/src/api/paths.ts
+----
+
+After a toolkit upgrade, rerun all three steps: the header of `rp_client.ts` carries no toolkit
+version, so the diff is the check that `paths.ts` is not older than the service.
+
+[#client]
+== Make the client
+
+The front end builds one client over the `paths` type, with a function that gives the bearer
+token. The client sets `Authorization: Bearer <token>` on each request that has none:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=client,indent=0]
+----
+
+`baseUrl` is the service's root; `fetch` may be given to replace the global one in a test.
+
+[#create-read-replace]
+== Create, read and replace
+
+A call names the route's path template and takes its parameters and body typed from the document.
+A route the service does not serve, a body of the wrong type or a missing `If-Match` header is a
+compile error. The calls below create a book, read it back and replace it:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=create-read-replace,indent=0]
+----
+
+* `memberIdOf` reads the id from the `Location` header of the create.
+* `orThrow` returns the data of a read, typed as the document's `Book`.
+* `versionOf` reads the `ETag` as sent, quoted, to give back as `If-Match`. A replace without it
+  is refused at compile time, and by the service with 428.
+
+[#refusal]
+== Handle a refusal
+
+A call returns `data` or `error`, never throws for a refusal. `orThrow` turns an `error` into an
+`ApiError`, which carries the HTTP `status` and, when the body is a problem document, the
+`problem` with its `type`, `title` and `status`:
+
+[source,typescript]
+----
+import { ApiError, orThrow, versionOf } from "./domain/generated/rp_client";
+
+try {
+  orThrow(await api.PUT("/libraries/{t}/books/{aggregate_id}", {
+    params: { path: { t, aggregate_id: id }, header: { "If-Match": staleVersion } },
+    body: { label: "Dune Messiah" },
+  }));
+} catch (error) {
+  if (error instanceof ApiError && error.status === 409) {
+    // someone else replaced the book: read it again and retry
+    console.log(error.problem?.type);
+  } else {
+    throw error;
+  }
+}
+----
+
+A refusal that is not a problem document, such as a proxy's error page, still gives an `ApiError`
+with its `status` and no `problem`. A network failure is the `TypeError` that `fetch` throws, not
+an `ApiError`.
+
+[#paging]
+== Walk a listing
+
+`pages` calls a listing with no cursor, yields each page's items as an array and follows
+`next_cursor` until there is none. The items are typed by the page the call answers:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=pages,indent=0]
+----
+
+An error on page _n_ throws as `orThrow` does; the pages before it were already yielded.
+
+`pages` is for the cursor-paged listings of aggregates and tenants. A listing whose page has no
+`items`, or that is paged by `offset`, is refused at compile time instead of stopping after the
+first page; read it call by call with `limit` and `offset`.

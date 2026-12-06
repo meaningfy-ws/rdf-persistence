@@ -13,11 +13,14 @@ import type { components, paths } from "../paths.js";
 type Book = components["schemas"]["Book"];
 type BookSummary = components["schemas"]["BookSummary"];
 
+// tag::client[]
 const api = createRpClient<paths>({ baseUrl: "http://localhost", token: () => "token" });
+// end::client[]
 const path = { t: "library" };
 
 /** The correct half: create, read, replace, then walk the books listing. */
 export async function correctCalls(): Promise<Array<Book | BookSummary>> {
+  // tag::create-read-replace[]
   const created = await api.POST("/libraries/{t}/books", {
     params: { path },
     body: { label: "A book" },
@@ -35,15 +38,18 @@ export async function correctCalls(): Promise<Array<Book | BookSummary>> {
     },
     body: { label: book.label ?? "A book" },
   });
+  // end::create-read-replace[]
 
   // TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8)
   const all: Array<Book | BookSummary> = [];
+  // tag::pages[]
   for await (const items of pages((cursor) =>
     api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
   )) {
     const typed: Book[] | BookSummary[] = items;
     all.push(...typed);
   }
+  // end::pages[]
   return all;
 }
 

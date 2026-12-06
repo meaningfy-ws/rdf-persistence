@@ -86,7 +86,7 @@ class PrefixEntry(ConfiguredBaseModel):
     prefix_id: str = _Field(default=..., title="Prefix id", description="The id of the declaration in its path.")
     prefix_name: str = _Field(default=..., title="Prefix name", description="The prefix a tenant declares, as written before the colon of a compact IRI.")
     namespace_iri: str = _Field(default=..., title="Namespace IRI", description="The namespace IRI a prefix stands for.")
-    version: str = _Field(default=..., title="Version", description="The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it.")
+    version: str = _Field(default=..., title="Version", description="The version token of an aggregate, stated about its graph IRI. The session writes it. A class that requires it (such as the prefix entry) shows it in the served API.")
 
 
 class PrefixList(ConfiguredBaseModel):

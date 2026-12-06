@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -110,6 +110,16 @@ Write one LinkML file per module: each domain module holds one aggregate, a root
 `AggregateRoot` and `Described`, has an `rp_path`, and owns its parts through slots annotated
 `owned: true`. See xref:howto/model.adoc[step 3] and
 xref:architecture/generation.adoc#metamodel[the metamodel].
+
+*How do I call the service from TypeScript with typed calls?*::
+Set `typescript-client = true` on the TypeScript entry, run `rp-openapi` to write the served
+document and `openapi-typescript` to type it, then call through `createRpClient` with `orThrow`,
+`versionOf`, `memberIdOf` and `pages`. See xref:howto/typescript-client.adoc[Call the service from
+TypeScript].
+
+*What does the generated TypeScript hold?*::
+The model's types, `rp_service.ts` with the served API's types and, on request, `rp_client.ts`,
+whose exports are listed one by one. See xref:reference/typescript.adoc[The generated TypeScript].
 
 *Which UML conventions does a model for rdf-persistence follow?*::
 model2owl's UML conventions plus the toolkit's own: roots derived from compositions, the «tenant
@@ -697,7 +707,6 @@ planned: its PLAN waits for the decisions listed in its `inputs/seed.md`.
 
 * *Detailed test profiling.* The check timings are rough; a profile of the slowest tests would show
   where the 5 minutes of unit and feature tests go.
-* *A client library* over the generated TypeScript types and the OpenAPI document.
 * *GraphQL*, read-only over the same schema and context (option C of
   xref:architecture/api.adoc[the API page]), *OpenFGA* as the decision engine, and property- or
   triple-level access.

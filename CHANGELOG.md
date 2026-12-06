@@ -83,7 +83,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `orThrow` and `ApiError` (the problem document), `versionOf`, `memberIdOf`, `pages` (cursor
   listings, typed items), `upload` and `bytesBody`. New command `rp-openapi <module>:<app>
   [--out <file>]` writes an application's OpenAPI document without serving it, for
-  `openapi-typescript`. Nothing changes for an entry without the key.
+  `openapi-typescript`. Nothing changes for an entry without the key. The how-to "Call the
+  service from TypeScript" and the reference "The generated TypeScript" describe it.
 
 ### Changed
 - **Listing pages build on `PagePosition`** (`typed-ts-client`, DD-8). A new abstract class

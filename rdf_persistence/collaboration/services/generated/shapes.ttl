@@ -30,7 +30,7 @@ rp:DependenceLink a sh:NodeShape ;
 	rdfs:comment "One link of dependence read from the schema: the class of a dependent aggregate (its part) and the classes of the aggregate it points to (its whole), with the predicate of the pointer. Each side lists the class and its concrete subclasses." ;
 	rdfs:label "Dependence link" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n29 ;
+	sh:ignoredProperties _:c14n28 ;
 	sh:property _:c14n37 , _:c14n38 , _:c14n6 ;
 	sh:targetClass rp:DependenceLink .
 rp:KeyDuplicate a sh:NodeShape ;
@@ -38,14 +38,14 @@ rp:KeyDuplicate a sh:NodeShape ;
 	rdfs:label "Key duplicate" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n11 ;
-	sh:property _:c14n12 , _:c14n20 , _:c14n32 , _:c14n9 ;
+	sh:property _:c14n12 , _:c14n20 , _:c14n31 , _:c14n9 ;
 	sh:targetClass rp:KeyDuplicate .
 rp:MemberList a sh:NodeShape ;
 	rdfs:comment "The members of a collection that the caller may read, and the number of members left out because the caller may not read them." ;
 	rdfs:label "Member list" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n41 ;
-	sh:property _:c14n1 , _:c14n25 , _:c14n31 ;
+	sh:property _:c14n1 , _:c14n25 , _:c14n30 ;
 	sh:targetClass rp:MemberList .
 rp:PendingLoad a sh:NodeShape ;
 	rdfs:comment "The registry marker of a load not yet committed: one triple saying when the graph was put. It names no registry entry, so deleting it never deletes an entry." ;
@@ -53,7 +53,7 @@ rp:PendingLoad a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n23 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n30 ;
+	sh:property _:c14n29 ;
 	sh:targetClass rp:PendingLoad .
 rp:PrefixDeclaration a sh:NodeShape ;
 	rdfs:comment "One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots, so a served request body that reuses the slots refuses nothing by pattern." ;
@@ -69,7 +69,7 @@ rp:PrefixEntry a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n34 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n19 , _:c14n22 , _:c14n28 , _:c14n39 ;
+	sh:property _:c14n19 , _:c14n22 , _:c14n32 , _:c14n39 ;
 	sh:targetClass rp:PrefixEntry .
 rp:PrefixList a sh:NodeShape ;
 	rdfs:comment "The prefix declarations of the tenant, ordered by prefix." ;
@@ -250,7 +250,7 @@ _:c14n22 sh:description "The namespace IRI a prefix stands for." ;
 	sh:order 3 ;
 	sh:path rp:namespaceIri .
 _:c14n23 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n97 .
+	rdf:rest _:c14n91 .
 _:c14n24 rdf:first rp:LoadedGraph ;
 	rdf:rest rdf:nil .
 _:c14n25 sh:description "Of the listed IRIs, those held by a rule only, not named." ;
@@ -269,19 +269,9 @@ _:c14n26 sh:datatype xsd:integer ;
 	sh:path rp:hiddenCount .
 _:c14n27 rdf:first dcterms:contributor ;
 	rdf:rest _:c14n121 .
-_:c14n28 sh:datatype xsd:string ;
-	sh:description "The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Version" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 4 ;
-	sh:path rp:version .
-_:c14n29 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n91 .
-_:c14n3 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n127 .
-_:c14n30 sh:datatype xsd:dateTime ;
+_:c14n28 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n109 .
+_:c14n29 sh:datatype xsd:dateTime ;
 	sh:description "The time a graph was put to the store by a load." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -289,7 +279,9 @@ _:c14n30 sh:datatype xsd:dateTime ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:loadedAt .
-_:c14n31 sh:datatype xsd:integer ;
+_:c14n3 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n127 .
+_:c14n30 sh:datatype xsd:integer ;
 	sh:description "The number of referrers or members the caller may not read, so are not listed." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -298,7 +290,7 @@ _:c14n31 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:hiddenCount .
-_:c14n32 sh:datatype xsd:string ;
+_:c14n31 sh:datatype xsd:string ;
 	sh:description "The name of a key across aggregates, as declared in `unique_keys`." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -306,6 +298,14 @@ _:c14n32 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:keyName .
+_:c14n32 sh:datatype xsd:string ;
+	sh:description "The version token of an aggregate, stated about its graph IRI. The session writes it. A class that requires it (such as the prefix entry) shows it in the served API." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Version" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 4 ;
+	sh:path rp:version .
 _:c14n33 sh:datatype xsd:string ;
 	sh:description "The label the referrer's root states, when asked." ;
 	sh:maxCount 1 ;
@@ -406,7 +406,7 @@ _:c14n47 sh:datatype xsd:string ;
 _:c14n48 rdf:first dcterms:contributor ;
 	rdf:rest _:c14n85 .
 _:c14n49 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n109 .
+	rdf:rest _:c14n103 .
 _:c14n5 sh:description "An absolute IRI ending in '#' or '/'." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -489,7 +489,7 @@ _:c14n78 rdf:first rp:version ;
 _:c14n79 rdf:first dcterms:created ;
 	rdf:rest _:c14n74 .
 _:c14n8 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n103 .
+	rdf:rest _:c14n97 .
 _:c14n80 rdf:first dcterms:creator ;
 	rdf:rest _:c14n81 .
 _:c14n81 rdf:first dcterms:modified ;

@@ -41,6 +41,9 @@
 * xref:howto/workflow.adoc[Give a resource a workflow]
 * xref:howto/event-driven.adoc[React to changes]
 
+.How-to: clients and surfaces
+* xref:howto/typescript-client.adoc[Call the service from TypeScript]
+
 .How-to: operate
 * xref:howto/dump-restore.adoc[Back up or copy a tenant]
 * xref:howto/tenant-stores.adoc[Put tenants on several stores]
@@ -53,6 +56,7 @@
 * xref:reference/settings.adoc[The settings]
 * xref:reference/upgrade-notes.adoc[Upgrade notes]
 * xref:reference/rp-generate.adoc[The rp-generate command]
+* xref:reference/typescript.adoc[The generated TypeScript]
 * xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
 * xref:reference/uml-conventions.adoc[UML conventions]
 * xref:reference/schema-rules.adoc[The rules a schema follows]
