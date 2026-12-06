@@ -208,7 +208,7 @@ Split in two stages, one PR each ([DD-10](design.md#stage-2-split-2026-12-06), o
 
 Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wave D: 2.5a.
 
-- [ ] 2.0a Stage 2a start (lead; [D-7](design.md#d-7), DD-2, DD-10): worktree
+- [x] 2.0a Stage 2a start (lead; [D-7](design.md#d-7), DD-2, DD-10): worktree
   `.worktrees/typed-ts-client-2a` off `develop`, `make install`; the reindex slot from the
   coordinator, `make reindex`; GitNexus impact on what 2a touches; refresh the golden-driven
   `paths.ts` (`make typecheck-client`); DD-2: search not on `develop` (no `SearchPage` in the
@@ -232,7 +232,7 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
   | TC-2.1-2 | a request with no token (`token` returns `undefined`) | `ApiError` 401 |
   | TC-2.1-3 | the fixture with a server that never starts (patched) | fails within 10 s naming the port |
 
-- [ ] 2.2 Problems and paging ([D-6](design.md#d-6), DEC-9). Layer: tests. Files:
+- [x] 2.2 Problems and paging ([D-6](design.md#d-6), DEC-9). Layer: tests. Files:
   `tests/client/run/problems.test.ts`, `listing.test.ts`. Test first: each red before the server
   answers it (run against the fixture). Accept: table green.
 
@@ -246,7 +246,7 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
   | TC-2.2-6 | five books, `pages` with `limit=2` over the summary listing (`fields`, DD-11) | yields 2, 2, 1 items; the five ids once each |
   | TC-2.2-7 | `pages` over the summary listing filtered `genre=fiction` (two of five) | one page of 2 |
 
-- [ ] 2.4a Docs, but for B6's families ([D-8](design.md#d-8); stage 1's review W-4 and S-6;
+- [x] 2.4a Docs, but for B6's families ([D-8](design.md#d-8); stage 1's review W-4 and S-6;
   DD-10). From stage 1: `architecture/generation.adoc` (`:312` the TypeScript step row: the
   one-value literal and `rp_client.ts`; `:319` `components.py`: `Any` unconstrained, a required
   bookkeeping slot shown, abstract components open; the three refusals of D-2 in the list of
@@ -342,7 +342,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [ ] 2.0a · [x] 2.1 · [ ] 2.2 · [ ] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
 
 ## Verification
 
