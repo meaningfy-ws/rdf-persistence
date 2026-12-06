@@ -23,12 +23,12 @@ background. Each task edits manifest inputs: its builder works in its own worktr
 
 ## Open issues
 
-- [ ] **Merge PR #882**: gates green locally (`make check-all`, 2026-12-06); the coordinator named
-  in the session brief (`rdf-persistence-6c`) was not running, so the merge waits for the owner to
-  name who merges it.
-- [ ] **Cut 0.35.0** once #882 is merged: the coordinator's changelog PR, release PR, tag and
-  assets; then the first consumer drops its #871 and #872 workarounds (upgrade note, Unreleased
-  entry).
-- [ ] **Archive this change** after the merge (`/opsx:archive`), syncing the rp-generation delta.
-- [ ] **GitNexus re-index**: the index was 435 commits behind during this session; the impact
-  checks used grep instead. Run `make reindex` when the coordinator grants the slot.
+- [x] **Merge PR #882**: rebased on develop after B5 (#883, #886, #890); `make check-all`,
+  `make test-containers`, `make check-spec` and `make check-docs` green on d0a9329; merged by the
+  session coordinator as f5f74387d (2026-12-06).
+- [ ] ~~**Cut 0.35.0**~~ not this change's work: the session coordinator cuts it (release PR
+  #878) right after #882; the first consumer then drops its #871 and #872 workarounds in its own
+  change (upgrade note, Unreleased entry).
+- [x] **Archive this change** after the merge (`/opsx:archive`), syncing the rp-generation delta.
+- [x] **GitNexus re-index**: `make reindex` run on develop at f5f74387d in the closing session,
+  on the coordinator's slot (2026-12-06).
