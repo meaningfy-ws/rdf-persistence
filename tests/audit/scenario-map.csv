@@ -2533,7 +2533,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
-tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,scenario,rp-catalogue,Aggregates are read by slot value,an early stop closes the session,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_application.py::test_an_application_session_of_the_kit_reads_the_application_database,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
