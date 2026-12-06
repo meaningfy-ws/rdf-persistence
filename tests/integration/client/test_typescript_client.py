@@ -129,6 +129,7 @@ def conformance_source(shared: list[str]) -> str:
             lines.append(f"const _{name}_still_differs: Same<{pair}> = false;")
         else:
             lines.append(f"const _{name}: Same<{pair}> = true;")
+    lines.append('const _any_is_unknown: Same<components["schemas"]["Any"], unknown> = true;')
     return header + "\n".join(lines) + "\n"
 
 

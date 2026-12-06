@@ -51,11 +51,23 @@ def test_listing_pages_are_found(listing_pages: list[tuple[str, dict]]) -> None:
     assert len(listing_pages) > 10, "the toy's listings carry a page each"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract is published",
+    "a listing page holds only its own items",
+    confidence="medium",
+)
 def test_no_listing_page_refers_to_page(listing_pages: list[tuple[str, dict]]) -> None:  # TC-1.4c-1
     refusing = [p for p, s in listing_pages if {"$ref": f"{COMPONENT}Page"} in s["allOf"]]
     assert refusing == [], "a listing page built on Page types its items Any[] & X[]"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract is published",
+    "a listing page holds only its own items",
+    confidence="medium",
+)
 def test_each_listing_page_refers_to_page_position(
     listing_pages: list[tuple[str, dict]],
 ) -> None:  # TC-1.4c-1
@@ -65,6 +77,12 @@ def test_each_listing_page_refers_to_page_position(
     assert missing == [], "every listing page is built on PagePosition"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract is published",
+    "a listing page holds only its own items",
+    confidence="medium",
+)
 def test_each_listing_page_declares_its_own_items(
     listing_pages: list[tuple[str, dict]],
 ) -> None:  # TC-1.4c-1

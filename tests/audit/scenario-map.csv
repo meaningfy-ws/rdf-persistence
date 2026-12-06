@@ -759,7 +759,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_module_that_names_a_served_t
 tests/generator/unit/test_ext_typescript.py::test_a_scalar_type_follows_the_xsd_type_of_its_uri,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_served_class_with_a_subclass_has_a_family_type,scenario,rp-generation,The TypeScript names the family of a served class,a served class with a subclass,high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds,requirement,rp-generation,A class names the slots its writes derive,,high,marker
-tests/generator/unit/test_ext_typescript.py::test_a_slot_fixed_to_one_value_is_that_literal,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/generator/unit/test_ext_typescript.py::test_a_slot_fixed_to_one_value_is_that_literal,scenario,rp-generation,The components follow the LinkML types,a slot fixed to one string is that string,high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_type_derived_from_decimal_or_float_is_a_string,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,"a type derived from decimal, and the property's text",high,marker; part
 tests/generator/unit/test_ext_typescript.py::test_a_type_of_another_module_is_imported,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_union_member_of_another_module_is_imported,scenario,rp-generation,A slot over a class family is typed as its concrete classes,"the union in Python, TypeScript and OpenAPI",high,marker
@@ -1135,7 +1135,7 @@ tests/generator/unit/test_mypy_cache.py::test_the_worktrees_of_one_repository_sh
 tests/generator/unit/test_mypy_targets.py::test_a_folder_inside_another_listed_folder_is_left_out,requirement,rp-generation,A value module generates never-stored domain values,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_consumer_manifest_with_the_old_paths_stops_a_session_with_the_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_old_manifest_paths.py::test_a_manifest_naming_the_old_generator_folder_is_stale_with_the_regenerate_hint,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
-tests/generator/unit/test_openapi_components.py::test_a_bookkeeping_slot_the_class_requires_is_shown,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/generator/unit/test_openapi_components.py::test_a_bookkeeping_slot_the_class_requires_is_shown,scenario,rp-generation,The components follow the LinkML types,a bookkeeping slot a class requires is documented,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_component_never_points_at_a_write_form,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_class_with_its_own_type_slot_keeps_its_definition,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_derived_slot_is_not_required_by_the_write_form,scenario,rp-generation,A class names the slots its writes derive,a derived label,high,marker
@@ -1154,8 +1154,8 @@ tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_
 tests/generator/unit/test_openapi_components.py::test_every_class_of_the_schema_has_a_component_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_schema_lists_an_optional_type_property,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_no_bookkeeping_slot_is_in_any_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_openapi_components.py::test_only_an_abstract_class_component_is_open,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_openapi_components.py::test_the_any_component_is_an_unconstrained_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/generator/unit/test_openapi_components.py::test_only_an_abstract_class_component_is_open,scenario,rp-generation,The components follow the LinkML types,an abstract component is open,medium,marker
+tests/generator/unit/test_openapi_components.py::test_the_any_component_is_an_unconstrained_schema,scenario,rp-generation,The components follow the LinkML types,Any is any JSON value,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_the_identifier_is_read_only_because_the_service_assigns_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_the_output_equals_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -2640,10 +2640,10 @@ tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_sor
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_listing_carries_no_cursor,scenario,rp-service-api,A listing pages by cursor,a full-body listing has no cursor,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor,scenario,rp-service-api,A listing pages by cursor,the same query in another order,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,two pages by cursor,high,marker
-tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
-tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_listing_pages_are_found,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
-tests/unit/api/test_listing_page_schema.py::test_no_listing_page_refers_to_page,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
+tests/unit/api/test_listing_page_schema.py::test_no_listing_page_refers_to_page,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_page_keeps_its_fields,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
 tests/unit/api/test_listing_routes.py::test_a_book_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_listing_routes.py::test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,scenario,rp-service-api,A listing filters through references,a hidden referenced aggregate,high,marker

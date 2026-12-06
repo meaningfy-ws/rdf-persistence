@@ -87,7 +87,11 @@ def test_a_type_of_another_module_is_imported(staged: Path) -> None:
     )
 
 
-@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "a slot fixed to one string is that string",
+)
 @pytest.mark.parametrize(
     ("interface", "expected"),
     [

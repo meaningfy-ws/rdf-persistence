@@ -94,7 +94,11 @@ def test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out(schemas:
         assert not hidden & set(schemas[cls].get("properties", {})), cls
 
 
-@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "a bookkeeping slot a class requires is documented",
+)
 def test_a_bookkeeping_slot_the_class_requires_is_shown() -> None:
     """TC-1.4d-3: ``PrefixEntry`` requires ``version``; the negative case (not required, hidden) is the test above."""
     [file] = render(SERVED_SCHEMAS[6])  # collaboration
@@ -103,7 +107,9 @@ def test_a_bookkeeping_slot_the_class_requires_is_shown() -> None:
     assert "version" in shown["PrefixEntry"]["required"], "and stays required"
 
 
-@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
+@pytest.mark.spec(
+    "rp-generation", "The components follow the LinkML types", "Any is any JSON value"
+)
 def test_the_any_component_is_an_unconstrained_schema() -> None:
     """TC-1.4d-1: ``linkml:Any`` is any JSON value: no ``type`` and no ``additionalProperties``."""
     [file] = render(SERVED_SCHEMAS[1])  # persistence
@@ -332,6 +338,12 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "an abstract component is open",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("name", "closed"),
     [("Base", False), ("Concrete", True)],
