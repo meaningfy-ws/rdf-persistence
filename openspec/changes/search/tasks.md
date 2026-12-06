@@ -58,8 +58,8 @@ review set and the checker; GitNexus `detect_changes`; PR into `develop`.
   `served_structure.py`, `schema_structure.py`, `policy.py`. Each one changed: re-read its symbols
   named in [D-2](design.md#d-2), [D-3](design.md#d-3), [D-5](design.md#d-5),
   [D-6](design.md#d-6) and fold the new homes in as a DD (RISK-4); none changed: nothing to do.
-  B4 and B5's names were read on 2026-12-06 ([DD-1](design.md#delivery-decisions)). Open: the
-  developer signs off the scenarios of `specs/` before stage 1 (lead).
+  B4 and B5's names were read on 2026-12-06 ([DD-1](design.md#delivery-decisions)). The scenarios
+  of `specs/` signed off by the developer, 2026-12-06 ([evidence/clarity-gate.md](evidence/clarity-gate.md)).
 
 ## 1. Stage 1: the read on the Catalogue
 
