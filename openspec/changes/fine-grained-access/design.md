@@ -175,7 +175,8 @@ delivered façade and adds any new one):
 | `GuardedCatalogue.walk` and `construct`, and `Session.find` and `Session.matches` (reference collections' membership rules), before running | refuse with `BadQuery("the slot <name> cannot be used to filter or sort this listing")` when a condition's predicate, any `via` predicate or the sort predicate `refuses_predicate`: for a direct condition, hidden in **any class of the target family** (the class and every descendant: conservative, so a rule on `MarginNote.text` refuses a `Note` filter on `text`); for a `via` predicate, hidden in any class with rules |
 | `Session.root_values`, `Session.root_texts` (referrer labels) | values of a hidden predicate left out (no label: the IRI is shown) |
 | referrer rows (`collaboration`, `referrer_naming.py`) | leave out a referrer whose referencing predicate is hidden in the referrer's class |
-| `Session.heads`, `graphs_with` | none: they return IRIs and versions, no slot value |
+| `Session.heads` | none: it returns IRIs and versions, no slot value |
+| `Session.graphs_with` | none: it returns whole stored graphs, so it is never a surface source unless its caller filters; its callers' classes carry no slot rules today (DD-15) |
 
 All slot answers on these reads use the roles the caller holds at the tenant (D-3) except
 `get_graph`, which passes `target_iri=iri`. A **reference collection's membership rule** naming a
@@ -551,3 +552,35 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
 - **DD-9 (stage 1) Tester.** The PLAN has no `## Invariants`; stage 1 is a security boundary
   (RISK-3), so the lead asks for the adversarial tester once, right after task 1.3's commit
   (riskiest: 1.3, the read filter every surface relies on).
+- **DD-14 (stage 1, step 4) Findings fixed.** Each is fixed in the one fix pass:
+  - ORPHAN-LEAK (tester): `visible` drops what a hidden value reaches, even off the root's path.
+  - F-1 (security W1): `collections_of` skips a collection whose rule tests a slot the caller
+    may not read (`refused_slot`, per caller). DD-4's "no backstop on `matches`" did not cover
+    this route, which never calls `find`.
+  - F-2 (the `_keep_pointer` todo): `Transaction._keep_pointer` reads the new unfiltered
+    `AggregateReads.stored_root_values`. Security W2 did not hold: `CommitRefusals` already reads
+    with `guard=None`. A regression test now pins it. Surface reads stay filtered.
+  - F-3 (L2+L3 W2): a policy that declares slots but was never resolved fails closed.
+  - F-4 (L2+L3 W1): a kit test proves a bad slot rule stops start-up.
+- **DD-15 (stage 1) Under the floor.** Each item is recorded, not fixed:
+  - L2+L3 W3: the port has overlapping methods; `refuses_predicate` is `refused_slot(...) is not
+    None`. Fold it in stage 2.
+  - Security W3: `Session.graphs_with` returns unfiltered graphs. Its callers' classes (Prefix,
+    comments) carry no slot rules today. The docstring now says it is never a surface source, and
+    D-4's row is corrected.
+  - Security N1, N3: stale docstrings, fixed with F-5.
+  - Security N2: a hidden part's IRI in a PUT body gets no 422, an existence oracle for IRIs, not
+    values. It is stage 2's (`completed`).
+  - Security N4: `collections_of` and delete's `InUse` are now tested; `graphs_with` with slot
+    rules is not.
+  - L2+L3 notes:
+    - Lookup, referrer and member rows carry no `published` by construction (a comment in the
+      feature file).
+    - TC-1.4-6 and -9 are proven at the unit level.
+    - `refused_slot(None)` recomputes roles per predicate (RISK-4 cost); memoise if measured.
+    - `SlotRules` holds an optional view.
+    - A redundant check in `_behind`.
+  - 1.5: the spec's positive control is a cataloguer; the tests use the librarian, who holds the
+    same reader role on `published`. Summaries prove no leak by refusing `fields=published`.
+  - The tester left two cases unprobed: an untyped subject is not filtered (slot rules bind
+    classes), and a `Dataset` input.

@@ -71,8 +71,9 @@ class KitLookup:
         ``equals`` takes the forms of ``Session.find``: a value, a list (all its items), a
         ``Contains``, ``None`` for absence, a dotted path through references. Each aggregate is
         decoded from its whole graph, so a subject another aggregate stores too stays in both.
-        Aggregates a ``read`` Prohibition hides from the caller are left out. A slot a body may not
-        show is not checked here (``fine-grained-access``).
+        Aggregates a ``read`` Prohibition hides from the caller are left out. A protected slot the
+        caller may not read is left out of each graph (``fine-grained-access``: the checked session's
+        catalogue narrows the graphs).
 
         ``checked`` is the answer of ``require`` or ``require_principal``; ``read`` on the tenant is
         checked again here. Nothing is read until the iteration starts.

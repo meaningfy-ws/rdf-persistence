@@ -9,6 +9,9 @@ Feature: Protected slots are hidden on every read
     When Rita reads <path> through <surface>
     Then the answer holds no published value of the book "b1"
 
+    # Only the book (JSON, JSON-LD, Turtle), the listing and the summaries can carry `published`, so
+    # they are the positive controls. The lookup, the referrers and the members rows cannot carry it:
+    # for those three the scenario is a no-leak check, not a positive control.
     Examples:
       | path                  | surface           |
       | the book as JSON      | REST              |

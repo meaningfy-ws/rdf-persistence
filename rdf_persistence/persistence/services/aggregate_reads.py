@@ -160,12 +160,22 @@ class AggregateReads:
 
         Outside a trusted block, a predicate the caller may not read in some class states nothing.
         """
-        found = await self._root_values(self._scope.graph(iri), iri, predicates)
+        found = await self.stored_root_values(iri, predicates)
         if (guard := self._scope.checking) is not None:
             for predicate in found:
                 if guard.refused_slot(str(predicate)) is not None:
                     found[predicate] = set()
         return found
+
+    async def stored_root_values(
+        self, iri: str, predicates: Sequence[URIRef]
+    ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
+        """As ``root_values``, but no slot rule narrows it: the toolkit's own read of what is stored.
+
+        For a check that must hold whatever the caller may read (a part keeps its whole); never a
+        source of what a surface shows. The caller still needs to read the aggregate itself.
+        """
+        return await self._root_values(self._scope.graph(iri), iri, predicates)
 
     async def assignees(self, iri: str) -> frozenset[str]:
         """The principals the root ``iri`` is assigned to; the read is checked like any other (D-5)."""

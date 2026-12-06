@@ -206,7 +206,9 @@ class Transaction:
             Conflict: Naming the part; the message names the slot.
         """
         slot, whole = URIRef(link.pointer), self._cascade.whole_of(iri)
-        stored = (await self._reads.root_values(iri, [slot]))[slot]
+        stored = (await self._reads.stored_root_values(iri, [slot]))[
+            slot
+        ]  # whatever the caller reads
         if stored and stored != {URIRef(whole)}:
             raise Conflict(
                 f"{slot} of {iri} cannot change: a part keeps its whole", iris=(str(iri),)

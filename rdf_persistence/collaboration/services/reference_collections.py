@@ -535,8 +535,19 @@ class ReferenceCollections:
             return held
 
     async def _meets(self, iri: str, collection: ReferenceCollection, member: str) -> bool:
-        """Whether ``member`` meets the rule of the collection ``iri``, by the conditions ``find`` uses."""
+        """Whether ``member`` meets the rule of the collection ``iri``, by the conditions ``find`` uses.
+
+        A rule with a condition on a slot the caller may not read (stored before the slot was protected, so the write
+        refusal never ran) meets no member: naming its collection would tell the value (fine-grained-access D-4).
+        """
         plan = self._plan(iri, collection)
+        guard = self._session.guard
+        if guard is not None and any(
+            guard.refused_slot(p) is not None
+            for c in plan.conditions or []
+            for p in (c.predicate, *(c.via or []))
+        ):
+            return False
         return await self._session.matches(member, plan.target, plan.conditions or [])
 
     def _plan(self, iri: str, collection: ReferenceCollection) -> ListPlan:

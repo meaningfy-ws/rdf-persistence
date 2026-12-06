@@ -32,7 +32,7 @@ with_rules(rules: AccessRules) -> AccessPolicy
 with_iris(iris: Iris) -> AccessPolicy
 # The same policy with its declared slot rules resolved against ``view``; this object is unchanged.
 with_slot_rules(view: SchemaView) -> AccessPolicy
-# False when no slot is protected (no rules, or not resolved yet), so a read can return at once.
+# False when no slot is protected, so a read can return at once.
 has_slot_rules  (property)
 # Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
 protected_predicates(class_iri: str) -> frozenset[str]

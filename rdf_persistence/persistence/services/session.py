@@ -208,8 +208,9 @@ class Session:
         """What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
 
         A link whose predicate and referrer class equal a ``dependent_records`` pair of this session (the
-        pairs a remove drops with its target) is left out. No access is checked, and nothing is
-        narrowed: the caller decides what to show.
+        pairs a remove drops with its target) is left out. No read access to the referrer is checked:
+        the caller decides what to show. Outside a trusted block, a row whose link is a slot the caller
+        may not read is left out (fine-grained-access D-4); the commit's own checks read every row.
 
         Raises:
             DatabaseGone: The tenant database does not exist.
@@ -262,6 +263,9 @@ class Session:
 
         Triples about another subject inside an aggregate's graph stay in that aggregate's graph.
         No access is checked and no schema name is known: the caller decodes each graph.
+
+        The graphs are whole as stored, unfiltered by slot rules (as ``stored_graph``): never a
+        surface's source unless the caller filters each graph for the reader first.
 
         Internal to the toolkit's own services (D-15): a consumer's code reads by slot value with
         ``ServiceKit.aggregates_with``, which checks access.
@@ -473,7 +477,9 @@ class Session:
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
         """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
 
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7).
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The triples
+        are as stored, not filtered by slot rules: a consumer route must not take a key (a file key, a
+        name) from a slot the caller may not read.
 
         Raises:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
@@ -485,7 +491,8 @@ class Session:
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
         """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
 
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7).
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The IRIs
+        are as stored: a consumer route must not take a key from a slot the caller may not read.
 
         Raises:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.

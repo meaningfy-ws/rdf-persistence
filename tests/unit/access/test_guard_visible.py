@@ -9,6 +9,7 @@ from rdflib.compare import isomorphic
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
+from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import VERSION
@@ -83,13 +84,16 @@ def test_the_version_and_bookkeeping_are_kept() -> None:
         assert tracked <= set(seen), "the tracking triples stay"
 
 
-@pytest.mark.parametrize(
-    "policy", [OPEN_POLICY, AccessPolicy.from_document(DOCUMENT)], ids=["no rules", "unresolved"]
-)
-def test_a_policy_without_slot_rules_returns_the_same_graph(policy) -> None:
+def test_a_policy_without_slot_rules_returns_the_same_graph() -> None:
     """TC-1.3-4: nothing is copied, nothing is looked at."""
     stored = stored_graph()
-    assert guard(policy=policy).visible(B1, stored) is stored, "the same Graph object"
+    assert guard(policy=OPEN_POLICY).visible(B1, stored) is stored, "the same Graph object"
+
+
+def test_a_policy_with_unresolved_slot_rules_refuses_the_read() -> None:
+    """F-3: fail closed, rather than return the graph with every protected slot in it."""
+    with pytest.raises(InvalidRoleDefinition, match="with_slot_rules"):
+        guard(policy=AccessPolicy.from_document(DOCUMENT)).visible(B1, stored_graph())
 
 
 def test_a_trusted_block_sees_everything() -> None:

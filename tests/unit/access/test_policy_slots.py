@@ -8,6 +8,7 @@ from rdf_persistence import Action
 from rdf_persistence.access.domain.generated.rp_access import AgentCeiling
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
+from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import json_name
 from tests.toy import BIBO, TOY_SCHEMA, book_iri, caller, direct, graph_of, held, role
@@ -94,6 +95,21 @@ def test_readable_slots() -> None:
         "a file without slot rules hides nothing"
     )
     assert open_policy.readable_slots(caller(), READER, book) is None, "so does an unresolved one"
+
+
+def test_a_policy_with_declared_slots_that_are_not_resolved_refuses_to_answer() -> None:
+    """F-3: fail closed. Declared and unresolved slots hide nothing only if nobody asks."""
+    unresolved = AccessPolicy.from_document(DOCUMENT)
+    for ask in (
+        lambda: unresolved.has_slot_rules,
+        lambda: unresolved.hidden_predicates(caller(), READER, BOOK),
+        lambda: unresolved.protects(PUBLISHED),
+    ):
+        with pytest.raises(InvalidRoleDefinition, match="with_slot_rules"):
+            ask()
+    assert unresolved.with_slot_rules(VIEW).has_slot_rules, "resolved, it answers"
+    undeclared = AccessPolicy.from_document(DOCUMENT.model_copy(update={"slots": None}))
+    assert not undeclared.has_slot_rules, "a policy that declares no slot is unchanged"
 
 
 def test_a_direct_action_grant_opens_no_slot() -> None:

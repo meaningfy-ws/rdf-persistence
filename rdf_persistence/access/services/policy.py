@@ -23,7 +23,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
 )
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.slot_rules import SlotRules
-from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from rdf_persistence.core.domain.exceptions import Forbidden, InvalidRoleDefinition, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 
@@ -41,12 +41,29 @@ class AccessPolicy:
         """``ceilings`` maps each agent the policy names to its actions; none means no agent is named.
 
         ``declared_slots`` are the policy file's slot rules, not yet resolved; ``slot_rules`` are the
-        resolved ones (``with_slot_rules``), none protecting no slot.
+        resolved ones (``with_slot_rules``). A policy that declares slots and is not given resolved ones
+        refuses its first slot question (fail closed), rather than hiding nothing.
         """
         self._rules = rules
         self._ceilings: dict[str, set[Action]] = dict(ceilings or {})
         self._declared_slots = tuple(declared_slots)
-        self._slot_rules = slot_rules or SlotRules()
+        self._resolved_slots = slot_rules
+
+    @property
+    def _slot_rules(self) -> SlotRules:
+        """The resolved slot rules; none declared: none protect.
+
+        Raises:
+            InvalidRoleDefinition: Slots are declared but ``with_slot_rules(view)`` was never called.
+        """
+        if self._resolved_slots is not None:
+            return self._resolved_slots
+        if self._declared_slots:
+            raise InvalidRoleDefinition(
+                "the policy declares slot rules that are not resolved: call "
+                "policy.with_slot_rules(view) with the schema view before the policy guards a read"
+            )
+        return SlotRules()
 
     @classmethod
     def from_document(cls, document: PolicyDocument, iris: Iris = DEFAULT_IRIS) -> "AccessPolicy":
@@ -76,7 +93,7 @@ class AccessPolicy:
             rules,
             self._ceilings,
             declared_slots=self._declared_slots,
-            slot_rules=self._slot_rules,
+            slot_rules=self._resolved_slots,
         )
 
     def with_iris(self, iris: Iris) -> "AccessPolicy":
@@ -98,7 +115,10 @@ class AccessPolicy:
 
     @property
     def has_slot_rules(self) -> bool:
-        """False when no slot is protected (no rules, or not resolved yet), so a read can return at once."""
+        """False when no slot is protected, so a read can return at once.
+
+        Raises:
+            InvalidRoleDefinition: Slots are declared and not resolved (``with_slot_rules``)."""
         return self._slot_rules.any
 
     def protected_predicates(self, class_iri: str) -> frozenset[str]:
