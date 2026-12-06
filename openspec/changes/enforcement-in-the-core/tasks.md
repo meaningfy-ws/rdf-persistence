@@ -293,13 +293,13 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   issues `act` by token exchange (RISK-6) in `evidence/agent-token.md`. Test first: "an agent
   limited to reading" red. Accept: the rp-access agent scenarios green; the evidence file says yes
   or no with the provider's version.
-- [ ] 3.3 The stream's promises ([D-8](design.md#d-8), DEC-11). Layer: unit and feature. Files:
+- [x] 3.3 The stream's promises ([D-8](design.md#d-8), DEC-11). Layer: unit and feature. Files:
   `tests/unit/api/test_events_route.py` (new cases), `tests/feature/event_stream_access.feature`
   (new). Test first: "a delete of a readable aggregate discloses no content" (asserting no triple
   of the deleted book in the event body) red only if it leaks; if green at once, the test is kept
   as the pin and the report says so. Accept: the rp-events scenarios green; a revoked grant stops
   events within `access_ttl_seconds` + 1 s with a fake clock.
-- [ ] 3.4 Docs ([D-10](design.md#d-10), [D-11](design.md#d-11)), after 3.1 to 3.3. Files:
+- [x] 3.4 Docs ([D-10](design.md#d-10), [D-11](design.md#d-11)), after 3.1 to 3.3. Files:
   `docs/modules/ROOT/pages/howto/access.adoc`,
   `docs/modules/ROOT/pages/architecture/access-control.adoc`, new
   `docs/modules/ROOT/pages/howto/enforce-access-on-a-new-surface.adoc`,
@@ -350,7 +350,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 ∥ [x] 3.2 ∥ [x] 3.3 · [x] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
