@@ -263,7 +263,7 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
   `paths.ts` (the how-to's code is a tagged region of `tests/client/types/misuse.ts`'s correct
   half, included, not copied).
 
-- [ ] 2.5a Stage 2a close (lead; [D-7](design.md#d-7), DD-10): rebase on `develop` (P-0050), `make
+- [x] 2.5a Stage 2a close (lead; [D-7](design.md#d-7), DD-10): rebase on `develop` (P-0050), `make
   typecheck-client` after B6 stage 3 if it merged; `make check-all`; `openspec validate
   typed-ts-client --strict`; `make scenario-map` and `make check-map CHANGE=typed-ts-client`, whose
   only untested ADDED scenarios are the four of B6's families (DD-10); handover.md for 2b; PR.
@@ -342,7 +342,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [ ] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [x] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
 
 ## Verification
 
