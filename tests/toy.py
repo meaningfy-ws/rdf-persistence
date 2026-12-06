@@ -68,6 +68,12 @@ BOB = "https://example.org/people/bob"
 _GENERATED = Path(__file__).parent / "fixtures" / "library" / "domain" / "generated"
 ROLES = _GENERATED / "library.roles.yaml"
 REVIEW_WORKFLOW = _GENERATED / "workflows" / "review.workflow.yaml"
+ASSIGNED_REVIEWER = rp_access.RoleDefinition(  # holds only for the aggregate's assignees (D-9)
+    role="reviewer",
+    level=rp_access.RoleLevel.TENANT,
+    actions=[Action.MODIFY],
+    relation=rp_access.RelationCondition.ASSIGNEE,
+)
 DATABASE = "acme-t-" + "0" * 32
 MODULES = (
     books,
