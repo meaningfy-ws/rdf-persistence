@@ -11,12 +11,11 @@ from fastapi import APIRouter, Response
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
 from rdf_persistence.api.entrypoints.catalogue_routes import add_lookup_route
-from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
-from rdf_persistence.api.entrypoints.router import add_tenant_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
+from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
@@ -67,7 +66,7 @@ def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) 
     router = APIRouter()
     gate = kit.gate
     add_context_route(router, kit)
-    add_tenant_routes(router, kit, gate, DocumentApi(kit, kit.documents.tenant_root))
+    add_tenant_routes(router, kit, gate)
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)

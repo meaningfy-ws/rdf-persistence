@@ -626,6 +626,14 @@ accept.
   call `DocumentApi`'s `_kit`, `_cls`, `_require_stored`, `_response`, `_version_of` (DEC-3, as
   stage 1's private interfaces; recorded, not renamed). Measured: `router.py` 462,
   `document_api.py` 265, `reach_api.py` 169, `workflow_routes.py` 135, `aggregate_routes.py` 161.
+- **DD-17 (task 3.4, builder, accepted by the lead; closes DD-16):** `TenantApi(kit)` builds its
+  root's `DocumentApi` again and `RootDocuments` is gone. `add_transactions_route` types its
+  handler with a `TransactionHandler` Protocol, which `TransactionApi` and `TenantApi`'s delegate
+  both meet. `router.py` defined a logger it never used: dropped, no `ROUTER_LOGGER` (D-3's row
+  named one only to keep today's name). `route-parts` is D-4's final order. Measured:
+  `router.py` 110, `tenant_routes.py` 208, `transaction_routes.py` 199; every D-3 module is at
+  most 300, and `router.py` and `openapi.py` left the ceilings list. The architecture pages name
+  the new modules (paths only; `:page-checked:` not moved).
 
 **Stage 2 review, under the floor** (`L2+L3: critical=0 warning=3 suggestion=2`, two re-labelled
 Critical above; the rest not fixed in this stage):

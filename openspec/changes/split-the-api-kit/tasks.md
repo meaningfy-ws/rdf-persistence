@@ -171,7 +171,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.3a | `test_cascade_delete_route.py`, `collection_members_library.py` users | green; `DocumentApi(...).members` answers as before |
   | TC-3.3b | `test_openapi_snapshot.py`, `test_api_faces.py` | green |
 
-- [ ] 3.4 `tenant_routes.py`, `transaction_routes.py` (D-3), after 3.3. Test first: the face test
+- [x] 3.4 `tenant_routes.py`, `transaction_routes.py` (D-3), after 3.3. Test first: the face test
   with `TenantApi.transactions` removed, red.
 
   | ID | Input | Expected |
@@ -189,7 +189,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-3.5a | the move and the transaction operation | each description holds D-3's sentence |
   | TC-3.5b | the snapshot's diff, read by the lead | only those two descriptions changed |
 
-- [ ] 3.6 The first consumer's routes (lead; DEC-12, Q-25 (a)), before stage 4. Read the
+- [x] 3.6 The first consumer's routes (lead; DEC-12, Q-25 (a)), before stage 4. Read the
   consumer at its pinned commit; list each route of its own whose method and path a family of
   [D-7](design.md#d-7) would repeat, or whose feature a family would serve. Accept: the list in
   `inputs/consumer-routes.md` of this change; the developer told which families the consumer
@@ -376,7 +376,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [ ] 3.5 · [x] 3.6 · [ ] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 
