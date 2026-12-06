@@ -16,6 +16,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ChangeKind,
     CommitChange,
     ListPlan,
+    LookupPlan,
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
@@ -207,6 +208,14 @@ async def test_a_plan_naming_its_iris_is_no_listing(store, named, found):  # RIS
             return
         page = await session.catalogue.page(plan)
         assert sorted(str(root) for root, _ in page.items) == found, "only readable IRIs are read"
+
+
+async def test_a_lookup_by_text_is_a_listing(store):  # DD-36: a LookupPlan names no IRIs
+    guard = RecordingGuard(lists=False)
+    plan = LookupPlan(lookup_text="b", types=[str(BOOK_CLASS)], rows=[], limit=5)
+    async with open_books(store, guard=guard) as session:
+        with pytest.raises(Forbidden):
+            await session.catalogue.lookup(plan)
 
 
 async def test_a_guarded_removal_names_only_the_referrers_the_guard_lets_the_caller_read(

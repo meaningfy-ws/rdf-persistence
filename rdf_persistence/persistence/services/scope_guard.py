@@ -84,10 +84,11 @@ class GuardedCatalogue:
     def _hiding[P: (ListPlan, LookupPlan)](self, plan: P) -> P:
         if self._guard.is_trusted:
             return plan
-        if plan.iris is None:
-            self._guard.require_listing()
-        else:  # a plan that names its IRIs is no enumeration: it keeps the ones the caller may read
+        if isinstance(plan, ListPlan) and plan.iris is not None:
+            # a plan that names its IRIs is no enumeration: it keeps the ones the caller may read
             plan = plan.replaced(iris=[i for i in plan.iris if self._guard.may_read(i)])
+        else:  # a lookup by text, or a listing, enumerates the tenant
+            self._guard.require_listing()
         hidden = {*(plan.hidden_graphs or []), *self._guard.hidden()}
         return plan.replaced(hidden_graphs=sorted(hidden) or None)
 
