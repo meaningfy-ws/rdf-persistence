@@ -40,7 +40,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,
-    "rdf_persistence/persistence/services/listing.py": 579,
+    "rdf_persistence/persistence/services/listing.py": 353,  # was 579; split by concern (#862)
     "rdf_persistence/persistence/services/mapper.py": 444,  # was 677; UnitOfWork to unit_of_work (#862)
     "rdf_persistence/persistence/services/session.py": 625,  # was 626; to its count, enforcement-in-the-core DD-34
     "rdf_persistence/schema/services/schema.py": 335,

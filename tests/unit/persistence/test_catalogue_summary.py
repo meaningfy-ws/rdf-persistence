@@ -7,7 +7,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
 )
-from rdf_persistence.persistence.services.listing import Listings, list_request
+from rdf_persistence.persistence.services.list_request import list_request
+from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import (

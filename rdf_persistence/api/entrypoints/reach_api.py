@@ -29,7 +29,7 @@ from rdf_persistence.api.entrypoints.responses import model_response, page_respo
 from rdf_persistence.core.domain.media import ACCEPT
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.catalogue import members_plan
-from rdf_persistence.persistence.services.listing import page_request
+from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.schema.services.schema_structure import LABEL
 from rdf_persistence.schema.services.vocabulary import predicate
 

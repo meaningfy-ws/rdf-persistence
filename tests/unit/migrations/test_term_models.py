@@ -35,7 +35,6 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
 from rdf_persistence.migrations.services.migrations import migration_request
 from rdf_persistence.persistence.services import (
     aggregate_reads,
-    listing,
     loaded_graphs,
     outbox,
     session,
@@ -43,11 +42,14 @@ from rdf_persistence.persistence.services import (
     unique_keys,
     write_request,
 )
+from rdf_persistence.persistence.services import (
+    listing_query as listing_query_module,
+)
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     ListPlan,
 )
-from rdf_persistence.persistence.services.listing import listing_query
+from rdf_persistence.persistence.services.listing_query import listing_query
 from rdf_persistence.persistence.services.unique_keys import (
     KeyClaim,
     diagnosis,
@@ -264,7 +266,7 @@ def _placeholder_dicts(module: ModuleType) -> list[int]:
         aggregate_reads,
         outbox,
         loaded_graphs,
-        listing,
+        listing_query_module,
         migrations,
     ],
 )
@@ -353,11 +355,11 @@ def test_an_iri_that_could_change_the_querys_meaning_is_refused_before_a_model_e
 def test_no_stale_class_from_or_schema_placeholder_remains_in_a_migrated_template():
     """Attacks the renames ``$class`` to ``$target``, ``$from`` to ``$from_version``, ``$schema`` to ``$schema_id``."""
     migrated = {
-        "listing.MATCHING": listing.MATCHING,
-        "listing._LISTING": listing._LISTING,
-        "listing.COUNT": listing.COUNT,
-        "listing.PAGE_BY_IRI": listing.PAGE_BY_IRI,
-        "listing.PAGE_BY_SLOT": listing.PAGE_BY_SLOT,
+        "listing_query.MATCHING": listing_query_module.MATCHING,
+        "listing_query._LISTING": listing_query_module._LISTING,
+        "listing_query.COUNT": listing_query_module.COUNT,
+        "listing_query.PAGE_BY_IRI": listing_query_module.PAGE_BY_IRI,
+        "listing_query.PAGE_BY_SLOT": listing_query_module.PAGE_BY_SLOT,
         "migrations._STEP": migrations._STEP,
         "migrations._ROTATION": migrations._ROTATION,
         "migrations._STAMP_MOVE": migrations._STAMP_MOVE,

@@ -28,7 +28,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Page,
     PagePosition,
 )
-from rdf_persistence.persistence.services.listing import CONTAINS, MAX_HOPS, PATH
+from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_HOPS, PATH
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 BEARER_AUTH = "bearerAuth"

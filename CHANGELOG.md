@@ -22,6 +22,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   guards share its read cache by design.
 - `find_filters.items`, `filter_of` and `text_of` are now private (`_items`, `_filter_of`,
   `_text_of`); `filters` stays public.
+- **The mapper and the listings are split by concern** (#862). `Mapper`, `UnitOfWork`,
+  `Listings` and every root name are unchanged. No shim is left at the old paths for these deep
+  names (all under `rdf_persistence.persistence.services`):
+  - `mapper.UnitOfWork` (every member, `_stored_version_if_equal` included) → `unit_of_work`
+  - `listing.PAGE`, `MAX_OFFSET`, `CONTAINS`, `DESCENDING`, `PATH`, `MAX_HOPS`, `list_request`,
+    `page_request`, `sort_keys` → `list_request`
+  - `listing.MATCHING`, `COUNT`, `PAGE_BY_IRI`, `PAGE_BY_SLOT`, `plan_targets`, `plan_terms`,
+    `listing_query`, `total_of`, `items_of` → `listing_query`
+  - `mapper.GeneratedModels`, `generated_models`, `generated_models_of`, `new_part`, and
+    `listing.typed_value`, `condition_pairs`, `condition_patterns` stay where they were.
 - **The router and its OpenAPI are split by route family** (`split-the-api-kit`, stage 3).
   `install_service`, `install_openapi` and `limited_body` keep their paths; the served OpenAPI
   document is unchanged but for a description on the move and transaction operations, which had

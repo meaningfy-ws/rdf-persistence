@@ -8,49 +8,34 @@ slot, never pasted into the query as text); the plan becomes one ``CONSTRUCT`` t
 triples of the page's aggregates and the size of the whole listing.
 """
 
-import re
-from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import ValidationError
-from rdflib import Graph, Literal, URIRef
+from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     contains_patterns,
-    count,
-    fill_terms,
-    fragment,
     hop_patterns,
     is_absolute_iri,
     join,
     match_patterns,
     no_value_patterns,
-    order_by,
-    term,
-    term_list,
 )
-from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX, root_of_graph
+from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
     ListPlan,
     ListRequest,
 )
-from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
+from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH
 from rdf_persistence.schema.services.schema_structure import (
-    ABSENT,
     AGGREGATE_ROOT,
-    LIMIT,
-    OFFSET,
-    RESERVED,
-    SORT,
     database_of,
     family,
     family_listable_slots,
@@ -62,125 +47,6 @@ from rdf_persistence.schema.services.schema_structure import (
     served_roots,
 )
 from rdf_persistence.schema.services.served_structure import holds_iri_value, rdf_term
-
-# The largest page a listing gives: the bound the generated request model enforces.
-PAGE = next(m.le for m in ListRequest.model_fields["limit"].metadata if hasattr(m, "le"))
-# The furthest position a page can start at: the bound the generated request model enforces.
-MAX_OFFSET = next(m.le for m in ListRequest.model_fields["offset"].metadata if hasattr(m, "le"))
-# A parameter name ending in it asks for a contains filter on the name without it.
-CONTAINS = "~"
-DESCENDING = "-"
-# A slot name with it crosses references: ``written_by.label`` is the label of the book's author.
-PATH = "."
-# The most references a filter crosses.
-MAX_HOPS = 3
-_DIGITS = re.compile(r"[0-9]+")
-
-# The aggregates of the class whose graphs are registered, that hold every filter's statement and are
-# not hidden from the caller. Used by the count and by the page, which differ in what they select.
-MATCHING = """
-  GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
-  GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
-  FILTER (?graph NOT IN ($hidden))
-"""
-COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + MATCHING + " }"
-PAGE_BY_IRI = (
-    "SELECT DISTINCT ?root ?graph WHERE { "
-    + MATCHING
-    + " } ORDER BY $order LIMIT $limit OFFSET $offset"
-)
-# A slot may hold several values: an aggregate sorts by the smallest of them.
-PAGE_BY_SLOT = (
-    "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
-    + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
-    # With no match the engine still answers one group with no root, which would join every graph.
-    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
-)
-_LISTING = """
-CONSTRUCT { ?s ?p ?o . ?s $p_listed_in ?graph . $target $p_total ?total } WHERE {
-  { %s }
-  UNION
-  { { %s } GRAPH ?graph { ?s ?p ?o } }
-}
-"""
-
-
-def _number(name: str, values: list[str]) -> int | None:
-    """The one non-negative whole number a parameter holds, or None when it is not sent."""
-    if not values:
-        return None
-    if len(values) > 1 or not _DIGITS.fullmatch(values[0]):
-        raise BadQuery(f"{name} must be given once, as a whole number")
-    return int(values[0])
-
-
-def _sent(params: Iterable[tuple[str, str]]) -> defaultdict[str, list[str]]:
-    sent: defaultdict[str, list[str]] = defaultdict(list)
-    for name, value in params:
-        sent[name].append(value)
-    return sent
-
-
-def _paging(sent: Mapping[str, list[str]]) -> dict[str, int]:
-    """The ``limit`` and ``offset`` that were sent, as whole numbers."""
-    numbers = {name: _number(name, sent.get(name, [])) for name in (LIMIT, OFFSET)}
-    return {name: number for name, number in numbers.items() if number is not None}
-
-
-def list_request(params: Iterable[tuple[str, str]]) -> ListRequest:
-    """The listing a query string asks for: ``limit``, ``offset``, ``sort``, ``absent``, every other parameter a filter.
-
-    A name ending in ``~`` is a contains filter on the name without that last ``~`` (``label~=dune``);
-    any other name is an equality filter. The value is taken as sent. The reserved names are compared
-    before the ``~`` is stripped, so ``sort~`` is a filter on the slot ``sort``. Each ``absent`` value
-    names a slot the aggregates must hold no value for (``absent=published``).
-
-    Raises:
-        BadQuery: ``limit`` is not between 1 and ``PAGE``, ``offset`` is not between 0 and
-            ``MAX_OFFSET``, a number is not a whole number, or ``limit``, ``offset`` or ``sort``
-            is given twice.
-    """
-    sent = _sent(params)
-    if len(sent[SORT]) > 1:
-        raise BadQuery("sort must be given once")
-    filters = [
-        Filter(slot=name.removesuffix(CONTAINS), value=value, contains=name.endswith(CONTAINS))
-        for name, values in sent.items()
-        if name not in RESERVED
-        for value in values
-    ] + [Filter(slot=name, value="", absent=True) for name in sent[ABSENT]]
-    try:
-        return ListRequest(
-            **_paging(sent), sort=sent[SORT][0] if sent[SORT] else None, filters=filters or None
-        )
-    except ValidationError as error:
-        raise BadQuery(
-            f"limit is between 1 and {PAGE} and offset between 0 and {MAX_OFFSET}"
-        ) from error
-
-
-def page_request(params: Iterable[tuple[str, str]], refusal: str) -> ListRequest:
-    """The paging a query string asks for, where a filter, ``absent`` or ``sort`` is not taken (PD-2).
-
-    Raises:
-        BadQuery: ``refusal`` when the query holds a filter, ``absent`` or ``sort``; else as
-            ``list_request`` for paging.
-    """
-    request = list_request(params)
-    if request.filters or request.sort:
-        raise BadQuery(refusal)
-    return request
-
-
-def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
-    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier and the family's listable slots."""
-    identifier = view.get_identifier_slot(cls.name)
-    names = [
-        *([underscore(identifier.name)] if identifier else []),
-        *sorted(family_listable_slots(view, cls)),
-    ]
-    return [*names, *(f"{DESCENDING}{name}" for name in names)]
 
 
 def _refuse_lang_string(view: SchemaView, slot: SlotDefinition) -> None:
@@ -485,95 +351,3 @@ class Listings:
             offset=request.offset,
             hidden_graphs=[str(graph) for graph in hidden] or None,
         )
-
-
-def plan_targets(plan: ListPlan) -> SparqlTerm:
-    """The types ``plan`` lists by, as the list of ``MATCHING``'s ``$targets``."""
-    return join(term(URIRef(iri)) for iri in plan.targets or [plan.target])
-
-
-def _asked_roots(iris: list[str]) -> SparqlTerm:
-    """The pattern that keeps the roots in ``iris``; none asked keeps none (some engines refuse an empty ``VALUES``)."""
-    if not iris:
-        return SparqlTerm("FILTER (?root != ?root)")
-    return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
-
-
-def plan_terms(
-    registry: URIRef, plan: ListPlan, *, limit: int | None = None, offset: int | None = None
-) -> ListingTerms:
-    """The terms of the listing templates for ``plan``: its conditions and ``iris`` as patterns, its order and its page.
-
-    ``limit`` and ``offset`` replace the plan's page.
-    """
-    by_slot = plan.sort_by is not None
-    keys = (
-        (("key", bool(plan.descending)), ("root", False))
-        if by_slot
-        else (("root", bool(plan.descending)),)
-    )
-    patterns = condition_patterns("root", plan.conditions or [], plan.hidden_graphs or [])
-    asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
-    return v.listing_terms(
-        registry,
-        target=URIRef(plan.target),
-        patterns=join([patterns, *asked]),
-        hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
-        order=order_by(*keys),
-        limit=count(plan.limit if limit is None else limit),
-        offset=count(plan.offset if offset is None else offset),
-        sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
-    )
-
-
-def listing_query(registry: URIRef, plan: ListPlan) -> str:
-    """The query for ``plan`` over the tenant's registry graph ``registry``."""
-    page = PAGE_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
-    return fill_terms(
-        _LISTING % (COUNT, page), plan_terms(registry, plan), targets=plan_targets(plan)
-    )
-
-
-def total_of(answer: Graph, plan: ListPlan) -> int:
-    """The size of the whole listing, which the query states about the listed class."""
-    total = answer.value(URIRef(plan.target), v.TOTAL)
-    assert total is not None, "the listing query always answers the total"
-    assert isinstance(total, Literal), "the total is a literal"
-    return int(total.toPython())
-
-
-def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
-    """The key an aggregate sorts by: its smallest value of the sort slot; none sorts first."""
-    values = [o.toPython() if isinstance(o, Literal) else str(o) for o in graph.objects(root, sort)]
-    return (1, min(values)) if values else (0,)
-
-
-def _by_listed_graph(answer: Graph) -> defaultdict[str, Graph]:
-    """The answer's triples by the root of the graph their subject was listed in, without ``listedIn``."""
-    parts: defaultdict[str, Graph] = defaultdict(Graph)
-    listed_in = {s: g for s, _, g in answer.triples((None, v.LISTED_IN, None))}
-    for s, p, o in answer:
-        if p != v.LISTED_IN and s in listed_in:
-            parts[str(root_of_graph(str(listed_in[s])))].add((s, p, o))
-    return parts
-
-
-def items_of(answer: Graph, plan: ListPlan) -> list[tuple[URIRef, Graph]]:
-    """The aggregates of the page with their triples, in the order of the listing.
-
-    The query selects the page but returns triples, which carry no order, so the order is rebuilt:
-    by IRI, then by the sort slot's smallest value with the IRI breaking ties. Each item is the
-    aggregate's root and its triples, the statements about its graph included. A triple belongs to
-    the aggregate whose graph the query found its subject in (``listedIn``, PD-7), whatever the
-    subject's IRI looks like.
-    """
-    roots = {
-        str(root_of_graph(s)) for s, p, _ in answer if p == v.VERSION and isinstance(s, URIRef)
-    }
-    parts = _by_listed_graph(answer)
-    sort = URIRef(plan.sort_by) if plan.sort_by else None
-    descending = bool(plan.descending)
-    ordered = sorted(roots, reverse=descending and sort is None)
-    if sort is not None:
-        ordered.sort(key=lambda root: _order_key(answer, URIRef(root), sort), reverse=descending)
-    return [(URIRef(root), parts[root]) for root in ordered]

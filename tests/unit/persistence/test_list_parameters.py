@@ -5,7 +5,8 @@ from linkml_runtime.linkml_model.meta import SlotDefinition
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.list_parameters import MAX_IRIS, http_list_request
-from rdf_persistence.persistence.services.listing import Listings, list_request
+from rdf_persistence.persistence.services.list_request import list_request
+from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA
 

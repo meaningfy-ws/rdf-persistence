@@ -24,11 +24,10 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Condition,
     ListPlan,
 )
-from rdf_persistence.persistence.services.listing import (
-    Listings,
-    condition_patterns,
+from rdf_persistence.persistence.services.list_request import list_request
+from rdf_persistence.persistence.services.listing import Listings, condition_patterns
+from rdf_persistence.persistence.services.listing_query import (
     items_of,
-    list_request,
     listing_query,
     total_of,
 )

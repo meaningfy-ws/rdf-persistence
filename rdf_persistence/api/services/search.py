@@ -26,7 +26,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupRow,
     SearchPlan,
 )
-from rdf_persistence.persistence.services.listing import PAGE
+from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_structure import json_name, label_slots
 from rdf_persistence.schema.services.served_structure import search_slots
 

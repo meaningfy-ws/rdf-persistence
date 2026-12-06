@@ -1,0 +1,146 @@
+"""The query of a listing (PD-15) and its answer.
+
+The plan becomes one ``CONSTRUCT`` that returns the triples of the page's aggregates and the size
+of the whole listing; the answer is read back into the aggregates of the page, in order.
+"""
+
+from collections import defaultdict
+
+from rdflib import Graph, Literal, URIRef
+
+from rdf_persistence.core.domain.sparql import (
+    SparqlTerm,
+    count,
+    fill_terms,
+    fragment,
+    join,
+    order_by,
+    term,
+    term_list,
+)
+from rdf_persistence.iris.domain.layout import root_of_graph
+from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
+from rdf_persistence.persistence.services.listing import condition_patterns
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
+
+# The aggregates of the class whose graphs are registered, that hold every filter's statement and are
+# not hidden from the caller. Used by the count and by the page, which differ in what they select.
+MATCHING = """
+  GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
+  GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
+  FILTER (?graph NOT IN ($hidden))
+"""
+COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + MATCHING + " }"
+PAGE_BY_IRI = (
+    "SELECT DISTINCT ?root ?graph WHERE { "
+    + MATCHING
+    + " } ORDER BY $order LIMIT $limit OFFSET $offset"
+)
+# A slot may hold several values: an aggregate sorts by the smallest of them.
+PAGE_BY_SLOT = (
+    "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
+    + MATCHING
+    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    # With no match the engine still answers one group with no root, which would join every graph.
+    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
+)
+_LISTING = """
+CONSTRUCT { ?s ?p ?o . ?s $p_listed_in ?graph . $target $p_total ?total } WHERE {
+  { %s }
+  UNION
+  { { %s } GRAPH ?graph { ?s ?p ?o } }
+}
+"""
+
+
+def plan_targets(plan: ListPlan) -> SparqlTerm:
+    """The types ``plan`` lists by, as the list of ``MATCHING``'s ``$targets``."""
+    return join(term(URIRef(iri)) for iri in plan.targets or [plan.target])
+
+
+def _asked_roots(iris: list[str]) -> SparqlTerm:
+    """The pattern that keeps the roots in ``iris``; none asked keeps none (some engines refuse an empty ``VALUES``)."""
+    if not iris:
+        return SparqlTerm("FILTER (?root != ?root)")
+    return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
+
+
+def plan_terms(
+    registry: URIRef, plan: ListPlan, *, limit: int | None = None, offset: int | None = None
+) -> ListingTerms:
+    """The terms of the listing templates for ``plan``: its conditions and ``iris`` as patterns, its order and its page.
+
+    ``limit`` and ``offset`` replace the plan's page.
+    """
+    by_slot = plan.sort_by is not None
+    keys = (
+        (("key", bool(plan.descending)), ("root", False))
+        if by_slot
+        else (("root", bool(plan.descending)),)
+    )
+    patterns = condition_patterns("root", plan.conditions or [], plan.hidden_graphs or [])
+    asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
+    return v.listing_terms(
+        registry,
+        target=URIRef(plan.target),
+        patterns=join([patterns, *asked]),
+        hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
+        order=order_by(*keys),
+        limit=count(plan.limit if limit is None else limit),
+        offset=count(plan.offset if offset is None else offset),
+        sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
+    )
+
+
+def listing_query(registry: URIRef, plan: ListPlan) -> str:
+    """The query for ``plan`` over the tenant's registry graph ``registry``."""
+    page = PAGE_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
+    return fill_terms(
+        _LISTING % (COUNT, page), plan_terms(registry, plan), targets=plan_targets(plan)
+    )
+
+
+def total_of(answer: Graph, plan: ListPlan) -> int:
+    """The size of the whole listing, which the query states about the listed class."""
+    total = answer.value(URIRef(plan.target), v.TOTAL)
+    assert total is not None, "the listing query always answers the total"
+    assert isinstance(total, Literal), "the total is a literal"
+    return int(total.toPython())
+
+
+def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+    """The key an aggregate sorts by: its smallest value of the sort slot; none sorts first."""
+    values = [o.toPython() if isinstance(o, Literal) else str(o) for o in graph.objects(root, sort)]
+    return (1, min(values)) if values else (0,)
+
+
+def _by_listed_graph(answer: Graph) -> defaultdict[str, Graph]:
+    """The answer's triples by the root of the graph their subject was listed in, without ``listedIn``."""
+    parts: defaultdict[str, Graph] = defaultdict(Graph)
+    listed_in = {s: g for s, _, g in answer.triples((None, v.LISTED_IN, None))}
+    for s, p, o in answer:
+        if p != v.LISTED_IN and s in listed_in:
+            parts[str(root_of_graph(str(listed_in[s])))].add((s, p, o))
+    return parts
+
+
+def items_of(answer: Graph, plan: ListPlan) -> list[tuple[URIRef, Graph]]:
+    """The aggregates of the page with their triples, in the order of the listing.
+
+    The query selects the page but returns triples, which carry no order, so the order is rebuilt:
+    by IRI, then by the sort slot's smallest value with the IRI breaking ties. Each item is the
+    aggregate's root and its triples, the statements about its graph included. A triple belongs to
+    the aggregate whose graph the query found its subject in (``listedIn``, PD-7), whatever the
+    subject's IRI looks like.
+    """
+    roots = {
+        str(root_of_graph(s)) for s, p, _ in answer if p == v.VERSION and isinstance(s, URIRef)
+    }
+    parts = _by_listed_graph(answer)
+    sort = URIRef(plan.sort_by) if plan.sort_by else None
+    descending = bool(plan.descending)
+    ordered = sorted(roots, reverse=descending and sort is None)
+    if sort is not None:
+        ordered.sort(key=lambda root: _order_key(answer, URIRef(root), sort), reverse=descending)
+    return [(URIRef(root), parts[root]) for root in ordered]

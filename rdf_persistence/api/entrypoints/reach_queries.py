@@ -21,7 +21,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     AggregateHead,
     ListRequest,
 )
-from rdf_persistence.persistence.services.listing import page_request
+from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.schema.services.specificity import most_specific
 
 CASCADE = "cascade"

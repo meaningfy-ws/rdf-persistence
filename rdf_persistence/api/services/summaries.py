@@ -13,7 +13,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
-from rdf_persistence.persistence.services.listing import DESCENDING
+from rdf_persistence.persistence.services.list_request import DESCENDING
 from rdf_persistence.schema.services.schema_structure import (
     family_listable_slots,
     json_name,

@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.listing import CONTAINS, list_request
+from rdf_persistence.persistence.services.list_request import CONTAINS, list_request
 from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"

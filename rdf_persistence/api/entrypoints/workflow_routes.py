@@ -29,7 +29,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.router import _read, read_model
 from rdf_persistence.core.domain.media import ACCEPT
-from rdf_persistence.persistence.services.listing import page_request
+from rdf_persistence.persistence.services.list_request import page_request
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
