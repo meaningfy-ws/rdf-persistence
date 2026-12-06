@@ -13,6 +13,32 @@ Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry a
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
+[#v0-36-0]
+== 0.36.0
+
+*What breaks.* Only deep imports and instance patching of two service-kit classes, and the shape
+of listing pages in the OpenAPI document:
+
+* `Documents` (`api.services.documents`) and `ServiceKit` (`api.entrypoints.kit`) keep every
+  public member, but their bodies moved to parts beside them, with no shim at the old path.
+  `documents.NATIVE`, `NOT_INLINE`, `ONE_GRAPH`, `TYPE_KEYS`, `PLAIN_ID`, `VALUE_KEY`,
+  `GRAPH_KEY`, `LANGUAGE_KEY` and `XML_FORBIDDEN` are now in `document_scope`;
+  `documents.dataset_of` is `persistence.services.jsonld.dataset_of`; `kit.toolkit_store` is
+  `kit_arguments.toolkit_store`. A test that patches `kit.tenant_dump` patches
+  `kit_tenants.tenant_dump`.
+* Rebinding `documents.context` or `documents.shapes`, or overriding a public method of
+  `Documents` on an instance or a subclass, no longer changes parsing, rendering or validation:
+  wire a different folder instead. `ServiceKit` still honours both.
+* `Transaction` takes the session's parts instead of the session: construct it through
+  `Session.transaction()`.
+* In the OpenAPI document a listing page is `allOf: [PagePosition]` plus its own `items`, no longer
+  `allOf: [Page]`. A client generated from the document (for example with `openapi-typescript`)
+  regenerates; the JSON it receives is unchanged.
+
+*What to do.* Search your code for imports from `api.services.documents` and
+`api.entrypoints.kit` other than `Documents` and `ServiceKit`, and move them as above
+(`CHANGELOG.md` 0.36.0 has the full list). Regenerate any client built from the OpenAPI document.
+
 [#v0-35-0]
 == 0.35.0
 
