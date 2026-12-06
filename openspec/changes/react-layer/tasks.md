@@ -137,7 +137,7 @@ Wave D: 1.5.
   | TC-1.2-5 | a schema module named `rp_react` | the "reserved by the served types" failure naming it |
   | TC-1.2-6 | the domain `index.ts` of TC-1.2-1 | does not name `rp_react` |
 
-- [ ] 1.3 The reference and read-only hints ([D-3](design.md#d-3), DEC-13, DEC-14). Layer:
+- [x] 1.3 The reference and read-only hints ([D-3](design.md#d-3), DEC-13, DEC-14). Layer:
   generator (SHACL step). Files: `extensions/shacl.py` (the `references` row of `FORM_TERMS`; the
   triple for a slot whose range is a class and that `is_held` says is not held; the read-only hint
   for `is_internal` slots and for the state and assignee slots of a class under a workflow), B10's
@@ -547,7 +547,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

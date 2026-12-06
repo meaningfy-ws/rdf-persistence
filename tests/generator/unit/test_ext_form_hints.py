@@ -213,3 +213,167 @@ def test_the_hints_leave_the_validation_of_a_body_unchanged(
 
     assert without_hints is conforms, "the shapes before the hints give the expected verdict"
     assert with_hints is without_hints, "the shapes with the hints give the same verdict"
+
+
+# --- the reference hint and the widened read-only hint (react-layer 1.3, DEC-13, DEC-14) -------------
+
+RP = "https://meaningfy.ws/ns/rdf-persistence#"
+LIB = "https://example.org/ns/library#"
+REFERENCES = URIRef(f"{RP}references")
+READ_ONLY = URIRef(f"{SHUI}readOnly")
+REFERENCE_SPEC = ("rp-generation", "A reference names its target class in the shapes")
+
+
+@pytest.fixture(scope="module")
+def toy(generated_toy: Path) -> Graph:
+    return Graph().parse(generated_toy / "shapes.ttl")
+
+
+def toy_props(toy: Graph, klass: str, path: str) -> list[BNode]:
+    return [
+        p  # type: ignore[misc]
+        for p in toy.objects(URIRef(f"{LIB}{klass}"), SH.property)
+        if (p, SH.path, URIRef(path)) in toy
+    ]
+
+
+@pytest.mark.spec(*REFERENCE_SPEC)
+def test_a_reference_names_the_class_it_points_at_in_the_toy_shapes(toy: Graph) -> None:
+    (prop,) = toy_props(toy, "Book", f"{LIB}sequelOf")
+    assert list(toy.objects(prop, REFERENCES)) == [URIRef("http://purl.org/ontology/bibo/Book")], (
+        "sequel_of names the class of Book, once"
+    )
+    assert (prop, SH["class"], None) not in toy, "the hint is never sh:class (DEC-13)"
+
+
+@pytest.mark.spec(*REFERENCE_SPEC)
+@pytest.mark.parametrize(
+    "path", [f"{LIB}chapter", "http://purl.org/dc/terms/title"], ids=["an owned part", "a literal"]
+)
+def test_an_owned_part_or_a_literal_slot_has_no_reference_hint(toy: Graph, path: str) -> None:
+    props = toy_props(toy, "Book", path)
+    assert props, f"Book has a property shape on {path}"
+    assert all((p, REFERENCES, None) not in toy for p in props), "no rp:references"
+
+
+REFERRING = """
+id: https://example.org/ns/referring
+name: referring
+title: Referring
+version: "1"
+description: Two classes; one slot holds many references.
+prefixes:
+  s: https://example.org/ns/s#
+  linkml: https://w3id.org/linkml/
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+default_prefix: s
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+  - rdf_persistence/model/rp_workflow
+classes:
+  Author:
+    title: Author
+    description: An author, an aggregate root with an identifier, so a slot ranging over it is no inlined part.
+    mixins: [AggregateRoot, Described]
+    annotations: {rp_path: authors}
+  Work:
+    title: Work
+    description: A work with co-authors, stored as IRIs.
+    mixins: [AggregateRoot]
+    slots: [co_authors]
+    annotations: {rp_path: works}
+  Plain:
+    title: Plain
+    description: A class under no workflow, with the mixin only.
+    mixins: [AggregateRoot, UnderWorkflow]
+    annotations: {rp_path: plains}
+  Flow:
+    title: Flow
+    description: A class that carries the workflow annotation.
+    mixins: [AggregateRoot]
+    annotations: {rp_path: flows, workflow: review}
+  Sub:
+    title: Sub
+    description: A subclass of a class under a workflow.
+    is_a: Flow
+    mixins: [UnderWorkflow]
+slots:
+  co_authors:
+    title: Co-authors
+    description: The authors of the work, other aggregates.
+    slot_uri: s:coAuthors
+    range: Author
+    multivalued: true
+"""
+
+
+@pytest.fixture(scope="module")
+def referring(tmp_path_factory: pytest.TempPathFactory) -> Graph:
+    path = tmp_path_factory.mktemp("referring") / "referring.yaml"
+    path.write_text(REFERRING, encoding="utf-8")
+    return Graph().parse(data=render(path)[0].text, format="turtle")
+
+
+@pytest.mark.spec(*REFERENCE_SPEC)
+def test_a_multivalued_reference_has_one_reference_hint(referring: Graph) -> None:
+    prop = prop_of(referring, "coAuthors", "Work")
+    assert list(referring.objects(prop, REFERENCES)) == [URIRef(f"{S}Author")], "one hint"
+
+
+@pytest.mark.spec(*REFERENCE_SPEC)
+def test_the_reference_hint_leaves_the_validation_of_a_write_unchanged(toy: Graph) -> None:
+    from pyshacl import validate
+
+    body = f"<urn:b1> a <http://purl.org/ontology/bibo/Book> ; <{LIB}sequelOf> <urn:elsewhere> ."
+    data = Graph().parse(data=body, format="turtle")
+    bare = Graph()
+    for s, p, o in _without_hints(toy):
+        if p != REFERENCES:
+            bare.add((s, p, o))
+    assert len(bare) < len(toy), "the hints were there to remove"
+    counts = []
+    for shapes in (toy, bare):
+        _, report, _ = validate(data, shacl_graph=shapes, inference="none")
+        paths = set(report.objects(None, SH.resultPath))
+        assert URIRef(f"{LIB}sequelOf") not in paths, "a sequel in another aggregate is accepted"
+        counts.append(len(list(report.subjects(RDF.type, SH.ValidationResult))))
+    assert counts[0] == counts[1], "the hint adds and removes no violation"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
+@pytest.mark.parametrize(
+    ("klass", "path"),
+    [
+        ("Book", "http://www.w3.org/ns/adms#status"),
+        ("Book", f"{RP}assignedTo"),
+        ("Scan", f"{RP}fileKey"),
+    ],
+    ids=["workflow state", "assignees", "an internal slot"],
+)
+def test_the_state_assignees_and_internal_slots_of_the_toy_are_read_only(
+    toy: Graph, klass: str, path: str
+) -> None:
+    (prop,) = toy_props(toy, klass, path)
+    assert (prop, READ_ONLY, Literal(True)) in toy, f"{klass} {path}"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
+@pytest.mark.parametrize(
+    ("klass", "read_only"),
+    [("Plain", False), ("Sub", True)],
+    ids=["the mixin alone", "an is_a ancestor carries the workflow"],
+)
+def test_only_a_class_under_a_workflow_gets_its_state_slots_read_only(
+    referring: Graph, klass: str, read_only: bool
+) -> None:
+    for path in ("http://www.w3.org/ns/adms#status", f"{RP}assignedTo"):
+        (prop,) = [
+            p
+            for p in referring.objects(URIRef(f"{S}{klass}"), SH.property)
+            if (p, SH.path, URIRef(path)) in referring
+        ]
+        held = (prop, READ_ONLY, Literal(True)) in referring
+        assert held is read_only, f"{klass} {path}: read-only must be {read_only}"

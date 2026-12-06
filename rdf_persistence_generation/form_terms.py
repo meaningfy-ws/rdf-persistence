@@ -12,11 +12,15 @@ from types import MappingProxyType
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
+from rdf_persistence.schema.services.vocabulary import RP
 from rdf_persistence_generation.config import GENERATION_MODEL
 
 SHUI = "http://www.w3.org/ns/shacl-ui/"
 
 READ_ONLY = URIRef(f"{SHUI}readOnly")
+# The toolkit's own hint, not a term of the draft: the class a reference slot points at (react-layer DEC-13).
+# It never validates; ``sh:class`` would refuse a write whose target lives in another graph.
+REFERENCES = RP["references"]
 EDITOR = URIRef(f"{SHUI}editor")
 VIEWER = URIRef(f"{SHUI}viewer")
 
