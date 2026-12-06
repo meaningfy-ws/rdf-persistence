@@ -312,13 +312,14 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## 4. After merge
 
-- [ ] 4.1 Tell MWBv2's owner (through the owner; nothing sent without consent): `kit.caller_session`
+- [x] 4.1 Tell MWBv2's owner (through the owner; nothing sent without consent): `kit.caller_session`
   for any session opened for a user, the policy file's mapping form, the cascade 403, this change
-  id to name (lead).
-- [ ] 4.2 Put to the owner the five changes `fine-grained-access` needs
+  id to name (lead). Done 2026-12-06: the note was handed to the owner, who passes it on.
+- [x] 4.2 Put to the owner the five changes `fine-grained-access` needs
   ([design.md](design.md#what-fine-grained-access-must-change-q-27-b-dec-10)), the re-parenting
   gap DD-38 hands it, and that B9 (`gated-sparql-graphql`, which superseded `graphql-read-api`)
-  opens its GraphQL through `kit.caller_session` (lead).
+  opens its GraphQL through `kit.caller_session` (lead). Done 2026-12-06: filed as #887 with the
+  owner's yes.
 
 ## Open issues
 
@@ -352,7 +353,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 ∥ [x] 3.2 ∥ [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 3.1 ∥ [x] 3.2 ∥ [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 4.1 · [x] 4.2
 
 ## Verification
 
