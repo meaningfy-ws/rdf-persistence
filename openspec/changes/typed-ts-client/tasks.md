@@ -191,7 +191,7 @@ beside it). Wave C: 1.4. Wave D: 1.5.
   | TC-1.5-1 | `ci.yaml` job `client` | sets up Node 20 before it runs `make test-client` |
   | TC-1.5-2 | `ci.yaml` job `types` | still sets up Node 20 before `make check-types` |
 
-- [ ] 1.6 Stage close (lead; [D-7](design.md#d-7), [DD-1](design.md#delivery-decisions)): rebase
+- [x] 1.6 Stage close (lead; [D-7](design.md#d-7), [DD-1](design.md#delivery-decisions)): rebase
   on `develop`; if B6 or search merged during the stage, `make generate` and `make
   typecheck-client` once (RISK-10); `make check-all`; `make scenario-map` and `make check-map
   CHANGE=typed-ts-client` (stage 1's scenarios); `openspec validate typed-ts-client --strict`;
@@ -294,7 +294,7 @@ Wave A: 2.0. Wave B: 2.1. Wave C: 2.2 and 2.3 in parallel (separate test files).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5
 
 ## Verification
 
