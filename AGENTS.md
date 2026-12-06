@@ -90,7 +90,7 @@ instructions are missing, route by the skills' descriptions and say so once.
   | Test seed | the lead, only for a session that runs `make test-changed`; none in an epic stage (P-0022, P-0049) | `make test-seed` (selection data for `make test-changed`) |
   | Full gates | the lead, once per stage before the PR and once after the fix pass | `make check-all`; `make test-containers` when adapters changed |
   | Docs gate | the checker, when the docs change | `make check-docs` |
-  | GitNexus | the lead, at stage start and before the stage's last commit, after the coordinating session grants the reindex slot (one reindex at a time on the machine); builders and reviewers run none | `make reindex`, then the GitNexus impact tool |
+  | GitNexus | the lead, at stage start (`make reindex`, with embeddings) and before the stage's last commit (`make reindex-graph`, the graph only, for `detect_changes`), after the coordinating session grants the reindex slot (one reindex at a time on the machine); builders and reviewers run none | `make reindex` or `make reindex-graph`, then the GitNexus impact tool |
 
 - **Guards for builders** (the machine is shared; the heavy lanes share the machine's core slots,
   [`develop/testing.adoc#test-control`](docs/modules/ROOT/pages/develop/testing.adoc)): never run

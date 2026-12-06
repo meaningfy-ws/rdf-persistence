@@ -398,7 +398,7 @@ check-version: ## pyproject.toml carries the version in VERSION (CI job "spec, d
 #-----------------------------------------------------------------------------
 # Bindings and code intelligence
 #-----------------------------------------------------------------------------
-.PHONY: check-bindings reindex
+.PHONY: check-bindings reindex reindex-graph
 
 check-bindings: ## Check that CLAUDE.md carries no GitNexus block (the block lives in AGENTS.md only)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the bindings$(END_BUILD_PRINT)"
@@ -407,8 +407,13 @@ check-bindings: ## Check that CLAUDE.md carries no GitNexus block (the block liv
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CLAUDE.md carries no GitNexus block$(END_BUILD_PRINT)"
 
 # --skip-agents-md leaves AGENTS.md and CLAUDE.md untouched.
-reindex: ## Re-index GitNexus (the lead, at stage start and before the stage's last commit)
+reindex: ## Re-index GitNexus with embeddings for semantic search (the lead, at stage start)
 	@ npx gitnexus analyze --embeddings --skip-agents-md --skip-skills
+
+# The graph alone (symbols, calls, flows) serves impact and detect_changes; it skips the embeddings
+# phase, the slow part, and keeps the stored embeddings.
+reindex-graph: ## Re-index the GitNexus graph only (the lead, before a stage's last commit)
+	@ npx gitnexus analyze --index-only
 
 #-----------------------------------------------------------------------------
 # Aggregates — run locally before a PR
