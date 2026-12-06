@@ -4,7 +4,7 @@ It lives here, below ``api`` and ``collaboration``, so both reach it without imp
 
 Its users, and what each decides with it:
 
-- the routes (``served_root``): which route serves a class;
+- the routes (``family_root``): which route serves a class;
 - reference collections (``router.collection_items``, ``reference_collections.collection_class``):
   which collection class a collection's head is;
 - the mapper's part class (``persistence/services/part_class.py``): which class an owned part is read as;
@@ -71,7 +71,7 @@ def most_specific(
     return min(leaves, default=None)
 
 
-def served_root(view: SchemaView, name: str) -> ClassDefinition | None:
+def family_root(view: SchemaView, name: str) -> ClassDefinition | None:
     """The most specific served root whose family holds ``name``; of several unrelated, the first
     by name; or None."""
     candidates = [
@@ -92,7 +92,7 @@ def served_elsewhere(
     passes.
     """
     for name in sorted(set(type_names)):
-        root = served_root(view, name)
+        root = family_root(view, name)
         if root is not None and root.name != route_cls.name:
             return annotation_text(root, RpAnnotation.RP_PATH)
     return None

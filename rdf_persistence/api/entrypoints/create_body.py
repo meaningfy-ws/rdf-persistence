@@ -13,11 +13,11 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, REF
 from rdf_persistence.schema.services.schema_structure import write_form
-from rdf_persistence.schema.services.specificity import served_root
+from rdf_persistence.schema.services.specificity import family_root
 
 
 def _served_by(view: SchemaView, cls: ClassDefinition, kind: ClassDefinition) -> bool:
-    root = served_root(view, kind.name)
+    root = family_root(view, kind.name)
     return root is None or root.name == cls.name
 
 
