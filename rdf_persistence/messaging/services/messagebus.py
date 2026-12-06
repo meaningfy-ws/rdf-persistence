@@ -23,8 +23,9 @@ from rdf_persistence.messaging.services.binding import name_of as _name
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.mapper import Mapper, UnitOfWork
+from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import Served, new_activity_id
 from rdf_persistence.schema.services import vocabulary as v

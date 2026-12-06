@@ -56,7 +56,7 @@ from rdf_persistence.api.entrypoints.route_docs import (
 )
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, ID
-from rdf_persistence.persistence.services.listing import DESCENDING, sort_keys
+from rdf_persistence.persistence.services.list_request import DESCENDING, sort_keys
 from rdf_persistence.schema.services.schema_structure import (
     ABSENT,
     SORT,

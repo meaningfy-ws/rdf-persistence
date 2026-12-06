@@ -14,8 +14,8 @@ from rdflib import URIRef
 from rdf_persistence.api.services.file_removal import remove_with_files
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.tenancy.services.tenant_sweep import sweep_tenant
 from tests.fixtures.library.domain.generated.scans import Scan

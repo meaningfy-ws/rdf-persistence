@@ -217,14 +217,10 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         LimitSettings,
     )
     from rdf_persistence.persistence.services.listing import Listings
-    from rdf_persistence.persistence.services.mapper import (
-        Mapper,
-        UnitOfWork,
-        generated_models,
-        new_part,
-    )
+    from rdf_persistence.persistence.services.mapper import Mapper, generated_models, new_part
     from rdf_persistence.persistence.services.session import Session, open_session
     from rdf_persistence.persistence.services.store import Store
+    from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
     from rdf_persistence.schema.services.schema import load_schema, service_view
     from rdf_persistence.schema.services.served_structure import aggregate_keys, iri_types
     from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
@@ -319,7 +315,7 @@ _LAZY_MODULES = {
     "TokenVerifier": f"{_ACCESS}.tokens",
     "FileStore": _FILES,
     "Mapper": f"{_PERSISTENCE}.mapper",
-    "UnitOfWork": f"{_PERSISTENCE}.mapper",
+    "UnitOfWork": f"{_PERSISTENCE}.unit_of_work",
     "generated_models": f"{_PERSISTENCE}.mapper",
     "new_part": f"{_PERSISTENCE}.mapper",
     "Listings": f"{_PERSISTENCE}.listing",

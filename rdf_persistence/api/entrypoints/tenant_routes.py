@@ -40,7 +40,7 @@ from rdf_persistence.api.entrypoints.transaction_routes import (
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT
-from rdf_persistence.persistence.services.listing import page_request
+from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 

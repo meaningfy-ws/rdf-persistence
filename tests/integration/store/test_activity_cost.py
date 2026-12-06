@@ -16,8 +16,8 @@ import pytest
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term, triples_block
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Generation,
     Invalidation,

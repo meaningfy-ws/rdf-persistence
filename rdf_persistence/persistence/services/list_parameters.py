@@ -1,7 +1,7 @@
 """The query parameters only an HTTP listing takes: ``id``, ``fields`` and ``cursor`` (D-9, D-19).
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
-``listing.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
+``schema_structure.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
 a slot of any of these names (RISK-7). ``cursor`` pages a summary listing (D-11, Q-18): it is read
 here as text; ``cursor.position_after`` checks it against the listing that gives it.
 """
@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.listing import CONTAINS, list_request
+from rdf_persistence.persistence.services.list_request import CONTAINS, list_request
 from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"

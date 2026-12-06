@@ -23,10 +23,10 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchHits,
     SearchPlan,
 )
-from rdf_persistence.persistence.services.listing import (
+from rdf_persistence.persistence.services.list_request import PAGE
+from rdf_persistence.persistence.services.listing_query import (
     COUNT,
     MATCHING,
-    PAGE,
     PAGE_BY_IRI,
     PAGE_BY_SLOT,
     items_of,

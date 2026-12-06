@@ -38,7 +38,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Page,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR
-from rdf_persistence.persistence.services.listing import PAGE
+from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
 
 if TYPE_CHECKING:

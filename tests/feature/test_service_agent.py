@@ -21,7 +21,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
 from rdf_persistence.access.services.access import load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.exceptions import Forbidden
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene
 from tests.toy import ROLES

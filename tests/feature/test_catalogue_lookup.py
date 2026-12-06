@@ -11,7 +11,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import Action
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
 from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.toy import dune, graph_of, toy_mapper
 from tests.toy_service import (
     ADA,

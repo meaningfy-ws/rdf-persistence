@@ -3,7 +3,7 @@
 import pytest
 
 from rdf_persistence.core.domain.exceptions import BadQuery
-from rdf_persistence.persistence.services.listing import MAX_OFFSET, PAGE, page_request
+from rdf_persistence.persistence.services.list_request import MAX_OFFSET, PAGE, page_request
 
 pytestmark = pytest.mark.spec(
     "rp-service-api", "Listings are filtered and paged", confidence="medium"

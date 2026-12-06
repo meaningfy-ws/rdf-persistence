@@ -28,7 +28,7 @@ from rdf_persistence.messaging.services.messagebus import MessageBus, Work, comm
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Remove, Replace
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.testkit import FakeStore, RecordingObserver

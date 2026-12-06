@@ -26,7 +26,7 @@ from rdflib.term import Node
 from rdf_persistence import aggregate_rules
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.testkit import FakeStore, assert_isomorphic
 from rdf_persistence_generation.cli import main as generate
 from rdf_persistence_generation.exceptions import SchemaGenerationError

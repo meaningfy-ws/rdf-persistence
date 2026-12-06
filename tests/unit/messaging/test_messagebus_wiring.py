@@ -21,7 +21,7 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import Transitio
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.messaging.services.messagebus import Work, command
-from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import RecordingObserver

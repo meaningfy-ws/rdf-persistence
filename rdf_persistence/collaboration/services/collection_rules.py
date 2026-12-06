@@ -7,7 +7,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListRequest,
 )
-from rdf_persistence.persistence.services.listing import PATH, Listings
+from rdf_persistence.persistence.services.list_request import PATH
+from rdf_persistence.persistence.services.listing import Listings
 
 
 def rule_filters(collection: ReferenceCollection) -> list[Filter]:

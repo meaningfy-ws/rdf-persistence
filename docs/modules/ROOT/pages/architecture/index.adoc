@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -190,7 +190,7 @@ class it names; an abstract class is refused.
 
 |Session and unit of work
 |built
-|`Session` (`persistence/services/session.py`) reads, pages and commits whole graphs of one tenant database for one principal. It is the face over parts in the same folder (`aggregate_reads.py`, `write_request.py`, `transaction.py`, `commit_request.py`, `commit_refusals.py`, `commit_state.py`, `outbox.py`, `loaded_graphs.py`, `stored_triples.py`, `find_filters.py`, `guard_port.py`), and every store call, listing and commit request passes through one `SessionScope` (`session_scope.py`). `UnitOfWork(session, mapper)` (`persistence/services/mapper.py`) gives object-level `get`, `add`, `remove` and `commit`; there are no repositories beyond these two. Every commit is one guarded SPARQL update request, so the store applies all its changes or none and a change made on a stale version token raises `Conflict`: what a commit guarantees is in xref:architecture/commits.adoc[Commits and conflicts], and the request step by step in xref:architecture/data-flows.adoc#commit[Committing several aggregates at once].
+|`Session` (`persistence/services/session.py`) reads, pages and commits whole graphs of one tenant database for one principal. It is the face over parts in the same folder (`aggregate_reads.py`, `write_request.py`, `transaction.py`, `commit_request.py`, `commit_refusals.py`, `commit_state.py`, `outbox.py`, `loaded_graphs.py`, `stored_triples.py`, `find_filters.py`, `guard_port.py`), and every store call, listing and commit request passes through one `SessionScope` (`session_scope.py`). `UnitOfWork(session, mapper)` (`persistence/services/unit_of_work.py`) gives object-level `get`, `add`, `remove` and `commit`; there are no repositories beyond these two. Every commit is one guarded SPARQL update request, so the store applies all its changes or none and a change made on a stale version token raises `Conflict`: what a commit guarantees is in xref:architecture/commits.adoc[Commits and conflicts], and the request step by step in xref:architecture/data-flows.adoc#commit[Committing several aggregates at once].
 |N-1, N-2
 
 |Tenancy
@@ -531,19 +531,19 @@ same row import neither the other.
 [cols="1,2,4,5,2,4",options="header"]
 |===
 |Order |Theme |`domain` |`services` |`adapters` |`entrypoints`
-|1 |`core` |`base` (`RpModel`), `exceptions`, `lang_string`, `media`, `sparql`, `sparql_parsing`; `rp_core`, `rp_annotations` and the combined artefacts (`generated/`) |`artifacts`, `yaml_files`, `telemetry` |`_http` |
+|1 |`core` |`base` (`RpModel`), `exceptions`, `lang_string`, `media`, `sparql`, `sparql_parsing`; `rp_core`, `rp_annotations` and the combined artefacts (`generated/`) |`artifacts`, `yaml_files` |`_http`, `telemetry` |
 |2 |`iris` |`layout` |`iris` | |
-|2 |`schema` | |`schema`, `schema_structure`, `served_structure`, `vocabulary` | |
+|2 |`schema` | |`schema`, `schema_structure`, `served_structure`, `vocabulary`, `shacl`, `specificity` | |
 |3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part` | |
 |4 |`files` |`blob_keys`; `rp_files` (`generated/`) |`files` (port) |`s3` |
-|5 |`persistence` | |`store` (port), `session`, `mapper`, `part_class`, `listing`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `catalogue`, `sparql_catalogue` |`sparql_protocol`, `fuseki` |
+|5 |`persistence` | |`store` (port), `session`, `mapper`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `catalogue`, `sparql_catalogue` |`sparql_protocol`, `fuseki` |
 |6 |`access` |`rp_access`, `rp_tenancy` (`generated/`) |`access`, `identity` (port), `tokens` (port) |`jwks`, `zitadel` |
 |6 |`migrations` | |`migrations` | |
 |7 |`tenancy` | |`tenancy`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_move`, `migration_runner`, `iri_policy_guard`, `grant_report` | |
-|8 |`collaboration` |`rp_collections`, `rp_discussion`, `rp_workflow` (`generated/`) |`collaboration`, `transitions`, `assignments`, `write_guards`, `referenced_removals`, `aggregate_activities`, `aggregate_validators`, `discussion`, `reference_collections`, `workflows`, `referrer_naming`, `hidden_referrers`, `find_checks`, `prefixes`, `schema_sessions` | |
+|8 |`collaboration` |`rp_collections`, `rp_discussion`, `rp_prefixes`, `rp_workflow` (`generated/`) |`collaboration`, `transitions`, `assignments`, `write_guards`, `referenced_removals`, `aggregate_activities`, `aggregate_validators`, `discussion`, `reference_collections`, `workflows`, `referrer_naming`, `hidden_referrers`, `find_checks`, `prefixes`, `schema_sessions` | |
 |8 |`events` | |`events` (port), `event_hub`, `event_stream`, `relay` |`redis_events` |
 |9 |`messaging` | |`messagebus` | |
-|10 |`api` | |`aggregates`, `documents`, `file_removal`, `components`, `shacl`, `create_guard`, `lookup`, `part_types`, `stored_parts`, `summaries` | |`kit`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `openapi`, `sse`, `environment`, `catalogue_openapi`, `catalogue_routes`, `create_body`, `prefix_routes`
+|10 |`api` | |`aggregates`, `documents`, `file_removal`, `components`, `create_guard`, `lookup`, `part_types`, `stored_parts`, `summaries` | |`kit`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `openapi`, `sse`, `environment`, `catalogue_openapi`, `catalogue_routes`, `create_body`, `prefix_routes`
 |===
 
 Each theme that owns domain concepts has its own domain package, `<theme>.domain.generated`:
@@ -573,7 +573,7 @@ The kind of a model shows in its path (xref:architecture/generation.adoc#kinds[T
   `<theme>.domain.generated` package, and a theme's classes import those of the themes below it:
   `core` (`rp_core`, `rp_annotations`), `access` (`rp_access`, `rp_tenancy`), `provenance`
   (`rp_provenance`), `files` (`rp_files`) and `collaboration` (`rp_collections`, `rp_discussion`,
-  `rp_workflow`, which the root `rp_collaboration.yaml` imports so that one target generates them).
+  `rp_prefixes`, `rp_workflow`, which the root `rp_collaboration.yaml` imports so that one target generates them).
   `rp_tenancy` is in `access` because a tenant is an access boundary, and `rp_tenancy` builds on
   `rp_access`: the two generate together. `files` ranks above `provenance` in the order of
   <<themes>>, because `rp_files` imports `rp_provenance`. The RDF artefacts stay one set,
@@ -641,13 +641,13 @@ generator, `pytest`, `testcontainers` or `linkml`.
 transitions, assignments, write guards and referenced removals, aggregate activities, discussion,
 reference collections, workflows and referrer naming, access, session (and the session's
 referrers port).
-|`session-and-provenance-without-mapper` |The session or the activity shape importing the mapper,
-which imports the session.
+|`session-and-provenance-without-mapper` |The session, its parts or the activity shape importing
+the mapper or the unit of work, which import the session.
 |`tenancy-without-the-runner` |The tenancy importing the migration runner, which imports the tenancy.
 |`event-bus-libraries-in-one-module` |Any module but the Redis adapter importing `faststream`, and
 any module importing `redis`.
-|`api-services-never-import-the-bus` |The four `api` services modules (`aggregates`, `components`,
-`documents`, `file_removal`) importing the message bus. `api` sits above `messaging`, so the theme
+|`api-services-never-import-the-bus` |Any module of the `api` services package importing the
+message bus. `api` sits above `messaging`, so the theme
 order alone allows it.
 |`domain-tests-stay-in-the-domain` |The domain tests importing anything above the domain.
 |`tenant-move-test-imports-only-its-module` |The tenant-move test importing anything but the module, the
@@ -657,8 +657,10 @@ IRI policy and the domain.
 `schema/services/shacl.py`) importing `rdflib.plugins.sparql` or `pyshacl`.
 |===
 
-The file has nineteen contract sections for the library: `layers-across-themes` is four of them.
-(Eight more, `uml-*`, hold the layers and the pass order of the UML converter.) A failure names
+The file has twenty-seven contract sections for the library, and the table lists the main ones:
+`layers-across-themes` is four of them, and the `*-parts` contracts order the modules a split
+left behind one face. (Eight more, `uml-*`, hold the layers and the pass order of the UML
+converter.) A failure names
 the contract that broke and the import chain.
 
 == Layering and boundaries

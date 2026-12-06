@@ -1,5 +1,4 @@
-"""The mapper between generated objects and the graph of an aggregate, and the object-level unit of
-work (PD-7a, PD-8a, PD-10, PD-12 D-2).
+"""The mapper between generated objects and the graph of an aggregate.
 
 Domain services work on the generated classes; the router works on whole graphs and frames. The
 mapper serves the first: ``to_graph`` writes an aggregate root and its owned parts as triples,
@@ -31,7 +30,6 @@ reading, a multivalued slot with no statement is an empty list, and nested value
 by their JSON, so the order does not depend on the graph. The aggregate path is unchanged.
 """
 
-import asyncio
 import importlib
 import pkgutil
 from collections.abc import Iterable
@@ -44,26 +42,17 @@ from linkml_runtime.utils.formatutils import camelcase
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, BNode, Graph, Literal, URIRef
-from rdflib.compare import isomorphic
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.base import RpModel
-from rdf_persistence.core.domain.exceptions import (
-    CommitTooLarge,
-    NotFound,
-    PersistenceError,
-    StoredDataInvalid,
-)
+from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.persistence.services.part_class import PartClasses
-from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.persistence.services.stored_triples import without_bookkeeping
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v
@@ -453,223 +442,3 @@ def _listed(value: Any) -> Iterable[Any]:
     if value is None:
         return []
     return value if isinstance(value, list) else [value]
-
-
-class UnitOfWork:
-    """Object-level access to one session: ``get`` roots, ``add`` new or changed ones, ``commit``.
-
-    A root read twice is the same object, so edits cannot race with themselves. ``commit`` writes
-    every added root, with the version it read (``replace_graph``) or as new (``add_graph``), and
-    removes every root passed to ``remove``, in one session transaction: all or nothing. On a
-    ``Conflict`` nothing is stored and nothing in the unit of work changes, so the caller can read
-    ``Conflict.iris``, ``get`` again from a new unit of work for the fresh values, and retry.
-    The held objects keep the tracking they were read with. A commit of more than ``max_roots``
-    roots is refused (``CommitTooLarge``); ``commit(batches=True)`` takes it in several transactions.
-    ``max_roots`` is the mapper's.
-    """
-
-    def __init__(
-        self,
-        session: Session,
-        mapper: Mapper,
-        *,
-        served: Served | None = None,
-    ) -> None:
-        self._served = served  # the command this unit of work commits for (message-bus PD-16)
-        self._session = session
-        self._mapper = mapper
-        self._max_roots = mapper.max_roots
-        self._objects: dict[str, BaseModel] = {}
-        self._versions: dict[str, str] = {}  # of the roots that are stored
-        self._dirty: set[str] = set()
-        self._removed: set[str] = set()
-
-    async def get[M: BaseModel](self, cls: type[M], iri: str) -> M:
-        """The root ``iri`` as an object of ``cls``.
-
-        Raises:
-            NotFound: The aggregate has no graph.
-            TypeError: The root was already read as another class.
-        """
-        iri = str(iri)  # a URIRef never equals a str, so the held roots are keyed by str (PD-12)
-        if iri not in self._objects:
-            graph, graph_iri, version = await self._session.get_graph(iri)
-            self._objects[iri] = self._mapper.from_graph(cls, iri, graph, graph_iri)
-            self._versions[iri] = version
-        obj = self._objects[iri]
-        if not isinstance(obj, cls):
-            raise TypeError(f"{iri} was read as {type(obj).__name__}, not {cls.__name__}")
-        return obj
-
-    def add(self, obj: BaseModel) -> None:
-        """Take a new root, or a changed one read here, to be written by the next ``commit``.
-
-        Raises:
-            ValueError: ``obj`` is not an aggregate root or the tenant root, or it was removed here.
-        """
-        iri = self._root_iri(obj)
-        if iri in self._removed:
-            raise ValueError(f"{iri} was removed in this unit of work")
-        self._objects[iri] = obj
-        self._dirty.add(iri)
-
-    def remove(self, obj: BaseModel) -> None:
-        """Take a root read here to be removed by the next ``commit``; it leaves the added ones.
-
-        Raises:
-            ValueError: ``obj`` is not an aggregate root, or was not read by this unit of work.
-        """
-        iri = self._root_iri(obj)
-        if iri not in self._versions:
-            raise ValueError(f"{iri} was not read by this unit of work; read it to remove it")
-        self._dirty.discard(iri)
-        self._removed.add(iri)
-
-    def discard(self, iri: str) -> None:
-        """Take the root ``iri`` out of the pending changes: the next ``commit`` neither writes nor
-        removes it. A new root is forgotten; a root read here stays held at the version read.
-
-        Use it after a ``Conflict`` to leave the roots in ``Conflict.iris`` out and commit the rest.
-
-        Raises:
-            LookupError: The root is not held by this unit of work.
-        """
-        key = str(iri)
-        if key not in self._objects:
-            raise LookupError(key)
-        self._dirty.discard(key)
-        self._removed.discard(key)
-        if key not in self._versions:
-            del self._objects[key]
-
-    def version(self, iri: str) -> str:
-        """The version token of the stored root ``iri``, as read or as last committed here.
-
-        Raises:
-            LookupError: The root was not read or committed by this unit of work.
-        """
-        key = str(iri)
-        if key not in self._versions:
-            raise LookupError(iri)
-        return self._versions[key]
-
-    def _root_iri(self, obj: BaseModel) -> str:
-        if not self._mapper.is_root(type(obj)):
-            raise ValueError(f"{type(obj).__name__} is not an aggregate root")
-        return str(getattr(obj, "id"))  # noqa: B009
-
-    async def commit(self, *, batches: bool = False) -> None:
-        """Write every added root and remove every removed one, in one transaction, in the order
-        of the first ``get`` or ``add`` of each root.
-
-        With ``batches=True`` the same list is cut into batches of ``max_roots``, each its own
-        transaction, committed in order: the way to store more roots than one request holds. This is
-        **not atomic overall**: a failure leaves the earlier batches stored. The batch that fails
-        raises its own exception, same type and fields, its message extended with how many batches
-        were committed; the unit of work keeps the rest, so ``commit(batches=True)`` again (or a new
-        unit of work given the same roots) carries on.
-
-        A re-run converges for **adds** only: before a batch, a root to add whose stored graph already
-        equals what this commit would write is taken as committed and left out. Equal means the same
-        triples, with the stored skolem IRIs read as blank nodes, so it holds when the parts get the
-        same IRIs on the re-run: anonymous parts, or IRIs derived from the source. A part made with
-        ``new_part`` has a random IRI, so such a root conflicts on the re-run (safe: nothing is
-        duplicated). Replaces and removes are not idempotent; read the roots again.
-
-        Raises:
-            ValueError: ``batches`` is set on a unit of work that serves a command (``served``): one
-                command is one commit; nothing was read or written.
-            CommitTooLarge: More than ``max_roots`` roots were added, changed or removed, and
-                ``batches`` is not set; nothing was read or written.
-            Conflict: A new root already exists, or a read one changed since it was read; nothing
-                was written (in batch mode: nothing of that batch) and the unit of work keeps the
-                roots not yet committed.
-        """
-        if batches and self._served is not None:
-            raise ValueError(
-                "a unit of work that serves a command commits once: batches is not allowed"
-            )
-        order = [i for i in self._objects if i in self._dirty or i in self._removed]
-        if not batches:
-            if len(order) > self._max_roots:
-                raise CommitTooLarge(
-                    f"{len(order)} roots to commit, more than the limit of {self._max_roots}"
-                )
-            await self._write(order)
-            return
-        await self._write_batches(order)
-
-    async def _write_batches(self, order: list[str]) -> None:
-        """Commit ``order`` in batches of ``max_roots``; a failing batch says how many went before."""
-        slices = [order[n : n + self._max_roots] for n in range(0, len(order), self._max_roots)]
-        for done, batch in enumerate(slices):
-            try:
-                await self._write_batch(batch)
-            except Exception as error:
-                _add_count(error, f"{done} of {len(slices)} batches committed before it")
-                raise
-
-    async def _write_batch(self, batch: list[str]) -> None:
-        stored = await asyncio.gather(*(self._stored_version_if_equal(iri) for iri in batch))
-        taken: dict[str, str] = {}
-        for iri, version in zip(batch, stored, strict=True):
-            if version is not None:
-                taken[iri] = version
-        self._versions.update(taken)
-        self._dirty.difference_update(taken)  # before the write, so a retry never rewrites them
-        await self._write([iri for iri in batch if iri not in taken])
-
-    async def _stored_version_if_equal(self, iri: str) -> str | None:
-        """The stored version of the root ``iri`` if it is to be added and already stored as it
-        would be written (PD-9); else None."""
-        if iri in self._removed or iri in self._versions:
-            return None
-        try:
-            stored, graph_iri, version = await self._session.get_graph(iri)
-        except NotFound:
-            return None
-        written = self._mapper.to_graph(self._objects[iri])
-        return version if _same_triples(graph_iri, stored, written) else None
-
-    async def _write(self, order: list[str]) -> None:
-        written: dict[str, str] = {}
-        async with self._session.transaction(served=self._served) as transaction:
-            for iri in order:
-                if iri in self._removed:
-                    await transaction.remove(iri, self._versions[iri])
-                    continue
-                triples = self._mapper.to_triples(self._objects[iri])
-                if iri in self._versions:
-                    written[iri] = await transaction.replace_graph(
-                        iri, triples, self._versions[iri]
-                    )
-                else:
-                    written[iri] = await transaction.add_graph(iri, triples)
-        self._versions.update(written)
-        for iri in self._removed & self._objects.keys() & set(order):  # stays in _removed
-            del self._objects[iri], self._versions[iri]
-        self._dirty.difference_update(order)
-
-
-def _add_count(error: Exception, count: str) -> None:
-    """Say ``count`` on ``error`` and keep its type, fields and arguments (PD-20d): a toolkit error
-    gets it appended to its first argument; any other error gets it as a note."""
-    if isinstance(error, PersistenceError) and error.args:
-        error.args = (f"{error.args[0]}; {count}", *error.args[1:])
-    elif isinstance(error, PersistenceError):
-        error.args = (count,)
-    else:
-        error.add_note(count)
-
-
-def _same_triples(graph_iri: URIRef, stored: Graph, written: Graph) -> bool:
-    """Whether ``stored`` holds what ``written`` says: the statements about the graph IRI that the
-    session adds are left out, and the skolem IRIs of the graph read as blank nodes."""
-
-    def comparable(graph: Graph) -> Graph:
-        copy = Graph()
-        for s, p, o in without_bookkeeping(graph_iri, cast(Iterable[Triple], graph)):
-            copy.add((unskolemised(graph_iri, s), p, unskolemised(graph_iri, o)))
-        return copy
-
-    return isomorphic(comparable(stored), comparable(written))

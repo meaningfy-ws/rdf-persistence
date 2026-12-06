@@ -53,7 +53,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.list_parameters import FIELDS, http_list_request
-from rdf_persistence.persistence.services.listing import items_of, total_of
+from rdf_persistence.persistence.services.listing_query import items_of, total_of
 from rdf_persistence.persistence.services.session import Session
 
 

@@ -13,8 +13,9 @@ from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import (
     DEFAULT_IRIS,
 )
-from rdf_persistence.persistence.services.mapper import UnitOfWork, new_part
+from rdf_persistence.persistence.services.mapper import new_part
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.testkit.fake_store import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE, fake_session
 from tests.fixtures.library.domain.generated.books import Book, Chapter
