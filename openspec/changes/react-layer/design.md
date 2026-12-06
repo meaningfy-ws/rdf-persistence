@@ -300,3 +300,34 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   S7 (the assistant over MCP) is no longer "proved elsewhere" by B8's tests at stage 3's close but
   "waits" for B8 (DEC-9), and is checked when B8 lands (an open issue in tasks.md). This replaces
   the proposal's "Stage 3: … B8 delivered" and "after B8" in its Dependencies and position.
+- **DD-2 Stage 1's drift, read at task 1.0** (RISK-2; `develop` at `f3e195f61`). B10 stage 3,
+  B7 stage 1 and B6 stage 3 are on `develop`; B7's key `typescript-client` is there (`config.py:159`
+  `_refuse_client_owner`, `extensions/typescript.py:66` `CLIENT_MODULE`, `:350`
+  `reserved_modules`, `steps.py:267` `_write_typescript`). Folded into D-1 to D-3 and D-10:
+  - **There is no `FORM_TERMS` table.** B10 delivered the terms in
+    `rdf_persistence_generation/form_terms.py` (`SHUI`, `READ_ONLY`, `EDITOR`, `VIEWER`; the editor
+    and viewer names are the generator model's enums `FormEditor` and `FormViewer`, each value's
+    `meaning` its term) and writes the hints in `extensions/form_hints.py` `add_form_hints`, tested
+    in `tests/generator/unit/test_ext_form_hints.py` with the golden
+    `tests/fixtures/library/golden/form_hints/hints.ttl`. Wherever the PLAN says "a `FORM_TERMS`
+    row", read: a constant in `form_terms.py` (task 1.3: `REFERENCES`, `rp:references`), the triple
+    written in `add_form_hints`, its tests in `test_ext_form_hints.py`; "the `FORM_TERMS` IRIs"
+    (1.4's `HINT_IRIS`, TC-2.2-6) are those of `form_terms.py` and the two enums.
+  - D-3's line numbers: `is_held` is `schema_structure.py:515`, `is_internal` `:189`; "follows a
+    workflow" is `schema_structure.py:78` `workflow_name_of(view, class)`, which
+    `Workflows._by_class` already uses (`workflows.py:426`), a `READING` module the generator may
+    call.
+  - D-1 holds: `route_assembly.py` `add_context_route` and `build_router(kit, declined_moves)`; B6
+    stage 4 adds route modules there next (rebase onto it). The golden OpenAPI document is
+    refreshed by `make refresh-served-golden` (`Makefile:173`, which also rewrites the TypeScript
+    golden), not `Makefile:160`. The toy's workflow (`domain/generated/workflows/review.workflow.yaml`)
+    has the keys `id`, `workflow_name`, `workflow_states`, `initial_state`, `workflow_transitions`
+    (`from_state`, `to_state`, `transition_roles`, `comment_required`); `Workflow` also has
+    `assignable` and a transition `clears_assignees`, unset in the toy (TC-1.1-8 pins what the
+    body serialises).
+  - D-10's walkers: also `tests/unit/package/test_no_old_module_paths.py:286` (every `*.py` under
+    `tests/`); the line numbers moved (`test_timeouts.py:148`, `test_no_cross_test_imports.py:62`,
+    `test_library_tests_stay_apart.py:86`, `test_markers.py:41`, `docs/tools/check_docs.py:62`).
+    The toy copy of `tests/generator/feature/toy_run.py` already ignores `web`. B7's
+    `tests/client/tsconfig.json` includes `web/src/domain/generated/**/*.ts`, so the exclude of
+    `rp_react` stays needed.
