@@ -100,7 +100,7 @@ start migrates it
 |Over `max_body_bytes` (413); a `Content-Type` other than JSON or JSON-LD (415)
 |413, 415
 
-|*Body shape*: at most `max_document_nodes` objects and list values (10 000 by default); only slots of the class; no `internal`
+|*Body shape*: at most `max_document_nodes` objects and list values (10 000 by default); only slots of the node's own class, in JSON-LD too (a subclass's slot on a node typed as its ancestor is refused); no `internal`
 slot; one root, the path's; every node reached from the root through owned slots; parts only
 those the aggregate stores; no remote JSON-LD context
 |Create and replace (`Documents.parse`); steps 8 to 10 of

@@ -2408,6 +2408,11 @@ tests/unit/api/test_documents.py::test_the_toy_context_declares_prefixes,none,,,
 tests/unit/api/test_documents.py::test_turtle_shows_each_title_as_a_tagged_literal,scenario,rp-service-api,A language tag is never dropped,every format shows each title with its language,high,marker; part
 tests/unit/api/test_documents.py::test_validating_leaves_the_cached_shapes_unchanged,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_documents.py::test_what_the_service_returns_it_accepts_back,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
+tests/unit/api/test_documents_slot_of_class.py::test_a_magazine_node_with_a_special_issue_slot_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents_slot_of_class.py::test_a_margin_note_part_with_its_own_slot_is_kept,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents_slot_of_class.py::test_a_node_of_a_class_and_its_subclass_is_read_as_the_subclass,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents_slot_of_class.py::test_a_note_part_with_a_margin_note_slot_is_refused,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_documents_slot_of_class.py::test_a_special_issue_node_with_its_own_slot_is_kept,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_documents_stored_parts.py::test_a_plain_json_read_refuses_what_the_mapper_refuses,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_stored_parts.py::test_json_ld_shows_a_part_stored_as_the_abstract_class,scenario,rp-service-api,A plain JSON part is typed by the class it names,a plain JSON read of a part stored as the abstract class,high,marker
 tests/unit/api/test_documents_strict.py::test_a_body_nested_beyond_what_the_parser_reads_is_refused_not_a_server_error,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker

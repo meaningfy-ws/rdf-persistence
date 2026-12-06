@@ -67,6 +67,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   is refused as 422 `invalid-body` naming the slot; nothing is stored (#884). A reference to an
   application aggregate is not checked. An aggregate that already stores such a reference must
   drop it at its next replace.
+- A JSON-LD create or replace (and a transaction) whose node is typed as a class but carries a slot
+  of one of its `is_a` descendants, at the root or in an owned part, is refused as `InvalidBody`
+  (`a Magazine has no field 'theme'`); it was stored and lost on read (#785).
 
 ## [0.36.0] - 2026-12-06
 
