@@ -22,7 +22,7 @@ from rdf_persistence.persistence.services.commit_request import CommitRequest
 from rdf_persistence.persistence.services.commit_state import Ledger, refuse_foreign
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import GuardContext
-from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.referrers import Readable, readable_by
 from rdf_persistence.persistence.services.stored_triples import payload_triples
 from rdf_persistence.persistence.services.unique_keys import claims_of
 from rdf_persistence.persistence.services.write_request import (
@@ -291,7 +291,8 @@ class Transaction:
         with traced("rp.session.commit", context):
             # the diagnosis reads in system reach: a refused part the caller may not read still counts (DD-31)
             reads = AggregateReads(replace(scope, guard=None), rules, None)
-            refusals = CommitRefusals(scope, rules, ledger, cascade, reads, self._readable)
+            readable = self._readable or readable_by(scope.checking)  # L1-W4
+            refusals = CommitRefusals(scope, rules, ledger, cascade, reads, readable)
             request = CommitRequest(
                 scope, rules, ledger, cascade, refusals, session, session._log, self._remove_read
             )

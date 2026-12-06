@@ -16,7 +16,6 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.tenancy.services.assignee_reader import assignees_of
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -39,7 +38,7 @@ class CallerSessions:
 
         async def assignees(root: str) -> frozenset[str]:
             async with tenancy.tenant_session(tenant, tenancy.toolkit) as session:
-                return await assignees_of(session)(root)
+                return await session.assignees(root)
 
         return CallerGuard(self._kit.policy, caller, access, assignees=assignees)
 

@@ -107,6 +107,7 @@ SESSION_FACE = {
             ("may_read", K, "None"),
             ("dependence", K, "()"),
             ("limits", K, "None"),
+            ("guard", K, "None"),
             ("catalogue", K, "None"),
         ),
     ),
@@ -125,6 +126,7 @@ SESSION_FACE = {
             ("served", P, "None"),
         ),
     ),
+    "assignees": ("async method", (SELF, ("root", P, REQ))),
     "catalogue": ("property", ()),
     "dependence": ("property", ()),
     "find": ("async method", (SELF, ("cls", P, REQ), ("equals", VK, REQ))),
@@ -134,6 +136,7 @@ SESSION_FACE = {
     ),
     "get_graph": ("async method", (SELF, ("iri", P, REQ))),
     "graphs_with": ("async method", (SELF, ("predicate", P, REQ), ("obj", P, "None"))),
+    "guard": ("property", ()),
     "heads": ("async method", (SELF, ("iris", P, REQ))),
     "is_recorded": ("async method", (SELF, ("activity_iri", P, REQ))),
     "key_duplicates": ("async method", (SELF,)),
@@ -237,6 +240,7 @@ OPEN_SESSION_FACE = {
             ("may_read", K, "None"),
             ("dependence", K, "()"),
             ("limits", K, "None"),
+            ("guard", K, "None"),
             ("catalogue", K, "None"),
         ),
     )
@@ -259,9 +263,9 @@ def test_the_face_is_the_recorded_literal(subject, expected):
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_34_public_members():
-    """Accept: 34 ``Session`` members, ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 34, "the literal lost a member"
+def test_session_records_36_public_members():
+    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``__init__`` apart."""
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 36, "the literal lost a member"
 
 
 def _planted(change: str):

@@ -8,9 +8,9 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.specificity import (
+    family_root,
     most_specific,
     served_elsewhere,
-    served_root,
 )
 from tests.toy import TOY_SCHEMA
 
@@ -118,10 +118,10 @@ def test_two_unrelated_types_answer_by_the_unrelated_mode(
         "unrelated-roots-first-by-name",
     ],
 )
-def test_served_root_of_the_toy(
+def test_family_root_of_the_toy(
     request: pytest.FixtureRequest, schema: str, name: str, expected: str | None
 ) -> None:
-    root = served_root(request.getfixturevalue(schema), name)
+    root = family_root(request.getfixturevalue(schema), name)
     assert (root.name if root else None) == expected, f"served root of {name}"
 
 

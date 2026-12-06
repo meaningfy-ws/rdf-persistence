@@ -28,7 +28,7 @@ async def remove_with_files(
     mapper: Mapper | None = None,
     *,
     readable: Readable | None = None,
-    guard: ScopeGuard | None = None,
+    guard: ScopeGuard | None,
 ) -> None:
     """Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs
     it named in ``rp:fileKey`` that no other graph names. A blob that cannot be deleted is logged and
@@ -37,7 +37,7 @@ async def remove_with_files(
     consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
     of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
     ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
-    (``None``: system reach); a route passes ``ServiceKit.guard``.
+    (``None``: system reach, said outright); a route passes ``ServiceKit.guard``.
 
     Raises:
         NotFound: The aggregate has no graph, or the tenant has no access record.

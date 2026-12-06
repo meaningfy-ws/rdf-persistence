@@ -5,8 +5,9 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 
 import pytest
-from rdflib import RDF
+from rdflib import RDF, URIRef
 
+from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -14,6 +15,8 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
+    ListPlan,
+    LookupPlan,
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
@@ -21,8 +24,18 @@ from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book
-from tests.toy import BOOK_CLASS, TENANT, TOY_SCHEMA, book_iri, dune, toy_mapper
+from tests.toy import (
+    BOOK_CLASS,
+    TENANT,
+    TOY_SCHEMA,
+    WRITTEN_BY,
+    author_iri,
+    book_iri,
+    dune,
+    toy_mapper,
+)
 from tests.unit.persistence.dependent_helpers import A1, R1, audit, opened, result
+from tests.unit.persistence.referrer_helpers import StubRefusal, author
 
 pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surface")
 
@@ -39,10 +52,12 @@ class RecordingGuard:
         unreadable: Sequence[str] = (),
         hides: Sequence[str] = (),
         refuses_commit: bool = False,
+        lists: bool = True,
         updates_seen: Callable[[], int] = lambda: 0,
     ) -> None:
         self.unreadable = set(unreadable)
         self.hides = frozenset(hides)
+        self.lists = lists
         self.refuses_commit = refuses_commit
         self.updates_seen = updates_seen
         self.calls: list[tuple] = []
@@ -60,6 +75,11 @@ class RecordingGuard:
     def hidden(self) -> frozenset[str]:
         self.calls.append(("hidden",))
         return self.hides
+
+    def require_listing(self) -> None:
+        self.calls.append(("require_listing",))
+        if not self.lists:
+            raise Forbidden("read is not permitted")
 
     async def require_commit(self, changes: Sequence[CommitChange]) -> None:
         self.calls.append(("require_commit", list(changes), self.updates_seen()))
@@ -151,19 +171,81 @@ async def test_a_removal_tells_the_guard_every_part_it_cascades_to(store):  # TC
         assert ("require_read", R1) not in guard.calls, "the cascade claims a part unchecked"
 
 
-async def test_a_part_the_guard_refuses_is_refused_naming_nothing_hidden(store):  # DD-29, DD-31
-    # DD-31: an unreadable part no longer blocks the whole; the commit's guard refuses a part it
-    # prohibits, and the refusal still names no IRI of it.
-    async with opened(store) as session:
-        a1 = await session.add_graph(A1, audit(A1))
-        await session.add_graph(R1, result(R1, A1))
-    guard = RecordingGuard(unreadable=[R1], refuses_commit=True)
-    async with opened(store, guard=guard) as session:
-        updates = len(store.sent("update"))
-        with pytest.raises(Forbidden) as refused:
-            await session.remove(A1, a1)
-        assert R1 not in str(refused.value), "the refusal never names the hidden part"
-        assert len(store.sent("update")) == updates, "nothing was removed"
+async def test_a_listing_the_guard_refuses_reaches_no_store_query(store):  # L1-W3
+    await stored(store, B1)
+    guard = RecordingGuard(lists=False)
+    async with open_books(store, guard=guard) as session:
+        queries = len(store.sent("query"))
+        with pytest.raises(Forbidden):
+            await session.find(Book)
+        with pytest.raises(Forbidden):
+            await session.page(ListPlan(target=BOOK_CLASS, limit=1, offset=0))
+        assert len(store.sent("query")) == queries, "the store was not asked"
+        with guard.trusted("x"):
+            assert await session.find(Book) == [B1], "a trusted block lists as before"
+
+
+def written_by(book: str, writer: str) -> list:
+    return [(URIRef(book), RDF.type, BOOK_CLASS), (URIRef(book), WRITTEN_BY, URIRef(writer))]
+
+
+@pytest.mark.parametrize(
+    ("named", "found"),
+    [
+        ([B1, B2], [B2]),  # a plan that names its IRIs gets the readable ones, no refusal
+        ([B1], []),  # none readable: nothing, never the whole tenant
+        (None, Forbidden),  # an enumeration by the same caller is refused
+    ],
+)
+async def test_a_plan_naming_its_iris_is_no_listing(store, named, found):  # RISK-2
+    await stored(store, B1, B2)
+    guard = RecordingGuard(unreadable=[B1], lists=False)
+    plan = ListPlan(target=BOOK_CLASS, limit=10, offset=0, iris=named)
+    async with open_books(store, guard=guard) as session:
+        if found is Forbidden:
+            with pytest.raises(Forbidden):
+                await session.catalogue.page(plan)
+            return
+        page = await session.catalogue.page(plan)
+        assert sorted(str(root) for root, _ in page.items) == found, "only readable IRIs are read"
+
+
+async def test_a_lookup_by_text_is_a_listing(store):  # DD-36: a LookupPlan names no IRIs
+    guard = RecordingGuard(lists=False)
+    plan = LookupPlan(lookup_text="b", types=[str(BOOK_CLASS)], rows=[], limit=5)
+    async with open_books(store, guard=guard) as session:
+        with pytest.raises(Forbidden):
+            await session.catalogue.lookup(plan)
+
+
+async def test_a_guarded_removal_names_only_the_referrers_the_guard_lets_the_caller_read(
+    store,
+):  # L1-W4
+    stub = StubRefusal(call_readable=True)
+    writer = author_iri(1)
+    async with open_books(store, removals=stub) as seed:
+        version = await seed.add_graph(writer, author(writer))
+        for iri in (B1, B2):
+            await seed.add_graph(iri, written_by(iri, writer))
+    async with open_books(store, removals=stub, guard=RecordingGuard(unreadable=[B1])) as session:
+        with pytest.raises(InUse):
+            await session.remove(writer, version)
+    [(_, rows, readable, root)] = stub.asked
+    assert readable is not None, "a guarded removal judges its referrers"
+    assert await readable(root, rows) == {B2}, "b1, which the caller may not read, is not named"
+
+
+async def test_a_removal_in_a_trusted_block_judges_no_referrer(store):  # L1-W4
+    stub = StubRefusal()
+    writer = author_iri(1)
+    guard = RecordingGuard(unreadable=[B1])
+    async with open_books(store, removals=stub) as seed:
+        version = await seed.add_graph(writer, author(writer))
+        await seed.add_graph(B1, written_by(B1, writer))
+    async with open_books(store, removals=stub, guard=guard) as session:
+        with guard.trusted("x"), pytest.raises(InUse):
+            await session.remove(writer, version)
+    assert stub.asked[0][2] is None, "a trusted block shows every referrer, as before"
 
 
 async def test_a_commit_the_guard_refuses_writes_nothing(store):  # TC-2.1-5

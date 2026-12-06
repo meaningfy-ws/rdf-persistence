@@ -82,6 +82,15 @@ async def test_a_reader_may_not_create():
             None,
         ),  # a read ban only veils the part
         (held(role("editor")), None),  # no prohibition: the part follows the whole
+        (
+            held(role("editor"), bans=[ban(Action.DELETE, graph_of(C1), who=BOB)]),
+            None,
+        ),  # a ban on another principal is no ban on this one
+        (
+            held(role("editor"), bans=[ban(Action.DELETE)]),
+            Forbidden,
+        ),  # a ban on the whole tenant (the whole's own delete is refused first)
+        (held(), Forbidden),  # no grant: the whole is not visible, and is refused as forbidden
     ],
 )
 async def test_a_cascaded_part_follows_the_whole_unless_prohibited(access, outcome):
@@ -94,6 +103,51 @@ async def test_a_cascaded_part_follows_the_whole_unless_prohibited(access, outco
     with pytest.raises(outcome) as refused:
         await guard.require_commit(changes)
     assert str(refused.value) == "delete is not permitted", "the refusal names no part"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_a_tenant_wide_delete_ban_refuses_a_cascaded_part_alone():
+    guard = CallerGuard(POLICY, caller(), held(role("editor"), bans=[ban(Action.DELETE)]))
+    with pytest.raises(Forbidden) as refused:
+        await guard.require_commit([_change(C1, ChangeKind.CASCADED)])
+    assert str(refused.value) == "delete is not permitted", "the refusal names no part"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_a_relation_role_without_the_action_does_not_let_the_assignee_through():
+    assignees = Assignees(ADA)
+    guard = CallerGuard(
+        POLICY, caller(), held(role("reader"), role("reviewer")), assignees=assignees
+    )
+    with pytest.raises(Forbidden) as refused:
+        await guard.require_commit([_change(B1, ChangeKind.REMOVED)])  # reviewer may not delete
+    assert str(refused.value) == "delete is not permitted", "the second decision refuses"
+    assert assignees.calls == 1, "the assignees were read, then the relation role was tried"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+@pytest.mark.parametrize(
+    ("access", "outcome"),
+    [
+        (held(role("editor")), None),
+        (held(role("reader")), None),
+        (held(role("one-editor", graph_of(B1))), Forbidden),  # one aggregate is no listing (L1-W3)
+        (held(), Forbidden),
+    ],
+)
+def test_a_listing_asks_a_read_on_the_tenant(access, outcome):
+    guard = CallerGuard(POLICY, caller(), access)
+    if outcome is None:
+        guard.require_listing()
+        return
+    with pytest.raises(outcome) as refused:
+        guard.require_listing()
+    assert str(refused.value) == "read is not permitted", "the refusal names nothing"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+def test_an_application_guard_always_lists():
+    CallerGuard.application(POLICY, caller("owner")).require_listing()
 
 
 @pytest.mark.spec("rp-access", "Access is checked below every surface")

@@ -662,7 +662,9 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   visible"), and the cascade claims each part through `scope.graph` (`commit_request.py:90`), so
   under a guard a hidden part's IRI would reach the caller, against DD-22 and PD-10. Fix (2.3's
   second round): under a guard, a refusal on a cascaded part is raised as `Forbidden` naming
-  the removed root the part came from (`Cascade.named`), never the part; a test pins it.
+  the removed root the part came from (`Cascade.named`), never the part; a test pins it. Since
+  DD-31 the cascade reads its parts in system reach (`cascaded_graph`), so no read of a part can
+  refuse: the `try/except` that converted one was removed (review L23-W1).
 - **DD-30 No size ceiling rises in stage 2** (lead). `kit.py` (1028), `router.py` (1174),
   `aggregates.py` (472), `assignments.py` (325), `discussion.py` (320), `messagebus.py` (327)
   and `session.py` sit at their ceilings. Where a task must add lines, its builder moves one
@@ -726,6 +728,31 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   consumer code only, not caller data: named in 3.4's docs); L1-S4, L1-S5 (docs, 3.4); L23-S5
   (Prohibition matching belongs in `AccessRules`: epic-end review); the collection-rule count
   oracle (pre-existing, DD-31 keeps it).
+- **DD-35 `Assignments` and `Discussion` count no relation role** (lead, under DD-33; the DD-17
+  todo). Who may take the work cannot depend on being its assignee (circular); who sees a comment
+  has no story that asks for the assignee condition (R-0021). D-9 stays the transition edge and
+  `roles_held`. Stage 3 starts now on `feat/enforcement-in-the-core-3`, cut from stage 2's head,
+  its PR opened after stage 2 merges (owner: "do more in parallel").
+- **DD-36 How the fix pass built L1-W3, and two calls on its way** (lead, under DD-33). A guarded
+  enumeration (a list plan with no `iris`, or any lookup by text, whose plan has no `iris`
+  field) outside a trusted block calls `ScopeGuard.require_listing`,
+  which refuses with a nameless `Forbidden` when the tenant is not readable. A plan that names its
+  IRIs is no enumeration: it keeps the IRIs the guard's `may_read` allows, so the members route
+  (`router.py:393`) still serves a per-aggregate reader and its own pre-filter is no longer
+  load-bearing. The `rp.session` span only groups: it sets no error status and names no tenant,
+  like the write spans (`reference/telemetry.adoc`); the failure is on the span of the work that
+  failed. `ServiceKit.remove_with_files` keeps `guard=None` as its default (public API); the
+  service functions require `guard`. T1: the part-1 builder ran whole unit folders by hand;
+  re-briefed, no re-run needed (`make check-all` follows).
+- **DD-37 No coordinator at stage 2's close** (lead, under DD-33, 2026-12-06). The rdf-persistence
+  coordinator session had ended, and no listed session coordinates this repository. The lead takes
+  the slot's purpose itself: it runs `make reindex` only when no other `gitnexus analyze` runs on
+  the machine, and it merges its own stage PRs on green local gates, as DD-33 lets the coordinator
+  do. The first stage-2 `make check-all` was cut by the tool's 30-minute background limit, not by
+  a failure; long gates now start with the longest limit. `detect_changes` against develop rates
+  the stage CRITICAL (167 symbols, 299 flows: every read, listing, commit and move route), which is
+  the stage's intent (D-4: the check sits under every surface); the full gates cover those flows,
+  so the lead proceeds and reports it to the owner rather than asking (DD-33).
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.

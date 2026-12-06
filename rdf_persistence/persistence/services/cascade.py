@@ -120,16 +120,8 @@ class Cascade:
         if self._links and roots:
             for part, (whole, class_iri, version) in (await self._discover(roots)).items():
                 origin = self._cascaded.get(whole, whole)
-                try:
-                    if held(part):
-                        continue
-                except (
-                    NotFound,
-                    Forbidden,
-                ) as error:  # a guard refuses the part: name its whole (DD-29)
-                    raise Forbidden(
-                        f"{origin} cannot be removed: a dependent part of it refuses"
-                    ) from error
+                if held(part):
+                    continue
                 self._cascaded[part] = origin
                 try:
                     await remove_read(part, version, class_iri)

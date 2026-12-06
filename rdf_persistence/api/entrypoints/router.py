@@ -271,8 +271,8 @@ async def _read(
     kit: ServiceKit, cls: ClassDefinition, caller: VerifiedCaller, access: CallerAccess, iri: str
 ) -> Stored:
     """The aggregate ``iri`` as stored, read in the caller's checked session."""
-    principal = Principal(id=caller.principal)
-    return await kit.aggregates.read(access.tenant, principal, iri, cls, kit.guard(caller, access))
+    principal, guard = Principal(id=caller.principal), kit.guard(caller, access)
+    return await kit.aggregates.read(access.tenant, principal, iri, cls, guard=guard)
 
 
 def _version_reader(
