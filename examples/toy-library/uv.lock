@@ -1931,6 +1931,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.6.0" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
     { name = "uv-build", specifier = ">=0.10,<0.11" },
+    { name = "uvicorn", specifier = "==0.55.0" },
 ]
 lint = [
     { name = "import-linter", specifier = "==2.11" },
