@@ -1769,6 +1769,8 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_toy_server.py::test_a_server_that_never_starts_fails_naming_the_port,none,,,,none,tooling; marker
 tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_once_naming_the_error,none,,,,none,tooling; marker
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
@@ -7734,6 +7736,8 @@ tests/unit/tooling/test_pre_commit_config.py::test_the_hook_fires_on_generated_o
 tests/unit/tooling/test_pre_commit_config.py::test_the_hook_stays_quiet_on_what_is_no_manifest_input,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
 tests/unit/tooling/test_pyld_race.py::test_a_race_that_ends_within_the_deadline_reports_nothing,requirement,rp-developer-checks,The checks give the same answer on every run,,medium,marker
 tests/unit/tooling/test_pyld_race.py::test_a_thread_still_running_at_the_deadline_is_reported_with_where_it_waits,scenario,rp-developer-checks,The checks give the same answer on every run,the frame race on a slow runner,high,marker
+tests/unit/tooling/test_react_pins.py::test_the_web_lock_and_the_client_lock_agree,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/unit/tooling/test_react_pins.py::test_the_web_lock_holds_the_pinned_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/unit/tooling/test_refresh_map.py::test_a_change_that_is_not_open_is_a_usage_error,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_collection_that_gives_no_usable_records_leaves_the_map_untouched,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,the collection fails,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchanged,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a committed map that was not regenerated,high,marker
