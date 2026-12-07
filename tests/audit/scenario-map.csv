@@ -280,6 +280,10 @@ tests/feature/test_tenant_creation.py::test_a_caller_without_a_creator_role,scen
 tests/feature/test_tenant_creation.py::test_a_restore_route_uses_the_same_rule,scenario,rp-access,Creating a tenant is closed until the consumer names who may,a restore route uses the same rule,high,marker
 tests/feature/test_tenant_creation.py::test_creation_opened_on_purpose,scenario,rp-access,Creating a tenant is closed until the consumer names who may,creation opened on purpose,high,marker
 tests/feature/test_tenant_creation.py::test_nobody_creates_a_tenant_by_default,scenario,rp-access,Creating a tenant is closed until the consumer names who may,nobody creates a tenant by default,high,marker
+tests/feature/test_tenant_dump_routes.py::test_a_caller_without_the_restorer_role_may_not_restore,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
+tests/feature/test_tenant_dump_routes.py::test_a_modifier_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
+tests/feature/test_tenant_dump_routes.py::test_an_administrator_moves_a_tenants_content_into_a_new_tenant,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
+tests/feature/test_tenant_dump_routes.py::test_restore_is_closed_by_default,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
 tests/feature/test_tenant_stores.py::test_a_deleted_library_is_removed_from_its_own_server,scenario,rp-tenancy,A tenant's database may live on another wired store,deletion on the tenant's store,high,marker
 tests/feature/test_tenant_stores.py::test_a_leftover_on_another_server_is_removed_at_startup,scenario,rp-tenancy,The start-up sweep covers every wired store,an orphan on another store,high,marker
 tests/feature/test_tenant_stores.py::test_a_library_is_copied_to_another_server_by_dump_and_restore,scenario,rp-tenancy,A tenant's database may live on another wired store,a copy on another store,high,marker
@@ -3385,6 +3389,13 @@ tests/unit/api/test_tenancy_double.py::test_the_tenancy_double_takes_what_tenant
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_admin_with_read_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_administer_deletes_a_tenant_without_a_grant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_delete_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3b_a_caller_who_may_only_modify_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3d_a_body_too_large_or_not_a_dump_leaves_no_tenant,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3e_a_store_that_is_not_wired_is_refused_before_the_body_is_read,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3f_a_tenant_being_deleted_is_not_dumped,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_root_put_with_a_new_part_mints_its_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_tenant_create_refuses_a_part_iri_from_the_body,scenario,rp-tenancy,A new tenant's root may own parts,a part IRI from the body is refused,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_tenant_whose_root_owns_a_part_is_created_with_the_part_iri_minted,scenario,rp-tenancy,A new tenant's root may own parts,a root with a part is created,high,marker

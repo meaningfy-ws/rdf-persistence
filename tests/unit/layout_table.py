@@ -286,6 +286,7 @@ LAYOUT: tuple[Move, ...] = (
             "assignee_routes",  # split-the-api-kit D-7
             "file_routes",  # split-the-api-kit D-7
             "file_openapi",  # split-the-api-kit D-7 (its fallback: file_routes was over 300)
+            "tenant_dump_routes",  # split-the-api-kit D-7
         ),
     ),
 )

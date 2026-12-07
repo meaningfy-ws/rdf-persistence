@@ -307,7 +307,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.2i | body `application/json` | 415 |
   | TC-5.2j | the blob deleted behind the aggregate, then `GET …/content` | 404 "the file's content is missing" |
 
-- [ ] 5.3 Dump and restore routes ([D-7](design.md#d-7), [D-10](design.md#d-10)), after 5.2.
+- [x] 5.3 Dump and restore routes ([D-7](design.md#d-7), [D-10](design.md#d-10)), after 5.2.
   Files: new `tenant_dump_routes.py`, `route_assembly.py` (mount), `tests/unit/api/test_tenant_dump_routes.py` (new),
   `tests/feature/tenant_dump_routes.feature` and steps (new). Test first: "an administrator
   dumps a tenant" red.

@@ -19,6 +19,7 @@ from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
+from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
@@ -33,6 +34,8 @@ CONTEXT_ROUTE = "context"
 COMMENTS = "comments"
 FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
 """The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
+
+TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
 
@@ -96,6 +99,8 @@ def build_router(
     gate = kit.gate
     add_context_route(router, kit)
     add_tenant_routes(router, kit, gate)
+    if TENANT_DUMP not in declined_routes:
+        add_tenant_dump_routes(router, kit, gate)
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
