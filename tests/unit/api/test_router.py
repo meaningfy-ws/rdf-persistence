@@ -15,12 +15,15 @@ from rdflib import Dataset, Graph
 from rdf_persistence import Forbidden, GrantSet, InvalidBody, Page, TenantSummary
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    AgentCeiling,
     Grant,
+    PolicyDocument,
     Prohibition,
     RoleDefinition,
     RoleLevel,
 )
 from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.negotiation import ALLOWED_ACTIONS, HELD_ROLES, RECORD_ETAG
 from rdf_persistence.core.domain.media import (
     DATASET_REPRESENTATIONS,
@@ -66,6 +69,36 @@ async def test_a_valid_token_is_all_it_takes_to_create_a_tenant(service, client)
     assert response.headers["location"] == f"/libraries/{summary.id.rsplit('/', 1)[1]}", (
         "its location"
     )
+
+
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lacks modify cannot create a tenant",
+)
+@pytest.mark.spec(
+    "rp-access",
+    "Creating a tenant is closed until the consumer names who may",
+    "an agent whose ceiling lists modify may create a tenant",
+)
+@pytest.mark.parametrize(
+    ("ceiling", "status"),
+    [(Action.READ, 403), (Action.MODIFY, 201)],
+    ids=["ceiling lacks modify", "ceiling lists modify"],
+)
+async def test_an_agent_creates_a_tenant_only_when_its_ceiling_lists_modify(
+    service, client, ceiling: Action, status: int
+) -> None:
+    document = PolicyDocument(
+        roles=load_role_definitions(ROLES),
+        agents=[AgentCeiling(agent=principal_of("bot"), actions=[ceiling])],
+    )
+    service.kit.policy = AccessPolicy.from_document(document).with_iris(service.kit.iris)
+    token = service.signer.issue(sub="ada", extra={"act": {"sub": "bot"}})
+    response = await client.post(
+        "/libraries", json=TENANT_BODY, headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == status, response.text
 
 
 @pytest.mark.spec("rp-access", confidence="medium")

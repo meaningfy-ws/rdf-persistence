@@ -663,7 +663,9 @@ async def test_a_revoked_grant_stops_events_within_the_access_ttl_and_a_second(
     now = [datetime.now(UTC)]
     mount(settled.service, "/ttl", sse=short_times(access_ttl_seconds=ttl), clock=lambda: now[0])
     await reshape_grants(settled, with_carol())
-    carol = opening(streams, settled, "carol", "/ttl", events=3)  # more than comes
+    # more than comes: the route closes the revoked stream itself, so the read ends on that close
+    # (a stream left open would end the read in a TimeoutError, never in a pass)
+    carol = opening(streams, settled, "carol", "/ttl", events=3)
     await listening(settled.service.kit.hub, settled.tenant_iri)
     etag = await replace(settled, settled.book, settled.book_etag, "Heard")
     await drained(settled.service.kit.hub, settled.tenant_iri)  # taken before the revoke
