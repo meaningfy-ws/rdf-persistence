@@ -1,0 +1,182 @@
+= Let a user's assistant use your service over MCP
+:description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the identity provider's part and the read tools.
+:page-quadrant: how-to
+:page-checked: 2026-12-07
+
+_How do I let a user's assistant use my service over MCP?_
+
+`install_mcp` serves your schema's aggregates to an assistant (an MCP client) beside the HTTP API.
+The assistant acts for a signed-in user, through an *agent* whose ceiling you set in the policy
+file, so it never does more than its user and never more than that ceiling. This page shows the
+install, the settings, the verifier, the ceiling, what the identity provider must do, and the read
+tools. Writes and deletes are off by default; they are described in a later section.
+
+*Before you start:* a composition root that calls `install_service`, as in
+xref:howto/serve.adoc[Serve the application], with a policy file
+(xref:howto/access.adoc[Control access]).
+
+[#install]
+== 1. Install the extra
+
+The MCP SDK is an optional extra. Without it the package imports as usual and `install_mcp` raises
+an `ImportError` that names the extra:
+
+[source,bash]
+----
+uv add "rdf-persistence[mcp]"
+----
+
+[#settings]
+== 2. Set the `mcp` group
+
+The endpoint reads the `mcp` group of `ToolkitSettings`
+(xref:howto/settings.adoc#mcp[Configure the deployment values]):
+
+[cols="2,3,3",options="header"]
+|===
+|Slot |Meaning |Default
+
+|`path`
+|Where the endpoint is mounted on the app.
+|`/mcp`
+
+|`resource`
+|The canonical URI of the endpoint. It is the audience of its tokens and the `resource` of its metadata. Its path must be `path`.
+|none, required
+
+|`authorization_servers`
+|The issuers a client gets tokens from.
+|none, required
+
+|`agent`
+|The IRI of the agent a call acts through when its token names none.
+|none, required
+
+|`allow_writes`, `allow_deletes`
+|Switch on the write and the delete tools.
+|`false`
+
+|`max_page`
+|The largest page a list tool answers, 1 to 200.
+|`50`
+|===
+
+`install_mcp` refuses to start, with a `ValueError` that names the slot, when `resource`,
+`authorization_servers` or `agent` is unset.
+
+[#install-mcp]
+== 3. Call `install_mcp`
+
+Call it once, after `install_service`, with the kit it returned and a verifier for the MCP
+audience:
+
+[source,python]
+----
+from rdf_persistence import install_mcp
+
+kit = install_service(app, ..., toolkit=settings)
+install_mcp(app, kit, verifier=mcp_verifier)
+----
+
+It mounts the endpoint at `settings.mcp.path` and a public `GET` route for the protected-resource
+metadata, and it runs the SDK's session manager with the app's lifespan. It refuses, before
+mounting anything, a verifier that is the HTTP API's, a `resource` whose path is not `path`, a
+policy with no ceiling for the configured agent, and a route of the app that already answers the
+endpoint's path or the metadata's.
+
+[#verifier]
+== 4. Give it a verifier for the MCP audience
+
+_Why not the verifier I already have?_
+
+A token for the HTTP API must not work on the MCP endpoint, so the endpoint needs its own verifier
+whose audience is `settings.mcp.resource`. Passing `kit.verifier` raises a `ValueError`. Build a
+second `JwksTokenVerifier` as in xref:howto/serve.adoc#verifier-options[the token verifier], with
+`audience` set to the resource. It must mint principals by the same template as the kit's, or
+`install_mcp` raises `InvalidIri`.
+
+`install_mcp` reads the verifier's `audience`, as `JwksTokenVerifier` states it, and refuses one
+that is not the resource. A verifier of your own that states no `audience` passes only the identity
+check, so state it.
+
+[#ceiling]
+== 5. Set the agent's ceiling
+
+The assistant acts through an agent. Name the agent in the policy file's `agents` list and give it
+the actions it may take. For an assistant that may only read:
+
+[source,yaml]
+----
+roles: [...]
+agents:
+  - agent: https://id.example.org/users/assistant
+    actions: [read]
+----
+
+The agent of a call is the `act` agent of the token when the token has one; otherwise it is
+`settings.mcp.agent`. The configured agent is a default and *not a cap*: a token whose `act` names
+another agent is held to that agent's ceiling, and an agent the policy does not name is refused
+(403). The ceiling rules are in xref:howto/access.adoc#agents[Limit a service agent].
+
+[#identity-provider]
+== 6. What the identity provider does
+
+The authorization server is outside the toolkit. Your identity provider must:
+
+* register the assistant's client, by the means it offers;
+* issue access tokens whose audience is `settings.mcp.resource` (RFC 8707), signed by an issuer in
+  `authorization_servers`;
+* put `act` on a token that should carry its own agent, as in
+  xref:howto/access.adoc#agents[Limit a service agent].
+
+A client finds the issuers from the protected-resource metadata at
+`<origin of resource>/.well-known/oauth-protected-resource<path of resource>` (RFC 9728), for
+example `https://service.example.org/.well-known/oauth-protected-resource/mcp`. A request without
+a bearer token, or with one the verifier refuses, gets a 401 `invalid-token` problem and a
+`WWW-Authenticate: Bearer resource_metadata="<that URL>"` header, which is how a client learns where
+to start. A verifier whose identity provider cannot be reached gets the 503 REST gives.
+
+[#read-tools]
+== 7. The read tools
+
+The read tools are always listed. Each answers for the verified user through the agent's ceiling,
+with the access check REST applies to the same data, so a tenant or an aggregate the user may not
+see is not found. A class name in an argument is limited to the classes the service serves.
+
+[cols="2,5",options="header"]
+|===
+|Tool |What it answers
+
+|`list_tenants`
+|The tenants the caller may read, one page at a time (`limit`, `offset`). A tenant the agent's ceiling does not allow to read is left out; an agent the policy does not name sees an empty page.
+
+|`describe_class`
+|One served class (`class_name`): its description, whether it is writable, its workflow states and the JSON Schema of its body. It answers any verified caller, as the OpenAPI document does.
+
+|`list_aggregates`
+|The aggregates of one class in a tenant (`tenant`, `class_name`), one page at a time. `query` takes the name and value pairs the REST list takes (filters, sort, search); `limit` and `offset` are arguments of their own, not `query` pairs.
+
+|`read_aggregate`
+|One aggregate by its IRI (`tenant`, `iri`): its document as REST renders it as JSON, its version and the actions the caller may take on it.
+
+|`lookup`
+|Aggregates in a tenant by text in their labels (`tenant`, `text`), optionally limited to some `class_names`.
+|===
+
+A page is never larger than `max_page`: a `limit` over it on `list_tenants` or `list_aggregates` is
+refused as a bad query, and `lookup` caps its `limit` at it.
+
+[#errors]
+== 8. What a failure looks like
+
+* *A refused or failed call* is a tool result with `isError` set, whose content is the problem REST
+  would answer, with its `status`, so an assistant reads one vocabulary on both surfaces
+  (xref:reference/http-api.adoc#problems[the HTTP API page]).
+* *An unknown tool*, or one whose group is off, is a protocol error, code -32602.
+* *An unexpected failure* is a protocol error, code -32603, with no detail; the cause is logged.
+
+[#later]
+== Writes and deletes
+
+`allow_writes` and `allow_deletes` add tools that change data. They are off by default and are
+described in a later section of this page.

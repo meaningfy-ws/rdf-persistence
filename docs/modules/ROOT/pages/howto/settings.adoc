@@ -126,6 +126,16 @@ Every method of `NoIdentity` raises `IdentityNotWired`, whose message names the 
 not told why; the log names the method. Read it as a wiring fault: a kit that serves account routes
 must be given an identity. Keep `identity=` for every kit that serves them.
 
+[#mcp]
+=== The MCP group
+
+The `mcp` group sets the MCP endpoint that `install_mcp` serves: `path`, `resource`,
+`authorization_servers`, `agent`, `allow_writes`, `allow_deletes` and `max_page`. Three of them
+have no default and `install_mcp` refuses to start without them. Each slot and what the endpoint
+needs around it is in xref:howto/mcp.adoc#settings[Let a user's assistant use your service over
+MCP]; the group is not repeated here. As with the others, it reads from `RP_MCP__<SLOT>`, and a
+list such as `RP_MCP__AUTHORIZATION_SERVERS` is JSON.
+
 [#environment]
 == 2. Read them from the environment
 

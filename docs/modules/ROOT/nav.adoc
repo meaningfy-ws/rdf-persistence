@@ -44,6 +44,7 @@
 
 .How-to: clients and surfaces
 * xref:howto/typescript-client.adoc[Call the service from TypeScript]
+* xref:howto/mcp.adoc[Let an assistant use the service over MCP]
 
 .How-to: operate
 * xref:howto/dump-restore.adoc[Back up or copy a tenant]
