@@ -152,6 +152,16 @@ def test_the_toy_client_compiles() -> None:
     "Files, threads, assignees and dumps are reached through the client",
     "a comment through the client",
 )
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Files, threads, assignees and dumps are reached through the client",
+    "a file round trip",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Files, threads, assignees and dumps are reached through the client",
+    "a dump restored",
+)
 def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
     write_paths()
     # a file removed from run/ must not run from a stale build

@@ -64,15 +64,18 @@ def token_of(service: ToyService, sub: str, *global_roles: str) -> str:
 
 
 def client_toy(folder: Path) -> ToyService:
-    """The toy with a tenant-level ``commenter`` (``read``, ``annotate``) and its review workflow assignable.
+    """The toy with a tenant-level ``commenter`` (``read``, ``annotate``), its review workflow assignable
+    and the global role ``restorer`` allowed to restore a tenant.
 
     The assignable review and its ``reviewer`` role are ``assignees_world``'s, written into ``folder``.
-    ``tenant_restorer_roles`` waits for B6 stage 5, which adds the setting.
+    ``ToyService`` takes no restorer keyword, so the setting is set after construction, as B6's tests do.
     """
     world = write_world(folder)
     roles = world.roles_file.read_text(encoding="utf-8") + COMMENTER_ROLE
     world.roles_file.write_text(roles, encoding="utf-8")
-    return ToyService(rules=world.roles_file, workflows=[world.workflow_file])
+    toy = ToyService(rules=world.roles_file, workflows=[world.workflow_file])
+    toy.kit.settings.tenant_restorer_roles = ["restorer"]
+    return toy
 
 
 def start_toy(
