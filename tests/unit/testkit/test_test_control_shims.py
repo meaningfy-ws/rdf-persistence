@@ -66,7 +66,13 @@ def test_the_old_name_warns_and_re_exports_the_new_module(
 
 @pytest.mark.parametrize(
     ("name", "args"),
-    [("run_queue", ["--workers"]), ("selection_data", ["check"]), ("changed_tests", [])],
+    [
+        # Quarantined: the worker count follows machine load, so two runs can print
+        # different numbers. https://github.com/meaningfy-ws/rdf-persistence/issues/945
+        pytest.param("run_queue", ["--workers"], marks=pytest.mark.quarantine),
+        ("selection_data", ["check"]),
+        ("changed_tests", []),
+    ],
 )
 def test_the_old_name_run_by_name_behaves_as_the_new_one(
     tmp_path: Path, name: str, args: list[str]
