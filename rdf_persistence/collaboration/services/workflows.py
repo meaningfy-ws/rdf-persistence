@@ -227,6 +227,14 @@ class Workflows:
         """The workflow the schema class ``name`` follows, if any."""
         return self._by_class.get(name)
 
+    def definitions(self) -> list[Workflow]:
+        """The workflows of the service, sorted by name."""
+        return [self._by_name[name] for name in sorted(self._by_name)]
+
+    def followed(self) -> list[tuple[str, Workflow]]:
+        """The ``(class name, workflow)`` pairs of the classes that follow a workflow, sorted by class name."""
+        return sorted(self._by_class.items(), key=lambda pair: pair[0])
+
     def for_iri(self, class_iri: str) -> Workflow | None:
         """The workflow the class with IRI ``class_iri`` follows, if any."""
         return self._by_iri.get(URIRef(class_iri))

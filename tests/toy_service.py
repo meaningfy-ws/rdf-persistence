@@ -249,6 +249,7 @@ class ToyService:
         declined_moves: Iterable[str] = (),
         declined_routes: Iterable[str] = (),
         rules: AccessRules | AccessPolicy | Path | None = None,
+        publish_behaviour: bool = True,
     ) -> None:
         self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
         self.store = store or FakeStore()
@@ -299,6 +300,7 @@ class ToyService:
             refusal_problems=refusal_problems,
             declined_moves=declined_moves,
             declined_routes=declined_routes,
+            publish_behaviour=publish_behaviour,
         )
 
     def client(self) -> httpx.AsyncClient:

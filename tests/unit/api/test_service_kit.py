@@ -171,7 +171,7 @@ async def test_every_route_but_the_context_refuses_a_request_without_a_token(
     routes = [
         r
         for r in build_router(service.kit).routes
-        if isinstance(r, APIRoute) and r.name != "context"
+        if isinstance(r, APIRoute) and r.name not in {"context", "shapes", "workflows"}
     ]
     assert len(routes) >= 12, "the tenant routes and the routes of both aggregate types"
     for route in routes:

@@ -17,6 +17,7 @@ from rdf_persistence.testkit.shape_snapshot import (
     write_snapshot,
 )
 from tests.metamodel import METAMODEL_PACKAGE, generated_models
+from tests.toy_copy import toy_ignore
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "Stale or edited generated output is detected", confidence="medium"
@@ -82,7 +83,7 @@ def shape(name: str, *slots: SlotShape) -> ClassShape:
 def toy_copy(tmp_path: Path) -> Path:
     """The toy library's schemas copied to ``tmp_path``; returns the folder."""
     folder = tmp_path / "library"
-    shutil.copytree(TOY.parent, folder, ignore=shutil.ignore_patterns("__pycache__", "generated"))
+    shutil.copytree(TOY.parent, folder, ignore=toy_ignore("__pycache__", "generated"))
     return folder
 
 

@@ -10,6 +10,27 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **A service publishes its behaviour data** (react-layer). `GET /shapes.ttl` serves the SHACL
+  shapes the service validates with, and `GET /workflows.json` a `ServedWorkflows` body (the
+  workflows, and which served class follows each, with `moves_served`), both public like
+  `GET /context.jsonld`. `install_service(publish_behaviour=False)` drops both. Every service's
+  OpenAPI document gains the two operations and the `ServedWorkflows`, `ServedWorkflowClass`,
+  `Workflow` and `WorkflowTransition` components: a consumer that commits a `paths.ts` generated
+  from it regenerates it once.
+- **The generator key `react-layer`** on the `[[tool.rp-generate]]` entry that writes
+  `rp_client.ts` writes the generic React layer's folder `rp_react/` beside it (this release: the
+  shape reader `shapes.ts`); refused without `typescript-client` on the same entry. Without the key
+  nothing changes.
+- **Two form hints in the shapes**: `rp:references <class>` on a property that points at another
+  aggregate (never `sh:class`, which would validate), and the read-only hint widened to the
+  `internal` slots and, on a class under a workflow, its state and assignee slots. Neither
+  validates; every consumer's shapes change once on regeneration.
+
+### Changed
+- The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's
+  consumer-term scan also reads `.ts` and `.tsx` files (react-layer).
+
 ## [0.39.0] - 2026-12-07
 
 Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.39.0).

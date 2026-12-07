@@ -10,10 +10,12 @@ must name an old path (a probe that it is gone, the guard that still refuses it)
 
 import ast
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
+from tests.conftest import under_node_modules
 from tests.unit.layout_table import MOVED_MODULES, PLACED, Placed, turned_on_pairs
 
 pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
@@ -281,10 +283,18 @@ TEST_PATH = re.compile(r"\btests/(?:unit|integration|feature|e2e|perf)/[\w/]+\.(
 
 def _named_test_paths() -> list[tuple[str, str]]:
     """Test paths named by the docs, the feature files and the docstrings of the test modules."""
-    texts = [(p, p.read_text("utf-8")) for p in (ROOT / "docs").rglob("*.adoc")]
-    texts += [(p, p.read_text("utf-8")) for p in (ROOT / "tests").rglob("*.feature")]
+    texts = [
+        (p, p.read_text("utf-8"))
+        for p in (ROOT / "docs").rglob("*.adoc")
+        if not under_node_modules(p.relative_to(ROOT))
+    ]
+    texts += [
+        (p, p.read_text("utf-8"))
+        for p in (ROOT / "tests").rglob("*.feature")
+        if not under_node_modules(p.relative_to(ROOT))
+    ]
     for path in (ROOT / "tests").rglob("*.py"):
-        if "__pycache__" in path.parts:
+        if "__pycache__" in path.parts or under_node_modules(path.relative_to(ROOT)):
             continue
         doc = ast.get_docstring(ast.parse(path.read_text("utf-8")))
         if doc:
@@ -294,6 +304,24 @@ def _named_test_paths() -> list[tuple[str, str]]:
         for path, text in texts
         for named in TEST_PATH.findall(text)
     ]
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "tests/fixtures/library/web/node_modules/pkg/x.py",
+        "tests/fixtures/library/web/node_modules/pkg/x.feature",
+        "docs/node_modules/pkg/x.adoc",
+    ],
+)
+def test_the_named_test_paths_walk_skips_node_modules(tmp_path, monkeypatch, relative):
+    """TC-1.4-13: an installed package's file is not read for the test paths it names."""
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    planted = tmp_path / relative
+    planted.parent.mkdir(parents=True)
+    planted.write_text('"""See tests/unit/gone/test_x.py."""\n tests/unit/gone/test_x.py\n')
+
+    assert _named_test_paths() == [], f"{relative} was read"
 
 
 def test_every_test_path_a_doc_or_a_test_docstring_names_exists():

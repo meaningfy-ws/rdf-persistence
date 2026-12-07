@@ -31,6 +31,7 @@ classes:
       - typescript
       - toolkit_typescript
       - typescript_client
+      - react_layer
       - diagrams
       - docs
       - openapi
@@ -1181,6 +1182,15 @@ slots:
       one entry only.
     slot_uri: rp:typescriptClient
     alias: typescript-client
+    range: boolean
+    ifabsent: "false"
+  react_layer:
+    title: React layer
+    description: >-
+      Whether this entry's TypeScript folder also receives the React layer's `rp_react/` folder
+      (TOML key `react-layer`). It needs `typescript-client` on the same entry.
+    slot_uri: rp:reactLayer
+    alias: react-layer
     range: boolean
     ifabsent: "false"
   diagrams:

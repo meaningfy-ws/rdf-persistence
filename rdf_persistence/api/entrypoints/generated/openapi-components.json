@@ -1311,6 +1311,62 @@
       "title": "SearchPage",
       "type": "object"
     },
+    "ServedWorkflowClass": {
+      "additionalProperties": false,
+      "description": "A served root class that follows a workflow, with the workflow's name.",
+      "properties": {
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "moves_served": {
+          "description": "Whether the route that moves an aggregate of the class between states is mounted; false when the service declined it for the class.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "workflow_name": {
+          "description": "The name the workflow goes by, which the workflow annotation of a class refers to.",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name",
+        "workflow_name",
+        "moves_served"
+      ],
+      "title": "ServedWorkflowClass",
+      "type": "object"
+    },
+    "ServedWorkflows": {
+      "additionalProperties": false,
+      "description": "The workflows of the service, as the files define them, and the served root classes that follow each, sorted by class name; published at ``workflows.json`` beside the context.",
+      "properties": {
+        "followed_by": {
+          "description": "The served root classes that follow a workflow, sorted by class name.",
+          "items": {
+            "$ref": "#/components/schemas/ServedWorkflowClass"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "workflows": {
+          "description": "The workflows of the service, one per name.",
+          "items": {
+            "$ref": "#/components/schemas/Workflow"
+          },
+          "type": "array"
+        }
+      },
+      "title": "ServedWorkflows",
+      "type": "object"
+    },
     "TenantCreate": {
       "additionalProperties": false,
       "description": "The body that creates a tenant, its label and the slots of the tenant's root object.",

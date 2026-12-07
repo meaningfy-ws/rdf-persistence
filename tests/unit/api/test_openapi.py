@@ -225,7 +225,7 @@ def test_no_route_of_the_service_is_left_out_of_the_table(document) -> None:
         (path, method)
         for path, operations in document["paths"].items()
         for method in operations
-        if path != "/context.jsonld"
+        if path not in {"/context.jsonld", "/shapes.ttl", "/workflows.json"}
     }
     assert served == {(path, method) for path, method, _ in ROUTES}, (
         "the table lists every route the service serves"

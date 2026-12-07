@@ -11,19 +11,19 @@ rp:AggregateKey a sh:NodeShape ;
 	rdfs:label "Aggregate key" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n3 ;
-	sh:property _:c14n17 , _:c14n22 , _:c14n46 , _:c14n52 ;
+	sh:property _:c14n17 , _:c14n21 , _:c14n45 , _:c14n52 ;
 	sh:targetClass rp:AggregateKey .
 rp:AggregateRoot a sh:NodeShape ;
 	rdfs:comment "A mixin for classes whose instances are aggregate roots. Each instance is one named graph, whose IRI is derived from the root's IRI; it is versioned, loaded and saved as a whole." ;
 	rdfs:label "Aggregate root" ;
 	sh:closed false ;
-	sh:ignoredProperties _:c14n42 ;
+	sh:ignoredProperties _:c14n40 ;
 	sh:targetClass rp:AggregateRoot .
 rp:CommitMarker a sh:NodeShape ;
 	rdfs:comment "The registry marker of one transaction's commit: a fresh IRI per transaction, written first in the single request, so the writes that follow apply only if it was written." ;
 	rdfs:label "Commit marker" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n28 ;
+	sh:ignoredProperties _:c14n27 ;
 	sh:nodeKind sh:IRI ;
 	sh:property _:c14n18 ;
 	sh:targetClass rp:CommitMarker .
@@ -31,8 +31,8 @@ rp:DependenceLink a sh:NodeShape ;
 	rdfs:comment "One link of dependence read from the schema: the class of a dependent aggregate (its part) and the classes of the aggregate it points to (its whole), with the predicate of the pointer. Each side lists the class and its concrete subclasses." ;
 	rdfs:label "Dependence link" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n32 ;
-	sh:property _:c14n16 , _:c14n40 , _:c14n43 , _:c14n5 ;
+	sh:ignoredProperties _:c14n31 ;
+	sh:property _:c14n16 , _:c14n38 , _:c14n42 , _:c14n5 ;
 	sh:targetClass rp:DependenceLink .
 rp:Described a sh:NodeShape ;
 	rdfs:comment "A mixin giving an object an IRI, a label and a description. The application writes them." ;
@@ -40,43 +40,43 @@ rp:Described a sh:NodeShape ;
 	sh:closed false ;
 	sh:ignoredProperties _:c14n14 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n0 , _:c14n23 ;
+	sh:property _:c14n0 , _:c14n22 ;
 	sh:targetClass rp:Described .
 rp:GrantRoles a sh:NodeShape ;
 	rdfs:comment "What a migration does to the role names in the stored grants of the system database: the renames, in the order they apply, then the names whose grants are deleted. In the file, `rename` is a map from the old name to the new one; loading turns it into the list." ;
 	rdfs:label "Grant roles" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n31 ;
-	sh:property _:c14n36 , _:c14n50 ;
+	sh:ignoredProperties _:c14n30 ;
+	sh:property _:c14n35 , _:c14n50 ;
 	sh:targetClass rp:GrantRoles .
 rp:KeyDuplicate a sh:NodeShape ;
 	rdfs:comment "A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report." ;
 	rdfs:label "Key duplicate" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n10 ;
-	sh:property _:c14n11 , _:c14n21 , _:c14n38 , _:c14n8 ;
+	sh:property _:c14n11 , _:c14n20 , _:c14n37 , _:c14n8 ;
 	sh:targetClass rp:KeyDuplicate .
 rp:Migration a sh:NodeShape ;
 	rdfs:comment "The reviewed file that moves the data of a database from one version of a schema to the next: the schema's id, the two versions and the steps, in order; and, optionally, the renames and drops of the role names in the stored grants." ;
 	rdfs:label "Migration" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n9 ;
-	sh:property _:c14n1 , _:c14n29 , _:c14n30 , _:c14n34 , _:c14n37 , _:c14n47 ;
+	sh:property _:c14n1 , _:c14n28 , _:c14n29 , _:c14n33 , _:c14n36 , _:c14n46 ;
 	sh:targetClass rp:Migration .
 rp:MigrationStep a sh:NodeShape ;
 	rdfs:comment "One step of a migration: three group graph patterns, as text, that the toolkit wraps into one update request over the graphs of a database. A step with `unresolved` is a draft and does not load." ;
 	rdfs:label "Migration step" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n27 ;
-	sh:property _:c14n15 , _:c14n24 , _:c14n35 , _:c14n41 , _:c14n51 ;
+	sh:ignoredProperties _:c14n26 ;
+	sh:property _:c14n15 , _:c14n23 , _:c14n34 , _:c14n39 , _:c14n51 ;
 	sh:targetClass rp:MigrationStep .
 rp:PendingLoad a sh:NodeShape ;
 	rdfs:comment "The registry marker of a load not yet committed: one triple saying when the graph was put. It names no registry entry, so deleting it never deletes an entry." ;
 	rdfs:label "Pending load" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n25 ;
+	sh:ignoredProperties _:c14n24 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n33 ;
+	sh:property _:c14n32 ;
 	sh:targetClass rp:PendingLoad .
 rp:Principal a sh:NodeShape ;
 	rdfs:comment "A reference to a user account in the identity provider, by IRI only." ;
@@ -90,21 +90,21 @@ rp:RegistryEntry a sh:NodeShape ;
 	rdfs:label "Registry entry" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n12 ;
-	sh:property _:c14n20 , _:c14n4 , _:c14n49 ;
+	sh:property _:c14n19 , _:c14n4 , _:c14n49 ;
 	sh:targetClass rp:RegistryEntry .
 rp:RoleRename a sh:NodeShape ;
 	rdfs:comment "One role name a migration changes to another in the stored grants." ;
 	rdfs:label "Role rename" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n6 ;
-	sh:property _:c14n13 , _:c14n48 ;
+	sh:property _:c14n13 , _:c14n47 ;
 	sh:targetClass rp:RoleRename .
 rp:Tracked a sh:NodeShape ;
 	rdfs:comment "A mixin for the tracking statements of a commit. The session writes them about the aggregate's graph IRI, never about the root entity." ;
 	rdfs:label "Tracked" ;
 	sh:closed false ;
 	sh:ignoredProperties _:c14n7 ;
-	sh:property _:c14n19 , _:c14n39 , _:c14n44 , _:c14n45 ;
+	sh:property _:c14n41 , _:c14n43 , _:c14n44 , _:c14n48 ;
 	sh:targetClass rp:Tracked .
 _:c14n0 sh:datatype xsd:string ;
 	sh:description "A free-text description of the object." ;
@@ -170,7 +170,7 @@ _:c14n118 rdf:first rp:version ;
 _:c14n119 rdf:first dcterms:created ;
 	rdf:rest _:c14n114 .
 _:c14n12 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n89 .
+	rdf:rest _:c14n95 .
 _:c14n13 sh:datatype xsd:string ;
 	sh:description "The role name a grant names after the migration." ;
 	sh:maxCount 1 ;
@@ -211,34 +211,28 @@ _:c14n18 sh:datatype xsd:dateTime ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:startedAt .
-_:c14n19 sh:description "The principal that first committed the graph." ;
-	sh:maxCount 1 ;
-	sh:name "Creator" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 2 ;
-	sh:path dcterms:creator .
-_:c14n2 rdf:first rp:Aggregate ;
-	rdf:rest _:c14n26 .
-_:c14n20 sh:description "The IRI of the aggregate root that owns the graph." ;
+_:c14n19 sh:description "The IRI of the aggregate root that owns the graph." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Owned by" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:ownedBy .
-_:c14n21 sh:description "The IRIs of the roots that hold the values, sorted." ;
+_:c14n2 rdf:first rp:Aggregate ;
+	rdf:rest _:c14n25 .
+_:c14n20 sh:description "The IRIs of the roots that hold the values, sorted." ;
 	sh:minCount 1 ;
 	sh:name "Key roots" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path rp:keyRoots .
-_:c14n22 sh:description "The predicates of the key's slots, in the order of the key." ;
+_:c14n21 sh:description "The predicates of the key's slots, in the order of the key." ;
 	sh:minCount 1 ;
 	sh:name "Key predicates" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:keyPredicates .
-_:c14n23 sh:datatype xsd:string ;
+_:c14n22 sh:datatype xsd:string ;
 	sh:description "The preferred label of the object." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -246,40 +240,40 @@ _:c14n23 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path skos:prefLabel .
-_:c14n24 sh:datatype xsd:string ;
+_:c14n23 sh:datatype xsd:string ;
 	sh:description "The group graph pattern, as text, of the triples a migration step adds." ;
 	sh:maxCount 1 ;
 	sh:name "Insert pattern" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:insertPattern .
-_:c14n25 rdf:first dcterms:contributor ;
+_:c14n24 rdf:first dcterms:contributor ;
 	rdf:rest _:c14n71 .
-_:c14n26 rdf:first rp:LoadedGraph ;
+_:c14n25 rdf:first rp:LoadedGraph ;
 	rdf:rest rdf:nil .
+_:c14n26 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n77 .
 _:c14n27 rdf:first dcterms:contributor ;
 	rdf:rest _:c14n101 .
-_:c14n28 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n95 .
-_:c14n29 sh:description "The steps of a migration, in the order they run." ;
+_:c14n28 sh:description "The steps of a migration, in the order they run." ;
 	sh:name "Steps" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:migrationSteps .
-_:c14n3 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n119 .
-_:c14n30 sh:datatype xsd:string ;
+_:c14n29 sh:datatype xsd:string ;
 	sh:description "A free-text description of the object." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path dcterms:description .
+_:c14n3 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n119 .
+_:c14n30 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n89 .
 _:c14n31 rdf:first dcterms:contributor ;
 	rdf:rest _:c14n113 .
-_:c14n32 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n77 .
-_:c14n33 sh:datatype xsd:dateTime ;
+_:c14n32 sh:datatype xsd:dateTime ;
 	sh:description "The time a graph was put to the store by a load." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -287,13 +281,13 @@ _:c14n33 sh:datatype xsd:dateTime ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:loadedAt .
-_:c14n34 sh:description "The renames and drops of role names in the stored grants of the system database." ;
+_:c14n33 sh:description "The renames and drops of role names in the stored grants of the system database." ;
 	sh:maxCount 1 ;
 	sh:name "Grant roles" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:grantRoles .
-_:c14n35 sh:datatype xsd:string ;
+_:c14n34 sh:datatype xsd:string ;
 	sh:description "A short name for what a record describes." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -301,12 +295,12 @@ _:c14n35 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:title .
-_:c14n36 sh:description "The role renames of a migration, in the order they apply." ;
+_:c14n35 sh:description "The role renames of a migration, in the order they apply." ;
 	sh:name "Rename" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path rp:roleRename .
-_:c14n37 sh:datatype xsd:string ;
+_:c14n36 sh:datatype xsd:string ;
 	sh:description "The version of the schema that the data follows after the migration." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -314,7 +308,7 @@ _:c14n37 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:toVersion .
-_:c14n38 sh:datatype xsd:string ;
+_:c14n37 sh:datatype xsd:string ;
 	sh:description "The name of a key across aggregates, as declared in `unique_keys`." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -322,11 +316,19 @@ _:c14n38 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:keyName .
-_:c14n39 sh:description "A principal that committed a later version of the graph." ;
-	sh:name "Contributor" ;
+_:c14n38 sh:description "The IRIs of the class the pointer ranges over and of its concrete subclasses." ;
+	sh:minCount 1 ;
+	sh:name "Whole classes" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
-	sh:path dcterms:contributor .
+	sh:path rp:wholeClass .
+_:c14n39 sh:datatype xsd:string ;
+	sh:description "Text saying what a draft step still needs from the developer; a step that has it does not load." ;
+	sh:maxCount 1 ;
+	sh:name "Unresolved" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 4 ;
+	sh:path rp:unresolved .
 _:c14n4 sh:description "The IRI of a named graph." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -334,49 +336,42 @@ _:c14n4 sh:description "The IRI of a named graph." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path rp:graph .
-_:c14n40 sh:description "The IRIs of the class the pointer ranges over and of its concrete subclasses." ;
-	sh:minCount 1 ;
-	sh:name "Whole classes" ;
+_:c14n40 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n41 sh:description "A principal that committed a later version of the graph." ;
+	sh:name "Contributor" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
-	sh:path rp:wholeClass .
-_:c14n41 sh:datatype xsd:string ;
-	sh:description "Text saying what a draft step still needs from the developer; a step that has it does not load." ;
-	sh:maxCount 1 ;
-	sh:name "Unresolved" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 4 ;
-	sh:path rp:unresolved .
-_:c14n42 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n43 sh:description "The IRIs of the dependent class and of its concrete subclasses." ;
+	sh:path dcterms:contributor ;
+	rp:references prov:Agent .
+_:c14n42 sh:description "The IRIs of the dependent class and of its concrete subclasses." ;
 	sh:minCount 1 ;
 	sh:name "Part classes" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path rp:partClass .
-_:c14n44 sh:datatype xsd:dateTime ;
+_:c14n43 sh:datatype xsd:dateTime ;
 	sh:description "The time the graph was last committed." ;
 	sh:maxCount 1 ;
 	sh:name "Modified" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path dcterms:modified .
-_:c14n45 sh:datatype xsd:dateTime ;
+_:c14n44 sh:datatype xsd:dateTime ;
 	sh:description "The time the graph was first committed." ;
 	sh:maxCount 1 ;
 	sh:name "Created" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path dcterms:created .
-_:c14n46 sh:description "The IRI of the class of the aggregate roots the key governs; a root of a subclass is its own scope." ;
+_:c14n45 sh:description "The IRI of the class of the aggregate roots the key governs; a root of a subclass is its own scope." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Root class" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path rp:rootClass .
-_:c14n47 sh:datatype xsd:string ;
+_:c14n46 sh:datatype xsd:string ;
 	sh:description "The version of the schema that the data follows before the migration." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -384,7 +379,7 @@ _:c14n47 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:fromVersion .
-_:c14n48 sh:datatype xsd:string ;
+_:c14n47 sh:datatype xsd:string ;
 	sh:description "The role name a grant names before the migration." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -392,6 +387,13 @@ _:c14n48 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:fromRole .
+_:c14n48 sh:description "The principal that first committed the graph." ;
+	sh:maxCount 1 ;
+	sh:name "Creator" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 2 ;
+	sh:path dcterms:creator ;
+	rp:references prov:Agent .
 _:c14n49 sh:description "The kind of graph a registry entry names." ;
 	sh:in _:c14n2 ;
 	sh:maxCount 1 ;

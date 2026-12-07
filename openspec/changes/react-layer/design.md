@@ -159,7 +159,7 @@ journey; a component test proves "elsewhere".
 | S4 approve only while open, if assigned | `s4_decide.feature`: assign, move, assigned vs unassigned, none after accepted | assignee condition: B5's features | none |
 | S5 live status, text search | `s5_live.feature`: live update, `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
 | S6 history, export | `s6_history.feature` | dump and restore: B6, B7 | cross-document audit: B9; provenance read: B12 (F-P5-012) |
-| S7 assistant | none: no screen | B8's MCP tests | none |
+| S7 assistant | none: no screen | none in this change (DD-1) | B8's MCP tests: checked when B8 lands (open issue) |
 | S8 add a field | none | the page picks up a new property: component test TC-2.3-7; migration: `rp-schema-migrations` tests; shapes served at run time: DEC-6, loaded by the S1 journey | a journey over a second model version (todo) |
 
 `evidence/story-ledger.md` holds it as delivered, with each step's test id or EPIC and its bespoke
@@ -293,4 +293,89 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
 
 ## Delivery decisions
 
-None yet.
+- **DD-1 Stage 3 no longer waits for B8; S7 waits for B8 instead** (owner, 2026-12-06). The owner
+  re-prioritised the backlog: the React layer (B11) and model extension stage 1 come before MCP
+  (B8) and gated SPARQL/GraphQL (B9), which move to the end. On the coordinator's recommendation
+  the owner decided: "reprioritisation makes sense". So task 3.0 confirms B3 only, not B8; story
+  S7 (the assistant over MCP) is no longer "proved elsewhere" by B8's tests at stage 3's close but
+  "waits" for B8 (DEC-9), and is checked when B8 lands (an open issue in tasks.md). This replaces
+  the proposal's "Stage 3: … B8 delivered" and "after B8" in its Dependencies and position.
+- **DD-2 Stage 1's drift, read at task 1.0** (RISK-2; `develop` at `f3e195f61`). B10 stage 3,
+  B7 stage 1 and B6 stage 3 are on `develop`; B7's key `typescript-client` is there (`config.py:159`
+  `_refuse_client_owner`, `extensions/typescript.py:66` `CLIENT_MODULE`, `:350`
+  `reserved_modules`, `steps.py:267` `_write_typescript`). Folded into D-1 to D-3 and D-10:
+  - **There is no `FORM_TERMS` table.** B10 delivered the terms in
+    `rdf_persistence_generation/form_terms.py` (`SHUI`, `READ_ONLY`, `EDITOR`, `VIEWER`; the editor
+    and viewer names are the generator model's enums `FormEditor` and `FormViewer`, each value's
+    `meaning` its term) and writes the hints in `extensions/form_hints.py` `add_form_hints`, tested
+    in `tests/generator/unit/test_ext_form_hints.py` with the golden
+    `tests/fixtures/library/golden/form_hints/hints.ttl`. Wherever the PLAN says "a `FORM_TERMS`
+    row", read: a constant in `form_terms.py` (task 1.3: `REFERENCES`, `rp:references`), the triple
+    written in `add_form_hints`, its tests in `test_ext_form_hints.py`; "the `FORM_TERMS` IRIs"
+    (1.4's `HINT_IRIS`, TC-2.2-6) are those of `form_terms.py` and the two enums.
+  - D-3's line numbers: `is_held` is `schema_structure.py:515`, `is_internal` `:189`; "follows a
+    workflow" is `schema_structure.py:78` `workflow_name_of(view, class)`, which
+    `Workflows._by_class` already uses (`workflows.py:426`), a `READING` module the generator may
+    call.
+  - D-1 holds: `route_assembly.py` `add_context_route` and `build_router(kit, declined_moves)`; B6
+    stage 4 adds route modules there next (rebase onto it). The golden OpenAPI document is
+    refreshed by `make refresh-served-golden` (`Makefile:173`, which also rewrites the TypeScript
+    golden), not `Makefile:160`. The toy's workflow (`domain/generated/workflows/review.workflow.yaml`)
+    has the keys `id`, `workflow_name`, `workflow_states`, `initial_state`, `workflow_transitions`
+    (`from_state`, `to_state`, `transition_roles`, `comment_required`); `Workflow` also has
+    `assignable` and a transition `clears_assignees`, unset in the toy (TC-1.1-8 pins what the
+    body serialises).
+  - D-10's walkers: also `tests/unit/package/test_no_old_module_paths.py:286` (every `*.py` under
+    `tests/`); the line numbers moved (`test_timeouts.py:148`, `test_no_cross_test_imports.py:62`,
+    `test_library_tests_stay_apart.py:86`, `test_markers.py:41`, `docs/tools/check_docs.py:62`).
+    The toy copy of `tests/generator/feature/toy_run.py` already ignores `web`. B7's
+    `tests/client/tsconfig.json` includes `web/src/domain/generated/**/*.ts`, so the exclude of
+    `rp_react` stays needed.
+  - `tests/unit/api/test_api_faces.py` pins the signatures of `build_router` (`:244`) and
+    `install_service`: task 1.1 updates their faces for `publish_behaviour`.
+- **DD-3 An adversarial tester after task 1.2** (developer, 2026-12-06). GitNexus rates
+  `config.py` `_toml_entries`, which 1.2 extends with `_refuse_react_owner`, HIGH: it is on every
+  `rp-generate` run and every pytest session's freshness check (1 direct caller, 13 reached). The
+  developer accepted the edit with an adversarial tester right after 1.2 (tests only: entries,
+  flags and TOML shapes around the two keys). `build_router` was not in the index yet (B6 stage 3
+  added it); its callers by text search are `install_service` (LOW) and two unit tests.
+- **DD-4 Stage 1's review: three Critical, the rest under the floor** (lead, 2026-12-06). Five
+  single lenses (risk recorded) found no Critical by their own rating; the lead raised three:
+  - F1 (L1 W1): with `publish_behaviour=False` the OpenAPI document still describes
+    `ServedWorkflows`; the rp-service-api requirement says "describe neither". Fixed.
+  - F2 (L2 S3): TC-1.1-2 passed on an empty `review` workflow. Fixed with the `Book` row and
+    non-empty states and transitions.
+  - F3 (L2 W1): `reference/http-api.adoc` said every route but the context needs a token. Fixed,
+    with the two routes and `publish_behaviour`.
+
+  The first full gate then failed five repository checks (module ceilings, the shape snapshot,
+  the model guard on the `rp_react` templates, an rdflib short format name, the pins test in the
+  library's pyramid); one fixer cleared them, moving `test_react_pins.py` to `tests/generator/unit/`.
+
+  The stage checker found the rp-generation tests traced to requirements only, TC-1.1-2 blind to
+  a missing class, and `form-hints.adoc`'s `:page-checked:` unmoved. The developer accepted the
+  lead's recommendation of one small fix (2026-12-07): scenario markers on six tests, TC-1.1-2
+  over every served class, the date moved.
+
+  Under the floor (one line each, not fixed in this stage):
+  - L2 W2: `generation.adoc`, `howto/generate.adoc` and `reference/typescript.adoc` say nothing of
+    `react-layer` or the reserved `rp_react`; owed to task 3.7 (the docs).
+  - L4 W1: `shapes.ts` `readField` (~65 lines) mixes key, hints, constraints and kind, and ends in a
+    double cast; split it when stage 2 touches the reader.
+  - L4 W2: `add_workflows_route` builds and registers in one function (~37 lines).
+  - L5 W1: the Makefile's `REACT_TEMPLATES` variable is unused (`react-copy` calls `react_files()`).
+  - L5 W2: the `node_modules` skip is written three ways (`tests/conftest.py`, `check_docs.py`,
+    `test_technical_split.py` `SKIPPED_PARTS`).
+  - L1 S1: `workflows.json` lists every workflow, `followed_by` only served classes; accepted:
+    workflows are public by design (RISK-7).
+  - L1 S2: `shapes.ts` passes `sh:pattern` through raw and lets an n3 parse error escape unwrapped;
+    stage 2's form compiles the pattern inside a `try` and wraps the parse error in `ShapeError`.
+  - L2 S4 to S6: TC-1.4-1's order check is self-referential; the `rp:references` fallback to a raw
+    IRI is untested; an expanded `@prefix: true` term is read as a plain term.
+  - L3 S1, L5 S4: `WORKFLOWS_FILE` lives beside the routes, not in `core.services.artifacts` (a
+    manifest input); the namespaces in `shapes.ts` copy `form_terms.py` with no test tying them.
+  - L4 S1 to S8, L5 S3, S5, S6: naming, constants and signature suggestions (keyword-only
+    `publish_behaviour`, a datatype table, `pickKey`'s mixed return).
+  - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
+    (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
+    no seam for its templates folder (no speculative parameter).

@@ -1,7 +1,7 @@
 = The form hints of the shapes
 :description: The hints the generated SHACL shapes carry for a form (group, read-only, editor, viewer), the table of terms, how to ask for them in the LinkML schema, and the rule that checks them.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _Which form hints do the generated shapes carry, and how do I ask for an editor?_
 
@@ -23,7 +23,8 @@ holds.
 |===
 |Hint |When |Triples
 |group |The slot has `slot_group: g` and the slot `g` is `is_grouping_slot: true` |`<prop> sh:group <G>`; once per group, `<G> a sh:PropertyGroup ; rdfs:label <title of g, else its name> ; sh:order <rank of g>` (no `sh:order` when `g` has no `rank`)
-|read-only |The slot is derived (a write transformer fills it) or is annotated `toolkit_filled: true` |`<prop> shui:readOnly true`
+|read-only |The slot is derived (a write transformer fills it), is annotated `toolkit_filled: true` or `internal: true`, or is the state slot (`workflow_status`) or the assignee slot (`assigned_to`) of a class under a workflow: the class or an `is_a` ancestor carries the `workflow` annotation, and the `UnderWorkflow` mixin alone does not count |`<prop> shui:readOnly true`
+|reference |The slot's range is a class and the slot is neither `owned: true` nor inlined: the value is the IRI of another aggregate |`<prop> rp:references <IRI of the range class>`
 |editor |The slot is annotated `rp_editor: <name>` |`<prop> shui:editor <term of name>`
 |viewer |The slot is annotated `rp_viewer: <name>` |`<prop> shui:viewer <term of name>`
 |===
@@ -42,7 +43,7 @@ namespace `https://example.org/ns/library#`, the group `identity` is
 [#terms]
 == The terms
 
-The three predicates are constants of `rdf_persistence_generation/form_terms.py`; the editor and
+The four predicates are constants of `rdf_persistence_generation/form_terms.py`; the editor and
 viewer names are the enums `FormEditor` and `FormViewer` of the generator's model
 (`rdf_persistence_generation/model/rp_generation.yaml`), each value with its term as `meaning`. This
 page copies them.
@@ -51,6 +52,7 @@ page copies them.
 |===
 |Hint |Predicate
 |read-only |`shui:readOnly`
+|reference |`rp:references` (the toolkit's namespace `https://meaningfy.ws/ns/rdf-persistence#`; not a term of the draft)
 |editor |`shui:editor`
 |viewer |`shui:viewer`
 |===
@@ -94,6 +96,15 @@ The names an `rp_viewer` may take, and the term each gives:
 |`literal` |`shui:LiteralViewer`
 |`valueTable` |`shui:ValueTableViewer`
 |===
+
+[#contract]
+== What a consumer of the shapes receives
+
+A form builder (the typed client, the React layer) reads the hints above from each property shape.
+A reference is `sh:nodeKind sh:IRI` with `rp:references` naming the target class. It
+carries no `sh:class`: that would validate, and would refuse a write whose target lives in another
+graph. An earlier version of this contract listed `sh:class` for a reference; the shapes never
+carried it, and `rp:references` is what a reader uses instead (react-layer RISK-13).
 
 [#source]
 == The source, and a draft term that changes

@@ -274,12 +274,16 @@ BUILD_ROUTER_FACE = {
             ("kit", P, REQ),
             ("declined_moves", P, "frozenset()"),
             ("declined_routes", P, "frozenset()"),
+            ("publish_behaviour", P, "True"),
         ),
     ),
 }
 
 INSTALL_OPENAPI_FACE = {
-    "install_openapi": ("method", (("app", P, REQ), ("kit", P, REQ))),
+    "install_openapi": (
+        "method",
+        (("app", P, REQ), ("kit", P, REQ), ("publish_behaviour", P, "True")),
+    ),
 }
 
 INSTALL_SERVICE_FACE = {
@@ -295,6 +299,7 @@ INSTALL_SERVICE_FACE = {
             ("refusal_problems", K, "()"),
             ("declined_moves", K, "()"),
             ("declined_routes", K, "()"),
+            ("publish_behaviour", K, "True"),
         ),
     ),
 }

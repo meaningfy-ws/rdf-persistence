@@ -32,7 +32,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/collaboration.py": 337,
     "rdf_persistence/collaboration/services/discussion.py": 304,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4
     "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
-    "rdf_persistence/collaboration/services/workflows.py": 454,
+    "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
     "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
@@ -53,9 +53,9 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/components.py": 321,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components)
-    "rdf_persistence_generation/extensions/typescript.py": 607,  # +13 typed-ts-client stage 1 (the client file, the one-value literal)
+    "rdf_persistence_generation/extensions/typescript.py": 637,  # +30 react-layer stage 1; +13 typed-ts-client stage 1 (the client file, the one-value literal)
     "rdf_persistence_generation/lock.py": 321,
-    "rdf_persistence_generation/steps.py": 336,  # +17 generator-boundary stage 2: the policy step; +2 typed-ts-client stage 1 (the client file)
+    "rdf_persistence_generation/steps.py": 338,  # +2 react-layer stage 1; +17 generator-boundary stage 2: the policy step; +2 typed-ts-client stage 1 (the client file)
 }
 EXEMPT: Final[Mapping[str, str]] = {
     "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",

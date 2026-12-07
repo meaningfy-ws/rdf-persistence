@@ -84,6 +84,11 @@ def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
     [
         ("examples/toy-library/app.py", True),
         ("examples/toy-library/.venv/lib/site.py", False),
+        ("tests/fixtures/library/web/src/App.tsx", True),
+        ("tests/fixtures/library/web/src/types.ts", True),
+        ("tests/fixtures/library/web/node_modules/x.py", False),
+        ("tests/fixtures/library/web/node_modules/pkg/index.ts", False),
+        ("tests/fixtures/library/web/node_modules/pkg/package.json", False),
     ],
 )
 def test_code_files_scans_the_examples_but_not_their_virtualenv(

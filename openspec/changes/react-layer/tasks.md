@@ -47,7 +47,7 @@ No test is removed and no assertion is dropped.
 - [x] 0.1 EPIC and PLAN written, the PLAN attacked and gated, logged in
   [evidence/clarity-gate.md](evidence/clarity-gate.md) (planner, 2026-12-05). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 The developer answers Q-B11-1 to Q-B11-6 (lead); the planner folds each answer other
+- [x] 0.2 The developer answers Q-B11-1 to Q-B11-6 (lead); the planner folds each answer other
   than (a) into the DEC, D-n and tasks it names; the developer signs off the scenarios in `specs/`,
   recorded in `evidence/clarity-gate.md` before stage 1 is briefed.
 
@@ -56,7 +56,7 @@ No test is removed and no assertion is dropped.
 Wave A: 1.0. Wave B: 1.1, then 1.2, then 1.3 (each a manifest input, one after another). Wave C: 1.4.
 Wave D: 1.5.
 
-- [ ] 1.0 Stage start (lead): confirm B10 stage 3, B7 stage 1 and B6 stage 3 are on `develop`; read
+- [x] 1.0 Stage start (lead): confirm B10 stage 3, B7 stage 1 and B6 stage 3 are on `develop`; read
   `FORM_TERMS` (`extensions/shacl.py`), `rp_client.ts`'s exports, `_refuse_client_owner`,
   `CLIENT_MODULE`, `route_assembly.py` (`add_context_route`, `build_router`), `component_roots`;
   grep every `rglob` over `tests/` for task 1.4's neighbours list; fold drift into D-1 to D-3 and D-10
@@ -64,7 +64,7 @@ Wave D: 1.5.
   `_write_typescript`, `_toml_entries` and the SHACL step's entry. Accept: facts hold or are folded
   in; a HIGH or CRITICAL impact goes to the developer.
 
-- [ ] 1.1 The two routes ([D-1](design.md#d-1), DEC-5). Layer: library (entrypoint, collaboration
+- [x] 1.1 The two routes ([D-1](design.md#d-1), DEC-5). Layer: library (entrypoint, collaboration
   service, toolkit schema). Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`ServedWorkflows`, `ServedWorkflowClass`); `openapi_components.py` (`component_roots`);
   `collaboration/services/workflows.py` (`Workflows.followed`); `api/entrypoints/route_assembly.py`
@@ -108,7 +108,7 @@ Wave D: 1.5.
   | TC-1.1-8 | the keys of the `/workflows.json` body, at every level | exactly a set literal in the test: top `{workflows, followed_by}`; a row `{class_name, workflow_name, moves_served}`; a workflow and a transition the keys the toy's delivered workflow has (task 1.0 reads them); a slot added to `Workflow` fails it naming the key |
   | TC-1.1-9 | the toy installed with `publish_behaviour=False` | `/shapes.ttl` and `/workflows.json` answer 404 and are absent from the OpenAPI document; `/context.jsonld` still answers |
 
-- [ ] 1.2 The key and the step ([D-2](design.md#d-2), DEC-2, DEC-12). Needs B7's key on `develop`.
+- [x] 1.2 The key and the step ([D-2](design.md#d-2), DEC-2, DEC-12). Needs B7's key on `develop`.
   Layer: generator (config, TypeScript step). Files: `model/rp_generation.yaml` (`react_layer`),
   `config.py` (`_refuse_react_owner`), `extensions/typescript.py` (`REACT_MODULE`,
   `REACT_LAYER_PINS`, the reserved name), `steps.py` (`_write_typescript` writes `rp_react/`), new
@@ -137,7 +137,7 @@ Wave D: 1.5.
   | TC-1.2-5 | a schema module named `rp_react` | the "reserved by the served types" failure naming it |
   | TC-1.2-6 | the domain `index.ts` of TC-1.2-1 | does not name `rp_react` |
 
-- [ ] 1.3 The reference and read-only hints ([D-3](design.md#d-3), DEC-13, DEC-14). Layer:
+- [x] 1.3 The reference and read-only hints ([D-3](design.md#d-3), DEC-13, DEC-14). Layer:
   generator (SHACL step). Files: `extensions/shacl.py` (the `references` row of `FORM_TERMS`; the
   triple for a slot whose range is a class and that `is_held` says is not held; the read-only hint
   for `is_internal` slots and for the state and assignee slots of a class under a workflow), B10's
@@ -163,14 +163,14 @@ Wave D: 1.5.
   | TC-1.3-5 | `Book`'s `workflow_status` and `assigned_to`, and an `internal` slot of the toy | each has the read-only hint |
   | TC-1.3-6 | a fixture schema: class A with the `UnderWorkflow` mixin and no `workflow` annotation; class B `is_a` a class annotated `workflow` | A's state and assignee slots: no read-only hint from this rule; B's: the hint |
 
-- [ ] 1.4 The web project and the reader ([D-3](design.md#d-3), [D-10](design.md#d-10), DEC-1,
+- [x] 1.4 The web project and the reader ([D-3](design.md#d-3), [D-10](design.md#d-10), DEC-1,
   DEC-10). Layer: generator template, tests, tooling. Files: `tests/fixtures/library/pyproject.toml`
   (the domain entry gains `react-layer = true`; the lead runs `make generate`); new
   `templates/typescript/rp_react/shapes.ts`; new `tests/fixtures/library/web/{package.json,
   package-lock.json, tsconfig.json, vite.config.ts, index.html}`; `.gitignore` (the three of this task's spec);
   `tests/fixtures/library/web/src/layer-tests/shapes.test.ts` (new); new
   `tests/integration/client/test_react_layer.py` (`test_the_component_tests_pass`, the Node guard);
-  new `tests/unit/tooling/test_react_pins.py`; `Makefile` (`web-deps`, `typecheck-web` in
+  new `tests/generator/unit/test_react_pins.py` (moved from `tests/unit/tooling/`, DD-4); `Makefile` (`web-deps`, `typecheck-web` in
   `check-types`, `react-copy`); the rows of "Tests moved or rewritten" marked (1.4): the TypeScript
   golden globs, B7's tsconfig, the `node_modules` skips and `.ts`/`.tsx` in `check_docs.py`. Own
   worktree. Test first: TC-1.4-1 red. Accept: table green; `make
@@ -230,7 +230,7 @@ Wave D: 1.5.
   | TC-1.4-12 | the two locks (`tests/client/` and the web project) made to differ in `openapi-fetch`, then `openapi-typescript`, then `typescript` | `test_react_pins.py` fails each time naming the package and both versions (edits undone) |
   | TC-1.4-13 | a `node_modules/x.py` holding a test-like function under `tests/fixtures/library/web/` (temporary) | the four tooling walkers and `check_docs.py` ignore it (file removed) |
 
-- [ ] 1.5 Stage close (lead): `make check-all`; scenario-map rows for 1.1 to 1.4; CHANGELOG
+- [x] 1.5 Stage close (lead): `make check-all`; scenario-map rows for 1.1 to 1.4; CHANGELOG
   `[Unreleased]` (the two routes, the key, the hint; the one regeneration of a consumer's
   `paths.ts`, RISK-10); PR.
 
@@ -410,7 +410,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
 Wave A: 3.0. Wave B: 3.1. Wave C: 3.2. Wave D: 3.3, 3.4, 3.5 in parallel (separate feature and page
 files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3.6, 3.7. Wave F: 3.8.
 
-- [ ] 3.0 Stage start (lead): confirm B3 and B8 on `develop`; read the toy's delivered policy and
+- [ ] 3.0 Stage start (lead): confirm B3 on `develop` (B8 is not awaited, DD-1); read the toy's delivered policy and
   review workflow (RISK-9: a `reviewer` with `relation: assignee`, the edges naming it), the comment
   role (`annotate`), the lane names B3 left; fold into D-10 to D-12; if the review workflow has no
   edge naming `reviewer`, add `reviewer` to its two `in_review` edges (additive), run `make
@@ -527,11 +527,19 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 ## Open issues (R-0012)
 
 - [x] Q-B11-1 to Q-B11-6: answered (a) each by the developer, 2026-12-05 (`inputs/qa.md`).
-- [ ] The scenario sign-off (task 0.2). Why: build waits for the developer's reading of `specs/`.
+- [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06
+  (`evidence/clarity-gate.md`).
 - [ ] Structured per-field problems (a `violations` list on a 422). Why: the form shows the
   server's refusal as one string (proposal Rabbit-holes, error-matrix row 14).
-- [ ] B10's contract row promises `sh:class` (RISK-13): task 1.3's PR corrects it. Why: a later
-  EPIC would plan on a constraint the shapes do not carry.
+- [x] B10's contract row promises `sh:class` (RISK-13): corrected by task 1.3 on
+  `reference/form-hints.adoc` (`#contract`), since `generator-boundary` is archived.
+- [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
+  in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
+  freshness check; a fix belongs to the generator's check, outside this change.
+- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and `sh:pattern` safety
+  in stage 2; the `react-layer` and `rp_react` docs in task 3.7. Why: kept out of stage 1's fix pass.
+- [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
+  and TC-1.1-2 asserting every served class under `review` (DD-4, checker): fixed in stage 1.
 - [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
   forms (inputs/generic-share.md).
 - [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a
@@ -539,11 +547,14 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] Comment audience and references in the Discussion panel. Why: left out (D-9).
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
+- [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
+  "proved elsewhere" (DD-1). Why: the owner put B8 after this change (2026-12-06), so the story
+  is owed to B8 and checked when B8 lands.
 - [ ] The tutorial on the layer (B17, G2). Why: the tutorial example is not the attempt (DEC-8).
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.0 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

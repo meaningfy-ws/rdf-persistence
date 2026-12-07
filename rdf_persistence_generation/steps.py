@@ -280,6 +280,8 @@ def _write_typescript(run: Run) -> None:
     if run.target.typescript_client:
         files = [*files, typescript.client_file()]
     stage(run, folder, files)
+    if run.target.react_layer:
+        stage(run, folder / typescript.REACT_MODULE, typescript.react_files())
 
 
 def _diagrams_folder(run: Run) -> Path | None:

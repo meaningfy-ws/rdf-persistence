@@ -2,7 +2,7 @@
 import type { Action, Grant, Prohibition } from "./rp_access";
 import type { Comment } from "./rp_discussion";
 import type { TenantState } from "./rp_tenancy";
-import type { Assignment, Transition } from "./rp_workflow";
+import type { Assignment, Transition, Workflow } from "./rp_workflow";
 
 /** The ways an id is drawn. */
 export type IdKind =
@@ -865,4 +865,22 @@ export interface ProblemKind {
   title: string;
   /** The HTTP status code of the answer. */
   status: number;
+}
+
+/** A served root class that follows a workflow, with the workflow's name. */
+export interface ServedWorkflowClass {
+  /** The name of the schema class. */
+  class_name: string;
+  /** The name the workflow goes by, which the workflow annotation of a class refers to. */
+  workflow_name: string;
+  /** Whether the route that moves an aggregate of the class between states is mounted; false when the service declined it for the class. */
+  moves_served: boolean;
+}
+
+/** The workflows of the service, as the files define them, and the served root classes that follow each, sorted by class name; published at ``workflows.json`` beside the context. */
+export interface ServedWorkflows {
+  /** The workflows of the service, one per name. */
+  workflows?: Workflow[];
+  /** The served root classes that follow a workflow, sorted by class name. */
+  followed_by?: ServedWorkflowClass[];
 }

@@ -8,6 +8,7 @@ import pytest
 from rdf_persistence_generation import config
 from rdf_persistence_generation.cli import main
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
+from tests.toy_copy import toy_ignore
 
 from .golden import ROOT_SCHEMA, TOY, Breaker
 
@@ -16,9 +17,7 @@ from .golden import ROOT_SCHEMA, TOY, Breaker
 def toy_copy(tmp_path: Path) -> Path:
     """The toy library copied to ``tmp_path``; returns the folder."""
     folder = tmp_path / "library"
-    shutil.copytree(
-        TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated", "golden")
-    )
+    shutil.copytree(TOY, folder, ignore=toy_ignore("__pycache__", "generated", "golden"))
     return folder
 
 
@@ -94,6 +93,6 @@ def derived_toy(break_toy: Breaker) -> Path:
 def generated_toy(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The toy library generated once per session by ``rp-generate``; read-only, returns its output folder."""
     folder = tmp_path_factory.mktemp("toy") / "library"
-    shutil.copytree(TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated"))
+    shutil.copytree(TOY, folder, ignore=toy_ignore("__pycache__", "generated"))
     assert main(["--project", str(folder / "pyproject.toml")]) == 0, "the toy must generate"
     return folder / "domain" / "generated"

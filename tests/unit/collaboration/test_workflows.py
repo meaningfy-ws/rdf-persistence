@@ -500,3 +500,20 @@ def test_workflow_of_names_the_one_workflow_or_refuses(types, with_workflows, re
             workflow_of(workflows, ROOT, graph)
     else:
         assert workflow_of(workflows, ROOT, graph).workflow_name == "review", "the one workflow"
+
+
+@pytest.mark.spec("rp-service-api", "The behaviour data is published", "the workflows are read")
+def test_followed_gives_each_class_with_its_workflow_sorted_by_class_name(tmp_path):  # TC-1.1-5
+    folder = copy_schema(tmp_path)
+    edit(
+        folder,
+        "books.yaml",
+        "      rp_path: magazines\n      database: tenant\n",
+        "      rp_path: magazines\n      database: tenant\n      workflow: review\n",
+    )
+    view = load_schema(folder / TOY_SCHEMA.name)
+    found = Workflows([review()], view, RULES).followed()
+    assert [name for name, _ in found] == ["Book", "Magazine", "SpecialIssue"], (
+        "the annotated classes and the one that inherits, sorted"
+    )
+    assert {w.workflow_name for _, w in found} == {"review"}, "each with its workflow"

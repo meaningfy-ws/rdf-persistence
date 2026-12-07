@@ -38,7 +38,9 @@ def text(staged: Path, module: str) -> str:
 
 
 def test_the_output_equals_the_committed_tree(rendered: Path) -> None:
-    assert_matches_toy(rendered, "web/src/domain/generated/*.ts")
+    assert_matches_toy(
+        rendered, "web/src/domain/generated/*.ts", "web/src/domain/generated/rp_react/*"
+    )
 
 
 def test_every_module_has_a_file_and_the_index_exports_them(staged: Path) -> None:
@@ -111,7 +113,7 @@ def test_a_slot_fixed_to_one_value_is_that_literal(
 
 
 def test_an_internal_slot_is_skipped(staged: Path) -> None:
-    files = {p.name: p.read_text(encoding="utf-8") for p in staged.iterdir()}
+    files = {p.name: p.read_text(encoding="utf-8") for p in staged.iterdir() if p.is_file()}
     assert not [name for name, body in files.items() if "file_key" in body], "file_key is internal"
     assert "file_name?: string;" in files["scans.ts"], "the other file slots stay"
 
@@ -125,8 +127,9 @@ def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
 @pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(TYPESCRIPT_STEP, tmp_path) / str(TOY_TARGET.typescript)
-    first = {p.name: p.read_bytes() for p in staged.iterdir()}
-    assert first == {p.name: p.read_bytes() for p in again.iterdir()}, "two runs differ"
+    first = {p.relative_to(staged): p.read_bytes() for p in staged.rglob("*") if p.is_file()}
+    second = {p.relative_to(again): p.read_bytes() for p in again.rglob("*") if p.is_file()}
+    assert first == second, "two runs differ"
 
 
 @pytest.mark.spec(
@@ -170,7 +173,10 @@ def test_the_index_exports_the_service_types_once(staged: Path) -> None:
     assert index.count('export * from "./rp_service";') == 1, "the index exports rp_service once"
 
 
-def test_the_toy_typescript_equals_the_golden_files(rendered: Path) -> None:  # TC-07
+def test_the_toy_typescript_equals_the_golden_files(tmp_path: Path) -> None:  # TC-07
+    # The golden holds the service's modules; the React layer's copy is checked against the committed tree.
+    plain = TOY_TARGET.model_copy(update={"react_layer": False})
+    rendered = run_toy(TYPESCRIPT_STEP, tmp_path, plain)
     assert_matches_golden("served_typescript", rendered / str(TOY_TARGET.typescript))
 
 

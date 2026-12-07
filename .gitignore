@@ -286,6 +286,11 @@ tests/client/gen
 tests/client/paths.ts
 tests/client/types/conformance.gen.ts
 
+# The toy's web project (react-layer D-3)
+tests/fixtures/library/web/node_modules/
+tests/fixtures/library/web/dist/
+tests/fixtures/library/web/src/api/paths.ts
+
 # mutmut work folder (left behind by `make mutation`)
 mutants/
 

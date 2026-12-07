@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import under_node_modules
+
 pytestmark = pytest.mark.spec(
     "rp-generation",
     "The generator is a sibling package installed with the library",
@@ -47,6 +49,7 @@ def files_to_scan() -> list[Path]:
             for p in (ROOT / folder).rglob("*")
             if p.is_file()
             and "__pycache__" not in p.parts
+            and not under_node_modules(p.relative_to(ROOT))
             and p.suffix not in {".pyc", ".png", ".svg", ".whl"}
             and p.relative_to(ROOT).as_posix() != MIGRATION_NOTE
             and not p.relative_to(ROOT).as_posix().startswith(BUILT_SITE + "/")

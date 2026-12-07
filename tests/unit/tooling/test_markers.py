@@ -6,7 +6,12 @@ from types import SimpleNamespace
 import pytest
 
 from tests import conftest
-from tests.conftest import TESTS_ROOT_DIR, markers_for_path, pytest_collection_modifyitems
+from tests.conftest import (
+    TESTS_ROOT_DIR,
+    markers_for_path,
+    pytest_collection_modifyitems,
+    under_node_modules,
+)
 
 pytestmark = pytest.mark.spec("rp-developer-checks", confidence="medium")
 
@@ -36,14 +41,39 @@ def test_directory_row_gives_every_marker(directory: str, expected: set[str]) ->
 
 @pytest.mark.spec("rp-developer-checks", confidence="low")
 def test_every_test_file_has_a_row_in_the_path_table() -> None:
-    unmarked = sorted(
-        path.relative_to(TESTS_ROOT_DIR).as_posix()
-        for path in TESTS_ROOT_DIR.rglob("test_*.py")
-        if not markers_for_path(path.as_posix())
-    )
+    unmarked = unmarked_test_files(TESTS_ROOT_DIR)
     assert unmarked == [], (
         f"test files with no row in _MARKERS_BY_DIR (tests/conftest.py): {unmarked}"
     )
+
+
+def unmarked_test_files(root: Path) -> list[str]:
+    """The ``test_*.py`` files below ``root`` that get no marker, a ``node_modules`` folder left out."""
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("test_*.py")
+        if not under_node_modules(path.relative_to(root)) and not markers_for_path(path.as_posix())
+    )
+
+
+@pytest.mark.spec("rp-developer-checks", confidence="low")
+@pytest.mark.parametrize(
+    ("relative", "expected"),
+    [
+        ("outside/test_x.py", ["outside/test_x.py"]),
+        ("fixtures/library/web/node_modules/test_x.py", []),
+    ],
+    ids=["a-test-file-is-read", "node_modules-is-skipped"],
+)
+def test_the_marker_walk_skips_node_modules(
+    tmp_path: Path, relative: str, expected: list[str]
+) -> None:
+    """TC-1.4-13: a test-like file under ``node_modules`` is not read."""
+    planted = tmp_path / relative
+    planted.parent.mkdir(parents=True)
+    planted.write_text("def test_a():\n    pass\n")
+
+    assert unmarked_test_files(tmp_path) == expected, f"{relative}: found {expected}"
 
 
 def test_path_outside_the_table_gets_no_marker() -> None:

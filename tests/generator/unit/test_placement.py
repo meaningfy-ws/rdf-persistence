@@ -30,6 +30,12 @@ def test_typescript_goes_to_the_declared_folder_and_nowhere_else(tmp_path: Path)
     declared = {
         f"{t.typescript}/" for t in read_targets(project / "pyproject.toml") if t.typescript
     }
+    # react-layer D-2: the React layer is copied into an `rp_react/` folder inside the declared one
+    declared |= {
+        f"{t.typescript}/rp_react/"
+        for t in read_targets(project / "pyproject.toml")
+        if t.react_layer
+    }
     typescript = {f for f in _files(project) if f.endswith(".ts")}
     assert typescript, "no TypeScript was written"
     assert all(f.rpartition("/")[0] + "/" in declared for f in typescript), (

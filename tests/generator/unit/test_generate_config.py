@@ -463,6 +463,7 @@ BEFORE_THE_KEY = {
             "typescript": "web/src/domain/generated",
             "toolkit_typescript": True,
             "typescript_client": True,  # typed-ts-client G-10: task 1.4a set the key on the toy
+            "react_layer": True,  # react-layer D-2: the toy opts in to the React layer
             "diagrams": "domain/generated/diagrams",
             "docs": "domain/generated/docs",
             "migrations": "migrations",

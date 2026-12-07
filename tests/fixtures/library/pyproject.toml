@@ -8,6 +8,8 @@ typescript = "web/src/domain/generated"
 toolkit-typescript = true
 # The same folder gains rp_client.ts, the typed client runtime (typed-ts-client D-2).
 typescript-client = true
+# The React layer, copied into web/src/domain/generated/rp_react/ (react-layer D-2).
+react-layer = true
 diagrams = "domain/generated/diagrams"
 docs = "domain/generated/docs"
 migrations = "migrations"

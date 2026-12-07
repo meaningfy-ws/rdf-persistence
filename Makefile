@@ -215,7 +215,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts client-deps typecheck-client test-client check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts client-deps typecheck-client web-deps typecheck-web react-copy test-client check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -274,7 +274,30 @@ typecheck-client: client-deps ## Run tsc --noEmit on the toy's rp_client.ts, the
 	@ npx --prefix $(CLIENT_DIR) tsc -p $(CLIENT_DIR)/tsconfig.json --noEmit
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Typed client type checks passed$(END_BUILD_PRINT)"
 
-test-client: client-deps ## Run the typed client's tests against the toy service (needs Node 20)
+WEB_DIR = tests/fixtures/library/web
+REACT_TEMPLATES = rdf_persistence_generation/templates/typescript/rp_react
+REACT_COPY = $(WEB_DIR)/src/domain/generated/rp_react
+
+# The Node dependencies of the toy's web project (the React layer's tests), installed from the lock only when the lock is newer.
+$(WEB_DIR)/node_modules/.package-lock.json: $(WEB_DIR)/package-lock.json
+	@ command -v npm >/dev/null || { echo -e "$(ICON_ERROR) install Node 20 or later"; exit 1; }
+	@ npm ci --prefix $(WEB_DIR)
+
+web-deps: $(WEB_DIR)/node_modules/.package-lock.json ## Install the Node dependencies of the toy's web project from its lock (needs Node)
+
+typecheck-web: web-deps ## Run tsc --strict on the toy's web project, over the golden's paths (needs Node)
+	@ command -v npx >/dev/null || { echo -e "$(ICON_ERROR) install Node 20 or later"; exit 1; }
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running tsc on the web project$(END_BUILD_PRINT)"
+	@ mkdir -p $(WEB_DIR)/src/api
+	@ npx --prefix $(WEB_DIR) openapi-typescript $(SERVED_GOLDEN) -o $(WEB_DIR)/src/api/paths.ts
+	@ npx --prefix $(WEB_DIR) tsc -p $(WEB_DIR)/tsconfig.json --noEmit
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Web project type checks passed$(END_BUILD_PRINT)"
+
+react-copy: ## Copy the React layer's templates, each under its generated header, into the toy's rp_react/ (a loop for template work; no manifest, make generate is the real step)
+	@ uv run python -c "from pathlib import Path; from rdf_persistence_generation.extensions.typescript import react_files; d = Path('$(REACT_COPY)'); d.mkdir(parents=True, exist_ok=True); [(d / f.name).write_text(f.text, encoding='utf-8') for f in react_files()]"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) React layer copied to $(REACT_COPY)$(END_BUILD_PRINT)"
+
+test-client: client-deps web-deps ## Run the typed client's tests against the toy service (needs Node 20)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the typed client tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Typed client tests passed$(END_BUILD_PRINT)"
@@ -420,7 +443,7 @@ test-e2e: ## Run end-to-end tests only
 check-style: lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Style checks passed$(END_BUILD_PRINT)"
 
-check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts typecheck-client ## mypy on the code and the generated code, tsc on the generated TypeScript, on that of the OpenAPI document and on the typed client (CI job "types")
+check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts typecheck-client typecheck-web ## mypy on the code and the generated code, tsc on the generated TypeScript, on that of the OpenAPI document, on the typed client and on the web project (CI job "types")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
 check-spec-docs: check-spec check-docs check-version ## The OpenSpec spine and the docs checks (CI job "spec, docs and generation")

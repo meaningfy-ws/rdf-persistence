@@ -17,5 +17,6 @@
     "paths.ts",
     "types/**/*.ts",
     "run/**/*.ts"
-  ]
+  ],
+  "exclude": ["../fixtures/library/web/src/domain/generated/rp_react/**"]
 }
