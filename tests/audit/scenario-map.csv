@@ -1875,6 +1875,14 @@ tests/integration/store/test_fuseki_store.py::test_dropping_a_missing_dataset_is
 tests/integration/store/test_fuseki_store.py::test_put_graph_replaces_the_named_graph_and_only_it,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_select_returns_rdflib_terms,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_update_then_ask,capability,rp-aggregate-store,,,medium,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_by_created_gives_each_book_once,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_a_summary_page_shows_created_as_a_date_time_and_no_modified_on_an_unchanged_book,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_an_any_of_filter_and_an_equality_filter_both_hold,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_created_descending_lists_the_latest_commit_first,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_modified_puts_a_changed_book_first_and_the_others_by_creation,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_the_values_keep_term_equality_an_integer_does_not_match_a_decimal,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_two_genres_list_the_books_of_either_once_and_count_their_sum,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_two_values_of_a_paths_last_hop_list_the_books_of_either_author,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/integration/store/test_loading.py::test_a_broken_file_fails_with_the_parsers_message_and_creates_no_graph,scenario,rp-aggregate-store,RDF files load into a graph of their own,a broken file,high,marker
 tests/integration/store/test_loading.py::test_a_good_file_lands_in_its_own_graph_under_the_aggregate,requirement,rp-aggregate-store,RDF files load into a graph of their own,,high,marker
 tests/integration/store/test_loading.py::test_a_jsonld_file_with_a_context_that_is_not_inline_creates_no_graph,requirement,rp-aggregate-store,RDF files load into a graph of their own,,high,marker
