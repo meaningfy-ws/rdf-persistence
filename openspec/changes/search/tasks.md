@@ -187,7 +187,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   `reference/http-api.adoc` (the route row), `architecture/generation.adoc` (the `rp_search` row
   beside `rp_lookup`, `:67`), `questions.adoc` ("How do I let users search by words in text?").
   Check: `make check-docs` by the checker.
-- [ ] 2.3 The perf guard and the probe ([D-8](design.md#d-8), DEC-12), after 2.1, beside 2.2.
+- [x] 2.3 The perf guard and the probe ([D-8](design.md#d-8), DEC-12), after 2.1, beside 2.2.
   Files: `tests/perf/store/catalogue_fixture.py` (every fourth entry's description holds "desert
   planet"; `entries()` takes a scale factor, default 1), `tests/perf/store/test_catalogue_budgets.py`
   (`test_a_search_across_every_class_keeps_its_first_median`, `SEARCH_FIRST_MEDIAN_MS`),
@@ -260,7 +260,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 

@@ -30,9 +30,10 @@ STREAM_MEDIAN_MS = 1045
 # the text "dun" over the four classes of the fixture, 20 runs after 3 warm-ups.
 LOOKUP_FIRST_MEDIAN_MS = 150.0
 LOOKUP_MEDIAN_MS = 1.5 * LOOKUP_FIRST_MEDIAN_MS
-# The same form for search (search D-8): the lead writes in the first median measured through the
-# route (task 2.3); the guard skips while it is None.
-SEARCH_FIRST_MEDIAN_MS: float | None = None
+# The same form for search (search D-8). Measured in task 2.3 on the shared dev machine
+# (2026-12-07, load 16 on 20 cores): 95.0 ms median, 109.9 ms p95, for the text "desert planet"
+# over the four classes of the fixture, 20 runs after 3 warm-ups.
+SEARCH_FIRST_MEDIAN_MS: float | None = 95.0
 SEARCH_MEDIAN_MS = None if SEARCH_FIRST_MEDIAN_MS is None else 1.5 * SEARCH_FIRST_MEDIAN_MS
 SEARCH_TEXT = "desert planet"
 PAGE = 100

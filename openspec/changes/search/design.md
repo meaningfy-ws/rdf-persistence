@@ -505,3 +505,14 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   `SEARCH_WINDOW` (the served golden unchanged). L1-S1: `test_a_language_stays_inside_its_literal`,
   a guard test (green at once). `result: stage=2 role=fixer findings=3 fixed=3`; the 25-line diff
   read by the lead in place of a reviewer pass (out of proportion for its size).
+- **DD-13 The rebase on develop and the measurement** (lead, task 2.4; `develop` at `22de20d9a`,
+  after B11 stage 1, listing-queries stage 1 and B8 stage 1). Conflicts were mechanical: both sides
+  kept in `catalogue_openapi.py`'s imports, `layout_table.py`, the module-size ceilings
+  (`problems.py` is develop's 410) and the CHANGELOG; the served golden refreshed. Search shares
+  neither `plan_terms` nor the listing request. `route_assembly.py` came out at 302 lines (develop
+  left it at 300), so lookup's and search's registration moved into `catalogue_assembly.py`'s
+  `add_catalogue_routes` (299 lines). `search_routes.py` was not the home: `catalogue_openapi.py`
+  imports it, and it importing `TenantOpenApi` closes a cycle. The perf guard's first median is
+  95.0 ms; the probe's worst row is 578 ms at 12,260, so DEC-12's trigger does not fire
+  (`evidence/search-timing.md`). `detect_changes`: HIGH, every flagged symbol inside the plan
+  (P-0064).
