@@ -199,24 +199,40 @@ B7 (typed TypeScript client) needs B6: every route in the OpenAPI.
 
 ## What Changes
 
-- `rdf_persistence/api/services/documents.py` keeps `Documents`; its bodies move to five modules
-  beside it (design D-1).
-- `rdf_persistence/api/entrypoints/kit.py` keeps `ServiceKit`; its bodies move to seven `kit_*`
-  modules (design D-2).
-- `router.py` keeps `build_router` and `limited_body`, `openapi.py` keeps `install_openapi`; the
-  route families and their docs move to eleven modules (design D-3); `prefix_routes.py` imports
-  public names at the top.
+- `rdf_persistence/api/services/documents.py` keeps `Documents`; its bodies move to seven modules
+  beside it (design D-1, DD-7).
+- `rdf_persistence/api/entrypoints/kit.py` keeps `ServiceKit`; its bodies move to nine `kit_*`
+  modules (design D-2; `kit_arguments` DD-10, `kit_writes` DD-23).
+- `router.py` keeps `limited_body`, `openapi.py` keeps `install_openapi`; `build_router` moves to
+  `route_assembly.py` (design D-3); the route families and their docs move to fourteen modules
+  (D-3, DD-14); `prefix_routes.py` imports public names at the top.
+- New modules for the new routes: `thread_routes.py`, `assignee_routes.py`, `file_routes.py`,
+  `file_openapi.py`, `tenant_dump_routes.py`; in `api/services`, `file_upload.py`,
+  `multipart_upload.py` and `paging.py` (a re-export of `page_request`, DD-20).
 - New routes: `GET`, `POST …/{id}/comments`; `PUT …/{id}/assignees`, `GET …/{id}/assignments`;
   `POST` on a file class's collection, `GET`, `PUT …/{id}/content`, `DELETE …/{id}` for a file
   class; `GET /{tenant_segment}/{t}/dump`, `POST /{tenant_segment}/restore` (design D-7).
-- `install_service` gains `declined_routes`; `ServiceSettings` gains `max_file_bytes`;
-  `TenantCreate` gains `store`; new generated bodies `CommentRequest`, `ThreadPage`,
-  `AssigneesRequest`, `AssignmentPage`.
-- `ServiceSettings` gains `tenant_restorer_roles` (DEC-15).
-- `.importlinter`: a contract for the new route modules (DEC-11).
-- `tests/unit/tooling/test_module_size.py`: four ceilings lowered to the faces' sizes.
-- Docs: the architecture page of the API names the parts; a how-to answering "which routes does
-  the service serve for comments, assignees, files and dumps, and how do I decline one?"
+- `install_service` gains `declined_routes`; `ServiceSettings` gains `max_file_bytes` (default
+  32 MiB, DD-26); `TenantCreate` gains `store`; new generated bodies `CommentRequest`,
+  `ThreadPage`, `AssigneesRequest`, `AssignmentPage`.
+- `ServiceSettings` gains `tenant_restorer_roles` (DEC-15); `ServiceKit` gains
+  `require_tenant_restorer`, `upload`, `content`, and `Gate` gains `tenant_restore()`.
+- From the consumer's issues (DD-23): `ServiceKit.write_all` (#759), a consumer's fixed sub-path
+  lifted ahead of a class's `{id}` route (`route_assembly.lift_fixed_routes`, #788),
+  `aggregates_with` typed for `contextlib.aclosing` (#888). `tenant_dump.restore` opens its archive
+  for reading whatever mode the stream reports (DD-24).
+- `.importlinter`: `document-parts`, `kit-parts`, `route-parts`, `openapi-parts` (D-4) and
+  `toolkit-route-modules` for the new route modules (DEC-11).
+- `tests/unit/tooling/test_module_size.py`: the ceilings of `documents.py` (310) and `kit.py`
+  (595) lowered to the faces' sizes; `router.py` and `openapi.py` left the list (DD-17).
+- Docs: the architecture page of the API names the parts; the how-to
+  `howto/serve-collaboration-routes.adoc` answers "which routes does the service serve for
+  comments, assignees, files and dumps, and how do I decline one?"; the settings reference names
+  `max_file_bytes`; the upgrade notes of 0.36.0 and 0.37.0 point to the moved names.
+- Promised but not delivered: memory per upload at three times the file (RISK-5); it is about 8.5
+  times, so the default limit was lowered and the streaming `FileStore` port stays a todo (DD-26).
+  The 409 for a dump of a tenant being deleted is reachable only when the deletion starts after
+  the gate; before, the gate answers 404 (DD-24).
 
 ## Capabilities
 
@@ -232,18 +248,24 @@ B7 (typed TypeScript client) needs B6: every route in the OpenAPI.
   "A consumer may decline a family of toolkit routes".
 - `rp-package-boundaries`: ADDED "The API kit's concerns live in their own modules behind their
   faces".
+- Not in `specs/`, by the lead's decision (stage 5 review, L2 W7): `write_all`, the fixed sub-path
+  and `aclosing` serve consumer issues, not the change's routes; the CHANGELOG, the docs and their
+  tests carry them.
 
 ## Impact
 
-`rdf_persistence/api/` (four modules split, four route modules and one service added);
-`rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and
+`rdf_persistence/api/` (four modules split; five route modules, one kit part and three
+`api/services` modules added); `rdf_persistence/tenancy/services/tenant_dump.py` (one mode,
+DD-24); `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and
 `rdf_persistence/model/technical/iris/rp_iris_services.yaml` with their generated code;
-`.importlinter`; the import lines of about 33 test files;
-`tests/unit/tooling/test_module_size.py`; `tests/audit/scenario-map.csv`;
-`docs/modules/ROOT/pages/architecture/api.adoc`, a new how-to, `questions.adoc`; `CHANGELOG.md`.
+`.importlinter`; the import lines of about 33 test files (the plan's count, not recounted at the
+close); `tests/unit/tooling/test_module_size.py`, `tests/unit/layout_table.py`;
+`tests/audit/scenario-map.csv`; `docs/modules/ROOT/pages/architecture/api.adoc`, the how-to
+`serve-collaboration-routes.adoc`, `howto/serve.adoc`, `howto/access.adoc`,
+`reference/settings.adoc`, `reference/upgrade-notes.adoc`, `questions.adoc`; `CHANGELOG.md`.
 The first consumer: unchanged at the root and on every kit method; a deep import of a moved name
 changes one line (RISK-1); a route of its own at a new toolkit path stops start-up until it declines
-the family or drops the route (DEC-12, RISK-4).
+the family or drops the route (DEC-12, RISK-4); it declines `assignees` (DD-18).
 
 ## Reconciliation
 
@@ -253,4 +275,6 @@ Rolling, one row per stage (P-0060); final at the last merge (P-0004).
 |---|---|---|---|
 | 1 `Documents` | #902 | `documents.py` a face over seven parts; the OpenAPI snapshot is the existing served golden (DD-5) | `double_values.py` added by D-1's fallback (DD-7); the parts read a frozen scope, so an instance override of a public method no longer reaches them (DD-8) |
 | 2 `ServiceKit` | #906 | `kit.py` a face over eight parts (561 lines); the parts test (D-5); the 32 attributes pinned | `kit_arguments.py` added (DD-10); B5's `CallerSessions` stays on the face (DD-9); D-2's docstring fallback with full-path pointers and the restore's trust warning kept (DD-12); the overrides still reach the parts |
-| 3 to 5 | | | |
+| 3 router and OpenAPI | #916 (the consumer's decision, task 3.6: #918) | `router.py` a face of 110 lines and `openapi.py` of 74 over fourteen modules; `prefix_routes.py` imports public names at the top; F-P1B-011's sentence on the move and transaction operations (task 3.5), the golden document otherwise byte-equal; the first consumer declines `assignees` (DD-18) | `route_doc_constants.py` and `filter_openapi.py` added by D-3's fallback and a cut D-3 lacked (DD-14); `REFERRERS_REFUSAL` in `reach_queries` (DD-15); a `RootDocuments` Protocol for one task, gone in 3.4 (DD-16, DD-17); no `ROUTER_LOGGER`, the face's logger was unused (DD-17); search's route not built here, search stage 2 builds it in these modules (DD-13); both faces left the ceilings list |
+| 4 threads and assignees | #936 | `thread_routes.py`, `assignee_routes.py`; `declined_routes`; the `toolkit-route-modules` contract; `CommentRequest`, `ThreadPage`, `AssigneesRequest`, `AssignmentPage`; the how-to `serve-collaboration-routes.adoc` | the contract grows by task and TC-4.1c is built in 4.2 (DD-19); route modules page through the `api.services.paging` re-export, the contract allows indirect imports (DD-20); an author outside a comment's audience gets 201 with the comment as sent (DD-21); `assigned_to` required, `{}` is 422 (DD-22); two mount sites and the declined families' components left as todos (stage 4 review) |
+| 5 files and dump | #943 | `file_routes.py`, `file_openapi.py`, `tenant_dump_routes.py`, `api/services/file_upload.py`, `multipart_upload.py`; `max_file_bytes`, `tenant_restorer_roles`, `TenantCreate.store`, `Gate.tenant_restore()`, `ServiceKit.upload` and `content`; folded in #759 (`ServiceKit.write_all`, `kit_writes.py`), #788 (`lift_fixed_routes`), #888 (`aggregates_with` typed for `aclosing`) (DD-23) | `max_file_bytes` 32 MiB, not 100, since an upload holds about 8.5 times the file, not RISK-5's three (DD-26); a dump of a tenant being deleted is 404, 409 only if the deletion starts after the gate (DD-24); `tenant_dump.restore`'s gzip mode fixed in the library (DD-24); the file routes mount from `aggregate_routes`, `DELETE {member}` has no `declined_routes` hint, `remove_with_files`' face docstring a pointer (DD-25); `write_all` refuses a service-written class (review F1); no requirement in `specs/` for #759, #788, #888 (review L2 W7); the CHANGELOG, `access.adoc` and `serve.adoc` corrected after the check (DD-27) |
