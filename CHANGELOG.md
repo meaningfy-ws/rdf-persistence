@@ -93,6 +93,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ### Fixed
 - `tenant_dump` restore opens the archive for reading whatever mode its stream reports: a restore
   from a `SpooledTemporaryFile` failed.
+- **A keyset walk no longer ends early on a root held by two aggregate graphs of the listed type**
+  (`typed-ts-client` A-1): the page counted (root, graph) rows, not roots, so such a root made a
+  short page that carried no `next_cursor`, with no error and `total` still right. It hit summary
+  listings since their cursor came, and full-body listings once they page by cursor. A summary item
+  now reads its types and summary predicates from every visible aggregate graph of its root.
 
 ## [0.37.0] - 2026-12-07
 

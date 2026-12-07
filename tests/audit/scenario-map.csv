@@ -5378,6 +5378,7 @@ tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
+tests/unit/persistence/test_cursor.py::test_a_page_answered_without_its_count_is_a_store_failure,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_text_that_is_no_cursor_the_service_gave_is_refused,scenario,rp-service-api,A listing pages by cursor,a made-up cursor,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_changes_with_each_part_of_the_listing,scenario,rp-service-api,A listing pages by cursor,a cursor after the schema changed,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position,requirement,rp-service-api,A listing pages by cursor,,high,marker

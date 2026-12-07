@@ -3,25 +3,31 @@
 A cursor is the base64url of the JSON of a generated ``ListCursor``: version ``1``, the fingerprint
 of the listing that gave it and the position after that page's last item. It is not signed: a
 forged cursor only moves the caller's position inside what the caller may read, and its key and
-root are written into a query through ``term()``.
+root are written into a query through ``term()``. The fingerprint leaves out the hidden graphs on
+purpose: each page reads with the hidden graphs of its own request, so a cursor carries no access
+and a change of grants between two pages narrows or widens the next page, never refuses the cursor.
 """
 
 import base64
 import hashlib
 import json
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.exceptions import Error as RdflibError
 
-from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError
+from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError, StoreUnavailable
 from rdf_persistence.core.domain.media import N_TRIPLES
 from rdf_persistence.core.domain.sparql import is_absolute_iri, term
+from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     KeysetPosition,
     ListCursor,
     ListPlan,
     ListProjection,
+    Page,
 )
 
 VERSION = 1
@@ -149,3 +155,32 @@ def position_after(text: str, plan: ListPlan) -> KeysetPosition:
     if cursor.fingerprint != fingerprint(plan):
         raise BadQuery(_OTHER_LISTING)
     return cursor.position
+
+
+async def cursor_page(
+    plan: ListPlan,
+    cursor: str | None,
+    read: Callable[[ListPlan], Awaitable[CataloguePage]],
+    items: Callable[[CataloguePage], Awaitable[list[Any]]],
+) -> Page:
+    """One page of the keyset listing ``plan``, after the position ``cursor`` holds when it is given.
+
+    ``read`` reads the page of the plan it is given (``plan`` with the position); ``items`` makes
+    the page's items of what it read. The page carries ``next_cursor`` when more follow, a cursor
+    fingerprinted by ``plan``; past a cursor its ``offset`` is the number of matches before it.
+
+    Raises:
+        BadQuery: As ``position_after``.
+        StoreUnavailable: The store answered the page without the listing's count.
+    """
+    after = None if cursor is None else position_after(cursor, plan)
+    answer = await read(plan.replaced(after=after))
+    if answer.total is None:
+        raise StoreUnavailable("the store answered a listing page without its count")
+    return Page(
+        items=await items(answer),
+        total=answer.total,
+        limit=plan.limit,
+        offset=answer.offset,
+        next_cursor=None if answer.next_after is None else next_cursor(plan, answer.next_after),
+    )

@@ -111,9 +111,18 @@ class TestListingCursor:
     )
     async def test_a_full_body_cursor_serves_the_json_ld_page_too(self, shelf: Shelf) -> None:
         first = await self.page(shelf, "limit=3")
+        first_ld = await shelf.page_of("limit=3", Accept=JSON_LD)
+        assert first_ld.json().get("next_cursor") == first.next_cursor, (
+            "one plan: the JSON-LD page gives the JSON page's cursor"
+        )
         answer = await shelf.page_of(f"limit=3&cursor={first.next_cursor}", Accept=JSON_LD)
         assert answer.status_code == 200, answer.text
-        assert len(answer.json()["items"]) == 2, "b4 and b5: one plan, one cursor for both types"
+        second = answer.json()
+        assert len(second["items"]) == 2, "b4 and b5: one plan, one cursor for both types"
+        assert (second["total"], second["offset"]) == (5, 3), (
+            "the JSON-LD cursor page counts the listing and sits after 3"
+        )
+        assert "next_cursor" not in second, "the last JSON-LD page carries no cursor"
 
     @pytest.mark.spec(
         "rp-catalogue",
@@ -164,6 +173,7 @@ class TestListingCursor:
             "fields=&genre=nonfiction&cursor={cursor}",
             "fields=isbn&cursor={cursor}",
             "fields=&sort=label&cursor={cursor}",
+            "limit=2&genre=nonfiction&cursor={full}",
         ],
         ids=[
             "with-an-offset",
@@ -171,11 +181,13 @@ class TestListingCursor:
             "other-filter",
             "other-fields",
             "other-sort",
+            "full-body-other-filter",
         ],
     )
     async def test_a_cursor_the_listing_cannot_take_is_a_bad_query(
         self, shelf: Shelf, query: str
     ) -> None:
         given = await self.page(shelf, "fields=&limit=2")
-        answer = await shelf.page_of(query.format(cursor=given.next_cursor))
+        full = await self.page(shelf, "limit=2")
+        answer = await shelf.page_of(query.format(cursor=given.next_cursor, full=full.next_cursor))
         assert_problem(answer, 400, BAD_QUERY)

@@ -347,9 +347,10 @@ async def test_a_graph_walk_holds_each_aggregates_whole_graph(books):
 
 
 @pytest.mark.spec("rp-catalogue", "Reads that find aggregates go through the Catalogue")
-@pytest.mark.parametrize("reading", ["page", "walk"])
+@pytest.mark.parametrize("reading", ["page", "walk", "summary"])
 async def test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_item(reading):
-    """D-33 S1-2: the graph projection's second read leaves out the caller's hidden graphs too."""
+    """D-33 S1-2: the graph projection's second read leaves out the caller's hidden graphs too;
+    so does a summary page, which asks for the hidden graph's predicate (stage 2b R2b-5)."""
     store = FakeStore()
     root, hidden = book_iri(1), "https://example.org/hidden-graph"
     async with fake_session(
@@ -366,7 +367,12 @@ async def test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_ite
             f"{term(v.REGISTRY_OWNED_BY)} {term(URIRef(root))} }} }}",
         )
         plan = plan_of(projection=ListProjection.GRAPH, hidden_graphs=[hidden])
-        if reading == "page":
+        if reading == "summary":
+            summary = plan.replaced(
+                projection=ListProjection.SUMMARY, summary_predicates=[EX_SECRET]
+            )
+            items = (await session.catalogue.page(summary)).items
+        elif reading == "page":
             items = (await session.catalogue.page(plan)).items
         else:
             items = [i async for page in session.catalogue.walk(plan) for i in page.items]

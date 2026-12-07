@@ -8,7 +8,8 @@ import { clientOf, grantRole, owner, principals, tenantWithBook } from "./toy.js
 
 // DD-14: the golden is built from the toy's default workflow, which is not assignable, so `paths` has no
 // `PUT …/assignees`. Widen it by that one operation: the replace's parameters and answers (a book with
-// its new ETag), the body `AssigneesRequest`, both from the golden's components.
+// its new ETag), the body `AssigneesRequest`, both from the golden's components. Drop this widening when
+// the golden gains the operation: `paths` then holds it, and `clientOf("owner")` serves it as it is.
 type Member = "/libraries/{t}/books/{aggregate_id}";
 type Assign = Omit<paths[Member]["put"], "requestBody"> & {
   requestBody: { content: { "application/json": components["schemas"]["AssigneesRequest"] } };
