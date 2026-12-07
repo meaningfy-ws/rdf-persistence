@@ -26,6 +26,7 @@ from rdf_persistence.api.entrypoints.search_routes import (
 )
 from rdf_persistence.api.services.components import JsonSchema
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, MAX_TEXT
+from rdf_persistence.api.services.search import MAX_WORDS, SEARCH_WINDOW
 from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
 from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
@@ -219,7 +220,7 @@ def search_parameters() -> list[Parameter]:
         _query(
             SEARCH_TEXT,
             Schema(type="string", minLength=1, maxLength=MAX_TEXT),
-            "The words to find, at most 8 distinct: each must be contained, in any case, in a "
+            f"The words to find, at most {MAX_WORDS} distinct: each must be contained, in any case, in a "
             "label or a slot marked for search of the aggregate.",
             required=True,
         ),
@@ -242,7 +243,7 @@ def search_parameters() -> list[Parameter]:
         _query(
             SEARCH_OFFSET,
             Schema(type="integer", minimum=0, default=0),
-            "The matches to skip; `offset + limit` is at most 1,000.",
+            f"The matches to skip; `offset + limit` is at most {SEARCH_WINDOW:,}.",
         ),
     ]
 

@@ -39,6 +39,10 @@ Feature: The router serves a search across types
       | text=desert&limit=1&limit=2 |
       | text=desert&offset=-1       |
       | text=desert&type=nosuch     |
+      | text=desert&limit=1_0       |
+      | text=desert&limit=%2B5      |
+      | text=desert&offset=%205     |
+      | text=desert&type=           |
 
   # spec scenario: JSON only (rp-service-api)
   Scenario: A search is JSON only

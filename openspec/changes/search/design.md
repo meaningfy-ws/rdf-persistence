@@ -498,3 +498,10 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   - L5-S4 the kit face grows per operation: B6's D-2 face holds (DD-9); a question for the
     next kit change, not this EPIC.
   - L5-S5 the probe imports the private `_fuseki_answering`: evidence code, run once; accepted.
+- **DD-12 Three todos of DD-11 fixed in stage 2** (lead; the owner, while the stage waited for its
+  merge turn: "Yes please"). L1-W1 and L2-S1 for search: `search_routes._Asked.whole` takes ASCII
+  digits only (`-?[0-9]+`), so `limit=1_0`, `+5` and ` 5` answer 400; lookup's own check stays a
+  todo (lookup is a no-go). L4-W1: `search_parameters`' descriptions come from `MAX_WORDS` and
+  `SEARCH_WINDOW` (the served golden unchanged). L1-S1: `test_a_language_stays_inside_its_literal`,
+  a guard test (green at once). `result: stage=2 role=fixer findings=3 fixed=3`; the 25-line diff
+  read by the lead in place of a reviewer pass (out of proportion for its size).

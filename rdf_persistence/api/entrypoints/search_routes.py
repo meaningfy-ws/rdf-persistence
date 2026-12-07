@@ -3,6 +3,7 @@
 It sits beside ``catalogue_routes``' lookup, which would pass the module-size limit with it.
 """
 
+import re
 from http import HTTPMethod
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,8 @@ if TYPE_CHECKING:
 SEARCH_ROUTE = "rp-search"
 SEARCH_TEXT, SEARCH_TYPE, SEARCH_LANG = "text", "type", "lang"
 SEARCH_LIMIT, SEARCH_OFFSET = "limit", "offset"
+# A whole number as the spec means it: ASCII digits, a minus kept so the service's range check answers.
+_DIGITS = re.compile(r"-?[0-9]+", re.ASCII)
 
 
 class _Asked:
@@ -38,10 +41,11 @@ class _Asked:
 
     def whole(self, name: str, default: int) -> int:
         value = self.once(name)
-        try:
-            return default if value is None else int(value)
-        except ValueError:
-            raise BadQuery(f"{name} is a whole number, not {value!r}") from None
+        if value is None:
+            return default
+        if not _DIGITS.fullmatch(value):
+            raise BadQuery(f"{name} is a whole number, not {value!r}")
+        return int(value)
 
 
 def _search_asked(request: Request) -> tuple[str, list[str] | None, str | None, int, int]:

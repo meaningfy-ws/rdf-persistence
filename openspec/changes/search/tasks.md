@@ -245,15 +245,16 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   is a no-go here). Why: `Searches._iri` and `_rows` repeat lookup's, and `search_query.py` reaches
   into lookup's private helpers (DD-4 (1), DD-7 F-1.5, F-1.6). With it, `search_query` takes the
   registry terms from `registry_terms` (DD-11 L5-W1).
-- [ ] One ASCII-digits check for `limit` and `offset` in `search_routes._Asked.whole` and
-  `catalogue_routes._lookup_asked`, with route cases `limit=1_0`, `limit=+5`, empty `type=`. Why:
-  Python's `int` reads them as numbers where the spec says 400 (DD-11 L1-W1, L2-S1).
+- [ ] The ASCII-digits check for `limit` in `catalogue_routes._lookup_asked`, as search's
+  `search_routes._DIGITS` does (search's done in stage 2, DD-12), with route cases `limit=1_0`,
+  `limit=+5`. Why: Python's `int` reads them as numbers where 400 is meant; lookup is a no-go of
+  this EPIC, so it waits for the next change to lookup (DD-11 L1-W1, L2-S1).
 - [ ] `minimum_cardinality: 1` on `SearchPlan.search_words` (`make generate`) and one line in
   `Catalogue.search`'s docstring. Why: an empty word list sent to the port writes a malformed query
   or answers every root of the types; only `Searches` refuses it today (DD-11 L3-W1).
-- [ ] The OpenAPI descriptions of `search_parameters` from `MAX_WORDS` and `SEARCH_WINDOW`, not
+- [x] The OpenAPI descriptions of `search_parameters` from `MAX_WORDS` and `SEARCH_WINDOW`, not
   literal 8 and 1,000. Why: they drift when a limit changes (DD-11 L4-W1).
-- [ ] A `search_query` case with a hostile `search_language` (`en") } #`), with the next query
+- [x] A `search_query` case with a hostile `search_language` (`en") } #`), with the next query
   change. Why: only the service's `LANG_TAG` is tested against it; the query layer should hold on
   its own (DD-11 L1-S1).
 

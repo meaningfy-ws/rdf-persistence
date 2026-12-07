@@ -5892,6 +5892,7 @@ tests/unit/persistence/test_search_models.py::test_a_plan_needs_its_words,scenar
 tests/unit/persistence/test_search_models.py::test_a_plan_with_words_alone_is_valid_and_empty_elsewhere,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
 tests/unit/persistence/test_search_models.py::test_an_empty_page_dumps_without_next_offset,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
 tests/unit/persistence/test_search_models.py::test_the_search_mark_is_named_rp_search,scenario,rp-metamodel,A class marks its search slots,a mark adds a search slot to the lookup slots,high,marker
+tests/unit/persistence/test_search_query.py::test_a_language_stays_inside_its_literal,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_search_query.py::test_a_word_stays_inside_its_literal,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_search_query.py::test_each_word_and_each_label_read_has_its_language_filter,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
 tests/unit/persistence/test_search_query.py::test_the_same_plan_gives_the_same_text,scenario,rp-catalogue,Search finds aggregates by the words in their text,every word is required,high,marker
