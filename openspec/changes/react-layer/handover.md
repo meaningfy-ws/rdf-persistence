@@ -3,27 +3,33 @@
 ## Resume stage 1 first (delete this section in the stage's last commit)
 
 Stage 1 is built, reviewed, fixed and checked on `feat/react-layer-1`
-(`.worktrees/react-layer-1`, head `75a4eec73`, on `develop` `833c95d93`). Nothing is pushed. The
-first session closed while waiting for B6 stage 4, which has merge priority. Still to do, in order:
+(`.worktrees/react-layer-1`), rebased onto `develop` `031cae35b` (B6 stage 4, #936) and
+regenerated (`95f2a6c4d`). Nothing is pushed. The helper worktrees and branches are removed.
+Rebase notes: `declined_routes` (B6) and `publish_behaviour` (ours) now sit side by side in
+`build_router`, `install_service`, `ToyService` and the API faces; `service.py` (298 lines) lost
+its ceiling; the changelog lines are under `[Unreleased]` (0.38.0). The second session closed with
+the second gate red. Still to do, in order:
 
-1. **Wait for B6 stage 4 on `develop`.** The coordinator ("Session coordinator for parallel
-   epics") sends its merge commit. Do not open the PR before it is merged.
-2. **Rebase once** onto `develop`. At each stop, take `develop`'s side for `*/generated/*`,
-   `tests/fixtures/library/golden/*`, `docs/modules/ROOT/partials/reference/*` and
-   `tests/audit/scenario-map.csv` (`git checkout-index -f --stage=2 -- <f>`, then `git add`). Merge
-   anything else by hand. For CHANGELOG, keep both sides under `[Unreleased]`. For a lock file,
-   take `develop`'s and re-lock. Then run `make install generate refresh-served-golden
-   docs-reference scenario-map` and commit `chore: regenerate after the rebase onto develop`.
-3. **Second full gate:** `make check-all`, once, in the background. This is the first run on the
-   fixed code: the first run (on `2cc450bfd`) failed five checks, which `d699e8bd9` fixed. No
-   `make test-containers` is needed, since no adapter changed. If it is red, a fixer brief, never
-   the lead.
-4. **GitNexus:** ask the coordinator for the reindex slot, then `make reindex-graph`, then
+1. **The gate is red: fixer brief first.** The second `make check-all` passed quality, types,
+   architecture, docs, examples, unit (12230 passed, the strict xfail) and feature (452 passed);
+   `test-generator` then failed (58 failed, 1135 errors) and `test-client` did not run (logs:
+   `temp/check-all-2.log`, `temp/check-all-2b.log`). Cause: `/tmp` full (ENOSPC). Stage 1 put
+   `make typecheck-web` in `check-types`, which installs the toy's `web/node_modules` (150 MB),
+   and the generator fixtures copy the whole toy for every test: `toy_copy` and `generated_toy`
+   in `tests/generator/unit/conftest.py` and the "bootstrapped" fixture. Fix: ignore
+   `node_modules` in every copy of the toy (find each `copytree(TOY` and the bootstrapped one),
+   one fixer, its test file red then green. This is a stage-1 regression: every local
+   `check-all` hits it.
+2. **Finish the second gate:** after the fix, `make test-generator test-client` once, in the
+   background, with a two-hour timeout (a full `make check-all` outlasts the one-hour default; the
+   lanes before passed on `95f2a6c4d` and the fix touches only test fixtures). No
+   `make test-containers`: no adapter changed.
+3. **GitNexus:** ask the coordinator for the reindex slot, then `make reindex-graph`, then
    `detect_changes`. Query with the worktree's path as the repo. A HIGH or CRITICAL result goes to
    the owner with the PR text.
-5. **Tick 1.5** in tasks.md (task list and roadmap). Replace this section with the gate,
+4. **Tick 1.5** in tasks.md (task list and roadmap). Replace this section with the gate,
    GitNexus and checker lines under "Done".
-6. **PR text to the owner:** Why, What, how tested (the local `check-all` result, P-0021),
+5. **PR text to the owner:** Why, What, how tested (the local `check-all` result, P-0021),
    `Results`, Trace `Refs: react-layer stage 1`. The result lines are:
    - `result: lens=L1 critical=0 warning=1 suggestion=2`
    - `result: lens=L2 critical=0 warning=2 suggestion=4`
@@ -36,8 +42,6 @@ first session closed while waiting for B6 stage 4, which has merge priority. Sti
    The owner's standing consent covers the merge of a finished, gated stage (P-0061, P-0058):
    push, open, `gh pr merge <n> --merge --admin --delete-branch`. Send the PR number to the
    coordinator.
-7. **Clean up** the worktrees `react-layer-1-1`, `react-layer-1-3` and `react-layer-1-fix` and
-   their local branches. Their commits are all on `feat/react-layer-1`.
 
 ## Done in stage 1
 
