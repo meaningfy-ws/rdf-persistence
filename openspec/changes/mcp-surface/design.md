@@ -657,3 +657,44 @@ records. So `on_call_tool` logs a non-toolkit error once (`logger.exception` on
 `rdf_persistence.api.entrypoints.mcp`) and raises `MCPError(INTERNAL_ERROR, "internal error")`
 (`mcp.types.INTERNAL_ERROR`, -32603), which carries no detail. TC-1.6-7 pins the code, the empty
 detail and the one record.
+
+### DD-5 Stage 1 review: accepted findings and the floor (lead, 2026-12-07)
+
+Two runs: L2+L3 (9 findings) and L1 (3 findings, plus one warning that is an accepted risk);
+none labelled Critical. Re-labelled Critical, each with its reason, and fixed in one pass:
+
+- **F1-1 (L1 W1)** `mcp_edge.py:77-79` forwards every non-HTTP scope to the SDK app unchecked.
+  Reason: the edge is the authentication boundary (D-4: "the check stands whatever the SDK does"),
+  and today its guarantee rests on Starlette routing only `http` scopes to a `Route`; mounted any
+  other way, a `websocket` scope would reach the SDK without a token. Fix: the edge closes a
+  `websocket` scope, completes a `lifespan` scope itself, and never calls the inner app for a
+  scope that is not `http`; a unit test per scope type.
+- **F1-2 (L2 W1)** no test proves the 413 (body over `max_body_bytes`) or the host and origin
+  refusal (DD-2's DNS-rebinding settings). Reason: both are security controls of DD-2 and an error
+  matrix row; a dropped limit or a wrong host would pass every test. Fix: one test each through
+  the installed endpoint.
+- **F1-3 (L2 W5)** the spec's "a call to an unknown tool SHALL be a protocol error" is proven only
+  on `Catalogue.call`, not that `on_call_tool` passes the `MCPError` through. Reason: a spec
+  SHALL of the stage with no end-to-end proof. Fix: one test calling `delete_aggregate` (deletes
+  off) through the SDK client, expecting -32602.
+
+Not a defect: **L1 W2** (a verifier with no `audience` passes the audience check) is RISK-4, accepted
+by the PLAN and pinned by TC-1.6-16; the how-to (task 2.4) says to pass a verifier that states its
+audience.
+
+Under the floor (not fixed in this stage):
+
+- L2 W2: `names_agent` and `audience` have no test in their own tier; both are proven through
+  `install_mcp`'s start-up tests.
+- L2 W3: `test_mcp_calls.py`'s module marker names the error requirement for TC-1.6-1 and
+  TC-1.6-11 too; the scenarios they serve are marked by the feature tests.
+- L2 W4: "no token" and "a token for the HTTP API" are proven at the unit and the feature tier;
+  the unit tests pin the edge alone, the feature the installed surface.
+- L3 S6: the edge's 503 builds its own `JSONResponse` instead of `problem_response`.
+- L3 S7: the `problems.py` ceiling carries no inline reason; tasks.md's open issue names it.
+- L2 S8: the feature's Background step asserts its parameters instead of building from them.
+- L2 S9: `test_mcp_models.py` re-checks generated bounds besides TC-1.2-1.
+- L1 S1: the -32603 path logs a traceback where REST withholds one for a quoted stored value; only
+  a non-toolkit error reaches it, and only the operator's log holds it.
+- L1 S2: `settings.mcp.resource` is not checked for quote or control characters before it enters
+  the 401 header; it comes only from the operator's settings.
