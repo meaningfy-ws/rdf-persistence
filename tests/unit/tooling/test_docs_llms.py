@@ -80,7 +80,7 @@ def test_a_nav_page_without_a_description_raises_naming_it(tmp_path):
         _render(tmp_path)
 
 
-@pytest.mark.spec("rp-developer-checks", "a page added to the nav")
+@pytest.mark.spec("rp-developer-checks", "The generated reference is fresh")
 def test_a_nav_anchor_is_kept_in_the_link(tmp_path):
     _write(tmp_path)
 
@@ -92,7 +92,7 @@ def test_a_nav_anchor_is_kept_in_the_link(tmp_path):
     ) in text, "the link keeps the anchor and the description is read from the page"
 
 
-@pytest.mark.spec("rp-developer-checks", "a page added to the nav")
+@pytest.mark.spec("rp-developer-checks", "The generated reference is fresh")
 def test_a_page_in_read_first_and_a_section_is_listed_once(tmp_path):
     _write(tmp_path)
 

@@ -8,6 +8,7 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute, iter_route_contexts
 
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.api.entrypoints.route_doc_constants import PATH_FILTER_DESCRIPTION
 from tests.toy_service import ToyService
@@ -116,7 +117,10 @@ def test_each_operation_states_the_need_its_gate_was_built_from(  # TC-2.1e
     "the stated need is the checked need",
 )
 def test_a_public_route_needs_nothing(document) -> None:  # TC-2.1f
-    assert descriptions(document)[("/context.jsonld", "get")] == "Needs: nothing."
+    text = descriptions(document)[("/context.jsonld", "get")]
+    assert text == "Needs: nothing. The generated JSON-LD context.", (
+        "the need, then what the file is"
+    )
 
 
 @pytest.mark.spec(
@@ -174,6 +178,63 @@ def test_a_need_makes_its_sentence(need: Need, sentence: str) -> None:
     "Each operation of the OpenAPI document states what the caller needs",
     "the stated need is the checked need",
 )
+class SpyGate(Gate):
+    """A gate whose builders answer the call they were made with, so the mapping is seen as it is."""
+
+    def __init__(self) -> None:
+        super().__init__(None)  # type: ignore[arg-type]  # no builder runs: the kit is unused
+
+    def token(self):
+        return lambda: ("token",)
+
+    def tenant_creation(self):
+        return lambda: ("tenant_creation",)
+
+    def tenant_restore(self):
+        return lambda: ("tenant_restore",)
+
+    def tenant(self, action: Action):
+        return lambda: ("tenant", action)
+
+    def aggregate(self, rp_path: str, action: Action):
+        return lambda: ("aggregate", rp_path, action)
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "Each operation of the OpenAPI document states what the caller needs",
+    "the stated need is the checked need",
+)
+@pytest.mark.parametrize(
+    ("need", "built"),
+    [
+        (Need(Scope.TOKEN), ("token",)),
+        (Need(Scope.TENANT_CREATION), ("tenant_creation",)),
+        (Need(Scope.TENANT_RESTORE), ("tenant_restore",)),
+        (Need(Scope.TENANT, Action.READ), ("tenant", Action.READ)),
+        (Need(Scope.TENANT, Action.MODIFY), ("tenant", Action.MODIFY)),
+        (Need(Scope.AGGREGATE, Action.DELETE), ("aggregate", "books", Action.DELETE)),
+    ],
+    ids=["token", "creation", "restore", "tenant-read", "tenant-modify", "aggregate-delete"],
+)
+def test_the_gate_builds_the_check_each_scope_names(need: Need, built: tuple) -> None:
+    dependency = SpyGate().need(need, "books")
+
+    assert dependency() == built, "the scope picks the check and the need's action goes with it"
+    assert dependency.need is need, "the dependency is marked with the need it checks"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "Each operation of the OpenAPI document states what the caller needs",
+    "the stated need is the checked need",
+)
+def test_nothing_is_no_dependency_and_an_aggregate_need_without_a_path_is_refused() -> None:
+    assert SpyGate().need(Need(Scope.NOTHING)) is None, "nothing needed, nothing checked"
+    with pytest.raises(ValueError, match="rp_path"):
+        SpyGate().need(Need(Scope.AGGREGATE, Action.READ))
+
+
 @pytest.mark.parametrize("scope", [Scope.TENANT, Scope.AGGREGATE])
 def test_a_scope_on_a_target_needs_an_action(scope: Scope) -> None:
     with pytest.raises(ValueError, match="action"):
