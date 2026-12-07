@@ -1002,9 +1002,10 @@ def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) 
     op = operation(document, f"{TENANT}/magazines", "get")
     params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
     theme = document["components"]["schemas"]["SpecialIssue"]["properties"]["theme"]
-    assert params["theme"]["schema"] == {k: v for k, v in theme.items() if k != "description"}, (
-        "the theme filter is typed by the subclass's property"
-    )
+    assert params["theme"]["schema"] == {
+        "type": "array",
+        "items": {k: v for k, v in theme.items() if k != "description"},
+    }, "the theme filter's values are typed by the subclass's property"
     assert "theme" in params["sort"]["schema"]["enum"], "theme is a sort key"
     assert "theme" in params["absent"]["schema"]["items"]["enum"], "and an absent key"
 
@@ -1195,6 +1196,8 @@ def test_no_bookkeeping_slot_is_in_a_component_schema(document) -> None:
     leaked -= {("WriteResult", "version")}
     # a class whose model requires its bookkeeping slot shows it (DD-9)
     leaked -= {("PrefixEntry", "version")}
+    # a summary shows the stamps when fields names them (listing-queries DEC-4)
+    leaked -= {(n, p) for n, p in leaked if n.endswith("Summary") and p in {"created", "modified"}}
     assert not leaked, f"no bookkeeping slot is published unless its class requires it: {leaked}"
 
 
