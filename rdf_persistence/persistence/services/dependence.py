@@ -73,15 +73,18 @@ SELECT DISTINCT ?whole WHERE {
 """
 
 
-def pointed_whole(part: str, triples: Iterable[Triple], link: DependenceLink) -> URIRef:
-    """The whole the part ``part`` points to, read from its ``triples`` (PD-3).
+def pointed_whole(part: str, triples: Iterable[Triple], link: DependenceLink) -> URIRef | None:
+    """The whole the part ``part`` points to, read from its ``triples`` (PD-3); ``None`` when an
+    optional pointer has no value: the part stands alone (#909).
 
     Raises:
-        InvalidBody: The part has no value or several for the pointer, the value is not an IRI,
-            or it is the part's own IRI (A-7). The message names the part only.
+        InvalidBody: The part has several values for the pointer, none for a required one, the
+            value is not an IRI, or it is the part's own IRI (A-7). The message names the part only.
     """
     own, pointer = URIRef(part), URIRef(link.pointer)
     values = {o for s, p, o in triples if s == own and p == pointer}
+    if not values and link.pointer_optional:
+        return None
     if len(values) != 1:
         raise InvalidBody(f"{part} needs exactly one value for {link.pointer}, not {len(values)}")
     (whole,) = values

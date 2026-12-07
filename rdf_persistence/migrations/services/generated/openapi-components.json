@@ -98,6 +98,10 @@
           "format": "uri",
           "type": "string"
         },
+        "pointer_optional": {
+          "description": "Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade.",
+          "type": "boolean"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"

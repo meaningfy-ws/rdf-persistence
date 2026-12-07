@@ -5400,6 +5400,7 @@ tests/unit/persistence/test_decode_activity.py::test_a_schema_class_that_is_not_
 tests/unit/persistence/test_decode_activity.py::test_tc41_each_stored_activity_decodes_into_its_own_class,capability,rp-events,,,medium,marker
 tests/unit/persistence/test_decode_activity.py::test_tc42_a_type_of_no_class_of_the_schema_is_a_lookup_error,capability,rp-events,,,medium,marker
 tests/unit/persistence/test_decode_activity.py::test_tc42_the_most_specific_class_among_the_types_wins,capability,rp-events,,,medium,marker
+tests/unit/persistence/test_dependence.py::test_an_optional_pointer_with_no_value_points_nowhere,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_dependence.py::test_discovery_query_is_filled_with_terms,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
 tests/unit/persistence/test_dependence.py::test_discovery_query_limit_is_max_plus_one,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_dependence.py::test_discovery_query_rows,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
@@ -5899,6 +5900,10 @@ tests/unit/persistence/test_session_may_read.py::test_a_session_opened_with_may_
 tests/unit/persistence/test_session_may_read.py::test_a_session_opened_without_may_read_exposes_none,requirement,rp-service-api,A consumer enforces its own rules on the writes of any root,,high,marker
 tests/unit/persistence/test_session_may_read.py::test_a_tenant_session_opened_with_may_read_hands_it_to_the_session,requirement,rp-service-api,A consumer enforces its own rules on the writes of any root,,high,marker
 tests/unit/persistence/test_session_may_read.py::test_a_tenant_session_opened_without_may_read_exposes_none,requirement,rp-service-api,A consumer enforces its own rules on the writes of any root,,high,marker
+tests/unit/persistence/test_session_optional_pointer.py::test_a_part_with_no_whole_is_stored_and_no_whole_is_read,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,a part with no whole,high,marker
+tests/unit/persistence/test_session_optional_pointer.py::test_a_required_pointer_left_empty_is_invalid,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,a required pointer left empty,high,marker
+tests/unit/persistence/test_session_optional_pointer.py::test_a_standalone_part_keeps_out_of_the_cascade,scenario,rp-aggregate-store,Deleting a whole deletes its dependent parts,a standalone part keeps out of the cascade,high,marker
+tests/unit/persistence/test_session_optional_pointer.py::test_the_pointer_cannot_be_added_or_dropped_later,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the pointer cannot be added later,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_graph_outside_the_registry_is_no_referrer,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_key_held_elsewhere_wins_over_a_removed_root_still_referenced,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/persistence/test_session_referenced_removal.py::test_a_literal_in_an_added_graph_equal_to_the_removed_iri_is_no_refusal,requirement,rp-reverse-references,A class may refuse deletion while referenced,,medium,marker
@@ -6221,6 +6226,7 @@ tests/unit/schema/test_schema_structure.py::test_the_transition_is_no_served_roo
 tests/unit/schema/test_schema_structure.py::test_the_workflow_of_a_class_is_the_first_name_up_its_is_a_chain,capability,rp-service-api,,,medium,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_a_concrete_subclass_of_an_annotated_root_is_a_part_of_the_same_link,scenario,rp-metamodel,A root may depend on another root,a subclass is dependent too,high,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_an_abstract_annotated_base_gives_one_link_with_its_concrete_subclasses,requirement,rp-metamodel,A root may depend on another root,,high,marker
+tests/unit/schema/test_schema_structure_dependence.py::test_an_optional_pointer_gives_an_optional_link,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_concrete_class_names,requirement,rp-metamodel,A root may depend on another root,,medium,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_dependence_links_read_the_annotation_and_subclasses,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/schema/test_schema_structure_dependence.py::test_the_annotation_of_a_mixin_gives_no_link,requirement,rp-metamodel,A root may depend on another root,,high,marker

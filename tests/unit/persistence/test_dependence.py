@@ -90,6 +90,14 @@ def test_pointed_whole(triples, expected) -> None:
 
 
 @pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
+def test_an_optional_pointer_with_no_value_points_nowhere() -> None:
+    optional = LINKS[0].model_copy(update={"pointer_optional": True})
+    assert pointed_whole(str(R1), [], optional) is None, "the part stands alone"
+    with pytest.raises(InvalidBody):
+        pointed_whole(str(R1), [(R1, OF_AUDIT, A1), (R1, OF_AUDIT, A2)], optional)
+
+
+@pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
 @pytest.mark.parametrize(
     ("aggregates", "allowed"),
     [

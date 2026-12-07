@@ -112,6 +112,9 @@
          "@type": "@id",
          "@id": "pointer"
       },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
       "root_class": {
          "@type": "@id",
          "@id": "rootClass"

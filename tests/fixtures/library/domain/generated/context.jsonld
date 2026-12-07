@@ -397,6 +397,9 @@
          "@type": "@id",
          "@id": "rp:pointer"
       },
+      "pointer_optional": {
+         "@id": "rp:pointerOptional"
+      },
       "prefix_name": {
          "@id": "rp:prefixName"
       },

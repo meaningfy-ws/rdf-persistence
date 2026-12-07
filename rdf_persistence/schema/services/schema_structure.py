@@ -591,6 +591,7 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
         DependenceLink(
             part_classes=_concrete_iris(view, str(cls.name)),
             pointer=view.get_uri(view.induced_slot(pointer, cls.name), expand=True),
+            pointer_optional=not view.induced_slot(pointer, cls.name).required,
             whole_classes=_concrete_iris(view, str(view.induced_slot(pointer, cls.name).range)),
         )
         for cls in view.all_classes().values()
