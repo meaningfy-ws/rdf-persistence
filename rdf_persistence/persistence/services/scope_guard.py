@@ -101,7 +101,7 @@ class ScopeGuard(Protocol):
 def _asked_predicates(plan: ListPlan) -> Iterator[tuple[str, list[str] | None]]:
     """Each predicate ``plan`` filters or sorts by, with the classes to judge it in (none: every class with a rule)."""
     family = plan.targets or [plan.target]
-    for condition in plan.conditions or []:
+    for condition in [*(plan.conditions or []), *(plan.any_of or [])]:
         yield condition.predicate, None if condition.via else family
         for hop in condition.via or []:
             yield hop, None

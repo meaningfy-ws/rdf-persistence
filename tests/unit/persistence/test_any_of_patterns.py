@@ -103,6 +103,9 @@ def test_a_value_is_expanded_alone_when_the_slot_holds_an_iri(listings, view):
     ], "each is expanded"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter takes any of several values of one slot", "one bad value"
+)
 @pytest.mark.parametrize(
     ("slot", "values"),
     [

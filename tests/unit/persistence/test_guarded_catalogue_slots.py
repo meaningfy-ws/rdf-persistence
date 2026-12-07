@@ -109,11 +109,13 @@ def plan(
     sort_by: URIRef | None = None,
     target: str = BOOK,
     targets: list[str] | None = None,
+    any_of: list[Condition] | None = None,
 ) -> ListPlan:
     return ListPlan(
         target=target,
         targets=targets or [target],
         conditions=conditions,
+        any_of=any_of,
         sort_by=None if sort_by is None else str(sort_by),
         limit=10,
         offset=0,
@@ -124,6 +126,16 @@ PUBLISHED_IS = Condition(predicate=str(PUBLISHED), value="2020-01-01")
 TITLE_IS = Condition(predicate=str(TITLE), value="Dune")
 PUBLISHED_OF_SEQUEL = Condition(predicate=str(PUBLISHED), value="2020-01-01", via=[str(SEQUEL_OF)])
 TEXT_IS = Condition(predicate=str(TEXT), value="a note")
+PUBLISHED_ANY = Condition(
+    predicate=str(PUBLISHED), value="2020-01-01", any_of=["2020-01-01", "2021-01-01"]
+)
+TITLE_ANY = Condition(predicate=str(TITLE), value="Dune", any_of=["Dune", "Emma"])
+PUBLISHED_OF_SEQUEL_ANY = Condition(
+    predicate=str(PUBLISHED),
+    value="2020-01-01",
+    any_of=["2020-01-01", "2021-01-01"],
+    via=[str(SEQUEL_OF)],
+)
 
 
 @pytest.mark.parametrize(
@@ -136,6 +148,11 @@ TEXT_IS = Condition(predicate=str(TEXT), value="a note")
         (POLICY, LIBRARIAN, plan(sort_by=PUBLISHED), None),
         (POLICY, LIBRARIAN, plan([PUBLISHED_OF_SEQUEL]), None),
         (POLICY, READER, plan([TITLE_IS], sort_by=TITLE), None),
+        (POLICY, READER, plan(any_of=[PUBLISHED_ANY]), "published"),
+        (POLICY, READER, plan(any_of=[PUBLISHED_OF_SEQUEL_ANY]), "published"),
+        (POLICY, LIBRARIAN, plan(any_of=[PUBLISHED_ANY]), None),
+        (POLICY, LIBRARIAN, plan(any_of=[PUBLISHED_OF_SEQUEL_ANY]), None),
+        (POLICY, READER, plan(any_of=[TITLE_ANY]), None),
         (OPEN_POLICY, READER, plan([PUBLISHED_IS], sort_by=PUBLISHED), None),
         (
             MARGIN_POLICY,
@@ -153,6 +170,11 @@ TEXT_IS = Condition(predicate=str(TEXT), value="a note")
         "librarian sort",
         "librarian via",
         "reader, open slots",
+        "reader any-of",
+        "reader any-of via",
+        "librarian any-of",
+        "librarian any-of via",
+        "reader any-of, open slot",
         "no rules",
         "family: a rule on a descendant refuses",
         "family: no descendant in the plan",

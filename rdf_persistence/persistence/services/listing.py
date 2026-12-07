@@ -33,7 +33,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH, STAMPS
-from rdf_persistence.persistence.services.typed_values import _refuse_lang_string, typed_value
+from rdf_persistence.persistence.services.typed_values import refuse_lang_string, typed_value
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
@@ -268,7 +268,7 @@ class Listings:
             BadQuery: The slot is not a string slot, or the text is empty.
         """
         name = underscore(slot.name)
-        _refuse_lang_string(self._view, slot)
+        refuse_lang_string(self._view, slot)
         if not holds_text(self._view, slot):
             raise BadQuery(f"{cls.name} slot {name!r} is not a string; ~= takes a string slot")
         if not text:

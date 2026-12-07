@@ -107,7 +107,6 @@ class TestReadOnlyListing:
             ("sort=published&limit=2", ["Candide", "Emma"]),
             ("genre=nonfiction&sort=label", ["Candide", "Emma"]),
             ("genre=fiction&authors=Herbert&sort=label", ["Dune", "Ulysses"]),
-            ("authors=Herbert&authors=Joyce&sort=label", ["Dune", "Ulysses"]),
             ("published=1922-02-02", ["Ulysses"]),
             ("label=Dune&genre=nonfiction", []),
             ("label=No+such+book", []),
@@ -120,16 +119,35 @@ class TestReadOnlyListing:
             "the filters and the sort key give the expected labels"
         )
 
-    @pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+    @pytest.mark.spec(
+        "rp-service-api", "A listing filter takes any of several values of one slot", "two genres"
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "two values of a multivalued slot",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "with another filter",
+    )
     @pytest.mark.parametrize(
         ("query", "expected"),
         [
             ("genre=nonfiction&genre=poetry&sort=label", ["Candide", "Emma"]),
+            ("authors=Herbert&authors=Joyce&sort=label", ["Dune", "Ulysses"]),
             ("authors=Herbert&authors=Austen&genre=fiction&sort=label", ["Dune", "Ulysses"]),
             ("authors=Herbert&authors=Herbert&sort=label", ["Dune", "Ulysses"]),
             ("authors=Herbert&authors=Austen&genre=nonfiction&sort=label", ["Emma"]),
         ],
-        ids=["two-genres", "with-another-filter", "a-repeated-value-is-one", "the-filters-combine"],
+        ids=[
+            "two-genres",
+            "two-authors",
+            "with-another-filter",
+            "a-repeated-value-is-one",
+            "the-filters-combine",
+        ],
     )
     async def test_a_repeated_filter_matches_any_of_its_values_and_counts_once(
         self, shelf: Shelf, query: str, expected: list[str]
@@ -138,26 +156,23 @@ class TestReadOnlyListing:
         assert [i["label"] for i in page.items] == expected, "any of the values, once each"
         assert page.total == len(expected), "the total counts each match once"
 
-    @pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
-    @pytest.mark.parametrize(
-        ("query", "status"),
-        [
-            ("published=1922-02-02&published=soon", 400),
-            ("&".join(f"authors=a{n}" for n in range(51)), 400),
-            ("&".join(f"authors=a{n}" for n in range(50)), 200),
-        ],
-        ids=["one-bad-value", "fifty-one-values", "fifty-values"],
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "one bad value",
     )
-    async def test_a_bad_or_too_many_values_of_one_filter_are_a_400_and_fifty_are_not(
-        self, shelf: Shelf, query: str, status: int
-    ) -> None:  # TC-3
-        response = await shelf.page_of(query)
-        assert response.status_code == status, response.text
-        if status == 400:
-            assert_problem(response, 400, "bad-query")
+    async def test_one_bad_value_of_a_filter_is_a_400(self, shelf: Shelf) -> None:  # TC-3
+        assert_problem(await shelf.page_of("published=1922-02-02&published=soon"), 400, "bad-query")
 
     @pytest.mark.spec(
-        "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "not a filter",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "documents unchanged",
     )
     async def test_the_stamps_are_no_filter_and_a_full_listing_carries_none(
         self, shelf: Shelf
@@ -201,7 +216,14 @@ class TestReadOnlyListing:
         )
 
     @pytest.mark.spec(
-        "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "shown in summaries",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "never changed",
     )
     async def test_a_summary_shows_created_in_creation_order_and_no_modified(
         self, shelf: Shelf
@@ -212,7 +234,6 @@ class TestReadOnlyListing:
         assert stamps == sorted(stamps), "ISO 8601 date-times that order as written"
         assert all(datetime.fromisoformat(s).tzinfo for s in stamps), "date-times with an offset"
         assert not any("modified" in item for item in items), "never changed: no modified"
-        assert (await shelf.page_of("fields=creator")).status_code == 400, "creator stays refused"
 
     async def test_the_total_of_a_filtered_listing_counts_the_matches_only(
         self, shelf: Shelf

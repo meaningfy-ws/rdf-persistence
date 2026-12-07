@@ -11,7 +11,7 @@ from rdf_persistence.schema.services.schema_structure import holds_iri, holds_la
 from rdf_persistence.schema.services.served_structure import rdf_term
 
 
-def _refuse_lang_string(view: SchemaView, slot: SlotDefinition) -> None:
+def refuse_lang_string(view: SchemaView, slot: SlotDefinition) -> None:
     """Refuse a filter on a slot of language strings, naming it (PD-16, D-15).
 
     Raises:
@@ -38,7 +38,7 @@ def typed_value(view: SchemaView, slot: SlotDefinition, text: str) -> URIRef | L
     Raises:
         BadQuery: The text is not a value of the slot's range, or the slot holds language strings.
     """
-    _refuse_lang_string(view, slot)
+    refuse_lang_string(view, slot)
     range_ = slot.range or str(view.schema.default_range)
     is_enum = range_ in view.all_enums()
     if not is_enum and holds_iri(view, slot) and not is_absolute_iri(text):

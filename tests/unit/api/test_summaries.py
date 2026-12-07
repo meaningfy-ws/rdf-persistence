@@ -233,6 +233,11 @@ async def test_the_summary_predicates_are_those_of_the_label_and_the_summary_slo
 
 
 @pytest.mark.spec("rp-service-api", "A listing answers summaries on request")
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing answers summaries on request",
+    "a bookkeeping slot other than the stamps",
+)
 @pytest.mark.parametrize(
     ("fields", "readable", "refused"),
     [
@@ -349,13 +354,14 @@ async def test_a_summary_shows_the_stamps_asked_and_held_as_date_times(
     "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
 )
 def test_fields_naming_only_a_stamp_read_no_model_slot_beyond_the_label(documents) -> None:
-    cls = VIEW.get_class("Book")
+    cls = VIEW.get_class("Loan")  # marks lends and description as its summary slots
     assert documents.summary_predicates(cls, ["modified"]) == documents.summary_predicates(
         cls, ["created", "modified"]
     ), "a stamp is no slot: it adds no predicate"
     assert documents.summary_predicates(cls, ["modified"]) == [str(SKOS.prefLabel)], (
-        "the label alone, not the class's default slots"
+        "the label alone, not the class's default slots lends and description"
     )
+    cls = VIEW.get_class("Book")
     assert stamps_asked(VIEW, cls, ["created", "isbn", "created"]) == {"created": v.CREATED}, (
         "a name once, a slot is no stamp"
     )

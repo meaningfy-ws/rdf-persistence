@@ -223,7 +223,9 @@ def test_an_equality_parameter_sent_with_several_values_is_one_any_of_filter(
     )
 
 
-@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter takes any of several values of one slot", "too many values"
+)
 def test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_it() -> None:
     params = sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES + 1)))
     with pytest.raises(BadQuery, match="genre"):
