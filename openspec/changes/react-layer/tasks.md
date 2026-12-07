@@ -376,7 +376,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.5-5 | a viewer hint with `renderers.byViewer` | that renderer shows the value |
   | TC-2.5-6 | a `langText` value and a `part` | "Dune (en)"; the parts' count and labels |
 
-- [ ] 2.6 The panels and live refresh ([D-9](design.md#d-9)). Files: `rp_react/panels.tsx`,
+- [x] 2.6 The panels and live refresh ([D-9](design.md#d-9)). Files: `rp_react/panels.tsx`,
   `live.ts`; `layer-tests/panels.test.tsx`, `live.test.ts`. Test first: TC-2.6-1 red.
 
   Spec. `<Transitions className id />` when `followed_by` names the class: state = the last segment
@@ -560,7 +560,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

@@ -431,5 +431,9 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   - **Detail:** a `part` shows "<count>: <labels>", each label its `label` else the last segment of
     its `@id`; the delete dialog's buttons are "Confirm" and "Cancel"; the detail reuses the form's
     `refusalOf` and the list's `asText` and `referenceId`.
+  - **Panels and live:** a move asks a comment only on a `comment_required` edge; comments are a
+    flat list (no nesting by `replies_to`); `useLiveRefresh` gives `live`, `connecting` or
+    `offline` (offline, no request, without `events`), its one retry reset when a stream opens;
+    `events` is a path template filled with `params`. The application mounts `useLiveRefresh`.
   - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
     worktree; they read and edit by absolute worktree paths.

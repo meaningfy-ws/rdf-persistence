@@ -1,0 +1,285 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { paths } from "../api/paths";
+import { createRpClient } from "../domain/generated/rp_client";
+import { Discussion, Transitions } from "../domain/generated/rp_react/panels";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+
+// The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
+const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
+const SHAPES = readFileSync(resolve(GENERATED, "shapes.ttl"), "utf-8");
+const CONTEXT = readFileSync(resolve(GENERATED, "context.jsonld"), "utf-8");
+
+const BASE = "http://svc.test";
+const BOOK_PATH = "/libraries/t1/books/b1";
+const WORKFLOW = "https://example.org/ns/library/workflows/review";
+const RESOURCES = defineResources<paths>({
+  Book: {
+    collection: "/libraries/{t}/books",
+    member: "/libraries/{t}/books/{aggregate_id}",
+    comments: "/libraries/{t}/books/{aggregate_id}/comments",
+    transitions: "/libraries/{t}/books/{aggregate_id}/transitions",
+  },
+});
+const BARE = defineResources<paths>({
+  Book: { collection: "/libraries/{t}/books", member: "/libraries/{t}/books/{aggregate_id}" },
+});
+
+const edge = (from_state: string, to_state: string, extra: Record<string, unknown> = {}) => ({
+  from_state,
+  to_state,
+  transition_roles: ["reviewer"],
+  ...extra,
+});
+
+/** The toy's `workflows.json`: a review workflow followed by Book; `served` says whether its moves route is mounted. */
+const workflows = (served = true) => ({
+  workflows: [
+    {
+      workflow_name: "review",
+      workflow_transitions: [
+        edge("draft", "in_review"),
+        edge("in_review", "accepted"),
+        edge("in_review", "draft", { comment_required: true }),
+        edge("accepted", "draft", { transition_roles: ["librarian"] }),
+      ],
+    },
+  ],
+  followed_by: [{ class_name: "Book", workflow_name: "review", moves_served: served }],
+});
+
+const problem = (status: number, type: string, title: string) =>
+  Response.json({ type, title, status }, { status, headers: { "Content-Type": "application/problem+json" } });
+
+const IN_REVIEW = { label: "Dune", workflow_status: `${WORKFLOW}/in_review` };
+
+/** The member as the service serves it, with its version, allowed actions and the roles the caller holds on it. */
+const read = (roles: string, body: Record<string, unknown> = IN_REVIEW) => () =>
+  Response.json(body, { headers: { ETag: '"v3"', "Allowed-Actions": "read, modify", "Held-Roles": roles } });
+
+interface Sent {
+  method: string;
+  path: string;
+  search: URLSearchParams;
+  ifMatch: string | null;
+  body: unknown;
+}
+type Handler = (sent: Sent) => Response;
+
+function mount(handlers: Record<string, Handler>, options: { served?: boolean; resources?: typeof RESOURCES } = {}) {
+  const seen: Sent[] = [];
+  const files: Record<string, string> = {
+    "/shapes.ttl": SHAPES,
+    "/context.jsonld": CONTEXT,
+    "/workflows.json": JSON.stringify(workflows(options.served)),
+  };
+  const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    if (files[url.pathname] !== undefined) return new Response(files[url.pathname]);
+    const text = request.method === "GET" ? "" : await request.text();
+    const sent: Sent = {
+      method: request.method,
+      path: url.pathname,
+      search: url.searchParams,
+      ifMatch: request.headers.get("If-Match"),
+      body: text === "" ? undefined : JSON.parse(text),
+    };
+    seen.push(sent);
+    const handler = handlers[`${sent.method} ${sent.path}`];
+    return handler ? handler(sent) : new Response("not found", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetchFn);
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const client = createRpClient<paths>({ baseUrl: BASE, token: () => "tok", fetch: fetchFn });
+  render(
+    <QueryClientProvider client={queries}>
+      <RpLayerProvider client={client} resources={options.resources ?? RESOURCES} params={{ t: "t1" }} baseUrl={BASE} token={() => "tok"}>
+        <Transitions className="Book" id="b1" />
+        <Discussion className="Book" id="b1" />
+      </RpLayerProvider>
+    </QueryClientProvider>,
+  );
+  return { seen, of: (method: string, path: string) => seen.filter((s) => s.method === method && s.path === path) };
+}
+
+const HISTORY = {
+  transitions: [
+    { from_state_iri: `${WORKFLOW}/draft`, to_state: "in_review", ended_at_time: "2026-12-01T10:00:00Z", body_value: "Ready for you" },
+    { from_state_iri: `${WORKFLOW}/in_review`, to_state: "draft", ended_at_time: "2026-12-02T10:00:00Z" },
+  ],
+};
+const THREAD = {
+  comments: [
+    { id: "https://x.test/c/1", body_value: "First thought", motivated_by: "commenting" },
+    { id: "https://x.test/c/2", body_value: "A reply", replies_to: "https://x.test/c/1", motivated_by: "replying" },
+  ],
+};
+const quiet = {
+  [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+  [`GET ${BOOK_PATH}/comments`]: () => Response.json({ comments: [] }),
+};
+
+beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => undefined); // the reader warns of the toy's unnamed properties
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("the moves", () => {
+  // TC-2.6-1
+  it("offers a move to each state the held roles reach, and asks a comment first where one is required", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet });
+    expect(await screen.findByRole("button", { name: "Move to accepted" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Move to draft" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Move to in_review" }), "an edge from another state").toBeNull();
+    expect(screen.getAllByRole("textbox", { name: "Comment for draft" }), "the comment is asked before the move").toHaveLength(1);
+    expect((screen.getByRole("button", { name: "Move to draft" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Move to accepted" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  // TC-2.6-2
+  it("offers no move to a caller holding no role, and says so", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read(""), ...quiet });
+    expect((await screen.findByText("No move is open to you.")).tagName).toBe("P");
+    expect(screen.queryByRole("button", { name: /^Move to/ })).toBeNull();
+  });
+
+  // TC-2.6-3
+  it("moves against the version read and reads the book again", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`POST ${BOOK_PATH}/transitions`]: () => Response.json(IN_REVIEW, { headers: { ETag: '"v4"' } }),
+      ...quiet,
+    });
+    const button = await screen.findByRole("button", { name: "Move to accepted" });
+    const before = of("GET", BOOK_PATH).length;
+    await userEvent.click(button);
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/transitions`)).toHaveLength(1));
+    const [sent] = of("POST", `${BOOK_PATH}/transitions`);
+    expect(sent?.ifMatch).toBe('"v3"');
+    expect(sent?.body).toEqual({ target_state: "accepted" });
+    await waitFor(() => expect(of("GET", BOOK_PATH).length).toBeGreaterThan(before));
+  });
+
+  it("sends the comment of a move that requires one", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`POST ${BOOK_PATH}/transitions`]: () => Response.json(IN_REVIEW, { headers: { ETag: '"v4"' } }),
+      ...quiet,
+    });
+    await userEvent.type(await screen.findByRole("textbox", { name: "Comment for draft" }), "Needs work");
+    await userEvent.click(screen.getByRole("button", { name: "Move to draft" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/transitions`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/transitions`)[0]?.body).toEqual({ target_state: "draft", comment: "Needs work" });
+  });
+
+  it("tells of a change since the book was read, and Reload reads it again", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`POST ${BOOK_PATH}/transitions`]: () => problem(412, "https://x.test/problems/precondition-failed", "Stale"),
+      ...quiet,
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Move to accepted" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("This was changed since you opened it. Reloading discards your edits.");
+    const before = of("GET", BOOK_PATH).length;
+    await userEvent.click(screen.getByRole("button", { name: "Reload" }));
+    await waitFor(() => expect(of("GET", BOOK_PATH).length).toBeGreaterThan(before));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows nothing for a class that follows no workflow or has no transitions route", async () => {
+    const { of } = mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet }, { resources: BARE });
+    await waitFor(() => expect(of("GET", BOOK_PATH).length).toBeGreaterThan(-1));
+    await new Promise((done) => setTimeout(done, 50));
+    expect(screen.queryByText("No move is open to you.")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Move to/ })).toBeNull();
+    expect(of("GET", `${BOOK_PATH}/transitions`)).toHaveLength(0);
+  });
+});
+
+describe("the history", () => {
+  it("lists the moves oldest first with their comment, asking for twenty", async () => {
+    const { of } = mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet, [`GET ${BOOK_PATH}/transitions`]: () => Response.json(HISTORY) });
+    const rows = await screen.findAllByText(/→/);
+    expect(rows.map((row) => row.textContent)).toEqual([expect.stringMatching(/^draft → in_review, /), expect.stringMatching(/^in_review → draft, /)]);
+    expect(screen.getByText("Ready for you")).toBeTruthy();
+    expect(of("GET", `${BOOK_PATH}/transitions`)[0]?.search.get("limit")).toBe("20");
+  });
+
+  // TC-2.6-8, the panel half
+  it("shows the history and no move button when the moves route is not served", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet, [`GET ${BOOK_PATH}/transitions`]: () => Response.json(HISTORY) }, { served: false });
+    expect((await screen.findAllByText(/→/)).length).toBe(2);
+    expect(screen.queryByRole("button", { name: /^Move to/ })).toBeNull();
+  });
+});
+
+describe("the discussion", () => {
+  // TC-2.6-4
+  it("replies to a comment with its id as replies_to", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: () => Response.json(THREAD),
+      [`POST ${BOOK_PATH}/comments`]: () => new Response(null, { status: 201, headers: { Location: `${BOOK_PATH}/comments/c3` } }),
+    });
+    const first = (await screen.findByText("First thought")).closest("li") as HTMLElement;
+    expect(screen.getByText("A reply")).toBeTruthy();
+    expect(of("GET", `${BOOK_PATH}/comments`)[0]?.search.get("limit")).toBe("50");
+    await userEvent.click(within(first).getByRole("button", { name: "Reply" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Comment" }), "Agreed");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/comments`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({ body_value: "Agreed", replies_to: "https://x.test/c/1" });
+    await waitFor(() => expect((screen.getByRole("textbox", { name: "Comment" }) as HTMLTextAreaElement).value).toBe(""));
+  });
+
+  it("posts a top-level comment with no replies_to", async () => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      ...quiet,
+      [`POST ${BOOK_PATH}/comments`]: () => new Response(null, { status: 201 }),
+    });
+    await userEvent.type(await screen.findByRole("textbox", { name: "Comment" }), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/comments`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/comments`)[0]?.body).toEqual({ body_value: "Hello" });
+  });
+
+  it("tells a caller who may not comment", async () => {
+    mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      ...quiet,
+      [`POST ${BOOK_PATH}/comments`]: () => problem(403, "https://x.test/problems/forbidden", "Forbidden"),
+    });
+    await userEvent.type(await screen.findByRole("textbox", { name: "Comment" }), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("You may not comment here.");
+  });
+
+  it("adds the next page with Show more when a page is full", async () => {
+    const page = (from: number) => ({
+      comments: Array.from({ length: 50 }, (_, i) => ({ id: `https://x.test/c/${from + i}`, body_value: `Remark ${from + i}` })),
+    });
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json({ transitions: [] }),
+      [`GET ${BOOK_PATH}/comments`]: (sent) => Response.json(sent.search.get("offset") === "50" ? { comments: [{ id: "https://x.test/c/last", body_value: "Last remark" }] } : page(0)),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(await screen.findByText("Last remark")).toBeTruthy();
+    expect(screen.getByText("Remark 0")).toBeTruthy();
+    expect(of("GET", `${BOOK_PATH}/comments`).map((s) => s.search.get("offset"))).toContain("50");
+    expect(screen.queryByRole("button", { name: "Show more" }), "the last page was short").toBeNull();
+  });
+});

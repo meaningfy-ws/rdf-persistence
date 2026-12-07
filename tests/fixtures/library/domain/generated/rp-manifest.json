@@ -375,15 +375,23 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "8ba2b809dfb3904057e6bbc1e1ccec1499df37e4bc0361f1dbf47c2ff299487d"
+      "sha256": "6a381765ae11f14a5b70e23c42b5517a55a686f90af2a1fd14c3d19c323b7e54"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",
       "sha256": "b260abef04402a07e421f3e6fcb28d9cbee68452efe91ed01aa2387449fd4198"
     },
     {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/live.ts",
+      "sha256": "6d42bc4e862a26fedb87750fa68992cd494258158e0805531e591f98273d404a"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
+      "sha256": "2c7771eced44dbf731dbec07fd3437d78099c5ce7a8e81cc81cf04d7fa285d14"
+    },
+    {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/resources.tsx",
-      "sha256": "a149ef6d1486185e814cb08cd48f4d4c0ff21fc7b00fb69aa2ed412c28e18a35"
+      "sha256": "e088b0a587f8915265b81ecb61bdde7f271fd016671707de09f71282ff000826"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",
@@ -981,15 +989,23 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/index.ts",
-      "sha256": "5b35cc66818624bf4be3ea5853a2abd8848bb93aba75399bdeb50fc36d18eb69"
+      "sha256": "591c4d730e84d6ac8a4c211bfc3815f20150dcedf7bc6be76eb678417f996d76"
     },
     {
       "path": "web/src/domain/generated/rp_react/list.tsx",
       "sha256": "0d41551bb483bc74beb0e4f2e7d032cb18e788dd6f47216404dc6d5a7c676f6f"
     },
     {
+      "path": "web/src/domain/generated/rp_react/live.ts",
+      "sha256": "8ab3c88388ca4643e4f479e6b71e6ba7575e53a47e47b822e044f85a81fa52a0"
+    },
+    {
+      "path": "web/src/domain/generated/rp_react/panels.tsx",
+      "sha256": "e323778d4af875a7992e7631482ffb3cb02cfbf08919db22764db939387fcbc2"
+    },
+    {
       "path": "web/src/domain/generated/rp_react/resources.tsx",
-      "sha256": "e1cd905f0f2153c75acf19bfed1262c03e5dcfbaed4d192bcae73f308bff3d09"
+      "sha256": "889e825d1b340a25522410ae137bbc8509f0507db0d9d0d49d8e14c222845c72"
     },
     {
       "path": "web/src/domain/generated/rp_react/shapes.ts",

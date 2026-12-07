@@ -72,8 +72,8 @@ export interface RpLayerProps<P extends object = object> {
   params: Record<string, string>;
   baseUrl: string;
   token: () => string | undefined;
-  /** The live-refresh options (task 2.6 gives them their type). */
-  events?: unknown;
+  /** The path template of the tenant's event stream, such as `"/libraries/{t}/rp-events"`; none, no live refresh. */
+  events?: string;
   /** The application's own renderers: by field key, by editor name, and by viewer name. */
   renderers?: Renderers;
   /** The key of a property whose IRI two context terms share: `{ "<class>.<path IRI>": "<term>" }`. */
@@ -88,7 +88,7 @@ interface Layer {
   params: Record<string, string>;
   baseUrl: string;
   token: () => string | undefined;
-  events?: unknown;
+  events?: string;
   renderers?: Renderers;
   keys: Record<string, string>;
   /** Runs a call; a 401 from it calls `onUnauthorised`, once until a call succeeds. */
@@ -326,6 +326,61 @@ export function useResource(className: string, id: string | undefined): Resource
   const problem = problemOf(query.error);
   if (problem !== undefined) result.problem = problem;
   return result;
+}
+
+// ---- the panels' reads and the event stream's address
+
+/** Whether the registered class names a sub-resource route (`comments` or `transitions`). */
+export function useHasRoute(className: string, name: "comments" | "transitions"): boolean {
+  const { resources } = useLayer();
+  return resources[className]?.[name] !== undefined;
+}
+
+export interface SubList<T> {
+  items: T[];
+  /** Whether the last page asked for was full, so that another may exist. */
+  more: boolean;
+  status: Status;
+  problem?: Problem;
+}
+
+/** The first `pages` pages of a member's sub-resource list (`field` holds the page's items), oldest first. */
+export function useSubList<T>(
+  className: string,
+  name: "comments" | "transitions",
+  field: string,
+  id: string,
+  limit: number,
+  pages = 1,
+): SubList<T> {
+  const layer = useLayer();
+  const path = fillPath(subPath(useRoutes(className), name, className), layer.params, id);
+  const query = useQuery({
+    queryKey: ["rp", className, name, id, limit, pages],
+    queryFn: () =>
+      layer.guard(async () => {
+        const all: T[] = [];
+        for (let page = 0; page < pages; page += 1) {
+          const body = answer<Json>(await layer.client.GET(path, { params: { query: { limit, offset: page * limit } } }));
+          const got = (body[field] as T[] | undefined) ?? [];
+          all.push(...got);
+          if (got.length < limit) break;
+        }
+        return all;
+      }),
+  });
+  const items = query.data ?? ([] as T[]);
+  const result: SubList<T> = { items, more: items.length === limit * pages, status: toStatus(query.status) };
+  const problem = problemOf(query.error);
+  if (problem !== undefined) result.problem = problem;
+  return result;
+}
+
+/** The tenant's event stream: its URL and the token, or nothing when the app gave no `events` path. */
+export function useEventsTarget(): { url: string; token: () => string | undefined } | undefined {
+  const { events, params, baseUrl, token } = useLayer();
+  if (events === undefined) return undefined;
+  return { url: `${baseUrl.replace(/\/+$/, "")}${fillPath(events, params)}`, token };
 }
 
 // ---- writes
