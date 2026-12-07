@@ -317,3 +317,43 @@ and fifth. `llms_index()` goes in `docs/tools/llms_index.py`, `routes_table()` i
 `render()` entry each. Besides keeping the modules apart, it lets 2.4 run beside 2.1 in its own
 worktree (it needs 2.3 only) and 2.2 follow without editing the lines 2.4 edited. Order: 2.3, then
 2.4 ∥ 2.1, then 2.2.
+
+**DD-9: the stage 2 review** (L1+L2, L3+L4+L5; M1 in `evidence/agent-read.md`). No reviewer rated
+a finding Critical; the lead raises three, which touch the stage's recorded risk (a document that
+says less than the code, a fact of the old table lost), and fixes them in the one fix pass:
+- **C-1** (L1 W1, L3 W2): the page says a route a class has only in some cases says so in its Does
+  column, but only `Served on` and `With ?` sentences reach it. The file routes lost "on a class
+  with `StoredFile`" altogether; the `declined_routes` and `rp_prefixes` conditions are hidden.
+  Each mount condition becomes a sentence the table shows, and the page names `PUT …/assignees`,
+  which the toy schema has no class for.
+- **C-2** (L1+L2 W2): nothing proves that `render()` writes `http-routes.adoc` and `llms.txt`, so
+  the scenarios "a route added" and "a page added to the nav" are mapped to tests that would pass
+  without it.
+- **C-3** (L1+L2 W3): no test proves that `Gate.need` calls, for each scope, the check its sentence
+  names.
+- With them: `for-agents.adoc` rule 6 ("not with a running store") overstates `howto/test.adoc`,
+  which also tests against containers (L3+L4+L5 S5).
+
+Under the floor (not fixed in this stage):
+- L3+L4+L5 W1: the agent ceiling (an agent acting for the caller needs the action in its ceiling)
+  is in no `Needs:` sentence; it holds for every need alike, and `howto/tenants.adoc` and the
+  access pages state it.
+- L3+L4+L5 W3, S2, S3, S4, S6: two import spellings of `route_doc_constants`; the
+  `Need(X.scope, X.action, extra=…)` shape written three times; `PUBLIC_FILES` keyed by literals
+  beside the file-name constants; single-use texts in the shared constants module;
+  `sys.path.insert` in `reference.py`.
+- L3+L4+L5 S1, L1+L2 4: `Gate.need(NOTHING)` returns `None` (`Depends(None)` would misread) and no
+  route reaches it; the public routes use `NOTHING.sentence()` directly.
+- L1+L2 5: `llms_index` skips a nav line it does not parse and a Read-first page missing from the
+  nav; a continued `:description:` is cut at one line.
+- L1+L2 6: the table does not show `["*"]` or the empty default of the role settings (the
+  descriptions and `howto/tenants.adoc` do).
+- L1+L2 7: no guard pins that only descriptions changed in the golden (checked by hand, twice).
+- L1+L2 8: `generalise` would rewrite a summary word equal to a root's class name.
+- L1+L2 9: no test renders the real nav and asserts `for-agents.adoc` first (`make check-docs`
+  catches a stale `llms.txt`).
+- The three public routes read "Context", "Shapes", "Workflows" in Does (FastAPI-derived
+  summaries); `route_assembly.py` is at 300 lines.
+- M1: no `llms.txt` description names the token verifier's keys; the reverse-references entry
+  names only `Collaboration.referrers`; rule 3 of `for-agents.adoc` does not name the exceptions
+  outside the package.
