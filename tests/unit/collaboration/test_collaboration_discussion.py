@@ -782,10 +782,15 @@ async def test_an_anchor_on_a_part_of_the_book_needs_no_property_or_selector(
     assert stored.anchor == anchor, "a part of the book's graph is a source"
 
 
+BIBO_CHAPTER = URIRef("http://purl.org/ontology/bibo/Chapter")
+
+
 async def a_part_of(session: Session, iri: str) -> str:
     """The IRI of a part (a chapter) stored in the graph of the book ``iri``."""
     graph, _, _ = await session.get_graph(iri)
-    return str(next(s for s in graph.subjects() if isinstance(s, URIRef) and str(s) != iri))
+    chapters = sorted(str(s) for s in graph.subjects(RDF.type, BIBO_CHAPTER))
+    assert chapters, "the stored graph holds a chapter"
+    return chapters[0]
 
 
 @pytest.mark.spec(*ANCHOR_SPEC, "the text changes after the comment")
