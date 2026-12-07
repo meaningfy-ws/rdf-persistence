@@ -1,0 +1,259 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { paths } from "../api/paths";
+import { createRpClient } from "../domain/generated/rp_client";
+import {
+  RpLayerProvider,
+  defineResources,
+  itemId,
+  useBehaviour,
+  useComment,
+  useCreate,
+  useMove,
+  useRemove,
+  useReplace,
+  useResource,
+  useResourceList,
+} from "../domain/generated/rp_react/resources";
+import type { Resources } from "../domain/generated/rp_react/resources";
+
+// The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
+const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
+const SHAPES = readFileSync(resolve(GENERATED, "shapes.ttl"), "utf-8");
+const CONTEXT = readFileSync(resolve(GENERATED, "context.jsonld"), "utf-8");
+
+const BASE = "http://svc.test";
+const BOOKS = "/libraries/{t}/books";
+const BOOK = "/libraries/{t}/books/{aggregate_id}";
+const RESOURCES: Resources = defineResources<paths>({
+  Book: {
+    collection: BOOKS,
+    member: BOOK,
+    comments: "/libraries/{t}/books/{aggregate_id}/comments",
+    transitions: "/libraries/{t}/books/{aggregate_id}/transitions",
+  },
+});
+
+type Handler = (request: Request) => Response;
+
+/** A fake `fetch` of the service: the three public files, plus the handlers given, by pathname. */
+function fakeService(handlers: Record<string, Handler> = {}) {
+  const seen: Request[] = [];
+  const routes: Record<string, Handler> = {
+    "/shapes.ttl": () => new Response(SHAPES, { headers: { "Content-Type": "text/turtle" } }),
+    "/context.jsonld": () => new Response(CONTEXT, { headers: { "Content-Type": "application/ld+json" } }),
+    "/workflows.json": () => Response.json({ followed_by: [] }),
+    ...handlers,
+  };
+  const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    seen.push(request);
+    const handler = routes[new URL(request.url).pathname];
+    return handler ? handler(request) : new Response("not found", { status: 404 });
+  });
+  const calls = (pathname: string) => seen.filter((r) => new URL(r.url).pathname === pathname);
+  return { fetchFn, seen, calls };
+}
+
+function harness(fetchFn: typeof fetch, options: { resources?: Resources; onUnauthorised?: () => void } = {}) {
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const client = createRpClient<paths>({ baseUrl: BASE, token: () => "tok", fetch: fetchFn });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queries}>
+      <RpLayerProvider
+        client={client}
+        resources={options.resources ?? RESOURCES}
+        params={{ t: "t1" }}
+        baseUrl={BASE}
+        token={() => "tok"}
+        onUnauthorised={options.onUnauthorised}
+      >
+        {children}
+      </RpLayerProvider>
+    </QueryClientProvider>
+  );
+  return { wrapper, queries };
+}
+
+const problem = (status: number, title: string) =>
+  Response.json({ type: "about:blank", title, status }, { status, headers: { "Content-Type": "application/problem+json" } });
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.spyOn(console, "warn").mockImplementation(() => undefined); // the reader warns of the toy's unnamed properties
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("the behaviour files", () => {
+  // TC-2.1-1
+  it("loads the three files once for every consumer", async () => {
+    const service = fakeService();
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => [useBehaviour(), useBehaviour()] as const, { wrapper });
+    expect(result.current[0].status, "starts loading").toBe("loading");
+    await waitFor(() => expect(result.current[0].status).toBe("ready"));
+    expect(result.current[1].forms.get("Book"), "the Book form").toBeDefined();
+    for (const file of ["/shapes.ttl", "/context.jsonld", "/workflows.json"]) {
+      expect(service.calls(file), `${file} fetched once`).toHaveLength(1);
+    }
+  });
+
+  // TC-2.1-6
+  it("says so when the shapes cannot be read", async () => {
+    const service = fakeService({ "/shapes.ttl": () => new Response("boom", { status: 500 }) });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => useBehaviour(), { wrapper });
+    await waitFor(() => expect(result.current.status, "the status").toBe("error"));
+    expect((await screen.findByRole("alert")).textContent, "the message").toBe(
+      "The service's model could not be read.",
+    );
+  });
+});
+
+describe("a resource", () => {
+  // TC-2.1-2
+  it("gives the body, the version, the allowed actions and the held roles", async () => {
+    const service = fakeService({
+      "/libraries/t1/books/b1": () =>
+        Response.json(
+          { label: "Dune" },
+          { headers: { ETag: '"v3"', "Allowed-Actions": "read, modify", "Held-Roles": "" } },
+        ),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => useResource("Book", "b1"), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.body, "body").toEqual({ label: "Dune" });
+    expect(result.current.version, "version").toBe('"v3"');
+    expect([...result.current.allowed].sort(), "allowed").toEqual(["modify", "read"]);
+    expect(result.current.heldRoles, "held roles").toEqual([]);
+  });
+
+  // TC-2.1-8
+  it("shows a 401's problem and calls onUnauthorised once", async () => {
+    const service = fakeService({ "/libraries/t1/books/b1": () => problem(401, "Token expired") });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const onUnauthorised = vi.fn();
+    const { wrapper } = harness(service.fetchFn, { onUnauthorised });
+    function Probe() {
+      const { problem: found } = useResource("Book", "b1");
+      return found ? <p role="alert">{found.title}</p> : null;
+    }
+    render(<Probe />, { wrapper });
+    expect((await screen.findByRole("alert")).textContent, "the title").toBe("Token expired");
+    expect(onUnauthorised, "called once").toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a listing", () => {
+  // TC-2.1-3
+  it("sends the filters and the limit, once each, with the bearer token", async () => {
+    const service = fakeService({ "/libraries/t1/books": () => Response.json({ items: [], next_cursor: "c2" }) });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => useResourceList("Book", { filters: { genre: "fiction" }, limit: 20 }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const [request] = service.calls("/libraries/t1/books");
+    expect(request.url, "the request").toBe(`${BASE}/libraries/t1/books?genre=fiction&limit=20`);
+    expect(request.headers.get("Authorization"), "the token").toBe("Bearer tok");
+    expect(result.current.nextCursor, "the next cursor").toBe("c2");
+  });
+
+  // TC-2.1-4
+  it("refuses a template that needs a parameter it was not given", () => {
+    const service = fakeService();
+    vi.stubGlobal("fetch", service.fetchFn);
+    const resources: Resources = { Book: { collection: "/x/{shelf}/books", member: BOOK } };
+    const { wrapper } = harness(service.fetchFn, { resources });
+    expect(() => renderHook(() => useResourceList("Book", {}), { wrapper })).toThrow(
+      "no value for {shelf} in /x/{shelf}/books",
+    );
+  });
+
+  // TC-2.1-5
+  it("refuses a class that is not registered", () => {
+    const service = fakeService();
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    expect(() => renderHook(() => useResourceList("Nope", {}), { wrapper })).toThrow(
+      "Nope is not a registered class with a shape",
+    );
+  });
+
+  it("takes an item's id from the last segment of its id, decoded", () => {
+    expect(itemId({ id: "https://example.org/books/b%201" })).toBe("b 1");
+  });
+});
+
+describe("the mutations", () => {
+  const BODY = { label: "Dune" };
+
+  it.each([
+    ["create", () => useCreate("Book"), BODY, "POST", "/libraries/t1/books", null],
+    ["replace", () => useReplace("Book"), { id: "b1", body: BODY, version: '"v3"' }, "PUT", "/libraries/t1/books/b1", '"v3"'],
+    ["remove", () => useRemove("Book"), { id: "b1", version: '"v3"' }, "DELETE", "/libraries/t1/books/b1", '"v3"'],
+    [
+      "move",
+      () => useMove("Book"),
+      { id: "b1", version: '"v3"', target_state: "done" },
+      "POST",
+      "/libraries/t1/books/b1/transitions",
+      '"v3"',
+    ],
+    [
+      "comment",
+      () => useComment("Book"),
+      { id: "b1", body_value: "hi" },
+      "POST",
+      "/libraries/t1/books/b1/comments",
+      null,
+    ],
+  ] as const)("%s sends its request", async (_name, hook, input, method, path, ifMatch) => {
+    const answer = () => Response.json({}, { status: 200, headers: { Location: "/libraries/t1/books/b9", ETag: '"v4"' } });
+    const service = fakeService({
+      "/libraries/t1/books": answer,
+      "/libraries/t1/books/b1": answer,
+      "/libraries/t1/books/b1/transitions": answer,
+      "/libraries/t1/books/b1/comments": answer,
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(hook as () => { mutateAsync: (v: unknown) => Promise<unknown> }, { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync(input);
+    });
+    const [request] = service.calls(path);
+    expect(request.method, "the method").toBe(method);
+    expect(request.headers.get("If-Match"), "the version").toBe(ifMatch);
+  });
+
+  it("invalidates the class's queries", async () => {
+    const service = fakeService({
+      "/libraries/t1/books": () => Response.json({ items: [] }),
+      "/libraries/t1/books/b1": () => Response.json({}, { headers: { ETag: '"v4"' } }),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const { wrapper } = harness(service.fetchFn);
+    const { result } = renderHook(() => [useResourceList("Book", {}), useReplace("Book")] as const, { wrapper });
+    await waitFor(() => expect(result.current[0].status).toBe("ready"));
+    await act(async () => {
+      await result.current[1].mutateAsync({ id: "b1", body: BODY, version: '"v3"' });
+    });
+    await waitFor(() => expect(service.calls("/libraries/t1/books"), "the list is read again").toHaveLength(2));
+  });
+});

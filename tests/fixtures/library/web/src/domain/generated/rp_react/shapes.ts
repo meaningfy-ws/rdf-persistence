@@ -256,14 +256,20 @@ function pickKey(shape: Term, path: string, vocabulary: Vocabulary, keys: Record
   return matches[0];
 }
 
-function readField(
+interface Located {
+  path: string;
+  key: string;
+  term?: ContextTerm;
+}
+
+/** The path of a property shape and the context term that names it; none when no term does (a warning). */
+function locate(
   graph: Graph,
   shape: Term,
   property: Term,
   vocabulary: Vocabulary,
   keys: Record<string, string>,
-  classNames: Map<string, string>,
-): Field | undefined {
+): Located | undefined {
   const pathNode = graph.one(property, `${SH}path`);
   if (pathNode === undefined || pathNode.termType !== "NamedNode") {
     throw new ShapeError(`${shape.value}: a property shape has no sh:path that is an IRI`);
@@ -274,53 +280,96 @@ function readField(
     console.warn(`${shape.value}: no context term has the IRI ${path}; the property is skipped`);
     return undefined;
   }
-  const term = typeof picked === "string" ? vocabulary.terms.find((t) => t.key === picked) : picked;
-  const key = typeof picked === "string" ? picked : picked.key;
+  if (typeof picked === "string") return { path, key: picked, term: vocabulary.terms.find((t) => t.key === picked) };
+  return { path, key: picked.key, term: picked };
+}
 
+interface Hints {
+  readOnly: boolean;
+  editor?: string;
+  viewer?: string;
+}
+
+function hintsOf(graph: Graph, property: Term): Hints {
   const editorIri = graph.text(property, HINT_IRIS.editor);
   const viewerIri = graph.text(property, HINT_IRIS.viewer);
-  const editor = editorIri === undefined ? undefined : hintName(editorIri);
-  const viewer = viewerIri === undefined ? undefined : hintName(viewerIri);
+  return {
+    readOnly: graph.text(property, HINT_IRIS.readOnly) === "true",
+    editor: editorIri === undefined ? undefined : hintName(editorIri),
+    viewer: viewerIri === undefined ? undefined : hintName(viewerIri),
+  };
+}
 
-  const datatype = graph.text(property, `${SH}datatype`);
-  const reference = graph.text(property, HINT_IRIS.references);
-  const field: Field = {
+/** The value constraints of a property shape; a missing one is `undefined`. */
+function constraintsOf(graph: Graph, property: Term): Partial<Field> {
+  return {
+    maxCount: graph.number(property, `${SH}maxCount`),
+    minLength: graph.number(property, `${SH}minLength`),
+    maxLength: graph.number(property, `${SH}maxLength`),
+    pattern: graph.text(property, `${SH}pattern`),
+    min: bound(graph, property, `${SH}minInclusive`),
+    max: bound(graph, property, `${SH}maxInclusive`),
+  };
+}
+
+/** The kind of a property shape, with the choices of a choice and the target of a reference. */
+function kindOf(
+  graph: Graph,
+  property: Term,
+  editor: string | undefined,
+  term: ContextTerm | undefined,
+  vocabulary: Vocabulary,
+  classNames: Map<string, string>,
+): Pick<Field, "kind" | "choices" | "target"> {
+  if (graph.one(property, `${SH}node`) !== undefined) return { kind: "part" };
+  if (graph.one(property, `${SH}in`) !== undefined) {
+    return { kind: "choice", choices: choicesOf(graph, property, term, vocabulary) };
+  }
+  if (graph.text(property, `${SH}nodeKind`) === `${SH}IRI`) {
+    const reference = graph.text(property, HINT_IRIS.references);
+    return { kind: "reference", target: reference === undefined ? undefined : (classNames.get(reference) ?? reference) };
+  }
+  return { kind: kindOfDatatype(graph.text(property, `${SH}datatype`), editor) };
+}
+
+/** `field` with the entries of `parts` that have a value. */
+function withDefined(field: Field, parts: Partial<Field>): Field {
+  return { ...field, ...Object.fromEntries(Object.entries(parts).filter(([, value]) => value !== undefined)) };
+}
+
+function readField(
+  graph: Graph,
+  shape: Term,
+  property: Term,
+  vocabulary: Vocabulary,
+  keys: Record<string, string>,
+  classNames: Map<string, string>,
+): Field | undefined {
+  const located = locate(graph, shape, property, vocabulary, keys);
+  if (located === undefined) return undefined;
+  const { path, key, term } = located;
+  const hints = hintsOf(graph, property);
+  const constraints = constraintsOf(graph, property);
+  const minCount = graph.number(property, `${SH}minCount`) ?? 0;
+  const base: Field = {
     key,
     path,
     title: graph.text(property, `${SH}name`) ?? key,
     order: graph.number(property, HINT_IRIS.order) ?? NO_ORDER,
     kind: "other",
-    required: false,
-    multiple: true,
-    minCount: graph.number(property, `${SH}minCount`) ?? 0,
-    readOnly: graph.text(property, HINT_IRIS.readOnly) === "true",
+    required: minCount >= 1,
+    multiple: constraints.maxCount === undefined || constraints.maxCount > 1,
+    minCount,
+    readOnly: hints.readOnly,
   };
-  field.required = field.minCount >= 1;
-  field.maxCount = graph.number(property, `${SH}maxCount`);
-  field.multiple = field.maxCount === undefined || field.maxCount > 1;
-  const help = graph.text(property, `${SH}description`);
-  if (help !== undefined) field.help = help;
-  field.group = groupOf(graph, property);
-  field.minLength = graph.number(property, `${SH}minLength`);
-  field.maxLength = graph.number(property, `${SH}maxLength`);
-  field.pattern = graph.text(property, `${SH}pattern`);
-  field.min = bound(graph, property, `${SH}minInclusive`);
-  field.max = bound(graph, property, `${SH}maxInclusive`);
-  if (editor !== undefined) field.editor = editor;
-  if (viewer !== undefined) field.viewer = viewer;
-
-  if (graph.one(property, `${SH}node`) !== undefined) {
-    field.kind = "part";
-  } else if (graph.one(property, `${SH}in`) !== undefined) {
-    field.kind = "choice";
-    field.choices = choicesOf(graph, property, term, vocabulary);
-  } else if (graph.text(property, `${SH}nodeKind`) === `${SH}IRI`) {
-    field.kind = "reference";
-    if (reference !== undefined) field.target = classNames.get(reference) ?? reference;
-  } else {
-    field.kind = kindOfDatatype(datatype, editor);
-  }
-  return Object.fromEntries(Object.entries(field).filter(([, value]) => value !== undefined)) as unknown as Field;
+  return withDefined(base, {
+    ...constraints,
+    help: graph.text(property, `${SH}description`),
+    group: groupOf(graph, property),
+    editor: hints.editor,
+    viewer: hints.viewer,
+    ...kindOf(graph, property, hints.editor, term, vocabulary, classNames),
+  });
 }
 
 const groupRank = (field: Field): number => (field.group === undefined ? -1 : field.group.order);
@@ -334,6 +383,14 @@ function byPlace(a: Field, b: Field): number {
   );
 }
 
+function parseTurtle(turtle: string) {
+  try {
+    return new Parser().parse(turtle);
+  } catch (error) {
+    throw new ShapeError(`the shapes are not valid Turtle: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 /**
  * Read the served shapes and context into one form per class, by class name (the local name of its node shape).
  * `keys` names the key of a property whose IRI two terms share: `{ "<class>.<path IRI>": "<term>" }`.
@@ -343,7 +400,7 @@ export function readShapes(
   context: Record<string, unknown>,
   keys: Record<string, string> = {},
 ): Map<string, ClassForm> {
-  const graph = new Graph(new Store(new Parser().parse(turtle)));
+  const graph = new Graph(new Store(parseTurtle(turtle)));
   const vocabulary = readContext(context);
   const shapes = graph.nodeShapes();
   const classNames = new Map<string, string>();

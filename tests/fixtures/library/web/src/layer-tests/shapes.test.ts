@@ -54,8 +54,29 @@ describe("the toy's served shapes", () => {
     expect(fields.get("published")?.kind, "published").toBe("date");
     expect(fields.get("sequel_of"), "sequel_of").toMatchObject({ kind: "reference", target: "Book" });
     expect(fields.get("chapters")?.kind, "chapters").toBe("part");
-    const orders = (book?.fields ?? []).map((f) => f.order);
-    expect(orders, "ordered by sh:order").toEqual([...orders].sort((x, y) => x - y));
+    expect(
+      (book?.fields ?? []).map((f) => f.key),
+      "the model's order",
+    ).toEqual([
+      "isbn",
+      "titles",
+      "authors",
+      "published",
+      "genre",
+      "chapters",
+      "shelf",
+      "sequel_of",
+      "written_by",
+      "formats",
+      "label",
+      "description",
+      "created",
+      "modified",
+      "creator",
+      "contributor",
+      "workflow_status",
+      "assigned_to",
+    ]);
   });
 
   // TC-1.4-10
@@ -140,6 +161,25 @@ describe("a shape that cannot be read", () => {
   ])("refuses a shape with %s, naming it", (_name, turtle, shape) => {
     expect(() => readShapes(turtle, CONTEXT)).toThrow(ShapeError);
     expect(() => readShapes(turtle, CONTEXT)).toThrow(shape);
+  });
+
+  it("refuses Turtle that does not parse, as a ShapeError", () => {
+    expect(() => readShapes("ex:Note a sh:NodeShape", CONTEXT)).toThrow(ShapeError);
+  });
+});
+
+describe("the target of a reference", () => {
+  const REFERRING = (target: string) => `sh:path ex:a ; sh:nodeKind sh:IRI ; <https://meaningfy.ws/ns/rdf-persistence#references> ${target}`;
+
+  it.each([
+    ["a class with a shape", REFERRING("ex:Note"), "Note"],
+    ["a class with no shape, kept as its IRI", REFERRING("ex:Other"), `${NS}Other`],
+  ])("is %s", (_name, property, target) => {
+    expect(form(note([property])).fields[0].target).toBe(target);
+  });
+
+  it("is absent when the shape names none", () => {
+    expect(form(note(["sh:path ex:a ; sh:nodeKind sh:IRI"])).fields[0].target).toBeUndefined();
   });
 });
 

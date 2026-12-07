@@ -271,11 +271,15 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "8a99e3ec4703f0482255978f8e4df048e222bc80762b770924bb0af3fb179d1d"
+      "sha256": "63d6809d302791dc21a69997a0b5d176efff9e1cad80642fb0c0d1b235be8886"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/resources.tsx",
+      "sha256": "8f18cac933789f512dde8cea192776c2d83c66f3daab85d143b4f115b37240c8"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",
-      "sha256": "3a51a6574460c3502cdc642f0e8b1ec04acf180f62aedb6c709b4a4fe558cecf"
+      "sha256": "7389f8030a52adfbbab9f8d9f97d8cf5fa8e0ead9931ca46175538c8ea849e43"
     },
     {
       "path": "rdf_persistence_generation/templating.py",

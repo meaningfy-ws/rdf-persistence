@@ -245,7 +245,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   transition bodies, `Held-Roles` for an assignee; fold drift into D-4 to D-9. Accept: D-4 to D-9
   match `develop`.
 
-- [ ] 2.1 Data and the provider ([D-4](design.md#d-4)). Files: `templates/typescript/rp_react/
+- [x] 2.1 Data and the provider ([D-4](design.md#d-4)). Files: `templates/typescript/rp_react/
   resources.ts`, `index.ts`; `layer-tests/resources.test.tsx`. Test first: TC-2.1-1 red.
 
   Spec. `ResourceRoutes` `{ collection; member; comments?; transitions? }` (path templates);
@@ -536,8 +536,11 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
   in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
   freshness check; a fix belongs to the generator's check, outside this change.
-- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and `sh:pattern` safety
-  in stage 2; the `react-layer` and `rp_react` docs in task 3.7. Why: kept out of stage 1's fix pass.
+- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
+  done in 2.1; `sh:pattern` safety in 2.3; the `react-layer` and `rp_react` docs in task 3.7. Why:
+  kept out of stage 1's fix pass.
+- [ ] `readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).
+  Why: no served context has one yet; handle it when a consumer's context does.
 - [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
   and TC-1.1-2 asserting every served class under `review` (DD-4, checker): fixed in stage 1.
 - [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
@@ -557,7 +560,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
