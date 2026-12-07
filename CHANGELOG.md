@@ -70,6 +70,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - A JSON-LD create or replace (and a transaction) whose node is typed as a class but carries a slot
   of one of its `is_a` descendants, at the root or in an owned part, is refused as `InvalidBody`
   (`a Magazine has no field 'theme'`); it was stored and lost on read (#785).
+- A body that gives a `toolkit_filled` slot a value (`invalidations`, `generations`,
+  `started_at_time`, `ended_at_time`, `was_associated_with`, ...) is refused with 422 on a create
+  or replace, JSON or JSON-LD, as a command's value already was (#741). A root that is an
+  `Activity` stored them as sent; a client that sent `started_at_time` to such a root now omits it.
 
 ## [0.36.0] - 2026-12-06
 
