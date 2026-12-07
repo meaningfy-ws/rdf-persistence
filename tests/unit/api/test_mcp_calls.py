@@ -201,3 +201,43 @@ async def test_an_agent_the_policy_does_not_name_lists_nothing_and_still_describ
         described = await describe_class(kit, stranger, ClassArguments(class_name="Book"))
         assert described.class_name == "Book", "the class description"
         assert described.writable is True, "a writable class"
+
+
+# --- stage 2.2: list_aggregates -------------------------------------------------------------------
+
+
+def pair(name: str, value: str) -> dict[str, str]:
+    return {"name": name, "value": value}
+
+
+@READ_TOOLS
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"query": [pair("fields", "label")]},
+        {"query": [pair("cursor", "abc")]},
+        {"query": [pair("limit", "5")]},
+        {"query": [pair("offset", "5")]},
+        {"query": [pair("nope", "x")]},
+        {"limit": 51},
+        {"class_name": "Nope"},
+    ],
+    ids=[
+        "fields",
+        "cursor",
+        "limit in query",
+        "offset in query",
+        "unknown slot",
+        "over max_page",
+        "unserved class",
+    ],
+)
+async def test_a_listing_the_tool_does_not_take_is_a_bad_query_tool_error(
+    extra: dict[str, object],
+) -> None:  # TC-2.2-2, -3, -4
+    async with mcp_scene(CEILINGS) as scene:
+        arguments = {"tenant": scene.tenant_iri.rsplit("/", 1)[-1], "class_name": "Book", **extra}
+        result = await call_tool(scene, "list_aggregates", arguments)
+        assert result.is_error is True, "a tool error, not a protocol error"
+        assert result.structured_content is not None, "the error carries the problem"
+        assert result.structured_content["type"].endswith("problems/bad-query")

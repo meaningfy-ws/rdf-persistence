@@ -14,19 +14,23 @@ from typing import Protocol, cast
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AggregatePage,
     AggregateRead,
     ClassArguments,
     ClassDescription,
+    ListArguments,
     ReadArguments,
     TenantPageArguments,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
     DESCRIBE_CLASS,
+    LIST_AGGREGATES,
     LIST_TENANTS,
     READ_AGGREGATE,
     Call,
@@ -47,10 +51,20 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
 )
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.persistence.services.catalogue import CataloguePage
+from rdf_persistence.persistence.services.cursor import cursor_page
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
+    ListPlan,
+    ListProjection,
     Page,
 )
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
+from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
+
+# What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
+_NOT_IN_QUERY = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
 
 
 class HeadReader(Protocol):
@@ -130,11 +144,71 @@ async def describe_class(
     return classes[arguments.class_name]
 
 
+async def list_aggregates(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: ListArguments
+) -> AggregatePage:
+    """One page of the aggregates of a class in a tenant, as ``DocumentApi.listing`` pages its JSON body.
+
+    The query is REST's (``http_list_request``) over ``query`` plus ``limit`` and ``offset``; the plan
+    leaves out the graphs the policy hides from the caller, before paging.
+
+    Raises:
+        BadQuery: No served class has the name, ``query`` names ``fields``, ``cursor``, ``limit`` or
+            ``offset``, ``limit`` is over ``settings.mcp.max_page``, or REST would refuse the query.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller, or its agent, may not read the tenant.
+    """
+    classes = {cls.name: cls for cls in kit.documents.aggregates.values()}
+    if arguments.class_name not in classes:
+        raise BadQuery(f"no served class {arguments.class_name}; it is one of {', '.join(classes)}")
+    cls = classes[arguments.class_name]
+    params = _query_params(kit, arguments)
+    access = await kit.gate.tenant_access(caller, arguments.tenant, Action.READ)
+    asked = http_list_request(params, kit.documents.expand_iri)
+    hidden = kit.policy.visible_graphs(caller, access).hidden or []
+    plan = kit.listings.plan(cls, asked, hidden, expand_iri=kit.documents.expand_iri)
+
+    async def read(body: ListPlan) -> CataloguePage:
+        async with kit.checked_session(caller, access) as session:
+            return await session.catalogue.page(body)
+
+    async def items(answer: CataloguePage) -> list[object]:
+        return [await _rendered(kit, cls, *item) for item in answer.items]
+
+    page = await cursor_page(plan.replaced(projection=ListProjection.BODY), None, read, items)
+    return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
+
+
+def _query_params(kit: ServiceKit, arguments: ListArguments) -> list[tuple[str, str]]:
+    """The query string ``arguments`` stand for: ``query`` and the page's ``limit`` and ``offset``.
+
+    Raises:
+        BadQuery: ``query`` names ``fields``, ``cursor``, ``limit`` or ``offset``, or ``limit`` is
+            over ``settings.mcp.max_page``.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    limit = max_page if arguments.limit is None else arguments.limit
+    if limit > max_page:
+        raise BadQuery(f"limit is at most {max_page}")
+    params = [(q.name, q.value) for q in arguments.query or []]
+    if refused := sorted({name for name, _ in params} & _NOT_IN_QUERY):
+        raise BadQuery(f"query does not take {', '.join(refused)}")
+    return [*params, (LIMIT, str(limit)), (OFFSET, str(arguments.offset or 0))]
+
+
+async def _rendered(kit: ServiceKit, cls: ClassDefinition, root: URIRef, graph: Graph) -> object:
+    """The JSON document of one item of a page, in the class its own types name (``DocumentApi._item``)."""
+    documents = kit.documents
+    served = documents.rendered_class(map(str, graph.objects(root, RDF.type)), cls)
+    return json.loads(await documents.render(graph, graph_iri(root), served, JSON))
+
+
 # ``Call`` takes any arguments model; each call here takes its own, which the server builds from the
 # tool's row (``mcp_catalogue.TOOLS``) before the call.
 CALLS: Mapping[str, Call] = {
     LIST_TENANTS: cast(Call, list_tenants),
     DESCRIBE_CLASS: cast(Call, describe_class),
+    LIST_AGGREGATES: cast(Call, list_aggregates),
     READ_AGGREGATE: cast(Call, read_aggregate),
 }
 

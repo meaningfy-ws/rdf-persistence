@@ -40,3 +40,25 @@ Feature: An assistant reads a book for its user
   Scenario: not found
     When the assistant reads the book "b1" for Omar
     Then the tool error is "not-found" with status 404
+
+  # Stage 2: the listing. The library's review workflow lets a book be assigned.
+  Scenario: what is pending for me
+    Given the book "p1" assigned to Rita, in review
+    And the book "p2" assigned to Rita, in review
+    And the book "p3" assigned to Rita, in draft
+    And the book "p4" assigned to Ada, in review
+    When the assistant lists the books assigned to Rita in review for Rita
+    Then the page holds "p1, p2"
+    And the page total is 2
+
+  Scenario: hidden from the user in a listing
+    Given the book "p1" assigned to Rita, in review
+    And the book "p2" assigned to Rita, in review
+    And a Prohibition of read on the book "p2" for Ada
+    When the assistant lists the books in review for Ada
+    Then the page holds "p1"
+    And the page total is 1
+
+  Scenario: a tenant the user cannot see
+    When the assistant lists the books in review for Omar
+    Then the tool error is "not-found" with status 404

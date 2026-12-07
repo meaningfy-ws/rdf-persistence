@@ -8,16 +8,27 @@ run here (stage 2).
 
 import asyncio
 from collections.abc import Iterator
+from pathlib import Path
 
 import httpx
 import pytest
 from mcp.types import CallToolResult
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AggregatePage,
+    AggregateRead,
+)
 from tests.scene import Scene, ban_reading
-from tests.toy_mcp import mcp_http, mcp_scene, read_aggregate
-from tests.toy_service import MCP_RESOURCE
+from tests.toy_mcp import (
+    add_book,
+    assignable_review,
+    list_aggregates,
+    mcp_http,
+    mcp_scene,
+    read_aggregate,
+)
+from tests.toy_service import MCP_RESOURCE, principal_of
 
 PROTECTED = "The MCP surface is a protected resource that acts through an agent"
 CHECKED = "Every MCP call is checked as REST checks it"
@@ -38,7 +49,17 @@ SPEC_SCENARIOS = {
         "arguments are checked before any read",
     ),
     "not found": pytest.mark.spec("rp-mcp-surface", REFUSED, "not found"),
+    "what is pending for me": pytest.mark.spec(
+        "rp-mcp-surface", "Read-only unless the service allows more", "what is pending for me"
+    ),
+    "hidden from the user in a listing": pytest.mark.spec(
+        "rp-mcp-surface", CHECKED, "hidden from the user"
+    ),
+    "a tenant the user cannot see": pytest.mark.spec(
+        "rp-mcp-surface", CHECKED, "a tenant the user cannot see"
+    ),
 }
+IN_REVIEW = "review:in_review"  # the workflow's compact state, as REST takes it (DD-6)
 
 scenarios("mcp_surface.feature")
 
@@ -50,7 +71,9 @@ METADATA = "https://toy.example/.well-known/oauth-protected-resource/mcp"
 class World:
     """One toy service with its MCP endpoint, its scene and what the scenario's client got."""
 
-    def __init__(self) -> None:
+    def __init__(self, folder: Path) -> None:
+        self.workflows = [assignable_review(folder)]
+        self.books: dict[str, str] = {}  # a book's name in the scenario to its IRI
         self.loop = asyncio.new_event_loop()
         self.http_answer: httpx.Response | None = None
         self.result: CallToolResult | None = None
@@ -65,8 +88,9 @@ class World:
 
     async def _serve(self) -> None:
         """Hold the service's lifespan in one task: the SDK's session manager must be left by the task that entered it."""
-        async with mcp_scene() as scene:
+        async with mcp_scene(workflows=self.workflows) as scene:
             self.scene: Scene = scene
+            self.books["b1"] = scene.book_iri
             self._ready.set()
             await self._stop.wait()
 
@@ -86,8 +110,8 @@ class World:
 
 
 @pytest.fixture
-def world() -> Iterator[World]:
-    made = World()
+def world(tmp_path: Path) -> Iterator[World]:
+    made = World(tmp_path)
     yield made
     made.close()
 
@@ -108,7 +132,19 @@ def _library(world: World, name: str, ceiling: str) -> None:
 
 @given(parsers.re(rf"a Prohibition of read on the book {NAME.format('name')} for Ada$"))
 def _prohibition(world: World, name: str) -> None:
-    world.run(ban_reading(world.scene, world.scene.book_iri))
+    world.run(ban_reading(world.scene, world.books[name]))
+
+
+@given(
+    parsers.re(
+        rf"the book {NAME.format('name')} assigned to (?P<who>Ada|Rita), "
+        r"in (?P<state>review|draft)$"
+    )
+)
+def _pending_book(world: World, name: str, who: str, state: str) -> None:
+    world.books[name] = world.run(
+        add_book(world.scene, name, who.lower(), in_review=state == "review")
+    )
 
 
 # --- when ----------------------------------------------------------------------------------------
@@ -155,6 +191,25 @@ def _reads_without_iri(world: World) -> None:
     world.queries_sent = len(service.store.sent("query")) - before
 
 
+@when(
+    parsers.re(
+        r"the assistant lists the books(?: assigned to (?P<to>Ada|Rita))? in review "
+        r"for (?P<who>Ada|Rita|Omar)$"
+    )
+)
+def _lists(world: World, who: str, to: str | None = None) -> None:
+    service = world.scene.service
+    query = [{"name": "workflow_status", "value": IN_REVIEW}]
+    if to is not None:
+        query.append({"name": "assigned_to", "value": principal_of(to.lower())})
+    arguments = {
+        "tenant": world.scene.tenant_iri.rsplit("/", 1)[-1],
+        "class_name": "Book",
+        "query": query,
+    }
+    world.result = world.run(list_aggregates(service, service.mcp_bearer(who.lower()), arguments))
+
+
 # --- then ----------------------------------------------------------------------------------------
 
 
@@ -187,6 +242,23 @@ def _allowed(world: World, actions: str) -> None:
     assert list(read.allowed_actions or []) == actions.split(", "), (
         "the user's rights cut by the agent's ceiling"
     )
+
+
+@then(parsers.re(rf"the page holds {NAME.format('names')}$"))
+def _page_holds(world: World, names: str) -> None:
+    assert world.result is not None, "the assistant made a call"
+    assert not world.result.is_error, world.result
+    page = AggregatePage.model_validate(world.result.structured_content)
+    by_iri = {iri: name for name, iri in world.books.items()}
+    held = sorted(by_iri[item["id"]] for item in page.items or [])
+    assert held == sorted(names.split(", ")), "the books the listing leaves"
+
+
+@then(parsers.re(r"the page total is (?P<total>\d+)$"))
+def _page_total(world: World, total: str) -> None:
+    assert world.result is not None, "the assistant made a call"
+    page = AggregatePage.model_validate(world.result.structured_content)
+    assert page.total == int(total), "counted after the filter and the hidden graphs"
 
 
 @then(

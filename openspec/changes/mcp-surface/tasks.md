@@ -189,7 +189,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-2.1-6 | token `act` naming an agent not in the policy: `list_tenants` | empty page, `total` 0 |
   | TC-2.1-7 | the same token: `describe_class("Book")` | the `ClassDescription` |
 
-- [ ] 2.2 `list_aggregates` and story S7 ([D-5](design.md#d-5)), after 2.1. Files: as 2.1. Test
+- [x] 2.2 `list_aggregates` and story S7 ([D-5](design.md#d-5)), after 2.1. Files: as 2.1. Test
   first: the feature "an assistant lists what is pending for its user" red.
 
   | ID | Input | Expected |
