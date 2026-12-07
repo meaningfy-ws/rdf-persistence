@@ -386,9 +386,9 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   note whenever the changelog asks for an import change.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
-- [ ] Who may read the assignment history (stage 4 review, L1 W2): today `read` on the aggregate
+- [x] Who may read the assignment history (stage 4 review, L1 W2): today `read` on the aggregate
   shows every change, its agent and the principals, and the history outlives a delete. The owner
-  confirms D-7 or the library narrows it. Why: a read of the aggregate shows only the current set.
+  confirmed D-7 as written (2026-12-07, "I accept your recommendations"): no change.
 - [ ] One mount site for the member route modules (stage 4 review, L3 S3, S4): mount
   `thread_routes` from `aggregate_routes` beside `assignee_routes` with the same `DocumentApi`,
   and make the `DocumentApi` members the route modules call public. Why: two mount sites, a

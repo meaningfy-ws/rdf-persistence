@@ -690,7 +690,8 @@ suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
 - Under the floor, not fixed in this stage:
   - L1 W2: any caller who may read gets `GET …/assignments`, the full history (agents, principals
     added and released), which outlives a delete of the aggregate. D-7 as written; the library's
-    `Collaboration.assignments` already gives readers the same. For the owner to confirm.
+    `Collaboration.assignments` already gives readers the same. The owner confirmed D-7 as
+    written (2026-12-07): no change.
   - L3 S3: `thread_routes` is mounted from `route_assembly` (a second `DocumentApi` per class),
     `assignee_routes` from `aggregate_routes`; one mount site is a todo.
   - L3 S4: the route modules read `DocumentApi`'s private members (`_kit`, `_require_stored`,
