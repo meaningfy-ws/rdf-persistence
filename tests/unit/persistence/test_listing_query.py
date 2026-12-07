@@ -833,6 +833,66 @@ def test_a_listing_by_iri_has_no_sort_value(view):
     assert plan_terms(_REGISTRY, plan).sort_value is None, "no value to bind"
 
 
+HELD_BY = "A listing filters by the collections that hold its aggregates"
+SHELF_A, SHELF_B = "https://example.org/t1/shelf/a1", "https://example.org/t1/shelf/b2"
+BOOK_A, BOOK_B = "https://example.org/t1/book/a", "https://example.org/t1/book/b"
+NO_ROOT = "FILTER (?root != ?root)"
+
+
+def _patterns(view, **membership) -> str:
+    plan = (
+        Listings(view)
+        .plan(view.get_class("Book"), list_request([]), [])
+        .model_copy(update=membership)
+    )
+    return " ".join(str(plan_terms(_REGISTRY, plan).patterns).split())
+
+
+@pytest.mark.spec("rp-service-api", HELD_BY)
+@pytest.mark.parametrize(
+    ("membership", "present", "absent"),
+    [
+        ({"held_iris": [BOOK_A, BOOK_B]}, [f"VALUES ?root {{ <{BOOK_A}> <{BOOK_B}> }}"], [NO_ROOT]),
+        ({"held_iris": []}, [NO_ROOT], ["VALUES ?root"]),
+        (
+            {"iris": [BOOK_A], "held_iris": [BOOK_A, BOOK_B]},
+            [f"VALUES ?root {{ <{BOOK_A}> }}", f"VALUES ?root {{ <{BOOK_A}> <{BOOK_B}> }}"],
+            [NO_ROOT],
+        ),
+        (
+            {"excluded_iris": [BOOK_A, BOOK_B]},
+            [f"FILTER (?root NOT IN (<{BOOK_A}>, <{BOOK_B}>))"],
+            [NO_ROOT, "VALUES ?root"],
+        ),
+        ({"excluded_iris": []}, [], ["NOT IN (<", "VALUES ?root", NO_ROOT]),
+        ({"excluded_iris": None, "held_iris": None}, [], ["NOT IN (<", "VALUES ?root", NO_ROOT]),
+    ],
+    ids=["held", "empty-membership", "held-and-id", "excluded", "empty-excluded", "unset"],
+)
+def test_the_resolved_membership_joins_the_patterns_of_the_listing(
+    view, membership, present, absent
+):
+    text = _patterns(view, **membership)
+    for part in present:
+        assert part in text, f"{part} is in the patterns"
+    for part in absent:
+        assert part not in text, f"{part} is not in the patterns"
+
+
+@pytest.mark.spec("rp-service-api", HELD_BY)
+def test_a_listing_with_no_membership_renders_as_before(view):
+    plan = Listings(view).plan(view.get_class("Book"), list_request([("label", "x")]), [])
+    with_keys = plan.model_copy(update={"held_by": None, "held_iris": None, "excluded_iris": None})
+    assert plan_terms(_REGISTRY, with_keys) == plan_terms(_REGISTRY, plan), "no membership, same"
+
+
+@pytest.mark.spec("rp-service-api", HELD_BY)
+def test_the_query_with_a_membership_is_valid_sparql(view):
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
+    plan = plan.model_copy(update={"held_iris": [BOOK_A, BOOK_B], "excluded_iris": [BOOK_B]})
+    prepareQuery(listing_query(_REGISTRY, plan))
+
+
 def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:
     """An answer graph: per book number, the ``(created, modified)`` of its graph."""
     answer = Graph()

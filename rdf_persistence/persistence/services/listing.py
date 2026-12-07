@@ -19,13 +19,11 @@ from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     contains_patterns,
-    hop_patterns,
     join,
     match_patterns,
     no_value_patterns,
 )
-from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
-from rdf_persistence.persistence.services.any_of_patterns import split_any_of
+from rdf_persistence.persistence.services.any_of_patterns import nested_hops, split_any_of
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
@@ -83,11 +81,7 @@ def _path_patterns(variable: str, n: int, condition: Condition, hidden: list[URI
         )
     else:
         patterns = match_patterns(last, condition_pairs([condition]))
-    for j in range(len(via), 0, -1):
-        subject = variable if j == 1 else f"{variable}_p{n}_{j - 1}"
-        patterns = hop_patterns(
-            subject, via[j - 1], f"{variable}_p{n}_{j}", GRAPH_SUFFIX, hidden, patterns
-        )
+    patterns = nested_hops(variable, f"{variable}_p{n}", via, hidden, patterns)
     return SparqlTerm(f"FILTER EXISTS {{ {patterns} }}")
 
 
@@ -325,6 +319,9 @@ class Listings:
             conditions=conditions or None,
             any_of=any_of or None,
             iris=request.iris,
+            held_by=request.held_by,
+            not_held_by=request.not_held_by,
+            held_deep=request.held_deep,
             sort_by=str(sort) if sort else None,
             descending=descending,
             sort_on_graph=on_graph,

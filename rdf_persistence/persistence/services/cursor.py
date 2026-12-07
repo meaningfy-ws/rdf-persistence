@@ -122,13 +122,24 @@ def _sorted(values: list[str] | None) -> list[str] | None:
     return None if values is None else sorted(values)
 
 
+def _membership(plan: ListPlan) -> dict[str, object]:
+    """The membership the caller asked for, each key only when set (``held_deep`` only when true)."""
+    asked = {"held_by": plan.held_by, "not_held_by": plan.not_held_by}
+    return {
+        **{key: value for key, value in asked.items() if value},
+        **({"held_deep": True} if plan.held_deep else {}),
+    }
+
+
 def fingerprint(plan: ListPlan) -> str:
     """The first 16 hex digits of the SHA-256 of the canonical listing ``plan`` asks for (D-11).
 
     It holds the class and its family, the conditions, the IRIs, the sort key and direction, the
     projection and the summary predicates, each set in sorted order; so the order of a query string
-    does not matter and a schema change that moves a predicate changes it. The page, the position
-    and the hidden graphs are not part of it.
+    does not matter and a schema change that moves a predicate changes it. The membership the caller
+    asked for (``held_by``, ``not_held_by``, and ``held_deep`` when true) is part of it, each only
+    when set; the IRIs it resolved to (``held_iris``, ``excluded_iris``) are not, as the page, the
+    position and the hidden graphs are not.
     """
     canonical = {
         "target": plan.target,
@@ -148,6 +159,7 @@ def fingerprint(plan: ListPlan) -> str:
         "projection": ListProjection(plan.projection).value if plan.projection else None,
         "summary_predicates": _sorted(plan.summary_predicates),
         **({"summary_stamps": _sorted(plan.summary_stamps)} if plan.summary_stamps else {}),
+        **_membership(plan),
     }
     text = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:FINGERPRINT_DIGITS]

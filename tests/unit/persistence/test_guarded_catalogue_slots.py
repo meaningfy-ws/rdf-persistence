@@ -10,7 +10,7 @@ from rdf_persistence.access.domain.generated.rp_access import SlotRule
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
-from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
@@ -26,6 +26,7 @@ from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import BIBO, TOY_SCHEMA, book_iri, caller, dune, held, role, toy_mapper
 from tests.unit.persistence.dependent_helpers import opened
+from tests.unit.persistence.test_scope_guard import RecordingGuard
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 
@@ -195,6 +196,52 @@ async def test_a_filter_or_sort_on_a_slot_the_caller_may_not_read_is_refused(
         f"the slot {refused} cannot be used to filter or sort this listing"
     ), "the refusal names the slot of the rule"
     assert not inner.plans, "nothing reached the store"
+
+
+HIDDEN = "https://example.org/t1/book/9/graph"
+
+
+@pytest.mark.spec("rp-service-api", "A listing filters by the collections that hold its aggregates")
+@pytest.mark.parametrize(
+    ("membership", "lists", "refused"),
+    [
+        ({"held_iris": [B1]}, True, False),
+        ({"held_iris": []}, True, False),
+        ({"excluded_iris": [B1]}, True, False),
+        ({"held_iris": [B1]}, False, True),
+        ({"held_iris": []}, False, True),
+        ({"excluded_iris": [B1]}, False, True),
+    ],
+    ids=[
+        "held, may list",
+        "none held, may list",
+        "excluded, may list",
+        "held, may not list",
+        "none held, may not list",
+        "excluded, may not list",
+    ],
+)
+async def test_a_membership_listing_is_an_enumeration_the_guard_hides_and_refuses(
+    membership, lists, refused
+) -> None:
+    """D-9: the resolved IRIs are no ``iris``; the hidden graphs and ``require_listing`` still apply."""
+    guard = RecordingGuard(hides=[HIDDEN], lists=lists)
+    inner = FakeCatalogue(books())
+    catalogue = GuardedCatalogue(inner, guard)
+    asked = plan().model_copy(update=membership)
+    if refused:
+        with pytest.raises(Forbidden):
+            await catalogue.page(asked)
+        assert not inner.plans, "nothing reached the store"
+        return
+    await catalogue.page(asked)
+    [seen] = inner.plans
+    assert seen.hidden_graphs == [HIDDEN], "the guard's hidden graphs are in the plan"
+    assert (seen.held_iris, seen.excluded_iris) == (
+        asked.held_iris,
+        asked.excluded_iris,
+    ), "the membership passes through as given"
+    assert ("require_listing",) in guard.calls, "the caller was asked whether they may list"
 
 
 async def test_a_trusted_block_refuses_no_filter() -> None:

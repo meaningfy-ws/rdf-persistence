@@ -30,15 +30,13 @@ def _values(condition: Condition) -> SparqlTerm:
     return join(term(_term(condition, text)) for text in condition.any_of or [])
 
 
-def _nested(
-    variable: str, n: int, via: list[URIRef], hidden: list[URIRef], patterns: SparqlTerm
+def nested_hops(
+    variable: str, prefix: str, via: list[URIRef], hidden: list[URIRef], patterns: SparqlTerm
 ) -> SparqlTerm:
-    """``patterns`` inside the hops of ``via``, hop ``j`` (from 1) binding ``?{variable}_a{n}_{j}``."""
+    """``patterns`` inside the hops of ``via``, hop ``j`` (from 1) binding ``?{prefix}_{j}``; hop 1 starts at ``?{variable}``."""
     for j in range(len(via), 0, -1):
-        outer = variable if j == 1 else f"{variable}_a{n}_{j - 1}"
-        patterns = hop_patterns(
-            outer, via[j - 1], f"{variable}_a{n}_{j}", GRAPH_SUFFIX, hidden, patterns
-        )
+        outer = variable if j == 1 else f"{prefix}_{j - 1}"
+        patterns = hop_patterns(outer, via[j - 1], f"{prefix}_{j}", GRAPH_SUFFIX, hidden, patterns)
     return patterns
 
 
@@ -59,7 +57,7 @@ def _any_of_pattern(
         predicate=term(URIRef(condition.predicate)),
         values=_values(condition),
     )
-    nested = _nested(variable, n, via, hidden, patterns)
+    nested = nested_hops(variable, f"{variable}_a{n}", via, hidden, patterns)
     return fragment("FILTER EXISTS { $patterns }", patterns=nested)
 
 
