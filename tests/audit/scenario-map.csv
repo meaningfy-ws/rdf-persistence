@@ -254,6 +254,9 @@ tests/feature/test_protected_slots_read.py::test_a_hidden_slot_takes_its_owned_p
 tests/feature/test_protected_slots_read.py::test_a_librarian_is_shown_the_protected_slot,scenario,rp-access,Protected slots are hidden from callers without access,a reader cannot see a protected slot,high,marker
 tests/feature/test_protected_slots_read.py::test_a_readers_answer_holds_no_value_of_a_protected_slot,scenario,rp-access,Protected slots are hidden from callers without access,a reader cannot see a protected slot,high,marker
 tests/feature/test_protected_slots_read.py::test_a_referrer_through_a_protected_slot_is_not_listed,scenario,rp-access,Protected slots are hidden from callers without access,a referrer through a protected slot,high,marker
+tests/feature/test_protected_slots_write.py::test_a_caller_without_access_changes_a_protected_slot,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a caller without access changes a protected slot,high,marker
+tests/feature/test_protected_slots_write.py::test_a_handler_drops_a_hidden_slot,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a handler drops a hidden slot,high,marker
+tests/feature/test_protected_slots_write.py::test_a_replace_without_a_hidden_slot_keeps_it,scenario,rp-access,Writes keep hidden slots and refuse changes to frozen ones,a replace without the hidden slot keeps it,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_body_that_names_another_kind_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_book_goes_back_as_it_was_read,scenario,rp-service-api,A read body goes back unchanged,a book goes back as it was read,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_read_body_goes_back_in_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker

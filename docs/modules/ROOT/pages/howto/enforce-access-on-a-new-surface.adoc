@@ -1,15 +1,14 @@
 = Enforce access on a new surface
 :description: Add a surface of your own, such as a GraphQL resolver or an agent tool, so that it checks access as the REST routes do.
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 _How does a new surface enforce access?_
 
 A surface is whatever takes a request from outside and reads or writes aggregates: a GraphQL
 resolver, an agent tool, a command-line job that acts for a user. The toolkit checks access below
-every surface, at the session a caller's request opens, so a surface that follows these five points
-is bound by the same rules as the REST routes. A sixth section states a limit that holds today, not
-a step. This page assumes a `ServiceKit` (`kit`) from
+every surface, at the session a caller's request opens, so a surface that follows these six points
+is bound by the same rules as the REST routes. This page assumes a `ServiceKit` (`kit`) from
 xref:howto/serve.adoc[Serve the application] and the policy file of
 xref:howto/access.adoc[Control access]. Why the check sits at the session is in
 xref:architecture/access-control.adoc#below-the-surface[The check below every surface].
@@ -74,17 +73,34 @@ refused commit writes nothing, and its message names the action, never an IRI th
 read, so it is safe to show. An `InvalidToken` is the surface's 401 and does not come from the
 session.
 
-== 4. Validate a body before staging it
+== 4. Complete, then validate, then stage
 
-A body is checked against the generated shapes before it is staged, so the surface refuses it with
-the same message as the REST routes. The kit's `documents` holds the shapes:
+A replace goes through three steps, in this order: complete the body, validate it, stage it. The
+caller's body lacks the slots the caller may not read, so the session puts the stored values back
+first (`session.completed`), and only then is the body checked against the generated shapes. The
+order matters: validated first, a required slot the caller may not read would fail the shapes.
 
 [source,python]
 ----
-await kit.documents.validate(graph)  # InvalidBody names the slots that break a shape
+async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
+    body = await session.completed(book_iri, parsed)  # keeps the hidden slots
+    await kit.documents.validate(body)  # InvalidBody names the slots that break a shape
+    await session.replace_graph(book_iri, body, version)  # the commit checks the slots again
 ----
 
-The toolkit's own function is `require_conforms(graph, shapes)` in
+`completed` decides access to the aggregate first, so a caller who may not see it gets `NotFound`,
+never a `Forbidden` from a slot. It then refuses (`Forbidden`) a body that names a slot the caller
+may not read or drops a stored part that holds one, and it answers `InvalidBody` for a body that
+names a part the caller cannot see, as it does for a part that is not stored. A session without a
+guard, and a policy without slot rules, give the body back unchanged. When the completed body fails
+the shapes, the `InvalidBody` carries no slot detail, so it quotes no hidden value.
+
+The commit is the backstop for a surface that skips `completed`: it is refused (`Forbidden`, nothing
+written) when it adds, changes or removes a slot the caller may not modify, so a handler that drops a
+hidden slot through a unit of work does not lose it silently. A create needs no completing; it is
+refused if it sets a slot the caller may not modify.
+
+The toolkit's own validation function is `require_conforms(graph, shapes)` in
 `rdf_persistence.schema.services.shacl`; `Documents.validate` calls it with the shapes it
 warmed up. It runs the check in a worker thread on a copy of the shapes, so it can be awaited from
 a resolver without blocking the event loop.
@@ -106,12 +122,19 @@ if not visible.tenant_readable:
 `CallerAccess` from `kit.require` or the gate. Refuse when `tenant_readable` is false. The check is
 yours to keep: nothing below your query checks it.
 
-== Limit: per-property filtering
+== 6. Slots a caller may not read
 
-A property a caller may not read is not filtered anywhere yet. The slots a caller may read come from
-`kit.policy.readable_slots(caller, access, cls)`, which answers `None` (every listable slot) today
-and will answer the allowed set once `fine-grained-access` fills it. A surface that shapes a
-response by slot calls it once per request and honours the answer, so it needs no change then.
+The policy file can protect a slot (xref:howto/access.adoc#protected-slots[Protect a slot]). The
+session hides a protected slot on every read it makes: `get_graph`, a page of a listing, the
+referrers and the members all answer without the slot, and a filter or a sort on it is a `BadQuery`
+(400). A surface that reads through the caller's session needs nothing more; it must not read a
+hidden value some other way. A surface that shapes a response by slot asks
+`kit.policy.readable_slots(caller, access, cls)`, which answers `None` when the caller may read every
+slot of `cls`, and else the JSON names of the slots the caller may read. Call it once per request and
+honour the answer. Where it holds a graph of its own, the surface passes it through the caller's
+guard, `session.guard.visible(root, graph)`, which drops the hidden slots and the parts reached only
+through them. A raw read (point 5) is not narrowed by slots: a dataset cannot drop a
+property, so a surface that queries the store itself must not serve a class that has a slot rule.
 
 == What you leave alone
 
@@ -127,4 +150,6 @@ response by slot calls it once per request and honours the answer, so it needs n
 Prove it through your surface, as the toolkit proves it through two (REST and `kit.caller_session`):
 a caller with a Prohibition of `read` on one aggregate cannot read it and does not see it listed; a
 caller with `read` only cannot create or replace one; an agent whose ceiling is `read` cannot
-replace one. Each test goes through the surface and asserts the answer you map in point 3.
+replace one. When the policy protects a slot, a caller who may not read it sees no value of it, and
+a replace that leaves it out keeps its stored value. Each test goes through the surface and asserts
+the answer you map in point 3.

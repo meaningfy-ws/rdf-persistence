@@ -1,7 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -168,7 +168,8 @@ the agent may do, and an agent never does more than its user. Its other question
 `may`, `allowed_actions`, `roles`, `prohibits`, `visible_graphs` (whether the tenant is readable and
 which aggregate graphs a Prohibition hides), `defines` (whether the roles file defines a role of
 that name), `decide_application`, `decide_tenant_creation`, `decide_verb`, `within_ceiling` and
-`readable_slots`, which is `None` until `fine-grained-access` narrows it. `decide_verb` is for a
+`readable_slots`, which is `None` for a caller who may read every slot of a class and else the
+set of slots the caller may read (<<slots>>). `decide_verb` is for a
 verb whose right comes from its own role table, such as a workflow move: in one call the caller
 may read the target, the agent's ceiling allows the action and no Prohibition forbids it.
 `within_ceiling` stays for the assignment verbs, whose version and body checks must answer before
@@ -269,6 +270,36 @@ data: `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` (th
 read; the other two take any activity IRI); an observer runs inside its block, so a command it
 awaits through `bus.handle(...)` directly runs unchecked, whereas one it queues with `Work.send`
 runs after the block closes.
+
+[#slots]
+== Access to a single slot
+
+_How can one slot of an aggregate be hidden or frozen?_
+
+The policy file's `slots` list names a slot of a class, the roles that may read it and the roles that
+may modify it (xref:howto/access.adoc#protected-slots[Protect a slot]). It is built, and it works at
+the same session point as the rest of the check, so a surface that goes through the caller's session
+is covered without a line of its own. The rules are resolved against the schema once, at start-up
+(`access/services/slot_rules.py`); `AccessPolicy` answers `hidden_predicates`, `frozen_predicates`
+and `readable_slots` from them (`access/services/slot_policy.py`), and `CallerGuard` applies them
+(`access/services/guard_slots.py`, `body_completion.py`, `commit_slots.py`).
+
+* *A read hides.* The session's reads leave out the triples of a slot the caller may not read, and
+  the parts reached only through it. A filter, a sort or a field on such a slot is refused (400).
+* *A replace keeps.* `Session.completed` puts the stored values of the hidden slots back into the
+  body, after the aggregate decision, and refuses a body that names a hidden slot or drops a stored
+  part that holds one. The completed body is then validated, so a required hidden slot does not fail
+  the shapes.
+* *A commit refuses.* `CallerGuard.require_commit` compares the stored and the new triples of the
+  slots the caller may not modify, and refuses a commit that changes one, whatever surface or
+  handler made it, writing nothing. It is the backstop for a path that skipped `completed`.
+
+The guard of the application (`CallerGuard.application`, no roles) treats every protected slot as hidden
+on a replace and skips the commit comparison, since there are no roles to freeze against. Two
+disclosures are accepted: the version (ETag) of an aggregate is the same for every caller, so a
+change to a hidden slot changes the version a reader sees; and a refused filter, sort or field says
+that the slot exists, never what it holds. A role source other than the access records (OpenFGA,
+fed one way from them) is not built: <<why>> says why it stays deferred.
 
 [#collaboration]
 == Comments, transitions and what stays hidden
@@ -422,6 +453,7 @@ background study.
   with targets that intersect; from mu-authorization, roles derived from data by a query over the
   grants, and graph IRIs built from parameters, as `graph_iri(root)` is.
 * *One model* (D-5): a grant is an ODRL Permission, not a second record beside one.
+* *Access to a single slot is built* (<<slots>>), in our own check, from the policy file's `slots`.
 * *OpenFGA is deferred*, unless a cheap opportunity to reuse it appears (for example access that
   flows through relationships). ODRL stays the record of what is allowed; OpenFGA would be an
   engine fed one way, the permissions compiled to its tuples and the role definitions to its model.

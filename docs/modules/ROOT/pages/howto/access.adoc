@@ -2,7 +2,7 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 _Who may do what?_
 
@@ -55,7 +55,8 @@ The file is one of two shapes, and `load_policy(path)` reads both:
 
 * *A list* holds role definitions only, as above. No agent is named, so a token that names an
   agent is refused (see <<agents>>).
-* *A mapping* holds the keys `roles` and `agents`, both optional. Any other key is refused.
+* *A mapping* holds the keys `roles`, `agents` and `slots`, all optional. Any other key is refused.
+  `slots` is explained in <<protected-slots>>.
 
 [source,yaml]
 ----
@@ -74,8 +75,8 @@ points `rules` at its own file in the same form.
 
 `load_policy(path)` and `load_role_definitions(path)` (which answers the roles of the same file)
 raise `InvalidRoleDefinition`, naming the file and the entry, for a malformed entry, an entry with
-no actions, a role defined twice at one level, a mapping key other than `roles` and `agents`, an
-agent named twice, or a role with `relation` whose actions include `read`. A `system` role comes
+no actions, a role defined twice at one level, a mapping key other than `roles`, `agents` and
+`slots`, an agent named twice, or a role with `relation` whose actions include `read`. A `system` role comes
 from the token's global roles (the `roles_claim`); it is never granted. The set of actions is fixed
 by the toolkit: an application cannot add one.
 
@@ -89,6 +90,73 @@ needs an action only `reviewer` gives, succeeds for an assignee and is refused w
 another holder of the role, through a REST route and through `kit.caller_session` alike. The
 `Held-Roles` and `Allowed-Actions` headers of a read name the relation role and its actions only for
 an assignee of that aggregate.
+
+[#protected-slots]
+== Protect a slot
+
+_How do I hide or freeze one slot of an aggregate from some callers?_
+
+Access to an aggregate is all or nothing until the policy file names a slot. Add a `slots` list to
+the mapping form of the file, one entry per slot, naming the class, the slot and the roles:
+
+[source,yaml]
+----
+roles:
+  - {role: librarian, level: tenant, actions: [read, modify, delete, annotate]}
+  - {role: cataloguer, level: tenant, actions: [read, modify]}
+  - {role: reader, level: tenant, actions: [read]}
+slots:
+  - {class_name: Book, slot_name: published, reader_roles: [cataloguer], modifier_roles: [librarian]}
+  - {class_name: Chapter, slot_name: notes, modifier_roles: [librarian]}
+----
+
+`rp-generate` does not write `slots`; a deployment that protects slots points `rules` at its own file
+in this form. A protected slot is *readable* by a caller who holds a role in `reader_roles` or in
+`modifier_roles` (modifying implies reading), and *modifiable* only by a caller who holds a role in
+`modifier_roles`. A slot that no entry names is open: the aggregate's access decides. An entry with
+no `modifier_roles` freezes the slot for every caller but system reach. A rule on a class applies to
+its subclasses too.
+
+*How roles combine.* The roles that count are the caller's roles at the tenant and, when a read or
+a write names one aggregate, its roles on that aggregate, plus the global roles of the token. A
+grant of an action with no role counts as no role: it opens no protected slot. An agent whose ceiling
+lacks `read` sees no protected slot, and one whose ceiling lacks `modify` modifies none.
+
+*What a caller who may not read the slot sees.* Every read leaves out its value, in every format, and
+the owned parts reached only through the slot (the notes of a chapter, say). A listing, a lookup, the
+referrers and the members leave it out too, and a referrer that refers through the slot is not
+listed. A filter, a sort or a `fields` entry on the slot is refused with 400. *Listings use the
+caller's roles at the tenant*: a caller whose right to read a slot comes only from a grant on one
+aggregate sees the slot on that aggregate and not in a listing.
+
+*What a replace does.* A caller who may not read a slot replaces the aggregate with the body the
+caller was shown, which lacks it, and the stored value is kept. A body that names the slot, or that
+drops or re-mints a stored part holding it, is refused with 403; a body that names a part the caller
+cannot see is refused with 422, as a part that is not stored is. A caller who may read a slot but not
+modify it can send it back unchanged, and a change is refused. In every case, a commit that adds,
+changes or removes a slot its caller may not modify is refused with 403 and writes nothing, whatever
+surface or handler made it: a message-bus handler that rebuilds an aggregate from what the caller
+saw, and so drops a hidden slot, fails at the commit. The `InvalidBody` of a replace that fails the
+shapes after the stored values were put back says only that the body does not conform.
+
+*What a caller can still learn* (accepted): the version (ETag) of an aggregate is the same for every
+caller, so a change to a hidden slot changes the version a reader sees; and the refusal of a filter,
+a sort or a field says that the slot exists, never what it holds.
+
+*What not to protect.*
+
+* A slot the service sets itself (a write rule or a derived slot, see <<derive-slots>>): every write
+  by a caller who may not modify it fails at the commit.
+* A required slot: only a modifier can create the aggregate.
+* A slot that is the identifier, is in a unique key or has a default (`ifabsent`): start-up refuses
+  the entry, since a conflict or a default would reveal or write the value.
+* A slot a reference collection's membership rule uses: the rule is refused (422) when it is
+  written, since its members are shown to callers who may not read the slot.
+
+`load_policy` refuses, naming the file, an entry with no role in either list, a slot named twice and
+a role the file does not define; start-up refuses a class or a slot the schema does not have. Wiring
+the slot rules, the replace and the commit check is done by the kit; a surface of your own follows
+xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface].
 
 [#agents]
 == Limit a service agent

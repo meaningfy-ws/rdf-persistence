@@ -189,7 +189,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
   | TC-2.2-5 | librarian, REMOVED b1 | passes (aggregate `delete`) |
   | TC-2.2-6 | no class with rules in the change | no stored read (spy store: zero queries) |
 
-- [ ] 2.3 Feature tests, timing, docs ([D-5](design.md#d-5), [D-6](design.md#d-6),
+- [x] 2.3 Feature tests, timing, docs ([D-5](design.md#d-5), [D-6](design.md#d-6),
   [D-8](design.md#d-8)), after 2.1 and 2.2. Layer: feature tests, docs. Files:
   `tests/feature/access/protected_slots_write.feature` (new) and its steps, through REST and
   `kit.caller_session`; a message-bus handler case (worked example row "a handler for the
