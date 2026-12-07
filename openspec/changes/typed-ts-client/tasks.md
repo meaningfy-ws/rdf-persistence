@@ -272,7 +272,7 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
 
 Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 
-- [ ] 2.6 Full listings paged by cursor ([DD-11](design.md#stage-2-split-2026-12-06), owner,
+- [x] 2.6 Full listings paged by cursor ([DD-11](design.md#stage-2-split-2026-12-06), owner,
   2026-12-06; design: [Task 2.6](design.md#task-26-full-listings-paged-by-cursor)). Why: `pages`
   yields only the first page of a full listing, without an error, since only a summary listing
   sends `next_cursor`. Layer: services (`sparql_catalogue.py`, `list_parameters.py`; docstrings of
@@ -346,7 +346,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   `search.test.ts` joins 2.3); refresh the golden-driven `paths.ts` (`make typecheck-client`).
   Accept: D-3, D-6, D-7 match `develop`.
 
-- [ ] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
+- [x] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
   Files: `tests/client/run/{discussion, assignees, files, tenant-dump}.test.ts`, and
   `search.test.ts` when search is on `develop` (DD-2); `tests/integration/client/conftest.py`
   gains DD-3's test-only `rules=` (`commenter`), `workflows=` (the assignable review),
@@ -370,16 +370,20 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   field before it. 2.3a is committed as `b7cf74885` (it changed `tests/client/run/listing.test.ts`,
   which task 2.6 then edits on top of it).
 
-- [ ] 2.4b Docs of B6's families ([D-8](design.md#d-8), DD-10). Layer: docs. Files:
+- [x] 2.4b Docs of B6's families ([D-8](design.md#d-8), DD-10). Layer: docs. Files:
   `howto/typescript-client.adoc` gains the upload (D-8) as task 2.0 read the bodies;
   `reference/typescript.adoc`'s `upload` and `bytesBody` rows follow any amendment of D-3 at task
   2.0; CHANGELOG if either changed. Edited pages move `:page-checked:`. Accept: `make check-docs`
   green; the upload snippet's calls exist in the toy's `paths.ts`.
 
-- [ ] 2.5 Stage 2b close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
+- [x] 2.5 Stage 2b close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
   `openspec validate typed-ts-client --strict`; `make scenario-map` and `make check-map
   CHANGE=typed-ts-client` (every ADDED scenario); the consumer trace (D-12): one
   line in the PR body for the first consumer's change to name `typed-ts-client`; PR.
+  Done 2026-12-07 on `39742f786`, rebased on `develop` `3582178be`: `make check-all` green (unit
+  12379, feature 460, generator 2910, client 6); `make test-containers` 448 passed. The first
+  two runs failed on the module ceiling (`sparql_catalogue.py` 360 lines after 2.6), fixed by
+  moving the keyset query to `keyset_query.py` with its layout row.
 
 ## Open issues (R-0012)
 
@@ -417,7 +421,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [x] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [x] 2.5a · 2b: [x] 2.0 · [x] 2.3 · [x] 2.6 · [x] 2.4b · [x] 2.5
 
 ## Verification
 
