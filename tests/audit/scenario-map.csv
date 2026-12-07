@@ -905,6 +905,7 @@ tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_read_from_its_toml_key,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_generate_config.py::test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries,requirement,rp-generation,The toolkit's TypeScript has one owner in a project,,high,marker
 tests/generator/unit/test_generate_config.py::test_the_toy_librarys_table_declares_no_kind,scenario,rp-generation,A target's kind is derived from its modules,a target without a kind,high,marker
+tests/generator/unit/test_generate_config.py::test_two_entries_naming_one_package_are_refused_before_any_step,requirement,rp-generation,The toolkit's TypeScript has one owner in a project,,high,marker
 tests/generator/unit/test_generated_imports.py::test_the_generated_module_imports,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_generated_source_safety.py::test_a_description_with_quotes_is_the_docstring_as_written,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generated_source_safety.py::test_a_pattern_with_quotes_is_checked_as_written,capability,rp-generation,,,medium,marker

@@ -151,7 +151,7 @@
     },
     {
       "path": "rdf_persistence_generation/config.py",
-      "sha256": "0a4cc1c964040c7e805c86d00242bbd961e1a03990f7a93de4149293efa8da0b"
+      "sha256": "3fdb89d2777d48641f69b673afb0882891f1b5404a31d389c907406f66944d61"
     },
     {
       "path": "rdf_persistence_generation/exceptions.py",
