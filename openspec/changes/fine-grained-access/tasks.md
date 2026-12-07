@@ -191,10 +191,10 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
 
 - [x] 2.3 Feature tests, timing, docs ([D-5](design.md#d-5), [D-6](design.md#d-6),
   [D-8](design.md#d-8)), after 2.1 and 2.2. Layer: feature tests, docs. Files:
-  `tests/feature/access/protected_slots_write.feature` (new) and its steps, through REST and
+  `tests/feature/protected_slots_write.feature` (new, beside the read feature) and its steps, through REST and
   `kit.caller_session`; a message-bus handler case (worked example row "a handler for the
   editor of b1"); `evidence/read-cost.md` (RISK-4: 200 books, GET and full listing, policy with and
-  without `slots`, median of 20); `user-manual/access.adoc`, `architecture/access-control.adoc`,
+  without `slots`, median of 20); `howto/access.adoc` (the page `user-manual/access.adoc` names), `architecture/access-control.adoc`,
   B5's how-to (D-8), each `:page-checked:` moved. Accept: the spec's write scenarios green; the cost
   at or below +20 % (else the lead stops and asks); `make check-docs` green.
 - [ ] 2.4 Close stage 2 (lead): as 1.6 (`feat: keep hidden slots on writes and refuse frozen
@@ -293,6 +293,15 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   Fix pass: an unfiltered read there, or `SlotRules.of` refusing a pointer slot.
 - [ ] `visible` judges typed subjects only (tester, 1.3a): an untyped subject keeps every
   predicate, since slot rules bind classes. Under the floor; the writer always types parts.
+  Stage 2's tester found the same on writes (DD-29): `completed` and the commit check do not judge
+  an untyped subject. Close all three together if a handler is found that writes untyped parts.
+- [ ] A stale version with a frozen value changed meanwhile answers 403, not the 409 the Error
+  matrix names (DD-29): the commit's slot check runs before the store's version check. To do:
+  compare the stored version first, or let the slot check stand aside when it differs.
+- [ ] Fold `refuses_predicate` into `refused_slot` (DD-15, DD-20): waits for a stage that may edit
+  `tests/unit/access/` assertions.
+- [ ] Security N1 (DD-29): a frozen slot freezes its link, not the content of a part whose class
+  has no rule; state it in `howto/access.adoc` with stage 3's docs.
 - [ ] Module ceilings raised in stage 1 (`test_module_size.py`): `session.py` 625 → 652 for
   `stored_graph`, `reference_collections.py` 544 → 561, `write_guards.py` 456 → 461. A real
   split of `Session` is a follow-up; it is already past the 600 a split usually starts at.

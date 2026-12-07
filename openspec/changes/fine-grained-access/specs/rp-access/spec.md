@@ -53,8 +53,9 @@ when it adds, changes or removes a slot the caller may not modify, whatever surf
 it.
 
 #### Scenario: a replace without the hidden slot keeps it
-- **GIVEN** a cataloguer who may modify books but not `published`, and a stored book with `published` set
-- **WHEN** the cataloguer replaces the book with a body without `published`
+- **GIVEN** a caller who may modify the book but may not read `published`, and a stored book with
+  `published` set
+- **WHEN** the caller replaces the book with a body without `published`
 - **THEN** the write succeeds and the stored `published` is unchanged
 
 #### Scenario: a caller without access changes a protected slot
