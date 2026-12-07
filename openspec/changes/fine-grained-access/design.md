@@ -633,5 +633,10 @@ Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's cho
   lines. Its slot questions (`visible`, `visible_in_listing`, `refused_slot`, `refuses_predicate`,
   `protects`, `completed`, `has_slot_rules`, the commit's slot check) move to a mixin module that
   `CallerGuard` inherits, as `SlotQuestions` is for `AccessPolicy`; the public API is unchanged.
+- **DD-27 (stage 2) Review before the full gates.** The stage's full gates wait for the
+  coordinator's turn and the rebase (P-0050). The review set (L2+L3, the security lens) and the
+  tester run on the branch while it waits, and the fix pass lands before the one `make check-all`
+  after the rebase, which then serves as the gate after the fix pass too (T3). Reviewers do not
+  flag the gate report's absence; the PR body carries it.
 - **DD-26 (2.1) A guard port question.** `ScopeGuard.has_slot_rules` was added so `completed`
   costs nothing under a policy without slot rules.
