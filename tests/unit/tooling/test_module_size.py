@@ -41,7 +41,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 334,  # was 579; split by concern (#862); was 353, typed_values moved out, any_of added: listing-queries D-5
     "rdf_persistence/persistence/services/mapper.py": 490,  # was 677; UnitOfWork to unit_of_work (#862); +46 model-extension stage 1: expanded, expand_iri (D-5, D-17)
-    "rdf_persistence/persistence/services/transaction.py": 320,  # was 297; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
+    "rdf_persistence/persistence/services/transaction.py": 322,  # was 297, develop 299; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
     "rdf_persistence/persistence/services/session.py": 652,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,

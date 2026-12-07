@@ -42,8 +42,6 @@ PR is not open yet. Stages 2 and 3 are in the deferred pool (D-12); the EPIC sta
 
 ## Open, for the owner
 
-- An upgrade note for RISK-2 and RISK-3 at the next release (`reference/upgrade-notes.adoc`):
-  asked again; the lead recommends yes.
-
-Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand; the `store-and-read.adoc`
-check and the `discussion.py` split are open issues in `tasks.md`.
+Nothing. Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand; the
+`store-and-read.adoc` check, the `discussion.py` split and the upgrade note for RISK-2 and RISK-3
+at the next release are open issues in `tasks.md`.

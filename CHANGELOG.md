@@ -10,6 +10,28 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Anchored comments** (`model-extension`, stage 1; how-to `howto/discussion.adoc#anchor`).
+  `Comment` gains `anchor`, a Web Annotation specific resource (`Anchor`: `has_source`,
+  `anchored_property`, `has_selector`; `TextQuoteSelector`, `TextPositionSelector`), exported from
+  `rdf_persistence`. `Discussion.comment` and `Collaboration.comment` take `anchor=`; the body of
+  `POST {member}/comments` (`CommentRequest`) takes an optional `anchor`, stored and answered with
+  the comment. An anchor on a reply, a source that is no part of the target, a selector without a
+  property or a property with no text, positions the wrong way round and a blank quote are refused
+  (`InvalidBody`, 422). The quote is never compared with the text, and the check reads only what
+  the caller may read. The metamodel stays at version 3 (an added optional slot).
+- **A comment committed with its aggregate** (`model-extension`, stage 1; #762; how-to
+  `howto/discussion.adoc#in-your-commit`). `Discussion.comment` and `Collaboration.comment` take
+  `transaction=`, a transaction of the caller's session, and `UnitOfWork.commit` takes
+  `also=`, a step awaited inside its transaction: the aggregate and its comments are stored both
+  or neither. `Transaction` gains `collected_triples` and `removes`. A comment on a target the
+  transaction removes is refused (`NotFound`); the caller needs `annotate` on the target and the
+  right to create in the tenant; `also` with `batches=True` is a `ValueError`; no route takes it.
+- **The files' W3C mappings in the reference** (`model-extension`, stage 1). `rp_files` maps
+  `StoredFile` and its slots to `ldp`, `dcat`, `spdx` and `prov` terms, and the model reference
+  shows a "W3C mappings" row for every class and slot that has one (the existing `Principal` and
+  `rp_core` mappings included). No stored predicate changes.
+
 ### Changed
 - **Compact IRIs are expanded on write** (`model-extension`, stage 1; how-to
   `howto/store-and-read.adoc#compact-iris`). `Mapper` takes `expand_iri`, and `Mapper.expanded`
@@ -119,26 +141,6 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
     `AssignmentPage`; nothing else in it changes.
   - `api.services.paging` re-exports `page_request` for the route modules, which import no
     library service directly (the `toolkit-route-modules` contract).
-- **Anchored comments** (`model-extension`, stage 1; how-to `howto/discussion.adoc#anchor`).
-  `Comment` gains `anchor`, a Web Annotation specific resource (`Anchor`: `has_source`,
-  `anchored_property`, `has_selector`; `TextQuoteSelector`, `TextPositionSelector`), exported from
-  `rdf_persistence`. `Discussion.comment` and `Collaboration.comment` take `anchor=`; the body of
-  `POST {member}/comments` (`CommentRequest`) takes an optional `anchor`, stored and answered with
-  the comment. An anchor on a reply, a source that is no part of the target, a selector without a
-  property or a property with no text, positions the wrong way round and a blank quote are refused
-  (`InvalidBody`, 422). The quote is never compared with the text, and the check reads only what
-  the caller may read. The metamodel stays at version 3 (an added optional slot).
-- **A comment committed with its aggregate** (`model-extension`, stage 1; #762; how-to
-  `howto/discussion.adoc#in-your-commit`). `Discussion.comment` and `Collaboration.comment` take
-  `transaction=`, a transaction of the caller's session, and `UnitOfWork.commit` takes
-  `also=`, a step awaited inside its transaction: the aggregate and its comments are stored both
-  or neither. `Transaction` gains `collected_triples` and `removes`. A comment on a target the
-  transaction removes is refused (`NotFound`); the caller needs `annotate` on the target and the
-  right to create in the tenant; `also` with `batches=True` is a `ValueError`; no route takes it.
-- **The files' W3C mappings in the reference** (`model-extension`, stage 1). `rp_files` maps
-  `StoredFile` and its slots to `ldp`, `dcat`, `spdx` and `prov` terms, and the model reference
-  shows a "W3C mappings" row for every class and slot that has one (the existing `Principal` and
-  `rp_core` mappings included). No stored predicate changes.
 - `AccessPolicy.decide_verb(caller, access, iri, action)`: the caller may read `iri`, the agent's
   ceiling allows `action` and no Prohibition forbids it, in one call; the workflow move uses it
   (#894). A tooling test now fails on toolkit code outside `access/services` that calls

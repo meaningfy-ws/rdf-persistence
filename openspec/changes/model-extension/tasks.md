@@ -354,6 +354,9 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   (D-17).
 - [ ] Check `howto/store-and-read.adoc` whole against the code and move its `:page-checked:`;
   stage 1 checked only its own parts (D-18).
+- [ ] At the next release: an upgrade note for RISK-2 and RISK-3 in
+  `reference/upgrade-notes.adoc`, with the SPARQL `UPDATE` of `howto/store-and-read.adoc#compact-iris`
+  (D-18).
 
 - [ ] Other selectors (`oa:FragmentSelector`, XPath, CSS, range, SVG): only when a consumer names
   one (DEC-2).
