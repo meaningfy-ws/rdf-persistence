@@ -35,21 +35,25 @@ lead checks `make check-map` at each close.
 Wave A: 1.1 (lead, alone). Wave B: 1.2. Wave C: 1.3 (it shares `listing.py`, `list_request.py`
 and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
 
-- [ ] 1.1 The models (lead; [D-1](design.md#d-1-any-of-several-values-dec-1-dec-2),
+- [x] 1.1 The models (lead; [D-1](design.md#d-1-any-of-several-values-dec-1-dec-2),
   [D-2](design.md#d-2-the-stamps-as-sort-keys-and-fields-dec-3-dec-4)). In
   `rp_persistence_services.yaml`: `filter_any_of` on `Filter`, `condition_any_of` on `Condition`,
-  `plan_sort_on_graph` and `plan_summary_stamps` on `ListPlan`. In `list_request.py`: the
+  `plan_sort_on_graph`, `plan_summary_stamps` and `plan_any_of` (D-7) on `ListPlan`. In `list_request.py`: the
   constants `MAX_VALUES = 50` and `STAMPS`; in `list_parameters.py`: `MAX_IRIS = MAX_VALUES`
   (an alias, D-1). In `rp_schema_templates.yaml`: `ListingTerms.p_sort` → `sort_value`, and
   `vocabulary.listing_terms` takes it (design § Anchors, D-4). `make generate`, the refresh
   targets. Test first: a `Condition` dumps without `any_of` when none is set; `MAX_IRIS == 50`;
   `listing_terms` carries `sort_value`. Accept: they pass; the regenerated diff adds exactly those
-  four slots and the one renamed term.
-- [ ] 1.2 Any of several values (services; D-1, DEC-1, DEC-2). First the move of design § Anchors
-  D-5 (`listing.py` → `listing_conditions.py`, bodies unchanged, its own commit). Files:
-  `list_request.py` (`list_request`), `listing.py` (`_filtered`), `listing_conditions.py`
-  (`condition_patterns`, `_path_patterns`, `condition_pairs`), `cursor.py` (`_condition_order`).
-  Test first: TC-1, TC-2, TC-8 (`any_of` part). Accept: they pass; TC-4 passes unchanged.
+  five slots and the one renamed term.
+- [ ] 1.2 Any of several values (services; D-1, D-6, D-7, DEC-1, DEC-2; owner re-plan
+  2026-12-07). First the move of D-5 as D-7 amends it (`typed_value` → `typed_values.py`, bodies
+  unchanged). Files: `list_parameters.py` (`http_list_request` groups; a manifest input: `make
+  generate` in the stage worktree), `listing.py` (`_filtered`, `plan`), `any_of_patterns.py` (new),
+  `listing_query.py` (`plan_terms` joins it, by addition only), `cursor.py` (`fingerprint`).
+  Untouched: `list_request`, `page_request`, `condition_patterns`, `condition_pairs`,
+  `commit_state`, `aggregate_reads`. Test first: TC-1 (in `http_list_request`), TC-2 (on
+  `any_of_patterns`; no `condition_pairs` case), TC-8 (`any_of` part). Accept: they pass; TC-4
+  passes unchanged; `term_models_sparql.json` unchanged.
 - [ ] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
   `listing_query.py` (`plan_terms` builds `sort_value`, `PAGE_BY_SLOT`, `items_of`),
   `keyset_query.py` (`KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
@@ -98,7 +102,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 

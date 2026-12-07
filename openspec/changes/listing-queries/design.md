@@ -72,6 +72,34 @@ B7 2.6 gave the full listing a keyset page and moved the keyset templates out of
 - **`_SUMMARY`** is in `sparql_catalogue.py` (l.53, 274 lines: the stamp branch fits under 300);
   `_SummaryRead` sets `summary_predicates` at `catalogue_routes.py` l.92; `MAX_IRIS` is
   `list_parameters.py` l.21. Unchanged otherwise.
+- **D-6 (owner, 2026-12-07, re-plan) Repeats are grouped in `http_list_request`**, not in
+  `list_request`. `list_request` is CRITICAL only because `page_request` reuses it for seven routes
+  that refuse every filter; the class listing (`DocumentApi.listing` → `http_list_request`) is the
+  one HTTP path with filters. So `list_request` and `page_request` keep today's code: after
+  `list_request(rest)`, `http_list_request` replaces the equality filters of a name with more than
+  one distinct value by one `Filter` with `any_of` (sorted, `value = any_of[0]`), refusing more than
+  `MAX_VALUES`; contains and `absent` are not grouped. This supersedes D-1's first paragraph's
+  place (not its rules). `list_parameters.py` is a manifest input, so task 1.2 runs `make generate`
+  in the stage worktree (it builds alone, wave B).
+- **D-7 (owner, 2026-12-07, re-plan) Any-of conditions have their own plan slot.**
+  `Listings._filtered` gives a filter with `any_of` a `Condition` with `any_of` (typed as D-1
+  says), and `Listings.plan` puts it in `ListPlan.any_of` (`plan_any_of`), never in `conditions`.
+  A new function `any_of_patterns(variable, conditions, hidden)` in a new module
+  `persistence/services/any_of_patterns.py` renders each as
+  `FILTER EXISTS { ?root <p> ?v_n . VALUES ?v_n { … } }`, for a path inside the hop nesting
+  (`hop_patterns`, as `_path_patterns` builds it, repeated there). `plan_terms` joins it after the
+  condition patterns. So `condition_patterns`, `condition_pairs`, `_path_patterns`, the commit guard
+  (`commit_state`), `aggregate_reads` and the rule reader do not change and cannot receive an any-of
+  condition: DEC-2 holds by construction, and D-1's `ValueError` in `condition_pairs` is dropped.
+  `fingerprint` adds `any_of` (sorted as the conditions are). `plan_terms` changes only by addition:
+  the query-text golden (`tests/unit/migrations/golden/term_models_sparql.json`) must stay
+  unchanged through the stage, which proves no existing query moved. Rejected: the `any_of` branch
+  inside `condition_patterns` (touches the HIGH symbol the commit guard shares).
+- **D-5 amended by D-7:** room in `listing.py` is made by moving `_refuse_lang_string` and
+  `typed_value` (l.51 to l.83) to a new `persistence/services/typed_values.py` (bodies unchanged,
+  importers and a `layout_table.py` row updated), not the condition functions, so
+  `condition_patterns` is not moved either. If that does not bring `listing.py` under 300, it stays
+  in `CEILINGS` at its new, lower count.
 - **Impact at 0.1** (worktree index): `list_request` CRITICAL (2 direct, 7 flows: every listing,
   members, referrers, transitions, threads); `condition_patterns` HIGH (3 direct: `plan_terms`,
   `aggregate_reads`, `commit_state`); `plan_terms` HIGH (2 direct: catalogue `page`, `walk`);
