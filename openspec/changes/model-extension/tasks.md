@@ -166,10 +166,12 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.7-9 | `UnitOfWork.add(b9)`; `commit(also=...)` commenting `b9` | both stored; `also` raising stores neither |
   | TC-1.7-10 | `commit(batches=True, also=...)` | `ValueError` |
 
-- [ ] 1.6 Docs, stage 1 ([D-2](design.md#d-2), [D-4](design.md#d-4), [D-5](design.md#d-5), [D-14](design.md#d-14)). Layer:
-  docs. Files: `docs/modules/ROOT/pages/user-manual/collaboration.adoc` (anchors; a comment in the caller's commit), the user manual
-  page on writing values (compact IRIs, what is not expanded, and the SPARQL update for old data,
-  RISK-3), `questions.adoc` if a page is added. Check: `make check-docs` (checker). Accept:
+- [x] 1.6 Docs, stage 1 ([D-2](design.md#d-2), [D-4](design.md#d-4), [D-5](design.md#d-5), [D-14](design.md#d-14)). Layer:
+  docs. Files (there is no `user-manual/` folder; the pages that answer each question, D-15):
+  `howto/discussion.adoc` (anchors; a comment in the caller's commit),
+  `howto/serve-collaboration-routes.adoc` (the anchor in the body), `howto/store-and-read.adoc`
+  (compact IRIs, what is not expanded, and the SPARQL update for old data, RISK-3),
+  `howto/files.adoc` (the mappings), `CHANGELOG.md`; no page added, so `questions.adoc` unchanged. Check: `make check-docs` (checker). Accept:
   green; no consumer term.
 
 ## 2. Stage 2: the history
