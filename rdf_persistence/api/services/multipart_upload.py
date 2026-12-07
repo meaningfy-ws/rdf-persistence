@@ -6,11 +6,12 @@ byte of it is parsed. A malformed body, a part too many or too few, a part over 
 name that breaks ``checked_file_name`` are refused here.
 """
 
+import hashlib
 import json
 import re
 from email import policy
 from email.message import EmailMessage, MIMEPart
-from email.parser import BytesParser
+from email.parser import BytesFeedParser
 from typing import cast
 
 from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
@@ -81,6 +82,16 @@ def parse_multipart(
     return document, content, name, media_type
 
 
+def parsed_upload(
+    content_type: str, body: bytes, *, max_file_bytes: int, max_document_bytes: int
+) -> tuple[bytes, bytes, str | None, str, tuple[int, str]]:
+    """``parse_multipart``'s parts and the file's size and SHA-256, all computed in the calling thread (off the event loop)."""
+    document, content, name, media_type = parse_multipart(
+        content_type, body, max_file_bytes=max_file_bytes, max_document_bytes=max_document_bytes
+    )
+    return document, content, name, media_type, (len(content), hashlib.sha256(content).hexdigest())
+
+
 def _message_of(content_type: str, body: bytes) -> EmailMessage:
     """``body`` parsed as the multipart message its ``Content-Type`` header value says it is.
 
@@ -91,9 +102,11 @@ def _message_of(content_type: str, body: bytes) -> EmailMessage:
     if _has_control(content_type):
         raise InvalidBody("the Content-Type header is not valid")
     header = content_type.encode("latin-1", "replace")
-    head = b"Content-Type: " + header + b"\r\nMIME-Version: 1.0\r\n\r\n"
+    parser = BytesFeedParser(policy=policy.HTTP)
+    parser.feed(b"Content-Type: " + header + b"\r\nMIME-Version: 1.0\r\n\r\n")
+    parser.feed(body)  # the header and the body are fed apart: no joined copy of the body
     # the HTTP policy builds ``EmailMessage``s, which the stubs do not say
-    message = cast(EmailMessage, BytesParser(policy=policy.HTTP).parsebytes(head + body))
+    message = cast(EmailMessage, parser.close())
     if message.get_content_type() != MULTIPART or not message.is_multipart() or message.defects:
         raise InvalidBody("the body is not valid multipart/form-data")
     return message

@@ -14,6 +14,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     WriteMethod,
 )
 from tests.fixtures.library.domain.generated.books import Book, Shelf
+from tests.fixtures.library.domain.generated.scans import Scan
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, RITA, ToyService
 from tests.unit.api.write_transformer_scene import ISBN, NO_LABEL, label_from_author
@@ -100,3 +101,40 @@ async def test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothi
             )
         books = [b.label for b in await stored(scene, Book)]
         assert books == [DUNE_BODY["label"]], "only the scene's own book is stored"
+
+
+def scan_document(scene: Scene) -> dict:
+    return {"label": "Dune, scanned", "description": "A scan.", "scan_of": scene.book_iri}
+
+
+async def upload_scan(scene: Scene) -> str:
+    made = await scene.http.post(
+        f"{scene.tenant}/scans",
+        files={"file": ("dune.pdf", b"%PDF-1.7 a scan", "application/pdf")},
+        data={"document": json.dumps(scan_document(scene))},
+        headers=scene.headers("ada"),
+    )
+    assert made.status_code == 201, made.text
+    return str(made.json()["id"])
+
+
+async def test_a_write_all_on_a_service_written_class_is_refused_and_nothing_changes() -> None:
+    async with scene_with() as scene:
+        scan_id = await upload_scan(scene)
+        before = [(s.sha256, s.byte_size) for s in await stored(scene, Scan)]
+        service_slots = {"sha256": "0" * 64, "byte_size": 1, "uploaded_by": "someone"}
+        delete = PlannedWrite(
+            planned_method=WriteMethod.DELETE,
+            planned_rp_path="scans",
+            planned_iri=scan_id,
+            planned_version="x",
+        )
+        for write in (post("scans", {**scan_document(scene), **service_slots}), delete):
+            with pytest.raises(InvalidBody, match="scans is not written through the generic"):
+                await scene.service.kit.write_all(
+                    await checked_for(scene), [post("books", dict(DUNE_BODY)), write]
+                )
+        after = [(s.sha256, s.byte_size) for s in await stored(scene, Scan)]
+        assert after == before, "the stored scan is unchanged and none is added"
+        books = [b.label for b in await stored(scene, Book)]
+        assert books == [DUNE_BODY["label"]], "the first operation of the batch was not written"

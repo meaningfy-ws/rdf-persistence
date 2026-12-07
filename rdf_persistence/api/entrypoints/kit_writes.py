@@ -7,8 +7,13 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
+from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
+from rdf_persistence.schema.services.schema_structure import (
+    is_service_written,
+    stored_file_class,
+)
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -34,15 +39,17 @@ class KitWrites:
         form, JSON when left out.
 
         The write transformers and the aggregate validators run on each write, and the caller's
-        session checks its access, as on the routes. Unlike the route, this checks no permission per
-        operation beforehand and no class "written through the generic routes": the session's guard
-        decides access, and a path no aggregate is served at is a ``KeyError``.
+        session checks its access, as on the routes. A class the service alone writes (a stored
+        file's class and its subclasses, D-9) is refused before anything is written, as the route
+        refuses it. Unlike the route, this checks no permission per operation beforehand: the
+        session's guard decides access, and a path no aggregate is served at is a ``KeyError``.
 
         ``checked`` is the answer of ``require`` or ``require_principal``. The answer holds the
         writes with ``planned_iri`` set and ``planned_version`` the new version (none for a delete).
 
         Raises:
-            InvalidBody: A body is not valid for its class, a validator refuses it, or a create
+            InvalidBody: An operation is on a class the service alone writes, a body is not valid
+                for its class, a validator refuses it, or a create
                 names parts, or a replace names a part the aggregate does not store.
             NotFound: A replaced or deleted aggregate has no graph, or is not of its class.
             Forbidden: The caller's rights do not cover a write.
@@ -50,6 +57,13 @@ class KitWrites:
                 or rule refuses; nothing changed.
         """
         kit = self._kit
+        stored_file = stored_file_class(kit.view)
+        for write in writes:
+            cls = kit.documents.aggregates.get(write.planned_rp_path)
+            if cls is not None and is_service_written(kit.view, cls, stored_file=stored_file):
+                raise InvalidBody(
+                    f"{write.planned_rp_path} is not written through the generic routes"
+                )
         caller = kit.caller_of(checked)
         access = checked.caller_access
         async with kit.collaboration(checked) as c:

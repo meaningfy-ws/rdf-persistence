@@ -2377,8 +2377,10 @@ tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario
 tests/unit/api/test_declined_routes.py::test_a_consumers_assignees_route_without_the_decline_stops_the_start,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_assignees_family_leaves_the_path_to_the_consumers_own_route,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_declined_file_or_dump_family_has_no_route_and_no_operation,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a consumer keeps its own file routes,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a misspelt family,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_that_is_not_declined_is_served_and_documented,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_multipart_post_of_a_scan_is_not_served_when_files_are_declined,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a consumer keeps its own file routes,high,marker
 tests/unit/api/test_declined_routes.py::test_a_route_that_repeats_an_undeclined_family_stops_the_start_naming_both,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_another_book_is_the_sequel_of_is_still_deleted,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_that_refers_to_the_author_refuses_its_deletion,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the in-use problem,high,marker
@@ -2570,6 +2572,7 @@ tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
@@ -2580,6 +2583,7 @@ tests/unit/api/test_file_routes.py::test_tc_5_2g_a_delete_removes_the_aggregate_
 tests/unit/api/test_file_routes.py::test_tc_5_2h_a_reader_reads_the_content_but_may_not_post,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2i_a_json_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2j_content_whose_blob_is_gone_is_not_found_and_logged,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2k_and_5_2n_a_refused_body_stores_nothing,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2l_the_file_routes_refuse_an_aggregate_of_another_class,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2m_a_file_name_is_served_as_rfc_6266_gives_it,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers,requirement,rp-service-api,The router serves a file's content,,high,marker
@@ -2746,6 +2750,7 @@ tests/unit/api/test_kit_without_identity.py::test_a_kit_built_with_an_identity_k
 tests/unit/api/test_kit_without_identity.py::test_a_kit_built_without_identity_has_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/api/test_kit_without_identity.py::test_install_service_without_identity_gives_a_kit_with_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/api/test_kit_write_all.py::test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothing_is_stored,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_write_all_on_a_service_written_class_is_refused_and_nothing_changes,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_a_write_transformer_runs_on_a_write_all_as_on_a_post,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_an_aggregate_validator_refusing_one_write_stores_none,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_library_app.py::test_a_body_over_the_limit_is_a_413_and_stores_nothing,capability,rp-file-store,,,medium,marker
@@ -3394,6 +3399,7 @@ tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3b_a_caller_who_may_only_mo
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3d_a_body_too_large_or_not_a_dump_leaves_no_tenant,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3d_a_restore_body_is_held_in_the_spool_and_rolls_to_disk,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3e_a_store_that_is_not_wired_is_refused_before_the_body_is_read,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3f_a_tenant_being_deleted_is_not_dumped,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_root_put_with_a_new_part_mints_its_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker

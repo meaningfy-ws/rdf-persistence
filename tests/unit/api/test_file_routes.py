@@ -5,7 +5,7 @@ import json
 import logging
 import random
 import shutil
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -287,3 +287,90 @@ async def test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers(
             "the referrer the caller may read is named"
         )
         assert len(await blobs(scene)) == 1, "the blob stays with the aggregate"
+
+
+BOUNDARY = "xBOUNDARYx"
+
+
+def multipart_part(name: str, content: bytes, disposition: str = "") -> bytes:
+    head = f'Content-Disposition: form-data; name="{name}"{disposition}\r\n\r\n'
+    return f"--{BOUNDARY}\r\n{head}".encode() + content + b"\r\n"
+
+
+def raw_body(
+    scene: Scene, *, file_part: str = "file", disposition: str = "", extra: bool = False
+) -> bytes:
+    """A well-formed upload body, with the named variations; ``extra`` adds a third part."""
+    parts = [
+        multipart_part("document", json.dumps(document(scene)).encode()),
+        multipart_part(file_part, b"x", disposition or '; filename="a.pdf"'),
+    ]
+    if extra:
+        parts.append(multipart_part("file", b"y", '; filename="b.pdf"'))
+    return b"".join(parts) + f"--{BOUNDARY}--\r\n".encode()
+
+
+MALFORMED_BODIES = [
+    pytest.param(lambda s: b"just some text", id="not-multipart"),
+    pytest.param(lambda s: raw_body(s)[: -len(f"--{BOUNDARY}--\r\n")], id="no-closing-boundary"),
+    pytest.param(lambda s: raw_body(s, extra=True), id="a-third-part"),
+    pytest.param(lambda s: raw_body(s, file_part="other"), id="a-part-named-other"),
+    pytest.param(
+        lambda s: raw_body(s, disposition="; filename*=UTF-8''a%0D%0Ab.pdf"), id="name-with-crlf"
+    ),
+    pytest.param(
+        lambda s: raw_body(s, disposition="; filename*=UTF-8''a%00b.pdf"), id="name-with-nul"
+    ),
+    pytest.param(
+        lambda s: raw_body(s, disposition=f"; filename*=UTF-8''{'a' * 256}"), id="name-of-256-bytes"
+    ),
+]
+
+
+@pytest.mark.parametrize("make_body", MALFORMED_BODIES)
+async def test_tc_5_2k_and_5_2n_a_refused_body_stores_nothing(
+    scene: Scene, make_body: Callable[[Scene], bytes]
+) -> None:
+    sent = await scene.http.post(
+        f"{scene.tenant}/scans",
+        content=make_body(scene),
+        headers=scene.headers(
+            "ada", **{"Content-Type": f"multipart/form-data; boundary={BOUNDARY}"}
+        ),
+    )
+    assert_problem(sent, 422, "invalid-body")
+    assert await blobs(scene) == [], "no blob is stored"
+    listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
+    assert listing.json()["total"] == 0, "no aggregate is listed"
+
+
+async def test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise(
+    scene: Scene,
+) -> None:
+    created = await uploaded(scene)
+    url, current = created.headers["location"], created.headers["etag"]
+    replaced = await send(scene, "PUT", f"{url}/content", data=b"second", **{"If-Match": current})
+    assert replaced.status_code == 200, replaced.text
+    keys, stale = await blobs(scene), current  # `current` is stale after the replacement
+    bytes_before = (await scene.http.get(f"{url}/content", headers=scene.headers("ada"))).content
+    answers = {
+        ("PUT", "none"): await send(scene, "PUT", f"{url}/content", data=b"third"),
+        ("PUT", "stale"): await send(
+            scene, "PUT", f"{url}/content", data=b"third", **{"If-Match": stale}
+        ),
+        ("DELETE", "none"): await scene.http.delete(url, headers=scene.headers("ada")),
+        ("DELETE", "stale"): await scene.http.delete(
+            url, headers=scene.headers("ada", **{"If-Match": stale})
+        ),
+    }
+    statuses = {key: answer.status_code for key, answer in answers.items()}
+    assert statuses == {
+        ("PUT", "none"): 428,
+        ("PUT", "stale"): 409,
+        ("DELETE", "none"): 428,
+        ("DELETE", "stale"): 409,
+    }, "no version is 428, a stale one 409"
+    after = await scene.http.get(f"{url}/content", headers=scene.headers("ada"))
+    assert after.content == bytes_before == b"second", "the stored bytes are unchanged"
+    assert after.headers["etag"] == replaced.headers["etag"], "the aggregate is unchanged"
+    assert await blobs(scene) == keys, "the blob is unchanged"

@@ -7,7 +7,6 @@ bytes again. The kit builds one ``FileUpload`` at each call from its public attr
 """
 
 import asyncio
-import hashlib
 import logging
 import secrets
 from typing import cast
@@ -18,7 +17,7 @@ from rdflib import RDF, Literal, URIRef
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.multipart_upload import (
     OCTET_STREAM,
-    parse_multipart,
+    parsed_upload,
     refuse_service_slots,
 )
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -106,13 +105,14 @@ class FileUpload:
         """
         if (replacing is None) != (if_version is None):
             raise ValueError("replacing and if_version are given together or not at all")
-        document, content, name, media_type = await asyncio.to_thread(
-            parse_multipart,
+        document, content, name, media_type, measured = await asyncio.to_thread(
+            parsed_upload,
             content_type,
             body,
             max_file_bytes=self._max_file_bytes,
             max_document_bytes=self._max_document_bytes,
         )
+        del body  # the parts hold what is needed; the raw body is not kept across the write
         refuse_service_slots(document)
         iri = (
             str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
@@ -120,7 +120,7 @@ class FileUpload:
             else replacing
         )
         key = checked_blob_key(secrets.token_hex(16))
-        values = self._service_values(iri, principal, content, name, media_type, key)
+        values = self._service_values(iri, principal, measured, name, media_type, key)
         triples, named = await self._triples(
             tenant, principal, cls, iri, document, values, creating=replacing is None, guard=guard
         )
@@ -259,16 +259,17 @@ class FileUpload:
         self,
         iri: str,
         principal: Principal,
-        content: bytes,
+        measured: tuple[int, str],
         name: str | None,
         media_type: str,
         key: str,
     ) -> list[Triple]:
         """The statements the service makes about the file's aggregate: size, digest, time, uploader, type, key and name."""
         root = URIRef(iri)
+        size, digest = measured
         values: list[Triple] = [
-            (root, BYTE_SIZE, Literal(len(content))),
-            (root, SHA256, Literal(hashlib.sha256(content).hexdigest())),
+            (root, BYTE_SIZE, Literal(size)),
+            (root, SHA256, Literal(digest)),
             (root, UPLOADED, Literal(self._now())),
             (root, UPLOADED_BY, URIRef(principal.id)),
             (root, MEDIA_TYPE, Literal(media_type)),

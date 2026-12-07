@@ -2,9 +2,12 @@
 
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
+from tempfile import SpooledTemporaryFile
+from typing import Any
 
 import pytest
 
+from rdf_persistence.api.entrypoints import tenant_dump_routes
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.media import GZIP
 from tests.scene import Scene, ada_and_mia_are_members
@@ -121,6 +124,25 @@ async def test_tc_5_3d_a_body_too_large_or_not_a_dump_leaves_no_tenant(
         )
         assert_problem(answer, status, slug)
         assert await scene.service.store.list_datasets() == before, "no tenant is left"
+
+
+async def test_tc_5_3d_a_restore_body_is_held_in_the_spool_and_rolls_to_disk(
+    scene: Scene, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A regression to ``await request.body()`` or a plain ``BytesIO`` hands ``restore_tenant`` no rolled spool."""
+    monkeypatch.setattr(tenant_dump_routes, "SPOOL_BYTES", 1024)  # X1
+    kit, seen = scene.service.kit, []
+    real = kit.restore_tenant
+
+    async def spy(buffer: Any, *args: Any, **kwargs: Any) -> Any:
+        seen.append((type(buffer), buffer._max_size, buffer._rolled))
+        return await real(buffer, *args, **kwargs)
+
+    monkeypatch.setattr(kit, "restore_tenant", spy)  # X2
+    await scene.http.post(RESTORE, content=b"x" * 4096, headers=scene.headers("ada", "restorer"))
+    assert seen == [(SpooledTemporaryFile, 1024, True)], (
+        "the body went through a spool of the bound that rolled to disk"
+    )
 
 
 async def test_tc_5_3e_a_store_that_is_not_wired_is_refused_before_the_body_is_read(

@@ -85,14 +85,14 @@ class FileApi:
     ) -> Response:
         """Create an aggregate from the multipart body; answers it as a create does, 201 with ``Location`` and ``ETag``."""
         media_type = accepted_media_type(request.headers.get(ACCEPT))
-        content_type, data = await self._multipart(request)
         iri, read = await self._kit.upload(
             access.tenant,
             caller.principal,
             self._cls,
             self._rp_path,
-            content_type,
-            data,
+            *await self._multipart(
+                request
+            ),  # content type and body: the route keeps no name for the body
             represented_as=media_type,
             guard=self._kit.guard(caller, access),
         )
@@ -138,14 +138,14 @@ class FileApi:
         expected = await matched_version(
             request.headers.get(IF_MATCH), self._documents._version_of(caller, access, iri)
         )
-        content_type, data = await self._multipart(request)
         _, read = await self._kit.upload(
             access.tenant,
             caller.principal,
             self._cls,
             self._rp_path,
-            content_type,
-            data,
+            *await self._multipart(
+                request
+            ),  # content type and body: the route keeps no name for the body
             represented_as=media_type,
             replacing=iri,
             if_version=expected,
