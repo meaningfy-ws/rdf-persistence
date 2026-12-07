@@ -99,8 +99,12 @@ its requests for data (its aggregates, files and listings) answer 503 with the p
 answers 503 too, because it writes the tenant's root. A dump and the live sweep still work. The
 other tenants are served. See xref:howto/migrate.adoc#startup[Change a schema that has stored data].
 
-The routes for a scan's bytes are yours, because the toolkit serves no bytes; why, and the route
-that writes the scan's record, are in xref:howto/files.adoc[Keep files].
+For a class with the `StoredFile` mixin the toolkit serves the file routes itself: upload
+(`POST {collection}`), the bytes (`GET {member}/content`), replace (`PUT {member}/content`) and
+delete (`DELETE {member}`), as xref:howto/serve-collaboration-routes.adoc#files[Files] describes.
+Pass `declined_routes={"files"}` to keep the earlier behaviour: the toolkit then serves no bytes,
+the generic writes of a file class answer 405, and the routes for the bytes and the record are
+yours, as in xref:howto/files.adoc[Keep files].
 
 [#adapters]
 == The adapters and the settings
@@ -212,7 +216,16 @@ A route of yours with a *fixed segment* where a toolkit route of the same method
 parameter is not refused: it is more specific, so at start-up, after that check, it is moved ahead of
 the toolkit's routes and answers. `GET /libraries/{t}/books/workflow` is moved ahead of
 `GET /libraries/{t}/books/{aggregate_id}`, so a request for `…/books/workflow` reaches yours and
-every other id still reaches the toolkit's. The route must have the same method and the same number
+every other id still reaches the toolkit's:
+
+[source,python]
+----
+@app.get("/libraries/{t}/books/workflow")   # a fixed segment: answers before the generic read
+async def book_workflow(t: str): ...
+----
+
+An aggregate whose id is that literal (a book with the id `workflow`) is then unreachable through
+the generic read. The route must have the same method and the same number
 of segments, and differ only where the toolkit's has a parameter; routes moved keep their order. Like
 the check above, it runs when the app starts, so an app that is never started is not changed. To serve your own move on an aggregate's `transitions`, decline the
 generic one with `declined_moves`
@@ -305,8 +318,9 @@ reverse references for the caller `require` authorised, each call checked (xref:
 |`remove_with_files(tenant, principal, iri, if_version)` |Remove an aggregate and the blobs only it
 names (xref:howto/files.adoc#keep-a-files-bytes[Keep a file's bytes])
 |`write_all(checked, writes)` |Write a list of `PlannedWrite` in one transaction, all or nothing, as
-`POST …/rp-transactions` does, running the write transformers and validators; no per-operation
-permission check beforehand (xref:howto/access.adoc#derive-slots[Derive slots on the generic writes])
+`POST …/rp-transactions` does, running the write transformers and validators; an operation on a
+class the service writes itself (a file class) is refused with `InvalidBody` before anything is
+written; no per-operation permission check beforehand (xref:howto/access.adoc#derive-slots[Derive slots on the generic writes])
 |`sweep_tenant(tenant, ...)` |Find, and optionally delete, the loaded graphs and blobs nothing
 owns in a live tenant; a dry run by default (xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant])
 |`dump_tenant(tenant, out)`, `restore_tenant(src, creator, store=...)` |Write a tenant to one

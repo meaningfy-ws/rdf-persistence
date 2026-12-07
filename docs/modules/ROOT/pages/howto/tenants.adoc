@@ -55,12 +55,12 @@ and in `root` the slots of the tenant's root object:
 
 [source,json]
 ----
-{"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}}
+{"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}, "store": "client-a"}
 ----
 
 The root's `label` is the tenant's: leave it out of `root`, or give the same one; another label is refused with 422.
 
-The body may also carry `store`, the name of a wired store to put the tenant's database on
+The body may also carry `store` (as above, `client-a` is a name passed in `stores=`), the name of a wired store to put the tenant's database on
 (xref:howto/tenant-stores.adoc[Put tenants on several stores]); left out, the default store is used.
 A name that is not wired is refused with 422 `invalid-body`, "not a wired store", and the answer
 names none of the wired stores. A refused request creates nothing. To copy a tenant's data into a

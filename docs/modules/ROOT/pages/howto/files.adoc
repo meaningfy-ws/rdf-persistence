@@ -31,7 +31,9 @@ the composition root of xref:howto/serve.adoc[Serve the application].
 *A file root is written through a session.* The record and its bytes must change together, so the
 router does not mount the generic `POST`, `PUT` or `DELETE` of a `StoredFile` root: it mounts the
 file routes in their place. When a service declines the `files` family (`declined_routes`), a
-request for one of those gets 405 and the OpenAPI document does not describe them, and you write the
+generic `POST {collection}`, `PUT {member}` or `DELETE {member}` of a file class answers 405, and a
+request for `{member}/content` answers 404 (405 where another route owns the path); the OpenAPI
+document describes none of them. You write the
 record in your own route with `kit.session(...)` and a `UnitOfWork`, and the bytes with `kit.files`.
 The toy library's `POST …/scan-files` does both:
 

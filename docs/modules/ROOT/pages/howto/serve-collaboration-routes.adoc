@@ -150,7 +150,8 @@ are those of the comments above.
 [#files]
 == Files
 
-A class with the `StoredFile` mixin holds a file with its aggregate. The service writes such a class
+A class with the `StoredFile` mixin (import `rdf_persistence/model/rp_files` in the schema and list
+`StoredFile` under the class's `mixins`) holds a file with its aggregate. The service writes such a class
 itself, so the generic create, replace and delete are not mounted for it; these four routes take
 their place. In the toy library, `{collection}` is `/libraries/{t}/scans`.
 
@@ -208,7 +209,7 @@ bucket before the write; a refused write deletes them again.
 |`404` |The caller sees nothing of the aggregate, nothing of the route's class is stored at the IRI, or the file's blob is missing (content).
 |`406` |`Accept` names no form the aggregate has.
 |`409` |The `If-Match` version is stale, or a key is already taken.
-|`413` |The `file` part is larger than `max_file_bytes`, the `document` part larger than `max_body_bytes`, or the body larger than both together.
+|`413` |The `file` part is larger than `max_file_bytes`, the `document` part larger than `max_body_bytes` (1 MiB by default), or the body larger than both together.
 |`415` |The body is not `multipart/form-data`.
 |`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, or the file name holds a control character or is longer than 255 bytes in UTF-8.
 |`428` |`If-Match` is missing (`PUT`, `DELETE`).
@@ -233,8 +234,8 @@ it and its class refuses deletion, it answers `409` naming the referrers the cal
 [#tenant-dump]
 == Dump and restore a tenant
 
-Two routes move a tenant's data out and in as one archive (xref:howto/dump-restore.adoc[Dump and
-restore a tenant] explains the archive and the library calls behind the routes).
+Two routes move a tenant's data out and in as one archive (xref:howto/dump-restore.adoc[Back up or
+copy a tenant] explains the archive and the library calls behind the routes).
 
 `GET /{tenant_segment}/{t}/dump` needs `administer` on the tenant. It answers `200` with the archive
 as `application/gzip` and a `Content-Disposition` of `attachment; filename="{t}.tar.gz"`. A tenant
@@ -258,7 +259,11 @@ tenant's summary and a `Location`.
 * *Refusals.* A body that is not a dump this service can restore answers `422`. A refused restore
   leaves no tenant.
 * *Trust.* Restore only an archive you trust. Its objects are not checked against their shapes
-  (xref:howto/dump-restore.adoc[Dump and restore a tenant] says what restore does check).
+  (xref:howto/dump-restore.adoc[Back up or copy a tenant] says what restore does check).
+* *Rights.* The caller needs a global role of `tenant_restorer_roles` and nothing else:
+  `tenant_creator_roles` is not read, so a restorer need not be a creator. As for creating a tenant,
+  an agent acting for the caller needs `modify` in its ceiling, or the restore answers `403`
+  (`KitAccess.require_tenant_restorer`).
 
 [#decline]
 == Decline a family
@@ -281,8 +286,11 @@ async def assign_book(...):
   `comments` takes both comment routes, `assignees` takes both `PUT …/assignees` and
   `GET …/assignments`, `files` takes the four file routes (a file class then has no write route
   until you serve one) and `tenant-dump` takes the dump and the restore. Serve the history too if
-  your clients need it. A path no route of yours
-  serves answers `404`.
+  your clients need it. A path no route of yours serves answers `404`, or `405` where another
+  route owns the path (`/{tenant_segment}/restore` reads as a tenant id). So with `files` declined,
+  `{member}/content` answers `404` (or `405`), while the generic `POST {collection}`, `PUT {member}`
+  and `DELETE {member}` of a file class answer `405`, because the service keeps the class
+  service-written.
 * Forget to decline, and the service does not start: a route added after `install_service` that
   repeats a method and path the toolkit serves stops the start with `ValueError`, naming both
   paths and the family to put in `declined_routes`. Parameter names do not matter: `{book_id}`

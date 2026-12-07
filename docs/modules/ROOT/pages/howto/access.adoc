@@ -883,10 +883,37 @@ transformers and the aggregate validators on each. `checked` is the answer of `k
 names its `planned_method` (`POST`, `PUT` or `DELETE`), `planned_rp_path`, `planned_iri` (a `PUT` or
 `DELETE`), `planned_version` (what a `PUT` or `DELETE` expects, as `If-Match` does) and
 `planned_body` (the JSON text, as the routes take it). It answers the writes with `planned_iri` and
-`planned_version` set. What it does not do that the transaction route does: it checks no permission
-per operation beforehand, and it does not check that the class is one written through the generic
-routes; the caller's session guard decides access, and a path no aggregate is served at is a
-`KeyError`.
+`planned_version` set. Like the route, it refuses, with `InvalidBody` and before anything is written, an
+operation on a class the service writes itself (a file class with the `StoredFile` mixin): the
+service alone writes its `sha256`, `byte_size` and `uploaded_by`. What it does not do that the
+route does: it checks no permission per operation beforehand; the caller's session guard decides
+access, and a path no aggregate is served at is a `KeyError`.
+
+*Where `checked` comes from in a background job.* There is no bearer token, so call
+`kit.require_principal(tenant, principal, Action.MODIFY, agent=None)` with the tenant id, the
+principal the job acts for and the action the writes need; pass `agent=` only when an agent acts,
+and its ceiling then applies. It answers an `Authorised`, or raises `NotFound` or `Forbidden`.
+`kit.require` needs a token and `kit.require_application` and `kit.application_session` are for
+data that belongs to no tenant, so a job that writes a tenant's aggregates uses `require_principal`.
+
+*What a `PlannedWrite` holds.* `planned_method`, `planned_rp_path`, `planned_iri`,
+`planned_version`, `planned_body` (JSON text) and `planned_media_type` (JSON when left out). The
+class is generated; `rdf_persistence` does not re-export it, so import it from
+`rdf_persistence.persistence.services.generated.rp_persistence_services`.
+
+[source,python]
+----
+from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
+
+checked = await kit.require_principal(tenant_id, "job-principal", Action.MODIFY, agent=None)
+written = await kit.write_all(checked, [
+    PlannedWrite(planned_method="POST", planned_rp_path="books",
+                 planned_body='{"label": "Dune", "isbn": "978-0441172719"}'),
+    PlannedWrite(planned_method="PUT", planned_rp_path="books", planned_iri=book_iri,
+                 planned_version=version, planned_body=new_body_json),
+])
+new_iri = written[0].planned_iri   # minted for the POST
+----
 
 *A snapshot.* The value is derived at write time and is not checked again at commit. When an
 aggregate it came from changes, nothing re-derives it; the consumer saves again when that matters.
