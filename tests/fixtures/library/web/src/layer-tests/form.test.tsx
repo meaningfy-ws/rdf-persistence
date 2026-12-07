@@ -220,7 +220,7 @@ describe("edit", () => {
     const body = service.writes()[0]?.body ?? {};
     expect(Object.keys(body), "a cleared value").not.toContain("genre");
     expect(Object.keys(body), "an emptied list").not.toContain("tags");
-    expect(body, "the rest as read").toEqual({ label: "Dune", chapters: BOOK.chapters, workflow_status: "in_review" });
+    expect(body, "the rest as read, but for the read-only state").toEqual({ label: "Dune", chapters: BOOK.chapters });
   });
 
   // TC-2.3-3
@@ -232,7 +232,19 @@ describe("edit", () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith('"v4"'));
     const [put] = service.writes();
     expect(put?.ifMatch, "If-Match").toBe('"v3"');
-    expect(put?.body, "the whole body, chapters and state unchanged").toEqual({ ...BOOK, genre: "poetry" });
+    const { workflow_status: _state, ...writable } = BOOK;
+    expect(put?.body, "the body read less its read-only keys, chapters unchanged").toEqual({ ...writable, genre: "poetry" });
+  });
+
+  // TC-2.3-8 (the edit body): the service refuses a body that sets a read-only slot, so none goes back
+  it("leaves every read-only key the body held out of the edit", async () => {
+    const assigned = { ...BOOK, assigned_to: ["https://idp.test/users/rita"] };
+    const service = mount({ [`GET ${MEMBER}`]: read(assigned), [`PUT ${MEMBER}`]: saved }, { id: "b1", onSaved: vi.fn() });
+    await genre("poetry");
+    await submit();
+    await waitFor(() => expect(service.writes()).toHaveLength(1));
+    const body = service.writes()[0]?.body ?? {};
+    expect(Object.keys(body).sort(), "the keys sent").toEqual(["chapters", "genre", "label"]);
   });
 
   // error-matrix row 20

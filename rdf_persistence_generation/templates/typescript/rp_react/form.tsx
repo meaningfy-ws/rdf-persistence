@@ -136,9 +136,14 @@ function createdBody(fields: Field[], values: Json): Json {
   return body;
 }
 
-/** An edit's body: the body read with the edited keys replaced, an emptied one removed; every other key as read. */
+/**
+ * An edit's body: the body read with the edited keys replaced, an emptied one removed; every other key as read,
+ * but for the read-only ones. Read-only keys are left out: the service fills or keeps them (a replace keeps what a
+ * body leaves out), and refuses a body that changes them.
+ */
 function editedBody(read: Json, fields: Field[], values: Json, baseline: Json): Json {
   const body: Json = { ...read };
+  for (const field of fields.filter((f) => f.readOnly)) delete body[field.key];
   for (const field of fields.filter(editable)) {
     if (same(values[field.key], baseline[field.key])) continue;
     const value = compact(values[field.key]);

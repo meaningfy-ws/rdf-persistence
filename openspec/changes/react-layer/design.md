@@ -466,5 +466,16 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     `InUseProblem`), then cast (principle 2).
   - L3 S7 to S9: narrowing instead of casts; `form.tsx` and `panels.tsx` splits; one
     `ReferenceButton`.
+- **DD-8 An edit leaves the read-only keys out of its body** (lead, 2026-12-07, after the
+  coordinator's note on #933). Since #741 a body that gives a `toolkit_filled` slot a value is
+  answered 422, and one that names an `internal` slot is refused; D-6's edit body was "the body
+  read, edited keys replaced", so it echoed every read-only key. A feature test
+  (`tests/feature/test_replace_keeps_read_only.py`) proves that a replace keeps the stored values of
+  the read-only keys a body leaves out (`Book`'s `workflow_status` and `assigned_to`; `Review`'s
+  toolkit-filled slots; `Library`'s internal ones). Probed, not kept: an unchanged echo is accepted,
+  a changed state or assignee is answered 403, a toolkit-filled value 422. On the toy no GET body
+  holds a toolkit-filled or internal value, so the old body was refused on no served class: the
+  change is a safeguard, not a fix of a failure seen. D-6's edit body now reads "the body read
+  without its read-only keys, edited keys replaced".
   - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
     worktree; they read and edit by absolute worktree paths.

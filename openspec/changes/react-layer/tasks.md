@@ -312,7 +312,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   most <n> values"; "<title> holds at most <n> characters"; "<title> needs at least <n>
   characters"; "<title> does not have the expected form"; "<title> must be at least <n>" / "at most
   <n>"; checked on submit, then on change. Create body: keys with a value (empty strings and lists
-  dropped); 201 → `onCreated(memberIdOf(response))`. Edit body: the body read, edited keys replaced,
+  dropped); 201 → `onCreated(memberIdOf(response))`. Edit body: the body read without its read-only keys (DD-8), edited keys replaced,
   a cleared value or emptied list removes the key; `If-Match` the version read; 200 →
   `onSaved(versionOf(response))`. Refusals: 409 `…/problems/conflict` or 412 → `conflict`, "This was
   changed since you opened it. Reloading discards your edits." and Reload (re-read, reset); 422, 400
@@ -543,6 +543,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   ones and casts (L3 W6), `resources.tsx` split (L3 W4), shared helpers out of the components
   (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6). Why:
   kept out of stage 2's fix pass; the epic's full review or stage 3 takes them.
+- [ ] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
+  (DD-8). Why: `test_replace_keeps_read_only.py` is traced to the nearest requirement only; the
+  behaviour the layer relies on has no scenario of its own.
 - [ ] `readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).
   Why: no served context has one yet; handle it when a consumer's context does.
 - [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
