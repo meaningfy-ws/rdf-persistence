@@ -18,6 +18,9 @@ service.
 
 The library (`rdf_persistence`) and the generator (`rdf_persistence_generation`) ship in one wheel.
 
+Coding agents: start from [`llms.txt`](llms.txt) and
+[For coding agents](docs/modules/ROOT/pages/for-agents.adoc).
+
 ## Installation
 
 An application adds `rdf-persistence` to its dependencies from the `develop` branch; see

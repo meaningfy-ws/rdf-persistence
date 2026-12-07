@@ -608,7 +608,7 @@ check-docs: ## No consumer terms in architecture pages, the package or the tests
 fix-spec-links: ## Rewrite the relative links of openspec/specs that a change's archive left pointing at a moved or renamed file
 	@ python3 -I docs/tools/check_docs.py --fix-spec-links
 
-docs-reference: ## Rewrite the generated reference partials (public API, rp-generate usage) of the docs
+docs-reference: ## Rewrite the generated reference partials (public API, rp-generate usage) of the docs and llms.txt
 	@ uv run python docs/tools/reference.py
 
 check-diagrams: ## Render every [mermaid] block of the docs with the site's mermaid (MERMAID_VERSION)

@@ -7653,6 +7653,11 @@ tests/unit/tooling/test_ci_workflows.py::test_the_nightly_uploads_the_durations_
 tests/unit/tooling/test_ci_workflows.py::test_the_pr_gate_ignores_the_spine_and_never_code,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the spine and the code,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
 tests/unit/tooling/test_container_selection.py::test_a_generator_folder_stamps_its_test_type_and_containers,requirement,rp-generation,The generator has its own test pyramid,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_nav_anchor_is_kept_in_the_link,requirement,rp-developer-checks,a page added to the nav,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_nav_page_without_a_description_raises_naming_it,requirement,rp-developer-checks,a page without a description,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_nav_section_is_listed_unless_it_is_contribute_or_archive,requirement,rp-developer-checks,an archived page is not offered to agents,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_page_in_read_first_and_a_section_is_listed_once,requirement,rp-developer-checks,a page added to the nav,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_two_runs_give_one_text,requirement,rp-developer-checks,two runs give one text,,high,marker
 tests/unit/tooling/test_docs_reference.py::test_a_class_lists_the_methods_of_its_private_toolkit_bases_and_not_of_its_public_ones,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_its_name_or_its_type_and_never_an_address,scenario,rp-developer-checks,The generated reference is fresh,two runs give one text,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_written_as_text,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker

@@ -3,7 +3,9 @@
 `settings-groups.adoc` and `iri-policy-fields.adoc` are the fields of `ToolkitSettings` and
 `IriPolicy`. `public-api.adoc` lists `rdf_persistence.__all__` and `rdf_persistence.testkit.__all__`, one row per
 name with its kind and the first sentence of its docstring; `rp-generate-usage.adoc` and
-`rp-uml2linkml-usage.adoc` are the options of the two commands. Run `make docs-reference` to rewrite them; `--check` exits 1 when they are stale.
+`rp-uml2linkml-usage.adoc` are the options of the two commands. The root `llms.txt` is the docs'
+index for a coding agent (`llms_index.py`). Run `make docs-reference` to rewrite them; `--check` exits
+1 when they are stale.
 """
 
 import argparse
@@ -31,6 +33,9 @@ from rdf_persistence_generation.cli import build_parser
 from rdf_persistence_generation.config import cli_flags
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.uml.entrypoints.cli import build_parser as uml_build_parser
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # the sibling modules, however loaded
+from llms_index import llms_index
 
 ROOT = Path(__file__).resolve().parents[2]
 PROBLEM_SCHEMA = ROOT / "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml"
@@ -512,6 +517,7 @@ def render() -> dict[str, str]:
         f"{partials}problem-types.adoc": HEADER + "\n" + problem_table(),
         f"{partials}settings-groups.adoc": HEADER + "\n" + settings_table(),
         f"{partials}iri-policy-fields.adoc": HEADER + "\n" + model_table(IriPolicy),
+        "llms.txt": llms_index(ROOT),
     }
 
 
