@@ -1,5 +1,5 @@
 = Let a user's assistant use your service over MCP
-:description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the identity provider's part and the read tools.
+:description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part and the read tools.
 :page-quadrant: how-to
 :page-checked: 2026-12-07
 
@@ -7,9 +7,15 @@ _How do I let a user's assistant use my service over MCP?_
 
 `install_mcp` serves your schema's aggregates to an assistant (an MCP client) beside the HTTP API.
 The assistant acts for a signed-in user, through an *agent* whose ceiling you set in the policy
-file, so it never does more than its user and never more than that ceiling. This page shows the
-install, the settings, the verifier, the ceiling, what the identity provider must do, and the read
-tools. Writes and deletes are off by default; they are described in a later section.
+file. Every call is cut by the ceiling of the agent of that call, on top of what its user may do.
+The agent of a call is the one named by the token's `act` claim (the claim that names the agent
+acting for the user) when the token has one, and otherwise `settings.mcp.agent`. So the ceiling of
+`settings.mcp.agent` is a default, not an upper bound for tokens whose `act` names another agent of
+the policy.
+
+This page shows the extra, the settings, the verifier, the ceiling, the install call, what the
+identity provider must do, and the read tools. Prepare the verifier (section 3) and the ceiling
+(section 4) before you call `install_mcp` (section 5): it refuses to start without them.
 
 *Before you start:* a composition root that calls `install_service`, as in
 xref:howto/serve.adoc[Serve the application], with a policy file
@@ -64,43 +70,36 @@ The endpoint reads the `mcp` group of `ToolkitSettings`
 `install_mcp` refuses to start, with a `ValueError` that names the slot, when `resource`,
 `authorization_servers` or `agent` is unset.
 
-[#install-mcp]
-== 3. Call `install_mcp`
-
-Call it once, after `install_service`, with the kit it returned and a verifier for the MCP
-audience:
-
-[source,python]
-----
-from rdf_persistence import install_mcp
-
-kit = install_service(app, ..., toolkit=settings)
-install_mcp(app, kit, verifier=mcp_verifier)
-----
-
-It mounts the endpoint at `settings.mcp.path` and a public `GET` route for the protected-resource
-metadata, and it runs the SDK's session manager with the app's lifespan. It refuses, before
-mounting anything, a verifier that is the HTTP API's, a `resource` whose path is not `path`, a
-policy with no ceiling for the configured agent, and a route of the app that already answers the
-endpoint's path or the metadata's.
-
 [#verifier]
-== 4. Give it a verifier for the MCP audience
+== 3. Give it a verifier for the MCP audience
 
 _Why not the verifier I already have?_
 
 A token for the HTTP API must not work on the MCP endpoint, so the endpoint needs its own verifier
 whose audience is `settings.mcp.resource`. Passing `kit.verifier` raises a `ValueError`. Build a
-second `JwksTokenVerifier` as in xref:howto/serve.adoc#verifier-options[the token verifier], with
-`audience` set to the resource. It must mint principals by the same template as the kit's, or
-`install_mcp` raises `InvalidIri`.
+second `JwksTokenVerifier` beside the first, as in
+xref:howto/serve.adoc#verifier-options[the token verifier], with the resource as its `audience`
+(its second argument):
+
+[source,python]
+----
+mcp_verifier = JwksTokenVerifier(
+    issuer,
+    "https://service.example.org/mcp",   # the audience: settings.mcp.resource
+    zitadel_roles_claim(project_id),
+    iris=Iris(service_settings),         # the same ServiceSettings as the kit's
+)
+----
+
+It must mint principals by the same template as the kit's, which is why it takes the same
+`Iris(service_settings)`; otherwise `install_mcp` raises `InvalidIri`.
 
 `install_mcp` reads the verifier's `audience`, as `JwksTokenVerifier` states it, and refuses one
 that is not the resource. A verifier of your own that states no `audience` passes only the identity
 check, so state it.
 
 [#ceiling]
-== 5. Set the agent's ceiling
+== 4. Set the agent's ceiling
 
 The assistant acts through an agent. Name the agent in the policy file's `agents` list and give it
 the actions it may take. For an assistant that may only read:
@@ -113,10 +112,38 @@ agents:
     actions: [read]
 ----
 
-The agent of a call is the `act` agent of the token when the token has one; otherwise it is
-`settings.mcp.agent`. The configured agent is a default and *not a cap*: a token whose `act` names
-another agent is held to that agent's ceiling, and an agent the policy does not name is refused
-(403). The ceiling rules are in xref:howto/access.adoc#agents[Limit a service agent].
+`install_mcp` refuses a policy that holds no ceiling for `settings.mcp.agent`. The ceiling rules
+are in xref:howto/access.adoc#agents[Limit a service agent].
+
+A token whose `act` names another agent is held to that agent's ceiling, not to this one. An agent
+the policy does not name gets two answers, depending on the tool:
+
+* a tool that checks access refuses it with `forbidden` (403);
+* `list_tenants` answers an empty page, because it lists only what the caller may read and that
+  agent may read nothing;
+* `describe_class` answers, because the schema is public, as in the OpenAPI document.
+
+[#install-mcp]
+== 5. Call `install_mcp`
+
+Call it once, after `install_service`, with the kit it returned and the verifier from section 3.
+`toolkit_settings` is the `ToolkitSettings` you passed to `install_service` as `toolkit=`, with its
+`mcp` group set as in section 2 (`resource` is `https://service.example.org/mcp` and `path` is
+`/mcp`); the policy is the file you passed as `rules=`:
+
+[source,python]
+----
+from rdf_persistence import install_mcp
+
+kit = install_service(app, ..., rules=policy_file, toolkit=toolkit_settings)
+install_mcp(app, kit, verifier=mcp_verifier)
+----
+
+It mounts the endpoint at `settings.mcp.path` and a public `GET` route for the protected-resource
+metadata, and it runs the SDK's session manager with the app's lifespan. It refuses, before
+mounting anything, a verifier that is the HTTP API's, a `resource` whose path is not `path`, a
+policy with no ceiling for the configured agent, and a route of the app that already answers the
+endpoint's path or the metadata's.
 
 [#identity-provider]
 == 6. What the identity provider does
@@ -160,11 +187,11 @@ see is not found. A class name in an argument is limited to the classes the serv
 |One aggregate by its IRI (`tenant`, `iri`): its document as REST renders it as JSON, its version and the actions the caller may take on it.
 
 |`lookup`
-|Aggregates in a tenant by text in their labels (`tenant`, `text`), optionally limited to some `class_names`.
+|Aggregates in a tenant whose text matches (`tenant`, `text`), optionally limited to some `class_names`. The text matches an aggregate's IRI exactly, and its labels and the slots marked for lookup by contained text, ignoring case.
 |===
 
 A page is never larger than `max_page`: a `limit` over it on `list_tenants` or `list_aggregates` is
-refused as a bad query, and `lookup` caps its `limit` at it.
+refused as a bad query. On `lookup`, `limit` defaults to `max_page` and is capped at it, not refused.
 
 [#errors]
 == 8. What a failure looks like
@@ -178,5 +205,6 @@ refused as a bad query, and `lookup` caps its `limit` at it.
 [#later]
 == Writes and deletes
 
-`allow_writes` and `allow_deletes` add tools that change data. They are off by default and are
-described in a later section of this page.
+`allow_writes` and `allow_deletes` are off by default. With them off, the write and delete tools
+are not listed, and a call to one is an unknown tool (-32602). This page will describe them when
+they ship.
