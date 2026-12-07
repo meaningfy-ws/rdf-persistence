@@ -273,6 +273,12 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
 - [ ] `howto/iri-policy.adoc`'s variable list and refusal rules stay hand-written beside the
   generated IRI policy table (B15 page-check todo). Why: task 1.5 moved each template's variables
   into its description, so the how-to now repeats them; a later docs pass trims it to a pointer.
+- [ ] State on a page that an adopter reads the docs at the tag `v` + `rdf_persistence.__version__`
+  (DEC-5), e.g. `howto/install.adoc` or `reference/upgrade-notes.adoc`, then add it as a rule of
+  `for-agents.adoc`. Why: task 2.3 found no page stating it, and D-8 forbids new substance in the
+  agents page; today only `llms.txt` (2.4) says links are read at the release.
+- [ ] `questions.adoc` and `develop/index.adoc#size` quote the size at 0.21.0 while `VERSION` is
+  0.39.0. Why: found by 2.3's page check; outside this EPIC's pages.
 - [ ] Under the floor from stage 1 (`design.md` DD-4). Why: each is minor, recorded for a later pass.
 
 ## Roadmap
