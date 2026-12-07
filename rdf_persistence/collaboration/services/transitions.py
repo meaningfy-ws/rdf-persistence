@@ -15,7 +15,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
@@ -162,16 +163,8 @@ class Transitions:
         if self._policy.holds_relation_role(self._caller, self._access, iri):
             read = await self._session.root_values(iri, [v.WORKFLOW_ASSIGNEES])
             assigned = {str(o) for o in read[v.WORKFLOW_ASSIGNEES]}
-        relations = self._relations(assigned)
+        relations = relations_for(self._caller.principal, assigned)
         return frozenset(self._policy.roles(self._caller, self._access, iri, relations=relations))
-
-    def _relations(self, assigned: Collection[str]) -> frozenset[RelationCondition]:
-        """``{assignee}`` when the caller is among ``assigned``, else nothing."""
-        return (
-            frozenset({RelationCondition.ASSIGNEE})
-            if self._caller.principal in assigned
-            else frozenset()
-        )
 
     def _require_module(self) -> None:
         if self._view.get_class(TRANSITION_CLASS) is None:
@@ -196,7 +189,10 @@ class Transitions:
         if edge is None:
             raise Conflict(f"the workflow has no transition from {current} to {to}")
         held = self._policy.roles(
-            self._caller, self._access, iri, relations=self._relations(assigned)
+            self._caller,
+            self._access,
+            iri,
+            relations=relations_for(self._caller.principal, assigned),
         )
         if not set(edge.transition_roles) & held:
             raise Forbidden(f"the move to {to} needs one of the roles {edge.transition_roles}")

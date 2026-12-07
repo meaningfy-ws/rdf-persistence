@@ -384,13 +384,26 @@ class AccessRules:
         A listing leaves them out before it pages and counts, so a page never shows what a read of
         the same aggregate would refuse. A Prohibition of another action hides nothing.
         """
-        return sorted(
-            {
-                p.target
-                for p in access.prohibitions or []
-                if p.assignee == caller.principal and p.action == Action.READ
-            }
-        )
+        return sorted(AccessRules.prohibited_targets(caller, access, Action.READ, implied=False))
+
+    @staticmethod
+    def prohibited_targets(
+        caller: VerifiedCaller, access: CallerAccess, action: Action, *, implied: bool
+    ) -> set[str]:
+        """The targets of the caller's Prohibitions that forbid ``action``; the one place that rule lives.
+
+        With ``implied``, a ban of ``read`` forbids every action that implies it, as well as ``read``.
+        Without it only a ban of ``action`` itself counts (a listing, and a cascaded delete, DD-31).
+        """
+        return {
+            p.target
+            for p in access.prohibitions or []
+            if p.assignee == caller.principal
+            and (
+                p.action == action
+                or (implied and p.action == Action.READ and action in _IMPLY_READ)
+            )
+        }
 
     def _scope(self, tenant: str, target_iri: str) -> set[str]:
         """The targets whose rules apply to ``target_iri``: the tenant, and the aggregate's graph."""
@@ -448,12 +461,7 @@ class AccessRules:
         caller: VerifiedCaller, access: CallerAccess, scope: set[str], action: Action
     ) -> bool:
         """A Prohibition of ``read`` forbids every action that implies it, as well as ``read``."""
-        return any(
-            p.assignee == caller.principal
-            and p.target in scope
-            and (p.action == action or (p.action == Action.READ and action in _IMPLY_READ))
-            for p in access.prohibitions or []
-        )
+        return bool(AccessRules.prohibited_targets(caller, access, action, implied=True) & scope)
 
     def _granted(self, grant: Grant, tenant: str) -> set[Action]:
         if grant.action is not None:

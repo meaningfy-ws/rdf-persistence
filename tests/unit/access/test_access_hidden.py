@@ -37,3 +37,47 @@ def test_a_listing_leaves_out_the_aggregates_the_caller_is_prohibited_from_readi
     assert RULES.hidden_graphs(caller(principal=ADA), held(role("reader"), bans=bans)) == hidden, (
         "the hidden graphs are exactly those the caller is banned from reading"
     )
+
+
+@pytest.mark.parametrize(
+    ("bans", "action", "implied", "targets"),
+    [
+        (
+            [ban(Action.READ, ONE)],
+            Action.MODIFY,
+            True,
+            {ONE},
+        ),  # a ban of read forbids what implies it
+        ([ban(Action.READ, ONE)], Action.MODIFY, False, set()),  # exact: only the action itself
+        ([ban(Action.READ, ONE)], Action.READ, True, {ONE}),
+        ([ban(Action.READ, ONE)], Action.READ, False, {ONE}),
+        ([ban(Action.DELETE, ONE)], Action.DELETE, False, {ONE}),
+        (
+            [ban(Action.DELETE, ONE)],
+            Action.READ,
+            True,
+            set(),
+        ),  # a ban of delete does not forbid read
+        ([ban(Action.MODIFY, ONE), ban(Action.DELETE, TWO)], Action.DELETE, True, {TWO}),
+        ([ban(Action.READ, ONE, who=BOB)], Action.READ, True, set()),  # another principal's
+        ([], Action.READ, True, set()),
+    ],
+    ids=[
+        "implied: read ban forbids modify",
+        "exact: read ban does not forbid modify",
+        "implied: read ban forbids read",
+        "exact: read ban forbids read",
+        "exact: delete ban forbids delete",
+        "implied: delete ban does not forbid read",
+        "only the targets of the action",
+        "another principal's prohibition",
+        "no prohibition",
+    ],
+)
+def test_the_targets_of_the_prohibitions_that_forbid_an_action(bans, action, implied, targets):
+    found = AccessRules.prohibited_targets(
+        caller(principal=ADA), held(role("reader"), bans=bans), action, implied=implied
+    )
+    assert found == targets, (
+        "the targets are those of the caller's prohibitions that forbid the action"
+    )

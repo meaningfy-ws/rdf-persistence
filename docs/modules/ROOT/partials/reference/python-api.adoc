@@ -112,6 +112,8 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
 # The graphs of the aggregates a Prohibition of ``read`` keeps from the caller, sorted.
 hidden_graphs(caller: VerifiedCaller, access: CallerAccess) -> list[str]
+# The targets of the caller's Prohibitions that forbid ``action``; the one place that rule lives.
+prohibited_targets(caller: VerifiedCaller, access: CallerAccess, action: Action, *, implied: bool) -> set[str]
 ----
 
 ....
