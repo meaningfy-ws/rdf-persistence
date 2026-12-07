@@ -22,6 +22,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   values, no longer only one holding all of them: `authors=Herbert&authors=Joyce` lists the books
   by either author. More than 50 distinct values of one parameter answer 400 `bad-query`.
 * In the typed TypeScript client, an equality filter parameter of a listing is an array.
+* Every operation's description in the OpenAPI document now opens with a `Needs:` sentence (what
+  the caller needs, from the route's gate), and some descriptions carry facts the routes table of
+  the docs held before. A golden or snapshot of your service's OpenAPI document no longer matches.
 
 *What to do.*
 
@@ -31,6 +34,8 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   needs every value. A collection's rule keeps its meaning.
 * Regenerate your typed client and wrap each single filter value in a list: `genre: "fiction"`
   becomes `genre: ["fiction"]`.
+* Refresh your OpenAPI golden or snapshot once, after checking that only descriptions changed.
+  The generated TypeScript types do not change.
 
 [#v0-38-0]
 == 0.38.0

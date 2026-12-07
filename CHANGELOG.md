@@ -45,8 +45,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   its meaning. They are not filters, and full documents do not carry them (DEC-4).
 - The OpenAPI document declares equality filter parameters as repeatable, the four sort keys and
   the two optional summary properties.
+- **Docs for a coding agent** (`docs-generated-reference` stage 2). `llms.txt` at the repository
+  root indexes the docs in the llmstxt.org form, generated from the nav by `make docs-reference`;
+  the page "For coding agents" lists what to read first and the seven rules an agent follows in an
+  application built on the toolkit.
 
 ### Changed
+- **Every operation's description opens with what the caller needs** (`docs-generated-reference`
+  D-5): `Needs: read on it.`, `Needs: a token.`, `Needs: nothing.` and so on, built from the same
+  value as the route's gate, so the document and the check agree. A service's own OpenAPI golden or
+  snapshot changes once (upgrade notes). The routes table of the HTTP API page is generated from
+  the served document; what the old table said beyond it is now in the operations' descriptions.
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's
   consumer-term scan also reads `.ts` and `.tsx` files (react-layer).
 
