@@ -403,7 +403,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.6-7 | unmount during the stream | the request aborted |
   | TC-2.6-8 | `Book` with `moves_served: false`; the stream answered 401 | the history and no move button; the stream `offline` with no retry |
 
-- [ ] 2.7 Stage close (lead): `make check-all`; scenario-map rows; PR.
+- [x] 2.7 Stage close (lead): `make check-all`; scenario-map rows; PR.
 
 ## 3. Stage 3: the real attempt
 
@@ -543,6 +543,11 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   ones and casts (L3 W6), `resources.tsx` split (L3 W4), shared helpers out of the components
   (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6). Why:
   kept out of stage 2's fix pass; the epic's full review or stage 3 takes them.
+- [ ] `make check-map CHANGE=react-layer`: 13 ADDED `rp-react-layer` scenarios no test names yet
+  (at stage 2's close; the same before it, since stage 2 changed no spec). Name them at 3.8: the
+  journeys by their pytest-bdd scenarios (D-12), and "a field added to the model" through
+  `test_the_component_tests_pass` (TC-2.3-7). Why: the change's ADDED scenarios must each be named
+  before the archive.
 - [ ] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
   (DD-8). Why: `test_replace_keeps_read_only.py` is traced to the nearest requirement only; the
   behaviour the layer relies on has no scenario of its own.
