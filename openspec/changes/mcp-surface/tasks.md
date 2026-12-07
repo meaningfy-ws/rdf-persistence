@@ -92,7 +92,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.2-3 | `ReplaceArguments.model_json_schema()` | `required` holds `tenant`, `iri`, `version`, `document` |
   | TC-1.2-4 | `ReadArguments(tenant="t1")` | `ValidationError` naming `iri` |
 
-- [ ] 1.3 The edge ([D-4](design.md#d-4)), after 1.2. Tier unit. Files: `mcp_edge.py` (new),
+- [x] 1.3 (2026-12-07) The edge ([D-4](design.md#d-4)), after 1.2. Tier unit. Files: `mcp_edge.py` (new),
   `tests/unit/api/test_mcp_edge.py` (new; an inner ASGI app that echoes the caller, the testkit's
   `TokenSigner` with audience `https://toy.example/mcp` and a second with the REST audience).
   Test first: TC-1.3-1 red (no module).

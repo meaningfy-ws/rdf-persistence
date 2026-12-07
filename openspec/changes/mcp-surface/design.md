@@ -648,3 +648,12 @@ Re-read by symbol; where it differs from the PLAN, the delivered code wins and t
   answers the call of a listed tool, else `MCPError(INVALID_PARAMS, "unknown tool <name>")`.
 - **Docs partials.** A task that edits a generation input also runs `make docs-reference` (the
   reference partials of the settings and the Python API are generated from it).
+
+### DD-4 Task 1.6: an unexpected failure (lead, 2026-12-07; amends D-8's last bullet)
+
+The spike (DD-2) showed that the SDK answers a plain exception raised in `on_call_tool` with a
+JSON-RPC error of code 0 and logs its own trace, so re-raising would give the wrong code and two
+records. So `on_call_tool` logs a non-toolkit error once (`logger.exception` on
+`rdf_persistence.api.entrypoints.mcp`) and raises `MCPError(INTERNAL_ERROR, "internal error")`
+(`mcp.types.INTERNAL_ERROR`, -32603), which carries no detail. TC-1.6-7 pins the code, the empty
+detail and the one record.
