@@ -139,6 +139,26 @@ def test_the_fingerprint_changes_with_each_part_of_the_listing(changes) -> None:
     assert fingerprint(plan_of(**changes)) != fingerprint(plan_of()), "another listing"
 
 
+def any_of_condition(*values: str) -> Condition:
+    return Condition(predicate=GENRE, value=min(values), reference=True, any_of=list(values))
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_their_values() -> None:
+    fiction, poetry = any_of_condition("a", "b"), any_of_condition("a", "c")
+    one = plan_of(any_of=[fiction, poetry])
+    assert fingerprint(plan_of(any_of=[poetry, fiction])) == fingerprint(one), (
+        "conditions equal but for their values keep no query order"
+    )
+    assert fingerprint(plan_of(any_of=[any_of_condition("b", "a"), poetry])) == fingerprint(one), (
+        "the values of one condition are a set"
+    )
+    assert fingerprint(plan_of(any_of=[fiction, any_of_condition("a", "d")])) != fingerprint(one), (
+        "a different value set is another listing"
+    )
+    assert fingerprint(one) != fingerprint(plan_of()), "a listing with any_of is not one without"
+
+
 def test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position() -> None:
     position = KeysetPosition(after_key='"history"', after_root=ROOT)
     text = next_cursor(plan_of(), position)

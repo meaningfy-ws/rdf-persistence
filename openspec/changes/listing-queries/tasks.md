@@ -45,7 +45,7 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
   targets. Test first: a `Condition` dumps without `any_of` when none is set; `MAX_IRIS == 50`;
   `listing_terms` carries `sort_value`. Accept: they pass; the regenerated diff adds exactly those
   five slots and the one renamed term.
-- [ ] 1.2 Any of several values (services; D-1, D-6, D-7, DEC-1, DEC-2; owner re-plan
+- [x] 1.2 Any of several values (services; D-1, D-6, D-7, DEC-1, DEC-2; owner re-plan
   2026-12-07). First the move of D-5 as D-7 amends it (`typed_value` → `typed_values.py`, bodies
   unchanged). Files: `list_parameters.py` (`http_list_request` groups; a manifest input: `make
   generate` in the stage worktree), `listing.py` (`_filtered`, `plan`), `any_of_patterns.py` (new),
@@ -102,7 +102,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 

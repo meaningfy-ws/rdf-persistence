@@ -5373,6 +5373,16 @@ tests/unit/package/test_theme_packages.py::test_the_core_theme_and_its_three_lay
 tests/unit/package/test_version_helpers_exported.py::test_expected_version_from_the_top_level_package,scenario,rp-service-api,A consumer's route reads If-Match through the public API,one strong tag,high,marker
 tests/unit/package/test_version_helpers_exported.py::test_the_names_are_listed_in_all,requirement,rp-service-api,A consumer's route reads If-Match through the public API,,high,marker
 tests/unit/package/test_version_helpers_exported.py::test_the_top_level_names_are_the_negotiation_functions,requirement,rp-service-api,A consumer's route reads If-Match through the public API,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_condition_renders_its_values_in_a_values_inside_an_exists,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_literal_slot_shares_one_datatype_across_its_values,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_literal_value_is_rendered_with_its_datatype_and_each_condition_has_its_variables,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_path_any_of_filter_is_typed_on_its_last_slot_with_the_hops_as_via,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_path_condition_tests_its_values_on_the_last_hop_inside_the_nesting,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_plan_without_an_any_of_filter_holds_none,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_a_value_is_expanded_alone_when_the_slot_holds_an_iri,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_each_value_is_typed_as_one_value_is_and_the_plan_holds_it_in_any_of,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_no_condition_renders_nothing,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_any_of_patterns.py::test_one_value_that_is_not_a_value_of_the_slot_is_a_bad_query,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_cascade.py::test_named,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,high,marker
 tests/unit/persistence/test_cascade.py::test_note_part,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_cascade.py::test_note_part_without_pointer_is_refused,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
@@ -5421,6 +5431,7 @@ tests/unit/persistence/test_cursor.py::test_a_text_that_is_no_cursor_the_service
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_changes_with_each_part_of_the_listing,scenario,rp-service-api,A listing pages by cursor,a cursor after the schema changed,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_is_sixteen_hex_digits_and_ignores_the_order_of_what_it_sorts,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_cursor.py::test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_their_values,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_cursor_walk_neither_repeats_nor_skips_under_every_order,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_cursor_walk_puts_unbound_keys_first_ascending_and_last_descending,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_forged_position_only_narrows_what_the_listing_holds,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
@@ -5514,9 +5525,11 @@ tests/unit/persistence/test_list_parameters.py::test_a_condition_dumps_any_of_on
 tests/unit/persistence/test_list_parameters.py::test_a_cursor_is_read_on_any_listing,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_plan_dumps_any_of_only_when_set,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_slot_named_cursor_is_still_filtered_by_a_find,scenario,rp-service-api,Reserved listing parameters bind HTTP listings only,a slot named cursor,high,marker
+tests/unit/persistence/test_list_parameters.py::test_an_equality_parameter_sent_with_several_values_is_one_any_of_filter,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_fields_is_read_as_the_slots_asked_for,requirement,rp-service-api,A listing answers summaries on request,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_id_and_the_reserved_names_are_not_filters,requirement,rp-service-api,A listing takes any of several IRIs,,medium,marker
 tests/unit/persistence/test_list_parameters.py::test_id_is_read_as_the_iris_asked_for,requirement,rp-service-api,A listing takes any of several IRIs,,high,marker
+tests/unit/persistence/test_list_parameters.py::test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_it,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_the_bound_of_distinct_values_is_one_for_ids_and_for_a_parameter,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_what_id_cannot_mean_fields_twice_and_a_cursor_given_twice_or_with_an_offset_are_bad_queries,requirement,rp-service-api,A listing takes any of several IRIs,,high,marker
 tests/unit/persistence/test_listing.py::test_a_contains_filter_keeps_its_text_as_sent_in_the_plan,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker

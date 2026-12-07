@@ -6,6 +6,7 @@ from linkml_runtime.linkml_model.meta import SlotDefinition
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
+    Filter,
     ListPlan,
 )
 from rdf_persistence.persistence.services.list_parameters import MAX_IRIS, http_list_request
@@ -158,3 +159,72 @@ def test_a_slot_named_cursor_is_still_filtered_by_a_find() -> None:  # RISK-7
     assert [c.value for c in plan.conditions or []] == ["x"], (
         "the plan of a find filters on the slot: the parameter names bind HTTP listings only"
     )
+
+
+def sent(name: str, *values: str) -> list[tuple[str, str]]:
+    return [(name, value) for value in values]
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.parametrize(
+    ("params", "filters"),
+    [
+        pytest.param(
+            sent("genre", "poetry", "fiction"),
+            [Filter(slot="genre", value="fiction", any_of=["fiction", "poetry"])],
+            id="two-values-sorted-first-is-value",
+        ),
+        pytest.param(
+            sent("genre", "fiction", "fiction"),
+            [Filter(slot="genre", value="fiction")],
+            id="one-distinct-value-stays-plain",
+        ),
+        pytest.param(
+            [*sent("genre", "b", "a"), ("isbn", "1")],
+            [Filter(slot="genre", value="a", any_of=["a", "b"]), Filter(slot="isbn", value="1")],
+            id="another-filter-is-kept-in-order",
+        ),
+        pytest.param(
+            sent("written_by.label", "y", "x"),
+            [Filter(slot="written_by.label", value="x", any_of=["x", "y"])],
+            id="a-path-is-grouped",
+        ),
+        pytest.param(
+            sent("label~", "a", "b"),
+            [
+                Filter(slot="label", value="a", contains=True),
+                Filter(slot="label", value="b", contains=True),
+            ],
+            id="contains-is-not-grouped",
+        ),
+        pytest.param(
+            sent("absent", "a", "b"),
+            [Filter(slot="a", value="", absent=True), Filter(slot="b", value="", absent=True)],
+            id="absent-is-not-grouped",
+        ),
+        pytest.param(
+            sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES))),
+            [
+                Filter(
+                    slot="genre",
+                    value="g00",
+                    any_of=[f"g{n:02}" for n in range(MAX_VALUES)],
+                )
+            ],
+            id="fifty-distinct-accepted",
+        ),
+    ],
+)
+def test_an_equality_parameter_sent_with_several_values_is_one_any_of_filter(
+    params, filters
+) -> None:
+    assert http_list_request(params, expand).filters == filters, (
+        "equality repeats group, sorted; contains and absent keep their meaning"
+    )
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_it() -> None:
+    params = sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES + 1)))
+    with pytest.raises(BadQuery, match="genre"):
+        http_list_request(params, expand)

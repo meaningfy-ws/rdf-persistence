@@ -19,6 +19,7 @@ from rdf_persistence.core.domain.sparql import (
     term_list,
 )
 from rdf_persistence.iris.domain.layout import root_of_graph
+from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.schema.services import vocabulary as v
@@ -73,6 +74,13 @@ def _slot_sort_value(predicate: str) -> SparqlTerm:
     )
 
 
+def _condition_parts(plan: ListPlan) -> list[SparqlTerm]:
+    """The patterns of the plan's conditions, then of its any-of conditions when it has any (D-7)."""
+    hidden = plan.hidden_graphs or []
+    parts = [condition_patterns("root", plan.conditions or [], hidden)]
+    return [*parts, any_of_patterns("root", plan.any_of, hidden)] if plan.any_of else parts
+
+
 def plan_terms(
     registry: URIRef, plan: ListPlan, *, limit: int | None = None, offset: int | None = None
 ) -> ListingTerms:
@@ -86,12 +94,11 @@ def plan_terms(
         if by_slot
         else (("root", bool(plan.descending)),)
     )
-    patterns = condition_patterns("root", plan.conditions or [], plan.hidden_graphs or [])
     asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
     return v.listing_terms(
         registry,
         target=URIRef(plan.target),
-        patterns=join([patterns, *asked]),
+        patterns=join([*_condition_parts(plan), *asked]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         order=order_by(*keys),
         limit=count(plan.limit if limit is None else limit),
