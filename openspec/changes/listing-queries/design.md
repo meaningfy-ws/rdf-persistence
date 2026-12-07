@@ -281,4 +281,33 @@ Tiers per `develop/testing.adoc`; the toy schema's books and shelves.
 | TC-12 | unit (routes), same file | a cursor across a membership change |
 | TC-13 | integration, `tests/integration/store/test_listing_queries_fuseki.py` (new) | the templates on Fuseki (`VALUES` inside `EXISTS`, `NOT IN`, the stamp branch, the `COALESCE`), and RISK-1's timing |
 
-Existing tests changed: only TC-3's row (a deliberate break). No test is moved.
+Existing tests changed: only TC-3's row (a deliberate break). No test is moved. Stage 1 changed
+more, each because the contract changed by design (§ Delivery decisions): the `sort_keys` count
+(the stamps are sort keys), `test_term_models` (`p_sort` → `sort_value`, D-4), the typed filters
+test and one TS client line (filters are arrays), and the TC-3 row gained `&sort=label` (random
+IRIs made its order unstable).
+
+## Delivery decisions (stage 1)
+
+Lead's decisions while delivering; the owner may overrule any.
+
+- **1.1 was built by a builder, not the lead** (tasks.md said "lead, alone"): P-0063 and the
+  session brief take precedence; the builder worked alone in the stage worktree, so the
+  manifest-input guard held.
+- **Serena not used**: it serves the main checkout; builders read and edited the worktree by
+  absolute paths with Read and Edit.
+- **The impact gate went to the owner** (`list_request` CRITICAL, `condition_patterns` and
+  `plan_terms` HIGH): the owner chose a re-plan; D-6 and D-7 are its result.
+- **1.2's move is not its own commit**: the builder interleaved it with the behaviour in
+  `listing.py`; the commit body names it. `listing.py` stays in `CEILINGS` at 334 (it could not
+  reach 300); `Listings._sort` lost its docstring to stay within it.
+- **Fingerprints keep their old value for an old listing**: every key this stage adds (`any_of`,
+  `sort_on_graph`, `summary_stamps`) enters the hash only when set, so cursors given before the
+  upgrade stay valid (1.3's first form hashed `sort_on_graph: false` always; returned and fixed).
+- **1.4's tests were written after its code** (no red run): the stage review's L2 lens is asked to
+  judge whether each 1.4 test would fail without the code it covers.
+- **1.4's route tests order by the real clock** (the routes have no clock seam): sequential commits
+  stamp microseconds apart; a tie would fall back to IRI order. Under the floor; a clock seam for the
+  route tests is a follow-up if one ever flakes.
+- **The typed TypeScript client's filters became arrays**: the OpenAPI marks equality parameters
+  repeatable (the PLAN's What Changes); recorded as BREAKING in the CHANGELOG and upgrade notes.
