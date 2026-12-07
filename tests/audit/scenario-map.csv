@@ -2953,6 +2953,7 @@ tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-ty
 tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
+tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,the split leaves the REST contract unchanged,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
 tests/unit/api/test_part_types.py::test_a_part_keys_are_checked_on_the_class_it_names,requirement,rp-service-api,A plain JSON part is typed by the class it names,,high,marker
