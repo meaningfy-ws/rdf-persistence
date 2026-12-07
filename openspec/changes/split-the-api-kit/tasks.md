@@ -355,7 +355,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [x] 5.5 Docs, after 5.4: the how-to's files and dump sections (`max_file_bytes`,
   `declined_routes`), `user-manual` settings page names `max_file_bytes`. Accept: `make
   check-docs` green.
-- [ ] 5.6 Close stage 5 (lead): the snapshot's diff against stage 4's read (added operations,
+- [x] 5.6 Close stage 5 (lead): the snapshot's diff against stage 4's read (added operations,
   `TenantCreate.store`, the components only); CHANGELOG; scenario-map rows; `make check-all`; `make test-containers` (the
   S3 file store and the dump over containers); review set with the security lens; checker; PR
   `feat: serve file content and tenant dump and restore over REST`.
@@ -450,7 +450,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [ ] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [ ] 6.1
 
 ## Verification
 
