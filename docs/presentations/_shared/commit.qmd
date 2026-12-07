@@ -1,21 +1,34 @@
-## Saves are all or nothing, never silent overwrites
+## [How it saves · safely]{.eyebrow} Saves are all or nothing, never silent overwrites
 
 ::: notes
 On the portable path one SPARQL Update request is the only atomic unit, so a commit is one request carrying its version checks. Unique keys across aggregates are checked in the same request. Over HTTP the version stamp travels as the ETag header, and an update or delete must send it back in If-Match: 428 when it is missing, 409 on conflict.
 :::
 
-Every save goes to the store as **one request** (one SPARQL Update, the standard RDF write language): every change lands, or none does. Each record carries a **version stamp**; a save made on an old version is refused, never silently applied.
+[Every save goes to the store as one request (one SPARQL Update, the standard RDF write language): every change lands, or none does. Each record carries a version stamp.]{.lede}
 
-```{mermaid}
-sequenceDiagram
-  participant A as Ana (browser)
-  participant S as Middleware and store
-  participant B as Ben (browser)
-  A->>S: open Book 42 (version 7)
-  B->>S: open Book 42 (version 7)
-  A->>S: save changes, based on version 7
-  S-->>A: saved, now version 8
-  B->>S: save changes, based on version 7
-  S-->>B: refused: someone changed it first (409)
-  Note over B,S: Ben reloads version 8 and tries again
-```
+::: {.flow .tight .numbered}
+::: card
+**Ana and Ben open book 42**
+
+Both see version 7
+:::
+::: {.card .navy}
+**Ana saves first**
+
+Based on version 7: saved, now version 8
+:::
+::: {.card .hl-card}
+**Ben saves, based on version 7**
+
+Refused: someone changed it first (409)
+:::
+::: {.card .outline}
+**Ben reloads version 8**
+
+And tries again
+:::
+:::
+
+::: banner
+**A save made on an old version is refused,** never silently applied.
+:::

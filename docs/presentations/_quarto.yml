@@ -7,52 +7,16 @@ lang: en-GB
 mermaid:
   theme: neutral
 
+# HTML only: the brochure parts (cards, flows, pills) are HTML and CSS.
+# The PDF is printed from the HTML by `make slides`, so it looks the same.
 format:
   revealjs:
-    theme: [default, theme.scss]
+    theme: [default, icons.scss, theme.scss]
     logo: assets/meaningfy-logo-navy.svg
-    title-slide-attributes:
-      data-background-color: "#212C4A"
     width: 1600
     height: 900
+    center: false
     slide-number: true
     transition: fade
     hash-type: number
     embed-resources: true
-  pptx:
-    reference-doc: assets/meaningfy-reference.pptx
-    mermaid-format: png
-  beamer:
-    aspectratio: 169
-    fontsize: 9pt
-    pdf-engine: lualatex
-    mermaid-format: png
-    section-titles: false
-    mainfont: Outfit
-    sansfont: Outfit
-    header-includes: |
-      \usepackage[export]{adjustbox}
-      \let\rpincludegraphics\includegraphics
-      \renewcommand{\includegraphics}[2][]{\rpincludegraphics[#1,max width=\linewidth,max height=0.62\textheight]{#2}}
-      \definecolor{rpnavy}{HTML}{212C4A}
-      \definecolor{rpyellow}{HTML}{EFE509}
-      \definecolor{rpsoft}{HTML}{4A526B}
-      \usefonttheme{professionalfonts}
-      \setbeamercolor{normal text}{fg=rpnavy}
-      \setbeamercolor{frametitle}{fg=rpnavy}
-      \setbeamercolor{title}{fg=white}
-      \setbeamercolor{subtitle}{fg=rpyellow}
-      \setbeamercolor{author}{fg=white}
-      \setbeamercolor{date}{fg=white}
-      \setbeamercolor{structure}{fg=rpnavy}
-      \setbeamercolor{itemize item}{fg=rpyellow}
-      \setbeamercolor{section title}{fg=white,bg=rpnavy}
-      \setbeamercolor{rpbar}{bg=rpnavy}
-      \setbeamerfont{frametitle}{series=\mdseries,size=\Large}
-      \setbeamertemplate{navigation symbols}{}
-      \setbeamertemplate{headline}{\begin{beamercolorbox}[wd=\paperwidth,ht=2mm,dp=0mm]{rpbar}\end{beamercolorbox}\hfill{\color{rpyellow}\rule{0.25\paperwidth}{0.6mm}}}
-      \setbeamertemplate{footline}{\hfill\raisebox{2mm}{\rpincludegraphics[height=2.6mm]{assets/meaningfy-logo-navy.pdf}}\hspace{5mm}\par\begin{beamercolorbox}[wd=\paperwidth,ht=1.2mm,dp=0mm]{rpbar}\end{beamercolorbox}}
-      \AtBeginDocument{\setbeamercolor{background canvas}{bg=rpnavy}}
-      \AtBeginSection{\setbeamercolor{background canvas}{bg=rpnavy}\begin{frame}\sectionpage\end{frame}\setbeamercolor{background canvas}{bg=white}}
-      \setbeamertemplate{section page}{\vfill{\color{rpyellow}\fontsize{40}{44}\selectfont\bfseries 0\insertsectionnumber}\par\vspace{2mm}{\color{white}\fontsize{28}{32}\selectfont\bfseries\insertsectionhead}\par\vspace{3mm}{\color{rpyellow}\rule{20mm}{1mm}}\vfill}
-      \setbeamertemplate{title page}{\vfill{\color{white}\fontsize{26}{30}\selectfont\bfseries\inserttitle}\par\vspace{3mm}{\color{rpyellow}\rule{20mm}{1mm}}\par\vspace{4mm}{\color{rpyellow}\large\insertsubtitle}\par\vspace{6mm}{\color{white}\insertauthor\par\insertdate}\par\vspace{6mm}\rpincludegraphics[height=4mm]{assets/meaningfy-logo-white.pdf}\vfill}

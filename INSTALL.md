@@ -58,12 +58,11 @@ make preview-docs   # builds, then serves it at http://localhost:47381 (DOCS_POR
 ## 5. (Optional) Render the slide decks
 
 ```bash
-make slides         # HTML, PPTX and PDF of each deck in docs/presentations/, into docs/build/slides/
+make slides         # HTML and PDF of each deck in docs/presentations/, into docs/build/slides/
 ```
 
-It needs Quarto and, once, `quarto install chrome-headless-shell` (Quarto draws the Mermaid
-diagrams with it). The PDF also needs LaTeX with Beamer and the Outfit font; see
-`docs/presentations/README.md`.
+It needs Quarto and, once, `quarto install chrome-headless-shell`: the PDF is printed from the
+HTML with it. See `docs/presentations/README.md`.
 
 ## Troubleshooting
 

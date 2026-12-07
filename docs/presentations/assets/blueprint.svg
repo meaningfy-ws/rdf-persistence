@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <!-- Meaningfy brochure cover: navy, a faint blueprint grid, a soft glow top left. -->
+  <defs>
+    <pattern id="fine" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <pattern id="coarse" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0H0V200" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.2"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.22" cy="0.2" r="0.75">
+      <stop offset="0" stop-color="#34436F"/>
+      <stop offset="1" stop-color="#212C4A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#1B2440"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <rect width="1600" height="900" fill="url(#fine)"/>
+  <rect width="1600" height="900" fill="url(#coarse)"/>
+</svg>

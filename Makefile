@@ -543,11 +543,21 @@ build-docs: ## Build the documentation site to docs/build/site/
 preview-docs: build-docs ## Build then serve docs at http://localhost:$(DOCS_PORT) (47381 by default)
 	@ python3 -m http.server --directory $(DOCS_SITE) $(DOCS_PORT)
 
-slides: ## Render the decks in docs/presentations to HTML, PPTX and PDF in docs/build/slides/ (needs Quarto)
+SLIDES_CHROME ?= $(HOME)/.local/share/quarto/chrome-headless-shell/chrome-headless-shell-linux64/chrome-headless-shell
+
+slides: ## Render the decks in docs/presentations to HTML, and print each to PDF, in docs/build/slides/ (needs Quarto)
 	@ command -v quarto >/dev/null || { echo -e "$(ICON_ERROR) quarto not found; see docs/presentations/README.md"; exit 1; }
+	@ test -x "$(SLIDES_CHROME)" || { echo -e "$(ICON_ERROR) no headless browser: run quarto install chrome-headless-shell, or set SLIDES_CHROME"; exit 1; }
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Rendering slides$(END_BUILD_PRINT)"
 	@ mkdir -p $(REPO_ROOT)/temp/quarto-tmp
 	@ cd $(DOCS_DIR)/presentations && TMPDIR=$(REPO_ROOT)/temp/quarto-tmp quarto render --quiet
+	@ out=$(abspath $(DOCS_DIR))/build/slides; for html in $$out/*.html; do \
+		profile=$$(mktemp -d -p $(REPO_ROOT)/temp); \
+		"$(SLIDES_CHROME)" --no-sandbox --user-data-dir=$$profile --run-all-compositor-stages-before-draw \
+			--virtual-time-budget=120000 --no-pdf-header-footer --print-to-pdf=$${html%.html}.pdf \
+			"file://$$html?print-pdf" 2>/dev/null; \
+		rm -rf $$profile; \
+	done
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Slides at $(DOCS_DIR)/build/slides$(END_BUILD_PRINT)"
 
 check-docs: ## No consumer terms in architecture pages, the package or the tests; every page in the nav; one mermaid version; every link resolves; the generated reference is fresh

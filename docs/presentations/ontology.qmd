@@ -1,104 +1,231 @@
 ---
-title: "Operational applications on RDF, built from standards"
-subtitle: "Store, change, secure and trace RDF data with SPARQL, named graphs, SHACL, JSON-LD, ODRL and PROV-O"
-author: "rdf-persistence · for the ontology community"
+pagetitle: "RDF Persistence: for the ontology community"
 date: 2026-12-07
 ---
 
-# Why we built it {background-color="#212C4A"}
+## {.cover data-state="cover" background-image="assets/blueprint.svg" background-color="#212C4A"}
 
-## We want data-centric applications, built fast
+![](assets/meaningfy-logo-navy.svg){.logo-pill}
+
+:::: {.cover-grid}
+::: {}
+[RDF Persistence · for the ontology community]{.eyebrow}
+
+[Operational applications on RDF, [built from standards.]{.hl}]{.cover-title}
+
+[Store, change, secure and trace RDF data with SPARQL, named graphs, SHACL, JSON-LD, ODRL and PROV-O.]{.lede}
+
+[The standards it builds on]{.eyebrow}
+
+::: pills
+[SPARQL 1.1]{.pill} [Named graphs]{.pill} [SHACL]{.pill} [JSON-LD]{.pill} [ODRL]{.pill} [PROV-O]{.pill} [Web Annotation]{.pill} [SKOS]{.pill} [DCTerms]{.pill}
+:::
+:::
+
+::: panel
+[Book 42 *Example*]{.panel-head}
+
+[The model · you write]{.band}
+
+[[]{.icon-file-text} `class_uri: bibo:Book`]{.row .soft}
+
+[[]{.icon-tag} `slot_uri: skos:prefLabel`]{.row .soft}
+
+[The store holds · as RDF]{.band .grey}
+
+[[]{.icon-database} `<…/books/42> a bibo:Book`]{.row}
+
+[[]{.icon-boxes} Its own named graph, with a version stamp]{.row}
+
+[[]{.icon-history} One PROV-O activity per save]{.row}
+:::
+::::
+
+# Why we built it {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Why we built it · the idea]{.eyebrow} We want data-centric applications, built fast
 
 ::: notes
 The yellow part is where people think: what the domain is, what users do, what the rules are. The navy part is written once, tested hard and reused by every application. The grey part changes fast and can be built by coding agents, because the middleware enforces the model whatever the front end does.
 :::
 
-You bring the **domain model**, the **use cases** and the **rules**. A robust middleware takes care of the fundamentals, all on RDF. Coding agents then build the React front end on top, safely, because the middleware enforces the model.
+[You bring the domain model, the use cases and the rules. A robust middleware takes care of the fundamentals, all on RDF. Coding agents build the React front end on top, safely.]{.lede}
 
-```{mermaid}
-flowchart LR
-  subgraph YOU["What we write"]
-    direction TB
-    M["Domain model<br/>your ontology’s terms"]:::g
-    U["Use cases<br/>what people do"]:::g
-    R["Rules<br/>roles, workflows, keys"]:::g
-  end
-  subgraph MW["The middleware"]
-    direction TB
-    F["RDF in named graphs, safe saves,<br/>tenants, access, files, history,<br/>events, an HTTP API"]:::s
-  end
-  subgraph APP["What agents build"]
-    direction TB
-    RE["React front end<br/>screens, forms, lists"]:::r
-  end
-  YOU --> MW --> APP
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: flow
+::: {.card .yellow}
+[]{.icon-pen-tool}
+**What we write**
 
-## RDF as the application’s own database
+- Domain model: your ontology’s terms
+- Use cases: what people do
+- Rules: roles, workflows, keys
+:::
+::: {.card .navy .w2}
+[]{.icon-shield-check}
+**The middleware**
+
+Enforces the model, whatever the front end does.
+
+::: pills
+[RDF in named graphs]{.pill} [Safe saves]{.pill} [Tenants]{.pill} [Access]{.pill} [Files]{.pill} [History]{.pill} [Events]{.pill} [An HTTP API]{.pill}
+:::
+:::
+::: {.card .outline}
+[]{.icon-bot}
+**What agents build**
+
+React front end: screens, forms, lists
+:::
+:::
+
+## [Why we built it · the store]{.eyebrow} RDF as the application’s own database
 
 ::: notes
 Our study of existing tools (November 2026) found no mature Python object to RDF mapper, and no policy engine with a SPARQL adapter. So the toolkit reuses proven parts and builds only the thin core between them.
 :::
 
-Here the triple store is the application’s only database, not a copy published from somewhere else. Every create, edit and delete is a SPARQL Update, and what is stored uses your ontology’s terms.
+[The triple store is the application’s only database, not a copy published from somewhere else. Every create, edit and delete is a SPARQL Update, and what is stored uses your ontology’s terms.]{.lede}
 
-```{mermaid}
-flowchart LR
-  APP["Web app<br/>or script"]:::r --> API["HTTP API<br/>JSON or RDF"]:::s --> MW["Middleware<br/>checks every write"]:::m --> TS[("Triple store<br/>the only database")]:::g
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight}
+::: {.card .outline}
+[]{.icon-layout-dashboard}
+**Web app**
 
-## Each concern is carried by a standard
+Or a script
+:::
+::: {.card .navy}
+[]{.icon-server}
+**HTTP API**
 
-| Concern | Standard or vocabulary |
-|---|---|
-| Store access | SPARQL 1.1 query and update, Graph Store Protocol |
-| Units of change | named graphs; N-Quads and TriG for whole datasets |
-| Validation | SHACL, closed shapes |
-| JSON for clients | JSON-LD, generated context and frames |
-| Access | ODRL: Permission, Prohibition, assignee, target, action |
-| History | PROV-O: Activity, generation, invalidation |
-| Comments | Web Annotation (`oa:Annotation`) |
-| Labels, files, collections, status | SKOS, DCTerms, DCMI types, ADMS |
+JSON or RDF
+:::
+::: card
+[]{.icon-shield-check}
+**Middleware**
 
-# One model, every artefact {background-color="#212C4A"}
+Checks every write
+:::
+::: {.card .yellow}
+[]{.icon-database}
+**Triple store**
 
-## Draw it in UML, keep it in LinkML, generate the rest
+The only database
+:::
+:::
+
+::: banner
+**No export step:** the RDF is the live data, written by SPARQL Update.
+:::
+
+## [Why we built it · the standards]{.eyebrow} Each concern is carried by a standard
+
+[Store access, units of change, validation, JSON, access, history, comments and labels: each one rests on a W3C standard or a well-known vocabulary.]{.lede}
+
+::: {.cards .c4}
+::: {.card .hl-card}
+[]{.icon-database}
+**Store access**
+
+SPARQL 1.1 query and update, Graph Store Protocol
+:::
+::: {.card .hl-card}
+[]{.icon-boxes}
+**Units of change**
+
+Named graphs; N-Quads and TriG for datasets
+:::
+::: card
+[]{.icon-shapes}
+**Validation**
+
+SHACL, closed shapes
+:::
+::: card
+[]{.icon-braces}
+**JSON for clients**
+
+JSON-LD, generated context and frames
+:::
+::: {.card .hl-card}
+[]{.icon-lock}
+**Access**
+
+ODRL: Permission, Prohibition, assignee, target, action
+:::
+::: {.card .hl-card}
+[]{.icon-history}
+**History**
+
+PROV-O: Activity, generation, invalidation
+:::
+::: card
+[]{.icon-message-square}
+**Comments**
+
+Web Annotation, `oa:Annotation`
+:::
+::: card
+[]{.icon-tags}
+**Labels, files, collections, status**
+
+SKOS, DCTerms, DCMI types, ADMS
+:::
+:::
+
+# One model, every artefact {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [One model · the pipeline]{.eyebrow} Draw it in UML, keep it in LinkML, generate the rest
 
 ::: notes
 UML is optional: a team can write LinkML directly. Nobody edits a generated file by hand, and no AI sits in the generation path: the same model gives the same output every time. A check refuses a model whose classes and slots lack IRIs, labels or definitions. LinkML’s own metadata fields map to standard terms: a title becomes dcterms:title, a description skos:definition, aliases skos:altLabel.
 :::
 
-Modellers may draw the domain in **Enterprise Architect** (a `.qea` file). A converter turns it into **LinkML**, the single source of truth. One command generates everything else, so a change to the model reaches every layer.
+[Modellers may draw the domain in Enterprise Architect. A converter turns it into LinkML, the single source of truth. One command generates everything else, so a change reaches every layer.]{.lede}
 
-```{mermaid}
-flowchart TB
-  EA["Enterprise Architect<br/>UML (optional)"]:::m --> C["rp-uml2linkml"]:::s --> L(("LinkML<br/>model")):::g --> G["rp-generate"]:::s
-  G --> SH["SHACL shapes<br/>closed"]:::r
-  G --> JL["JSON-LD context<br/>and frames"]:::r
-  G --> PY["Python classes<br/>TypeScript types"]:::r
-  G --> OA["OpenAPI<br/>contract"]:::r
-  G --> DO["Diagrams and<br/>reference docs"]:::r
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight}
+::: {.card .outline}
+[]{.icon-pen-tool}
+**Enterprise Architect**
 
-## Your vocabularies are what gets stored
+UML, a `.qea` file (optional)
+:::
+::: {.card .navy}
+[]{.icon-refresh-cw}
+**rp-uml2linkml**
+
+The converter
+:::
+::: {.card .yellow}
+[]{.icon-file-text}
+**LinkML model**
+
+The single source of truth
+:::
+::: {.card .navy}
+[]{.icon-wand-sparkles}
+**rp-generate**
+
+One command
+:::
+::: card
+[]{.icon-boxes}
+**Everything else**
+
+Closed SHACL shapes, JSON-LD context and frames, Python, TypeScript, OpenAPI, docs
+:::
+:::
+
+::: banner
+**No AI in the generation path:** the same model gives the same output every time.
+:::
+
+## [One model · your terms]{.eyebrow} Your vocabularies are what gets stored
+
+[The model names existing terms with `class_uri` and `slot_uri`; the stored triples use them directly.]{.lede}
 
 :::: {.columns}
 ::: {.column width="50%"}
-The model names existing terms with `class_uri` and `slot_uri`; the stored triples use them directly.
-
-[Source: examples/first-api/models/library.yaml and the toolkit’s label slot, trimmed.]{.source}
+[]{.icon-file-text} **The model**
 
 ```yaml
 Book:
@@ -112,9 +239,11 @@ authors:
 label:
   slot_uri: skos:prefLabel
 ```
+
+[Source: examples/first-api/models/library.yaml and the toolkit’s label slot, trimmed.]{.source}
 :::
 ::: {.column width="50%"}
-**What the store holds**
+[]{.icon-database} **What the store holds**
 
 ```turtle
 <…/books/42>
@@ -125,126 +254,241 @@ label:
 :::
 ::::
 
-# How data sits in the store {background-color="#212C4A"}
+# How data sits in the store {background-image="assets/blueprint.svg" background-color="#212C4A"}
 
 {{< include _shared/aggregate.qmd >}}
 
-## Every node gets a stable IRI from one policy
+## [How data sits · identifiers]{.eyebrow} Every node gets a stable IRI from one policy
 
 ::: notes
 A deployment may set its own templates and id lengths, but only before the first tenant: once there is data, the service refuses to start under a changed policy. A restored tenant gets new IRIs, rewritten from the archive.
 :::
 
-The middleware mints every IRI on create, from one policy per deployment. A blank node with no identity of its own is skolemised, so it too has a stable IRI.
+[The middleware mints every IRI on create, from one policy per deployment. A blank node with no identity of its own is skolemised, so it too has a stable IRI.]{.lede}
 
-```{mermaid}
-flowchart TB
-  T["Tenant<br/>{base}{tenant_segment}/{tenant_id}"]:::s --> B["Record (aggregate root)<br/>{tenant}/{rp_path}/{id}"]:::g
-  B --> G["Its named graph<br/>{root}/graph"]:::m
-  B --> P["Owned part<br/>{root}/parts/{id}"]:::m
-  B --> C["Loaded RDF file<br/>{root}/content/{id}"]:::m
-  G --> K["Blank node, skolemised<br/>{graph}/.well-known/<br/>genid/{id}"]:::r
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.cards .c3}
+::: {.card .navy}
+[]{.icon-building-2}
+**Tenant**
 
-## One dataset per tenant, with designated graphs
+`{base}{tenant_segment}/{tenant_id}`
+:::
+::: {.card .yellow}
+[]{.icon-book-open}
+**Record, the aggregate root**
+
+`{tenant}/{rp_path}/{id}`
+:::
+::: card
+[]{.icon-boxes}
+**Its named graph**
+
+`{root}/graph`
+:::
+::: card
+[]{.icon-layers}
+**Owned part**
+
+`{root}/parts/{id}`
+:::
+::: card
+[]{.icon-file-up}
+**Loaded RDF file**
+
+`{root}/content/{id}`
+:::
+::: {.card .hl-card}
+[]{.icon-fingerprint}
+**Blank node, skolemised**
+
+`{graph}/.well-known/genid/{id}`
+:::
+:::
+
+## [How data sits · datasets]{.eyebrow} One dataset per tenant, with designated graphs
 
 ::: notes
 Only the middleware writes the access records, the registry, the version stamps and the tracking statements; a request body that sends them has them dropped or refused. Data that belongs to no tenant goes to an application dataset of its own.
 :::
 
-Each tenant gets its own dataset and file bucket, so isolation is physical: no query is rewritten per tenant. Inside, a **registry** graph says which record owns which graph.
+[Each tenant gets its own dataset and file bucket, so isolation is physical: no query is rewritten per tenant. Inside, a registry graph says which record owns which graph.]{.lede}
 
-```{mermaid}
-flowchart TB
-  subgraph TDB["Tenant dataset"]
-    direction LR
-    META["meta<br/>the tenant root"]:::m
-    REG["registry<br/>who owns which graph"]:::g
-    BG["one graph per record<br/>with its version"]:::m
-    LG["loaded graphs<br/>RDF files"]:::m
-    PROV["provenance<br/>PROV-O"]:::r
-  end
-  subgraph SYS["System dataset"]
-    ACC["access record<br/>state, ODRL grants"]:::s
-  end
-  BUCKET[("File bucket<br/>bytes of uploads")]:::r
-  ACC -. "names the dataset" .-> TDB
-  BG -. "file key" .-> BUCKET
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: flow
+::: {.card .navy}
+[]{.icon-lock}
+**System dataset**
+
+The access record: state, ODRL grants. It names the tenant’s dataset.
+:::
+::: {.card .outline .w3}
+[]{.icon-database}
+**Tenant dataset**
+
+::: {.cards .c3}
+::: card
+**meta**
+
+The tenant root
+:::
+::: {.card .yellow}
+**registry**
+
+Who owns which graph
+:::
+::: card
+**One graph per record**
+
+With its version
+:::
+::: card
+**Loaded graphs**
+
+RDF files
+:::
+::: card
+**provenance**
+
+PROV-O
+:::
+:::
+:::
+::: card
+[]{.icon-folder}
+**File bucket**
+
+Bytes of uploads, found by a file key
+:::
+:::
 
 {{< include _shared/commit.qmd >}}
 
-## Inside a save: one guarded SPARQL Update
+## [How data sits · inside a save]{.eyebrow} One guarded SPARQL Update, in four steps
 
 ::: notes
 Fuseki answers 204 whether the guard matched or not, so one ASK afterwards tells which happened.
 :::
 
-A save is one request in four steps. The first checks every version stamp at once and writes a marker only if all hold; every later step needs the marker. If a check fails, nothing changes and nothing is recorded.
+[The first step checks every version stamp at once and writes a marker only if all hold; every later step needs the marker.]{.lede}
 
-```{mermaid}
-flowchart LR
-  G1["1 Guard<br/>all versions as read?<br/>then write a marker"]:::g --> G2["2 Changes<br/>each needs<br/>the marker"]:::m --> G3["3 History<br/>one PROV-O activity"]:::r --> G4["4 Release<br/>delete the marker"]:::m --> A["ASK<br/>did it apply?"]:::s
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight .numbered}
+::: {.card .yellow}
+**Guard**
 
-## Load an existing RDF file into a graph a record owns
+All versions as read? Then write a marker
+:::
+::: card
+**Changes**
+
+Each needs the marker
+:::
+::: {.card .hl-card}
+**History**
+
+One PROV-O activity
+:::
+::: card
+**Release**
+
+Delete the marker
+:::
+::: {.card .navy}
+**ASK**
+
+Did it apply?
+:::
+:::
+
+::: banner
+**If a check fails,** nothing changes and nothing is recorded.
+:::
+
+## [How data sits · loading files]{.eyebrow} Load an existing RDF file into a graph a record owns
 
 ::: notes
 A loaded graph that no save registers is found and swept later. Whole tenants move as N-Quads in a dump, and are restored as a new tenant.
 :::
 
-Existing data comes in as files. The file is parsed first, and refused whole if it is invalid. It then goes into a graph of its own, and the next save of its record registers it.
+[Existing data comes in as files. The file is parsed first, then goes into a graph of its own, and the next save of its record registers it.]{.lede}
 
-```{mermaid}
-flowchart LR
-  F["Turtle, RDF/XML,<br/>N-Triples, JSON-LD"]:::r --> P["Parse<br/>invalid: refused,<br/>nothing written"]:::m --> PUT["Graph Store PUT<br/>{root}/content/{id}"]:::s --> REG["A save registers it<br/>a graph owned by another<br/>record is refused"]:::g
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight}
+::: {.card .outline}
+[]{.icon-file-code}
+**An RDF file**
 
-# Serving, securing, tracing {background-color="#212C4A"}
+Turtle, RDF/XML, N-Triples, JSON-LD
+:::
+::: card
+[]{.icon-search}
+**Parse**
 
-## The same record, in seven representations
+Invalid: refused whole, nothing written
+:::
+::: {.card .navy}
+[]{.icon-upload}
+**Graph Store PUT**
+
+`{root}/content/{id}`
+:::
+::: {.card .yellow}
+[]{.icon-check-check}
+**A save registers it**
+
+A graph owned by another record is refused
+:::
+:::
+
+# Serving, securing, tracing {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Serving · representations]{.eyebrow} The same record, in seven representations
 
 ::: notes
 JSON and JSON-LD are shaped by the generated frames. A type outside the seven answers 406. The version stamp travels as the ETag header, and an update or delete must send it back in If-Match.
 :::
 
-The client picks the form with the HTTP `Accept` header. Plain JSON serves the React app; the five RDF syntaxes serve linked-data tools, and two of them keep the record’s named graph.
+[The client picks the form with the HTTP `Accept` header. Plain JSON serves the React app; the five RDF syntaxes serve linked-data tools, and two of them keep the record’s named graph.]{.lede}
 
-```{mermaid}
-flowchart TB
-  R["GET …/books/42"]:::g
-  R --> J["JSON<br/>the default"]:::m
-  R --> LD["JSON-LD<br/>framed"]:::m
-  R --> T["Turtle · N-Triples<br/>RDF/XML"]:::r
-  R --> Q["N-Quads · TriG<br/>with its named graph"]:::r
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-```
+::: flow
+::: {.card .yellow}
+[]{.icon-globe}
+**`GET …/books/42`**
 
-## Access rules are ODRL, stored as RDF
+With an `Accept` header
+:::
+::: {.cards .c2 .w3}
+::: card
+[]{.icon-braces}
+**JSON**
+
+The default
+:::
+::: card
+[]{.icon-file-json}
+**JSON-LD**
+
+Framed
+:::
+::: {.card .hl-card}
+[]{.icon-file-code}
+**Turtle · N-Triples · RDF/XML**
+
+The triples
+:::
+::: {.card .hl-card}
+[]{.icon-boxes}
+**N-Quads · TriG**
+
+With its named graph
+:::
+:::
+:::
+
+## [Securing · rules as data]{.eyebrow} Access rules are ODRL, stored as RDF
 
 ::: notes
 The actions are read, modify, delete, administer and annotate; each maps to an ODRL term where ODRL has one. Denial wins, and everything not permitted is denied. The example is illustrative.
 :::
 
-Each tenant has one access record, an ODRL policy in the system dataset. A grant gives a person a role or an action on a target: the whole tenant or one record’s graph.
+[Each tenant has one access record, an ODRL policy in the system dataset. A grant gives a person a role or an action on a target: the whole tenant or one record’s graph.]{.lede}
 
 ```turtle
 <{tenant}/access>                  # a TenantAccess, an ODRL Policy
@@ -256,119 +500,261 @@ Each tenant has one access record, an ODRL policy in the system dataset. A grant
     odrl:action   odrl:delete ; … ] .
 ```
 
-## Every request is checked in the same order
+::: {.banner .light}
+**Denial wins,** and everything not permitted is denied.
+:::
+
+## [Securing · the check]{.eyebrow} Every request is checked in the same order
 
 ::: notes
 Answering 404 where the caller may see nothing means a hidden tenant or record looks the same as a missing one.
 :::
 
-What you may not see does not exist for you: it answers “not found”. What you may see but not do answers “forbidden”.
+[What you may not see does not exist for you: it answers “not found”. What you may see but not do answers “forbidden”.]{.lede}
 
-```{mermaid}
-flowchart LR
-  Q["Request"]:::s --> A{"Tenant active,<br/>caller in it?"}
-  A -- no --> N1["404"]:::r
-  A -- yes --> P{"A prohibition<br/>applies?"}
-  P -- yes --> F1["403"]:::g
-  P -- no --> E{"Anything<br/>permitted?"}
-  E -- no --> N2["404"]:::r
-  E -- yes --> X{"This action<br/>permitted?"}
-  X -- no --> F2["403"]:::g
-  X -- yes --> OK["Runs"]:::m
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight .numbered}
+::: card
+**Tenant active, caller in it?**
 
-## Every save leaves a PROV-O record
+No: 404
+:::
+::: {.card .hl-card}
+**A prohibition applies?**
+
+Yes: 403
+:::
+::: card
+**Anything permitted?**
+
+No: 404
+:::
+::: {.card .hl-card}
+**This action permitted?**
+
+No: 403
+:::
+::: {.card .navy}
+**All passed**
+
+The request runs
+:::
+:::
+
+::: banner
+**A hidden tenant or record looks the same as a missing one.**
+:::
+
+## [Tracing · history]{.eyebrow} Every save leaves a PROV-O record
 
 ::: notes
 A workflow move is recorded as a Transition, which is also an Activity. The same record feeds code in the service, other services through an outbox, and browsers through live events.
 :::
 
-Each save adds one activity to the tenant’s provenance graph: who, when, and which versions began or ended. It holds references only, never the content of a record.
+[Each save adds one activity to the tenant’s provenance graph: who, when, and which versions began or ended. It holds references only, never the content of a record.]{.lede}
 
-```{mermaid}
-flowchart LR
-  A["prov:Activity<br/>the use case: start,<br/>end, who"]:::m --> G["prov:Generation<br/>a new version"]:::r
-  A --> I["prov:Invalidation<br/>a version that ended"]:::g
-  T["Workflow move<br/>also an Activity"]:::r -.-> A
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-```
+::: flow
+::: {.card .outline}
+[]{.icon-workflow}
+**Workflow move**
 
-## Comments are Web Annotations
+A Transition, also an Activity
+:::
+::: {.card .navy}
+[]{.icon-activity}
+**prov:Activity**
+
+The use case: start, end, who
+:::
+::: stack
+::: card
+**prov:Generation**
+
+A new version
+:::
+::: {.card .hl-card}
+**prov:Invalidation**
+
+A version that ended
+:::
+:::
+:::
+
+## [Tracing · comments]{.eyebrow} Comments are Web Annotations
 
 ::: notes
 A comment can be limited to some roles; with no audience, everyone who may read the record sees it. Adding a comment needs the annotate action, which modify does not imply.
 :::
 
-People discuss a record without editing it. Each comment is an `oa:Annotation`, stored as a record of its own, that targets the record it is about; a reply also names the comment it answers.
+[People discuss a record without editing it. Each comment is an `oa:Annotation`, stored as a record of its own, that targets the record it is about; a reply also names the comment it answers.]{.lede}
 
-```{mermaid}
-flowchart LR
-  R["Reply<br/>oa:Annotation<br/>motivatedBy oa:replying"]:::m -- "rp:repliesTo" --> C["Comment<br/>oa:Annotation<br/>motivatedBy oa:commenting"]:::m
-  C -- "oa:hasTarget" --> B["Book 42"]:::g
-  R -- "oa:hasTarget" --> B
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-```
+::: flow
+::: card
+[]{.icon-reply}
+**Reply**
 
-## Labels, tracking, collections and status reuse W3C terms
+`oa:Annotation`, motivated by `oa:replying`; `oa:hasTarget` book 42
+:::
+::: card
+[]{.icon-message-square}
+**Comment**
+
+`oa:Annotation`, motivated by `oa:commenting`
+:::
+::: {.card .yellow}
+[]{.icon-book-open}
+**Book 42**
+
+The record discussed
+:::
+:::
+
+::: {.banner .light}
+**The reply points to the comment with `rp:repliesTo`;** both point to the book with `oa:hasTarget`.
+:::
+
+## [Tracing · vocabulary]{.eyebrow} Labels, tracking, collections and status reuse W3C terms
 
 ::: notes
 The tracking statements sit on the record’s named graph and only the middleware writes them. Collections group records you do not own.
 :::
 
-The toolkit’s own model reuses SKOS, DCTerms, DCMI types and ADMS, so generic RDF tools read its data without a custom vocabulary.
+[The toolkit’s own model reuses SKOS, DCTerms, DCMI types and ADMS, so generic RDF tools read its data without a custom vocabulary.]{.lede}
 
-```{mermaid}
-flowchart LR
-  COL["Collection<br/>dctypes:Collection"]:::r -- "dcterms:hasPart" --> B["Book 42"]:::g
-  B -- "skos:prefLabel" --> L["a label"]:::m
-  B -- "dcterms:description" --> D["a description"]:::m
-  B -- "adms:status" --> S["a workflow state"]:::m
-  B -- "in its graph" --> G["Graph of book 42<br/>dcterms:created, creator,<br/>modified, contributor"]:::r
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
-```
+::: flow
+::: card
+[]{.icon-folder}
+**Collection**
 
-## Agents build the screens; the model guards the data
+`dctypes:Collection`, `dcterms:hasPart` book 42
+:::
+::: {.card .yellow}
+[]{.icon-book-open}
+**Book 42**
+:::
+::: {.cards .c2 .w3}
+::: card
+**skos:prefLabel**
+
+A label
+:::
+::: card
+**dcterms:description**
+
+A description
+:::
+::: card
+**adms:status**
+
+A workflow state
+:::
+::: {.card .hl-card}
+**In its graph**
+
+`dcterms:created`, creator, modified, contributor
+:::
+:::
+:::
+
+## [Tracing · the guard]{.eyebrow} Agents build the screens; the model guards the data
 
 ::: notes
 The checks come from the model and run on the server, not in the front end. The shapes also carry hints for drawing forms, so an agent can lay out an edit screen from them.
 :::
 
-A coding agent gets the generated types and the API contract. Whatever it gets wrong, the middleware refuses before anything is stored.
+[A coding agent gets the generated types and the API contract. Whatever it gets wrong, the middleware refuses before anything is stored.]{.lede}
 
-```{mermaid}
-flowchart LR
-  AG["Coding agent<br/>React app"]:::g --> G1["Closed SHACL shape<br/>unknown field?<br/>refused"]:::s --> G2["ODRL access<br/>not allowed?<br/>refused"]:::s --> G3["Version stamp<br/>stale copy?<br/>refused"]:::s --> DB[("Stored<br/>as RDF")]:::m
-  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
-  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
-  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
-```
+::: {.flow .tight}
+::: {.card .yellow}
+[]{.icon-bot}
+**Coding agent**
 
-# Limits and questions {background-color="#212C4A"}
+React app
+:::
+::: {.card .navy}
+[]{.icon-shapes}
+**Closed SHACL shape**
 
-## What it does not do yet
+Unknown field? Refused
+:::
+::: {.card .navy}
+[]{.icon-lock}
+**ODRL access**
 
-- **One triple store product**: Fuseki today; the port is SPARQL 1.1, so Oxigraph or Virtuoso need one adapter each.
-- **Graph-level access**: per tenant and per record; triple-level access is a candidate.
-- **One model per service**: a platform serving several models runs one service per model.
-- **REST, not GraphQL**: a read-only GraphQL API is a candidate.
+Not allowed? Refused
+:::
+::: {.card .navy}
+[]{.icon-git-branch}
+**Version stamp**
 
-## Questions for the ontology community
+Stale copy? Refused
+:::
+::: card
+[]{.icon-database}
+**Stored**
+
+As RDF
+:::
+:::
+
+# Limits and questions {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Limits and questions · limits]{.eyebrow} What it does not do yet
+
+[What is built today, and what comes next when an application needs it.]{.lede}
+
+::: {.cards .c2}
+::: card
+[]{.icon-database}
+**One triple store product**
+
+Fuseki today; the port is SPARQL 1.1, so Oxigraph or Virtuoso need one adapter each
+:::
+::: card
+[]{.icon-lock}
+**Graph-level access**
+
+Per tenant and per record; triple-level access is a candidate
+:::
+::: card
+[]{.icon-file-text}
+**One model per service**
+
+A platform serving several models runs one service per model
+:::
+::: card
+[]{.icon-server}
+**REST, not GraphQL**
+
+A read-only GraphQL API is a candidate
+:::
+:::
+
+## [Limits and questions · for you]{.eyebrow} Questions for the ontology community
 
 ::: notes
 These questions are drafts: adjust them to what you want from the community before the talk.
 :::
 
-1. Records as named graphs: how do you draw the unit of change?
-2. Is our ODRL subset a reasonable profile for application access?
-3. Which store should we support next, and why?
+[We would like your view on three choices.]{.lede}
 
-github.com/meaningfy-ws/rdf-persistence
+::: {.cards .c3 .numbered}
+::: {.card .hl-card}
+**Records as named graphs**
+
+How do you draw the unit of change?
+:::
+::: card
+**Our ODRL subset**
+
+A reasonable profile for application access?
+:::
+::: card
+**The next store**
+
+Which should we support next, and why?
+:::
+:::
+
+::: banner
+**github.com/meaningfy-ws/rdf-persistence**
+:::

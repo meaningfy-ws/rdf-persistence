@@ -1,7 +1,7 @@
 # Presentations
 
 Slide decks about rdf-persistence, written as text and rendered by [Quarto](https://quarto.org)
-into three formats: reveal.js HTML (to present), PPTX (editable) and PDF (Beamer).
+to reveal.js HTML (to present). The PDF is printed from that HTML, so the two look the same.
 
 | Deck | Audience |
 |---|---|
@@ -12,46 +12,48 @@ into three formats: reveal.js HTML (to present), PPTX (editable) and PDF (Beamer
 ## Render
 
 ```bash
-make slides     # every deck, every format, into docs/build/slides/ (git ignores it)
+make slides     # every deck, HTML and PDF, into docs/build/slides/ (git ignores it)
 ```
-
-`make slides` keeps Quarto’s temporary files in `temp/quarto-tmp/`, not `/tmp`, because the
-headless browser that draws the diagrams needs room.
 
 Quarto is a separate install, not a Python dependency: download a release from
 [quarto.org](https://quarto.org/docs/download/) (or `gh release download` from
 `quarto-dev/quarto-cli` into `~/.local`), then run `quarto install chrome-headless-shell` once:
-Quarto draws the Mermaid diagrams with it. The PDF also needs LaTeX with Beamer
-(`texlive-latex-extra`) and the Outfit font installed on the machine (the static TTFs from
-`github.com/Outfitio/Outfit-Fonts`, in `~/.local/share/fonts`, then `fc-cache -f`). The HTML loads
-Outfit from Google Fonts; the PPTX names it, so a machine without Outfit shows a fallback face. To preview one deck while editing: `quarto preview team.qmd`.
+`make slides` prints the PDF with it. Temporary files go to `temp/`. The HTML loads Outfit and the
+Lucide icons from public CDNs at render time and embeds them, so the rendered file works offline.
+To preview one deck while editing: `quarto preview team.qmd`.
+
+There is no PPTX: the slide parts below are HTML and CSS, which PowerPoint cannot take.
 
 ## How the decks are written
 
-- **One file per deck**, Markdown with Quarto extensions. `##` starts a slide, `#` a section. Speaker
-  notes go in a `::: notes` block.
-- **Diagrams are Mermaid**, in ```` ```{mermaid} ```` blocks, using the same `classDef` palette in
-  every deck (below).
-- **Shared slides** live in `_shared/` and are pulled in with `{{< include _shared/<file>.qmd >}}`,
-  so a diagram changed once changes in every deck.
-- **One slide, one shape**: the heading, then the `::: notes` block, then one short paragraph, then
-  at most one visual (a diagram, a table, a code block or a columns block). The PPTX writer moves
-  anything that follows a picture, a table or columns (text, notes, a source line) onto a slide of
-  its own, and a bullet list above a diagram splits the slide too. Two visuals overflow the slide in
-  HTML. Check with the PPTX slide count: it equals the deck’s headings plus the title slide.
-- **No Mermaid mindmaps**: their labels are cut off in the PDF and the PPTX, where diagrams become
-  pictures. For a list of features, draw a star instead: a flowchart with a round centre node and
-  the items around it (see “The fundamentals” in `team.qmd`). Avoid `~~~` invisible links: they
-  push boxes out of line.
-- **The look is Meaningfy’s 2026 slide style**, taken from the company’s talk decks and brochures:
-  Outfit, navy `#212C4A`, yellow `#EFE509`, white content slides with a navy band and a skewed
-  yellow stripe, navy section slides numbered in yellow, the logo bottom right. It lives in three
-  places, one per format: `theme.scss` (reveal.js), the Beamer preamble in `_quarto.yml` (PDF), and
-  `assets/meaningfy-reference.pptx` (PPTX: theme colours, Outfit, the brand bars on the master).
-  Logos are in `assets/` (SVG, and PDF for Beamer). A section opener is `# Title
-  {background-color="#212C4A"}`; a statement slide is `## Title {.statement background-color="#EFE509"}`.
-- **Diagram colours** follow the brand: `classDef m` light panel, `g` yellow (the thing to notice),
-  `r` darker panel, `s` navy with white text.
-- **Every claim comes from a page** under `docs/modules/ROOT/pages/`, and a slide names its source.
-  When a page changes a claim a slide repeats, change the slide too. Antora does not build this
-  folder.
+- **One file per deck**, Markdown with Quarto extensions. `##` starts a slide, `#` a section
+  opener. Speaker notes go in a `::: notes` block. **Shared slides** live in `_shared/` and are
+  pulled in with `{{< include _shared/<file>.qmd >}}`.
+- **The look is Meaningfy’s 2026 SME brochures** (meaningfy.lu, Resources, SMEs): Outfit, navy
+  `#212C4A`, yellow `#EFE509`, a blueprint navy cover, white content slides built from rounded cards,
+  line icons, pills and banners. It all lives in `theme.scss`.
+- **Every slide**: an eyebrow and a title in the heading, notes, one lede, then one visual made of
+  the parts below, and at most one banner. Keep text short: a card holds a title and one line.
+- **Every claim comes from a page** under `docs/modules/ROOT/pages/`. When a page changes a claim a
+  slide repeats, change the slide too. Antora does not build this folder.
+- **Check before a PR:** `make slides`, then the PDF page count must equal the slide count (an
+  overflowing slide prints on two pages), and look at the PDF pages.
+
+## Slide parts
+
+| Part | Markdown |
+|---|---|
+| Cover (first slide) | `## {.cover data-state="cover" background-image="assets/blueprint.svg" background-color="#212C4A"}`, then `![](assets/meaningfy-logo-navy.svg){.logo-pill}`, a `::: {.cover-grid}` with the text left and a `.panel` right; see `team.qmd` |
+| Section opener | `# Title {background-image="assets/blueprint.svg" background-color="#212C4A"}`; numbered 01, 02… by CSS |
+| Eyebrow and title | `## [Section · topic]{.eyebrow} The slide’s message as a sentence` |
+| Lede | `[One or two sentences.]{.lede}` |
+| Highlight | `[words]{.hl}`: yellow underline, or yellow text on navy |
+| Icon | `[]{.icon-database}`: any [Lucide](https://lucide.dev/icons) name, version 0.460 |
+| Card | `::: card` (grey), or with `.hl-card` (pale yellow), `.yellow`, `.navy`, `.outline` (white, navy edge); content: an icon line, `**Title**`, then one line |
+| Card grid | `::: {.cards .c3}` around cards; `.c1` to `.c4` columns; add `.numbered` for numbered circles |
+| Flow | `::: flow` around cards, drawn with arrows between; a `::: stack` or a `.cards` grid can be a step; `.w2`, `.w3` widen a step; `.tight` for five or six steps; `.numbered` numbers them |
+| Pills | `::: pills` around `[Label]{.pill}` spans, or pills inside a card |
+| Banner | `::: banner` (navy, **bold** in yellow) or `::: {.banner .light}` (pale yellow) |
+| Example panel | `::: panel` with `[Title *Example*]{.panel-head}`, `[Band]{.band}` (yellow) or `{.band .grey}`, `[Row]{.row}` or `{.row .soft}` |
+
+Mermaid still renders (`{mermaid}` blocks) for a diagram cards cannot show, but cards are the default.
