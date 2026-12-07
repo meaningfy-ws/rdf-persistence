@@ -352,6 +352,11 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   the model guard on the `rp_react` templates, an rdflib short format name, the pins test in the
   library's pyramid); one fixer cleared them, moving `test_react_pins.py` to `tests/generator/unit/`.
 
+  The stage checker found the rp-generation tests traced to requirements only, TC-1.1-2 blind to
+  a missing class, and `form-hints.adoc`'s `:page-checked:` unmoved. The developer accepted the
+  lead's recommendation of one small fix (2026-12-07): scenario markers on six tests, TC-1.1-2
+  over every served class, the date moved.
+
   Under the floor (one line each, not fixed in this stage):
   - L2 W2: `generation.adoc`, `howto/generate.adoc` and `reference/typescript.adoc` say nothing of
     `react-layer` or the reserved `rp_react`; owed to task 3.7 (the docs).
@@ -371,9 +376,6 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     manifest input); the namespaces in `shapes.ts` copy `form_terms.py` with no test tying them.
   - L4 S1 to S8, L5 S3, S5, S6: naming, constants and signature suggestions (keyword-only
     `publish_behaviour`, a datatype table, `pickKey`'s mixed return).
-  - Checker (developer chose to defer, 2026-12-07): the rp-generation tests carry requirement
-    markers, not this change's scenario names; TC-1.1-2 checks the `Book` row but not every other
-    served class under `review`. The unmoved `:page-checked:` on `form-hints.adoc` was fixed.
   - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
     (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
     no seam for its templates folder (no speculative parameter).

@@ -538,10 +538,8 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   freshness check; a fix belongs to the generator's check, outside this change.
 - [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and `sh:pattern` safety
   in stage 2; the `react-layer` and `rp_react` docs in task 3.7. Why: kept out of stage 1's fix pass.
-- [ ] Scenario markers for this change's rp-generation scenarios (the layer without the client, a
-  class under a workflow, the sequel of a book, ...) on the stage 1 generator tests, and TC-1.1-2
-  asserting every served class under `review` (DD-4, checker). Why: the developer deferred them
-  from stage 1; until then the scenario map traces those tests to requirements only.
+- [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
+  and TC-1.1-2 asserting every served class under `review` (DD-4, checker): fixed in stage 1.
 - [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
   forms (inputs/generic-share.md).
 - [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a
