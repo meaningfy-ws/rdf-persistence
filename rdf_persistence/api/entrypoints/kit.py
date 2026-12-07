@@ -1,7 +1,7 @@
 """What the routes share: the ports, the settings, and the pieces built from the application's schema (PD-13)."""
 
 import logging
-from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, aclosing, asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
@@ -39,6 +39,7 @@ from rdf_persistence.api.entrypoints.kit_files import KitFiles
 from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
 from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
 from rdf_persistence.api.entrypoints.kit_wiring import wire
+from rdf_persistence.api.entrypoints.kit_writes import KitWrites
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
@@ -54,6 +55,7 @@ from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
+from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
@@ -152,6 +154,7 @@ class ServiceKit:
         self._tenants = KitTenants(self)
         self._files = KitFiles(self)
         self._lookup = KitLookup(self)
+        self._writes = KitWrites(self)
         self._collab = KitCollaboration(self)
         parts = wire(
             schema=schema,
@@ -441,7 +444,7 @@ class ServiceKit:
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object
-    ) -> AsyncIterator[M]:
+    ) -> AsyncGenerator[M]:
         """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its
         most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
 
@@ -452,7 +455,9 @@ class ServiceKit:
         show is not checked here (``fine-grained-access``).
 
         ``checked`` is the answer of ``require`` or ``require_principal``; ``read`` on the tenant is
-        checked again here. Nothing is read until the iteration starts.
+        checked again here. Nothing is read until the iteration starts. A caller who stops early
+        closes the generator with ``contextlib.aclosing``, which closes the read session before the
+        ``async with`` exits.
 
         Raises:
             NotFound: The tenant is not active or the caller can see nothing of it.
@@ -464,6 +469,12 @@ class ServiceKit:
         async with aclosing(self._lookup.aggregates_with(checked, cls, **equals)) as found_all:
             async for found in found_all:
                 yield found
+
+    async def write_all(
+        self, checked: Authorised, writes: Sequence[PlannedWrite]
+    ) -> list[PlannedWrite]:
+        """Apply ``writes`` in one transaction, all or nothing; see ``rdf_persistence.api.entrypoints.kit_writes.KitWrites.write_all``."""
+        return await self._writes.write_all(checked, writes)
 
     @asynccontextmanager
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:

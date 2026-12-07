@@ -218,6 +218,7 @@ SERVICE_KIT_FACE = {
         ),
     ),
     "tenant_iri": ("method", (SELF, ("tenant_id", P, REQ))),
+    "write_all": ("async method", (SELF, ("checked", P, REQ), ("writes", P, REQ))),
 }
 
 _REQUEST_CALLER = (SELF, ("request", P, REQ), ("caller", P, REQ))

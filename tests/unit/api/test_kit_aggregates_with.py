@@ -1,5 +1,7 @@
 """``ServiceKit.aggregates_with``: the public read of aggregates by slot value (catalogue-port D-15, DEC-7)."""
 
+from contextlib import aclosing
+
 import pytest
 
 from rdf_persistence import Authorised
@@ -126,3 +128,16 @@ async def test_stopping_early_closes_the_session_before_aclose_returns(scene) ->
     assert watch.exits == 0, "the session is still open after the first item"
     await reading.aclose()
     assert watch.exits == 1, "the session closed before aclose() returned"
+
+
+async def test_aclosing_the_face_closes_the_session_before_the_with_exits(scene) -> None:
+    """TC-5.7a (#888): the face is an ``AsyncGenerator``, so ``aclosing`` type-checks and closes it on a break."""
+    a, _ = await library(scene)
+    kit = scene.service.kit
+    watch = SessionWatch(kit.checked_session)
+    kit.checked_session = watch  # the part reads it at call time (D-2)
+    async with aclosing(kit.aggregates_with(await checked_for(scene), Book, written_by=a)) as books:
+        async for _book in books:
+            break
+        assert watch.exits == 0, "the session is still open inside the with"
+    assert watch.exits == 1, "the session closed before the async with exited"

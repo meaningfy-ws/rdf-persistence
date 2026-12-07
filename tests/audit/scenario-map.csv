@@ -2632,6 +2632,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
@@ -2707,6 +2708,9 @@ tests/unit/api/test_kit_without_identity.py::test_a_consumer_route_that_uses_the
 tests/unit/api/test_kit_without_identity.py::test_a_kit_built_with_an_identity_keeps_it,requirement,rp-identity,A kit may be built without an identity,,medium,marker
 tests/unit/api/test_kit_without_identity.py::test_a_kit_built_without_identity_has_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/api/test_kit_without_identity.py::test_install_service_without_identity_gives_a_kit_with_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothing_is_stored,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_write_transformer_runs_on_a_write_all_as_on_a_post,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_an_aggregate_validator_refusing_one_write_stores_none,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_library_app.py::test_a_body_over_the_limit_is_a_413_and_stores_nothing,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_failing_cleanup_does_not_hide_the_error_that_caused_it,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_name_that_is_not_a_scan_id_is_a_404_before_the_store_is_asked,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
