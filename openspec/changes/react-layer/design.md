@@ -371,6 +371,9 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     manifest input); the namespaces in `shapes.ts` copy `form_terms.py` with no test tying them.
   - L4 S1 to S8, L5 S3, S5, S6: naming, constants and signature suggestions (keyword-only
     `publish_behaviour`, a datatype table, `pickKey`'s mixed return).
+  - Checker (developer chose to defer, 2026-12-07): the rp-generation tests carry requirement
+    markers, not this change's scenario names; TC-1.1-2 checks the `Book` row but not every other
+    served class under `review`. The unmoved `:page-checked:` on `form-hints.adoc` was fixed.
   - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
     (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
     no seam for its templates folder (no speculative parameter).

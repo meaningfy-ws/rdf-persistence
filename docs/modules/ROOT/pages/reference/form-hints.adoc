@@ -1,7 +1,7 @@
 = The form hints of the shapes
 :description: The hints the generated SHACL shapes carry for a form (group, read-only, editor, viewer), the table of terms, how to ask for them in the LinkML schema, and the rule that checks them.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-06
 
 _Which form hints do the generated shapes carry, and how do I ask for an editor?_
 
