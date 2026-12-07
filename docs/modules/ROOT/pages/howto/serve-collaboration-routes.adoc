@@ -214,8 +214,10 @@ bucket before the write; a refused write deletes them again.
 |`428` |`If-Match` is missing (`PUT`, `DELETE`).
 |===
 
-`max_file_bytes` is a setting of `ServiceSettings`, 100 MiB by default
+`max_file_bytes` is a setting of `ServiceSettings`, 32 MiB by default
 (xref:reference/settings.adoc[The settings]); a larger file is refused before anything is stored.
+An upload holds about 8.5 times the file in memory while it is parsed, so size the limit to the
+memory you give the service.
 
 === Read the content and delete
 

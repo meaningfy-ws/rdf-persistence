@@ -115,7 +115,7 @@ export interface ServiceSettings {
   roles_claim: string;
   /** The most bytes a request body may hold; a larger one is refused with 413 before it is read whole. */
   max_body_bytes?: number;
-  /** The most bytes a file upload may hold, 100 MiB by default; a larger one is refused with 413 before it is stored. */
+  /** The most bytes a file upload may hold, 32 MiB by default; a larger one is refused with 413 before it is stored. */
   max_file_bytes?: number;
   /** The most bytes a restore archive may hold once decompressed, counting each member's size and its tar block; a larger archive is refused with `InvalidBody` as it is read, so a small hostile upload cannot fill the memory or the object store. */
   max_restore_bytes?: number;

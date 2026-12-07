@@ -151,7 +151,7 @@ async with (
 `tenant_creator_roles` names the global roles that may create a tenant; unset, every creation answers
 403. In the environment it is a JSON list: `RP_TENANT_CREATOR_ROLES='["founder"]'`.
 `tenant_restorer_roles` is shaped the same and names who may restore a tenant from a dump over HTTP;
-unset, nobody may. `max_file_bytes` bounds a file upload (100 MiB by default).
+unset, nobody may. `max_file_bytes` bounds a file upload (32 MiB by default).
 
 Run the whole block in one coroutine (`asyncio.run(main())`), so the adapters stay open while the
 server runs and close when it stops.

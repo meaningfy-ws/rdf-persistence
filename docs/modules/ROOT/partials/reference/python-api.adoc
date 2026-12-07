@@ -2975,7 +2975,7 @@ class
 * `tenant_restorer_roles`: `list[str] | None`, none
 * `roles_claim`: `str`, required
 * `max_body_bytes`: `int | None`, 1048576
-* `max_file_bytes`: `int | None`, 104857600
+* `max_file_bytes`: `int | None`, 33554432
 * `max_restore_bytes`: `int | None`, 1073741824
 * `deployment`: `str | None`, none
 * `public_url`: `str | None`, none

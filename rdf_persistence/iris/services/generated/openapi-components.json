@@ -144,7 +144,7 @@
           "type": "integer"
         },
         "max_file_bytes": {
-          "description": "The most bytes a file upload may hold, 100 MiB by default; a larger one is refused with 413 before it is stored.",
+          "description": "The most bytes a file upload may hold, 32 MiB by default; a larger one is refused with 413 before it is stored.",
           "minimum": 1,
           "type": "integer"
         },

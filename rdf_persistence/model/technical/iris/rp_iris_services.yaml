@@ -44,7 +44,7 @@ classes:
       max_body_bytes:
         ifabsent: int(1048576)
       max_file_bytes:
-        ifabsent: int(104857600)
+        ifabsent: int(33554432)
       max_restore_bytes:
         ifabsent: int(1073741824)
       base:
@@ -189,7 +189,7 @@ slots:
   max_file_bytes:
     title: Maximum file size
     description: >-
-      The most bytes a file upload may hold, 100 MiB by default; a larger one is refused with 413
+      The most bytes a file upload may hold, 32 MiB by default; a larger one is refused with 413
       before it is stored.
     slot_uri: rp:maxFileBytes
     range: integer

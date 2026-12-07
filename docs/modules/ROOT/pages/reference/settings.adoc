@@ -26,7 +26,7 @@ include::partial$reference/settings-groups.adoc[]
 `max_body_bytes`, `max_file_bytes` and `max_restore_bytes` are not here: they stay in
 `ServiceSettings`, the settings you give `install_service`
 (xref:howto/serve.adoc[Serve the application]), as do the role lists `tenant_creator_roles` and
-`tenant_restorer_roles`. `max_file_bytes` is the most bytes a file upload may hold, 100 MiB by
+`tenant_restorer_roles`. `max_file_bytes` is the most bytes a file upload may hold, 32 MiB by
 default (a larger one answers 413). `tenant_restorer_roles` lists the global roles whose holders may
 restore a tenant from a dump: shaped like `tenant_creator_roles`, so `*` stands for any verified
 caller, a role matches exactly, and none or an empty list means nobody may restore

@@ -21,7 +21,7 @@ def test_tc_5_1d_the_settings_default_to_a_100_mib_file_limit_and_no_restorer() 
         creator_role="librarian",
         roles_claim="roles",
     )
-    assert settings.max_file_bytes == 104857600, "100 MiB"
+    assert settings.max_file_bytes == 33554432, "32 MiB"
     assert settings.tenant_restorer_roles is None, "nobody restores until a consumer names a role"
 
 
