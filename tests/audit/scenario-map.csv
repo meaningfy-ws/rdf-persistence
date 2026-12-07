@@ -626,6 +626,9 @@ tests/generator/unit/test_ext_asciidoc.py::test_t8_a_range_of_the_toolkit_is_cod
 tests/generator/unit/test_ext_asciidoc.py::test_t8_a_workflow_with_no_file_shows_its_name_only,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,a workflow with no definition,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_no_roles_file_means_no_roles_table,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_text_is_escaped_in_cells_and_paragraphs,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_with_mappings_lists_them,scenario,rp-generation,The reference lists the W3C mappings,the stored file,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_without_mappings_has_no_row,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_mappings_come_in_the_order_exact_close_broad_narrow_related,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker

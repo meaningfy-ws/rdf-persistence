@@ -673,3 +673,93 @@ def test_t16_the_roles_go_to_the_access_module_not_the_root(folder: Path, stagin
     docs = run_small(folder, staging) / "docs"
     assert "== Roles" in page(docs, "acc"), "the access module carries the roles"
     assert "== Roles" not in page(docs, "m"), "and no other module does"
+
+
+# --- the W3C mappings (DEC-4, D-4) ---------------------------------------------------------------
+
+MODEL = Path(__file__).resolve().parents[3] / "rdf_persistence" / "model"
+MAPPINGS_ROW = "W3C mappings"
+
+
+def toolkit_section(module: str, name: str) -> str:
+    """The section of a class of one of the toolkit's own modules, rendered from its schema."""
+    from rdf_persistence_generation.extensions.asciidoc import render
+
+    files = {file.name: file.text for file in render(MODEL / f"{module}.yaml")}
+    text = files[f"{module}.adoc"]
+    start = text.index(f"\n[#rp_{name}]\n")
+    return NEXT_SECTION.split(text[start + 1 :], maxsplit=1)[0]
+
+
+def slot_cell(text: str, slot: str) -> str:
+    """A slot's table row with the lines its description cell goes on to, up to the next row."""
+    start = text.index(f"|`{slot}` |")
+    return re.split(r"\n(?=\|`|\|===)", text[start:], maxsplit=1)[0]
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference lists the W3C mappings",
+    "the stored file",
+)
+@pytest.mark.parametrize(
+    ("module", "name", "slot", "expected"),
+    [
+        (
+            "rp_files",
+            "StoredFile",
+            None,
+            "W3C mappings:: close: ldp:NonRDFSource, close: dcat:Distribution",
+        ),
+        ("rp_files", "StoredFile", "byte_size", "W3C mappings: exact: dcat:byteSize"),
+        ("rp_files", "StoredFile", "media_type", "W3C mappings: close: dcat:mediaType"),
+        ("rp_files", "StoredFile", "sha256", "W3C mappings: close: spdx:checksumValue"),
+        ("rp_files", "StoredFile", "uploaded_by", "W3C mappings: close: prov:wasAttributedTo"),
+        ("rp_core", "Principal", None, "W3C mappings:: exact: ODRL:Party"),
+        ("rp_core", "AggregateRoot", None, "W3C mappings:: broad: prov:Entity"),
+    ],
+)
+def test_tc_1_4_a_class_or_slot_with_mappings_lists_them(
+    module: str, name: str, slot: str | None, expected: str
+) -> None:
+    """TC-1.4-1 (StoredFile), TC-1.4-2 (byte_size), TC-1.4-3 (Principal)."""
+    text = toolkit_section(module, name)
+    seen = slot_cell(text, slot) if slot else line_with(text, MAPPINGS_ROW)
+    assert expected in seen, f"{name} {slot or ''} lists its mappings"
+
+
+@pytest.mark.spec("rp-generation", "The reference lists the W3C mappings")
+@pytest.mark.parametrize(
+    ("module", "name", "slot"),
+    [("rp_files", "BlobEntry", None), ("rp_files", "StoredFile", "file_name")],
+)
+def test_tc_1_4_a_class_or_slot_without_mappings_has_no_row(
+    module: str, name: str, slot: str | None
+) -> None:
+    """TC-1.4-4."""
+    text = toolkit_section(module, name)
+    seen = slot_cell(text, slot) if slot else text
+    assert MAPPINGS_ROW not in seen, f"{name} {slot or ''} has no mappings row"
+
+
+@pytest.mark.spec("rp-generation", "The reference lists the W3C mappings")
+def test_tc_1_4_the_mappings_come_in_the_order_exact_close_broad_narrow_related(
+    folder: Path, staging: Path
+) -> None:
+    body = """\
+classes:
+  Thing:
+    title: Thing
+    description: A thing.
+    class_uri: tst:Thing
+    related_mappings: [tst:r]
+    narrow_mappings: [tst:n]
+    broad_mappings: [tst:b]
+    close_mappings: [tst:c]
+    exact_mappings: [tst:e]
+"""
+    write(folder, "m.yaml", module_text("m", body))
+    thing = section(run_small(folder, staging) / "docs", "m", "Thing", "tst")
+    assert line_with(thing, MAPPINGS_ROW) == (
+        "W3C mappings:: exact: tst:e, close: tst:c, broad: tst:b, narrow: tst:n, related: tst:r"
+    ), "the kinds in the stated order"

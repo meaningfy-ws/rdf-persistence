@@ -1065,6 +1065,7 @@ class DocSlot(ConfiguredBaseModel):
     description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
     owned: _Optional[bool] = _Field(default=None, title="Owned", description="Whether the slot holds parts its class owns.")
     loaded_graph: _Optional[bool] = _Field(default=None, title="Loaded graph", description="Whether the slot\u0027s range is loaded as its own graph (`rp_loaded_graph`).")
+    doc_mappings: _Optional[list[str]] = _Field(default=None, title="Reference W3C mappings", description="The LinkML mappings of a class or slot as `\u003ckind\u003e: \u003cCURIE\u003e`, in the order exact, close, broad, narrow, related; none when it has no mapping.")
 
 
 class DocKey(ConfiguredBaseModel):
@@ -1111,6 +1112,7 @@ class DocClass(ConfiguredBaseModel):
     refuses_deletion: _Optional[bool] = _Field(default=None, title="Refuses deletion", description="Whether a root\u0027s deletion is refused while it is referenced.")
     keys: _Optional[list[DocKey]] = _Field(default=None, title="Keys", description="The unique keys of a class, sorted by name.")
     workflow: _Optional[DocWorkflow] = _Field(default=None, title="Workflow", description="The workflow of a class, when it is under one.")
+    doc_mappings: _Optional[list[str]] = _Field(default=None, title="Reference W3C mappings", description="The LinkML mappings of a class or slot as `\u003ckind\u003e: \u003cCURIE\u003e`, in the order exact, close, broad, narrow, related; none when it has no mapping.")
     doc_slots: _Optional[list[DocSlot]] = _Field(default=None, title="Reference slots", description="The slots a class declares or narrows, without the internal ones, in declaration order.")
 
 

@@ -965,6 +965,7 @@ classes:
       - description
       - owned
       - loaded_graph
+      - doc_mappings
     slot_usage:
       name:
         required: true
@@ -1045,6 +1046,7 @@ classes:
       - refuses_deletion
       - keys
       - workflow
+      - doc_mappings
       - doc_slots
     slot_usage:
       name:
@@ -1759,6 +1761,14 @@ slots:
     slot_uri: rp:docWorkflow
     range: DocWorkflow
     inlined: true
+  doc_mappings:
+    title: Reference W3C mappings
+    description: >-
+      The LinkML mappings of a class or slot as `<kind>: <CURIE>`, in the order exact, close, broad,
+      narrow, related; none when it has no mapping.
+    slot_uri: rp:docMappings
+    range: string
+    multivalued: true
   doc_slots:
     title: Reference slots
     description: The slots a class declares or narrows, without the internal ones, in declaration order.

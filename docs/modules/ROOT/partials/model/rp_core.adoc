@@ -28,6 +28,7 @@ A mixin for classes whose instances are aggregate roots. Each instance is one na
 [horizontal]
 IRI:: `rp:AggregateRoot`
 Aggregate role:: mixin
+W3C mappings:: broad: prov:Entity
 
 [#rp_CommitMarker]
 == CommitMarker
@@ -105,6 +106,7 @@ A reference to a user account in the identity provider, by IRI only.
 [horizontal]
 IRI:: `prov:Agent`
 Aggregate role:: none
+W3C mappings:: exact: ODRL:Party
 
 [cols="2,2,2,1,4",options="header"]
 |===

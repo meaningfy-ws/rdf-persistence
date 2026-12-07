@@ -51,6 +51,9 @@ Parent:: {{ ref(cls.parent) }}
 Mixins:: {{ refs(cls.mixins) }}
 {% endif %}
 Aggregate role:: {{ role(cls) }}
+{% if cls.doc_mappings %}
+W3C mappings:: {{ cls.doc_mappings | join(", ") }}
+{% endif %}
 {% if cls.keys %}
 Keys:: {% for k in cls.keys %}`{{ k.key_name }}` ({{ codes(k.key_slots) }}), {{ "across the tenant" if k.scoped else "in the aggregate" }}{{ "; " if not loop.last }}{% endfor %}
 
@@ -65,7 +68,7 @@ Workflow:: `{{ cls.workflow.name }}`{% if cls.workflow.found %} (`{{ cls.workflo
 |===
 |Slot |IRI |Range |Cardinality |Description
 {% for s in cls.doc_slots %}
-|`{{ s.name | adoc_cell }}` |`{{ s.iri | adoc_cell }}` |{{ ref(s.doc_range) | adoc_cell }}{% if s.owned %}, owned{% endif %}{% if s.loaded_graph %}, loaded graph{% endif %} |{{ s.cardinality | adoc_cell }} |{{ s.description | adoc_cell | trim }}
+|`{{ s.name | adoc_cell }}` |`{{ s.iri | adoc_cell }}` |{{ ref(s.doc_range) | adoc_cell }}{% if s.owned %}, owned{% endif %}{% if s.loaded_graph %}, loaded graph{% endif %} |{{ s.cardinality | adoc_cell }} |{{ (s.description | adoc_cell | trim) ~ ((" +\nW3C mappings: " ~ (s.doc_mappings | join(", ") | adoc_cell)) if s.doc_mappings else "") }}
 {% endfor %}
 |===
 {% endif %}

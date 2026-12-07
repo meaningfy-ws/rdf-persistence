@@ -133,6 +133,10 @@
          "@container": "@set",
          "@id": "docEnums"
       },
+      "doc_mappings": {
+         "@container": "@set",
+         "@id": "docMappings"
+      },
       "doc_part_of": {
          "@type": "@id",
          "@container": "@set",

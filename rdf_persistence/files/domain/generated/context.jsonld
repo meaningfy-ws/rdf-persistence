@@ -2,8 +2,10 @@
    "@context": {
       "xsd": "http://www.w3.org/2001/XMLSchema#",
       "ODRL": "http://www.w3.org/ns/odrl/2/",
+      "dcat": "http://www.w3.org/ns/dcat#",
       "dcterms": "http://purl.org/dc/terms/",
       "formats": "http://www.w3.org/ns/formats/",
+      "ldp": "http://www.w3.org/ns/ldp#",
       "linkml": "https://w3id.org/linkml/",
       "owl": "http://www.w3.org/2002/07/owl#",
       "prov": "http://www.w3.org/ns/prov#",
@@ -14,6 +16,7 @@
       "sh": "http://www.w3.org/ns/shacl#",
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
+      "spdx": "http://spdx.org/rdf/terms#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
       "activity": {
          "@type": "@id",

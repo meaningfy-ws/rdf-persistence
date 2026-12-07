@@ -12,6 +12,7 @@
          "@container": "@set",
          "@id": "format"
       },
+      "ldp": "http://www.w3.org/ns/ldp#",
       "lib": "https://example.org/ns/library#",
       "linkml": "https://w3id.org/linkml/",
       "oa": "http://www.w3.org/ns/oa#",
@@ -25,6 +26,7 @@
       "sh": "http://www.w3.org/ns/shacl#",
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
+      "spdx": "http://spdx.org/rdf/terms#",
       "@vocab": "https://example.org/ns/library#",
       "about": {
          "@type": "@id",

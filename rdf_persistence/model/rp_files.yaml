@@ -8,6 +8,10 @@ prefixes:
   linkml: https://w3id.org/linkml/
   dcterms: http://purl.org/dc/terms/
   formats: http://www.w3.org/ns/formats/
+  ldp: http://www.w3.org/ns/ldp#
+  dcat: http://www.w3.org/ns/dcat#
+  spdx: http://spdx.org/rdf/terms#
+  prov: http://www.w3.org/ns/prov#
 default_prefix: rp
 default_range: string
 imports:
@@ -31,6 +35,9 @@ classes:
     description: A mixin for the current content of a kept file; the bytes live in the tenant's bucket under the file key.
     class_uri: rp:StoredFile
     mixin: true
+    close_mappings:
+      - ldp:NonRDFSource
+      - dcat:Distribution
     slots:
       - file_name
       - media_type
@@ -64,17 +71,23 @@ slots:
     description: The media type of the file.
     slot_uri: rp:mediaType
     range: string
+    close_mappings:
+      - dcat:mediaType
   byte_size:
     title: Byte size
     description: The size of the file in bytes.
     slot_uri: rp:byteSize
     range: integer
+    exact_mappings:
+      - dcat:byteSize
   sha256:
     title: SHA-256
     description: The SHA-256 digest of the file, in lowercase hexadecimal.
     slot_uri: rp:sha256
     range: string
     pattern: "^[0-9a-f]{64}$"
+    close_mappings:
+      - spdx:checksumValue
   uploaded:
     title: Uploaded
     description: The time the file was uploaded.
@@ -85,6 +98,8 @@ slots:
     description: The principal that uploaded the file.
     slot_uri: rp:uploadedBy
     range: Principal
+    close_mappings:
+      - prov:wasAttributedTo
   file_key:
     title: File key
     description: The random key of the file in the tenant's bucket.
