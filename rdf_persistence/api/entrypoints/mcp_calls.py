@@ -2,8 +2,8 @@
 
 A call is ``(kit, caller, arguments) -> result``: it takes the early check REST takes for the same
 route, then reads through a session checked for the caller, never through ``kit.session`` or
-``kit.aggregates.read`` (DEC-11). Stage 1 holds ``read_aggregate``; each later stage adds its calls
-to ``CALLS`` and nothing else.
+``kit.aggregates.read`` (DEC-11). Stage 1 holds ``read_aggregate``, stage 2 ``list_tenants`` and
+``describe_class``; each later task adds its calls to ``CALLS`` and nothing else.
 """
 
 import json
@@ -19,10 +19,19 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
+    ClassArguments,
+    ClassDescription,
     ReadArguments,
+    TenantPageArguments,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.mcp_catalogue import READ_AGGREGATE, Call
+from rdf_persistence.api.entrypoints.mcp_catalogue import (
+    DESCRIBE_CLASS,
+    LIST_TENANTS,
+    READ_AGGREGATE,
+    Call,
+    described_classes,
+)
 from rdf_persistence.api.entrypoints.problems import (
     BAD_QUERY,
     kind_of,
@@ -31,9 +40,17 @@ from rdf_persistence.api.entrypoints.problems import (
     validation_detail,
 )
 from rdf_persistence.collaboration.services.referrer_naming import located
-from rdf_persistence.core.domain.exceptions import NotFound, RuleRefusal, StoredDataInvalid
+from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
+    NotFound,
+    RuleRefusal,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    AggregateHead,
+    Page,
+)
 
 
 class HeadReader(Protocol):
@@ -82,9 +99,44 @@ async def read_aggregate(
     )
 
 
+async def list_tenants(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: TenantPageArguments
+) -> Page:
+    """One page of the tenants ``caller`` may read, each with the actions the policy leaves it (the agent's ceiling applied).
+
+    Raises:
+        BadQuery: ``arguments.limit`` is over ``settings.mcp.max_page``.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    limit = max_page if arguments.limit is None else arguments.limit
+    if limit > max_page:
+        raise BadQuery(f"limit is at most {max_page}")
+    return await kit.tenancy.visible_tenants(
+        caller, kit.policy, limit=limit, offset=arguments.offset or 0
+    )
+
+
+async def describe_class(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: ClassArguments
+) -> ClassDescription:
+    """The description of a served class, as the catalogue holds it: the schema is public, so no access check.
+
+    Raises:
+        BadQuery: No served class has the name.
+    """
+    classes = described_classes(kit)
+    if arguments.class_name not in classes:
+        raise BadQuery(f"no served class {arguments.class_name}; it is one of {', '.join(classes)}")
+    return classes[arguments.class_name]
+
+
 # ``Call`` takes any arguments model; each call here takes its own, which the server builds from the
 # tool's row (``mcp_catalogue.TOOLS``) before the call.
-CALLS: Mapping[str, Call] = {READ_AGGREGATE: cast(Call, read_aggregate)}
+CALLS: Mapping[str, Call] = {
+    LIST_TENANTS: cast(Call, list_tenants),
+    DESCRIBE_CLASS: cast(Call, describe_class),
+    READ_AGGREGATE: cast(Call, read_aggregate),
+}
 
 
 def is_toolkit_error(error: Exception) -> bool:
