@@ -72,8 +72,16 @@ class AccessPolicy:
 
     @property
     def rules(self) -> AccessRules:
-        """The role table this policy decides with."""
+        """The role table, for wiring (the tenancy's grant checks, workflow loading).
+
+        It decides without the agent's ceiling, so a decision goes through the policy:
+        ``decide``, ``may``, ``allowed_actions`` or ``decide_verb``.
+        """
         return self._rules
+
+    def defines(self, role: str) -> bool:
+        """True when the role table defines a role of this name, at any level."""
+        return self._rules.defines(role)
 
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings and slot rules over another role table; this object is unchanged."""
@@ -139,6 +147,26 @@ class AccessPolicy:
         """
         self._rules.require(caller, access, target_iri, action, relations=relations)
         self.within_ceiling(caller, action)
+
+    def decide_verb(
+        self, caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action
+    ) -> None:
+        """Raise unless ``caller`` may do a verb of ``action`` on ``iri``, whose right is its own role table's.
+
+        For a verb whose right comes from its own roles (a workflow move, taking or dropping
+        work), not from a grant of ``action``. The user's step and the ceiling run together:
+        the caller may read ``iri``, the agent's ceiling allows ``action`` and no Prohibition
+        forbids ``action`` on ``iri``.
+
+        Raises:
+            NotFound: The caller can see nothing of ``iri``.
+            Forbidden: The caller may see ``iri`` but not read it; the agent is not named in the
+                policy or its ceiling lacks ``action``; or a Prohibition forbids ``action``.
+        """
+        self.decide(caller, access, iri, Action.READ)
+        self.within_ceiling(caller, action)
+        if self.prohibits(caller, access, iri, action):
+            raise Forbidden(f"{action.value} is prohibited")
 
     def decide_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.

@@ -1,7 +1,7 @@
 = Give a resource a workflow
 :description: How to define a workflow in the schema's rp_workflows annotation, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 _How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
@@ -386,7 +386,7 @@ from rdf_persistence import state_iri
 
 workflow = kit.workflows.for_class("Book")    # by class name; for_iri(class_iri) by the class IRI
 caller = VerifiedCaller(principal=checked.principal, global_roles=checked.global_roles)
-held = kit.rules.roles(caller, checked.caller_access, book)
+held = kit.policy.roles(caller, checked.caller_access, book)
 async with kit.session(checked.caller_access.tenant, checked.principal) as session:
     book_model = await UnitOfWork(session, mapper).get(Book, book)
 state = book_model.workflow_status or state_iri(workflow, workflow.initial_state)  # none stored yet

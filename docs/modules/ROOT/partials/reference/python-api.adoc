@@ -24,8 +24,10 @@ AccessPolicy(
 from_document(document: PolicyDocument, iris: Iris = <Iris>) -> AccessPolicy
 # A policy over ``rules`` and no agent: any token that names an agent is refused.
 from_rules(rules: AccessRules) -> AccessPolicy
-# The role table this policy decides with.
+# The role table, for wiring (the tenancy's grant checks, workflow loading).
 rules  (property)
+# True when the role table defines a role of this name, at any level.
+defines(role: str) -> bool
 # The same agent ceilings and slot rules over another role table; this object is unchanged.
 with_rules(rules: AccessRules) -> AccessPolicy
 # The same roles, ceilings and slot rules under the IRI policy ``iris``; this object is unchanged.
@@ -44,6 +46,8 @@ protects(predicate: str) -> bool
 slot_name(class_iri: str, predicate: str) -> str | None
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
+# Raise unless ``caller`` may do a verb of ``action`` on ``iri``, whose right is its own role table's.
+decide_verb(caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
 decide_application(caller: VerifiedCaller, action: Action) -> None
 # Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
@@ -1033,8 +1037,6 @@ ServiceKit(
 .Methods
 [source,python]
 ----
-# The role table of ``policy``; assigning one keeps the policy's agent ceilings (a test may swap it).
-rules  (property)
 # What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 receive(envelope: EventEnvelope, body: bytes) -> None
 # The IRI of the tenant whose id is ``tenant_id`` in a path.

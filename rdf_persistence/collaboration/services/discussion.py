@@ -256,7 +256,7 @@ class Discussion:
     def _require_valid(self, text: str, audience: Sequence[str], references: Sequence[str]) -> None:
         if not text.strip():
             raise InvalidBody("a comment needs text")
-        if undefined := [r for r in audience if not self._policy.rules.defines(r)]:
+        if undefined := [r for r in audience if not self._policy.defines(r)]:
             raise UnknownRole(f"no role is defined as {undefined}")
         if foreign := self._session.not_aggregates(references):
             raise InvalidIri(f"not aggregates of the tenant: {foreign}")

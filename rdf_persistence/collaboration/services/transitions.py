@@ -110,17 +110,10 @@ class Transitions:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._policy.decide(self._caller, self._access, iri, Action.READ)
         comment = comment if comment and comment.strip() else None  # a blank one is none
-        self._policy.within_ceiling(
-            self._caller, Action.MODIFY
-        )  # an agent acts within its ceiling (DD-18)
+        self._policy.decide_verb(self._caller, self._access, iri, Action.MODIFY)
         if comment:
-            self._policy.within_ceiling(self._caller, Action.ANNOTATE)
-        if self._policy.prohibits(self._caller, self._access, iri, Action.MODIFY):
-            raise Forbidden("modify is prohibited")
-        if comment and self._policy.prohibits(self._caller, self._access, iri, Action.ANNOTATE):
-            raise Forbidden("annotate is prohibited")
+            self._policy.decide_verb(self._caller, self._access, iri, Action.ANNOTATE)
         graph, _, held = await self._session.stored_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
             raise Conflict(changed_text(iri, held), iris=(iri,))

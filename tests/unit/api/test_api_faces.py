@@ -195,7 +195,6 @@ SERVICE_KIT_FACE = {
         "async method",
         (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "'default'")),
     ),
-    "rules": ("property", ()),
     "session": ("method", (SELF, ("tenant", P, REQ), ("principal", P, REQ))),
     "set_grants": (
         "async method",
@@ -352,7 +351,7 @@ def test_a_built_kit_has_the_recorded_public_attributes():
         store=toy.store,
         files=toy.files,
         verifier=toy.kit.verifier,
-        rules=toy.kit.rules,
+        rules=toy.kit.policy.rules,
         settings=toy.settings,
         workflows=[REVIEW_WORKFLOW],
         migrations=TOY_MIGRATIONS,

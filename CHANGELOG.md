@@ -27,6 +27,32 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `AssignmentPage`; nothing else in it changes.
   - `api.services.paging` re-exports `page_request` for the route modules, which import no
     library service directly (the `toolkit-route-modules` contract).
+- `AccessPolicy.decide_verb(caller, access, iri, action)`: the caller may read `iri`, the agent's
+  ceiling allows `action` and no Prohibition forbids it, in one call; the workflow move uses it
+  (#894). A tooling test now fails on toolkit code outside `access/services` that calls
+  `within_ceiling` or `prohibits` by hand; the assignment verbs are its one allowed site, since
+  their version and body checks must keep answering before the ceiling.
+- `AccessPolicy.defines(role)` (#894).
+- `AccessRules.prohibited_targets(caller, access, action, *, implied)`: the one place a Prohibition
+  is matched (#896).
+
+### Changed
+- Whether a caller holds the assignee relation is decided in one place,
+  `access.domain.relations.relations_for` (#892).
+
+### Removed
+- **`ServiceKit.rules`** (getter and setter, #894). It handed out the role table, which decides
+  with the user's roles only, so a call on it skipped the ceiling of the agent acting for the user.
+  What a consumer loses, and what replaces it:
+  - `kit.rules.roles(caller, access, iri)` → `kit.policy.roles(caller, access, iri)` (same
+    arguments, same answer).
+  - `kit.rules.require(caller, access, iri, action)` → `kit.policy.decide(caller, access, iri,
+    action)`, which also applies the agent's ceiling; for a verb whose right comes from its own
+    role table (a workflow move, taking work), `kit.policy.decide_verb(...)`.
+  - `kit.rules.defines(role)` → `kit.policy.defines(role)`.
+  - `kit.rules = rules` → `kit.policy = kit.policy.with_rules(rules)`.
+  - Wiring that needs the table itself reads `kit.policy.rules`, documented as deciding without the
+    ceiling.
 
 ## [0.37.0] - 2026-12-07
 

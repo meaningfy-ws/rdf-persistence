@@ -141,7 +141,7 @@ def test_install_service_without_migrations_is_a_type_error() -> None:
         "files": toy.files,
         "identity": toy.kit.identity,
         "verifier": toy.kit.verifier,
-        "rules": toy.kit.rules,
+        "rules": toy.kit.policy.rules,
         "settings": toy.settings,
         "workflows": [REVIEW_WORKFLOW],
     }

@@ -271,7 +271,7 @@ def _run_at_startup(app: FastAPI, kit: ServiceKit, ours: Sequence[BaseRoute]) ->
         await guard_iri_policy(kit.store, kit.tenancy, kit.settings)
         await kit.tenancy.ensure_application_database()
         regranted = await migrate_shared(kit.tenancy, kit.store, kit.chains)
-        await report_grants(kit.tenancy, kit.rules)
+        await report_grants(kit.tenancy, kit.policy.rules)
         await sweep(kit.tenancy, kit.store, kit.files, kit.settings)
         await migrate_tenants(kit.tenancy, kit.store, kit.chains)
         if regranted:
