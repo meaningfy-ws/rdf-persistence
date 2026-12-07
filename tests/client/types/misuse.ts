@@ -3,10 +3,12 @@
 // `@ts-expect-error` (an unused directive is itself an error).
 import {
   ApiError,
+  bytesBody,
   createRpClient,
   memberIdOf,
   orThrow,
   pages,
+  upload,
   versionOf,
 } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
 import type { paths } from "../paths.js";
@@ -84,7 +86,7 @@ export async function bookLabels(t: string): Promise<string[]> {
   const labels: string[] = [];
   for await (const items of pages((cursor) =>
     api.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { cursor, fields: ["label"] } },
+      params: { path: { t }, query: { cursor } },
     }),
   )) {
     for (const item of items) {
@@ -94,6 +96,46 @@ export async function bookLabels(t: string): Promise<string[]> {
   return labels;
 }
 // end::pages[]
+
+// tag::upload[]
+/** Uploads a scan of the book `bookIri` (the `id` of a book read), replaces its file, reads it back. */
+export async function scanBook(t: string, bookIri: string, pdf: Blob, newPdf: Blob): Promise<Blob> {
+  const document = { label: "A scan", scan_of: bookIri };
+  const created = await api.POST("/libraries/{t}/scans", {
+    params: { path: { t } },
+    ...upload(pdf, "scan.pdf", document),
+  });
+  orThrow(created);
+  const id = memberIdOf(created.response);
+
+  const replaced = await api.PUT("/libraries/{t}/scans/{aggregate_id}/content", {
+    params: {
+      path: { t, aggregate_id: id },
+      header: { "If-Match": versionOf(created.response) },
+    },
+    ...upload(newPdf, "scan.pdf", document),
+  });
+  orThrow(replaced);
+
+  const content = await api.GET("/libraries/{t}/scans/{aggregate_id}/content", {
+    params: { path: { t, aggregate_id: id } },
+    parseAs: "blob",
+  });
+  return orThrow(content);
+}
+// end::upload[]
+
+// tag::dump-restore[]
+/** Dumps the tenant `t` as a gzipped archive and restores it as a new tenant; gives its id. */
+export async function copyTenant(t: string): Promise<string> {
+  const dump = orThrow(
+    await api.GET("/libraries/{t}/dump", { params: { path: { t } }, parseAs: "blob" }),
+  );
+  const restored = await api.POST("/libraries/restore", { ...bytesBody(dump) });
+  orThrow(restored);
+  return memberIdOf(restored.response);
+}
+// end::dump-restore[]
 
 /** TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8). */
 export async function typedItems(): Promise<Array<Book | BookSummary>> {
