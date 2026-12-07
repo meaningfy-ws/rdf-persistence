@@ -99,7 +99,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.2-9 | TC-1.2-1, then `b1`'s description replaced | the comment and its quote unchanged |
   | TC-1.2-10 | a comment without anchor | as today; the graph has no `rp:anchor` |
 
-- [ ] 1.3 The comment route takes an anchor ([D-3](design.md#d-3)), after 1.2 and B6 stage 4.
+- [x] 1.3 The comment route takes an anchor ([D-3](design.md#d-3)), after 1.2 and B6 stage 4.
   Layer: entrypoints, model (technical). Files: B6's comment body in
   `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` (import `rp_discussion`, slot
   `anchor`), B6's comments route module (pass `anchor=`). Own worktree, `make generate`. Tests: B6's
@@ -144,7 +144,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.5-6 | the kit, toy schema: a book written with a CURIE reference; a collection whose member is `ex:b1` | stored full IRIs; the collection write guard accepts the member |
   | TC-1.5-7 | `UnitOfWork.add(book)`, then the caller sets another CURIE reference on `book`, then `commit` | both references stored expanded (the edit after `add` is kept) |
 
-- [ ] 1.7 A comment committed with its aggregate (#762, [D-14](design.md#d-14)), after 1.2 and 1.5.
+- [x] 1.7 A comment committed with its aggregate (#762, [D-14](design.md#d-14)), after 1.2 and 1.5.
   Layer: services. Files: `rdf_persistence/collaboration/services/discussion.py`,
   `collaboration.py` (`comment(..., transaction=)`), `rdf_persistence/persistence/services/transaction.py`
   (one read-only method: the triples collected for a root), `unit_of_work.py` (`commit(..., also=)`).
