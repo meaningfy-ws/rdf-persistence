@@ -259,7 +259,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [x] 4.5 Docs ([D-12](design.md#d-12)), after 4.4: the how-to's comments and assignees sections,
   `questions.adoc`, `architecture/api.adoc`. Accept: `make check-docs` (the checker) green; no
   consumer term.
-- [ ] 4.6 Close stage 4 (lead): the snapshot's diff against stage 3's read: only added
+- [x] 4.6 Close stage 4 (lead): the snapshot's diff against stage 3's read: only added
   operations and components; CHANGELOG; scenario-map rows; `make check-all`; review set with the security lens;
   checker; PR `feat: serve threads, comments and assignees over REST`.
 
@@ -404,7 +404,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 
