@@ -821,6 +821,22 @@ says.
   kept on a page without a cursor) and adds the scenario "a full-body walk sorted by a slot"
   (TC-2.6-2).
 
+### Task 2.6 adversarial pass (lead's decisions, 2026-12-07)
+
+Run right after task 2.6, the stage's riskiest task (`develop/agents.adoc#challenge`). Five new
+classes hold (one-item pages over ties, absent, IRI, language and escaped keys; an offset page
+resumed by cursor; a body walk on Fuseki, container tier).
+
+- **A-1 (defect, accepted, fixed in this stage):** a root that two typed aggregate graphs hold ends
+  a keyset walk early, with no error and `total` still right: `_KEYSET_PAGE` limits (root, graph)
+  rows, not roots, so `_keyset_split` takes a short page for the last. It sits in the keyset code
+  the summary listing has used since its D-10; task 2.6 carries it into the full listing. Fixed
+  now: the spec's "each once" would otherwise be false without an error. The red tests are the
+  `xfail(strict=True)` pair `test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk`.
+- **A-2 (behaviour change, accepted):** a full listing sorted descending ordered ties by
+  descending IRI (`items_of`, `reverse=True`); the keyset page orders them by ascending IRI, as
+  the summary listing does. A line in the CHANGELOG.
+
 ## Open Questions
 
 None open. The developer answered the five questions below on 2026-12-04, option (a) each
