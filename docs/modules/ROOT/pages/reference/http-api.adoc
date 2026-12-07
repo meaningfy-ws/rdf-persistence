@@ -190,7 +190,7 @@ union for such a route; a route whose class has no subclass names its class alon
 The create and replace bodies name the class's write form, `<Class>Write` (`anyOf` the write forms of
 the family for a route with subclasses), in which the identifier and the slots a write transformer
 derives (`rp_derived`, xref:howto/model.adoc#derived-slots[Slots a write transformer fills])
-are optional; a class outside the schema folder of the service keeps its own component. The answers
+are optional, and the slots the toolkit fills (`toolkit_filled`) are left out; a class outside the schema folder of the service keeps its own component. The answers
 of create, replace and read stay the class.
 
 *Bodies are strict.* A key that is not a slot of its class, an `internal` slot, or a subject that is

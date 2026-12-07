@@ -1273,8 +1273,8 @@ have, names the identifier or an `internal` or bookkeeping slot, or is on a clas
 client-written aggregate root nor an `is_a` ancestor of one. For every concrete class of the family
 of a client-written served root, and every class those hold through an owned or inlined slot, when it
 is a class of the target's own schemas (a toolkit class keeps its own form), `rp-generate` SHALL write a component `<Class>Write` and, for a TypeScript target, an interface
-`<Class>Write` in the class's module: the slots of the class's component or interface, with the
-identifier and the derived slots not required, and an owned or inlined class range given as its
+`<Class>Write` in the class's module: the slots of the class's component or interface less the
+`toolkit_filled` slots, with the identifier and the derived slots not required, and an owned or inlined class range given as its
 write form; the `<Root>Family` type of a client-written served root SHALL get `<Root>WriteFamily`,
 the union of its kinds' write forms, and no other family SHALL. The class's own component,
 interface, Python model and shapes SHALL NOT change. A schema class, or a type the served schemas

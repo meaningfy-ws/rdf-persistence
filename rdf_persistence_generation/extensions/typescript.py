@@ -32,6 +32,7 @@ from rdf_persistence.schema.services.schema_structure import (
     derived_slots,
     family,
     held_members,
+    is_client_written,
     is_held,
     is_internal,
     is_lang_range,
@@ -211,7 +212,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         """The body of a create or replace of the class (D-7): ``_interface`` less what the service sets."""
         view = self.schemaview
         derived = derived_slots(view, cls.name)
-        slots = [slot for slot in view.class_induced_slots(cls.name) if not is_internal(slot)]
+        slots = [slot for slot in view.class_induced_slots(cls.name) if is_client_written(slot)]
         minted = "the service mints the id" + (
             f" and derives {', '.join(derived)}" if derived else ""
         )

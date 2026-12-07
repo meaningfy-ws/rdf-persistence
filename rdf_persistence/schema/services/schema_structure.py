@@ -190,6 +190,11 @@ def is_internal(slot: object) -> bool:
     return flag(slot, RpAnnotation.INTERNAL)
 
 
+def is_client_written(slot: object) -> bool:
+    """True for a slot a client may give a value: neither ``internal`` nor ``toolkit_filled`` (#933)."""
+    return not (is_internal(slot) or flag(slot, RpAnnotation.TOOLKIT_FILLED))
+
+
 def is_bookkeeping(slot: object) -> bool:
     """True for a slot the session writes about a graph, which closed shapes ignore."""
     return flag(slot, RpAnnotation.BOOKKEEPING)

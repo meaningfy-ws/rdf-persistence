@@ -142,6 +142,21 @@ def test_the_any_component_is_an_unconstrained_schema() -> None:
     assert any_schema["title"] == "Any", "it keeps its title"
 
 
+def test_a_write_form_leaves_out_the_toolkit_filled_slots(schemas: dict) -> None:
+    """#933: the service refuses a value in a ``toolkit_filled`` slot, so a request never offers one."""
+    filled = {
+        "generations",
+        "invalidations",
+        "started_at_time",
+        "ended_at_time",
+        "was_associated_with",
+    }
+    assert filled <= set(schemas["Review"]["properties"]), "a read shows them"
+    assert not filled & set(schemas["ReviewWrite"]["properties"]), "a write leaves them out"
+    assert not filled & set(schemas["ReviewWrite"].get("required", [])), "and requires none"
+    assert "label" in schemas["ReviewWrite"]["properties"], "the client's slots stay"
+
+
 def test_a_required_slot_that_is_left_out_is_no_longer_required(schemas: dict) -> None:
     assert not BOOKKEEPING & set(schemas["Book"].get("required", [])), (
         "no bookkeeping slot is required"

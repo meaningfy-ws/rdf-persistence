@@ -304,7 +304,8 @@ ancestor does; a class that only mixes in an annotated class does not inherit it
 
 *What it shapes.* For every class a client writes, the generator writes a write form, `<Class>Write`:
 the class's component in the OpenAPI document and an interface in the TypeScript types. In a write
-form the identifier and the derived slots are optional, and a part or an owned class is its own write
+form the identifier and the derived slots are optional, the slots the toolkit fills
+(`toolkit_filled`) are left out, and a part or an owned class is its own write
 form (`BookWrite` holds `ChapterWrite[]`). A class component that would have no required slot left
 has no `required` at all. The create and replace bodies of the generated API are the write form
 (xref:reference/http-api.adoc#bodies[Bodies]); every answer, and every read, is still the class. For a

@@ -118,6 +118,23 @@ def test_an_internal_slot_is_skipped(staged: Path) -> None:
     assert "file_name?: string;" in files["scans.ts"], "the other file slots stay"
 
 
+def test_a_write_interface_leaves_out_the_toolkit_filled_slots(staged: Path) -> None:
+    """#933: the typed client offers no field the service refuses; the read interface keeps them."""
+    activities = text(staged, "books_activities")
+    read = activities.split("export interface Review {", 1)[1].split("\n}", 1)[0]
+    write = activities.split("export interface ReviewWrite {", 1)[1].split("\n}", 1)[0]
+    for name in (
+        "generations",
+        "invalidations",
+        "started_at_time",
+        "ended_at_time",
+        "was_associated_with",
+    ):
+        assert f"{name}?" in read, f"Review shows {name}"
+        assert name not in write, f"ReviewWrite leaves {name} out"
+    assert "label: string;" in write, "the client's slots stay"
+
+
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
     run_toy(TYPESCRIPT_STEP, tmp_path, TOY_TARGET.model_copy(update={"typescript": None}))

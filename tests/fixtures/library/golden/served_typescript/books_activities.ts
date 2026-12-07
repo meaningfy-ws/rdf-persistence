@@ -97,14 +97,4 @@ export interface ReviewWrite {
   creator?: string;
   /** A principal that committed a later version of the graph. */
   contributor?: string[];
-  /** A principal that carried out the activity. */
-  was_associated_with?: string[];
-  /** The time the activity started. */
-  started_at_time?: string;
-  /** The time the activity ended. */
-  ended_at_time?: string;
-  /** The versions of entities the activity generated. */
-  generations?: Generation[];
-  /** The versions of entities the activity invalidated. */
-  invalidations?: Invalidation[];
 }

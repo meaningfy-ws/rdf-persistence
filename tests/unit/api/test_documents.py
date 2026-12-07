@@ -1407,6 +1407,9 @@ def test_the_field_names_of_a_class_are_its_json_names_without_the_internal_slot
     scan = default_documents.field_names(view.get_class("Scan"))
     assert "file_key" not in scan, "an internal slot is set by the service"
     assert "label" in scan, "the others stay"
+    review = default_documents.field_names(view.get_class("Review"))
+    assert "invalidations" not in review, "#933: a toolkit_filled slot is the toolkit's"
+    assert "label" in review, "the client's slots stay"
 
 
 AUTHOR_ID = author_iri(1)

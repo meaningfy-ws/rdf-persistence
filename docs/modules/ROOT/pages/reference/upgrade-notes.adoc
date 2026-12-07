@@ -16,6 +16,15 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+*What to do.*
+
+* A write form (`<Class>Write`) no longer lists the slots the toolkit fills, such as
+  `invalidations` on a root that is an activity; the service already refused them. Regenerate a
+  client you built from the OpenAPI document.
+
+[#v0-40-0]
+== 0.40.0
+
 *What breaks.*
 
 * A listing's equality parameter sent more than once matches an aggregate holding *any* of the

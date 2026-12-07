@@ -194,7 +194,7 @@ class Documents:
         return self._plain.body_class(body, cls)
 
     def field_names(self, cls: ClassDefinition) -> frozenset[str]:
-        """The JSON names of the slots of ``cls`` a client writes: every one but the ``internal`` slots."""
+        """The JSON names of the slots of ``cls`` a client writes: all but the ``internal`` and ``toolkit_filled`` ones."""
         return self._plain.field_names(cls)
 
     def plain_body(self, data: bytes) -> dict:

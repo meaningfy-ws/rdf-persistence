@@ -27,7 +27,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "4fa2a5a1a8d1b6162d4425f1b9cc8e9036797b4591ba50be7f96d6d828dbc37f"
+      "sha256": "23e4e5acf419734b9b244b62edb086a7a1807cc27a0d015783d3a37c7ed436bb"
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
@@ -103,7 +103,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "07aa851c28c62d07f1d2e4b884e9593fe146be90d1b457ec16621f4096026447"
+      "sha256": "45873f9107836e2d2e28803088b426f952b75d13d49da20752639efbbffc3c34"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -151,7 +151,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "37dfcaf5ca8f9c105b4fa18a5995980eb7e488f323d9c72ab5198e4d2db0c100"
+      "sha256": "8e7ea5a70da7a569f61bda328a9a925d37e47799363e83bfbb95221d96f61bbe"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",

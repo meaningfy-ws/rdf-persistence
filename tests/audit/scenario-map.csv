@@ -824,6 +824,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_type_of_another_module_is_im
 tests/generator/unit/test_ext_typescript.py::test_a_union_member_of_another_module_is_imported,scenario,rp-generation,A slot over a class family is typed as its concrete classes,"the union in Python, TypeScript and OpenAPI",high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_write_form_asks_only_what_the_client_sends,scenario,rp-generation,A class names the slots its writes derive,a part's identifier,high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_write_form_nested_across_modules_is_imported,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
+tests/generator/unit/test_ext_typescript.py::test_a_write_interface_leaves_out_the_toolkit_filled_slots,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_enum_is_a_union_of_its_values,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_inlined_class_range_names_its_interface,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_internal_slot_is_skipped,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -1211,6 +1212,7 @@ tests/generator/unit/test_openapi_components.py::test_a_target_that_serves_nothi
 tests/generator/unit/test_openapi_components.py::test_a_toolkit_written_class_shows_its_tracking_read_only,scenario,rp-generation,The components follow the LinkML types,a bookkeeping slot of a class the toolkit writes is shown read-only,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_type_derived_from_decimal_or_float_is_a_string_that_keeps_its_text,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,"a type derived from decimal, and the property's text",high,marker; part
 tests/generator/unit/test_openapi_components.py::test_a_write_form_asks_for_no_identifier_and_points_at_the_write_forms_of_its_parts,scenario,rp-generation,A class names the slots its writes derive,a part's identifier,high,marker
+tests/generator/unit/test_openapi_components.py::test_a_write_form_leaves_out_the_toolkit_filled_slots,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_like_the_internal_version_is_shown,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_of_the_schema_has_a_component_schema,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_openapi_components.py::test_every_class_schema_lists_an_optional_type_property,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
