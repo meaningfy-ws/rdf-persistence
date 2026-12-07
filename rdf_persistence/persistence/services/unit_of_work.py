@@ -138,6 +138,10 @@ class UnitOfWork:
         ``new_part`` has a random IRI, so such a root conflicts on the re-run (safe: nothing is
         duplicated). Replaces and removes are not idempotent; read the roots again.
 
+        A mapper given ``expand_iri`` first replaces each added root by its ``expanded`` copy (compact
+        IRIs in IRI slots become full IRIs), so an edit made after ``add`` is kept, every check sees
+        the full IRI, and a later ``get`` of the root in this unit of work returns the copy.
+
         Raises:
             ValueError: ``batches`` is set on a unit of work that serves a command (``served``): one
                 command is one commit; nothing was read or written.
@@ -151,6 +155,8 @@ class UnitOfWork:
             raise ValueError(
                 "a unit of work that serves a command commits once: batches is not allowed"
             )
+        for iri in self._dirty:  # every guard, validator and write below sees the full IRIs
+            self._objects[iri] = self._mapper.expanded(self._objects[iri])
         order = [i for i in self._objects if i in self._dirty or i in self._removed]
         if not batches:
             if len(order) > self._max_roots:

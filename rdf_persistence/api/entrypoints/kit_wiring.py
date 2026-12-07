@@ -202,7 +202,7 @@ def wire(
         rp_provenance,
         rp_workflow,
     )
-    mapper = Mapper(view, models, limits=toolkit_settings.limits)
+    mapper = Mapper(view, models, limits=toolkit_settings.limits, expand_iri=documents.expand_iri)
     kept_workflows = workflows_of(workflows, view, policy.rules)
     invariants = schema_invariants(view, toolkit_settings.limits)
     dependence = tuple(invariants.dependence)

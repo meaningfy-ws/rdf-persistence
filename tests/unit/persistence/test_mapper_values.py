@@ -11,14 +11,14 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence.persistence.services.mapper import Mapper, generated_models
 from rdf_persistence.schema.services.schema import load_schema
-from tests.fixtures.library.domain.generated.books import Book
+from tests.fixtures.library.domain.generated.books import Book, Chapter, Note, Shelf
 from tests.fixtures.library.domain.generated.values import loan_checks
 from tests.fixtures.library.domain.generated.values.loan_checks import (
     LoanCheck,
     LoanFinding,
     LoanStatus,
 )
-from tests.toy import VALUE_SCHEMA, toy_mapper, value_mapper
+from tests.toy import MODULES, TOY_SCHEMA, VALUE_SCHEMA, toy_mapper, value_mapper
 
 pytestmark = pytest.mark.spec("rp-aggregate-store", "A value maps to and from a graph")
 
@@ -178,3 +178,75 @@ def test_two_equal_literals_in_a_list_come_back_as_one_value() -> None:
     book = Book(id=BOOK, label="Dune", authors=["Ann", "Ann"])
     read = toy_mapper().from_graph(Book, BOOK, toy_mapper().to_graph(book), None)
     assert read.authors == ["Ann"], "a graph holds a statement once, so the literal list shrinks"
+
+
+EX = "https://example.org/"
+CASE = ("rp-aggregate-store", "A compact IRI in an IRI slot is expanded on write")
+
+
+def _expand(text: str) -> str:
+    """A stand-in for the generated context's expansion: only the prefix ``ex`` is declared."""
+    return EX + text.removeprefix("ex:") if text.startswith("ex:") else text
+
+
+def _expanding_mapper() -> Mapper:
+    return Mapper(load_schema(TOY_SCHEMA), generated_models(*MODULES), expand_iri=_expand)
+
+
+@pytest.mark.spec(*CASE)
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ("ex:a", EX + "a"),
+        ("zz:a", "zz:a"),
+        ("urn:x:1", "urn:x:1"),
+        (EX + "c", EX + "c"),
+    ],
+    ids=["declared-prefix", "undeclared-prefix", "urn", "full-iri"],
+)
+def test_expanded_expands_a_compact_iri_slot_and_keeps_the_rest(given: str, expected: str) -> None:
+    book = Book(id=BOOK, label="Dune", shelf=given)
+    copy = _expanding_mapper().expanded(book)
+    assert isinstance(copy, Book), "a copy of the same class"
+    assert copy.shelf == expected, "the IRI slot holds the expansion"
+    assert book.shelf == given, "the caller's object is not changed"
+    assert copy.id == BOOK, "the id is never changed"
+
+
+@pytest.mark.spec(*CASE)
+def test_expanded_leaves_an_enum_slot_alone() -> None:
+    book = Book.model_construct(id=BOOK, label="Dune", genre="ex:a")  # an enum slot, a CURIE text
+    copy = _expanding_mapper().expanded(book)
+    assert isinstance(copy, Book), "a copy of the same class"
+    assert copy.genre == "ex:a", "an enum slot is no IRI slot"
+
+
+@pytest.mark.spec(*CASE)
+def test_expanded_reaches_owned_parts_and_leaves_their_ids() -> None:
+    note = Note(id="ex:n1", label="n", about="ex:b2")
+    book = Book(id=BOOK, label="Dune", shelf="ex:s", chapters=[Chapter(id="ex:c1", notes=[note])])
+    copy = _expanding_mapper().expanded(book)
+    assert isinstance(copy, Book), "a copy of the same class"
+    assert copy.chapters is not None, "a book with its chapter"
+    chapter = copy.chapters[0]
+    assert chapter.id == "ex:c1", "a part's id is never changed"
+    assert chapter.notes is not None, "the chapter keeps its note"
+    assert chapter.notes[0].id == "ex:n1", "nor a nested part's"
+    assert chapter.notes[0].about == EX + "b2", "an owned part's IRI slot is expanded"
+    assert copy.shelf == EX + "s", "the root's slot is expanded too"
+
+
+@pytest.mark.spec(*CASE)
+def test_expanded_expands_each_value_of_a_multivalued_reference_slot() -> None:
+    shelf = Shelf(id=BOOK, label="S", member_class="Book", has_part=["ex:b2", "ex:b3", "urn:x:1"])
+    copy = _expanding_mapper().expanded(shelf)
+    assert isinstance(copy, Shelf), "a copy of the same class"
+    assert copy.has_part == [EX + "b2", EX + "b3", "urn:x:1"], (
+        "every value is expanded, a value no prefix expands is kept"
+    )
+
+
+@pytest.mark.spec(*CASE)
+def test_a_mapper_without_expand_iri_returns_the_object_itself() -> None:
+    book = Book(id=BOOK, label="Dune", shelf="ex:a")
+    assert toy_mapper().expanded(book) is book, "no expansion given, no copy"

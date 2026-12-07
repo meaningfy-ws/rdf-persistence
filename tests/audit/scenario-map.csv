@@ -3399,6 +3399,7 @@ tests/unit/api/test_service_kit.py::test_the_kit_restores_a_dump_of_an_older_ver
 tests/unit/api/test_service_kit.py::test_the_kit_restores_no_more_than_the_settings_max_restore_bytes,scenario,rp-tenancy,A restore refuses a dump it cannot trust,an archive past the restore budget,high,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sessions_drop_the_comments_of_a_removed_aggregate,scenario,rp-discussion,Comments are found through what they reference,deleting the target,medium,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sweeps_a_tenant_with_its_own_store_files_and_iris,requirement,rp-tenancy,Orphans inside a live tenant are removed,,medium,marker
+tests/unit/api/test_service_kit.py::test_the_kits_mapper_expands_a_compact_iri_on_commit,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
 tests/unit/api/test_service_kit.py::test_the_prefix_mounts_every_route_below_it,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_service_kit.py::test_the_text_of_a_404_does_not_tell_a_tenant_that_exists_from_one_that_does_not,requirement,rp-access,Tenants without a grant stay hidden,,high,marker
 tests/unit/api/test_service_kit.py::test_without_an_id_source_two_creates_draw_different_ids_of_the_policy_length,scenario,rp-service-api,A test can choose the ids the service draws,no id source,high,marker
@@ -5843,6 +5844,7 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_grants_are_stored_as_sk
 tests/unit/persistence/test_mapper_unit_of_work.py::test_one_commit_stores_new_books_and_removes_a_read_one_in_one_request,scenario,rp-aggregate-store,Several aggregates of one tenant commit atomically,adds and a remove together,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_only_roots_are_added,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_remove_wins_over_an_earlier_add_and_a_later_add_is_refused,requirement,rp-aggregate-store,The unit of work removes roots and exposes version tokens,,medium,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc15_7_a_compact_iri_set_after_add_is_stored_expanded,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_no_longer_takes_a_limit_of_its_own,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper,requirement,rp-aggregate-store,A commit has a size limit and an explicit batch mode,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc30_a_commit_over_the_limit_is_refused_naming_both_numbers_and_sends_nothing,scenario,rp-aggregate-store,A commit has a size limit and an explicit batch mode,over the limit,high,marker
@@ -5861,11 +5863,16 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_version_of_an_unread_bo
 tests/unit/persistence/test_mapper_values.py::test_a_class_outside_the_schema_is_refused,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_class_with_an_identifier_is_refused_naming_the_aggregate_call,scenario,rp-aggregate-store,A value maps to and from a graph,a class with an identifier,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_graph_missing_a_required_slot_fails_validation,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_a_mapper_without_expand_iri_returns_the_object_itself,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_nested_class_missing_from_the_generated_models_is_a_lookup_error,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_absent_from_the_graph_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root the graph does not hold,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_that_is_not_an_iri_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root that is not an IRI,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_value_is_written_at_its_root_and_read_back,scenario,rp-aggregate-store,A value maps to and from a graph,a value round-trips at its named root,high,marker
 tests/unit/persistence/test_mapper_values.py::test_an_absent_list_reads_back_empty,scenario,rp-aggregate-store,A value maps to and from a graph,an empty list comes back empty,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_expands_a_compact_iri_slot_and_keeps_the_rest,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_expands_each_value_of_a_multivalued_reference_slot,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_leaves_an_enum_slot_alone,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_reaches_owned_parts_and_leaves_their_ids,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay,scenario,rp-aggregate-store,A value maps to and from a graph,a list comes back in one order,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_equal_literals_in_a_list_come_back_as_one_value,scenario,rp-aggregate-store,An aggregate's slots map to and from its graph,equal values of a list come back as one,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_read_one_root_at_a_time,scenario,rp-aggregate-store,A value maps to and from a graph,two values in one graph,high,marker

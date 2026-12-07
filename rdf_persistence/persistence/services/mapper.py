@@ -21,7 +21,10 @@ from there.
 An owned part is read as the most specific of its stored types among the members of the slot's
 range (the range, when concrete, and its concrete descendants); any other part is refused with
 ``StoredDataInvalid`` (class-hierarchy-parts D-4, DEC-3). A ``uri`` value is taken as an absolute
-IRI; CURIEs are not expanded.
+IRI; CURIEs are not expanded on reading or by ``to_graph``. A mapper given ``expand_iri`` (the
+service kit's, from the generated context) expands them in ``expanded``, which a unit of work calls
+on each root at commit (model-extension D-5): the string arguments of the toolkit's verbs and
+anything written through ``add_graph`` are not expanded.
 
 The value path: ``value_to_graph`` and ``value_from_graph`` write and read a value, a class with no
 identifier, at a root IRI the caller names and keeps (never a blank node: nothing would name it).
@@ -32,7 +35,7 @@ by their JSON, so the order does not depend on the graph. The aggregate path is 
 
 import importlib
 import pkgutil
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from types import ModuleType
 from typing import Any, cast
@@ -67,7 +70,7 @@ from rdf_persistence.schema.services.schema_structure import (
     kebab_case,
     slot_field,
 )
-from rdf_persistence.schema.services.served_structure import rdf_term
+from rdf_persistence.schema.services.served_structure import holds_iri_value, rdf_term
 
 
 class GeneratedModels:
@@ -147,12 +150,22 @@ class Mapper:
     goes, remembering only the induced slots of a class and their predicates. It holds the limit on
     the roots of one commit, ``max_roots`` of its ``limits`` (a fresh ``LimitSettings`` unless
     given), which every ``UnitOfWork`` over it and the reference collections' cascade share.
+
+    ``expand_iri``, when given (the service kit passes the generated context's expansion), turns a
+    compact IRI such as ``ex:b1`` into the full IRI; ``expanded`` applies it to the IRI slots of a
+    root. Without it every value is kept as given.
     """
 
     def __init__(
-        self, view: SchemaView, models: GeneratedModels, *, limits: LimitSettings | None = None
+        self,
+        view: SchemaView,
+        models: GeneratedModels,
+        *,
+        limits: LimitSettings | None = None,
+        expand_iri: Callable[[str], str] | None = None,
     ) -> None:
         self.view = view
+        self._expand_iri = expand_iri
         self._max_roots = (limits or LimitSettings()).max_roots
         self._models = models
         self._schema_names = {camelcase(name): name for name in view.all_classes()}
@@ -173,6 +186,39 @@ class Mapper:
         return self._schema_names.get(cls.__name__) in self._roots
 
     # -- writing -----------------------------------------------------------------------------
+
+    def expanded(self, obj: BaseModel) -> BaseModel:
+        """``obj`` with each compact IRI in an IRI slot expanded, as the generated context expands it.
+
+        Without ``expand_iri`` it is ``obj`` itself. Otherwise it is a copy in which every value of a
+        slot that holds an IRI (and is no enum) passes through ``expand_iri``, on ``obj`` and on its
+        owned parts, single or multivalued. The ``id`` of ``obj`` and of its parts is never changed,
+        nor a tracking slot; a value no declared prefix expands is kept as given.
+        """
+        if self._expand_iri is None:
+            return obj
+        name = self._schema_names[type(obj).__name__]
+        changes: dict[str, Any] = {}
+        for slot, _ in self._slots_of(name):
+            if is_bookkeeping(slot):
+                continue
+            field = slot_field(slot)
+            value = getattr(obj, field)
+            if value is None:
+                continue
+            if holds_owned_part(self.view, slot):
+                changes[field] = self._each(value, self.expanded)
+            elif holds_iri_value(self.view, slot):
+                changes[field] = self._each(value, self._expand_text)
+        return obj.model_copy(update=changes)
+
+    def _expand_text(self, value: Any) -> Any:
+        """``value`` expanded when it is text; an object in an IRI slot is left to its own check."""
+        return self._expand_iri(value) if self._expand_iri and isinstance(value, str) else value
+
+    @staticmethod
+    def _each(value: Any, change: Callable[[Any], Any]) -> Any:
+        return [change(item) for item in value] if isinstance(value, list) else change(value)
 
     def to_triples(self, obj: BaseModel) -> Iterable[Triple]:
         """The triples of ``obj`` and its owned parts: what ``Session`` takes, without tracking."""
