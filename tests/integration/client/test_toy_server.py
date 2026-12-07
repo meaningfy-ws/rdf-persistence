@@ -7,7 +7,7 @@ import time
 import pytest
 import uvicorn
 
-from tests.integration.client.conftest import START_CEILING_SECONDS, start_toy
+from tests.integration.client.loopback import START_CEILING_SECONDS, start_toy
 
 CEILING = 0.3  # seconds, a short ceiling so the test itself is quick
 

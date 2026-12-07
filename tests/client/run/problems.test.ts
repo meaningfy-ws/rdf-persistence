@@ -2,45 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { paths } from "../paths.js";
-import {
-  ApiError,
-  createRpClient,
-  memberIdOf,
-  orThrow,
-  versionOf,
-} from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-
-const baseUrl = process.env.RP_BASE_URL as string;
-const tokens = JSON.parse(process.env.RP_TOKENS as string) as Record<string, string>;
-
-const principals = JSON.parse(process.env.RP_PRINCIPALS as string) as Record<string, string>;
-
-const owner = createRpClient<paths>({ baseUrl, token: () => tokens.owner });
-const other = createRpClient<paths>({ baseUrl, token: () => tokens.other });
-
-/** A tenant of its own, and one book in it, made by `owner`. */
-async function tenantWithBook(label = "Dune") {
-  const made = await owner.POST("/libraries", {
-    body: { label: "Ghent", root: { description: "Books for all.", city: "Ghent" } },
-  });
-  orThrow(made);
-  const t = memberIdOf(made.response);
-  const created = await owner.POST("/libraries/{t}/books", {
-    params: { path: { t } },
-    body: { label },
-  });
-  orThrow(created);
-  return { t, member: { t, aggregate_id: memberIdOf(created.response) } };
-}
-
-/** An `ApiError` of this status whose problem document has the type `.../problems/<kind>`. */
-function refusedWith(status: number, kind: string) {
-  return (error: unknown) =>
-    error instanceof ApiError &&
-    error.status === status &&
-    error.problem?.type.endsWith(`problems/${kind}`) === true;
-}
+import { orThrow, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { grantRole, other, owner, refusedWith, tenantWithBook } from "./toy.js";
 
 test("a write with a stale version is a 409 and the first writer's label stands", async () => {
   const { member } = await tenantWithBook();
@@ -92,18 +55,7 @@ test("a read of an id never created is a 404 with a problem", async () => {
 test("a reader who replaces a book is a 403", async () => {
   const { t, member } = await tenantWithBook();
   const route = "/libraries/{t}/books/{aggregate_id}" as const;
-  const held = await owner.GET("/libraries/{t}/grants", { params: { path: { t } } });
-  const grants = orThrow(held);
-  const librarian = (grants.grants ?? []).find((grant) => grant.role === "librarian");
-  assert.ok(librarian, "the creator holds the librarian role in the tenant");
-  const assignee = principals.other;
-  assert.ok(assignee, "the fixture gives the other caller's principal");
-
-  const granted = await owner.PUT("/libraries/{t}/grants", {
-    params: { path: { t }, header: { "If-Match": versionOf(held.response) } },
-    body: { grants: [...(grants.grants ?? []), { assignee, target: librarian.target, role: "reader" }] },
-  });
-  orThrow(granted);
+  await grantRole(t, "other", "reader");
 
   const read = await other.GET(route, { params: { path: member } });
   const book = orThrow(read);

@@ -1,118 +1,15 @@
-"""The loopback server of the client lane: the toy over real HTTP on 127.0.0.1 (typed-ts-client D-7).
+"""The fixture of the client lane: the loopback toy of ``loopback.py``, one per module (typed-ts-client D-7)."""
 
-The service is built inside the server's thread, so its fakes and the server share one event loop.
-Stage 2a serves two callers, ``owner`` and ``other`` (DD-10); the test-only roles, workflows and
-restorer of stage 2b join with task 2.3.
-"""
-
-import asyncio
-import socket
-import threading
 from collections.abc import Iterator
-from dataclasses import dataclass, field
 
 import pytest
-import uvicorn
 
-from tests.toy_service import ToyService, principal_of
-
-START_CEILING_SECONDS = 10.0
-POLL_SECONDS = 0.01  # the server thread's own poll of `server.started`
-CALLERS = ("owner", "other")
-
-
-@dataclass
-class RunningToy:
-    """A started server: where it listens, the service behind it and each caller's bearer token."""
-
-    base_url: str
-    service: ToyService
-    tokens: dict[str, str]
-    stop: "threading.Event" = field(repr=False)
-    thread: threading.Thread = field(repr=False)
-    principals: dict[str, str] = field(default_factory=dict)
-    errors: list[BaseException] = field(default_factory=list, repr=False)
-
-    def shutdown(self) -> None:
-        self.stop.set()
-        join_or_fail(self.thread)
-        if self.errors:
-            pytest.fail(f"the toy server thread raised {describe(self.errors[0])}")
-
-
-def describe(error: BaseException) -> str:
-    return f"{type(error).__name__}: {error}"
-
-
-def join_or_fail(thread: threading.Thread) -> None:
-    """Wait for the server thread; a thread still alive afterwards is a failure naming it."""
-    thread.join(timeout=START_CEILING_SECONDS)
-    if thread.is_alive():
-        pytest.fail(
-            f"the toy server thread {thread.name!r} is still alive {START_CEILING_SECONDS} s after stop"
-        )
-
-
-def token_of(service: ToyService, sub: str, *global_roles: str) -> str:
-    """The bearer token of ``sub``: the toy's header without its ``Bearer `` prefix."""
-    return service.bearer(sub, *global_roles)["Authorization"].removeprefix("Bearer ")
-
-
-def start_toy(ceiling: float = START_CEILING_SECONDS) -> RunningToy:
-    """Serve a fresh ``ToyService`` on a free loopback port; fail naming the port if it does not start."""
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    started = threading.Event()
-    stop = threading.Event()
-    built: list[ToyService] = []
-
-    async def serve() -> None:
-        service = ToyService()
-        built.append(service)
-        if stop.is_set():  # the caller gave up while the service was being built
-            return
-        server = uvicorn.Server(uvicorn.Config(service.app, log_level="warning"))
-        task = asyncio.create_task(server.serve(sockets=[sock]))
-        while not task.done() and not stop.is_set():
-            if server.started:
-                started.set()
-            await asyncio.sleep(POLL_SECONDS)
-        server.should_exit = True
-        await task
-
-    errors: list[BaseException] = []
-
-    def run() -> None:
-        try:
-            asyncio.run(serve())
-        except Exception as error:  # noqa: BLE001 - carried to the caller, who fails naming it
-            errors.append(error)
-            started.set()  # wake the caller at once
-
-    thread = threading.Thread(target=run, daemon=True)
-    thread.start()
-    if not started.wait(ceiling) or errors:
-        stop.set()
-        join_or_fail(thread)  # it must be gone before the socket is closed; alive is a failure
-        sock.close()
-        if errors:
-            pytest.fail(f"the toy server thread raised {describe(errors[0])}")
-        pytest.fail(f"the toy server did not start on 127.0.0.1:{port} within {ceiling} s")
-    service = built[0]
-    return RunningToy(
-        base_url=f"http://127.0.0.1:{port}",
-        service=service,
-        tokens={caller: token_of(service, caller) for caller in CALLERS},
-        stop=stop,
-        thread=thread,
-        principals={caller: principal_of(caller) for caller in CALLERS},
-        errors=errors,
-    )
+from tests.integration.client.loopback import RunningToy, client_toy, start_toy
 
 
 @pytest.fixture(scope="module")
-def toy_server() -> Iterator[RunningToy]:
-    running = start_toy()
+def toy_server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[RunningToy]:
+    folder = tmp_path_factory.mktemp("client-toy")
+    running = start_toy(build=lambda: client_toy(folder))
     yield running
     running.shutdown()

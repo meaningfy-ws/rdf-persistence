@@ -3,27 +3,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { paths } from "../paths.js";
-import {
-  ApiError,
-  createRpClient,
-  memberIdOf,
-  orThrow,
-  pages,
-} from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-
-const baseUrl = process.env.RP_BASE_URL as string;
-const tokens = JSON.parse(process.env.RP_TOKENS as string) as Record<string, string>;
-
-const owner = createRpClient<paths>({ baseUrl, token: () => tokens.owner });
+import { memberIdOf, orThrow, pages } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { newTenant, owner, refusedWith } from "./toy.js";
 
 /** A tenant of its own with five books, two of them fiction; gives the tenant and the book ids. */
 async function tenantWithFiveBooks() {
-  const made = await owner.POST("/libraries", {
-    body: { label: "Ghent", root: { description: "Books for all.", city: "Ghent" } },
-  });
-  orThrow(made);
-  const t = memberIdOf(made.response);
+  const t = await newTenant();
   const ids: string[] = [];
   for (const [label, genre] of [
     ["One", "fiction"],
@@ -89,7 +74,7 @@ test("a refused page ends the loop with an ApiError and its problem", async () =
         // the first page is refused: nothing to read
       }
     },
-    (error: unknown) => error instanceof ApiError && error.status === 400 && error.problem !== undefined,
-    "a forged cursor is a 400 ApiError carrying a problem",
+    refusedWith(400, "bad-query"),
+    "a forged cursor is a 400 ApiError carrying a bad-query problem",
   );
 });

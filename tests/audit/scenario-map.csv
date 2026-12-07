@@ -1752,6 +1752,8 @@ tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,requirement,rp-typescript-client,The client keeps the service's version rules,,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a comment through the client,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",assignees set through the client,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Listings are read page by page,five books in pages of two,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Refusals reach the caller as typed errors,Outline of the toy's refusals,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,The client keeps the service's version rules,a stale write through the client,high,marker

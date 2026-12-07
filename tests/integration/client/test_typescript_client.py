@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.integration.client.conftest import RunningToy
+from tests.integration.client.loopback import RunningToy
 
 ROOT = Path(__file__).parents[3]
 CLIENT = ROOT / "tests" / "client"
@@ -46,26 +46,47 @@ REEXPORTED = re.compile(r'^export \* from "\./(?P<module>\w+)";', re.MULTILINE)
 ERROR_LINE = re.compile(r"conformance\.gen\.ts\((?P<line>\d+),")
 
 
-def run_node(command: list[str], path: str | None = None) -> str:
-    """Run ``npx --prefix tests/client <command>`` from the root; fail without Node or on an error exit."""
-    env = None if path is None else {"PATH": path}
+def run(
+    command: list[str], env: dict[str, str] | None = None, timeout: int = TIMEOUT
+) -> subprocess.CompletedProcess[str]:
+    """Run ``command`` from the root; fail without its program (Node) or when it overruns ``timeout``."""
     try:
-        done = subprocess.run(
-            ["npx", "--prefix", str(CLIENT), *command],
+        return subprocess.run(
+            command,
             cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
             env=env,
-            timeout=TIMEOUT,
+            timeout=timeout,
         )
     except FileNotFoundError:
-        pytest.fail("npx is not on PATH: install Node 20 or later to run the client tests")
+        pytest.fail(
+            f"{command[0]} is not on PATH: install Node 20 or later to run the client tests"
+        )
+    except subprocess.TimeoutExpired as expired:
+        print(
+            "".join(
+                part.decode(errors="replace") if isinstance(part, bytes) else part or ""
+                for part in (expired.stdout, expired.stderr)
+            )
+        )
+        pytest.fail(f"{command[0]} timed out after {timeout} s; its partial output is above")
+
+
+def succeeded(done: subprocess.CompletedProcess[str], what: str) -> str:
+    """The output of ``done``; an error exit prints it and fails naming ``what``."""
     output = done.stdout + done.stderr
     if done.returncode != 0:
         print(output)
-    assert done.returncode == 0, f"{' '.join(command)} failed:\n{output}"
+    assert done.returncode == 0, f"{what} failed:\n{output}"
     return output
+
+
+def run_node(command: list[str], path: str | None = None) -> str:
+    """Run ``npx --prefix tests/client <command>`` from the root; fail without Node or on an error exit."""
+    env = None if path is None else {"PATH": path}
+    return succeeded(run(["npx", "--prefix", str(CLIENT), *command], env), " ".join(command))
 
 
 def write_paths() -> None:
@@ -73,14 +94,7 @@ def write_paths() -> None:
 
 
 def tsc(*arguments: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["npx", "--prefix", str(CLIENT), "tsc", *arguments],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=TIMEOUT,
-    )
+    return run(["npx", "--prefix", str(CLIENT), "tsc", *arguments])
 
 
 @pytest.mark.spec(
@@ -128,6 +142,16 @@ def test_the_toy_client_compiles() -> None:
 @pytest.mark.spec(
     "rp-typescript-client", "Listings are read page by page", "five books in pages of two"
 )
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Files, threads, assignees and dumps are reached through the client",
+    "assignees set through the client",
+)
+@pytest.mark.spec(
+    "rp-typescript-client",
+    "Files, threads, assignees and dumps are reached through the client",
+    "a comment through the client",
+)
 def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
     write_paths()
     # a file removed from run/ must not run from a stale build
@@ -141,29 +165,7 @@ def test_the_client_runs_against_the_toy(toy_server: RunningToy) -> None:
         "RP_TOKENS": json.dumps(toy_server.tokens),
         "RP_PRINCIPALS": json.dumps(toy_server.principals),
     }
-    try:
-        done = subprocess.run(
-            ["node", "--test", *files],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=RUN_TIMEOUT,
-        )
-    except FileNotFoundError:
-        pytest.fail("node is not on PATH: install Node 20 or later to run the client tests")
-    except subprocess.TimeoutExpired as expired:
-        partial = "".join(
-            part.decode(errors="replace") if isinstance(part, bytes) else part or ""
-            for part in (expired.stdout, expired.stderr)
-        )
-        print(partial)
-        pytest.fail(f"node --test timed out after {RUN_TIMEOUT} s; its partial output is above")
-    output = done.stdout + done.stderr
-    if done.returncode != 0:
-        print(output)
-    assert done.returncode == 0, f"node --test failed:\n{output}"
+    succeeded(run(["node", "--test", *files], env, RUN_TIMEOUT), "node --test")
 
 
 def reexported_names() -> set[str]:
