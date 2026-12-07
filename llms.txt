@@ -1,0 +1,100 @@
+# rdf-persistence
+
+> A toolkit for model-driven applications on RDF triple stores: a library, a code generator and a service kit.
+
+Links are relative to the repository root at the release you read.
+`include::partial$X[]` is `docs/modules/ROOT/partials/X`; `example$X` is `docs/modules/ROOT/examples/X`.
+
+## Read first
+
+- [For coding agents](docs/modules/ROOT/pages/for-agents.adoc): What a coding agent working in an application built on rdf-persistence reads first, and the seven rules it follows, each with the page that states it.
+- [Introduction](docs/modules/ROOT/pages/index.adoc): A toolkit for model-driven applications on RDF triple stores: a library, a code generator and a service kit.
+- [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc): A tutorial: install the current release, model a book in LinkML, generate its code, then serve it as an HTTP API over in-memory fakes and create and read a book with curl.
+- [Build an application](docs/modules/ROOT/pages/howto/index.adoc#build-an-application): How to build an application on rdf-persistence in the order the work is done (install, model, generate, store, tenants, files, access, serve, test), then task guides for the features beyond those steps, grouped by capability.
+- [Reference](docs/modules/ROOT/pages/reference/index.adoc): Look-up pages of rdf-persistence: the public Python API, the rp-generate command and its configuration, and a look-up table to the other reference pages (settings, routes, upgrade notes, rules, spans and Make targets).
+
+## Overview
+
+- [Common questions](docs/modules/ROOT/pages/questions.adoc): Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
+
+## Start here
+
+- [From a UML model to a running service: the EA-first path](docs/modules/ROOT/pages/tutorials/toy-service.adoc): A tutorial: draw the smallest model a service needs in Enterprise Architect, convert and generate it, serve it over the testkit's fakes, get tokens, and move a book through its review, in process and on a live server.
+
+## How-to: model and generate
+
+- [Write the model](docs/modules/ROOT/pages/howto/model.adoc): Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
+- [Generate the code](docs/modules/ROOT/pages/howto/generate.adoc): The rp-generate manual: the [tool.rp-generate] entries, what it writes where, --check, exit codes, several targets and the command-line options.
+- [Use and guard the generated classes](docs/modules/ROOT/pages/howto/generated-classes.adoc): Work with the generated Python classes and fail the tests when anyone edits generated code or writes a model by hand.
+- [Change the model](docs/modules/ROOT/pages/howto/change-model.adoc): Change a schema and regenerate; upgrade the toolkit, with a link to the upgrade notes of the versions that need more than a regeneration.
+- [Generate the model from UML](docs/modules/ROOT/pages/howto/uml-to-linkml.adoc): How to write the LinkML schemas of a model from an Enterprise Architect .qea file with rp-uml2linkml: the prefixes file, the command and its options, the exit codes, the report, and the rp-generate run that follows.
+- [Draw the model from the LinkML schema](docs/modules/ROOT/pages/howto/linkml-from-diagrams.adoc): Work LinkML-first: edit the schema, run rp-generate, open the Mermaid class diagrams it writes, revise, and let rp-generate --check refuse a stale or hand-edited diagram.
+
+## How-to: set up and serve
+
+- [Install and lay out](docs/modules/ROOT/pages/howto/install.adoc): Add rdf-persistence and its generator to an application and lay out where the model and the generated code go.
+- [Serve the application](docs/modules/ROOT/pages/howto/serve.adoc): Serve the generated API with FastAPI: the routes, the representations and the composition root.
+- [Serve the collaboration routes](docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc): Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
+- [Configure the deployment values](docs/modules/ROOT/pages/howto/settings.adoc): The toolkit's timeouts, caches, limits and event settings as generated groups with defaults, how to pass them from the composition root, how to read them from environment variables, and the replacement of each removed keyword.
+- [Configure the IRI policy](docs/modules/ROOT/pages/howto/iri-policy.adoc): Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
+- [Test the service](docs/modules/ROOT/pages/howto/test.adoc): Test the service over the testkit's fakes and against containers.
+
+## How-to: data
+
+- [Store and read aggregates](docs/modules/ROOT/pages/howto/store-and-read.adoc): Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
+- [Create tenants](docs/modules/ROOT/pages/howto/tenants.adoc): Create, read, rename and remove tenants, each with its own database.
+- [Keep files](docs/modules/ROOT/pages/howto/files.adoc): Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
+- [Find who points at a resource](docs/modules/ROOT/pages/howto/reverse-references.adoc): How to list the aggregates that refer to a resource with Collaboration.referrers, what comes back, how referrers the caller may not read are counted, the errors, and the limits.
+- [Group resources you do not own](docs/modules/ROOT/pages/howto/reference-collections.adoc): How to make an aggregate a reference collection, save it with named members and a membership rule, read its members and the collections of a resource, delete it with or without its members, the errors, and the limits.
+- [List summaries, look up and stream](docs/modules/ROOT/pages/howto/summaries-lookup-and-streams.adoc): How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text; and how a service reads aggregates by slot value with kit.aggregates_with.
+- [Keep data that belongs to no tenant](docs/modules/ROOT/pages/howto/application-data.adoc): How to keep application-wide data, such as settings, catalogues or shared templates, in the application database: the schema annotation, the three kit calls, who may do what, references to tenant data, moving an existing class, and the limits.
+- [Keep a tenant's prefixes](docs/modules/ROOT/pages/howto/prefix-registry.adoc): How to give a tenant a registry of prefix declarations, import its module, call its four routes, read the mapping from a request or a job, declare prefixes in a test, what each refusal answers, and what the toolkit does not do.
+- [Change a schema that has stored data](docs/modules/ROOT/pages/howto/migrate.adoc): How to change a LinkML schema once data is stored: set a new version, review the migration that rp-generate drafts, deploy it, and recover a tenant that is set aside.
+
+## How-to: collaborate
+
+- [Control access](docs/modules/ROOT/pages/howto/access.adoc): Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
+- [Enforce access on a new surface](docs/modules/ROOT/pages/howto/enforce-access-on-a-new-surface.adoc): Add a surface of your own, such as a GraphQL resolver or an agent tool, so that it checks access as the REST routes do.
+- [Comment on a resource](docs/modules/ROOT/pages/howto/discussion.adoc): How to let a caller comment on an aggregate with the annotate action, post a comment or a reply, read a thread, limit a comment to an audience of roles, what a delete takes with it, the errors, and the limits.
+- [Give a resource a workflow](docs/modules/ROOT/pages/howto/workflow.adoc): How to define a workflow in the schema's rp_workflows annotation, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
+- [React to changes](docs/modules/ROOT/pages/howto/event-driven.adoc): How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
+
+## How-to: clients and surfaces
+
+- [Call the service from TypeScript](docs/modules/ROOT/pages/howto/typescript-client.adoc): Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
+
+## How-to: operate
+
+- [Back up or copy a tenant](docs/modules/ROOT/pages/howto/dump-restore.adoc): How to dump a tenant to one archive and restore it as a new tenant: the two calls, how to route them, the archive format, what is left out, the limits and the errors.
+- [Put tenants on several stores](docs/modules/ROOT/pages/howto/tenant-stores.adoc): How to wire several triple stores into one service, create a tenant on one of them, reach a tenant's store from your own code, copy a tenant to another store, retire a store, deploy safely, and what the start-up does with several stores.
+- [See what the toolkit is doing](docs/modules/ROOT/pages/howto/observability.adoc): How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
+
+## Reference
+
+- [Python API](docs/modules/ROOT/pages/reference/python-api.adoc): Every name a consumer may import from rdf_persistence and rdf_persistence.testkit, generated from the code: a table with each name's theme and kind, then one section per name with its signature and docstring.
+- [The HTTP API](docs/modules/ROOT/pages/reference/http-api.adoc): The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
+- [The settings](docs/modules/ROOT/pages/reference/settings.adoc): The groups of ToolkitSettings with their slots and defaults, and the fields of the IRI policy.
+- [Upgrade notes](docs/modules/ROOT/pages/reference/upgrade-notes.adoc): What each toolkit version asks of you beyond regenerating, newest first.
+- [The rp-generate command](docs/modules/ROOT/pages/reference/rp-generate.adoc): The command-line options and exit codes of `rp-generate`, and the format of the model reference fragments it writes.
+- [The generated TypeScript](docs/modules/ROOT/pages/reference/typescript.adoc): What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, and the typescript-client key.
+- [The rp-uml2linkml command](docs/modules/ROOT/pages/reference/rp-uml2linkml.adoc): The options and exit codes of `rp-uml2linkml`, the converter from an Enterprise Architect model to LinkML schemas.
+- [UML conventions](docs/modules/ROOT/pages/reference/uml-conventions.adoc): The conventions an Enterprise Architect class model follows so that rp-uml2linkml converts it into a toolkit-conformant LinkML schema: model2owl's UML conventions and the toolkit's own, each with its UML and the LinkML it becomes.
+- [The rules a schema follows](docs/modules/ROOT/pages/reference/schema-rules.adoc): The rules `rp-generate` checks a LinkML schema against, with the example from the toy library that meets each.
+- [The rules for a change and the migration file](docs/modules/ROOT/pages/reference/migration-files.adoc): What each kind of schema change needs from a migration, and the fields and patterns of a migration file.
+- [What the access check answers](docs/modules/ROOT/pages/reference/access-rules.adoc): The order in which the access check answers a request, who it covers, and what it leaves out.
+- [Rules and checks](docs/modules/ROOT/pages/reference/rules-and-checks.adoc): The rules each operation applies before anything is written, the order a write meets them, and the answer at each refusal.
+- [The form hints of the shapes](docs/modules/ROOT/pages/reference/form-hints.adoc): The hints the generated SHACL shapes carry for a form (group, read-only, editor, viewer), the table of terms, how to ask for them in the LinkML schema, and the rule that checks them.
+- [The tenant archive format](docs/modules/ROOT/pages/reference/tenant-archive.adoc): The members of a tenant archive, in order, and the fields of its manifest, for format version 1.
+- [The spans and attributes](docs/modules/ROOT/pages/reference/telemetry.adoc): The spans the toolkit starts and the attributes it writes on its spans and log records.
+- [Models](docs/modules/ROOT/pages/reference/models.adoc): The LinkML models of rdf-persistence: the metamodel an application imports, with a generated class diagram per module, and the technical schemas of the toolkit's own records.
+- [Capabilities](docs/modules/ROOT/pages/reference/capabilities.adoc): The capabilities of rdf-persistence, what each covers, and the pages that explain and use it; the requirements themselves are in openspec/specs.
+
+## Optional
+
+- [Architecture overview](docs/modules/ROOT/pages/architecture/index.adoc): What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
+- [Where data lives](docs/modules/ROOT/pages/architecture/data-flows.adoc): The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
+- [Commits and conflicts](docs/modules/ROOT/pages/architecture/commits.adoc): What a commit guarantees, what a version token is, when a commit raises Conflict and what to do then, why one commit holds at most 500 roots, and what batch mode does and does not promise.
+- [Model to code](docs/modules/ROOT/pages/architecture/generation.adoc): How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
+- [A lightweight API](docs/modules/ROOT/pages/architecture/api.adoc): How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
+- [Access control and identity](docs/modules/ROOT/pages/architecture/access-control.adoc): How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
+- [Use cases](docs/modules/ROOT/pages/requirements/use-cases.adoc): Who uses rdf-persistence and for what: the actors, their goals as use cases, and the capabilities that serve each.

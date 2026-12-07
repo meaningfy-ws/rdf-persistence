@@ -338,6 +338,7 @@ def test_the_problem_table_has_every_kind_with_its_status_and_description():
 @pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_check_fails_on_a_stale_partial_and_passes_once_written(tmp_path, monkeypatch):
     monkeypatch.setattr(reference, "ROOT", tmp_path)
+    monkeypatch.setattr(reference, "llms_index", lambda root: "index\n")  # its own tests
     stale = tmp_path / "docs/modules/ROOT/partials/reference/public-api.adoc"
     stale.parent.mkdir(parents=True)
     stale.write_text("stale\n")
