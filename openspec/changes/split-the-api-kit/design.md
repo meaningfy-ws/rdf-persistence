@@ -746,6 +746,15 @@ accept.
     `Content-Transfer-Encoding` (base64, quoted-printable) is decoded and accepted; the bound
     holds on the encoded body (`limited_body`) and the decoded file part.
 
+- **DD-26 (stage 5 fix pass, the owner, 2026-12-07; changes D-8's default and RISK-5; Q-B6-4):**
+  F6's fix brought the parser's peak to about 8.5 times the file (measured with `tracemalloc` on a
+  10 MiB upload, parsing only; 10.5 before), not RISK-5's three. The owner chose to lower
+  `ServiceSettings.max_file_bytes`'s default from 100 MiB to 32 MiB (`ifabsent: int(33554432)`):
+  about 270 MiB per concurrent upload at the default; a deployment that needs larger files raises
+  it knowingly. RISK-5 reads "about 8.5 times `max_file_bytes` per concurrent upload" from here.
+  The streaming `FileStore` port stays the todo. Rejected: keeping 100 MiB (about 850 MiB per
+  upload), building the streaming port in this stage (it would delay B7 stage 2b and B11 stage 2).
+
 **Stage 5 review, the epic's full review set** (`L1: critical=0 warning=4 suggestion=3`; `L2:
 critical=0 warning=7`; `L3: critical=0 warning=0 suggestion=3`; `L4+L5: critical=0 warning=5
 suggestion=6`; run on `b8596ba58` before the rebase onto develop, while B11 stage 1 was not yet
