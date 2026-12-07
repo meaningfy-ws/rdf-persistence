@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.spec(
-    none="tooling: a scan that holds the MCP modules to the guarded session"
+    none="tooling; a scan that holds the MCP modules to the guarded session"
 )
 
 ROOT = Path(__file__).resolve().parents[3]

@@ -11,7 +11,7 @@ from tests.fixtures.library.services.generated.library_problems import HeldKeyPr
 from tests.scene import PROBLEMS
 
 pytestmark = pytest.mark.spec(
-    none="tooling: the error mapping as a function, a move (mcp-surface D-8)"
+    none="tooling; the error mapping as a function, a move (mcp-surface D-8)"
 )
 
 BASE = "https://example.org/library/"

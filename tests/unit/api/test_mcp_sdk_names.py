@@ -5,7 +5,7 @@ import inspect
 
 import pytest
 
-pytestmark = pytest.mark.spec(none="tooling: pins the SDK names of mcp-surface D-1")
+pytestmark = pytest.mark.spec(none="tooling; pins the SDK names of mcp-surface D-1")
 
 IMPORTS = [
     ("mcp.server", "Server"),

@@ -12,7 +12,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     ToolkitSettings,
 )
 
-pytestmark = pytest.mark.spec(none="tooling: the generated models of the MCP surface")
+pytestmark = pytest.mark.spec(none="tooling; the generated models of the MCP surface")
 
 
 def test_the_default_settings_serve_reads_only() -> None:
