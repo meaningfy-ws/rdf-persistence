@@ -15,7 +15,7 @@ from fastapi.routing import iter_route_contexts
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
-from rdf_persistence.api.entrypoints.catalogue_routes import add_lookup_route
+from rdf_persistence.api.entrypoints.catalogue_assembly import add_catalogue_routes
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ServedWorkflowClass,
@@ -23,10 +23,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
-from rdf_persistence.api.entrypoints.search_routes import add_search_route
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
-from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
 from rdf_persistence.collaboration.services.discussion import COMMENT
@@ -188,8 +186,7 @@ def build_router(
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
-    add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup())
-    add_search_route(router, kit, TenantOpenApi(kit.documents.tenant_root).search())
+    add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())
