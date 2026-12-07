@@ -10,7 +10,7 @@
 
 [project]
 name = "rdf-persistence"
-version = "0.37.0"
+version = "0.38.0"
 description = "Toolkit for model-driven RDF applications: a persistence library, a LinkML code generator and a service kit"
 authors = [
     { name = "Meaningfy", email = "hi@meaningfy.ws" }
