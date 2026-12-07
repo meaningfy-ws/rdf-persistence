@@ -836,6 +836,41 @@ resumed by cursor; a body walk on Fuseki, container tier).
 - **A-2 (behaviour change, accepted):** a full listing sorted descending ordered ties by
   descending IRI (`items_of`, `reverse=True`); the keyset page orders them by ascending IRI, as
   the summary listing does. A line in the CHANGELOG.
+- **A-3 (from A-1's fix, accepted):** a summary item now reads its types and summary predicates
+  from every visible aggregate graph of its root, not only the graphs that matched the listing's
+  type and filters: the same graphs the body projection reads (fix `e1d6ea3ea`). Hidden graphs stay
+  out.
+
+### Stage 2b review (L1, L2, L3 and L4+L5, on 2.3a and 2.6; lead's decisions, 2026-12-07)
+
+Run while B6 stage 5 was not yet merged, on `b613ccd0f..f221f5b4a`; 2.3b and 2.4b get one L2+L3
+pass after it. 25 findings, none Critical. Into the one fix pass, those that leave a proof thin,
+a contract in two places, or a failure without its evidence:
+
+- **R2b-1** (L3 W2): the cursor protocol (`position_after`, the plan after it, `next_cursor`) is
+  written twice, in `document_api.listing` and `catalogue_routes.summary_listing`; one services
+  helper in `cursor.py`, both call it.
+- **R2b-2** (L3 S3, L4 W1): `assert answer.total is not None` in `document_api.py` and a bare
+  `next(...)` in `_keyset_split` become a named error.
+- **R2b-3** (L3 S4, L4 S7, L4 S4): the keyset templates take named placeholders, not `%s` in a
+  fixed order; one `_keys_of(rows)` for the two key loops.
+- **R2b-4** (L2 W1): the JSON-LD cursor test asserts `total`, `offset` and `next_cursor`.
+- **R2b-5** (L2 W3): a hidden graph is proved out of a summary page too (`_SUMMARY`'s new filter).
+- **R2b-6** (L2 S6): one full-body row in the cursor refusal table.
+- **R2b-7** (L2 W2): the CHANGELOG gains a `### Fixed` line for A-1.
+- **R2b-8** (L1 S1, L4 W3; documents RISK-12): a root gone between the page's two queries gives a
+  short page that still carries `next_cursor`; the walk resumes correctly. Said in `_bodies`'s
+  docstring and the how-to's page loop (2.4b): only an absent `next_cursor` ends a walk.
+- **R2b-9** (L1 S2, L2 S8): a line in `cursor.py`'s docstring (the fingerprint leaves out the
+  hidden graphs on purpose); a line in `assignees.test.ts` (drop the widening when the golden
+  gains the operation).
+
+Under the floor: L3 W1 and L5 S5 (the dead `Session.page` chain, `items_of`, `total_of`: removing
+public API is outside the spec delta; the open issue in tasks.md stands); L4 W2 (a slot of mixed
+datatypes: a LinkML slot has one range and SHACL refuses another, so valid data cannot reach it);
+L4 S6 (the counts per page, accepted by RISK-12); L4 S8, S9, L3 S5, L2 S7 (names, test splits, a
+shared registry constant, a duplicate marker); L2 W4 (task 2.6 is ticked at the close, with the
+gates); L2 W5 (2.4b's docs, known).
 
 ## Open Questions
 
