@@ -10,6 +10,22 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-07
+
+### Added
+- **An optional pointer from a dependent part to its whole** (#909). `rp-uml2linkml` converts an
+  «own graph» composition with `0..1` on the whole's end into an optional pointer, and
+  `rp-generate` accepts an `rp_dependent_on` slot that is not required. A part stored with no
+  pointer stands alone: no whole is checked and no cascade reaches it. The pointer stays fixed: a
+  replace from none to one or from one to none is a `Conflict`, as a change of whole already was.
+  `DependenceLink.pointer_optional` carries it.
+
+### Fixed
+- `rp-generate` refuses two `[[tool.rp-generate]]` entries that name the same `package` before
+  any step runs, naming the package, both schema files and the project file. They used to
+  overwrite each other's `rp-manifest.json` and fail later with an unrelated missing-module
+  error (#760).
+
 ## [0.38.0] - 2026-12-07
 
 Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.38.0).
@@ -64,12 +80,6 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
 - **A fixed sub-path wins over a class's `{id}` route** (#788): a consumer route added after
   `install_service` with a literal segment where a toolkit route of the same method has a
   parameter (`GET /{t}/books/workflow`) is moved ahead of the toolkit's routes at start-up.
-- **An optional pointer from a dependent part to its whole** (#909). `rp-uml2linkml` converts an
-  «own graph» composition with `0..1` on the whole's end into an optional pointer, and
-  `rp-generate` accepts an `rp_dependent_on` slot that is not required. A part stored with no
-  pointer stands alone: no whole is checked and no cascade reaches it. The pointer stays fixed: a
-  replace from none to one or from one to none is a `Conflict`, as a change of whole already was.
-  `DependenceLink.pointer_optional` carries it.
 
 ### Changed
 - Whether a caller holds the assignee relation is decided in one place,
@@ -108,10 +118,6 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
   short page that carried no `next_cursor`, with no error and `total` still right. It hit summary
   listings since their cursor came, and full-body listings once they page by cursor. A summary item
   now reads its types and summary predicates from every visible aggregate graph of its root.
-- `rp-generate` refuses two `[[tool.rp-generate]]` entries that name the same `package` before
-  any step runs, naming the package, both schema files and the project file. They used to
-  overwrite each other's `rp-manifest.json` and fail later with an unrelated missing-module
-  error (#760).
 
 ## [0.37.0] - 2026-12-07
 
@@ -2301,7 +2307,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.38.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...v0.36.0
