@@ -56,7 +56,8 @@ async def test_the_workflows_are_served_with_the_classes_that_follow_them(
     body = ServedWorkflows.model_validate(response.json())
     assert [w.workflow_name for w in body.workflows] == ["review"], "the toy's one workflow"
     names = [row.class_name for row in body.followed_by]
-    assert "Book" in names, "the book follows it"
+    # books.yaml gives `workflow: review` to Book alone, and no class inherits from Book.
+    assert names == ["Book"], "every served class under review, and no other"
     assert names == sorted(names), "sorted by class name"
     assert {row.workflow_name for row in body.followed_by} == {"review"}, "every row names it"
     book = next(row for row in body.followed_by if row.class_name == "Book")

@@ -178,6 +178,9 @@ def test_check_reports_a_file_added_to_the_layer(
     assert "extra.ts" in err, "the report names the file"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A TypeScript target may hold the React layer", "the toy asks for the layer"
+)
 def test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out(tmp_path: Path) -> None:
     """Probe of D-2: the manifest records rp_react/ files, and the domain index does not export them."""
     _generated(tmp_path)

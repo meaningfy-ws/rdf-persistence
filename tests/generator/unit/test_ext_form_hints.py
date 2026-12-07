@@ -222,6 +222,9 @@ LIB = "https://example.org/ns/library#"
 REFERENCES = URIRef(f"{RP}references")
 READ_ONLY = URIRef(f"{SHUI}readOnly")
 REFERENCE_SPEC = ("rp-generation", "A reference names its target class in the shapes")
+SEQUEL_SPEC = (*REFERENCE_SPEC, "the sequel of a book")
+UNCHANGED_SPEC = (*REFERENCE_SPEC, "validation is unchanged")
+WORKFLOW_SPEC = (*REFERENCE_SPEC, "a class under a workflow")
 
 
 @pytest.fixture(scope="module")
@@ -237,7 +240,7 @@ def toy_props(toy: Graph, klass: str, path: str) -> list[BNode]:
     ]
 
 
-@pytest.mark.spec(*REFERENCE_SPEC)
+@pytest.mark.spec(*SEQUEL_SPEC)
 def test_a_reference_names_the_class_it_points_at_in_the_toy_shapes(toy: Graph) -> None:
     (prop,) = toy_props(toy, "Book", f"{LIB}sequelOf")
     assert list(toy.objects(prop, REFERENCES)) == [URIRef("http://purl.org/ontology/bibo/Book")], (
@@ -246,7 +249,7 @@ def test_a_reference_names_the_class_it_points_at_in_the_toy_shapes(toy: Graph) 
     assert (prop, SH["class"], None) not in toy, "the hint is never sh:class (DEC-13)"
 
 
-@pytest.mark.spec(*REFERENCE_SPEC)
+@pytest.mark.spec(*SEQUEL_SPEC)
 @pytest.mark.parametrize(
     "path", [f"{LIB}chapter", "http://purl.org/dc/terms/title"], ids=["an owned part", "a literal"]
 )
@@ -323,7 +326,7 @@ def test_a_multivalued_reference_has_one_reference_hint(referring: Graph) -> Non
     assert list(referring.objects(prop, REFERENCES)) == [URIRef(f"{S}Author")], "one hint"
 
 
-@pytest.mark.spec(*REFERENCE_SPEC)
+@pytest.mark.spec(*UNCHANGED_SPEC)
 def test_the_reference_hint_leaves_the_validation_of_a_write_unchanged(toy: Graph) -> None:
     from pyshacl import validate
 
@@ -343,7 +346,7 @@ def test_the_reference_hint_leaves_the_validation_of_a_write_unchanged(toy: Grap
     assert counts[0] == counts[1], "the hint adds and removes no violation"
 
 
-@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
+@pytest.mark.spec(*WORKFLOW_SPEC)
 @pytest.mark.parametrize(
     ("klass", "path"),
     [
@@ -360,7 +363,7 @@ def test_the_state_assignees_and_internal_slots_of_the_toy_are_read_only(
     assert (prop, READ_ONLY, Literal(True)) in toy, f"{klass} {path}"
 
 
-@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
+@pytest.mark.spec(*REFERENCE_SPEC)
 @pytest.mark.parametrize(
     ("klass", "read_only"),
     [("Plain", False), ("Sub", True)],

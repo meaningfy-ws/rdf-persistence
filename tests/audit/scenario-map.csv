@@ -612,16 +612,16 @@ tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_t
 tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_multivalued_reference_has_one_reference_hint,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_a_reference_names_the_class_it_points_at_in_the_toy_shapes,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_reference_names_the_class_it_points_at_in_the_toy_shapes,scenario,rp-generation,A reference names its target class in the shapes,the sequel of a book,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_slot_with_no_group_or_annotation_gets_no_hint_triple,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table,scenario,rp-generation,The shapes carry form hints,an editor and a viewer,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_an_owned_part_or_a_literal_slot_has_no_reference_hint,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_only_a_class_under_a_workflow_gets_its_state_slots_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_an_owned_part_or_a_literal_slot_has_no_reference_hint,scenario,rp-generation,A reference names its target class in the shapes,the sequel of a book,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_only_a_class_under_a_workflow_gets_its_state_slots_read_only,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_the_hint_triples_of_the_hinted_schema_match_the_golden_graph,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_form_hints.py::test_the_hints_leave_the_validation_of_a_body_unchanged,scenario,rp-generation,The shapes carry form hints,validation unchanged,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_the_reference_hint_leaves_the_validation_of_a_write_unchanged,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_reference_hint_leaves_the_validation_of_a_write_unchanged,scenario,rp-generation,A reference names its target class in the shapes,validation is unchanged,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_the_state_assignees_and_internal_slots_of_the_toy_are_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_state_assignees_and_internal_slots_of_the_toy_are_read_only,scenario,rp-generation,A reference names its target class in the shapes,a class under a workflow,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_the_stock_generator_numbers_a_property_shape_by_its_slot_index,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_scopes_a_slot_by_how_it_uses_it,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_without_a_node_gets_no_scoped_term,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
@@ -1222,14 +1222,16 @@ tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_file_added_to_the_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_an_edited_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_the_key_is_judged_per_entry,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
-tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_two_projects_write_the_same_layer_bytes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_a_consumer_module_named_like_the_layer_is_refused,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_layer_folder_holds_one_headed_file_per_template,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_packages_with_a_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
-tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
-tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,scenario,rp-generation,A TypeScript target may hold the React layer,the layer without the client,high,marker
+tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_pins.py::test_the_web_lock_and_the_client_lock_agree,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_pins.py::test_the_web_lock_holds_the_pinned_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_through_a_module_attribute_without_roots_is_named,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_without_roots_is_named_by_file_and_line,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_folder_without_the_calls_has_no_problem,capability,rp-generation,,,medium,marker
@@ -7736,8 +7738,6 @@ tests/unit/tooling/test_pre_commit_config.py::test_the_hook_fires_on_generated_o
 tests/unit/tooling/test_pre_commit_config.py::test_the_hook_stays_quiet_on_what_is_no_manifest_input,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
 tests/unit/tooling/test_pyld_race.py::test_a_race_that_ends_within_the_deadline_reports_nothing,requirement,rp-developer-checks,The checks give the same answer on every run,,medium,marker
 tests/unit/tooling/test_pyld_race.py::test_a_thread_still_running_at_the_deadline_is_reported_with_where_it_waits,scenario,rp-developer-checks,The checks give the same answer on every run,the frame race on a slow runner,high,marker
-tests/generator/unit/test_react_pins.py::test_the_web_lock_and_the_client_lock_agree,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
-tests/generator/unit/test_react_pins.py::test_the_web_lock_holds_the_pinned_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/unit/tooling/test_refresh_map.py::test_a_change_that_is_not_open_is_a_usage_error,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_collection_that_gives_no_usable_records_leaves_the_map_untouched,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,the collection fails,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchanged,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a committed map that was not regenerated,high,marker
