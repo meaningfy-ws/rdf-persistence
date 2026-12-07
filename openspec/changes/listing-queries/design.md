@@ -311,3 +311,31 @@ Lead's decisions while delivering; the owner may overrule any.
   route tests is a follow-up if one ever flakes.
 - **The typed TypeScript client's filters became arrays**: the OpenAPI marks equality parameters
   repeatable (the PLAN's What Changes); recorded as BREAKING in the CHANGELOG and upgrade notes.
+
+### Stage 1 review (L2+L3, one pass), accepted findings
+
+- **F1 (Critical, accepted)** `scope_guard._asked_predicates` walks `plan.conditions` and the sort,
+  not `plan.any_of`: a caller without the right to a protected slot filters on it by repeating the
+  parameter, and learns its values from what matches. D-7's own slot is the cause. Fix: the guard
+  walks the any-of conditions too (their `via` hops included); a test in
+  `test_guarded_catalogue_slots.py` (positive and negative). The other readers of `conditions`
+  (`write_guards`, `reference_collections`) see rule plans only, which never hold `any_of`.
+- **F2 (accepted)** 11 stage-1 scenarios are named by no test (the markers carry the requirement
+  only): the six any-of, four stamp, and "a bookkeeping slot other than the stamps". Fix: name each
+  scenario on the test that proves it (T-19 in `test_session_find.py` for "find still needs every
+  value"); `make check-map CHANGE=listing-queries` green.
+- **F3 (accepted)** `test_summaries.py` "fields naming only a stamp" passes on develop (Book marks
+  no summary slot). Fix: assert it on `Loan`, which marks `lends` and `description`.
+- **F6 (accepted in part)** the 50/51 bound and `fields=creator` are each tested twice: keep the
+  unit case of each, drop the route repeat. The route tests that also cover 1.2 and 1.3 stay (route
+  tier by design): under the floor.
+- **F9 (accepted)** `listing.py` imports the private `_refuse_lang_string`: make it public.
+- **F4, F5, F7 (accepted, lead)** the CHANGELOG and upgrade note said AND stays possible over HTTP
+  by sending one value (false: AND of two values of one slot is gone over HTTP; `Session.find`
+  keeps it); `architecture/api.adoc` still says sort takes a slot only and filters AND; this
+  design's D-1, D-2 and TC-2 rows predate D-4, D-6, D-7.
+
+Under the floor (not fixed in stage 1): **F8** `any_of_patterns` repeats the hop-nesting loop and
+`_term` of `listing.py`, and `split_any_of` builds the plan from a query module; D-7 chose the
+repetition to keep the HIGH symbols untouched. Follow-up: a shared nesting helper beside
+`hop_patterns` and `split_any_of` back in `listing.py` once it has room (tasks.md Open issues).

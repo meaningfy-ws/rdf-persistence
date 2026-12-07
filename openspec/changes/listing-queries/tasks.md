@@ -98,7 +98,11 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Open issues
 
-- None. Q-5 answered (round 2): 404 / 403 as the members route (DEC-10).
+- None blocking. Q-5 answered (round 2): 404 / 403 as the members route (DEC-10).
+- Follow-up (stage 1 review F8, under the floor): lift the hop-nesting loop shared by
+  `any_of_patterns` and `listing._path_patterns` into one helper beside `core.domain.sparql`
+  `hop_patterns`, and move `split_any_of` back into `listing.py` once it is under its ceiling;
+  why: one place for the hop nesting, and the plan built in the listing module.
 
 ## Roadmap
 
