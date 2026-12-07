@@ -918,6 +918,27 @@ def test_member_page_is_no_component_of_a_schema_without_collection_classes(plai
     assert not [p for p in doc["paths"] if p.endswith("/members")], "and no members route"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filters by the collections that hold its aggregates",
+    confidence="medium",
+)
+def test_a_listing_declares_the_membership_filters_when_a_served_class_is_a_collection(
+    document, plain_schema
+) -> None:
+    def declared(doc: dict) -> dict[str, dict]:
+        op = operation(doc, f"{TENANT}/books", "get")
+        return {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+
+    held = declared(document)
+    for name in ("held_by", "not_held_by"):
+        assert held[name]["schema"] == {"type": "string", "format": "iri"}, f"{name} is one IRI"
+    assert held["deep"]["schema"] == {"type": "boolean", "default": False}, "deep defaults to false"
+    assert all(held[n]["description"] for n in ("held_by", "not_held_by", "deep")), "each is said"
+    plain = declared(ToyService(schema=plain_schema).app.openapi())
+    assert not {"held_by", "not_held_by", "deep"} & plain.keys(), "no collection, no filter"
+
+
 def test_the_tenant_listing_answers_a_page_of_tenant_summaries(document) -> None:
     ok = operation(document, TENANTS, "get")["responses"]["200"]["content"][JSON]
     assert schema_of(ok)["properties"]["items"]["items"] == {"$ref": f"{COMPONENT}TenantSummary"}, (

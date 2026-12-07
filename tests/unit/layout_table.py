@@ -300,6 +300,7 @@ LAYOUT: tuple[Move, ...] = (
             "mcp_server",  # mcp-surface D-7
             "search_routes",  # search D-6 (its fallback: catalogue_routes would pass 300)
             "catalogue_assembly",  # search D-6: lookup and search registered together, keeps route_assembly under 300
+            "listing_membership",  # listing-queries D-3 (document_api was at its size bound)
         ),
     ),
 )

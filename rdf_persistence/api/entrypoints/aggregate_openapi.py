@@ -14,6 +14,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     LISTING_ANSWER,
+    held_parameters,
     parameter_ref,
     stream_media,
     summary_page_name,
@@ -82,14 +83,19 @@ class AggregateOpenApi:
         cascades: bool,
         wholes: frozenset[str],
         write_set: Iterable[str],
+        collections: bool = False,
     ) -> None:
         """``cascades`` is true for a collection class: its delete takes ``cascade`` (PD-8).
+
+        ``collections`` is true when some served class is a collection: the listing then takes
+        ``held_by``, ``not_held_by`` and ``deep``.
 
         ``wholes`` holds the IRIs of the classes another class depends on (PD-4); ``write_set``
         the classes that have a write form, the body of a create or replace (D-8).
         """
         self._view, self._cls, self._tag = view, cls, rp_path
         self._cascades = cascades
+        self._collections = collections
         self._wholes = wholes
         self._kinds = family_kinds(view, cls)
         self._schema = (
@@ -125,6 +131,7 @@ class AggregateOpenApi:
             parameter_ref(ID),
             parameter_ref(FIELDS),
             parameter_ref(CURSOR),
+            *(held_parameters() if self._collections else []),
             query(SORT, Schema(type="string", enum=sort_keys(self._view, self._cls)), order),
             query(
                 ABSENT,

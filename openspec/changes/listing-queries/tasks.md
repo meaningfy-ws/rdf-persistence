@@ -87,7 +87,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 - [x] 2.2 The plan, the query and the cursor (services; D-3, DEC-7). Files: `listing.py`
   (`plan` copies the three), `listing_query.py` (`plan_terms`), `cursor.py` (`fingerprint`).
   Test first: TC-10, TC-8 (membership part). Accept: they pass.
-- [ ] 2.3 The resolution and the route (entrypoints; D-3, DEC-6). Files:
+- [x] 2.3 The resolution and the route (entrypoints; D-3, DEC-6). Files:
   `api/entrypoints/listing_membership.py` (new, `held_plan(kit, caller, access, plan)`:
   `Gate.authorised`, then `kit.authorise` on the collection, then `kit.collaboration`),
   `document_api.py` (`listing` calls it), the listing's OpenAPI parts (the three parameters when `has_collections`). Test
@@ -107,7 +107,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4
 
 ## Verification
 

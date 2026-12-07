@@ -1943,8 +1943,12 @@ tests/integration/store/test_fuseki_store.py::test_put_graph_replaces_the_named_
 tests/integration/store/test_fuseki_store.py::test_select_returns_rdflib_terms,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_update_then_ask,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_by_created_gives_each_book_once,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_over_the_held_books_gives_each_once_in_order,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_summary_page_shows_created_as_a_date_time_and_no_modified_on_an_unchanged_book,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_a_thousand_iris_in_the_filter_list_every_book_once_and_the_page_time_is_printed,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_an_any_of_filter_and_an_equality_filter_both_hold,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_held_and_excluded_iris_keep_or_drop_the_books_and_the_total_follows,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
+tests/integration/store/test_listing_queries_fuseki.py::test_held_iris_and_iris_together_list_only_the_books_in_both,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_created_descending_lists_the_latest_commit_first,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_sorting_by_modified_puts_a_changed_book_first_and_the_others_by_creation,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_the_values_keep_term_equality_an_integer_does_not_match_a_decimal,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
@@ -2940,6 +2944,18 @@ tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_last_page_of_
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor,scenario,rp-service-api,A listing pages by cursor,the same query in another order,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_full_body_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,a cursor on a full-body listing,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,two pages by cursor,high,marker
+tests/unit/api/test_listing_membership.py::test_a_book_is_no_collection,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,not a collection,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_collection_the_caller_can_see_nothing_of_is_not_found,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,an unknown collection,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_collection_the_caller_may_see_and_not_read_is_forbidden,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_cursor_stays_valid_when_a_book_joins_the_shelf,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,a cursor across a change of membership,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_member_the_caller_may_not_read_is_absent_under_both_filters,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,a hidden member,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_schema_without_collections_refuses_held_by,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_listing_membership.py::test_a_stored_rule_the_schema_no_longer_accepts_is_a_server_error,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_listing_membership.py::test_an_empty_membership_holds_nothing,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
+tests/unit/api/test_listing_membership.py::test_deep_reads_the_sub_collections_too,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,with sub-collections,medium,marker
+tests/unit/api/test_listing_membership.py::test_held_by_keeps_the_named_and_the_ruled_books_in_the_order_asked,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,"held, sorted",medium,marker
+tests/unit/api/test_listing_membership.py::test_not_held_by_keeps_the_books_the_shelf_does_not_hold,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,not in a collection,medium,marker
+tests/unit/api/test_listing_membership.py::test_the_summary_and_the_stream_answer_the_resolved_plan,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_listing_pages_are_found,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
@@ -3113,6 +3129,7 @@ tests/unit/api/test_openapi.py::test_a_generic_write_answers_the_refusal_problem
 tests/unit/api/test_openapi.py::test_a_kind_outside_the_write_set_keeps_its_class_in_the_bodies,requirement,rp-service-api,A create or replace body asks only what the client sends,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_answers_a_page_of_the_type,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_answers_a_summary_page_by_a_schema_of_the_class,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
+tests/unit/api/test_openapi.py::test_a_listing_declares_the_membership_filters_when_a_served_class_is_a_collection,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,medium,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_comma_separated_fields_parameter,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equality_one,scenario,rp-service-api,Listings filter by a case-insensitive substring,the contract shows a contains parameter per string slot,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones,requirement,rp-service-api,The contract is published,,high,marker

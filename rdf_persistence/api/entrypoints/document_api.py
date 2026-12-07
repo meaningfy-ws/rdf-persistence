@@ -26,6 +26,7 @@ from rdf_persistence.api.entrypoints.catalogue_routes import (
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.listing_membership import held_plan
 from rdf_persistence.api.entrypoints.negotiation import (
     ALLOWED_ACTIONS,
     HELD_ROLES,
@@ -124,6 +125,7 @@ class DocumentApi:
         plan = self._kit.listings.plan(
             self._cls, asked, hidden, expand_iri=self._kit.documents.expand_iri
         )
+        plan = await held_plan(self._kit, caller, access, plan)
         if media_type == NDJSON:
             return await stream_listing(request, self._kit, self._cls, caller, access, asked, plan)
         if asked.fields is not None:

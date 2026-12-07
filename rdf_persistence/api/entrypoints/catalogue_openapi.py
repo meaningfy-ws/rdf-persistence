@@ -185,6 +185,28 @@ def _query(name: str, schema: Schema, description: str, *, required: bool = Fals
     )
 
 
+def held_parameters() -> list[Parameter]:
+    """The listing's collection filters, declared when a served class is a collection (listing-queries D-3)."""
+    iri = Schema(type="string", format="iri")
+    return [
+        _query(
+            list_parameters.HELD_BY,
+            iri,
+            "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+        ),
+        _query(
+            list_parameters.NOT_HELD_BY,
+            iri,
+            "Only the aggregates this collection does not hold. Both filters may be given.",
+        ),
+        _query(
+            list_parameters.DEEP,
+            Schema(type="boolean", default=False),
+            "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+        ),
+    ]
+
+
 def lookup_parameters() -> list[Parameter]:
     """The query parameters of the lookup route: ``text``, the repeatable ``type`` and ``limit`` (D-14)."""
     query = _query
