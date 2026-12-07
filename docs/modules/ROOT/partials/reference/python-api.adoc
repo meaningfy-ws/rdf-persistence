@@ -727,6 +727,7 @@ install_service(
     refusal_problems: Iterable[type[BaseModel]] = (),
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
+    publish_behaviour: bool = True,
 ) -> ServiceKit
 ----
 
@@ -820,6 +821,9 @@ move first to serve your own on its path.
 ``declined_routes`` names the families of toolkit routes the consumer serves itself, among
 ``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
 no OpenAPI operation. A repeated route of a family points at it in the start-up error.
+
+``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
+public, beside the context; false mounts and describes neither.
 
 Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
 ``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
@@ -1761,6 +1765,10 @@ require_consistent(view: SchemaView, rules: AccessRules) -> None
 from_files(paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> Workflows
 # The workflow the schema class ``name`` follows, if any.
 for_class(name: str) -> Workflow | None
+# The workflows of the service, sorted by name.
+definitions() -> list[Workflow]
+# The ``(class name, workflow)`` pairs of the classes that follow a workflow, sorted by class name.
+followed() -> list[tuple[str, Workflow]]
 # The workflow the class with IRI ``class_iri`` follows, if any.
 for_iri(class_iri: str) -> Workflow | None
 # The triples to write for the root ``iri`` so that a plain write never changes its state or its assignees (PD-19, PD-32 item 1, workflow-assignees D-2).

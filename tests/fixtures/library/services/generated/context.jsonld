@@ -305,6 +305,11 @@
       "finding_message": {
          "@id": "findingMessage"
       },
+      "followed_by": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:followedBy"
+      },
       "from_state": {
          "@id": "rp:fromStateName"
       },
@@ -486,6 +491,9 @@
             "commenting": "http://www.w3.org/ns/oa#commenting",
             "replying": "http://www.w3.org/ns/oa#replying"
          }
+      },
+      "moves_served": {
+         "@id": "rp:movesServed"
       },
       "namespace_iri": {
          "@type": "@id",
@@ -867,6 +875,11 @@
          "@container": "@set",
          "@id": "rp:workflowTransition"
       },
+      "workflows": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:servedWorkflows"
+      },
       "@version": 1.1,
       "AccountSummary": {
          "@id": "rp:AccountSummary"
@@ -1095,6 +1108,12 @@
       },
       "SearchPlan": {
          "@id": "rp:SearchPlan"
+      },
+      "ServedWorkflowClass": {
+         "@id": "rp:ServedWorkflowClass"
+      },
+      "ServedWorkflows": {
+         "@id": "rp:ServedWorkflows"
       },
       "SlotRule": {
          "@id": "rp:SlotRule"

@@ -130,7 +130,7 @@
          "@id": "checkedTarget"
       },
       "class_name": {
-         "@id": "className"
+         "@id": "servedClassName"
       },
       "clears_assignees": {
          "@id": "clearsAssignees"
@@ -279,6 +279,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "filter"
+      },
+      "followed_by": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "followedBy"
       },
       "from_state": {
          "@id": "fromStateName"
@@ -457,6 +462,9 @@
             "commenting": "http://www.w3.org/ns/oa#commenting",
             "replying": "http://www.w3.org/ns/oa#replying"
          }
+      },
+      "moves_served": {
+         "@id": "movesServed"
       },
       "namespace_iri": {
          "@type": "@id",
@@ -830,6 +838,11 @@
          "@container": "@set",
          "@id": "workflowTransition"
       },
+      "workflows": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "servedWorkflows"
+      },
       "@version": 1.1,
       "AccountSummary": {
          "@id": "AccountSummary"
@@ -1046,6 +1059,12 @@
       },
       "SearchPlan": {
          "@id": "SearchPlan"
+      },
+      "ServedWorkflowClass": {
+         "@id": "ServedWorkflowClass"
+      },
+      "ServedWorkflows": {
+         "@id": "ServedWorkflows"
       },
       "SlotRule": {
          "@id": "SlotRule"
