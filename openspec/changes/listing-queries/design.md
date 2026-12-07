@@ -382,7 +382,7 @@ repetition to keep the HIGH symbols untouched. Follow-up: a shared nesting helpe
 
 Lead's decisions while delivering; the owner may overrule any. D-8 and D-9 (§ Anchors re-read at
 2.0) are this stage's: the hop loop moved to `any_of_patterns.nested_hops`, and the scope guard
-reads no membership slot.
+reads no membership slot. The owner confirmed D-9 (2026-12-07): the guard stays unchanged.
 
 - **The 404 comes from `Collaboration.members`**, not from a copy of the members route's
   `_require_stored`: `kit.authorise` checks policy only; `members` raises `NotFound` for a
@@ -399,8 +399,8 @@ No Critical finding; nothing fixed. Under the floor:
 
 - **S2-1 (L1, Warning)** the resolved members enter the query uncapped, re-resolved on each page:
   a collection of 100k aggregates makes a query of megabytes. Accepted under RISK-1 (DEC-6): the
-  measured 1,000 is well under the threshold. A cap (`MAX_HELD`, a 400 above it) is a follow-up
-  for the owner (tasks.md Open issues).
+  measured 1,000 is well under the threshold. A cap (`MAX_HELD`, a 400 above it) is a follow-up,
+  #963 (the owner's choice, 2026-12-07).
 - **S2-2 (L2, Warning)** "not in a collection" asserts `[Dune, c]`, total 2, where the spec's
   scenario shows c only: the scene's own book is in no collection. Same behaviour; a comment or a
   fixture without the book would mirror the spec.
