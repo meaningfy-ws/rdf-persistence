@@ -97,7 +97,7 @@ public surface:
 | `JsonMedia` | `"application/json" \| "application/problem+json"` | the media filter: answers and refusals typed as JSON only (spike) |
 | `RpClientOptions` | `{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }` | |
 | `createRpClient` | `<Paths extends {}>(options) => Client<Paths, JsonMedia>` | `createClient<Paths, JsonMedia>({ baseUrl, fetch })`, plus one middleware: `onRequest` sets `Authorization: Bearer <token>` when `token()` gives one and the request has none |
-| `ApiError` | `class extends Error { status: number; problem?: Problem }` | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
+| `ApiError` | `class extends Error { status: number; problem?: Problem }`, `constructor(status: number, body: unknown, message?: string)` (as shipped; amended at task 2.4b) | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
 | `orThrow` | `<T>(result: { data?: T; error?: unknown; response: Response }) => T` | returns `data`; on `error`, throws `ApiError(response.status, error)`; a 204 returns `undefined as T` |
 | `versionOf` | `(response: Response) => string` | the `ETag` header as sent (quoted); throws `ApiError(status, undefined)` with message `no ETag on <url>` when absent |
 | `memberIdOf` | `(response: Response) => string` | the last path segment of `Location`, URI-decoded; throws when absent |
@@ -657,7 +657,13 @@ for 2b when four more run files arrive); L5 S10 (`ApiError`'s constructor in the
   `Scan`) required, so TC-2.3-6 sends `document`; `upload` keeps `document` optional. The restore
   (`POST /libraries/restore`, query `store`, 201) takes an `application/gzip` body; the dump
   (`GET /libraries/{t}/dump`) answers `application/gzip`, so a dump read as a blob carries its type
-  into `bytesBody`. The content read answers `*/*`, read with `parseAs: "blob"`.
+  into `bytesBody`. The content read answers `*/*`, read with `parseAs: "blob"`. Read again on the
+  merged golden (`ea2337740`, task 2.3b): the same, but that the dump and the content read also
+  list `application/json` (a refusal's media, as every route does), `store` on the restore is
+  optional, and `Scan` requires `label`.
+- **After 2.4b (lead):** the generated modules import one another without a suffix
+  (`./rp_service`), so a reader's `tsconfig` needs `moduleResolution` `Bundler`; `NodeNext`
+  refuses them (TS2835). The how-to says so; writing `.js` suffixes is a follow-up (tasks.md).
 - **D-6 holds**, but for one route: the golden is served from the toy's default workflow, which is
   not assignable, so it has `GET …/assignments` and no `PUT …/assignees` (DD-14).
 - **DD-3, the restorer:** neither `develop` nor B6 stage 5 gives `ToyService` a

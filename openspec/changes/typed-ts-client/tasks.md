@@ -358,7 +358,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   |---|---|---|
   | TC-2.3-1 | `owner` grants `other` the fixture's `commenter` (`annotate`, DD-3); `other` posts a comment on a book; `owner` reads the thread | 201 with the comment in the body; the thread holds it |
   | TC-2.3-2 | on a book, under the fixture's assignable review workflow (DD-3), set assignees with `If-Match`, read the assignments | a new `ETag`; the principal listed |
-  | TC-2.3-3 | `upload` 256 bytes as `scan.pdf` with `{scan_of}`, read the content as blob | 201; the bytes equal; `Content-Type` `application/pdf` |
+  | TC-2.3-3 | `upload` 256 bytes as `scan.pdf` with `{label, scan_of}` (`Scan` requires `label`, read at 2.3b), read the content as blob | 201; the bytes equal; `Content-Type` `application/pdf` |
   | TC-2.3-4 | delete the scan with its `ETag` | 204; a content read is `ApiError` 404 |
   | TC-2.3-5 | dump a tenant with two books as blob; restore it through `bytesBody` as `restorer` (`tenant_restorer_roles=["restorer"]`, DD-3) | 201; the new tenant lists the two books |
   | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
@@ -400,10 +400,14 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 - [x] Task 2.6: an `rp-catalogue` delta (MODIFIED "A cursor walks a listing without repeating or
   skipping": a full listing pages by cursor too). Why: its text said a full-body listing keeps
   `limit` and `offset` paging only (RISK-13). Carried by this change (lead, D1 (a), 2026-12-07).
-- [ ] 2.3b: once B6 stage 5 is on the branch, the fixture sets
+- [x] 2.3b: once B6 stage 5 is on the branch, the fixture sets
   `toy.kit.settings.tenant_restorer_roles = ["restorer"]` (B6's own tests do so) before
   `files.test.ts` and `tenant-dump.test.ts`. Why: `ServiceSettings` forbids the unknown field
-  until stage 5 adds it.
+  until stage 5 adds it. Done in `loopback.py` `client_toy` (task 2.3b).
+- [ ] The generated TypeScript imports its sibling modules without a suffix (`./rp_service`), so a
+  consumer on `moduleResolution` `NodeNext` cannot compile it (TS2835); the how-to names
+  `Bundler`. Why: a NodeNext project is common; writing `./rp_service.js` in the generator is a
+  follow-up outside B7.
 - [ ] `sparql_catalogue._counted_roots` still reads its count with a bare `next(...)`. Why: the
   fix pass of R2b-2 named the two failures in its scope (`StoreUnavailable`); this third one
   raises an opaque `RuntimeError` inside a coroutine if a store answers no count row. Follow-up.
