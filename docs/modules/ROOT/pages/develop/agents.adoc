@@ -185,8 +185,8 @@ a separate worktree only for overlapping parallel work, or when another session 
 
 Why they are shaped this way (#111, measured over two weeks of sessions):
 
-* The lead runs impact at stage start and before the stage's last commit, and builders run
-  neither: builders re-indexing and checking every symbol cost more than it found, and was followed
+* The lead runs impact at stage start and `detect_changes` after the stage's last code edit, before
+  `make check-all`, and builders run neither: builders re-indexing and checking every symbol cost more than it found, and was followed
   for about 5 to 7 % of edits anyway.
 * The builder's task gate is one command, `make lint check-quality`, so every report has the same
   shape and the lead does not re-run it without a trigger; re-running `make check-quality` after
@@ -269,16 +269,22 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
 
 [#reindex-slot]
 * *One reindex at a time:* a lead asks the coordinating session for the reindex slot before
-  `make reindex`, and tells it when the run ends.
+  `make reindex-graph` or `make reindex`, and tells it when the run ends.
 
 [#reindex]
-* *Re-index GitNexus per stage, not per commit:* at the start of each stage, and again before an
-  impact check on symbols an earlier task of the stage added or moved:
-  `make reindex`. Before the stage's last commit, `detect_changes` needs only the graph (symbols,
-  calls, flows): run `make reindex-graph`, which skips the embeddings phase (the slow part, about
+* *Re-index GitNexus per stage, not per commit, and the graph only:* `make reindex-graph` at the
+  start of each stage, again before an impact check on symbols an earlier task of the stage added
+  or moved, and after the stage's last code edit. `impact` and `detect_changes` need only the graph
+  (symbols, calls, flows); `make reindex-graph` skips the embeddings phase (the slow part, about
   6 minutes of a full run on a loaded machine) and keeps the stored embeddings. Embeddings serve
-  the `query` tool's search by meaning, used when exploring. Per-commit runs cost 151
-  re-indexes for 298 commits. If it errors (developer, 2026-11-09), do not retry or investigate:
+  only the `query` tool's search by meaning, which the stages did not use (developer, 2026-12-07):
+  run `make reindex` only when a session wants it. Per-commit runs cost 151 re-indexes for 298
+  commits.
+* *Check the change before the full gates:* after the stage's last code edit, `make reindex-graph`,
+  then `detect_changes` (and `impact` on anything it shows that the stage did not plan), then
+  `make check-all` once, then the commit. `detect_changes` reads the diff and the graph, not the
+  tests, so a finding is fixed before the full gates run instead of after them (developer,
+  2026-12-07). If it errors (developer, 2026-11-09), do not retry or investigate:
   run `gitnexus clean --force`, then `gitnexus analyze --embeddings --force --skip-agents-md
   --skip-skills` (≈ 4 min, in the background), then revert anything it wrote to `AGENTS.md`,
   `CLAUDE.md` or `.claude/skills/`.

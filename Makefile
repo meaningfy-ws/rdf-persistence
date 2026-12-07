@@ -84,6 +84,16 @@ endif
 CONTAINERS_WORKERS = $(if $(CI),$(CONTAINERS_MIN),@workers)
 PARALLEL      = -n $(or $(PYTEST_N),$(if $(CI),auto,@workers)) --dist loadgroup
 NOT_QUARANTINE = and not quarantine
+# MAXFAIL=<n> stops a lane after n failures; check-all sets it so a broken lane fails early.
+MAXFAIL_FLAGS = $(if $(MAXFAIL),--maxfail=$(MAXFAIL))
+# The structural guards: cheap tests that catch a layout or size mistake in seconds. check-guards
+# runs them first; the unit lane runs them again. Add a file here when it guards the tree's shape.
+GUARD_TESTS = $(addprefix $(TEST_PATH)/unit/, \
+	tooling/test_module_size.py \
+	package/test_theme_layout.py \
+	package/test_theme_contracts.py \
+	package/test_public_surface.py \
+	package/test_no_old_module_paths.py)
 
 # The nightly workflow runs the fast unit lane in SPLITS shards balanced by the durations in .test_durations
 # (pytest-split; `make test-durations` refreshes them). A shard keeps its coverage data and has no
@@ -274,12 +284,18 @@ check-architecture: ## Check architecture constraints with import-linter
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
 
+# One process, outside the test queue: the run is a few seconds and must not wait behind a lane.
+check-guards: ## The structural guards (module size, layout table, theme contracts, public surface, old paths), in seconds
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the structural guards$(END_BUILD_PRINT)"
+	@ uv run pytest $(GUARD_TESTS) -m "unit $(NOT_QUARANTINE)" -x
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Structural guards passed$(END_BUILD_PRINT)"
+
 check-spec: ## Validate the OpenSpec spine (pinned CLI, strict)
 	@ npx -y @fission-ai/openspec@1.13.2 validate --all --strict
 
-test: ## Run the library's unit and feature tests and the generator's, each with its coverage floor
+test: ## Run the generator's tests and the library's feature and unit tests, shortest lane first, each with its coverage floor
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit and feature tests$(END_BUILD_PRINT)"
-	@ $(MAKE) --no-print-directory test-unit test-feature test-generator
+	@ $(MAKE) --no-print-directory test-generator test-feature test-unit
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Unit and feature tests passed$(END_BUILD_PRINT)"
 
 test-containers: ## Run the integration and e2e tests against Docker containers (no coverage floor)
@@ -304,7 +320,7 @@ fuseki-image: $(FUSEKI_IMAGE_TAR) ## Load the Fuseki test image from its tar, bu
 
 test-unit: ## Run the library's unit tests in parallel, slow ones included, with the 80 % coverage floor over rdf_persistence
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit tests$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit $(NOT_QUARANTINE)" $(COV_FLAGS) --junitxml=$(REPO_ROOT)/test-results.xml
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit $(NOT_QUARANTINE)" $(COV_FLAGS) $(MAXFAIL_FLAGS) --junitxml=$(REPO_ROOT)/test-results.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Unit tests passed$(END_BUILD_PRINT)"
 
 test-unit-ci: ## Run the unit tests not marked slow in parallel, with the 80 % floor; GROUP=i runs nightly shard i of SPLITS, without it
@@ -328,7 +344,7 @@ durations-combine: ## Merge temp/durations/*.json onto .test_durations (later fi
 
 test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (the PR gate runs it in shards: test-feature-ci)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml --cov-fail-under=50
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) $(MAXFAIL_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml --cov-fail-under=50
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
 test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (PR workflow "feature-shard")
@@ -343,7 +359,7 @@ coverage-combine-feature: ## Combine the coverage data of the feature shards and
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"
-	@ $(RECORD_START)COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml$(RECORD_COPY)
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) $(MAXFAIL_FLAGS) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests passed$(END_BUILD_PRINT)"
 
 test-generator-ci: ## Run shard GROUP of GENERATOR_SPLITS of the generator's tests, slow ones included, without the floor (PR workflow "generator")
@@ -399,7 +415,7 @@ test-e2e: ## Run end-to-end tests only
 #-----------------------------------------------------------------------------
 # Groups — one per job of the PR gate (.github/workflows/ci.yaml), each runnable alone
 #-----------------------------------------------------------------------------
-.PHONY: check-spec check-style check-types check-spec-docs check-generation check-version check-quality check-map check-all
+.PHONY: check-spec check-style check-types check-spec-docs check-generation check-version check-quality check-guards check-map check-all
 
 check-style: lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Style checks passed$(END_BUILD_PRINT)"
@@ -430,18 +446,19 @@ check-bindings: ## Check that CLAUDE.md carries no GitNexus block (the block liv
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CLAUDE.md carries no GitNexus block$(END_BUILD_PRINT)"
 
 # --skip-agents-md leaves AGENTS.md and CLAUDE.md untouched.
-reindex: ## Re-index GitNexus with embeddings for semantic search (the lead, at stage start)
+reindex: ## Re-index GitNexus with embeddings, for the query tool's search by meaning (on demand only)
 	@ npx gitnexus analyze --embeddings --skip-agents-md --skip-skills
 
 # The graph alone (symbols, calls, flows) serves impact and detect_changes; it skips the embeddings
 # phase, the slow part, and keeps the stored embeddings.
-reindex-graph: ## Re-index the GitNexus graph only (the lead, before a stage's last commit)
+reindex-graph: ## Re-index the GitNexus graph only (the lead, at stage start and after the stage's last code edit)
 	@ npx gitnexus analyze --index-only
 
 #-----------------------------------------------------------------------------
 # Aggregates — run locally before a PR
 #-----------------------------------------------------------------------------
-check-quality: check-style check-types check-architecture check-bindings check-spec-docs check-freshness ## All static checks: the groups above, without the slower check-generated
+# Cheapest first, so a quick mistake fails in seconds: make stops at the first failing prerequisite.
+check-quality: lint check-architecture check-bindings check-version check-guards check-style check-types check-spec-docs check-freshness ## All static checks and the structural guards, cheapest first, without the slower check-generated
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
 check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s); CHANGE=<id> also fails on that change's ADDED scenarios no test marks
@@ -458,7 +475,8 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
-check-all: check-quality check-example check-map test test-client ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
+check-all: export MAXFAIL ?= 5
+check-all: check-quality check-map check-example test-client test ## Full suite, cheapest first: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

@@ -90,7 +90,7 @@ instructions are missing, route by the skills' descriptions and say so once.
   | Test seed | the lead, only for a session that runs `make test-changed`; none in an epic stage (P-0022, P-0049) | `make test-seed` (selection data for `make test-changed`) |
   | Full gates | the lead, once per stage before the PR and once after the fix pass | `make check-all`; `make test-containers` when adapters changed |
   | Docs gate | the checker, when the docs change | `make check-docs` |
-  | GitNexus | the lead, at stage start (`make reindex`, with embeddings) and before the stage's last commit (`make reindex-graph`, the graph only, for `detect_changes`), after the coordinating session grants the reindex slot (one reindex at a time on the machine); builders and reviewers run none | `make reindex` or `make reindex-graph`, then the GitNexus impact tool |
+  | GitNexus | the lead, at stage start (`make reindex-graph`, then `impact`) and after the stage's last code edit, before `make check-all` (`make reindex-graph`, then `detect_changes`, so a finding is fixed before the full gates run), each after the coordinating session grants the reindex slot (one reindex at a time on the machine); builders and reviewers run none; `make reindex` (with embeddings) only when a session wants the `query` tool's search by meaning | `make reindex-graph`, then the GitNexus impact or detect_changes tool |
 
 - **Guards for builders** (the machine is shared; the heavy lanes share the machine's core slots,
   [`develop/testing.adoc#test-control`](docs/modules/ROOT/pages/develop/testing.adoc)): never run
@@ -102,13 +102,13 @@ instructions are missing, route by the skills' descriptions and say so once.
   under `inputs` of an `rp-manifest.json` (the generator package and the library modules listed in
   `rdf_persistence_generation/library_interface.py` `READING`) stops every pytest session until `make generate` runs: its
   brief says so, and its builder works in its own worktree and runs `make generate` there.
-- **Small changes outside an EPIC** (a fix, a doc edit) skip the stage loop: no `make reindex`
+- **Small changes outside an EPIC** (a fix, a doc edit) skip the stage loop: no reindex
   and no builders. Run the narrow checks while editing (`uv run pytest <file>`, `make lint`),
   the GitNexus impact tool only for a symbol other code uses, then `make check-all` once before
   the PR. A change to the generated schema files still needs `make generate` first.
 - **Test control until skillery carries it** (meaningfy-ws/skillery#360; the mechanism here works
   without it, these steps stand in for what skillery does not yet say or enforce):
-  - The lead's stage start is `make reindex`, then the first briefs. It runs no seed: builders
+  - The lead's stage start is `make reindex-graph`, then the first briefs. It runs no seed: builders
     run only their edited test files and `make lint check-quality` (P-0049), the seed only feeds
     `make test-changed` (P-0022), and `make check-all` runs every test before the PR.
   - Every builder brief pastes the guards above word for word (the brief checklist of

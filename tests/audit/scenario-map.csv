@@ -7591,6 +7591,8 @@ tests/unit/tooling/test_lanes.py::test_a_recording_lane_copies_a_file_it_wrote_a
 tests/unit/tooling/test_lanes.py::test_a_run_without_workers_holds_one_slot,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker
 tests/unit/tooling/test_lanes.py::test_a_scheduled_nightly_run_checks_out_develop,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_a_shard_runs_one_balanced_group_without_the_floor,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,medium,marker
+tests/unit/tooling/test_lanes.py::test_check_all_stops_a_lane_after_five_failures_and_a_plain_lane_runs_to_the_end,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_lanes.py::test_check_quality_runs_the_cheap_checks_before_the_type_checks,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_lanes.py::test_durations_combine_merges_the_lane_files_onto_the_committed_file,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,a failed shard,high,marker
 tests/unit/tooling/test_lanes.py::test_every_parallel_lane_distributes_by_group,requirement,rp-developer-checks,The unit and feature lanes run on the queue's worker count,,high,marker
 tests/unit/tooling/test_lanes.py::test_every_queued_recipe_line_runs_pytest_through_the_queue,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker

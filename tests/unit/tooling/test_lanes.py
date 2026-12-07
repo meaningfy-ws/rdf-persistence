@@ -22,7 +22,10 @@ SELECTION = re.compile(r'-m "([^"]+)"')
 MAX_RECIPE_LINES = 15
 # `test` is no lane of its own: it runs the three below (test_the_test_target_runs_the_three_lanes).
 AGGREGATE_LANE = "test"
-THREE_LANES = ["test-unit", "test-feature", "test-generator"]
+# Shortest lane first, so a broken lane fails before the longest one runs.
+THREE_LANES = ["test-generator", "test-feature", "test-unit"]
+# The static checks that take seconds, which check-quality runs before the type checks.
+CHEAP_CHECKS = ("lint", "check-architecture", "check-bindings", "check-version", "check-guards")
 LANES = [
     "test-unit",
     "test-unit-ci",
@@ -147,6 +150,32 @@ def test_the_test_target_runs_the_three_lanes() -> None:
 
     assert " ".join(THREE_LANES) in recipe, "make test no longer runs the three lanes"
     assert not SELECTION.findall(recipe), "make test selects tests itself instead of its lanes"
+
+
+def prerequisites_of(target: str) -> list[str]:
+    """The prerequisites on the rule line of ``target`` (not a target-specific variable line)."""
+    rule = re.search(rf"^{target}:(?!\s*export)([^#\n]*)", MAKEFILE, re.MULTILINE)
+    assert rule, f"the Makefile has no rule for {target}"
+    return rule.group(1).split()
+
+
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+def test_check_quality_runs_the_cheap_checks_before_the_type_checks() -> None:
+    """A size, layout or import mistake fails in seconds, before mypy and tsc run."""
+    order = prerequisites_of("check-quality")
+
+    for check in CHEAP_CHECKS:
+        assert order.index(check) < order.index("check-types"), f"{check} runs after check-types"
+
+
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+def test_check_all_stops_a_lane_after_five_failures_and_a_plain_lane_runs_to_the_end() -> None:
+    """Under check-all a broken lane stops early; a lane run alone still reports every failure."""
+    assert dry_run("check-all").count("--maxfail=5") == len(THREE_LANES), (
+        "a lane of check-all runs to the end"
+    )
+    for lane in THREE_LANES:
+        assert "--maxfail" not in dry_run(lane), f"{lane} run alone stops early"
 
 
 def test_the_library_lanes_leave_the_generators_tests_to_their_own_lane() -> None:
