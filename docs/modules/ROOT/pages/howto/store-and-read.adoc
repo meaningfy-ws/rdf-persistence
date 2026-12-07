@@ -196,7 +196,10 @@ async with kit.session(tenant, principal) as session:
         print(work.version(dune_iri))                # the new token
 ----
 
-`add` of a root you read replaces it; `add` of a root you did not read creates it.
+`add` of a root you read replaces it; `add` of a root you did not read creates it. To store comments
+in the same commit, pass `also=` to `commit`: see
+xref:howto/discussion.adoc#in-your-commit[Post a comment in your own commit]. A compact IRI in an
+IRI slot is expanded at commit: see <<compact-iris>>.
 
 Over HTTP the same is one request, xref:howto/serve.adoc#transactions[Write several aggregates at once].
 
@@ -241,6 +244,47 @@ What to expect:
   The transaction never retries by itself.
 * *One tenant only.* A transaction does not span tenants or the system database, and a file's
   bytes keep their own write order (xref:howto/files.adoc[Keep files]).
+
+[#compact-iris]
+=== Write a compact IRI
+
+A value of an IRI slot may be given as `prefix:local` when the schema declares the prefix: the
+service kit's mapper expands it to the full IRI when a unit of work commits, so `ex:b1` is stored
+as `<https://example.org/ns/b1>`, and every check of the commit (the IRI policy, the collection
+guard, the validators) sees the full IRI. The edit you make after `add` and before `commit` is
+kept; a read of the root in the same unit of work after the commit returns the expanded copy.
+
+* *Expanded:* the values of a slot that holds an IRI, on the root and on its owned parts, single or
+  multivalued.
+* *Not expanded:* an `id`, an enum value, the string arguments of the toolkit's verbs (a comment's
+  `references`, `reply_to`, an anchor's `has_source`), and anything written through `add_graph`. A
+  value that no declared prefix expands is kept as given.
+* *A mapper built without `expand_iri`* (your own `Mapper(view, models)`, or the access store's)
+  keeps the earlier behaviour: every value is stored as given.
+
+[WARNING]
+====
+A Python writer that relied on `ex:a` being stored as the IRI `<ex:a>` now stores the full IRI
+when its prefix is declared. Reads, filters and keys that matched the old value stop matching, and
+a stored `<ex:a>` next to a new full IRI are two values. To rewrite what is stored, run one SPARQL
+`UPDATE` for each prefix, with your own prefix and namespace in place of the placeholders, first
+on a copy of the store:
+
+[source,sparql]
+----
+DELETE { GRAPH ?g { ?s ?p ?old } }
+INSERT { GRAPH ?g { ?s ?p ?new } }
+WHERE {
+  GRAPH ?g { ?s ?p ?old }
+  FILTER(isIRI(?old) && STRSTARTS(STR(?old), "ex:"))
+  BIND(IRI(CONCAT("https://example.org/ns/", STRAFTER(STR(?old), "ex:"))) AS ?new)
+}
+----
+
+It rewrites only objects that are IRIs starting with the prefix; a subject or a graph name is
+left as it is. Check the result on the copy (a count of `ex:` values before and after) and then
+run it on the store.
+====
 
 [#handle-a-conflict]
 === Handle a conflict

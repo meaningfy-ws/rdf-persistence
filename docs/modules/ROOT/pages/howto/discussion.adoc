@@ -48,6 +48,7 @@ The module brings the class `Comment`:
 |`comment_audience` |The names of the roles that may see the comment, or `None` (no audience).
 |`comment_references` |The IRIs of other aggregates the comment points at, or `None`.
 |`replies_to` |For a reply, the IRI of the comment it answers.
+|`anchor` |For a comment on part of its target, the `Anchor` that says which part and what text it selects, or `None`: see <<anchor>>.
 |`from_state_iri`, `to_state_iri` |For a comment a workflow transition posted, the IRIs of the two states; otherwise `None`. Such a comment has no audience, and its author needed no `annotate`: see xref:howto/workflow.adoc[Give a resource a workflow].
 |`creator`, `created` |The IRI of the principal the session acts for, and the time, written by the session as for any aggregate. How to show a name for that IRI is your application's matter.
 |===
@@ -124,6 +125,100 @@ too, each with its own check.
   same aggregate that names another comment of that thread in `replies_to`; that comment may
   itself be a reply. A comment's own IRI cannot be the target of a comment, but an annotation your
   application wrote (an aggregate typed `oa:Annotation` that is no comment) takes comments.
+
+[#anchor]
+== Anchor a comment to part of its target
+
+A comment can point at a part of the aggregate and at the text it selects there. The `anchor` is a
+W3C Web Annotation specific resource (`oa:SpecificResource`, class `Anchor`) with these slots:
+
+[cols="1,3",options="header"]
+|===
+|Slot |What it holds
+|`has_source` |Required. The IRI of the aggregate, or of one of its parts (an IRI that is a subject of the aggregate's graph).
+|`anchored_property` |The IRI of the property whose text is selected, for example the label's.
+|`has_selector` |Which text: a `TextQuoteSelector` (`exact_text`, and optionally `prefix_text` and `suffix_text`) or a `TextPositionSelector` (`start_position` and `end_position`, from 0). A selector needs `anchored_property`.
+|===
+
+[source,python]
+----
+from rdf_persistence import Anchor, TextQuoteSelector
+
+anchor = Anchor(
+    has_source=book,
+    anchored_property="http://www.w3.org/2000/01/rdf-schema#label",
+    has_selector=TextQuoteSelector(exact_text="Dune", prefix_text="Title: "),
+)
+c5 = await collab.comment(book, "spelling?", anchor=anchor)
+----
+
+Over HTTP the same anchor is the optional field `anchor` of the body of `POST {member}/comments`
+(xref:howto/serve-collaboration-routes.adoc#post-a-comment[Post a comment]); the text is the
+`body_value`:
+
+[source,json]
+----
+{"body_value": "spelling?",
+ "anchor": {"has_source": "https://…/books/0b7e…",
+            "anchored_property": "http://www.w3.org/2000/01/rdf-schema#label",
+            "has_selector": {"exact_text": "Dune", "prefix_text": "Title: "}}}
+----
+
+The comment keeps its anchor: `thread` and the route answer it as stored. What is refused, as
+`InvalidBody` over the library and `422` over HTTP, with nothing stored:
+
+* an anchor on a reply: a reply is anchored by the comment it answers;
+* a `has_source` that is neither the target nor an IRI subject of its graph (a blank node, its
+  skolem IRI and the graph's own IRI are none);
+* a selector without `anchored_property`, or a property that holds no text (no literal) on the
+  source;
+* a position selector that starts after its end, or a blank quote. A negative position, or the
+  abstract `Selector` as `has_selector`, is refused by the model.
+
+The quote and the positions are *never compared with the text*, at posting or later: the text
+may change after the comment, and the anchor then says what the commenter selected, not what the
+aggregate holds now. The check reads the aggregate as the caller may read it
+(`Session.get_graph`), so a property in a slot the caller may not read counts as holding no text,
+and the answer tells nothing about it.
+
+[#in-your-commit]
+== Post a comment in your own commit
+
+A comment normally commits alone. To store it with an aggregate you write, in one request that
+succeeds or fails as a whole, pass the open transaction:
+
+[source,python]
+----
+async with kit.collaboration(checked) as collab:
+    async with collab.session.transaction() as tx:
+        await tx.add_graph(new_iri, new_triples)
+        await collab.comment(new_iri, "imported from the old catalogue", transaction=tx)
+----
+
+For a unit of work, which opens its transaction inside `commit`, hand a step to run in it:
+
+[source,python]
+----
+async def comments(tx):
+    await collab.comment(new_iri, "imported from the old catalogue", transaction=tx)
+
+work.add(book)
+await work.commit(also=comments)       # the book and the comment, or neither
+----
+
+* *The same checks, the same order.* The target is either stored or written in that transaction
+  (added or replaced there); a comment on a target the transaction *removes* is refused with
+  `NotFound`, because it would commit beside the removal and escape its cascade. A target neither
+  stored nor written is `NotFound`, as ever.
+* *Both or neither.* An error in the block, or in `also`, stores neither the aggregate nor the
+  comment. The comment is stored under the transaction's own command, so `command` with
+  `transaction` is a `ValueError`, as is a transaction of another session or one that has ended.
+* *More rights than a lone comment.* The commit is yours, so your guard judges the comment as a
+  root you create: you need `annotate` on the target and the right to create in the tenant
+  (`modify` on it). Without it the commit is `Forbidden` and nothing is stored.
+* *`also` and `batches=True` do not go together*: `commit` raises `ValueError`, because batches are
+  not atomic.
+* *Not over HTTP.* `POST {member}/comments` stores its comment alone.
 
 == Read a thread
 
@@ -224,7 +319,8 @@ Of `comment`; a refused comment stores nothing:
 |`InvalidIri` |The target is the tenant root, a comment (an annotation your application wrote is none) or a transition record, or a reference has not the shape of an aggregate IRI of the tenant.
 |`NotFound` |The caller can see nothing of the target, the target is not stored, or `reply_to` is not in the thread as this caller sees it.
 |`Forbidden` |The caller may see the target but not annotate it.
-|`InvalidBody` |The text is blank.
+|`InvalidBody` |The text is blank, or the anchor is refused (<<anchor>>).
+|`ValueError` |`transaction` is of another session or has ended, or `command` is given with it (<<in-your-commit>>).
 |`UnknownRole` |An audience role is not defined by the roles file.
 |`Conflict` |The target was deleted while the comment was being posted. `Conflict.iris` names the target.
 |`DatabaseGone` |The tenant database does not exist.
