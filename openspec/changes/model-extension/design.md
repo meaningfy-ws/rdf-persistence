@@ -340,7 +340,7 @@ the report gains lines.
 ### Worked example 1: a reviewer comments on one sentence
 
 The toy `Book` `b1` has `description` "A tale of two shelves. Later, a third." A reviewer posts
-`POST /tenants/t1/books/b1/comments` with `{"text": "Which third?", "anchor": {"has_source":
+`POST /tenants/t1/books/b1/comments` with `{"body_value": "Which third?", "anchor": {"has_source":
 "<b1>", "anchored_property": "http://purl.org/dc/terms/description", "has_selector": {"type":
 "TextQuoteSelector", "exact_text": "a third", "prefix_text": "Later, "}}}`. B6's gate admits
 `ANNOTATE`; `Discussion.comment` runs today's checks, then D-2: no reply, source is `b1`, the
@@ -481,14 +481,16 @@ may overrule it). `Discussion.comment` and `Collaboration.comment` gain the keyw
    triples the transaction collected for it, through one new read-only method of `Transaction`
    (no private field read from `collaboration/`); `_require_present` is not set for a target added
    in the same transaction (the request writes it). A target neither stored nor collected:
-   `NotFound`, as today.
+   `NotFound`, as today. A target the same transaction removes: `NotFound` (D-15: otherwise the
+   comment commits beside the removal and escapes its cascade).
 3. The comment's graph is collected with `transaction.add_graph` inside the verb's trusted block
    (`trusted(session, "comment")`), as the own transaction does; nothing is written until the
    caller's block ends, and a failure there writes neither the aggregate nor the comment.
 4. **At commit the caller's guard judges the comment as any root the caller creates**
-   (`require_commit`, `CREATE` on the tenant): the commit is the caller's, outside the verb's
-   trusted block. A caller joining a comment to its own write therefore needs `ANNOTATE` on the
-   target and `CREATE` in the tenant; one without `CREATE` is refused `Forbidden` and nothing is
+   (`require_commit`: a created root is judged as `MODIFY` on the tenant, `access/services/guard.py`
+   `_ACTIONS`): the commit is the caller's, outside the verb's trusted block. A caller joining a
+   comment to its own write therefore needs `ANNOTATE` on the target and the right to create in the
+   tenant (`MODIFY` on it); one without it is refused `Forbidden` and nothing is
    stored. Accepted: stricter than a comment of its own, never looser; the docstring and the user
    manual say so.
 5. **A unit of work reaches it** (the issue's consumer commits through `UnitOfWork`, which opens
@@ -526,6 +528,13 @@ need that `CREATE` already meets in the issue's case, an import that creates wha
 - `_require_anchor`'s source check (task 1.2) accepts any IRI subject of the stored graph, which
   also holds the tracking statements about the aggregate's graph IRI: that IRI is no part, so
   task 1.7, which edits the same file next, refuses it (a lead finding at the diff reading).
+- Task 1.7: a comment on a target the same transaction removes is refused `NotFound` (a lead
+  finding at the diff reading; D-14 point 2). `Transaction` gains one public read
+  (`collected_triples`) and one private check (`_require_open_of`, the session and the open block)
+  that `collaboration/` calls, as it already calls `_require_present` and `_allow_state`.
+- Task 1.7's builder wrote its tests after its code (no red run for TC-1.7-*; L-1's test was red
+  first). The tests stand; the L1+L2 review checks that each would fail without its code.
+- Task 1.3 refreshed the served `rp_discussion.ts` golden that task 1.1 had left behind.
 - Builders do not use Serena in this stage: the session's Serena project is the main checkout,
   so builders read and edit with absolute paths in their worktrees (`develop/agents.adoc`
   #serena-worktree).
