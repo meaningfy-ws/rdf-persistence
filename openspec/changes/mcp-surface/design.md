@@ -594,3 +594,36 @@ Re-read by symbol; where it differs from the PLAN, the delivered code wins and t
   `install_problem_handlers` LOW (1 direct), `JwksTokenVerifier` LOW (3 direct; the property is
   additive).
 - The REST filters of 0.3 (`assigned_to`, `workflow_status`) are checked before stage 2, not here.
+
+### DD-2 Task 1.1: the SDK as found (lead, 2026-12-07; [evidence/spike-mcp-sdk.md](evidence/spike-mcp-sdk.md))
+
+- **Pinned:** `mcp==2.3.0`, still the current release; `uv lock` resolves with the toolkit's pins
+  (RISK-2 closed). `INVALID_PARAMS` is `mcp.types.INVALID_PARAMS`.
+- **The caller reaches the handler:** `ctx.request.state.rp_mcp_caller` holds what the edge put in
+  `scope["state"]` (RISK-7's first fallback not needed).
+- **Over-size body:** the SDK answers `413` in plain text, before any JSON-RPC; the error matrix's
+  row reads so.
+- **Mount (amends D-7):** a Starlette `Mount` at `/mcp` answers `POST /mcp` with `307 → /mcp/`,
+  which MCP clients do not follow for a POST. So `install_mcp` mounts nothing: it adds one
+  `Route(settings.mcp.path, endpoint=<the edge>)`, the edge an ASGI object (a function endpoint
+  would be wrapped as a request handler, 405), which hands the SDK app the scope with `path="/"`
+  (the SDK's own `streamable_http_path="/"`). `/mcp/` is not served, as no REST route answers a
+  trailing slash. One `Server` per `install_mcp`: `session_manager.run()` runs once per server, and
+  a mounted sub-app's lifespan does not run, so the app's lifespan enters it (as D-7 says).
+- **Host and origin (amends D-7):** the SDK's DNS-rebinding check is on by default and refuses any
+  host it is not told of (`421`). `install_mcp` passes
+  `transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
+  allowed_hosts=[<host[:port] of settings.mcp.resource>], allowed_origins=[<origin of
+  settings.mcp.resource>])`: the canonical resource already names the one host the endpoint
+  answers as, so no new setting. Tests use the toy's resource host as their base URL.
+- **Unknown tool:** the SDK turns a plain exception in `on_call_tool` into a JSON-RPC error with
+  code 0 and logs a trace; `Catalogue.call` raises `MCPError(INVALID_PARAMS, …)` (D-6), which TC-1.4-5
+  and the feature tests pin.
+- **Feature tests' client (D-10):** the SDK's client,
+  `mcp.client.streamable_http.streamable_http_client(<url>, http_client=httpx.AsyncClient(transport=ASGITransport(app)))`
+  with `ClientSession`, for tool calls; plain `httpx` for the 401, 413 and metadata answers, which
+  are HTTP and not MCP. No `tests/mcp_http.py` helper.
+- **Stateless calls** need `Accept: application/json, text/event-stream`; no `initialize`, session
+  id or protocol-version header (the SDK's client sends them anyway).
+- **Builders do not use Serena this stage** (the session's Serena is rooted in the main checkout;
+  `develop/agents.adoc#serena-worktree`): they read and edit with absolute worktree paths.

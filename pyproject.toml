@@ -77,6 +77,10 @@ events = [
 settings = [
     "pydantic-settings==2.16.2",
 ]
+# The MCP endpoint of `install_mcp`, imported lazily (mcp-surface D-1).
+mcp = [
+    "mcp==2.3.0",
+]
 
 [dependency-groups]
 # PEP 735 dependency groups, installed via `uv sync` (all groups are default-groups).

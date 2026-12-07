@@ -57,7 +57,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 1. Stage 1: the edge and one tool
 
-- [ ] 1.1 The dependency and the spike ([D-1](design.md#d-1)). Tier unit. Files: `pyproject.toml`
+- [x] 1.1 (2026-12-07; DD-2) The dependency and the spike ([D-1](design.md#d-1)). Tier unit. Files: `pyproject.toml`
   (extra `mcp`), `uv.lock` (lead), `tests/unit/api/test_mcp_sdk_names.py` (new), a spike under
   `temp/` (not committed). Test first: `test_mcp_sdk_names.py` imports each SDK name of D-1, red
   with `ModuleNotFoundError` before the extra. The spike mounts a low-level `Server` with one tool on
