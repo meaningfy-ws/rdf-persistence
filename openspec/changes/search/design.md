@@ -464,3 +464,37 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   would fail. (3) The probe builds `LookupPlan` and `SearchPlan` as `Lookups.plan` and
   `Searches.find` do (the catalogue-port probe sent hand-written SPARQL, nothing to copy); magazines
   and authors get label rows only, as D-8 says.
+- **DD-11 Stage 2 review findings: the epic's full review** (lead; DD-6, P-0005; two grouped runs
+  over stage 1's merge `73297bb15` and this branch). `result: stage=2 role=reviewer lens=L1+L2
+  findings=6 accepted=0`; `result: stage=2 role=reviewer lens=L3+L4+L5 findings=10 accepted=0`.
+  Both confirm D-4 (no text reaches the query but through `term(Literal())`) and DEC-9 (hidden
+  graphs and readable slots before paging, no count). No Critical; none re-labelled: no finding
+  gives a caller a wrong or leaking answer through the served path. So no fix pass. Under the
+  floor, one line each:
+  - L1-W1 `_Asked.whole` reads `limit=1_0` or `+5` as a number (Python `int`), where the spec
+    says 400; lookup's `_lookup_asked` does the same: todo, one ASCII-digits check for both.
+  - L1-S1 no query-layer injection case for `search_language`: the service's `LANG_TAG` and
+    `term(Literal())` both hold; todo with the next query change.
+  - L2-W1 the guard skips while `SEARCH_FIRST_MEDIAN_MS` is `None` and `evidence/search-timing.md`
+    is missing: the lead's measurement in 2.3/2.4, before the PR (not a builder fix).
+  - L2-W2, W3 tasks ticks and 2.1's file anchors: the lead ticks them and notes "as built, DD-8
+    to DD-10".
+  - L2-W4 the `@manual` scenario's map row: settled at 2.4 by `make check-map CHANGE=search`.
+  - L2-S1 route cases for `limit=1_0`, empty `type=`: with L1-W1's todo.
+  - L3-W1 `Catalogue.search` with empty `search_words` writes a malformed query (label rows) or
+    answers every root of the types (marked rows only; hidden graphs still apply, so nothing
+    leaks); `Searches` never sends one: todo, `minimum_cardinality: 1` on `SearchPlan.search_words`
+    (a generator input, `make generate`) and one line in the port's docstring.
+  - L4-W1 the OpenAPI descriptions repeat 8 and 1,000 as text: todo, f-strings from `MAX_WORDS`
+    and `SEARCH_WINDOW`.
+  - L4-S2 to S4 `find`'s length, the `query = _query` alias, "required, once" wording: style,
+    with the next edit of those files.
+  - L5-W1 `search_query` builds the registry terms by hand where `registry_terms` exists: todo
+    with F-1.5 / F-1.6 (the shared rows builder, `labels_key(rows)`).
+  - L5-W2 `LANG_TAG` (2 to 8 letters, D-5) is stricter than `core.domain.lang_string.LANGUAGE_TAG`
+    on purpose (the `lang` parameter is a request, not stored data); a one-line comment at the
+    next edit says so.
+  - L5-S3 each word's label `EXISTS` is evaluated twice: only if the probe shows a cost.
+  - L5-S4 the kit face grows per operation: B6's D-2 face holds (DD-9); a question for the
+    next kit change, not this EPIC.
+  - L5-S5 the probe imports the private `_fuseki_answering`: evidence code, run once; accepted.
