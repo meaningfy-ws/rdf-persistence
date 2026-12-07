@@ -49,6 +49,8 @@ TOTAL = sum(count for _, _, count in CLASSES)
 DESCRIBE = (
     "A long description of the entry, written for the catalogue, that runs over a few sentences"
 )
+# The words the search guard looks for: in the English description of every fourth entry (search D-8).
+SEARCHED = "desert planet"
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,10 @@ def _body(
     graph.add((root, RDF.type, cls))
     for tag, word in (("en", "Dune Chronicle"), ("de", "Dünen Chronik")):
         graph.add((root, LABEL, Literal(f"{word} {n:04d}", lang=tag)))
-        graph.add((root, DESCRIPTION, Literal(f"{DESCRIBE} number {n} in {tag}", lang=tag)))
+        said = f"{DESCRIBE} number {n} in {tag}"
+        if tag == "en" and n % 4 == 0:
+            said = f"{said}, on a {SEARCHED}"
+        graph.add((root, DESCRIPTION, Literal(said, lang=tag)))
     graph.add((root, CODE, Literal(f"CODE-{n:05d}")))
     for k, slot in enumerate(STRING_SLOTS):
         graph.add((root, slot, Literal(f"value {k} of the entry {n}, a short string")))
@@ -97,8 +102,9 @@ def _body(
     return graph
 
 
-def entries(classes: Classes = CLASSES, tenant: str = TENANT) -> list[Entry]:
-    """The aggregates of ``classes`` (1,226 by default) under ``tenant``, in IRI order within each class."""
+def entries(classes: Classes = CLASSES, tenant: str = TENANT, scale: int = 1) -> list[Entry]:
+    """The aggregates of ``classes`` (1,226 by default) under ``tenant``, ``scale`` times each class count, in IRI order within each class."""
+    classes = tuple((path, cls, count * scale) for path, cls, count in classes)
     roots = _roots(classes, tenant)
     authors = classes[-1][2]
     return [Entry(root, cls, n, _body(root, cls, n, roots, authors)) for root, cls, n in roots]

@@ -2016,8 +2016,11 @@ tests/integration/tenancy/test_tenant_sweep.py::test_removing_with_files_deletes
 tests/integration/tenancy/test_tenant_sweep.py::test_the_sweep_gives_the_worked_examples_outcome_on_real_stores,requirement,rp-tenancy,Orphans inside a live tenant are removed,,high,marker
 tests/perf/store/test_batch_class_reads_cost.py::test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound,capability,rp-service-api,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_lookup_across_every_class_keeps_its_first_median,capability,rp-catalogue,,,medium,marker
+tests/perf/store/test_catalogue_budgets.py::test_a_search_across_every_class_keeps_its_first_median,scenario,rp-catalogue,Search meets its budget,a two-word search on the fixture,high,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_summary_page_of_100_has_a_median_within_300_ms,scenario,rp-catalogue,The reads meet their targets,a page of summaries,high,marker
 tests/perf/store/test_catalogue_budgets.py::test_the_stream_of_all_1226_has_a_median_within_the_budget,scenario,rp-catalogue,The reads meet their targets,the whole class streamed,high,marker
+tests/perf/store/test_catalogue_fixture.py::test_a_quarter_of_the_descriptions_hold_the_searched_words,requirement,rp-catalogue,Search meets its budget,,high,marker
+tests/perf/store/test_catalogue_fixture.py::test_a_scale_of_ten_holds_ten_times_each_class_with_distinct_iris,requirement,rp-catalogue,Search meets its budget,,high,marker
 tests/perf/store/test_dependents_cost.py::test_removing_a_book_of_a_tenant_without_comments_with_and_without_the_drop,capability,rp-discussion,,,medium,marker
 tests/perf/store/test_store_budgets.py::test_a_commit_of_the_default_limit_of_new_books_stays_within_30_s,requirement,rp-aggregate-store,A commit has a size limit and an explicit batch mode,,high,marker
 tests/perf/store/test_store_budgets.py::test_a_keyed_add_stays_under_half_a_second_in_a_tenant_of_a_thousand_books,requirement,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,,high,marker

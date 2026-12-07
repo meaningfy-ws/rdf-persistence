@@ -30,6 +30,11 @@ STREAM_MEDIAN_MS = 1045
 # the text "dun" over the four classes of the fixture, 20 runs after 3 warm-ups.
 LOOKUP_FIRST_MEDIAN_MS = 150.0
 LOOKUP_MEDIAN_MS = 1.5 * LOOKUP_FIRST_MEDIAN_MS
+# The same form for search (search D-8): the lead writes in the first median measured through the
+# route (task 2.3); the guard skips while it is None.
+SEARCH_FIRST_MEDIAN_MS: float | None = None
+SEARCH_MEDIAN_MS = None if SEARCH_FIRST_MEDIAN_MS is None else 1.5 * SEARCH_FIRST_MEDIAN_MS
+SEARCH_TEXT = "desert planet"
 PAGE = 100
 LOOKUP_TEXT = "dun"  # 3 characters; the spike's worst realistic case, over every class
 BOOKS: fx.Classes = (("books", fx.BOOK, fx.TOTAL),)
@@ -158,3 +163,24 @@ async def test_a_lookup_across_every_class_keeps_its_first_median(
 
     timing = await timed(lookup, runs=20, warmups=3, record_property=record_property)
     assert timing.median <= LOOKUP_MEDIAN_MS, f"median {timing.median:.0f} ms of a lookup"
+
+
+@pytest.mark.spec("rp-catalogue", "Search meets its budget", "a two-word search on the fixture")
+@pytest.mark.skipif(
+    SEARCH_MEDIAN_MS is None,
+    reason="SEARCH_FIRST_MEDIAN_MS is unset: the lead writes in the first median measured",
+)
+async def test_a_search_across_every_class_keeps_its_first_median(
+    catalogue: Served, record_property
+):
+    async def search() -> None:
+        answer = await catalogue.http.get(
+            f"{catalogue.tenant}/rp-search?text={SEARCH_TEXT.replace(' ', '%20')}",
+            headers=catalogue.headers,
+        )
+        assert answer.status_code == 200, answer.text
+        assert answer.json()["items"], "the search finds the descriptions that hold the words"
+
+    timing = await timed(search, runs=20, warmups=3, record_property=record_property)
+    assert SEARCH_MEDIAN_MS is not None
+    assert timing.median <= SEARCH_MEDIAN_MS, f"median {timing.median:.0f} ms of a search"

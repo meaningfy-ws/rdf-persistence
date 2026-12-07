@@ -454,3 +454,13 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   `ServiceKit.search`, so two integers cannot be swapped by position. Rejected: no delegate
   (search alone outside the face) and a request model (a LinkML change and `make generate` for one
   call). The owner may overrule.
+- **DD-10 Tasks 2.1 and 2.3 as built** (lead). (1) The route is in a new
+  `api/entrypoints/search_routes.py` (with its `LAYOUT` row), not `catalogue_routes.py`, which it
+  would have taken over the 300-line limit; `kit.py`'s ceiling moves 595 to 603 for the delegate;
+  `SearchPage` joins `route_doc_constants.TOOLKIT_BODIES` so its `$ref` resolves. (2) The one-off
+  measurement's `@manual` scenario is `tests/manual/catalogue_search_timing.feature`, not a
+  scenario in `tests/feature/catalogue_search.feature`: `@manual` here tags whole files under
+  `tests/manual/`, and the feature module binds every scenario of its file, so a step-less one
+  would fail. (3) The probe builds `LookupPlan` and `SearchPlan` as `Lookups.plan` and
+  `Searches.find` do (the catalogue-port probe sent hand-written SPARQL, nothing to copy); magazines
+  and authors get label rows only, as D-8 says.
