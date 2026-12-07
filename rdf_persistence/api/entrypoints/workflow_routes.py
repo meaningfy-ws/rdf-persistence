@@ -12,7 +12,6 @@ from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -21,6 +20,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionRequest,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import READ_IT, Need
 from rdf_persistence.api.entrypoints.negotiation import (
     IF_MATCH,
     accepted_media_type,
@@ -34,6 +34,8 @@ from rdf_persistence.persistence.services.list_request import page_request
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
+# the gate asks read; the edge's roles then decide, inside ``Collaboration.transition`` (DEC-2)
+MOVE = Need(READ_IT.scope, READ_IT.action, extra="; the transition's roles decide")
 TRANSITIONS_REFUSAL = (
     "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
@@ -118,12 +120,13 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     if kit.workflows.for_class(cls.name) is None:
         return
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+    may_move = Depends(gate.need(MOVE, rp_path))
+    may_read = Depends(gate.need(READ_IT, rp_path))
 
     async def transition(
         request: Request,
         caller: VerifiedCaller = as_caller,
-        checked: Authorised = may_read,
+        checked: Authorised = may_move,
     ) -> Response:
         return await api.transition(request, caller, checked)
 
@@ -131,5 +134,5 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
         return await api.transitions(request, checked)
 
     if not declined:
-        docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
-    docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
+        docs.transition(MOVE).add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
+    docs.transitions(READ_IT).add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
