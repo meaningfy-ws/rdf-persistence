@@ -7782,6 +7782,7 @@ tests/unit/tooling/test_system_reach_sessions.py::test_the_entrypoints_open_syst
 tests/unit/tooling/test_timeouts.py::test_each_timeout_rule_has_its_case,scenario,rp-developer-checks,A test cannot hang the checks,a timeout mark where none is allowed,high,marker
 tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_rules,scenario,rp-developer-checks,A test cannot hang the checks,a whole-pipeline test on a loaded runner,medium,marker
 tests/unit/tooling/test_timeouts.py::test_the_timeout_walk_skips_node_modules,requirement,rp-developer-checks,A test cannot hang the checks,,medium,marker
+tests/unit/tooling/test_toy_copy.py::test_a_copy_of_the_toy_drops_node_modules_and_keeps_the_rest_of_web,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_toy_vocabulary.py::test_book_json_is_new_on_each_call,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_trusted_blocks.py::test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus,requirement,rp-access,Access is checked below every surface,,high,marker
