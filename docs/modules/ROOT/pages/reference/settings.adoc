@@ -1,5 +1,5 @@
 = The settings
-:description: The groups of ToolkitSettings with their slots and defaults, and the fields of the IRI policy.
+:description: The groups of ToolkitSettings with their slots and defaults (HTTP timeouts and retries, the token verifier's JWKS key cache, its cooldown and leeway, event stream timings and queue size, and request and commit limits), and the fields of the IRI policy.
 :page-quadrant: reference
 :page-checked: 2026-12-07
 

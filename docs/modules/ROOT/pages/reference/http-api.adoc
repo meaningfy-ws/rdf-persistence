@@ -1,5 +1,5 @@
 = The HTTP API
-:description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
+:description: The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
 :page-checked: 2026-12-07
 

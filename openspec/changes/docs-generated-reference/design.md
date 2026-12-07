@@ -357,3 +357,11 @@ Under the floor (not fixed in this stage):
 - M1: no `llms.txt` description names the token verifier's keys; the reverse-references entry
   names only `Collaboration.referrers`; rule 3 of `for-agents.adoc` does not name the exceptions
   outside the package.
+
+**DD-10: M1 is fixed and re-run** (owner, 2026-12-07). The checker rated M1 partly met: its agent
+answered question 2 from `howto/reverse-references.adoc`, never opening `reference/http-api.adoc`,
+and found the settings page for question 1 by a guess; M1 also ran before the fix pass. The owner
+chose, of three options (fix and re-run; accept as met; re-run only), to fix and re-run: the
+`:description:` of `reference/settings.adoc` names the token verifier's keys and that of
+`reference/http-api.adoc` says the routes table gives each route's need; `llms.txt` is regenerated,
+and a fresh agent re-runs M1 at the stage head after the rebase (`evidence/agent-read.md`).
