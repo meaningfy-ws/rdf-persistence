@@ -107,7 +107,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.3-6 | issuer keys unavailable | 503 `unavailable` |
   | TC-1.3-7 | `GET` the metadata URL | 200 JSON `{resource, authorization_servers, bearer_methods_supported: ["header"]}`, no token needed |
 
-- [ ] 1.4 The catalogue, read group ([D-6](design.md#d-6)), after 1.2, beside 1.3. Tier unit.
+- [x] 1.4 The catalogue, read group ([D-6](design.md#d-6)), after 1.2, beside 1.3. Tier unit.
   Files: `mcp_catalogue.py` (new), `tests/unit/api/test_mcp_catalogue.py` (new, on the toy kit).
   Test first: TC-1.4-1 red.
 
