@@ -103,6 +103,15 @@ before `_store`, `_require_anchor(iri, anchor, reply_to)` runs, in this order, e
 `_store` passes `anchor=anchor` to the `Comment` it builds (`discussion.py:303`). `thread` returns
 it as stored. No check compares the quote or the positions with the current text (DEC-3).
 
+**At 0.2 (2026-12-07, `develop` `031cae35b`).** Since `fine-grained-access` stage 1 (#930) there
+are two reads: `Session.get_graph` is the caller's view (protected slots the caller may not read,
+and the parts only they reach, left out) and `Session.stored_graph` is the toolkit's whole read.
+`_require_commentable` (`discussion.py:245-250`) now reads `stored_graph` and returns nothing; it
+keeps that read for its own check. Step 2 to 4 read **`get_graph(iri)`**, once, and only when an
+anchor is given: an anchor is accepted only on what the caller can read, so the answer (accepted,
+or "holds no text") never tells whether a hidden slot holds text. `_require_commentable` therefore
+does not return its graph. `_store` builds the `Comment` at `discussion.py:286-294`.
+
 ### D-3
 
 **The comment route** (stage 1, after B6's stage 4). B6 generates the comment body in
@@ -112,6 +121,17 @@ imports `rp_discussion`), passed through to `collaboration.comment(..., anchor=)
 the `Comment` as B6 returns it, now with its `anchor`. Task 0.2 reads B6's merged body name and
 route module and fixes the paths of task 1.3; if B6 is not merged, stage 1 ships 1.1, 1.2, 1.4 and
 1.5 and task 1.3 moves to stage 2 (RISK-1).
+
+**At 0.2 (2026-12-07).** B6 is merged through stage 4 (#936). The body is `CommentRequest`
+(`rp_api_entrypoints.yaml:294-307`: `body_value`, `comment_audience`, `comment_references`,
+`replies_to`); the route module is `rdf_persistence/api/entrypoints/thread_routes.py`
+(`ThreadApi.comment`, `:101-135`), whose answer is the comment from the caller's thread or, when
+the audience hides it from its author, a `Comment` rebuilt from the body (`:124-132`): that rebuilt
+answer carries the anchor too. The body is read with `read_model` (plain JSON, Pydantic), not the
+JSON-LD document parse, so #785's refusal of a node's foreign slot and #741's refusal of a
+toolkit-filled slot (both on create and replace bodies) do not reach it; the abstract `Selector` is
+refused by the generated union, as TC-1.3-2 states. B6 stage 5 edits the same schema file
+(`TenantCreate.store`), not this body; it merges first and this stage rebases on it.
 
 ### D-4
 
@@ -152,6 +172,14 @@ the full IRI.
   says so. A mapper built without `expand_iri` (the access store's, `access.py:131`; a library
   user's own) keeps today's behaviour; the user manual says so.
 
+**At 0.2 (2026-12-07).** `UnitOfWork` has moved to
+`rdf_persistence/persistence/services/unit_of_work.py` (`commit` at `:123`, the single and the
+batched paths both start there; the expansion runs before either takes its order).
+`holds_iri_value` is in `rdf_persistence/schema/services/served_structure.py:60`. The kit is
+wired in `api/entrypoints/kit_wiring.py`: `Documents` at `:192`, the `Mapper` at `:205`, so
+`documents.expand_iri` (`api/services/documents.py:301`) is there to pass. Neither module is in
+`library_interface.READING`, so task 1.5 needs no `make generate`.
+
 ### D-6
 
 **The history** (DEC-6; stage 2).
@@ -190,6 +218,14 @@ the full IRI.
   body `HistoryPage` is generated in `rp_api_entrypoints.yaml` beside B6's `ThreadPage`. Keys are
   the slots' JSON names, which the generated context maps to PROV-O (`prov:startedAtTime`,
   `prov:wasAssociatedWith`, `prov:Generation`).
+
+**At 0.2 (2026-12-07; stage 2 is in the pool, D-12).** `Session.activities` is at
+`session.py:280`; `READ_ACTIVITIES` is in `rdf_persistence/persistence/services/outbox.py:23`, so
+`READ_HISTORY` goes there. The `READ` check of a library verb is
+`self._policy.decide(self._caller, self._access, iri, Action.READ)`, as `Discussion.thread` makes
+it (`discussion.py:206`). A surface answer reads `get_graph` (the caller's view, #930); the
+history's activity graphs are records, not the aggregate's slots, so no protected slot is in them.
+Whoever takes stage 2 from the pool re-reads these lines first.
 
 ### D-7
 
@@ -256,6 +292,15 @@ A schema without an extension produces byte-identical shapes (task 3.3's stage r
   `fields` with a `$ref` to the extension's component when the schema has one, else no `fields`
   property is documented and a sent one is refused as above. `GET {member}/comments` dumps each
   comment as its own class (the extension's keys included).
+
+**At 0.2 (2026-12-07; stage 3 is in the pool, D-12).** `Discussion._decode` reads with
+`decode_typed(self._mapper, Comment, v.ANNOTATION, iri, graph)` (`discussion.py:301-304`), the
+same call `_referring` and `judged` go through; `_store` builds `Comment(...)` at `:286` and mints
+at `:275`. The route module is `thread_routes.py`, whose rebuilt answer (`:124-132`) is a second
+place that builds `Comment` by name. #741 now refuses a toolkit-filled value in a create or replace
+body, and #785 a slot the node's class lacks; neither reads `CommentRequest`, but E5 and the
+`fields` check must agree with #785's rule when an extension's slot reaches a JSON-LD body.
+Whoever takes stage 3 from the pool re-reads these lines first.
 
 ### D-10
 
@@ -400,4 +445,58 @@ None: Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, each (a) ([input
 
 ## Delivery decisions
 
-None yet.
+### D-12
+
+**Stages 2 and 3 go to the deferred pool** (the owner, 2026-12-06, on the coordinator's
+recommendation, relayed verbatim (P-0061): "move s2 to the pool, keep s1" and "yes move s3 to the
+pool"). Stage 1 is the only stage delivered now; the EPIC stays open after its merge, its stage 2
+(the history, D-6) and stage 3 (the declared extension, D-7 to D-10) unbuilt, their tasks, specs
+and decisions kept as they are, each with the 0.2 notes above for whoever takes it up. The
+appetite of what is built now is stage 1 of a MEDIUM EPIC; the review set stays MEDIUM's.
+
+### D-13
+
+**#762 joins stage 1** (the owner, 2026-12-06, relayed verbatim: "I agree with your
+recommendations"): a comment can be committed with the aggregate it comments on, in one commit,
+since stage 1 reworks the comment write. One task, 1.7, with its own tests and one scenario in the
+`rp-discussion` delta. Its shape is D-14.
+
+### D-14
+
+**A comment joins the caller's transaction** (#762; the lead's choice, D-11's kind: the developer
+may overrule it). `Discussion.comment` and `Collaboration.comment` gain the keyword
+`transaction: Transaction | None = None`. Without it nothing changes. With it:
+
+1. `transaction` is a transaction of the collaboration's own session, open, else `ValueError`
+   (a programming error, never a client's); `command` given as well is a `ValueError` too: the
+   activity is the transaction's own served command, under which the comment's generation is
+   recorded with the caller's other writes.
+2. The checks run as today and in the same order (the tenant, `ANNOTATE`, the commentable target,
+   text, audience, references, `reply_to` among the stored thread, then the anchor of D-2). The
+   target is either stored or **collected in that transaction** (added or replaced there, not
+   removed): for a collected target, `_require_commentable` and D-2's anchor check read the
+   triples the transaction collected for it, through one new read-only method of `Transaction`
+   (no private field read from `collaboration/`); `_require_present` is not set for a target added
+   in the same transaction (the request writes it). A target neither stored nor collected:
+   `NotFound`, as today.
+3. The comment's graph is collected with `transaction.add_graph` inside the verb's trusted block
+   (`trusted(session, "comment")`), as the own transaction does; nothing is written until the
+   caller's block ends, and a failure there writes neither the aggregate nor the comment.
+4. **At commit the caller's guard judges the comment as any root the caller creates**
+   (`require_commit`, `CREATE` on the tenant): the commit is the caller's, outside the verb's
+   trusted block. A caller joining a comment to its own write therefore needs `ANNOTATE` on the
+   target and `CREATE` in the tenant; one without `CREATE` is refused `Forbidden` and nothing is
+   stored. Accepted: stricter than a comment of its own, never looser; the docstring and the user
+   manual say so.
+5. **A unit of work reaches it** (the issue's consumer commits through `UnitOfWork`, which opens
+   its transaction only inside `commit`): `UnitOfWork.commit` gains the keyword
+   `also: Callable[[Transaction], Awaitable[None]] | None = None`, awaited once inside the commit's
+   transaction after its roots are collected, so whatever it collects (here, comments through
+   `Collaboration.comment(..., transaction=)`) commits with them, all or nothing. `also` with
+   `batches=True` is a `ValueError` (batches are not atomic). The hook is generic: `persistence`
+   imports nothing of `collaboration`.
+
+Rejected: a comment write on `Session` (the audience, reference and anchor checks are
+`Discussion`'s; a second path would split them); a `UnitOfWork.comment` (persistence would import
+collaboration, against the layers); exempting the joined comment from `require_commit` (a new trusted root kind in the ledger, for a
+need that `CREATE` already meets in the issue's case, an import that creates what it comments).

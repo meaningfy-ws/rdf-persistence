@@ -35,6 +35,30 @@ position with the current text.
   | a quote of spaces only | the blank quote |
   | an anchor on a reply | the reply |
 
+### Requirement: A comment may be committed with the aggregate it comments on
+
+`collaboration.comment` SHALL accept an open transaction of the collaboration's session, and a unit
+of work's commit SHALL accept a step that collects further writes in its transaction. Given one,
+the comment SHALL be checked as any comment, on a target that is stored or written in that
+transaction, and SHALL be stored in the same commit as the caller's writes: both or neither. The
+caller's commit SHALL be judged as the caller's own, the comment counting as an aggregate it
+creates.
+
+#### Scenario: a new aggregate and its comment in one commit
+- **GIVEN** a reader who may create aggregates and annotate them
+- **WHEN** they add a book and, in the same commit, comment on it
+- **THEN** the book and the comment are both stored, and the book's thread shows the comment
+
+#### Scenario: the commit fails
+- **GIVEN** a book added and commented on in one commit
+- **WHEN** the commit is refused
+- **THEN** neither the book nor the comment is stored
+
+#### Scenario: a caller who may not create
+- **GIVEN** a reader who may annotate a stored book but not create aggregates
+- **WHEN** they comment on it within their own commit
+- **THEN** the commit is refused as forbidden and no comment is stored
+
 ### Requirement: A declared extension of the comment adds the consumer's slots
 
 When a schema declares a class with `rp_extends: Comment` that passes the generator's extension
