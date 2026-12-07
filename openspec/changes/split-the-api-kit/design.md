@@ -746,6 +746,63 @@ accept.
     `Content-Transfer-Encoding` (base64, quoted-printable) is decoded and accepted; the bound
     holds on the encoded body (`limited_body`) and the decoded file part.
 
+**Stage 5 review, the epic's full review set** (`L1: critical=0 warning=4 suggestion=3`; `L2:
+critical=0 warning=7`; `L3: critical=0 warning=0 suggestion=3`; `L4+L5: critical=0 warning=5
+suggestion=6`; run on `b8596ba58` before the rebase onto develop, while B11 stage 1 was not yet
+merged (P-0024); the second full pass runs after the rebase and this fix pass, T3):
+
+- Accepted for the one fix pass, re-labelled Critical:
+  - F1 (L1 W1): `ServiceKit.write_all` lets in-process code write a `StoredFile` class's
+    `sha256`, `byte_size`, `uploaded_by` with no blob, and delete one without its blob. D-9 says
+    the service alone writes them. Fix: `write_all` refuses an operation on a service-written
+    class, as the transaction route does (`is_service_written`), naming it; a test.
+  - F2 (L2 W2): TC-5.2k and TC-5.2n say "422, nothing stored"; only the parser is tested. Fix: a
+    route test over those inputs asserting 422, no blob and no aggregate.
+  - F3 (L2 W3): `PUT …/content` and `DELETE {member}` require `If-Match`; no test sends none (428)
+    or a stale one (409). A lost update of a file's bytes is data loss. Fix: those cases, with
+    the old bytes and the aggregate unchanged.
+  - F4 (L2 W5): TC-5.3d's "at most 16 MiB held in memory" is unasserted; replacing the spool by
+    `request.body()` would pass. Fix: a test that fails if the restore holds more than the spool.
+  - F5 (L2 W6): the ADDED scenario "a consumer keeps its own file routes" has no test (`make
+    check-map CHANGE=split-the-api-kit` fails on it). Fix: the declined `files` and `tenant-dump`
+    cases of the declined-family test (no route, no operation), marked with the scenario.
+  - F6 (L4 W1): memory per upload is about seven times the file, not RISK-5's three (the joined
+    body, `head + body`, the parser's string copies): about 700 MiB per upload at the default.
+    RISK-5 was accepted on three. Fix: feed the parser the header line and the body without
+    concatenating them, and drop the route's body before the write; then RISK-5's figure is
+    corrected to what is measured.
+  - F7 (L4 W2): `sha256` over up to 100 MiB runs on the event loop (about 0.2 s, every request
+    waits). Fix: compute the size and digest in the thread that parses.
+- Decided by the lead, no code: L2 W7: `write_all`, the fixed sub-path and `aclosing` stay in the
+  CHANGELOG, the docs and their tests; no requirement is added to `specs/` (they serve consumer
+  issues, not the change's routes).
+- Under the floor, not fixed in this stage (a todo each in tasks.md "Open issues" where work
+  remains):
+  - L1 W2: the blob is put before the session's guard decides the class write: D-9's order,
+    RISK-7 (a refused write's blob is deleted, else swept).
+  - L1 W3: concurrent uploads multiply memory: RISK-5 (bounded by the setting; the streaming port
+    is the todo).
+  - L1 S1, L4 W5: the dump's `Content-Disposition` is hand-written from the path's tenant id, and
+    its header constant repeats `file_openapi`'s: one helper in a shared module, a todo.
+  - L1 S2: `lift_fixed_routes` finds the toolkit's routes by `==`, `refuse_shadowed` by `is`; no
+    equal route exists today; a todo.
+  - L1 S3, L3 S2: a lifted consumer route is outside the toolkit's gate (it is the consumer's
+    route) and is moved only when the lifespan runs (idempotent); the how-to says the first in
+    this fix pass's docs if the fixer touches the page, else a todo.
+  - L2 W4: `require_tenant_restorer` also applies the agent ceiling (`modify`), as tenant creation
+    does; the docs name the roles only, and `[]` has no case of its own (`None` has); a todo.
+  - L2 S1 to S4: the 409 branch of a dump during a deletion, a base64 part, the task's file name for
+    TC-5.7a, TC-5.8c's `NotFound` case: untested or misnamed; todos.
+  - L3 S1: `kit_writes` repeats the transaction route's call of `Aggregates.write_all`; a todo.
+  - L3 S3: `kit.py` is at its ceiling 595; the next delegate cuts first the `aggregates_with`
+    docstring to a pointer (D-2's fallback).
+  - L4 W3, W4, S2: the blob delete helper written twice, the family names written several times,
+    `file_limit` beside `kit_wiring._body_limits`; todos.
+  - L4 S1, S3: a cancelled upload after `put` leaves the blob to the sweep (RISK-7); an
+    unstarted dump response leaves its buffer to the garbage collector.
+  - L4 S4 to S6: a keyword dict to leave out `store`, four sessions for a replacement, the
+    `DocumentApi` private members (stage 4's L3 S4 todo).
+
 **Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
 suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
 
