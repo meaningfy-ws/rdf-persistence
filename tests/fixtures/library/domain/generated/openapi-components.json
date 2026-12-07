@@ -190,6 +190,42 @@
       "title": "AggregateRoot",
       "type": "object"
     },
+    "Anchor": {
+      "additionalProperties": false,
+      "description": "The part of the target a comment is about, and the text it selects there.",
+      "properties": {
+        "anchored_property": {
+          "description": "The IRI of the property of the source whose text the selector selects in.",
+          "format": "uri",
+          "type": "string"
+        },
+        "has_selector": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/TextPositionSelector"
+            },
+            {
+              "$ref": "#/components/schemas/TextQuoteSelector"
+            }
+          ],
+          "description": "How to find the selected text; absent when the anchor is the whole source."
+        },
+        "has_source": {
+          "description": "The IRI of the resource the anchor points into, the comment's target.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "has_source"
+      ],
+      "title": "Anchor",
+      "type": "object"
+    },
     "ApproveBook": {
       "additionalProperties": false,
       "description": "The command to approve a book, a workflow transition the toolkit's own handler carries out.",
@@ -1197,6 +1233,10 @@
       "additionalProperties": false,
       "description": "A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.",
       "properties": {
+        "anchor": {
+          "$ref": "#/components/schemas/Anchor",
+          "description": "The part of the target the comment is about; none means the target as a whole."
+        },
         "body_value": {
           "description": "The text of the comment.",
           "type": "string"
@@ -3292,6 +3332,12 @@
       "title": "Scan",
       "type": "object"
     },
+    "Selector": {
+      "additionalProperties": false,
+      "description": "How to find the selected text in the anchored part; a concrete selector says how.",
+      "title": "Selector",
+      "type": "object"
+    },
     "Shelf": {
       "additionalProperties": false,
       "description": "A shelf of the library; an aggregate root that books are placed on, and a collection of the books it names.",
@@ -4133,6 +4179,59 @@
         "label"
       ],
       "title": "Term (write)",
+      "type": "object"
+    },
+    "TextPositionSelector": {
+      "additionalProperties": false,
+      "description": "Selects text by its start and end offsets in the anchored property's value.",
+      "properties": {
+        "end_position": {
+          "description": "The offset after the last selected character, counted from zero.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "start_position": {
+          "description": "The offset of the first selected character, counted from zero.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_position",
+        "end_position"
+      ],
+      "title": "TextPositionSelector",
+      "type": "object"
+    },
+    "TextQuoteSelector": {
+      "additionalProperties": false,
+      "description": "Selects text by quoting it, with the text just before and just after it to tell repeats apart.",
+      "properties": {
+        "exact_text": {
+          "description": "The selected text, exactly as quoted.",
+          "type": "string"
+        },
+        "prefix_text": {
+          "description": "The text just before the selected text.",
+          "type": "string"
+        },
+        "suffix_text": {
+          "description": "The text just after the selected text.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "exact_text"
+      ],
+      "title": "TextQuoteSelector",
       "type": "object"
     },
     "Tracked": {

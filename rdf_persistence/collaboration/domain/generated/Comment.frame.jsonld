@@ -11,5 +11,19 @@
   "contributor": {
     "@embed": "@never",
     "@omitDefault": true
+  },
+  "anchor": {
+    "@embed": "@always",
+    "@omitDefault": true,
+    "@type": "Anchor",
+    "has_selector": {
+      "@embed": "@always",
+      "@omitDefault": true,
+      "@type": [
+        "Selector",
+        "TextQuoteSelector",
+        "TextPositionSelector"
+      ]
+    }
   }
 }

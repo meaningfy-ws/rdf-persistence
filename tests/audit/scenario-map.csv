@@ -3754,6 +3754,11 @@ tests/unit/collaboration/test_aggregate_validators.py::test_the_tenant_root_and_
 tests/unit/collaboration/test_aggregate_validators.py::test_two_rules_reading_one_aggregate_read_the_store_once,requirement,rp-service-api,A consumer rule reads an aggregate its root references,,high,marker
 tests/unit/collaboration/test_aggregate_validators.py::test_what_a_rule_does_to_the_aggregate_it_read_is_not_seen_by_the_next_read,requirement,rp-service-api,A consumer rule reads an aggregate its root references,,high,marker
 tests/unit/collaboration/test_aggregate_validators.py::test_what_is_not_an_aggregate_iri_answers_empty_without_a_query,requirement,rp-service-api,A consumer enforces its own rules on the writes of any root,,high,marker
+tests/unit/collaboration/test_anchor_model.py::test_a_selector_given_as_a_mapping_is_read_as_its_subclass,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_a_selector_is_refused_when_negative_or_abstract,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_an_anchor_with_a_source_only_has_no_selector,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_an_anchored_comment_round_trips_and_its_triples_are_typed,scenario,rp-metamodel,The metamodel holds the Web Annotation anchor,an anchored comment round-trips,high,marker
+tests/unit/collaboration/test_anchor_model.py::test_the_anchored_graph_conforms_to_the_generated_shapes,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_clean_release_leaves_a_span_with_no_error,scenario,rp-observability,The toolkit's own work is traced,a release that leaves nothing,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root,scenario,rp-workflow,Losing read access releases an assignment,a root that keeps conflicting,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_key_conflict_leaves_the_root_without_a_retry,requirement,rp-workflow,Losing read access releases an assignment,,high,marker

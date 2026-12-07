@@ -80,6 +80,14 @@
             "annotate": "http://www.w3.org/ns/odrl/2/annotate"
          }
       },
+      "anchor": {
+         "@type": "@id",
+         "@id": "anchor"
+      },
+      "anchored_property": {
+         "@type": "@id",
+         "@id": "anchoredProperty"
+      },
       "assignable": {
          "@id": "assignable"
       },
@@ -272,6 +280,9 @@
       "email": {
          "@id": "email"
       },
+      "end_position": {
+         "@id": "oa:end"
+      },
       "ended_at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:endedAtTime"
@@ -291,6 +302,9 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "prefixEntry"
+      },
+      "exact_text": {
+         "@id": "oa:exact"
       },
       "expected_version": {
          "@id": "expectedVersion"
@@ -349,6 +363,14 @@
       },
       "has_more": {
          "@id": "hasMore"
+      },
+      "has_selector": {
+         "@type": "@id",
+         "@id": "oa:hasSelector"
+      },
+      "has_source": {
+         "@type": "@id",
+         "@id": "oa:hasSource"
       },
       "has_target": {
          "@type": "@id",
@@ -655,6 +677,9 @@
       "prefix_name": {
          "@id": "prefixName"
       },
+      "prefix_text": {
+         "@id": "oa:prefix"
+      },
       "principal": {
          "@type": "@id",
          "@id": "principal"
@@ -796,6 +821,9 @@
       "sort": {
          "@id": "sort"
       },
+      "start_position": {
+         "@id": "oa:start"
+      },
       "started_at": {
          "@type": "xsd:dateTime",
          "@id": "startedAt"
@@ -814,6 +842,9 @@
       },
       "store": {
          "@id": "store"
+      },
+      "suffix_text": {
+         "@id": "oa:suffix"
       },
       "target_state": {
          "@id": "targetState"
@@ -928,6 +959,9 @@
       },
       "AggregateRoot": {
          "@id": "AggregateRoot"
+      },
+      "Anchor": {
+         "@id": "oa:SpecificResource"
       },
       "Any": {
          "@id": "linkml:Any"
@@ -1160,6 +1194,9 @@
       "SearchPlan": {
          "@id": "SearchPlan"
       },
+      "Selector": {
+         "@id": "oa:Selector"
+      },
       "ServedWorkflowClass": {
          "@id": "ServedWorkflowClass"
       },
@@ -1183,6 +1220,12 @@
       },
       "TenantSweepReport": {
          "@id": "TenantSweepReport"
+      },
+      "TextPositionSelector": {
+         "@id": "oa:TextPositionSelector"
+      },
+      "TextQuoteSelector": {
+         "@id": "oa:TextQuoteSelector"
       },
       "ThreadPage": {
          "@id": "ThreadPage"

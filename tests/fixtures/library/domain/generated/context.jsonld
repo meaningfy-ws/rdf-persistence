@@ -69,6 +69,14 @@
       "algorithm": {
          "@id": "algorithm"
       },
+      "anchor": {
+         "@type": "@id",
+         "@id": "rp:anchor"
+      },
+      "anchored_property": {
+         "@type": "@id",
+         "@id": "rp:anchoredProperty"
+      },
       "assignable": {
          "@id": "rp:assignable"
       },
@@ -166,6 +174,9 @@
       "description": {
          "@id": "dcterms:description"
       },
+      "end_position": {
+         "@id": "oa:end"
+      },
       "ended_at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:endedAtTime"
@@ -186,6 +197,9 @@
       },
       "equals_value": {
          "@id": "rp:equalsValue"
+      },
+      "exact_text": {
+         "@id": "oa:exact"
       },
       "expected_version": {
          "@id": "rp:expectedVersion"
@@ -238,6 +252,14 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "dcterms:hasPart"
+      },
+      "has_selector": {
+         "@type": "@id",
+         "@id": "oa:hasSelector"
+      },
+      "has_source": {
+         "@type": "@id",
+         "@id": "oa:hasSource"
       },
       "has_target": {
          "@type": "@id",
@@ -403,6 +425,9 @@
       "prefix_name": {
          "@id": "rp:prefixName"
       },
+      "prefix_text": {
+         "@id": "oa:prefix"
+      },
       "printed_by": {
          "@type": "@id",
          "@id": "printedBy"
@@ -489,6 +514,9 @@
          "@container": "@set",
          "@id": "rp:slots"
       },
+      "start_position": {
+         "@id": "oa:start"
+      },
       "started_at": {
          "@type": "xsd:dateTime",
          "@id": "rp:startedAt"
@@ -504,6 +532,9 @@
             "active": "https://meaningfy.ws/ns/rdf-persistence#Active",
             "deleting": "https://meaningfy.ws/ns/rdf-persistence#Deleting"
          }
+      },
+      "suffix_text": {
+         "@id": "oa:suffix"
       },
       "target": {
          "@type": "@id",
@@ -622,6 +653,9 @@
       },
       "AggregateRoot": {
          "@id": "rp:AggregateRoot"
+      },
+      "Anchor": {
+         "@id": "oa:SpecificResource"
       },
       "ApproveBook": {
          "@id": "ApproveBook"
@@ -783,6 +817,9 @@
       "Scan": {
          "@id": "Scan"
       },
+      "Selector": {
+         "@id": "oa:Selector"
+      },
       "Shelf": {
          "@id": "Shelf"
       },
@@ -821,6 +858,12 @@
       },
       "Term": {
          "@id": "Term"
+      },
+      "TextPositionSelector": {
+         "@id": "oa:TextPositionSelector"
+      },
+      "TextQuoteSelector": {
+         "@id": "oa:TextQuoteSelector"
       },
       "Tracked": {
          "@id": "rp:Tracked"

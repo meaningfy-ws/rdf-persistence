@@ -1351,6 +1351,18 @@ type alias
 AggregateValidator = Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
 
+[#api-Anchor]
+==== Anchor
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Anchor[]
+
+
+....
+The part of the target a comment is about, and the text it selects there.
+....
+
 [#api-Assignment]
 ==== Assignment
 
@@ -1675,6 +1687,18 @@ Raises:
         or ``dependence``.
 ....
 
+[#api-Selector]
+==== Selector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Selector[]
+
+
+....
+How to find the selected text in the anchored part; a concrete selector says how.
+....
+
 [#api-SessionInvariants]
 ==== SessionInvariants
 
@@ -1737,6 +1761,30 @@ The name of the state with IRI ``iri``, the inverse of ``state_iri``.
 
 Raises:
     ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
+....
+
+[#api-TextPositionSelector]
+==== TextPositionSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
+
+
+....
+Selects text by its start and end offsets in the anchored property's value.
+....
+
+[#api-TextQuoteSelector]
+==== TextQuoteSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
+
+
+....
+Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 ....
 
 [#api-Transition]

@@ -96,10 +96,40 @@ class Comment(Tracked, AggregateRoot):
     replies_to: _Optional[str] = _Field(default=None, title="Replies to", description="The IRI of the comment this one answers.")
     from_state_iri: _Optional[str] = _Field(default=None, title="From state IRI", description="The IRI of the state an aggregate left, on the comment a transition posted and on the transition\u0027s record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI.")
     to_state_iri: _Optional[str] = _Field(default=None, title="To state IRI", description="The IRI of the state an aggregate entered, on the comment a transition posted and on the transition\u0027s record. Defined here beside from_state_iri.")
+    anchor: _Optional[Anchor] = _Field(default=None, title="Anchor", description="The part of the target the comment is about; none means the target as a whole.")
     created: _Optional[datetime ] = _Field(default=None, title="Created", description="The time the graph was first committed.")
     modified: _Optional[datetime ] = _Field(default=None, title="Modified", description="The time the graph was last committed.")
     creator: _Optional[str] = _Field(default=None, title="Creator", description="The principal that first committed the graph.")
     contributor: _Optional[list[str]] = _Field(default=None, title="Contributor", description="A principal that committed a later version of the graph.")
+
+
+class Anchor(ConfiguredBaseModel):
+    "The part of the target a comment is about, and the text it selects there."
+    has_source: str = _Field(default=..., title="Has source", description="The IRI of the resource the anchor points into, the comment\u0027s target.")
+    anchored_property: _Optional[str] = _Field(default=None, title="Anchored property", description="The IRI of the property of the source whose text the selector selects in.")
+    has_selector: _Optional[TextPositionSelector | TextQuoteSelector] = _Field(default=None, title="Has selector", description="How to find the selected text; absent when the anchor is the whole source.")
+
+
+class Selector(ConfiguredBaseModel):
+    "How to find the selected text in the anchored part; a concrete selector says how."
+    pass
+
+
+class TextQuoteSelector(Selector):
+    "Selects text by quoting it, with the text just before and just after it to tell repeats apart."
+    __rp_member__: _ClassVar[bool] = True
+
+    exact_text: str = _Field(default=..., title="Exact text", description="The selected text, exactly as quoted.")
+    prefix_text: _Optional[str] = _Field(default=None, title="Prefix text", description="The text just before the selected text.")
+    suffix_text: _Optional[str] = _Field(default=None, title="Suffix text", description="The text just after the selected text.")
+
+
+class TextPositionSelector(Selector):
+    "Selects text by its start and end offsets in the anchored property\u0027s value."
+    __rp_member__: _ClassVar[bool] = True
+
+    start_position: int = _Field(default=..., title="Start position", description="The offset of the first selected character, counted from zero.", ge=0)
+    end_position: int = _Field(default=..., title="End position", description="The offset after the last selected character, counted from zero.", ge=0)
 
 
 # Model rebuild
@@ -107,3 +137,7 @@ class Comment(Tracked, AggregateRoot):
 PostComment.model_rebuild()
 PostReply.model_rebuild()
 Comment.model_rebuild()
+Anchor.model_rebuild()
+Selector.model_rebuild()
+TextQuoteSelector.model_rebuild()
+TextPositionSelector.model_rebuild()

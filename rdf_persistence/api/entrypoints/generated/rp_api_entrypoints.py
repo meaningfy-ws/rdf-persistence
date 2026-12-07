@@ -54,10 +54,14 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport
 )
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
     Comment,
     Motivation,
     PostComment,
-    PostReply
+    PostReply,
+    Selector,
+    TextPositionSelector,
+    TextQuoteSelector
 )
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
