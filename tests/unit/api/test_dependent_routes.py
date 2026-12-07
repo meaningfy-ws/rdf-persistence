@@ -17,7 +17,6 @@ pytestmark = pytest.mark.spec(
 )
 
 BODY = {"label": "Audit", "description": "An audit."}
-MISSING = "https://example.org/library/audit/missing"
 
 
 class Audits:
@@ -25,12 +24,17 @@ class Audits:
 
     def __init__(self, service: ToyService, http: httpx.AsyncClient) -> None:
         self.http, self.headers = http, service.bearer("ada")
-        self.path = ""
+        self.iris = service.kit.iris
+        self.path = self.tenant = ""
 
     async def set_up(self) -> "Audits":
         made = await self.http.post("/libraries", json=TENANT_BODY, headers=self.headers)
-        self.path = made.headers["location"]
+        self.path, self.tenant = made.headers["location"], made.json()["id"]
         return self
+
+    def missing(self, rp_path: str) -> str:
+        """An IRI the policy mints for this tenant, of no stored aggregate (#884 refuses any other)."""
+        return str(self.iris.mint_aggregate(self.tenant, rp_path.removesuffix("s"), rp_path))
 
     async def post(self, collection: str, **slots: str) -> httpx.Response:
         return await self.http.post(
@@ -73,7 +77,7 @@ async def test_a_result_posted_for_a_missing_audit_is_404_naming_nothing_but_the
 ):
     lib = await audits(service, client)
 
-    refused = await lib.post("audit-results", of_audit=MISSING)
+    refused = await lib.post("audit-results", of_audit=lib.missing("audits"))
 
     assert refused.status_code == 404, refused.text
     assert refused.json()["type"] == f"{PROBLEMS}not-found", "the problem is a not-found"
@@ -143,8 +147,11 @@ async def test_listing_on_the_pointer_returns_that_audits_results_only(service, 
 @pytest.mark.parametrize("collection", ["audit-results", "audit-findings"])
 async def test_a_dependent_class_posted_with_a_missing_whole_is_404(service, client, collection):
     lib = await audits(service, client)
-    slot = {"audit-results": "of_audit", "audit-findings": "of_result"}[collection]
+    slot, whole = {
+        "audit-results": ("of_audit", "audits"),
+        "audit-findings": ("of_result", "audit-results"),
+    }[collection]
 
-    refused = await lib.post(collection, **{slot: MISSING})
+    refused = await lib.post(collection, **{slot: lib.missing(whole)})
 
     assert refused.status_code == 404, f"{collection}: {refused.text}"

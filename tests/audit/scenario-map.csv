@@ -2491,16 +2491,19 @@ tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_chapter_cannot_take_the_iri_of_its_own_graph,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_chapter_cannot_take_the_iri_of_something_that_is_not_a_part,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
+tests/unit/api/test_iri_policy_adversarial.py::test_a_create_whose_reference_names_no_aggregate_of_its_tenant_is_refused,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_loaded_graph_an_aggregate_dropped_is_free_for_another,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_loaded_graph_of_a_removed_aggregate_is_free_for_another,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_loaded_graph_the_policy_would_not_mint_is_refused_and_nothing_is_sent,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_new_chapter_typed_as_a_root_class_is_refused,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_new_chapter_with_two_types_is_refused_not_minted_under_a_guess,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
+tests/unit/api/test_iri_policy_adversarial.py::test_a_reference_to_an_aggregate_of_the_same_tenant_is_stored,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_may_not_move_a_part_between_aggregates_by_naming_it_in_both,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_naming_a_part_of_another_tenant_is_refused,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_naming_the_stored_part_of_a_deleted_aggregate_is_refused,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_that_drops_a_part_then_another_replace_cannot_take_it_back_by_name,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_that_names_no_loaded_graphs_keeps_the_registered_ones,requirement,rp-aggregate-store,An aggregate's loaded graphs can be listed,,medium,marker
+tests/unit/api/test_iri_policy_adversarial.py::test_a_replace_whose_reference_names_an_aggregate_of_another_tenant_is_refused,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_an_aggregate_iri_with_a_tail_is_refused_before_the_store,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_naming_the_same_loaded_graph_twice_is_not_an_error_and_registers_it_once,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,medium,marker
 tests/unit/api/test_iri_policy_adversarial.py::test_rebinding_twice_does_not_stack_and_does_not_reach_back,capability,rp-iri-policy,,,medium,marker
@@ -3347,6 +3350,7 @@ tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_put_cannot_
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_put_of_a_body_read_before_a_transition_is_a_409,requirement,rp-workflow,The toolkit owns the current state of an aggregate under a workflow,,high,marker
 tests/unit/api/test_write_all.py::test_a_commit_conflict_names_the_operation_it_lists,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
 tests/unit/api/test_write_all.py::test_a_create_a_replace_and_a_delete_are_stored_in_one_commit,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
+tests/unit/api/test_write_all.py::test_a_reference_to_another_tenants_aggregate_is_refused_in_a_transaction,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_write_all.py::test_a_replace_of_another_class_is_not_found_and_stores_nothing,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_write_all.py::test_a_transformer_refusal_in_the_second_write_names_it_and_stores_nothing,requirement,rp-service-api,A consumer derives slots on the generic writes,,medium,marker
 tests/unit/api/test_write_all.py::test_a_write_lacking_a_field_is_refused_and_stores_nothing,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker

@@ -15,6 +15,7 @@ from rdflib import Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services.stored_parts import StoredParts
+from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY, SHAPES_FILE, TYPE_KEY
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services import jsonld
@@ -23,10 +24,14 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.schema.services.schema_structure import (
+    AGGREGATE_ROOT,
+    database_of,
     family,
+    holds_iri,
     holds_lang_string,
     holds_owned_part,
     is_internal,
+    is_tenant_root,
     json_name,
 )
 from rdf_persistence.schema.services.served_structure import internal_predicates
@@ -62,6 +67,35 @@ def part_predicates(
                 predicate = URIRef(view.get_uri(slot, expand=True))
                 parts.setdefault(predicate, set()).update(family_iris[str(slot.range)])
     return parts
+
+
+def _holds_tenant_reference(view: SchemaView, slot: SlotDefinition) -> bool:
+    """True when the slot's values are IRIs of aggregates (abstract ranges included) or of the tenant root, in the tenant databases.
+
+    A slot ranging over an application class is not one: tenant data may refer to it (application-data §6).
+    """
+    if slot.range not in view.all_classes() or not holds_iri(view, slot):
+        return False
+    target = view.get_class(str(slot.range))
+    is_root = AGGREGATE_ROOT in view.class_ancestors(target.name) or is_tenant_root(target)
+    return is_root and database_of(view, target) == DatabaseKind.TENANT
+
+
+def reference_predicates(
+    view: SchemaView, slots: dict[str, dict[str, SlotDefinition]]
+) -> dict[Node, dict[Node, str]]:
+    """By class IRI, the predicates of its slots that refer to a tenant aggregate, and their JSON names (#884).
+
+    A reference to an application aggregate is not here: tenant data may refer to one (application-data §6).
+    """
+    return {
+        class_iri(view, cls): {
+            URIRef(view.get_uri(slot, expand=True)): key
+            for key, slot in slots[str(name)].items()
+            if not is_internal(slot) and _holds_tenant_reference(view, slot)
+        }
+        for name, cls in view.all_classes().items()
+    }
 
 
 def _slots_of(view: SchemaView) -> dict[str, dict[str, SlotDefinition]]:
@@ -104,6 +138,7 @@ class DocumentScope:
     family: dict[str, set[URIRef]]
     internal: dict[Node, str]
     parts: dict[Node, set[URIRef]]
+    references: dict[Node, dict[Node, str]]
     terms: TermMap
     stored: StoredParts
 
@@ -141,6 +176,7 @@ class DocumentScope:
             family=family_iris,
             internal=internal_predicates(view),
             parts=part_predicates(view, slots, family_iris),
+            references=reference_predicates(view, slots),
             terms=jsonld.term_map(context),
             stored=StoredParts(view),
         )

@@ -16,6 +16,7 @@ from rdf_persistence.api.services.document_render import Renderer
 from rdf_persistence.api.services.document_scope import PLAIN_ID, DocumentScope
 from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
+from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
@@ -71,7 +72,19 @@ class BodyParser:
                 its IRI and has no ``rdf:type`` that is an owned class of the schema.
         """
         graph, named, _ = await self._parsed(data, media_type, cls, iri, creating, tenant)
+        self._require_own_references(graph, tenant)
         return graph, named
+
+    def _require_own_references(self, graph: Graph, tenant: str) -> None:
+        """Every value of a slot that refers to a tenant aggregate names an aggregate of ``tenant`` (#884)."""
+        references, iris = self._scope.references, self._scope.iris
+        for subject, kind in graph.subject_objects(RDF.type):
+            for predicate, key in references.get(kind, {}).items():
+                for value in graph.objects(subject, predicate):
+                    if not iris.is_aggregate(tenant, str(value)):
+                        raise InvalidBody(
+                            f"{key} names {value}, which is no aggregate of this tenant"
+                        )
 
     async def _parsed(
         self,

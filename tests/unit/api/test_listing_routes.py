@@ -7,8 +7,10 @@ change the store, so each gets a shelf of its own.
 import httpx
 import pytest
 
-from rdf_persistence import Page
+from rdf_persistence import Page, UnitOfWork
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
+from tests.fixtures.library.domain.generated.books import Book
+from tests.toy import toy_mapper
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem, principal_of
 from tests.unit.api.listing_shelf import Shelf
 
@@ -165,10 +167,20 @@ async def test_a_status_value_that_is_not_an_iri_is_a_bad_query(shelf) -> None:
     "an undeclared prefix round-trips",
 )
 async def test_a_reference_filter_matches_an_undeclared_prefix_as_written(shelf) -> None:
-    """TC-3b: `foo:bar` stored as an IRI is listed and counted by the same text (DEC-5)."""
-    body = {**DUNE_BODY, "label": "Sequel", "sequel_of": "foo:bar"}
-    created = await shelf.http.post(shelf.path, json=body, headers=shelf.headers())
-    assert created.status_code == 201, created.text
+    """TC-3b: `foo:bar` stored as an IRI is listed and counted by the same text (DEC-5).
+
+    A body may no longer name it (#884: a reference names an aggregate of the tenant), so it is
+    stored through a session, as data written before that rule holds it.
+    """
+    kit = shelf.service.kit
+    iri = str(kit.iris.mint_aggregate(shelf.tenant_iri, "book", "books"))
+    book = Book.model_validate(
+        {"id": iri, "label": "Sequel", "description": "d", "sequel_of": "foo:bar"}
+    )
+    async with kit.session(shelf.tenant_iri, principal_of("ada")) as session:
+        work = UnitOfWork(session, toy_mapper())
+        work.add(book)
+        await work.commit()
     page = Page.model_validate((await shelf.page_of("sequel_of=foo:bar")).json())
     assert [i["label"] for i in page.items] == ["Sequel"], (
         "the book is listed by the text as written"

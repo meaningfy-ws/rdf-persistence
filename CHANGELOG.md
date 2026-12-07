@@ -62,6 +62,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (were `_filter`, `_contains`); `openapi_components.listed_refusals` (was `_listed`),
   `refusal_components`, `inline_property_refs`, `without_item_schemas`, `accepting_refusals`.
 
+### Fixed
+- A create or replace whose reference slot names an aggregate of another tenant, or no aggregate,
+  is refused as 422 `invalid-body` naming the slot; nothing is stored (#884). A reference to an
+  application aggregate is not checked. An aggregate that already stores such a reference must
+  drop it at its next replace.
+
 ## [0.36.0] - 2026-12-06
 
 ### Added

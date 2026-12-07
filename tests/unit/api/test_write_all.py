@@ -182,6 +182,25 @@ async def test_an_invalid_body_in_the_second_write_names_its_index(documents: Do
     assert world.marks[-1] == 1, "the refusal names the second write"
 
 
+async def test_a_reference_to_another_tenants_aggregate_is_refused_in_a_transaction(  # #884
+    documents: Documents,
+) -> None:
+    world = World(documents)
+    await world.open()
+    before = await world.snapshot()
+    foreign = str(DEFAULT_IRIS.mint_aggregate("https://example.org/tenants/t2", "shelf", "shelves"))
+    book = PlannedWrite(
+        planned_method=WriteMethod.POST,
+        planned_rp_path="books",
+        planned_body=json.dumps({"label": "Dune", "description": "A planet.", "shelf": foreign}),
+    )
+
+    with pytest.raises(InvalidBody, match="shelf"):
+        await world.write_all([book])
+
+    assert same(before, await world.snapshot()), "nothing was stored"
+
+
 @pytest.mark.spec(
     "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
 )
