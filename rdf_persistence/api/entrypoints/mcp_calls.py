@@ -7,9 +7,9 @@ to ``CALLS`` and nothing else.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import partial
-from typing import cast
+from typing import Protocol, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from mcp.types import CallToolResult, TextContent
@@ -33,10 +33,16 @@ from rdf_persistence.api.entrypoints.problems import (
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import NotFound, RuleRefusal, StoredDataInvalid
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 
 
-async def served_class_of(kit: ServiceKit, session: Session, iri: str) -> ClassDefinition:
+class HeadReader(Protocol):
+    """What ``served_class_of`` asks of a checked session: the heads of the aggregates at some IRIs."""
+
+    async def heads(self, iris: Sequence[str]) -> list[AggregateHead]: ...
+
+
+async def served_class_of(kit: ServiceKit, session: HeadReader, iri: str) -> ClassDefinition:
     """The served class of the aggregate at ``iri``, from the types its graph's head records.
 
     Raises:

@@ -161,7 +161,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.6-15 | `install_mcp` with a `JwksTokenVerifier` whose `audience` is the REST one; `resource` `https://toy.example/assistant` with `mcp.path` `/mcp` | `ValueError` naming the audience; `ValueError` naming both paths |
   | TC-1.6-16 | a verifier with no `audience` attribute, not `kit.verifier` | accepted (identity check only, RISK-4) |
 
-- [ ] 1.7 The reach ([D-1](design.md#d-1), [DEC-11](proposal.md#key-decisions)), after 1.6. Tier unit. Files: `.importlinter`
+- [x] 1.7 The reach ([D-1](design.md#d-1), [DEC-11](proposal.md#key-decisions)), after 1.6. Tier unit. Files: `.importlinter`
   (`mcp-only-in-mcp-modules`, `mcp-modules-reach`), `tests/unit/api/test_mcp_reach.py` (new: an
   `ast-grep`-style scan of the `mcp_*` modules). Test first: a planted module calling
   `kit.session(` red.

@@ -571,6 +571,38 @@ ignore_imports =
     rdf_persistence.api.entrypoints.assignee_routes -> rdf_persistence.api.entrypoints.document_api
     rdf_persistence.api.entrypoints.file_routes -> rdf_persistence.api.entrypoints.document_api
 
+; mcp-surface D-1, DEC-11: the SDK is imported by three MCP modules; the four reach stores only through
+; the kit. Direct imports only; a module's generated adapters models are allowed, as for any entrypoint.
+[importlinter:contract:mcp-only-in-mcp-modules]
+name = nothing imports the mcp SDK but the MCP server, catalogue and calls modules (mcp-surface D-1)
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    rdf_persistence
+forbidden_modules =
+    mcp
+ignore_imports =
+    rdf_persistence.api.entrypoints.mcp_server -> mcp
+    rdf_persistence.api.entrypoints.mcp_catalogue -> mcp
+    rdf_persistence.api.entrypoints.mcp_calls -> mcp
+
+[importlinter:contract:mcp-modules-reach]
+name = the MCP modules import no adapters, tenancy service or session module (mcp-surface D-1, DEC-11)
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    rdf_persistence.api.entrypoints.mcp_edge
+    rdf_persistence.api.entrypoints.mcp_catalogue
+    rdf_persistence.api.entrypoints.mcp_calls
+    rdf_persistence.api.entrypoints.mcp_server
+forbidden_modules =
+    rdf_persistence.*.adapters
+    rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.persistence.services.session
+ignore_imports =
+    rdf_persistence.api.entrypoints.mcp_catalogue -> rdf_persistence.access.adapters.generated.**
+    rdf_persistence.api.entrypoints.mcp_calls -> rdf_persistence.access.adapters.generated.**
+
 ; split-the-api-kit D-4, DD-20: a route module reaches the library through the kit and `api/services`;
 ; direct imports only (the kit itself imports these services).
 [importlinter:contract:toolkit-route-modules]
