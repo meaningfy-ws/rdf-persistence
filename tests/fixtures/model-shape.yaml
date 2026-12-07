@@ -114,6 +114,49 @@
     required: true
     multivalued: false
     range: uri
+- class_name: AggregatePage
+  slots:
+  - name: items
+    required: false
+    multivalued: true
+    range: Any
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
+- class_name: AggregateRead
+  slots:
+  - name: aggregate_actions
+    required: false
+    multivalued: true
+    range: Action
+    alias: allowed_actions
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+  - name: document
+    required: true
+    multivalued: false
+    range: Any
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_version
+    required: true
+    multivalued: false
+    range: string
+    alias: version
 - class_name: AggregateRoot
   slots: []
 - class_name: ApproveBook
@@ -592,6 +635,35 @@
     required: false
     multivalued: false
     range: string
+- class_name: ClassArguments
+  slots:
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+- class_name: ClassDescription
+  slots:
+  - name: body_schema
+    required: true
+    multivalued: false
+    range: Any
+  - name: class_description
+    required: false
+    multivalued: false
+    range: string
+    alias: description
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+  - name: workflow_states
+    required: false
+    multivalued: true
+    range: string
+  - name: writable
+    required: true
+    multivalued: false
+    range: boolean
 - class_name: CollectionPage
   slots:
   - name: collections
@@ -779,6 +851,38 @@
     multivalued: false
     range: string
     alias: text
+- class_name: CreateArguments
+  slots:
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+  - name: document
+    required: true
+    multivalued: false
+    range: Any
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+- class_name: DeleteArguments
+  slots:
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_version
+    required: true
+    multivalued: false
+    range: string
+    alias: version
 - class_name: DeleteFile
   slots:
   - name: ended_at_time
@@ -809,6 +913,13 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: Deleted
+  slots:
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
 - class_name: DependenceLink
   slots:
   - name: part_classes
@@ -1264,6 +1375,30 @@
     required: false
     multivalued: false
     range: string
+- class_name: ListArguments
+  slots:
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+  - name: limit
+    required: false
+    multivalued: false
+    range: integer
+  - name: list_query
+    required: false
+    multivalued: true
+    range: QueryParameter
+    alias: query
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+  - name: offset
+    required: false
+    multivalued: false
+    range: integer
 - class_name: ListCursor
   slots:
   - name: cursor_fingerprint
@@ -1416,6 +1551,26 @@
     required: false
     multivalued: false
     range: datetime
+- class_name: LookupArguments
+  slots:
+  - name: class_names
+    required: false
+    multivalued: true
+    range: string
+  - name: limit
+    required: false
+    multivalued: false
+    range: integer
+  - name: lookup_text
+    required: true
+    multivalued: false
+    range: string
+    alias: text
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
 - class_name: LookupItem
   slots:
   - name: label
@@ -1648,6 +1803,31 @@
     range: string
   - name: where_pattern
     required: false
+    multivalued: false
+    range: string
+- class_name: MoveArguments
+  slots:
+  - name: comment
+    required: false
+    multivalued: false
+    range: string
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_version
+    required: true
+    multivalued: false
+    range: string
+    alias: version
+  - name: target_state
+    required: true
     multivalued: false
     range: string
 - class_name: Note
@@ -2060,6 +2240,22 @@
     required: true
     multivalued: false
     range: uri
+- class_name: ProtectedResourceMetadata
+  slots:
+  - name: bearer_methods_supported
+    required: false
+    multivalued: true
+    range: string
+  - name: metadata_authorization_servers
+    required: true
+    multivalued: true
+    range: uri
+    alias: authorization_servers
+  - name: metadata_resource
+    required: true
+    multivalued: false
+    range: uri
+    alias: resource
 - class_name: Provenanced
   slots:
   - name: generated_at_time
@@ -2078,6 +2274,30 @@
     required: false
     multivalued: false
     range: Activity
+- class_name: QueryParameter
+  slots:
+  - name: parameter_name
+    required: true
+    multivalued: false
+    range: string
+    alias: name
+  - name: parameter_value
+    required: true
+    multivalued: false
+    range: string
+    alias: value
+- class_name: ReadArguments
+  slots:
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
 - class_name: ReferenceCollection
   slots:
   - name: has_part
@@ -2220,6 +2440,27 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: ReplaceArguments
+  slots:
+  - name: document
+    required: true
+    multivalued: false
+    range: Any
+  - name: mcp_tenant
+    required: true
+    multivalued: false
+    range: string
+    alias: tenant
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_version
+    required: true
+    multivalued: false
+    range: string
+    alias: version
 - class_name: Review
   slots:
   - name: contributor
@@ -2899,6 +3140,16 @@
     required: true
     multivalued: false
     range: string
+- class_name: TenantPageArguments
+  slots:
+  - name: limit
+    required: false
+    multivalued: false
+    range: integer
+  - name: offset
+    required: false
+    multivalued: false
+    range: integer
 - class_name: TenantSummary
   slots:
   - name: allowed_actions

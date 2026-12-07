@@ -30,7 +30,7 @@ pytestmark = pytest.mark.spec(
 
 A2 = principal_of("a2")
 CEILINGS = {**READ_ONLY, A2: [Action.READ, Action.MODIFY]}
-ERROR_LOGGER = "rdf_persistence.api.entrypoints.mcp"
+ERROR_LOGGER = "rdf_persistence.api.entrypoints.mcp_server"
 
 
 def caller(who: str, agent: str = MCP_AGENT) -> VerifiedCaller:

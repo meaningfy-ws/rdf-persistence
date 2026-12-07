@@ -599,6 +599,7 @@ PYTEST_FROM_ENVIRONMENT = (
     "MAKELEVEL",
     "GROUP",
     "STORE_DURATIONS",
+    "MAXFAIL",  # check-all exports it to its lanes, and so to this test's make
 )
 QUEUED_PYTEST = "uv run python -m rdf_persistence_test_control.run_queue -- pytest"
 PLAIN_PYTEST = "uv run pytest"

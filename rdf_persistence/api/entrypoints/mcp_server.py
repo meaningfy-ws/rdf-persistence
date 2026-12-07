@@ -18,6 +18,8 @@ from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.mcp_edge import McpEdge, metadata_endpoint, metadata_url
 from rdf_persistence.api.entrypoints.service import require_same_principals
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 
 if TYPE_CHECKING:  # the SDK is an extra: its names are read by the type checker only
     from mcp.server import Server
@@ -27,13 +29,11 @@ if TYPE_CHECKING:  # the SDK is an extra: its names are read by the type checker
 MISSING_EXTRA = (
     "install_mcp needs the MCP SDK; install the extra: pip install 'rdf-persistence[mcp]'"
 )
-LOGGER_NAME = "rdf_persistence.api.entrypoints.mcp"
 SERVER_NAME = "rdf-persistence"
-UNEXPECTED = "unexpected failure in an MCP tool call"
 INTERNAL = "internal error"
 HTTP_METHODS = ("GET", "POST")
 
-log = logging.getLogger(LOGGER_NAME)
+log = logging.getLogger(__name__)
 
 
 def install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> None:
@@ -205,8 +205,11 @@ def _server_of(kit: ServiceKit, catalogue: "Catalogue") -> "Server":
             return await answer(ctx, params)
         except MCPError:
             raise
-        except Exception:
-            log.exception(UNEXPECTED)
+        except Exception as error:
+            log.exception(
+                "unexpected failure in an MCP tool call",
+                extra=log_extra(LogContext(step="mcp-call", error_type=error_type(error))),
+            )
             raise MCPError(INTERNAL_ERROR, INTERNAL) from None
 
     return Server(SERVER_NAME, on_list_tools=on_list_tools, on_call_tool=on_call_tool)

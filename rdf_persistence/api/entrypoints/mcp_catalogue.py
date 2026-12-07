@@ -9,8 +9,7 @@ group; a later group adds rows to ``TOOLS`` and nothing else.
 from collections.abc import Awaitable, Callable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
-from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from mcp import MCPError
 from mcp.types import INVALID_PARAMS, Tool, ToolAnnotations
@@ -50,12 +49,10 @@ ARRAY = "array"
 FIRST_SENTENCE_END = ". "
 
 
-class Group(StrEnum):
-    """A set of tools one setting switches on (DEC-6)."""
-
-    READ = "read"
-    WRITE = "write"
-    DELETE = "delete"
+type Group = Literal["read", "write", "delete"]  # a set of tools one setting switches on (DEC-6)
+READ: Group = "read"
+WRITE: Group = "write"
+DELETE: Group = "delete"
 
 
 @dataclass(frozen=True)
@@ -72,14 +69,14 @@ class ToolRow:
 TOOLS: tuple[ToolRow, ...] = (
     ToolRow(
         LIST_TENANTS,
-        Group.READ,
+        READ,
         TenantPageArguments,
         Page,
         "List the tenants the caller may read, one page at a time.",
     ),
     ToolRow(
         DESCRIBE_CLASS,
-        Group.READ,
+        READ,
         ClassArguments,
         ClassDescription,
         "Describe a served class: its description, whether it is writable, its workflow states "
@@ -87,21 +84,21 @@ TOOLS: tuple[ToolRow, ...] = (
     ),
     ToolRow(
         LIST_AGGREGATES,
-        Group.READ,
+        READ,
         ListArguments,
         AggregatePage,
         "List the aggregates of one class in a tenant that the caller may read, one page at a time.",
     ),
     ToolRow(
         READ_AGGREGATE,
-        Group.READ,
+        READ,
         ReadArguments,
         AggregateRead,
         "Read one aggregate by its IRI, with its version and the actions the caller may take on it.",
     ),
     ToolRow(
         LOOKUP,
-        Group.READ,
+        READ,
         LookupArguments,
         Page,
         "Find aggregates in a tenant by text in their labels, optionally limited to some classes.",
@@ -119,9 +116,9 @@ def _first_sentence(text: str) -> str:
 def _groups_on(settings: McpSettings) -> frozenset[Group]:
     """The groups the settings switch on: the read group always."""
     return frozenset(
-        {Group.READ}
-        | ({Group.WRITE} if settings.allow_writes else set())
-        | ({Group.DELETE} if settings.allow_deletes else set())
+        {READ}
+        | ({WRITE} if settings.allow_writes else set())
+        | ({DELETE} if settings.allow_deletes else set())
     )
 
 
@@ -150,13 +147,13 @@ def _input_schema(row: ToolRow, served: Mapping[str, str]) -> dict[str, Any]:
 def _annotations(group: Group) -> ToolAnnotations:
     """Read tools are read-only; a write tool changes without destroying; every tool is closed-world."""
     match group:
-        case Group.READ:
+        case "read":
             return ToolAnnotations(read_only_hint=True, open_world_hint=False)
-        case Group.WRITE:
+        case "write":
             return ToolAnnotations(
                 read_only_hint=False, destructive_hint=False, open_world_hint=False
             )
-        case Group.DELETE:
+        case "delete":
             return ToolAnnotations(
                 read_only_hint=False, destructive_hint=True, open_world_hint=False
             )
