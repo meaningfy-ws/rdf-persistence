@@ -206,6 +206,19 @@ SERVICE_KIT_FACE = {
         "async method",
         (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "'default'")),
     ),
+    "search": (
+        "async method",
+        (
+            SELF,
+            ("tenant", P, REQ),
+            ("caller", P, REQ),
+            ("text", P, REQ),
+            ("types", P, "None"),
+            ("lang", K, "None"),
+            ("limit", K, "20"),
+            ("offset", K, "0"),
+        ),
+    ),
     "session": ("method", (SELF, ("tenant", P, REQ), ("principal", P, REQ))),
     "set_grants": (
         "async method",

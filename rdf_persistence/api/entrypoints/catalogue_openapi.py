@@ -17,13 +17,21 @@ from rdf_persistence.api.entrypoints.catalogue_routes import (
     LOOKUP_TEXT,
     LOOKUP_TYPE,
 )
+from rdf_persistence.api.entrypoints.search_routes import (
+    SEARCH_LANG,
+    SEARCH_LIMIT,
+    SEARCH_OFFSET,
+    SEARCH_TEXT,
+    SEARCH_TYPE,
+)
 from rdf_persistence.api.services.components import JsonSchema
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, MAX_TEXT
+from rdf_persistence.api.services.search import MAX_WORDS, SEARCH_WINDOW
 from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
 from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
-from rdf_persistence.persistence.services.list_request import STAMPS
+from rdf_persistence.persistence.services.list_request import PAGE, STAMPS
 from rdf_persistence.schema.services.schema_structure import (
     family_kinds,
     family_listable_slots,
@@ -165,20 +173,21 @@ def stream_media(cls: ClassDefinition) -> dict[str, MediaType]:
     }
 
 
+def _query(name: str, schema: Schema, description: str, *, required: bool = False) -> Parameter:
+    return Parameter.model_validate(
+        {
+            "name": name,
+            "in": ParameterInType.query,
+            "required": required,
+            DESCRIPTION: description,
+            "schema": schema,
+        }
+    )
+
+
 def lookup_parameters() -> list[Parameter]:
     """The query parameters of the lookup route: ``text``, the repeatable ``type`` and ``limit`` (D-14)."""
-
-    def query(name: str, schema: Schema, description: str, *, required: bool = False) -> Parameter:
-        return Parameter.model_validate(
-            {
-                "name": name,
-                "in": ParameterInType.query,
-                "required": required,
-                DESCRIPTION: description,
-                "schema": schema,
-            }
-        )
-
+    query = _query
     return [
         query(
             LOOKUP_TEXT,
@@ -203,6 +212,45 @@ def lookup_parameters() -> list[Parameter]:
 def lookup_media() -> dict[str, MediaType]:
     """The answer of the lookup: JSON only, a ``LookupPage`` of items with their identity, type, path and label."""
     return {JSON: MediaType(schema=Schema.model_validate({REF: f"{SCHEMA_REFERENCES}LookupPage"}))}
+
+
+def search_parameters() -> list[Parameter]:
+    """The query parameters of the search route: ``text``, the repeatable ``type``, ``lang``, ``limit`` and ``offset`` (search D-6)."""
+    return [
+        _query(
+            SEARCH_TEXT,
+            Schema(type="string", minLength=1, maxLength=MAX_TEXT),
+            f"The words to find, at most {MAX_WORDS} distinct: each must be contained, in any case, in a "
+            "label or a slot marked for search of the aggregate.",
+            required=True,
+        ),
+        _query(
+            SEARCH_TYPE,
+            Schema(type="array", items=Schema(type="string")),
+            "Search only the aggregates of this `rp_path`. May be repeated.",
+        ),
+        _query(
+            SEARCH_LANG,
+            Schema(type="string"),
+            "A language tag such as `en` or `en-GB`: read only the values in it (or a sub-tag) "
+            "and the untagged ones.",
+        ),
+        _query(
+            SEARCH_LIMIT,
+            Schema(type="integer", minimum=1, maximum=PAGE, default=DEFAULT_LIMIT),
+            "The most items answered.",
+        ),
+        _query(
+            SEARCH_OFFSET,
+            Schema(type="integer", minimum=0, default=0),
+            f"The matches to skip; `offset + limit` is at most {SEARCH_WINDOW:,}.",
+        ),
+    ]
+
+
+def search_media() -> dict[str, MediaType]:
+    """The answer of the search: JSON only, a ``SearchPage`` of items and the ``next_offset`` when more follows."""
+    return {JSON: MediaType(schema=Schema.model_validate({REF: f"{SCHEMA_REFERENCES}SearchPage"}))}
 
 
 def summary_schemas(

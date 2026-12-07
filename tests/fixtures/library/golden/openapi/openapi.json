@@ -2809,6 +2809,191 @@
         ]
       }
     },
+    "/libraries/{t}/rp-search": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Search aggregates across types by the words of a text",
+        "operationId": "rp_search_libraries__t__rp_search_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The words to find, at most 8 distinct: each must be contained, in any case, in a label or a slot marked for search of the aggregate.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "name": "text",
+            "in": "query"
+          },
+          {
+            "description": "Search only the aggregates of this `rp_path`. May be repeated.",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "description": "A language tag such as `en` or `en-GB`: read only the values in it (or a sub-tag) and the untagged ones.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "name": "lang",
+            "in": "query"
+          },
+          {
+            "description": "The most items answered.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200.0,
+              "minimum": 1.0,
+              "default": 20
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The matches to skip; `offset + limit` is at most 1,000.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0.0,
+              "default": 0
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/books": {
       "get": {
         "tags": [
@@ -34430,6 +34615,33 @@
             "description": "The cursor of the page that follows; absent on the last page."
           }
         }
+      },
+      "SearchPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            },
+            "type": "array",
+            "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries."
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 1.0,
+            "description": "The offset of the page that follows; absent on the last page."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "SearchPage",
+        "description": "The aggregates a search found, best match first; it counts nothing."
       },
       "ServedWorkflowClass": {
         "properties": {

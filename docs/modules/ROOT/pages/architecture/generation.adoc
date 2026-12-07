@@ -1,7 +1,7 @@
 = Model to code: the generation workflow
 :description: How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
 :page-quadrant: explanation
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 An application using rdf-persistence writes its domain once, in LinkML. A deterministic, build-time
 toolchain turns it into domain classes and shapes; at run time the toolkit reads the same schema to
@@ -67,6 +67,7 @@ PD-8a). Any other slot whose range is a class refers to another aggregate root, 
 |`rp_unlabelled` (class annotation) |An owned value class whose instances need no label of their own.
 |`rp_summary` (slot annotation) |`true` on a slot, or in a class's `slot_usage`, that a summary of the class carries; a subclass inherits it (`summary_slots` in `served_structure.py`). A class that marks none has its identifier (shown as `iri`) and its label slots (`slot_uri` `skos:prefLabel` or `rdfs:label`). The slot must be one the class's listing takes and not named `iri`, `type`, `rp_path`, `id` or `label` (a label slot may be `label`); generation refuses it otherwise. The annotations of a `slot_usage` are merged over the slot's own: a key the usage gives overrides the slot's, and every other key stays (`merge_slot_usage_annotations` in `schema.py`), so a slot marked `owned` stays owned.
 |`rp_lookup` (slot annotation) |`true` on a text or language-string slot that the class's lookup matches besides its label slots (`lookup_slots`); a mark adds and never replaces. The identifier is always matched exactly and is never marked; generation refuses a slot the listing does not take or one of another range.
+|`rp_search` (slot annotation) |`true` on a text or language-string slot, or in a class's `slot_usage`, that the class's search reads besides its lookup slots (`search_slots`); a subclass inherits it. Generation refuses it on the identifier, an owned part, a slot the listing does not take, or a slot that is neither text nor a language string.
 |`Principal` |A reference to a user account in the identity provider, by IRI only.
 |`Activity`, `Generation`, `Invalidation`, `Add`, `Replace`, `Remove` |The record of a use case that changed the store (`rp_provenance`, PROV-O). An `Activity` has a start, an end, a principal, and the `generations` and `invalidations` it caused. `Generation` and `Invalidation` name the entity versions an activity produced or ended; `Add`, `Replace` and `Remove` are the three kinds of change to an aggregate. An activity is no aggregate root: the toolkit stores it in the tenant's provenance graph. A consumer's use-case activity descends from `Activity` and lives in a sibling module `<domain>_activities.yaml`; see xref:howto/event-driven.adoc[the event-driven how-to].
 |`toolkit_filled` (slot annotation) |The toolkit sets the slot of an activity's record (who, when, which versions). A caller's value is refused: a command's (`_refuse_filled`) and a body's, even on a root that is an activity (`refuse_toolkit_filled`).

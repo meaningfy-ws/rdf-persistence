@@ -40,6 +40,13 @@ def test_a_word_stays_inside_its_literal(word: str) -> None:
     assert str(term(Literal(word))) in text, "the word is there only as an escaped literal"
 
 
+@pytest.mark.parametrize("tag", ['en") } #', "en\\", "en$limit", "en\nx"])
+def test_a_language_stays_inside_its_literal(tag: str) -> None:
+    text = search_query(REGISTRY, plan("desert", lang=tag))
+    prepareQuery(text)  # parses: no tag ends its string
+    assert str(term(Literal(tag))) in text, "the tag is there only as an escaped literal"
+
+
 @pytest.mark.parametrize(
     ("search", "present", "absent"),
     [

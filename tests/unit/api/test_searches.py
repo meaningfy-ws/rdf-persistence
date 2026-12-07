@@ -15,6 +15,7 @@ from tests.toy_service import DUNE_BODY
 pytestmark = pytest.mark.spec("rp-catalogue", "Search finds aggregates by the words in their text")
 
 FINDS = "Search finds aggregates by the words in their text"
+ROUTE = "The router serves a search across types"
 HIDES = "Search leaves out what the caller may not read"
 
 
@@ -74,7 +75,7 @@ def test_words_are_the_distinct_white_space_separated_words_in_text_order() -> N
     )
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.spec("rp-service-api", ROUTE)
 @pytest.mark.parametrize(
     ("text", "accepted"),
     [
@@ -97,7 +98,7 @@ async def test_a_text_is_one_to_200_characters_of_at_most_8_distinct_words(
             await searched(scene, text)
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.spec("rp-service-api", ROUTE, "a window too deep")
 @pytest.mark.parametrize(
     ("limit", "offset", "accepted"),
     [(0, 0, False), (201, 0, False), (20, -1, False), (20, 990, False), (20, 980, True)],
@@ -113,7 +114,7 @@ async def test_a_page_is_one_to_200_items_within_the_first_1000(
             await searched(scene, "atlas", limit=limit, offset=offset)
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "a language narrows the values read")
+@pytest.mark.spec("rp-service-api", ROUTE, "not a language tag")
 @pytest.mark.parametrize(
     ("lang", "accepted"),
     [("en_GB", False), ("e n", False), ("e", False), ("abcdefghi", False)]
@@ -127,7 +128,7 @@ async def test_a_language_is_a_tag(scene, lang, accepted) -> None:
             await searched(scene, "atlas", lang=lang)
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.spec("rp-service-api", ROUTE)
 async def test_a_type_that_is_no_served_path_is_refused_naming_it(scene) -> None:
     with pytest.raises(BadQuery, match="nosuch"):
         await searched(scene, "atlas", ["nosuch"])

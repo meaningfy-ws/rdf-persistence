@@ -77,6 +77,7 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match` |`modify` on the tenant
 | |`DELETE` |remove it, with `If-Match`; 204 |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |the aggregates of any served type whose IRI, label or `rp_lookup` slot matches `text`, best first, as a `LookupPage`, JSON only (xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]) |`read` on the tenant
+|`{prefix}/{tenant_segment}/{t}/rp-search` |`GET` |the aggregates of any served type holding every word of `text` in their label, `rp_lookup` or `rp_search` slots, best first, a page by `offset` with `next_offset` and no total, as a `SearchPage`, JSON only (xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text]) |`read` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
 |`{prefix}/shapes.ttl` |`GET` |the generated SHACL shapes the service validates with, as Turtle |nothing

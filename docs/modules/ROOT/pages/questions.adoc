@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -320,6 +320,12 @@ Add `fields=` to a listing for summaries, repeat `id=` for up to 50 IRIs, page b
 ask `Accept: application/x-ndjson` for every match, and call `rp-lookup?text=…` to find
 aggregates of any type by text. See
 xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing].
+
+*How do I let users search by words in text?*::
+Mark the slots to search `rp_search` (label and `rp_lookup` slots are searched too) and call
+`rp-search?text=…`: it finds aggregates of any type holding every word, best first, a page at a
+time by `next_offset`, with no total. Use lookup for a picker, search for words anywhere in text.
+See xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text].
 
 *My schema changed and I have stored data: what do I do?*::
 Set a new quoted `version:` in the root schema and run `make generate`: `rp-generate` drafts a

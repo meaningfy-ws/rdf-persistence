@@ -152,7 +152,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
 
 Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
-- [ ] 2.1 The kit and the route ([D-6](design.md#d-6); DEC-9, DEC-11). Layer: entrypoints.
+- [x] 2.1 The kit and the route ([D-6](design.md#d-6); DEC-9, DEC-11). Layer: entrypoints.
   Files: `api/entrypoints/kit.py` (`ServiceKit.search`, `ServiceKit.searches`),
   `api/entrypoints/catalogue_routes.py` (`add_search_route`, `SEARCH_ROUTE`, `_search_asked`, the
   page handler),
@@ -178,14 +178,16 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   | TC-2.1-9 | the same words in another tenant only | nothing answered |
   | TC-2.1-10 | a book's description replaced over REST by "The desert planet", the `PUT` answered; at once `rp-search?text=desert%20planet` | the book is answered (spec "a search right after a write") |
 
-- [ ] 2.2 The docs ([D-2](design.md#d-2), [D-5](design.md#d-5), [D-6](design.md#d-6); DEC-4,
+  As built: the route in `search_routes.py`, mounted in `route_assembly.py`, `TenantOpenApi`
+  in `tenant_openapi.py`, no `ServiceKit.searches` ([DD-8](design.md#delivery-decisions) to DD-10).
+- [x] 2.2 The docs ([D-2](design.md#d-2), [D-5](design.md#d-5), [D-6](design.md#d-6); DEC-4,
   DEC-8, DEC-11), after 2.1, beside 2.3. Files:
   `docs/modules/ROOT/pages/howto/summaries-lookup-and-streams.adoc` (a section "Search by words",
   when to use lookup and when search, the `rp_search` mark, `lang`, paging, cost; RISK-5),
   `reference/http-api.adoc` (the route row), `architecture/generation.adoc` (the `rp_search` row
   beside `rp_lookup`, `:67`), `questions.adoc` ("How do I let users search by words in text?").
   Check: `make check-docs` by the checker.
-- [ ] 2.3 The perf guard and the probe ([D-8](design.md#d-8), DEC-12), after 2.1, beside 2.2.
+- [x] 2.3 The perf guard and the probe ([D-8](design.md#d-8), DEC-12), after 2.1, beside 2.2.
   Files: `tests/perf/store/catalogue_fixture.py` (every fourth entry's description holds "desert
   planet"; `entries()` takes a scale factor, default 1), `tests/perf/store/test_catalogue_budgets.py`
   (`test_a_search_across_every_class_keeps_its_first_median`, `SEARCH_FIRST_MEDIAN_MS`),
@@ -234,18 +236,31 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   homes; tell B6's lead before its stage 2 brief.
 - [ ] Case folding beyond ASCII and accented Latin on Fuseki against rdflib (RISK-2): if a
   disagreement is reported.
-- [ ] Re-map the three input-rule tests of `tests/unit/api/test_searches.py` (text and word
+- [x] Re-map the three input-rule tests of `tests/unit/api/test_searches.py` (text and word
   count, the type refusal, the limit and offset ranges) from "paged within the window" to the
   rp-service-api scenarios "a window too deep" and "not a language tag", in task 2.1. Why: the map
   should say paging is proven by paging tests (DD-7 F-1.3).
 - [ ] One rows builder shared by `Lookups` and `Searches`, and a public `labels_key(rows)` in
   `lookup_query.py` in place of the private `_key` and `_label` imports, when B6 moves lookup (lookup
   is a no-go here). Why: `Searches._iri` and `_rows` repeat lookup's, and `search_query.py` reaches
-  into lookup's private helpers (DD-4 (1), DD-7 F-1.5, F-1.6).
+  into lookup's private helpers (DD-4 (1), DD-7 F-1.5, F-1.6). With it, `search_query` takes the
+  registry terms from `registry_terms` (DD-11 L5-W1).
+- [ ] The ASCII-digits check for `limit` in `catalogue_routes._lookup_asked`, as search's
+  `search_routes._DIGITS` does (search's done in stage 2, DD-12), with route cases `limit=1_0`,
+  `limit=+5`. Why: Python's `int` reads them as numbers where 400 is meant; lookup is a no-go of
+  this EPIC, so it waits for the next change to lookup (DD-11 L1-W1, L2-S1).
+- [ ] `minimum_cardinality: 1` on `SearchPlan.search_words` (`make generate`) and one line in
+  `Catalogue.search`'s docstring. Why: an empty word list sent to the port writes a malformed query
+  or answers every root of the types; only `Searches` refuses it today (DD-11 L3-W1).
+- [x] The OpenAPI descriptions of `search_parameters` from `MAX_WORDS` and `SEARCH_WINDOW`, not
+  literal 8 and 1,000. Why: they drift when a limit changes (DD-11 L4-W1).
+- [x] A `search_query` case with a hostile `search_language` (`en") } #`), with the next query
+  change. Why: only the service's `LANG_TAG` is tested against it; the query layer should hold on
+  its own (DD-11 L1-S1).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [ ] 2.4 · [ ] 3.1
 
 ## Verification
 
