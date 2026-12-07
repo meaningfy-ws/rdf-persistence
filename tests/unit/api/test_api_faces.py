@@ -241,7 +241,14 @@ DOCUMENT_API_FACE = {
 }
 
 BUILD_ROUTER_FACE = {
-    "build_router": ("method", (("kit", P, REQ), ("declined_moves", P, "frozenset()"))),
+    "build_router": (
+        "method",
+        (
+            ("kit", P, REQ),
+            ("declined_moves", P, "frozenset()"),
+            ("declined_routes", P, "frozenset()"),
+        ),
+    ),
 }
 
 INSTALL_OPENAPI_FACE = {
@@ -260,6 +267,7 @@ INSTALL_SERVICE_FACE = {
             ("toolkit", K, "None"),
             ("refusal_problems", K, "()"),
             ("declined_moves", K, "()"),
+            ("declined_routes", K, "()"),
         ),
     ),
 }

@@ -1,0 +1,176 @@
+= Serve the collaboration routes
+:description: Which routes the service mounts for the comments and the assignees of an aggregate, what each takes and answers, and how a consumer declines a family of them to serve its own.
+:page-quadrant: how-to
+:page-checked: 2026-12-06
+
+_Which routes does the service serve for comments and assignees? What do they take and answer?
+How do I decline one and serve my own?_
+
+`install_service` mounts, beside the generic routes of each aggregate, routes for the comments on
+it and for its assignees. This guide lists them and shows how to decline a family of them. It
+assumes the service of xref:howto/serve.adoc[Serve the application]. The comments themselves, who
+sees them and the library calls behind the routes are in xref:howto/discussion.adoc[Comment on a
+resource without editing it]; the assignees are in xref:howto/workflow.adoc#assign-the-work[Assign
+the work]. The running example is the toy library, served at `/libraries/{t}/books/{aggregate_id}`;
+below, `{member}` is such a path of one aggregate, after the mount prefix if you give one.
+
+Every route here asks for a bearer token (`401` without a valid one) and answers its refusals as
+problem responses (xref:reference/http-api.adoc[HTTP API]). A caller who can see nothing of the
+aggregate gets `404`, as for a read.
+
+== Comments
+
+The comment routes are mounted on every served class when the schema imports the module
+`rp_discussion`; without it there are none, and their paths answer `404`.
+
+=== List the comments
+
+`GET {member}/comments` needs `read` on the aggregate and answers `200` with a `ThreadPage`, JSON
+only:
+
+[source,json]
+----
+{"comments": [ ... ], "total": 3, "limit": 50, "offset": 0}
+----
+
+* `comments` are the `Comment` models the caller may see, oldest first: a comment whose audience
+  names no role the caller holds is left out, as `collab.thread` leaves it out
+  (xref:howto/discussion.adoc#read-a-thread[Read a thread]).
+* `total` counts every comment the caller sees, not only those of the page.
+* The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`400` |The query holds anything other than `limit` and `offset`, or a value out of range.
+|`403` |The caller may see the aggregate but not read it.
+|`404` |The caller sees nothing of the aggregate, nothing is stored at the IRI, or the IRI holds an aggregate of another class.
+|===
+
+=== Post a comment
+
+`POST {member}/comments` needs `annotate` on the aggregate. The check comes before the body is
+read, so a caller without `annotate` gets `403` whatever it sends. The body is a `CommentRequest`:
+
+[source,http]
+----
+POST /libraries/L/books/B/comments
+Content-Type: application/json
+
+{"body_value": "Check the dates", "comment_audience": ["librarian"]}
+----
+
+[cols="1,3",options="header"]
+|===
+|Field |What it holds
+|`body_value` |The text; required, not blank.
+|`comment_audience` |The names of the roles that may see the comment; left out, everyone who may read the aggregate sees it.
+|`comment_references` |The IRIs of other aggregates of the tenant the comment points at.
+|`replies_to` |For a reply, the IRI of the comment it answers, in the thread as the caller sees it.
+|===
+
+The route stores the comment as `collab.comment` does
+(xref:howto/discussion.adoc#post-a-comment[Post a comment]) and answers `201` with the `Comment`
+and a `Location` of `{member}/comments`. The aggregate itself is not written: its `ETag` does not
+change, and the request needs no `If-Match`. An author outside the comment's audience still gets
+the comment in the answer, as sent, though its own `GET` will not list it.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`403` |The caller may see the aggregate but not annotate it.
+|`404` |The caller sees nothing of the aggregate, nothing is stored at the IRI, the IRI holds an aggregate of another class, or `replies_to` is not in the thread as the caller sees it.
+|`409` |The aggregate was deleted while the comment was being posted.
+|`413` |The body is larger than `max_body_bytes`.
+|`415` |The body is not JSON.
+|`422` |The body is not a `CommentRequest`, the text is blank, an audience role is not defined, or a reference is not the IRI of an aggregate of the tenant.
+|===
+
+A refused comment stores nothing.
+
+== Assignees
+
+The assignee routes are mounted on a class whose workflow is assignable
+(xref:howto/workflow.adoc#assign-the-work[Assign the work]); on a class under a workflow that is not
+assignable only the history is mounted, and on a class under no workflow neither.
+
+=== Replace the assignees
+
+`PUT {member}/assignees` makes the body's principals the whole set of assignees, with the `ETag`
+you read in `If-Match`:
+
+[source,http]
+----
+PUT /libraries/L/books/B/assignees
+If-Match: "v3"
+Content-Type: application/json
+
+{"assigned_to": ["https://idp.example.org/users/rita"]}
+----
+
+* The body is an `AssigneesRequest`: `assigned_to`, the principals' IRIs, required. Only an empty
+  list (`"assigned_to": []`) clears the set; a body without `assigned_to` is refused with `422`.
+* The route asks only `read` on the aggregate; then the assignment decides who may change the set,
+  exactly as `collab.assign` does: a caller who may modify the aggregate, an assignee dropping
+  itself, or the holder of a role on a transition that leaves the aggregate's state, taking the
+  work (xref:howto/workflow.adoc#make-the-assignment[Make the assignment]).
+* It answers `200` with the aggregate as a read gives it (`Accept` as for a read) and its new
+  `ETag`.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`403` |The caller may not change the set as asked, or may see the aggregate but not read it.
+|`404` |The caller sees nothing of the aggregate, or nothing of the route's class is stored at the IRI.
+|`406` |`Accept` names no form the aggregate has.
+|`409` |The `If-Match` version is stale.
+|`413` |The body is larger than `max_body_bytes`.
+|`415` |The body is not JSON.
+|`422` |The body is not an `AssigneesRequest`, a principal is not an absolute IRI, or an added principal may not read the aggregate.
+|`428` |`If-Match` is missing.
+|===
+
+A refused assignment stores nothing.
+
+=== List the changes of the assignees
+
+`GET {member}/assignments` needs `read` on the aggregate and answers `200` with an
+`AssignmentPage`, JSON only:
+
+[source,json]
+----
+{"assignments": [ ... ], "total": 2, "limit": 50, "offset": 0}
+----
+
+Each item is an `Assignment`, oldest first, as `collab.assignments` returns it
+(xref:howto/workflow.adoc#read-the-assignments[Read the assignments]). The paging and its `400`
+are those of the comments above.
+
+[#decline]
+== Decline a family
+
+When your service must serve one of these routes itself (a check of its own before an assignment,
+say), decline the toolkit's *family* of routes and mount your own on the same path:
+
+[source,python]
+----
+kit = install_service(app, ..., declined_routes={"assignees"})
+
+@app.put("/libraries/{t}/books/{book_id}/assignees")
+async def assign_book(...):
+    ...    # your checks, then collab.assign as in Give a resource a workflow
+----
+
+* `declined_routes` takes family names: `comments`, `assignees`, `files` and `tenant-dump`. Any
+  other name stops `install_service` with `ValueError`, naming it, before anything is created.
+* A declined family has no route and no operation in the OpenAPI document, on every class:
+  `comments` takes both comment routes, `assignees` takes both `PUT …/assignees` and
+  `GET …/assignments`. Serve the history too if your clients need it. A path no route of yours
+  serves answers `404`.
+* Forget to decline, and the service does not start: a route added after `install_service` that
+  repeats a method and path the toolkit serves stops the start with `ValueError`, naming both
+  paths and the family to put in `declined_routes`. Parameter names do not matter: `{book_id}`
+  repeats `{aggregate_id}`. The check runs when the app starts, as for a declined move
+  (xref:howto/workflow.adoc#own-move[Keep your own move]), and the same limits hold: an app never
+  started is not checked, and a route registered *before* `install_service` is not refused but
+  answers instead of the toolkit's.

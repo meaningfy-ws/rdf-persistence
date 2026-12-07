@@ -72,6 +72,7 @@ relies on (xref:reference/capabilities.adoc[Capabilities]).
 |xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface] |rp-access
 |xref:howto/discussion.adoc[Comment on a resource without editing it] |rp-discussion
 |xref:howto/workflow.adoc[Give a resource a workflow] |rp-workflow
+|xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes] |rp-service-api
 |xref:howto/event-driven.adoc[React to changes with commands and observers] |rp-messages, rp-events
 |xref:howto/prefix-registry.adoc[Keep a tenant's prefixes] |rp-prefix-registry
 |===

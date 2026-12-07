@@ -85,6 +85,11 @@
          "@type": "@id",
          "@id": "ODRL:assignee"
       },
+      "assignments": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "assignments"
+      },
       "at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
@@ -162,6 +167,11 @@
       },
       "comment_required": {
          "@id": "commentRequired"
+      },
+      "comments": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "comments"
       },
       "id": "@id",
       "datatype": {
@@ -839,8 +849,14 @@
       "Any": {
          "@id": "linkml:Any"
       },
+      "AssigneesRequest": {
+         "@id": "AssigneesRequest"
+      },
       "Assignment": {
          "@id": "Assignment"
+      },
+      "AssignmentPage": {
+         "@id": "AssignmentPage"
       },
       "Authorised": {
          "@id": "Authorised"
@@ -856,6 +872,9 @@
       },
       "Comment": {
          "@id": "oa:Annotation"
+      },
+      "CommentRequest": {
+         "@id": "CommentRequest"
       },
       "CommitChange": {
          "@id": "CommitChange"
@@ -1036,6 +1055,9 @@
       },
       "TenantSweepReport": {
          "@id": "TenantSweepReport"
+      },
+      "ThreadPage": {
+         "@id": "ThreadPage"
       },
       "Tracked": {
          "@id": "Tracked"

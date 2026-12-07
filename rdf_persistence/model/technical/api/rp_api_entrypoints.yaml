@@ -291,6 +291,73 @@ classes:
       offset:
         required: true
 
+  CommentRequest:
+    title: Comment request
+    description: >-
+      The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it
+      points to and, for a reply, the comment it answers.
+    class_uri: rp:CommentRequest
+    slots:
+      - body_value
+      - comment_audience
+      - comment_references
+      - replies_to
+    slot_usage:
+      body_value:
+        required: true
+
+  ThreadPage:
+    title: Thread page
+    description: One page of the comments on an aggregate, oldest first.
+    class_uri: rp:ThreadPage
+    slots:
+      - comments
+      - total
+      - limit
+      - offset
+    slot_usage:
+      comments:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
+  AssigneesRequest:
+    title: Assignees request
+    description: >-
+      The body that replaces the assignees of an aggregate: the principals it is assigned to; an
+      empty list clears them, a body without the list is refused.
+    class_uri: rp:AssigneesRequest
+    slots:
+      - assigned_to
+    slot_usage:
+      assigned_to:
+        required: true
+
+  AssignmentPage:
+    title: Assignment page
+    description: One page of the changes of the assignees of an aggregate, oldest first.
+    class_uri: rp:AssignmentPage
+    slots:
+      - assignments
+      - total
+      - limit
+      - offset
+    slot_usage:
+      assignments:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
   WriteOperation:
     title: Write operation
     description: >-
@@ -534,6 +601,18 @@ slots:
     description: The recorded moves of the aggregate on this page, oldest first.
     slot_uri: rp:transitions
     range: Transition
+    multivalued: true
+  comments:
+    title: Comments
+    description: The comments on the aggregate on this page, oldest first.
+    slot_uri: rp:comments
+    range: Comment
+    multivalued: true
+  assignments:
+    title: Assignments
+    description: The changes of the aggregate's assignees on this page, oldest first.
+    slot_uri: rp:assignments
+    range: Assignment
     multivalued: true
   collections:
     title: Collections

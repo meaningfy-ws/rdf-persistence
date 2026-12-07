@@ -5,23 +5,46 @@ between the router and the routes cannot return (split-the-api-kit D-3).
 """
 
 import json
+import re
+from collections.abc import Iterable, Iterator, Sequence
 from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Response
+from fastapi.routing import iter_route_contexts
+from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
 from rdf_persistence.api.entrypoints.catalogue_routes import add_lookup_route
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
+from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
+from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.schema.services.schema_structure import stored_file_class
 
 CONTEXT_ROUTE = "context"
+
+COMMENTS = "comments"
+FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
+"""The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
+
+_GROUP_NAME = re.compile(r"\(\?P<\w+>")
+
+
+def checked_families(declined_routes: Iterable[str]) -> frozenset[str]:
+    """The declined families as a set; a name outside ``FAMILIES`` raises ``ValueError`` naming it."""
+    declined = frozenset(declined_routes)
+    if unknown := sorted(declined - FAMILIES):
+        raise ValueError(
+            f"declined_routes names {unknown[0]}, which is none of {', '.join(sorted(FAMILIES))}"
+        )
+    return declined
 
 
 class JsonLdResponse(Response):
@@ -48,11 +71,17 @@ def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
     )
 
 
-def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) -> APIRouter:
+def build_router(
+    kit: ServiceKit,
+    declined_moves: frozenset[str] = frozenset(),
+    declined_routes: frozenset[str] = frozenset(),
+) -> APIRouter:
     """The router of the service: the context, the tenant routes, and the routes of each aggregate type.
 
     ``declined_moves`` are the served root classes under a workflow whose move ``POST`` is not
-    mounted; a name that is none of them raises ``ValueError``.
+    mounted; a name that is none of them raises ``ValueError``. ``declined_routes`` are the families
+    of ``FAMILIES`` the consumer serves itself (checked by ``checked_families``); each family is
+    mounted unless declined.
     """
     movable = {
         cls.name
@@ -75,6 +104,8 @@ def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) 
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())
     has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
+    # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
+    discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
     for rp_path, cls in kit.documents.aggregates.items():
         add_aggregate_routes(
             router,
@@ -85,5 +116,51 @@ def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) 
             stored_file=stored_file,
             has_collections=has_collections,
             declined_moves=declined_moves,
+            declined_routes=declined_routes,
         )
+        if discussed:
+            api = DocumentApi(kit, cls, cascades=cls.name in collections)
+            member = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}/{{aggregate_id}}"
+            add_thread_routes(router, gate, api, member, rp_path)
     return router
+
+
+# the last path segment of a route of each declinable family; a family's task adds its own
+_FAMILY_SEGMENTS = {
+    "comments": "comments",
+    "assignees": "assignees",
+    "assignments": "assignees",
+    "dump": "tenant-dump",
+    "restore": "tenant-dump",
+}
+
+
+def _route_keys(routes: Sequence[BaseRoute]) -> Iterator[tuple[tuple[str, str], str]]:
+    """``((method, compiled path), full path)`` of each route of ``routes``, mounts and routes with no method left out."""
+    for context in iter_route_contexts(routes):
+        if context.path is None or context.methods is None:
+            continue
+        pattern = _GROUP_NAME.sub("(", compile_path(context.path)[0].pattern)
+        for method in sorted(context.methods):
+            yield (method, pattern), context.path
+
+
+def _decline_hint(method: str, toolkit_path: str) -> str:
+    """How to serve a route of one's own on a toolkit route's path: the keyword that declines it, if there is one."""
+    if method == HTTPMethod.POST and toolkit_path.endswith("/transitions"):
+        return "; decline it with declined_moves"
+    if family := _FAMILY_SEGMENTS.get(toolkit_path.rsplit("/", 1)[-1]):
+        return f"; decline it with declined_routes ({family!r})"
+    return ""
+
+
+def refuse_shadowed(routes: Sequence[BaseRoute], ours: Sequence[BaseRoute]) -> None:
+    """Refuse a route after the toolkit's whose method and path repeat one of the toolkit's: it is never reached (DEC-3, DEC-4)."""
+    last = next(i for i, route in enumerate(routes) if route is ours[-1])
+    mine = dict(_route_keys(ours))
+    for key, path in _route_keys(routes[last + 1 :]):
+        if key in mine:
+            raise ValueError(
+                f"{key[0]} {path} repeats {mine[key]}, which the toolkit serves; "
+                f"a route added after install_service is never reached{_decline_hint(key[0], mine[key])}"
+            )

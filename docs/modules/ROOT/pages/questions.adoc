@@ -349,6 +349,13 @@ xref:howto/workflow.adoc[Give a resource a workflow]. To check more than the wor
 move, decline the generic move for the class and serve your own route:
 xref:howto/workflow.adoc#own-move[Keep your own move].
 
+*Which routes does the service serve for comments and assignees, and how do I decline one?*::
+`GET` and `POST …/{aggregate_id}/comments` when the schema imports `rp_discussion`;
+`GET …/assignments` on a class under a workflow, and `PUT …/assignees` when that workflow is
+assignable. To serve one of
+your own on the same path, name its family in `install_service(..., declined_routes={...})`. See
+xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].
+
 *Why does my delete take comments with it, and not the history?*::
 A comment is an aggregate about one aggregate, so every delete through the kit drops the comments
 on it in the same request; a transition is an activity in the provenance graph, kept when its

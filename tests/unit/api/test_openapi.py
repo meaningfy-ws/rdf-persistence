@@ -53,6 +53,8 @@ LIST = {200, 400, 401, 403, 404, 406, 503}
 CREATE = {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}
 REPLACE = {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503}
 DELETE = {204, 401, 403, 404, 409, 428, 503}
+THREAD = {200, 400, 401, 403, 404, 503}  # split-the-api-kit D-7: no negotiation, a bad query
+COMMENT_POSTED = {201, 401, 403, 404, 409, 413, 415, 422, 503}
 BATCH = {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}  # PD-14: the write kinds of a batch
 
 
@@ -76,6 +78,8 @@ def aggregate_routes(
         (member, "get", READ),
         (f"{member}/referrers", "get", LIST),
         (f"{member}/collections", "get", LIST),
+        (f"{member}/comments", "get", THREAD),
+        (f"{member}/comments", "post", COMMENT_POSTED),
     ]
     removal = DELETE_OF_A_COLLECTION if collects else DELETE_OF_A_WHOLE if whole else DELETE
     writes = [(collection, "post", CREATE), (member, "put", REPLACE), (member, "delete", removal)]
@@ -115,6 +119,8 @@ ROUTES = [
         REPLACE,
     ),  # the one class under a workflow
     (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
+    # under a workflow that is not assignable: the history, no put (split-the-api-kit D-7)
+    (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),
@@ -735,6 +741,28 @@ def test_the_history_operation_pages_the_transition_records_of_a_book_only(docum
     assert others == [], "no other class has a history or a move (no class under no workflow)"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's thread")
+def test_the_thread_operations_name_their_bodies_and_answers(document) -> None:  # D-7, D-8
+    path = f"{TENANT}/books/{{aggregate_id}}/comments"
+    listing, posting = operation(document, path, "get"), operation(document, path, "post")
+    assert {p["name"] for p in listing["parameters"] if p["in"] == "query"} == {
+        "limit",
+        "offset",
+    }, "the listing takes only the paging"
+    assert schema_of(listing["responses"]["200"]["content"][JSON]) == {
+        "$ref": f"{COMPONENT}ThreadPage"
+    }, "the answer is a thread page"
+    assert schema_of(posting["requestBody"]["content"][JSON]) == {
+        "$ref": f"{COMPONENT}CommentRequest"
+    }, "the body is a comment request"
+    created = posting["responses"]["201"]
+    assert schema_of(created["content"][JSON]) == {"$ref": f"{COMPONENT}Comment"}, "the comment"
+    assert "Location" in created["headers"], "the thread is named in Location"
+    assert {"ThreadPage", "CommentRequest", "Comment"} <= set(document["components"]["schemas"]), (
+        "the bodies are components"
+    )
+
+
 @pytest.mark.spec("rp-service-api", "A collection is deleted with its members on request")
 @pytest.mark.parametrize(
     ("rp_path", "cascades"),
@@ -1206,7 +1234,9 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
         for path, methods in document["paths"].items()
         if method in methods
         and methods[method].get("tags") == [tag]
-        and not path.endswith("/transitions")  # a move is no generic write
+        and not path.endswith(
+            ("/transitions", "/comments")
+        )  # a move and a comment are no generic write
     ]
     assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
     return found[0], method

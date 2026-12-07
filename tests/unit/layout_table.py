@@ -232,6 +232,7 @@ LAYOUT: tuple[Move, ...] = (
             "double_values",  # split-the-api-kit D-1
             "part_settling",  # split-the-api-kit D-1
             "plain_bodies",  # split-the-api-kit D-1
+            "paging",  # split-the-api-kit DD-20
         ),
     ),
     *_rows(
@@ -274,9 +275,11 @@ LAYOUT: tuple[Move, ...] = (
             "document_api",  # split-the-api-kit D-3
             "reach_api",  # split-the-api-kit D-3
             "workflow_routes",  # split-the-api-kit D-3
+            "thread_routes",  # split-the-api-kit D-7
             "aggregate_routes",  # split-the-api-kit D-3
             "tenant_routes",  # split-the-api-kit D-3
             "transaction_routes",  # split-the-api-kit D-3
+            "assignee_routes",  # split-the-api-kit D-7
         ),
     ),
 )

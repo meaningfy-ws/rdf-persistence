@@ -200,7 +200,8 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 4. Stage 4: threads, comments, assignees
 
-- [ ] 4.1 Declined families and the route contract ([D-4](design.md#d-4), [D-11](design.md#d-11)).
+- [x] 4.1 Declined families and the route contract ([D-4](design.md#d-4), [D-11](design.md#d-11)).
+  Done; the contract and TC-4.1c moved to 4.2 and 4.3 (DD-19).
   Layer: entrypoints. Files: `service.py` (`declined_routes` taken and passed; its shadowed-route
   check moved out, D-11, so it stays at or under 315), `route_assembly.py`, `.importlinter`
   (`toolkit-route-modules`), `tests/unit/api/test_declined_routes.py` (new), the face test
@@ -212,7 +213,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.1b | `declined_routes={"comments"}`, then `POST …/b1/comments` | 404 as for any unserved path; no operation in the OpenAPI |
   | TC-4.1c | a consumer route `POST …/{id}/comments` added after `install_service` | `ValueError` at start-up naming both |
 
-- [ ] 4.2 Threads and comments ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.1. Own
+- [x] 4.2 Threads and comments ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.1. Own
   worktree, `make generate` (`CommentRequest`, `ThreadPage`). Files: `rp_api_entrypoints.yaml`,
   new `thread_routes.py` (routes and docs), `route_assembly.py` (mounts it unless declined), `openapi_components.py` (`component_roots`),
   `tests/unit/api/test_thread_routes.py` (new), `tests/feature/thread_routes.feature` and its steps (new). Test first:
@@ -228,9 +229,10 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.2h | audience `nosuchrole`; empty `body_value` | 422; 422 |
   | TC-4.2i | a toy schema without `rp_discussion` | no `…/comments` route, no operation |
   | TC-4.2f | body `text/plain`; body missing `body_value` | 415; 422 |
-  | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`) |
+  | TC-4.2j | a comment on a target written by the toolkit (`rp_writes: toolkit`; reachable only through a retyped aggregate, as the route's class check answers 404 first) | 422, nothing stored (`Collaboration.comment`; stage 4 review F1) |
+  | TC-4.2g | `GET`, `PUT`, `DELETE` on the comment's IRI through the generic routes | refused as today (`rp-discussion`; proven by `test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method`) |
 
-- [ ] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
+- [x] 4.3 Assignees ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 4.2. Own worktree,
   `make generate` (`AssigneesRequest`, `AssignmentPage`). Files: `rp_api_entrypoints.yaml`, new
   `assignee_routes.py`, `route_assembly.py` (mount), `openapi_components.py`, `tests/unit/api/test_assignee_routes.py` (new),
   `tests/feature/assignee_routes.feature` and steps (new). Test first: "a librarian assigns a
@@ -245,7 +247,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.3e | a class under no workflow | neither route |
   | TC-4.3f | a principal that is not an IRI; an added principal who may not read | 422 |
 
-- [ ] 4.4 Through B5's point (DEC-9, [D-4](design.md#d-4), [D-7](design.md#d-7)), after 4.3. Tier unit. Files:
+- [x] 4.4 Through B5's point (DEC-9, [D-4](design.md#d-4), [D-7](design.md#d-7)), after 4.3. Tier unit. Files:
   `tests/unit/api/test_route_modules_reach.py` (new). Test first: a planted route module calling
   `kit.session(` red.
 
@@ -254,10 +256,10 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-4.4a | `rg "kit\.session\(|tenant_session\(" rdf_persistence/api/entrypoints/{thread,assignee}_routes.py` | no match |
   | TC-4.4b | `make check-architecture` | `toolkit-route-modules` green |
 
-- [ ] 4.5 Docs ([D-12](design.md#d-12)), after 4.4: the how-to's comments and assignees sections,
+- [x] 4.5 Docs ([D-12](design.md#d-12)), after 4.4: the how-to's comments and assignees sections,
   `questions.adoc`, `architecture/api.adoc`. Accept: `make check-docs` (the checker) green; no
   consumer term.
-- [ ] 4.6 Close stage 4 (lead): the snapshot's diff against stage 3's read: only added
+- [x] 4.6 Close stage 4 (lead): the snapshot's diff against stage 3's read: only added
   operations and components; CHANGELOG; scenario-map rows; `make check-all`; review set with the security lens;
   checker; PR `feat: serve threads, comments and assignees over REST`.
 
@@ -384,10 +386,25 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   note whenever the changelog asks for an import change.
 - [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
   B8 needs it. Why: the activity names the user only.
+- [x] Who may read the assignment history (stage 4 review, L1 W2): today `read` on the aggregate
+  shows every change, its agent and the principals, and the history outlives a delete. The owner
+  confirmed D-7 as written (2026-12-07, "I accept your recommendations"): no change.
+- [ ] One mount site for the member route modules (stage 4 review, L3 S3, S4): mount
+  `thread_routes` from `aggregate_routes` beside `assignee_routes` with the same `DocumentApi`,
+  and make the `DocumentApi` members the route modules call public. Why: two mount sites, a
+  second `DocumentApi` per class, and private names as the modules' interface.
+- [ ] Small guards on stage 4's routes (stage 4 review, L2 S5, L1 S3): a bad-query case for
+  `GET …/comments`; a type guard so `declined_routes="comments"` names the mistake. Why: the
+  shared shape is proven on the assignments route only, and a bare string fails naming `c`.
+- [ ] `component_roots` per mounted family (stage 4 review): leave out a declined family's
+  components, and the assignment bodies for a schema with no assignable workflow. Why: the
+  document keeps components no operation references.
+- [ ] A stable blank-node order in the generated `shapes.ttl` (stage 4): each `make generate`
+  rewrites thousands of lines for a few added shapes. Why: the diff hides what changed.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
 
 ## Verification
 

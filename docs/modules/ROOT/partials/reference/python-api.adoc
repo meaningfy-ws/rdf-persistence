@@ -709,6 +709,7 @@ install_service(
     toolkit: ToolkitSettings | None = None,
     refusal_problems: Iterable[type[BaseModel]] = (),
     declined_moves: Iterable[str] = (),
+    declined_routes: Collection[str] = (),
 ) -> ServiceKit
 ----
 
@@ -799,6 +800,10 @@ with no consumer route answers 405. A consumer route added after this call that 
 method and path of a route the toolkit mounted stops the start-up (``ValueError``): decline the
 move first to serve your own on its path.
 
+``declined_routes`` names the families of toolkit routes the consumer serves itself, among
+``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
+no OpenAPI operation. A repeated route of a family points at it in the start-up error.
+
 Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
 ``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
 of the toolkit's routes.
@@ -816,6 +821,7 @@ Raises:
         (the default included); the message names the key.
     ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
         the message names it.
+    ValueError: ``declined_routes`` names a family other than the four; the message names it.
     ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
         could not tell their own messages from the others'.
     ValueError: (at start-up) a route added after this call has the method and path (parameter

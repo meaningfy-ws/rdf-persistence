@@ -641,6 +641,76 @@ accept.
   the set; declining needs no frontend change, and it may adopt the family later in its own
   change. Rejected: dropping its route at the upgrade (a frontend change in the same step). The
   toolkit's paths do not move; the consumer's change names this change id (D-12).
+- **DD-19 (stage 4 start, the lead, 2026-12-06):** how stage 4 is built.
+  - Task 4.2 starts in its own worktree (`make generate`) beside 4.1, and rebases onto 4.1's
+    commit before it mounts the route under `declined_routes`.
+  - The `toolkit-route-modules` contract (D-4) grows by task, not in 4.1: import-linter refuses a
+    `forbidden` contract whose source module does not exist. 4.2 adds it with `thread_routes`,
+    4.3 adds `assignee_routes`, stage 5 the other two.
+  - TC-4.1c (a consumer `POST …/comments` after `install_service`) needs the comments route, so
+    it is built in 4.2.
+  - The change's spec has no scenario for a declined `comments` family: TC-4.1b marks the
+    requirement "A consumer may decline a family of toolkit routes".
+  - Serena is rooted at the main checkout: builders read and edit with absolute worktree paths
+    (`develop/agents.adoc#serena-worktree`).
+  - The shadowed-route check is `route_assembly.refuse_shadowed` (public, since `service.py`
+    imports it). Its `declined_routes` hint keys on a route's last segment; each family's task
+    adds its segments (4.3 `assignments`; stage 5 the file routes).
+- **DD-20 (task 4.3, the lead, 2026-12-06; D-4):** the route modules page with `page_request`,
+  which lives in `persistence.services.list_request` (since #862), a module the
+  `toolkit-route-modules` contract forbids. D-4 forbids a new ignore, so the modules of that
+  contract import it from `rdf_persistence.api.services.paging`, a re-export (task 4.2 adds it).
+  The contract sets `allow_indirect_imports = True`: it holds the route modules' own imports, and
+  `kit` reaches the library by design. The stage-3 modules (`workflow_routes`, `reach_api`,
+  `tenant_routes`, `reach_queries`) keep their direct import: they are no source of the contract.
+  Rejected: moving `page_request` out of `persistence` (its users there would then import
+  upward).
+- **DD-21 (task 4.2, the lead, 2026-12-06; D-7):** two points D-7 left open.
+  - The author of a comment whose audience they are not in cannot see it in `thread`. Their
+    `POST` answers 201 with the comment built from the request and the IRI `comment` returned:
+    the library stored it, and the author wrote every field. Rejected: a 500 for a stored comment,
+    or refusing an audience the author is not in (a library rule, not the route's).
+  - Both comment routes check the route's class first (`_require_stored`, 404), as the move and
+    the assignees routes do, so `…/books/{id}/comments` on another class's IRI is 404.
+- **DD-22 (stage 4 review, the lead, 2026-12-06; D-8, L1 W1):** `AssigneesRequest.assigned_to`
+  is required (`slot_usage`). A `PUT …/assignees` with `{}` cleared every assignee; now clearing
+  takes an explicit `"assigned_to": []`, which D-8's "may be empty" still allows, and `{}` is 422.
+
+**Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
+suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
+
+- Accepted for the fix pass, re-labelled Critical:
+  - F1 (L2 W2): the spec's 422 for a comment on "a target written by the toolkit"
+    (`specs/rp-service-api/spec.md:17`) had no test.
+  - F2 (L1 W1): DD-22.
+  - F3: the `spec` marker of `test_a_family_name_is_checked_before_anything_is_created` named a
+    requirement that does not exist ("A misspelt family" is a scenario).
+- No change: L2 W1 (TC-4.2g untested) is proven by
+  `test_comment_routes_adversarial.py::test_the_generic_router_has_no_route_for_comments_whatever_the_method`.
+- Under the floor, not fixed in this stage:
+  - L1 W2: any caller who may read gets `GET …/assignments`, the full history (agents, principals
+    added and released), which outlives a delete of the aggregate. D-7 as written; the library's
+    `Collaboration.assignments` already gives readers the same. The owner confirmed D-7 as
+    written (2026-12-07): no change.
+  - L3 S3: `thread_routes` is mounted from `route_assembly` (a second `DocumentApi` per class),
+    `assignee_routes` from `aggregate_routes`; one mount site is a todo.
+  - L3 S4: the route modules read `DocumentApi`'s private members (`_kit`, `_require_stored`,
+    `_version_of`, `_response`, `_cls`) and `router._read`, as `workflow_routes` does (DD-17);
+    making them public is a todo.
+  - L2 S5: `GET …/comments` has no bad-query test of its own (the assignments route has one; the
+    shape is shared); a todo.
+  - L1 S1: a consumer route registered before `install_service` still answers instead of the
+    toolkit's, unchecked (as before this stage; the how-to says so).
+  - L1 S2: `files` and `tenant-dump` are accepted names before stage 5 mounts them; a consumer route
+    on a file path then gets no `declined_routes` hint. Stage 5 adds the segments (DD-19).
+  - L1 S3: `declined_routes="comments"` (a bare string) fails with `ValueError` naming `c`; a type
+    guard is a todo.
+  - `component_roots` lists `AssigneesRequest` and `AssignmentPage` for any workflow and keeps the
+    components of a declined family, unreferenced.
+  - The 4.3 feature and decline tests and the 4.4 test were not seen red before green; 4.4's
+    planted cases stand in.
+  - `make generate` rewrites `shapes.ttl` in a new blank-node order (graph diff: additions only);
+    a todo for the generator's serialisation.
 
 **Stage 3 review** (`L2+L3: critical=0 warning=1 suggestion=4`; no fix pass):
 

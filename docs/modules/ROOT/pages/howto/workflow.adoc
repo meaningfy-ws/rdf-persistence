@@ -478,6 +478,10 @@ workflow_transitions:
 
 === Make the assignment
 
+Over HTTP, the service serves `PUT …/assignees` and `GET …/assignments`, which make the calls below
+for you: see xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes].
+In your own code:
+
 [source,python]
 ----
 async with kit.collaboration(checked) as collab:

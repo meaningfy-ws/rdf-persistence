@@ -25,7 +25,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
     "rdf_persistence/api/entrypoints/kit.py": 561,  # split-the-api-kit stage 2: the face of its parts (D-2)
     "rdf_persistence/api/entrypoints/problems.py": 385,
-    "rdf_persistence/api/entrypoints/service.py": 315,
     "rdf_persistence/api/services/aggregates.py": 470,
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
