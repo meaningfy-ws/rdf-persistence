@@ -72,8 +72,8 @@ Links are relative to the repository root at the release you read.
 ## Reference
 
 - [Python API](docs/modules/ROOT/pages/reference/python-api.adoc): Every name a consumer may import from rdf_persistence and rdf_persistence.testkit, generated from the code: a table with each name's theme and kind, then one section per name with its signature and docstring.
-- [The HTTP API](docs/modules/ROOT/pages/reference/http-api.adoc): The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
-- [The settings](docs/modules/ROOT/pages/reference/settings.adoc): The groups of ToolkitSettings with their slots and defaults, and the fields of the IRI policy.
+- [The HTTP API](docs/modules/ROOT/pages/reference/http-api.adoc): The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
+- [The settings](docs/modules/ROOT/pages/reference/settings.adoc): The groups of ToolkitSettings with their slots and defaults (HTTP timeouts and retries, the token verifier's JWKS key cache, its cooldown and leeway, event stream timings and queue size, and request and commit limits), and the fields of the IRI policy.
 - [Upgrade notes](docs/modules/ROOT/pages/reference/upgrade-notes.adoc): What each toolkit version asks of you beyond regenerating, newest first.
 - [The rp-generate command](docs/modules/ROOT/pages/reference/rp-generate.adoc): The command-line options and exit codes of `rp-generate`, and the format of the model reference fragments it writes.
 - [The generated TypeScript](docs/modules/ROOT/pages/reference/typescript.adoc): What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, and the typescript-client key.
