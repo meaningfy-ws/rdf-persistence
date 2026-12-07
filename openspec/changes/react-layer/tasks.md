@@ -539,6 +539,10 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
   done in 2.1; `sh:pattern` safety in 2.3; the `react-layer` and `rp_react` docs in task 3.7. Why:
   kept out of stage 1's fix pass.
+- [ ] Stage 2's review items under the floor (DD-7): the generated types instead of hand-written
+  ones and casts (L3 W6), `resources.tsx` split (L3 W4), shared helpers out of the components
+  (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6). Why:
+  kept out of stage 2's fix pass; the epic's full review or stage 3 takes them.
 - [ ] `readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).
   Why: no served context has one yet; handle it when a consumer's context does.
 - [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,

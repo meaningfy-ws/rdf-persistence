@@ -102,6 +102,18 @@ describe("the rows", () => {
     expect(within(screen.getByTestId("rp-row-b2")).queryByRole("button"), "no id, no button").toBeNull();
   });
 
+  it("opens a row on a click, and a reference button's Enter opens only the reference", async () => {
+    const { onOpen } = mount(ofItems(BOOKS), { columns: ["label", "sequel_of"] });
+    await userEvent.click(within(await screen.findByTestId("rp-row-b2")).getByText("Emma"));
+    expect(onOpen, "the row").toHaveBeenCalledOnce();
+    expect(onOpen).toHaveBeenLastCalledWith("Book", "b2");
+    onOpen.mockClear();
+    within(screen.getByTestId("rp-row-b1")).getByRole("button", { name: "b0" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onOpen, "only the reference, not the row").toHaveBeenCalledOnce();
+    expect(onOpen).toHaveBeenCalledWith("Book", "b0");
+  });
+
   // TC-2.4-4
   it("opens a row on Enter", async () => {
     const { onOpen } = mount(ofItems(BOOKS));

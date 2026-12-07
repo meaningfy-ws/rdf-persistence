@@ -156,6 +156,26 @@ describe("a resource", () => {
     expect((await screen.findByRole("alert")).textContent, "the title").toBe("Token expired");
     expect(onUnauthorised, "called once").toHaveBeenCalledTimes(1);
   });
+
+  it("calls onUnauthorised once for several 401s of one provider, reads and a write alike", async () => {
+    const service = fakeService({
+      "/libraries/t1/books/b1": () => problem(401, "Token expired"),
+      "/libraries/t1/books/b2": () => problem(401, "Token expired"),
+    });
+    vi.stubGlobal("fetch", service.fetchFn);
+    const onUnauthorised = vi.fn();
+    const { wrapper } = harness(service.fetchFn, { onUnauthorised });
+    const { result } = renderHook(() => [useResource("Book", "b1"), useResource("Book", "b2"), useReplace("Book")] as const, { wrapper });
+    await waitFor(() => {
+      expect(result.current[0].status).toBe("error");
+      expect(result.current[1].status).toBe("error");
+    });
+    await act(async () => {
+      await result.current[2].mutateAsync({ id: "b1", body: {}, version: '"v3"' }).catch(() => undefined);
+    });
+    expect(service.calls("/libraries/t1/books/b1").length + service.calls("/libraries/t1/books/b2").length, "three 401s answered").toBe(3);
+    expect(onUnauthorised, "called once for all").toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("a listing", () => {

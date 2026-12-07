@@ -287,11 +287,11 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
-      "sha256": "63b19d2ddfcfdde93c5d3d2774dad0950f7bfec5aab5eb2df81587c7546376c9"
+      "sha256": "41e98d052c19f545bb0b107a6edf788aa5bb29f24f380983b76d741fea0e5f37"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "6a381765ae11f14a5b70e23c42b5517a55a686f90af2a1fd14c3d19c323b7e54"
+      "sha256": "6b0bbcf18651f21f2d4da81daa73302f4b70502c762da72be84158fc8538eb86"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",

@@ -29,7 +29,7 @@ interface Sent {
   ifMatch: string | null;
   body: Record<string, unknown> | undefined;
 }
-type Handler = (sent: Sent) => Response;
+type Handler = (sent: Sent) => Response | Promise<Response>;
 
 const problem = (status: number, type: string, title: string, detail?: string) =>
   Response.json({ type, title, status, detail }, { status, headers: { "Content-Type": "application/problem+json" } });
@@ -81,7 +81,13 @@ function fakeService(handlers: Record<string, Handler>, model = { shapes: SHAPES
 
 function mount(
   handlers: Record<string, Handler>,
-  options: { id?: string; model?: { shapes: string; context: string }; onCreated?: (id: string) => void; onSaved?: (version: string) => void } = {},
+  options: {
+    id?: string;
+    model?: { shapes: string; context: string };
+    onCreated?: (id: string) => void;
+    onSaved?: (version: string) => void;
+    onCancel?: () => void;
+  } = {},
 ) {
   const service = fakeService(handlers, options.model);
   vi.stubGlobal("fetch", service.fetchFn);
@@ -90,7 +96,7 @@ function mount(
   render(
     <QueryClientProvider client={queries}>
       <RpLayerProvider client={client} resources={RESOURCES} params={{ t: "t1" }} baseUrl={BASE} token={() => "tok"}>
-        <ResourceForm className="Book" id={options.id} onCreated={options.onCreated} onSaved={options.onSaved} />
+        <ResourceForm className="Book" id={options.id} onCreated={options.onCreated} onSaved={options.onSaved} onCancel={options.onCancel} />
       </RpLayerProvider>
     </QueryClientProvider>,
   );
@@ -153,8 +159,69 @@ describe("create", () => {
   });
 });
 
+describe("the form's controls", () => {
+  it("disables Save while a request runs, and enables it after", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const pending = new Promise<Response>((resolve) => (answer = resolve));
+    const service = mount({ "POST /libraries/t1/books": () => pending });
+    await userEvent.type(await screen.findByLabelText("Label"), "Dune");
+    await submit();
+    await waitFor(() => expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled, "while it runs").toBe(true));
+    expect(service.writes(), "one request").toHaveLength(1);
+    answer(created());
+    await waitFor(() => expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled, "after").toBe(false));
+  });
+
+  it("shows no read-only field on a create, and sends none", async () => {
+    const service = mount({ "POST /libraries/t1/books": created });
+    await userEvent.type(await screen.findByLabelText("Label"), "Dune");
+    expect(screen.queryByTestId("rp-field-workflow_status"), "no read-only field").toBeNull();
+    await submit();
+    await waitFor(() => expect(service.writes()).toHaveLength(1));
+    expect(service.writes()[0]?.body, "only the typed key").toEqual({ label: "Dune" });
+  });
+
+  it("calls onCancel from Cancel, and sends nothing", async () => {
+    const onCancel = vi.fn();
+    const service = mount({ "POST /libraries/t1/books": created }, { onCancel });
+    await screen.findByLabelText("Label");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(service.writes()).toHaveLength(0);
+  });
+
+  it("names a field's error on the input: aria-invalid and aria-describedby", async () => {
+    mount({ "POST /libraries/t1/books": created });
+    const input = await screen.findByLabelText("Label");
+    expect(input.getAttribute("aria-invalid"), "valid at first").toBeNull();
+    await submit();
+    const message = await screen.findByText("Label is required");
+    await waitFor(() => expect(input.getAttribute("aria-invalid")).toBe("true"));
+    const described = (input.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(described, "the error element's id").toContain(message.id);
+    expect(message.id, "has an id").not.toBe("");
+  });
+});
+
 describe("edit", () => {
   const genre = async (value: string) => userEvent.selectOptions(await screen.findByLabelText("Genre"), value);
+
+  // an emptied value or list leaves the body
+  it("removes the key of a cleared value and of an emptied list, and keeps the others", async () => {
+    const model = extended("tags", "Tags", "sh:datatype <http://www.w3.org/2001/XMLSchema#string>");
+    const service = mount(
+      { [`GET ${MEMBER}`]: read({ ...BOOK, tags: ["a"] }), [`PUT ${MEMBER}`]: saved },
+      { id: "b1", model },
+    );
+    await userEvent.selectOptions(await screen.findByLabelText("Genre"), "");
+    await userEvent.click(await screen.findByRole("button", { name: "Remove Tags 1" }));
+    await submit();
+    await waitFor(() => expect(service.writes()).toHaveLength(1));
+    const body = service.writes()[0]?.body ?? {};
+    expect(Object.keys(body), "a cleared value").not.toContain("genre");
+    expect(Object.keys(body), "an emptied list").not.toContain("tags");
+    expect(body, "the rest as read").toEqual({ label: "Dune", chapters: BOOK.chapters, workflow_status: "in_review" });
+  });
 
   // TC-2.3-3
   it("puts the body read with only the edited key replaced, against the version read", async () => {

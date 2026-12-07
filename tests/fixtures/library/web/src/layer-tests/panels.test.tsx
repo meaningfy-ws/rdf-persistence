@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { Discussion, Transitions } from "../domain/generated/rp_react/panels";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources, useBehaviour } from "../domain/generated/rp_react/resources";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
@@ -72,12 +72,17 @@ interface Sent {
 }
 type Handler = (sent: Sent) => Response;
 
-function mount(handlers: Record<string, Handler>, options: { served?: boolean; resources?: typeof RESOURCES } = {}) {
+/** Shows the behaviour's status, to wait on the served files without a fixed sleep. */
+function Probe() {
+  return <span data-testid="probe">{useBehaviour().status}</span>;
+}
+
+function mount(handlers: Record<string, Handler>, options: { served?: boolean; followed?: boolean; resources?: typeof RESOURCES } = {}) {
   const seen: Sent[] = [];
   const files: Record<string, string> = {
     "/shapes.ttl": SHAPES,
     "/context.jsonld": CONTEXT,
-    "/workflows.json": JSON.stringify(workflows(options.served)),
+    "/workflows.json": JSON.stringify(options.followed === false ? { workflows: [], followed_by: [] } : workflows(options.served)),
   };
   const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
@@ -101,6 +106,7 @@ function mount(handlers: Record<string, Handler>, options: { served?: boolean; r
   render(
     <QueryClientProvider client={queries}>
       <RpLayerProvider client={client} resources={options.resources ?? RESOURCES} params={{ t: "t1" }} baseUrl={BASE} token={() => "tok"}>
+        <Probe />
         <Transitions className="Book" id="b1" />
         <Discussion className="Book" id="b1" />
       </RpLayerProvider>
@@ -197,13 +203,16 @@ describe("the moves", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("shows nothing for a class that follows no workflow or has no transitions route", async () => {
-    const { of } = mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet }, { resources: BARE });
-    await waitFor(() => expect(of("GET", BOOK_PATH).length).toBeGreaterThan(-1));
-    await new Promise((done) => setTimeout(done, 50));
+  it.each([
+    ["has no transitions route", { resources: BARE }],
+    ["follows no workflow", { followed: false }],
+  ])("shows no workflow panel for a class that %s", async (_name, options) => {
+    const { of } = mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet }, options);
+    await waitFor(() => expect(screen.getByTestId("probe").textContent, "the served model is read").toBe("ready"));
+    expect(screen.queryByRole("region", { name: "Workflow" }), "no panel").toBeNull();
     expect(screen.queryByText("No move is open to you.")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Move to/ })).toBeNull();
-    expect(of("GET", `${BOOK_PATH}/transitions`)).toHaveLength(0);
+    expect(of("GET", `${BOOK_PATH}/transitions`), "no history read").toHaveLength(0);
   });
 });
 

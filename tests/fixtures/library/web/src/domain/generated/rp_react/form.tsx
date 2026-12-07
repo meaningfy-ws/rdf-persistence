@@ -9,6 +9,7 @@ import type { Control, FieldErrors, FieldValues, Resolver, UseFormReturn } from 
 import { ApiError } from "../rp_client";
 import type { Problem } from "../rp_service";
 import { EDITOR_KINDS, FieldInput } from "./fields";
+import { asText } from "./list";
 import { useBehaviour, useCreate, useReplace, useResource } from "./resources";
 import type { Status } from "./resources";
 import type { Field } from "./shapes";
@@ -260,12 +261,6 @@ export interface ResourceFormProps {
   onSaved?: (version: string) => void;
   onCancel?: () => void;
 }
-
-const asText = (value: unknown): string => {
-  if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.map(asText).join(", ");
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
-};
 
 /** A field the user cannot change, as its title and its value. */
 function ReadOnly({ field, control }: { field: Field; control: Control<FieldValues> }) {

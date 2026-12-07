@@ -244,7 +244,7 @@ accepted" and "Move to draft" (with a required comment) show; an unassigned revi
 | 21 | no `Allowed-Actions` | detail | no Edit, no Delete |
 | 22 | `moves_served` false | Transitions | history only |
 | 23 | a reference target not registered | form, detail, list | an IRI input; the IRI as text |
-| 24 | the stream fails twice | `useLiveRefresh` | offline; "Live updates are off" |
+| 24 | the stream fails twice | `useLiveRefresh` | status `offline`; the application shows "Live updates are off" (DD-7) |
 | 25 | no browser installed | `ui` lane | "run make ui-browsers" |
 | 26 | no Node on `PATH` | component runner, `ui` lane | "install Node 20 or later" |
 | 27 | an unaccepted axe critical or serious finding | a journey step | fails listing rules and targets |
@@ -435,5 +435,36 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     flat list (no nesting by `replies_to`); `useLiveRefresh` gives `live`, `connecting` or
     `offline` (offline, no request, without `events`), its one retry reset when a stream opens;
     `events` is a path template filled with `params`. The application mounts `useLiveRefresh`.
+- **DD-7 Stage 2's review: L2 and L3 in one pass, seven raised, the rest under the floor** (lead,
+  2026-12-07). The reviewer rated none Critical; the lead raised those where a spec line had no
+  test or a test could not fail, and one public-API risk that would cost a breaking change later:
+  - L2 W1, W3, W7, W8: no test for a cleared value removing its key on edit; `aria-invalid` and
+    `aria-describedby` on an error; submit disabled while a request runs, create omitting
+    read-only fields without an editor, Cancel; a row opened by click. Tests added.
+  - L2 W2: TC-2.1-8's "once" passed without the latch; two consumers answered 401 now.
+  - L2 W4: a panels test asserted `length > -1` after a fixed sleep; it now waits on the read.
+  - L3 W1: `index.ts` re-exported every module whole; it now names the public API, the helpers
+    stay inside the layer. L3 W3: the duplicated `asText` is one.
+
+  Decided, no code: error-matrix row 24's "Live updates are off" is the application's text
+  (`useLiveRefresh` gives the status only, DD-6); the history is shown in the service's order
+  (oldest first, DD-5); `live.ts` retries once per opened stream (DD-6), kept. The Vitest files
+  run under `test_the_component_tests_pass`, whose scenario-map row stands.
+
+  Under the floor (one line each, owed to the epic's full review or stage 3):
+  - L2 W5: "oldest first" relies on the service's order, as decided above.
+  - L2 W6: several-value inputs per kind, the reference chips, `part`/`other` giving no input.
+  - L2 W9: see row 24 above. L2 S10: the mutation table checks method and `If-Match`, not body
+    and result. L2 S11: the HTML `pattern` attribute is anchored, the form's check is not.
+  - L3 W2: components import helpers from each other (`refusalOf`, `referenceId`).
+  - L3 W3 (rest): `SILENT` thrice, `Json` five times, `noForm` repeating `kindFor`.
+  - L3 W4: `resources.tsx` (454 lines) holds six concerns; split by routes, behaviour, hooks.
+  - L3 W5: the context rebuilds when the app passes inline `params` or `renderers`; document or
+    memoise by value.
+  - L3 W6: `panels.tsx`, `detail.tsx` and `Behaviour.workflows` hand-write types that
+    `rp_service.ts` generates (`ServedWorkflows`, `TransitionPage`, `ThreadPage`,
+    `InUseProblem`), then cast (principle 2).
+  - L3 S7 to S9: narrowing instead of casts; `form.tsx` and `panels.tsx` splits; one
+    `ReferenceButton`.
   - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
     worktree; they read and edit by absolute worktree paths.
