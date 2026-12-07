@@ -200,7 +200,8 @@ class Transaction:
         return version
 
     async def _keep_pointer(self, iri: str, link: DependenceLink) -> None:
-        """Refuse a replace whose pointer differs from the stored one (PD-4).
+        """Refuse a replace whose pointer differs from the stored one (PD-4): to another whole,
+        and for an optional pointer also from none to one or one to none (#909).
 
         Raises:
             Conflict: Naming the part; the message names the slot.
@@ -209,7 +210,8 @@ class Transaction:
         stored = (await self._reads.stored_root_values(iri, [slot]))[
             slot
         ]  # whatever the caller reads
-        if stored and stored != {URIRef(whole)}:
+        wanted = set() if whole is None else {URIRef(whole)}
+        if (stored or link.pointer_optional) and stored != wanted:
             raise Conflict(
                 f"{slot} of {iri} cannot change: a part keeps its whole", iris=(str(iri),)
             )

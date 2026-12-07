@@ -5,7 +5,7 @@ by the enumeration it points at. A slot is owned only when the composition tree 
 (``UmlAggregates.owned_ends``); the end of an «own graph» composition ranges over ``uri`` and carries
 ``rp_loaded_graph`` (``loaded_graph_ends``). A composite association is refused (PD-3). An «own graph»
 composition to a generated part makes the part a dependent root: the role on the whole's end is its
-pointer (required, single, over the whole; its name goes to ``LinkSlots.pointers``), the role on the
+pointer (required for ``1``, optional for ``0..1``, single, over the whole; its name goes to ``LinkSlots.pointers``), the role on the
 part's end is left out with a report line (PD-13).
 """
 
@@ -102,7 +102,7 @@ def _end_name(ctx: Context, end: UmlLinkEnd, holder: UmlElement | None) -> UmlNa
 def _end_bounds(
     ctx: Context, element: str, end: UmlLinkEnd, pointer: bool
 ) -> SlotDefinition | None:
-    """The bounds of an end's slot; a dependent part's pointer must also be ``1`` (PD-13)."""
+    """The bounds of an end's slot; a dependent part's pointer must also be ``1`` or ``0..1`` (PD-13)."""
     text = _card_text(ctx, element, end.end_card)
     bounds = check_bounds(ctx, element, text)
     return pointer_bounds(ctx, element, bounds, text) if pointer else bounds
@@ -206,5 +206,5 @@ def _check_pointers_found(ctx: Context, pairs: dict[int, int], pointers: dict[in
                 UmlRule.BOUNDARY_OWNED,
                 f"{name_of(ctx, whole)} -> {name_of(ctx, part)}",
                 f"an «own graph» part needs a role on the whole's end, "
-                f"a required pointer to {name_of(ctx, whole)}",
+                f"a pointer to {name_of(ctx, whole)}",
             )

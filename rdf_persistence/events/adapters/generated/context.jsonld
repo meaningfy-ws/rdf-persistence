@@ -177,6 +177,9 @@
          "@type": "@id",
          "@id": "pointer"
       },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
       "prohibitions": {
          "@type": "@id",
          "@container": "@set",

@@ -64,6 +64,12 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
 - **A fixed sub-path wins over a class's `{id}` route** (#788): a consumer route added after
   `install_service` with a literal segment where a toolkit route of the same method has a
   parameter (`GET /{t}/books/workflow`) is moved ahead of the toolkit's routes at start-up.
+- **An optional pointer from a dependent part to its whole** (#909). `rp-uml2linkml` converts an
+  «own graph» composition with `0..1` on the whole's end into an optional pointer, and
+  `rp-generate` accepts an `rp_dependent_on` slot that is not required. A part stored with no
+  pointer stands alone: no whole is checked and no cascade reaches it. The pointer stays fixed: a
+  replace from none to one or from one to none is a `Conflict`, as a change of whole already was.
+  `DependenceLink.pointer_optional` carries it.
 
 ### Changed
 - Whether a caller holds the assignee relation is decided in one place,

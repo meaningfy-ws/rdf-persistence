@@ -185,6 +185,9 @@
          "@type": "@id",
          "@id": "pointer"
       },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
       "principal": {
          "@type": "@id",
          "@id": "principal"

@@ -57,14 +57,14 @@ def tree_parts(ctx: Context, aggregates: UmlAggregates) -> set[int]:
 def pointer_bounds(
     ctx: Context, element: str, bounds: SlotDefinition | None, text: str
 ) -> SlotDefinition | None:
-    """The bounds of a dependent part's pointer: ``1`` only, else a problem naming the slot (PD-13)."""
-    if bounds is not None and bounds.required and not bounds.multivalued:
+    """The bounds of a dependent part's pointer: ``1`` or ``0..1``, else a problem naming the slot (PD-13)."""
+    if bounds is not None and not bounds.multivalued:
         return bounds
     if bounds is not None:
         ctx.findings.problem(
             UmlRule.BOUNDARY_OWNED,
             element,
-            f"the pointer to the whole of an «own graph» part has multiplicity 1, not {text}",
+            f"the pointer to the whole of an «own graph» part has multiplicity 1 or 0..1, not {text}",
         )
     return None
 

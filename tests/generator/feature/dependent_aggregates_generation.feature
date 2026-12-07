@@ -2,7 +2,7 @@ Feature: The model says which aggregates depend on a whole
   A modeller marks a part stored on its own as dependent on its whole; the generator and the UML
   converter refuse a model in which that dependence is unclear.
 
-  # 10. spec: rp-generation / A dependent class points at its whole with a required single slot
+  # 10. spec: rp-generation / A dependent class points at its whole with a single slot
   Scenario Outline: A bad pointer to the whole is refused
     Given a schema in which "AuditResult" depends on "Audit" through "of_audit"
     And "of_audit" is <defect>
@@ -12,7 +12,6 @@ Feature: The model says which aggregates depend on a whole
 
     Examples:
       | defect                                  |
-      | optional                                |
       | multivalued                             |
       | ranging over a class that is not a root |
       | ranging over the tenant root            |

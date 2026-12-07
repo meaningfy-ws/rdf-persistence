@@ -151,6 +151,7 @@ classes:
     slots:
       - part_classes
       - pointer
+      - pointer_optional
       - whole_classes
     slot_usage:
       part_classes:
@@ -279,6 +280,14 @@ slots:
     description: The IRI of the predicate of the pointer slot, from the part to its whole.
     slot_uri: rp:pointer
     range: uri
+  pointer_optional:
+    title: Pointer optional
+    description: >-
+      Whether the pointer slot is optional: a part stored with no pointer value stands alone, with
+      no whole and out of every cascade.
+    slot_uri: rp:pointerOptional
+    range: boolean
+    ifabsent: "false"
   whole_classes:
     title: Whole classes
     description: The IRIs of the class the pointer ranges over and of its concrete subclasses.

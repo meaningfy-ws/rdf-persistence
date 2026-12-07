@@ -88,13 +88,16 @@ class Cascade:
             InvalidBody: No pointer value, several, or the part's own IRI (A-7).
         """
         types = (o for s, p, o in triples if s == URIRef(iri) and p == RDF.type)
-        if (link := link_of(types, self._links)) is not None:
-            self._parts[str(iri)] = (str(pointed_whole(iri, triples, link)), link)
+        link = link_of(types, self._links)
+        if link is not None and (whole := pointed_whole(iri, triples, link)) is not None:
+            self._parts[str(iri)] = (str(whole), link)
         return link
 
-    def whole_of(self, part: str) -> str:
-        """The whole the part ``part`` points to, as ``note_part`` kept it."""
-        return self._parts[str(part)][0]
+    def whole_of(self, part: str) -> str | None:
+        """The whole the part ``part`` points to, as ``note_part`` kept it; ``None`` when it stands
+        alone (#909)."""
+        kept = self._parts.get(str(part))
+        return None if kept is None else kept[0]
 
     def whole_graphs(self) -> list[URIRef]:
         """The graph of each whole a store guard covers, in the order they were guarded."""

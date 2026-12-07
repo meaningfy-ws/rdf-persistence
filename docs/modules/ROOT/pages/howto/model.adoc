@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
@@ -233,7 +233,7 @@ The annotation states that the part is deleted with its whole. In the toy librar
     slots: [of_audit]
     slot_usage:
       of_audit:
-        required: true                       # a part cannot exist without its whole
+        required: true                       # or false: a part with no whole then stands alone
     annotations:
       rp_path: audit-results
       database: tenant
@@ -246,7 +246,9 @@ The annotation states that the part is deleted with its whole. In the toy librar
 
 The pointer slot, here `of_audit`, follows these rules:
 
-* it is a slot of the part (after `slot_usage`), *required* and *single-valued*;
+* it is a slot of the part (after `slot_usage`) and *single-valued*; when it is optional, a part
+  stored with no value stands alone: no whole is checked and no cascade reaches it, and its pointer
+  stays fixed, so none cannot become one later;
 * its range is a served aggregate root, or an abstract class whose concrete subclasses all are.
 
 A class carries the annotation when it or an `is_a` ancestor does, so a subclass of a dependent root
@@ -264,8 +266,6 @@ it. The annotation may sit on an abstract base whose concrete subclasses are all
 |`names the slot <slot> but an ancestor names <other>: a subclass may not re-annotate with another slot, so drop the annotation or use the same slot`
 |The pointer slot exists
 |`names the pointer slot <slot>, which is not a slot of <class>`
-|The pointer slot is required
-|`pointer slot <slot> is not required in <class>: a part cannot exist without its whole`
 |The pointer slot is single-valued
 |`pointer slot <slot> is multivalued in <class>: a part has one whole`
 |The slot's range can be a whole

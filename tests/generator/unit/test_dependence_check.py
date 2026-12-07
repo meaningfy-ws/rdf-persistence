@@ -16,7 +16,7 @@ from rdf_persistence_generation.generated.rp_generation import BoundaryRule
 from .checks import boundary_problems
 
 pytestmark = pytest.mark.spec(
-    "rp-generation", "A dependent class points at its whole with a required single slot"
+    "rp-generation", "A dependent class points at its whole with a single slot"
 )
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "dependence"
@@ -34,7 +34,6 @@ class Refusal:
 
 
 REFUSALS = (
-    Refusal("refused_not_required", "Result", ("run", "not required"), "_requirement_problems"),
     Refusal("refused_multivalued", "Result", ("runs", "multivalued"), "_cardinality_problems"),
     Refusal("refused_over_non_root", "Result", ("plain", "Plain"), "_range_problems"),
     Refusal(
@@ -55,12 +54,6 @@ REFUSALS = (
         "_re_annotation_problems",
     ),
     Refusal(
-        "refused_relaxed_by_slot_usage",
-        "Artefact",
-        ("run", "not required"),
-        "_requirement_problems",
-    ),
-    Refusal(
         "refused_cycle_two", "Alpha", ("Alpha -> Beta -> Alpha", "alpha", "beta"), "_cycle_problems"
     ),
     Refusal("refused_cycle_self", "Node", ("Node -> Node", "parent"), "_cycle_problems"),
@@ -78,6 +71,7 @@ ACCEPTED = (
     "ok_abstract_base",
     "ok_chain",
     "ok_concrete_subclass",
+    "ok_optional_pointer",
 )
 MIXIN_FIXTURE = "ignored_mixin_annotation"
 
@@ -98,7 +92,8 @@ def test_a_refused_schema_gives_one_problem_naming_its_class_and_slot(refusal: R
 
 @pytest.mark.spec(
     "rp-generation",
-    "A dependent class points at its whole with a required single slot",
+    "A dependent class points at its whole with a single slot",
+    "an optional pointer",
     confidence="medium",
 )
 @pytest.mark.parametrize("fixture", ACCEPTED)
@@ -109,7 +104,7 @@ def test_an_accepted_schema_passes_the_whole_boundary_check(fixture: str) -> Non
 
 @pytest.mark.spec(
     "rp-generation",
-    "A dependent class points at its whole with a required single slot",
+    "A dependent class points at its whole with a single slot",
     confidence="medium",
 )
 def test_a_class_mixing_in_an_annotated_mixin_is_not_dependent() -> None:

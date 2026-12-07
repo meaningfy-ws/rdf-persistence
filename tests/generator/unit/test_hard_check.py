@@ -862,7 +862,7 @@ def test_a_referenced_delete_value_other_than_refuse_gives_one_problem_naming_it
 
 @pytest.mark.spec(
     "rp-generation",
-    "A dependent class points at its whole with a required single slot",
+    "A dependent class points at its whole with a single slot",
     confidence="medium",
 )
 @pytest.mark.parametrize(

@@ -219,6 +219,9 @@
          "@type": "@id",
          "@id": "pointer"
       },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
       "prefix_name": {
          "@id": "prefixName"
       },

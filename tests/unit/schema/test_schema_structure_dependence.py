@@ -176,6 +176,14 @@ def test_a_concrete_subclass_of_an_annotated_root_is_a_part_of_the_same_link(
     ], "PD-2: Metric is dependent through its is_a ancestor; one link lists both classes"
 
 
+def test_an_optional_pointer_gives_an_optional_link(tmp_path: Path) -> None:
+    schema = CONCRETE_PART.replace("range: Shelf, required: true}", "range: Shelf}", 1)
+    assert [link.pointer_optional for link in links_of(tmp_path, schema)] == [True], (
+        "#909: a pointer slot that is not required makes the link's pointer optional"
+    )
+    assert [link.pointer_optional for link in links_of(tmp_path, CONCRETE_PART)] == [False]
+
+
 def test_the_annotation_of_a_mixin_gives_no_link(tmp_path: Path) -> None:
     assert links_of(tmp_path, MIXED_IN) == [], (
         "PD-2: a mixin's annotation does not count; Memo only mixes Tagged in"

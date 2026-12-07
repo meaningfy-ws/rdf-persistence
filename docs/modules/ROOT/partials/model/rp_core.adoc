@@ -59,6 +59,7 @@ Aggregate role:: none
 |Slot |IRI |Range |Cardinality |Description
 |`part_classes` |`rp:partClass` |`uri` |1..* |The IRIs of the dependent class and of its concrete subclasses.
 |`pointer` |`rp:pointer` |`uri` |1 |The IRI of the predicate of the pointer slot, from the part to its whole.
+|`pointer_optional` |`rp:pointerOptional` |`boolean` |0..1 |Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade.
 |`whole_classes` |`rp:wholeClass` |`uri` |1..* |The IRIs of the class the pointer ranges over and of its concrete subclasses.
 |===
 

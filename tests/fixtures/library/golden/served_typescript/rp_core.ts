@@ -158,6 +158,8 @@ export interface DependenceLink {
   part_classes: string[];
   /** The IRI of the predicate of the pointer slot, from the part to its whole. */
   pointer: string;
+  /** Whether the pointer slot is optional: a part stored with no pointer value stands alone, with no whole and out of every cascade. */
+  pointer_optional?: boolean;
   /** The IRIs of the class the pointer ranges over and of its concrete subclasses. */
   whole_classes: string[];
 }

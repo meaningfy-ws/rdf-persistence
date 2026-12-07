@@ -814,6 +814,10 @@
     required: true
     multivalued: false
     range: uri
+  - name: pointer_optional
+    required: false
+    multivalued: false
+    range: boolean
   - name: whole_classes
     required: true
     multivalued: true

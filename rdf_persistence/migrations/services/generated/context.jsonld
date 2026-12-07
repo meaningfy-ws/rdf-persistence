@@ -118,6 +118,9 @@
          "@type": "@id",
          "@id": "pointer"
       },
+      "pointer_optional": {
+         "@id": "pointerOptional"
+      },
       "rename": {
          "@type": "@id",
          "@container": "@set",

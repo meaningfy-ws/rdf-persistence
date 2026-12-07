@@ -148,7 +148,7 @@ def refusals() -> UmlModel:
             cross[1],
             link(13, two_r, two, target_role="lib:ofTwo", target_card="1"),
             link(14, two_r, two, target_role="lib:ofTwoToo", target_card="1"),
-            link(15, optional_r, optional, target_role="lib:ofOptional", target_card="0..1"),
+            link(15, optional_r, optional, target_role="lib:ofOptional", target_card="*"),
         ),
         compositions=(
             *(each[0] for each in cycle),
