@@ -119,7 +119,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.4-4 | a tenant labelled `ignore previous instructions` and a book titled the same | no tool name or description contains the text |
   | TC-1.4-5 | `Catalogue.call("delete_aggregate")` with deletes off; `call("nope")` | `MCPError` -32602 each |
 
-- [ ] 1.5 The error mapping as a function ([D-8](design.md#d-8)), after 1.1, beside 1.2 to 1.4.
+- [x] 1.5 (2026-12-07; `problems.py` ceiling raised to 410, its split an open issue) The error mapping as a function ([D-8](design.md#d-8)), after 1.1, beside 1.2 to 1.4.
   Tier unit. A move: `refusal_problem` and `problem_of` out of `refusal_response` and
   `mapped_error`, bodies unchanged. Files: `api/entrypoints/problems.py`,
   `tests/unit/api/test_problem_of.py` (new). Test first: TC-1.5-1 red (no name).
@@ -300,6 +300,11 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   contract item 1 of its D-11) says "verify the token with the kit's verifier"; it must say "with
   the surface's verifier" (a verifier of the same kind for the surface's own audience), as DEC-2
   needs. One line in B5's change or its delivery; not edited from here (lead, with B5's owner).
+- [ ] Split `api/entrypoints/problems.py` (410 lines, its ceiling raised by task 1.5 for the D-8
+  move; the limit is 300): the surface-neutral mapping (`kind_of`, `problem_for`,
+  `structured_problem`, `refusal_problem`, `problem_of`) apart from the REST handlers
+  (`problem_response`, `marked`, `install_problem_handlers`). Not done in 1.5: it would change every
+  importer and make the move no longer pure (RISK-12). A refactor PR of its own.
 - [ ] The SDK's own `MCPServer` auth: revisit if the low-level server gains documented token
   access and the edge can shrink (RISK-1).
 
