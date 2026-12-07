@@ -230,7 +230,7 @@ Wave D: 1.5.
   | TC-1.4-12 | the two locks (`tests/client/` and the web project) made to differ in `openapi-fetch`, then `openapi-typescript`, then `typescript` | `test_react_pins.py` fails each time naming the package and both versions (edits undone) |
   | TC-1.4-13 | a `node_modules/x.py` holding a test-like function under `tests/fixtures/library/web/` (temporary) | the four tooling walkers and `check_docs.py` ignore it (file removed) |
 
-- [ ] 1.5 Stage close (lead): `make check-all`; scenario-map rows for 1.1 to 1.4; CHANGELOG
+- [x] 1.5 Stage close (lead): `make check-all`; scenario-map rows for 1.1 to 1.4; CHANGELOG
   `[Unreleased]` (the two routes, the key, the hint; the one regeneration of a consumer's
   `paths.ts`, RISK-10); PR.
 
@@ -554,7 +554,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

@@ -1,51 +1,32 @@
-# Hand-over: react-layer, stage 1 (to finish), then stage 2
+# Hand-over: react-layer, stage 2
 
-## Resume stage 1 first (delete this section in the stage's last commit)
+Stage 1 is done (below). Stage 2 waits for nothing: B7 stage 2b and B6 stage 5 are on `develop`.
+Branch `feat/react-layer-2` from `develop` once stage 1's PR is merged, in
+`.worktrees/react-layer-2`.
 
-Stage 1 is built, reviewed, fixed and checked on `feat/react-layer-1`
-(`.worktrees/react-layer-1`), rebased onto `develop` `031cae35b` (B6 stage 4, #936) and
-regenerated (`95f2a6c4d`). Nothing is pushed. The helper worktrees and branches are removed.
-Rebase notes: `declined_routes` (B6) and `publish_behaviour` (ours) now sit side by side in
-`build_router`, `install_service`, `ToyService` and the API faces; `service.py` (298 lines) lost
-its ceiling; the changelog lines are under `[Unreleased]` (0.38.0). The second session closed with
-the second gate red. Still to do, in order:
+## Start stage 2
 
-1. **The gate is red: fixer brief first.** The second `make check-all` passed quality, types,
-   architecture, docs, examples, unit (12230 passed, the strict xfail) and feature (452 passed);
-   `test-generator` then failed (58 failed, 1135 errors) and `test-client` did not run (logs:
-   `temp/check-all-2.log`, `temp/check-all-2b.log`). Cause: `/tmp` full (ENOSPC). Stage 1 put
-   `make typecheck-web` in `check-types`, which installs the toy's `web/node_modules` (150 MB),
-   and the generator fixtures copy the whole toy for every test: `toy_copy` and `generated_toy`
-   in `tests/generator/unit/conftest.py` and the "bootstrapped" fixture. Fix: ignore
-   `node_modules` in every copy of the toy (find each `copytree(TOY` and the bootstrapped one),
-   one fixer, its test file red then green. This is a stage-1 regression: every local
-   `check-all` hits it.
-2. **Finish the second gate:** after the fix, `make test-generator test-client` once, in the
-   background, with a two-hour timeout (a full `make check-all` outlasts the one-hour default; the
-   lanes before passed on `95f2a6c4d` and the fix touches only test fixtures). No
-   `make test-containers`: no adapter changed.
-3. **GitNexus:** ask the coordinator for the reindex slot, then `make reindex-graph`, then
-   `detect_changes`. Query with the worktree's path as the repo. A HIGH or CRITICAL result goes to
-   the owner with the PR text.
-4. **Tick 1.5** in tasks.md (task list and roadmap). Replace this section with the gate,
-   GitNexus and checker lines under "Done".
-5. **PR text to the owner:** Why, What, how tested (the local `check-all` result, P-0021),
-   `Results`, Trace `Refs: react-layer stage 1`. The result lines are:
-   - `result: lens=L1 critical=0 warning=1 suggestion=2`
-   - `result: lens=L2 critical=0 warning=2 suggestion=4`
-   - `result: lens=L3 critical=0 warning=0 suggestion=2`
-   - `result: lens=L4 critical=0 warning=2 suggestion=8`
-   - `result: lens=L5 critical=0 warning=2 suggestion=4`
-   - `accepted=3` (F1 to F3, DD-4)
-   - `result: check stage=1 met=2 unmet=1 partly=2`, all closed since (DD-4)
+1. Ask the coordinator for the reindex slot; `make reindex-graph`; GitNexus `impact` with the
+   worktree's path as the repo; release the slot.
+2. **Task 2.0:** read the toy's listing item `id` (B7 2b's cursor paging), the `workflow_status`
+   key and value form, the comment and transition bodies, and `Held-Roles` for an assignee. Fold
+   the drift into D-4 to D-9. Task 2.0 also names B5: check what it needs from it.
+3. Then 2.1 to 2.7, one task at a time (each edits a template, RISK-3), as `tasks.md` says.
 
-   The owner's standing consent covers the merge of a finished, gated stage (P-0061, P-0058):
-   push, open, `gh pr merge <n> --merge --admin --delete-branch`. Send the PR number to the
-   coordinator.
+## Owed to stage 2 (DD-4)
+
+- Split `shapes.ts` `readField` when a task touches the reader.
+- Compile `sh:pattern` inside a `try`, and wrap an n3 parse error in `ShapeError`.
+- Pin TC-1.4-1's order to a concrete key sequence, and test the `rp:references` fallback.
+
+## Owed to task 3.7 (docs)
+
+`react-layer` and the reserved `rp_react` in `generation.adoc`, `howto/generate.adoc` and
+`reference/typescript.adoc`.
 
 ## Done in stage 1
 
-Tasks 0.2 and 1.0 to 1.4. 1.5 is the gate above.
+Tasks 0.2 and 1.0 to 1.5.
 
 - **Review:** five single lenses (risk recorded). None rated a finding Critical. The lead raised
   three (F1 to F3, DD-4), and a fixer fixed them. The first full gate then failed five repository
@@ -54,24 +35,28 @@ Tasks 0.2 and 1.0 to 1.4. 1.5 is the gate above.
 - **Tester:** after 1.2, for the HIGH `_toml_entries` (DD-3):
   `tests/generator/unit/test_react_layer_config_adversarial.py`, with one strict xfail for the
   `--check` stray-file gap (an open issue in tasks.md).
+- **Rebase:** onto `develop` 2c28efdee (0.39.0 and the B7 archive). The conflicting manifests and
+  shapes files were removed and regenerated (P-0003). `_toml_entries` keeps #942's
+  `_refuse_shared_package` beside `_refuse_react_owner`. The changelog lines are under
+  `[Unreleased]`.
+- **Gate:** `make check-all` on the rebased tip ran green for quality, the scenario map and the
+  examples; four fixes cleared what the rebase and the stage had broken:
+  - `45132a9ac`: the toy's `node_modules` kept out of every test copy (the `/tmp` ENOSPC).
+  - `8e897185c`, `d14856e4b`: three develop tests that rewrite the toy's generator entries follow
+    the `react-layer` key, as `ef458b01b` did for the client key.
+  - `25022deca`: Vitest runs from the web project, so it no longer collects B7 2b's
+    `tests/client/run/` tests; `shapes.test.ts` runs under the `node` environment.
+  The failed lanes were rerun on `d14856e4b`: typed client 8 passed; quality passed; generator
+  2949 passed, 2 xfailed; feature 460 passed; unit 12416 passed, 1 skipped, 1 xfailed, coverage
+  96.57%. No `make test-containers`: no adapter changed.
+- **GitNexus:** `detect_changes` against `develop`: risk CRITICAL, 199 symbols, 26 processes, all
+  on the stage's planned surface (`_toml_entries`, `build_router`, `install_openapi`,
+  `add_form_hints`, `code_files`). Sent to the owner with the PR text.
 - **Decisions:**
   - DD-1: stage 3 no longer waits for B8; S7 is owed to B8.
   - DD-2: the drift at stage start.
   - DD-3: the tester.
   - DD-4: the review, the gate and check fixes, and the floor.
-
-## Open, for stage 2
-
-- **Starts when B7 stage 2b and B6 stage 5 are on `develop`.** Task 2.0 also names B5. Branch
-  `feat/react-layer-2` from `develop`.
-- **Task 2.0:** read the toy's listing item `id`, the `workflow_status` key and value form, the
-  comment and transition bodies, and `Held-Roles` for an assignee. Fold the drift into D-4 to D-9.
-- **Owed to stage 2 (DD-4):**
-  - Split `shapes.ts` `readField` when a task touches the reader.
-  - Compile `sh:pattern` inside a `try`, and wrap an n3 parse error in `ShapeError`.
-  - Pin TC-1.4-1's order to a concrete key sequence, and test the `rp:references` fallback.
-- **Owed to task 3.7 (docs):** `react-layer` and the reserved `rp_react` in `generation.adoc`,
-  `howto/generate.adoc` and `reference/typescript.adoc`.
 
 ## How things work here now
 
@@ -89,10 +74,16 @@ Tasks 0.2 and 1.0 to 1.4. 1.5 is the gate above.
     jsdom 31.0.1, @testing-library/react 16.3.3, axe-core 4.14.1.
 - **Make targets:** `make web-deps`, `make typecheck-web` (in `check-types`) and
   `make react-copy` (templates to the toy's `rp_react/` without a full generate).
+- **Component tests:** `tests/integration/client/test_react_layer.py` runs Vitest from the web
+  project, whose `vite.config.ts` collects `src/layer-tests/**` under `jsdom`. A test that reads
+  files with `new URL(..., import.meta.url)` needs `// @vitest-environment node`.
 - **Templates:** `rdf_persistence_generation/templates/typescript/rp_react/` holds hand-written
   sources, and `test_model_guard.py` exempts that folder only.
 - **Module ceilings:** `test_module_size.py` carries stage 1's raises, commented "react-layer
   stage 1". `typescript.py` grew by 30 lines.
 - **What the narrow runs miss:** builders' narrow runs miss the repository-wide checks (module
-  size, shape snapshot, model guard, packaging, pyramids). Name them in a builder's brief when it
-  adds a module, a model class, a `.ts` file or a test that imports the generator.
+  size, shape snapshot, model guard, packaging, pyramids) and develop's tests that rewrite the
+  toy's generator entries. Name them in a builder's brief when it adds a module, a model class, a
+  `.ts` file, a toy key or a test that imports the generator.
+- **Running lanes by hand:** never export `MAXFAIL`; only `check-all` sets it, and
+  `test_lanes.py` fails when a lane run alone inherits it.
