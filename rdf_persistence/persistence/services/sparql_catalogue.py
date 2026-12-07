@@ -42,8 +42,11 @@ from rdf_persistence.schema.services import vocabulary as v
 _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER BY $order"
 # The summary of a page: its roots' types and summary predicates, the size of the whole listing and, past
 # a position, the matches up to it (each one row with no root).
+# The page roots' graphs are those `_GRAPHS_OF` reads: the aggregate graphs each owns, but the hidden.
 _SUMMARY = (
     "SELECT DISTINCT ?total ?before ?root ?key ?root_key ?type ?p ?o WHERE { { %s } %s UNION { { %s } "
+    "GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root } "
+    "FILTER (?graph NOT IN ($hidden)) "
     "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } } } } } ORDER BY $order"
 )
 # The keyed roots of a body page, the size of the whole listing and, past a position, the matches up to
@@ -57,8 +60,9 @@ _BEFORE = " UNION { SELECT (COUNT(DISTINCT ?root) AS ?before) WHERE { %s $before
 # Each root with the text it is ordered by, the root's own text last (D-10, D-12).
 _KEYED_BY_IRI = MATCHING + " BIND (STR(?root) AS ?root_key)"
 # By a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
+# One key per root, the smallest over all its matching graphs, so a page limits roots, not graphs.
 _KEYED_BY_SLOT = (
-    "{ SELECT ?root ?graph "
+    "{ SELECT ?root "
     "(MIN(?text) AS ?key) "
     "WHERE { "
     + MATCHING
@@ -67,11 +71,12 @@ _KEYED_BY_SLOT = (
     # error would be a bound error-text literal in rdflib (D-43).
     + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'
     # With no match the engine still answers one group with no root, which would join every graph.
-    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"
+    + " GROUP BY ?root HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"
 )
 # A keyset page: the roots past the position, in order, one more than a page to know whether more follow.
+# One row per root, without its graphs: a root in two matching graphs fills one place of the page.
 _KEYSET_PAGE = (
-    "SELECT DISTINCT ?root ?graph ?key ?root_key WHERE { %s $after } "
+    "SELECT DISTINCT ?root ?key ?root_key WHERE { %s $after } "
     "ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # The next roots after one, by IRI, with no count: one more than a page, to know whether more follow.

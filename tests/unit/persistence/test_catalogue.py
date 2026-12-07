@@ -280,14 +280,6 @@ async def test_a_body_page_asked_with_an_offset_resumes_by_its_position(books):
 
 
 @pytest.mark.spec("rp-catalogue", "A cursor walks a listing without repeating or skipping")
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "_KEYSET_PAGE limits (root, graph) rows, not roots: a root with two typed aggregate graphs "
-        "fills two rows, _keyset_split sees no more than limit roots and gives no next_after, so the "
-        "walk ends early (sparql_catalogue.py _KEYSET_PAGE, _keyset_split)"
-    ),
-)
 @pytest.mark.parametrize("projection", [ListProjection.BODY, ListProjection.SUMMARY])
 async def test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk(projection):
     store = FakeStore()

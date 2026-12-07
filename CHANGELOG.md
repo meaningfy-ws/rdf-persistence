@@ -74,6 +74,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   or JSON-LD, as a summary listing does. `cursor` without `fields` no longer answers 400; a summary
   listing's cursor given to a full-body listing, or the reverse, does. `SparqlCatalogue.page` reads
   the body projection as a keyset page (`next_after`), its graphs by a second SELECT.
+  A full listing sorted descending now orders ties by ascending IRI, as the summary listing does.
 
 ### Removed
 - **`ServiceKit.rules`** (getter and setter, #894). It handed out the role table, which decides
