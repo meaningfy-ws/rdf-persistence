@@ -428,3 +428,29 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   - F-1.5 (S5) `Searches._iri`, `_rows` repeat `Lookups._iri`, `_rows`: todo, one shared rows
     builder when B6 moves lookup.
   - F-1.6 (S6) private `_key`, `_label` imported from `lookup_query`: DD-4 (1), the same todo.
+- **DD-8 D-6's homes after B6 and B7** (lead, stage 2 start, `develop` at `2c28efdee`). B6
+  (`split-the-api-kit`) split the kit and the router; B7 (`typed-ts-client`) added
+  `PagePosition`. Folded in, superseding D-6's file anchors: (1) `Searches` and `search` live in
+  `KitLookup` (`api/entrypoints/kit_lookup.py`, beside `lookups` `:33` and `lookup` `:38`), and
+  `ServiceKit` keeps thin delegates `searches` and `search` beside `lookups` `:441` and `lookup`
+  `:445` (`kit.py`, 586 lines against its module-size ceiling 595: the delegate's docstring points
+  to `KitLookup.search` as `content`'s does, and the ceiling moves only if that is not enough).
+  (2) `add_search_route` stays in `catalogue_routes.py` beside `add_lookup_route` (`:229`); it is
+  mounted in `route_assembly.build_router` (`:77`) on the line after `add_lookup_route`'s
+  (`:107`). (3) `TenantOpenApi` moved to `api/entrypoints/tenant_openapi.py`: `search()` goes
+  beside `lookup()` (`:149`); `search_parameters()` and `search_media()` beside
+  `lookup_parameters()` (`:165`) and `lookup_media()` (`:200`) in `catalogue_openapi.py`. (4) The
+  200 schema is a `$ref` to the generated `SearchPage`, as lookup's is to `LookupPage`; it is no
+  `allOf: [PagePosition]` page (DEC-10: no `total`). `ServiceKit.rules` is gone (#941): the kit's
+  rules are `kit.policy`. (5) F-1.3 is done in task 2.1: the limit and offset range test maps to
+  rp-service-api "a window too deep", the language-tag test to "not a language tag", the text and
+  type refusals to the requirement "The router serves a search across types".
+- **DD-9 One public name on the kit** (lead, stage 2 start; the owner asked "what is best,
+  elegant, robust?" on GitNexus rating `ServiceKit` HIGH, 27 direct users of the class, none of
+  whose members change). Chosen: B6's face pattern (`split-the-api-kit` D-2) holds, so search reads
+  like lookup; but only `ServiceKit.search` is added. `searches` stays on `KitLookup` (no caller
+  outside the kit needs it; a test reaches search through `kit.search`), superseding D-6's
+  `ServiceKit.searches`. `lang`, `limit` and `offset` are keyword-only on `KitLookup.search` and
+  `ServiceKit.search`, so two integers cannot be swapped by position. Rejected: no delegate
+  (search alone outside the face) and a request model (a LinkML change and `make generate` for one
+  call). The owner may overrule.
