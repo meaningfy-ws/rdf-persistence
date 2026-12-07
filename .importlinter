@@ -509,7 +509,7 @@ layers =
     document_scope
 
 ; split-the-api-kit D-4: the parts of the OpenAPI document form a chain, the face on top.
-; `aggregate_openapi` and `tenant_openapi` are independent siblings (one layer line).
+; `aggregate_openapi`, `tenant_openapi` and `file_openapi` are independent siblings (one layer line).
 [importlinter:contract:openapi-parts]
 name = the parts of the OpenAPI document keep their order (split-the-api-kit D-4)
 type = layers
@@ -518,7 +518,7 @@ containers =
 layers =
     openapi
     openapi_components
-    aggregate_openapi | tenant_openapi
+    aggregate_openapi | tenant_openapi | file_openapi
     filter_openapi
     route_docs
     route_doc_constants
@@ -561,7 +561,7 @@ layers =
     aggregate_routes
     tenant_routes
     document_api | transaction_routes
-    reach_api | workflow_routes | thread_routes | assignee_routes
+    reach_api | workflow_routes | thread_routes | assignee_routes | file_routes
     reach_queries
     router
 ignore_imports =
@@ -569,6 +569,7 @@ ignore_imports =
     rdf_persistence.api.entrypoints.workflow_routes -> rdf_persistence.api.entrypoints.document_api
     rdf_persistence.api.entrypoints.thread_routes -> rdf_persistence.api.entrypoints.document_api
     rdf_persistence.api.entrypoints.assignee_routes -> rdf_persistence.api.entrypoints.document_api
+    rdf_persistence.api.entrypoints.file_routes -> rdf_persistence.api.entrypoints.document_api
 
 ; split-the-api-kit D-4, DD-20: a route module reaches the library through the kit and `api/services`;
 ; direct imports only (the kit itself imports these services).
@@ -578,6 +579,7 @@ type = forbidden
 source_modules =
     rdf_persistence.api.entrypoints.thread_routes
     rdf_persistence.api.entrypoints.assignee_routes
+    rdf_persistence.api.entrypoints.file_routes
 forbidden_modules =
     rdf_persistence.persistence.services
     rdf_persistence.collaboration.services

@@ -130,6 +130,7 @@ _FAMILY_SEGMENTS = {
     "comments": "comments",
     "assignees": "assignees",
     "assignments": "assignees",
+    "content": "files",
     "dump": "tenant-dump",
     "restore": "tenant-dump",
 }

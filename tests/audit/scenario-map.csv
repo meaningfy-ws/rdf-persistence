@@ -155,6 +155,10 @@ tests/feature/test_events.py::test_a_restore_publishes_nothing_again,scenario,rp
 tests/feature/test_events.py::test_a_stale_write_records_nothing,scenario,rp-events,A committed change is pending publication atomically,a stale write records nothing,high,marker
 tests/feature/test_events.py::test_events_of_one_aggregate_arrive_in_order,scenario,rp-events,"Events reach the bus at least once, in order per aggregate",events of one aggregate arrive in order,high,marker
 tests/feature/test_events.py::test_resuming_a_stream,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/feature/test_file_routes.py::test_a_file_over_the_limit_is_refused,scenario,rp-service-api,The router serves a file's content,a file over the limit is refused,high,marker
+tests/feature/test_file_routes.py::test_a_file_route_on_an_aggregate_of_another_class,scenario,rp-service-api,The router serves a file's content,a file route on an aggregate of another class,high,marker
+tests/feature/test_file_routes.py::test_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
+tests/feature/test_file_routes.py::test_the_client_may_not_set_the_digest,scenario,rp-service-api,The router serves a file's content,the client may not set the digest,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_consumer_registers_two_refusal_classes_that_bring_a_definition_named_status,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker; part
 tests/feature/test_floor_behaviour_fixes.py::test_a_refusal_class_takes_a_name_fastapi_already_uses,scenario,rp-service-api,A consumer rule refuses a write with its own problem,a name FastAPI uses,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_root_added_in_the_commit_that_removes_the_author_it_links_to,scenario,rp-reverse-references,A class may refuse deletion while referenced,an untyped root added in the same commit,high,marker; part
@@ -2561,6 +2565,30 @@ tests/unit/api/test_events_route.py::test_an_id_that_cannot_anchor_a_resume_send
 tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2d_a_refused_write_deletes_the_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2e_a_failing_file_store_creates_no_aggregate,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2f_a_put_replaces_the_bytes_and_deletes_the_old_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2g_a_delete_removes_the_aggregate_and_its_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2h_a_reader_reads_the_content_but_may_not_post,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2i_a_json_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2j_content_whose_blob_is_gone_is_not_found_and_logged,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2l_the_file_routes_refuse_an_aggregate_of_another_class,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2m_a_file_name_is_served_as_rfc_6266_gives_it,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_content_type_with_a_line_break_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_document_without_such_a_slot_is_left_to_the_parser,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker

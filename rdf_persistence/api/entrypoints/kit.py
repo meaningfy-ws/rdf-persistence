@@ -8,6 +8,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import BinaryIO
 
+from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -49,12 +50,14 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
@@ -152,7 +155,7 @@ class ServiceKit:
         self._events = KitEvents(self, log)
         self._access = KitAccess(self)
         self._tenants = KitTenants(self)
-        self._files = KitFiles(self)
+        self._files = KitFiles(self, log)
         self._lookup = KitLookup(self)
         self._writes = KitWrites(self)
         self._collab = KitCollaboration(self)
@@ -395,28 +398,44 @@ class ServiceKit:
         readable: Readable | None = None,
         guard: ScopeGuard | None = None,
     ) -> None:
-        """Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in
-        ``rp:fileKey``. A blob that cannot be deleted is logged; the sweep removes it later.
-
-        A consumer route that has a caller should pass ``guard(caller, access)`` as ``guard``, as the
-        generic delete does: the session then checks the caller's rights, and a delete rule's reader
-        hides the aggregates the caller may not read (``None``: system reach).
-
-        A consumer route should pass its collaboration's ``readable_referrers`` as ``readable``, to
-        have the referrers the caller may read named when the removal is refused as in use; without
-        it the refusal names nobody over HTTP (it counts every referrer as hidden).
-
-        It removes whatever aggregate ``iri`` names and checks no class: with an IRI policy whose
-        aggregate template names neither the type nor the path, check the type of what is stored
-        there before calling it with an id from a request.
-
-        Raises:
-            NotFound: The tenant or the aggregate does not exist.
-            Conflict: The aggregate is not at ``if_version``; nothing changed.
-        """
+        """Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``."""
         await self._files.remove_with_files(
             tenant, principal, iri, if_version, readable=readable, guard=guard
         )
+
+    async def upload(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        rp_path: str,
+        content_type: str,
+        body: bytes,
+        *,
+        represented_as: str = JSON,
+        replacing: str | None = None,
+        if_version: str | None = None,
+        guard: ScopeGuard | None,
+    ) -> tuple[str, Stored]:
+        """Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``."""
+        return await self._files.upload(
+            tenant,
+            principal,
+            cls,
+            rp_path,
+            content_type,
+            body,
+            represented_as=represented_as,
+            replacing=replacing,
+            if_version=if_version,
+            guard=guard,
+        )
+
+    async def content(
+        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
+    ) -> tuple[bytes, str, str | None, str]:
+        """The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``."""
+        return await self._files.content(tenant, principal, iri, guard=guard)
 
     @property
     def lookups(self) -> Lookups:

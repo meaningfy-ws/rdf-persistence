@@ -1,12 +1,18 @@
-"""The kit's removal of an aggregate with the blobs only it names (split-the-api-kit D-2).
+"""The kit's work with a stored file: its upload and content, and the removal of an aggregate with the blobs only it names (split-the-api-kit D-2, D-9).
 
-``ServiceKit`` keeps ``remove_with_files`` as a delegate. The part reads the kit's public attributes at each call.
+``ServiceKit`` keeps ``upload``, ``content`` and ``remove_with_files`` as delegates. The part reads the kit's public attributes at each call.
 """
 
+import logging
 from typing import TYPE_CHECKING
 
+from linkml_runtime.linkml_model.meta import ClassDefinition
+
 from rdf_persistence.api.services import file_removal
+from rdf_persistence.api.services.file_upload import FileUpload, file_limit
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 
@@ -17,8 +23,78 @@ if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at 
 class KitFiles:
     """What a consumer's route does with an aggregate's blobs; reads the kit at each call."""
 
-    def __init__(self, kit: "ServiceKit") -> None:
+    def __init__(self, kit: "ServiceKit", log: logging.Logger) -> None:
         self._kit = kit
+        self._log = log
+
+    def _uploads(self) -> FileUpload:
+        kit = self._kit
+        return FileUpload(
+            kit.documents,
+            kit.tenancy,
+            kit.files,
+            kit.iris,
+            self._log,
+            max_file_bytes=file_limit(kit.settings),
+            max_document_bytes=kit.max_body_bytes,
+        )
+
+    async def upload(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        rp_path: str,
+        content_type: str,
+        body: bytes,
+        *,
+        represented_as: str = JSON,
+        replacing: str | None = None,
+        if_version: str | None = None,
+        guard: ScopeGuard | None,
+    ) -> tuple[str, Stored]:
+        """Store the ``multipart/form-data`` ``body`` (its ``Content-Type`` header value ``content_type``) as a new ``cls`` aggregate served at ``rp_path``, or over ``replacing`` at ``if_version``.
+
+        The body holds exactly a ``file`` part and a ``document`` part (the JSON of the class's own
+        slots). The service sets ``file_name``, ``media_type``, ``byte_size``, ``sha256``,
+        ``uploaded``, ``uploaded_by`` and ``file_key``; a document naming one is refused. The bytes
+        are put in the tenant's bucket, then the aggregate is written in a session checked for
+        ``guard`` (``None``: system reach); a refused write deletes the bytes, and a replacement
+        deletes the old blob once committed. Answers the IRI and what was stored. The caller bounds
+        the body (``limited_body``); the parts are bounded again by ``max_file_bytes`` and ``max_body_bytes``.
+
+        Raises:
+            InvalidBody: The body is not valid multipart, a part is missing or another is there, the
+                document names a slot the service sets, or the aggregate is not valid.
+            PayloadTooLarge: The file or the document is over its bound.
+            NotFound: ``replacing`` is not an aggregate of ``cls``.
+            Conflict: ``replacing`` is not at ``if_version``; nothing changed.
+            StoreUnavailable: The object store failed; nothing was created.
+        """
+        return await self._uploads().upload(
+            tenant,
+            Principal(id=principal),
+            cls,
+            rp_path,
+            content_type,
+            body,
+            represented_as=represented_as,
+            replacing=replacing,
+            if_version=if_version,
+            guard=guard,
+        )
+
+    async def content(
+        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
+    ) -> tuple[bytes, str, str | None, str]:
+        """The bytes of the file the aggregate ``iri`` keeps, its media type, its file name (``None`` when it has none) and the aggregate's version, read for ``guard``.
+
+        It checks no class: check the aggregate is a file of the route's class first.
+
+        Raises:
+            NotFound: The aggregate does not exist, or its blob is missing.
+        """
+        return await self._uploads().content(tenant, Principal(id=principal), iri, guard=guard)
 
     async def remove_with_files(
         self,

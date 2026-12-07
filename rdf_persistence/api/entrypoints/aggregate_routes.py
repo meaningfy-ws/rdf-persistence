@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.assignee_routes import add_assignee_routes
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
+from rdf_persistence.api.entrypoints.file_routes import add_file_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
@@ -158,6 +159,18 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     )
     # the assignees and their history, under a workflow, unless the consumer serves them (D-7, D-11)
     add_assignee_routes(router, kit, gate, cls, api, member, rp_path, declined=declined_routes)
+    # a stored-file class has no generic create, replace or delete: the file routes take their place (D-7)
+    add_file_routes(
+        router,
+        kit,
+        gate,
+        cls,
+        api,
+        collection,
+        rp_path,
+        stored_file=stored_file,
+        declined=declined_routes,
+    )
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

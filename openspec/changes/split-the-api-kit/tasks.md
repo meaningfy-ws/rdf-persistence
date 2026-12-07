@@ -282,7 +282,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.1d | `ServiceSettings()` | `max_file_bytes == 104857600`; `tenant_restorer_roles is None` |
   | TC-5.1e | `require_tenant_restorer` with the setting `None`; `["restorer"]` and a caller holding the global role `restorer`; `["*"]` | `Forbidden`; passes; passes |
 
-- [ ] 5.2 The upload service and the file routes ([D-7](design.md#d-7), [D-9](design.md#d-9)),
+- [x] 5.2 The upload service and the file routes ([D-7](design.md#d-7), [D-9](design.md#d-9)),
   after 5.1. Files: new `api/services/file_upload.py`, `kit_files.py` (`upload`, `content`),
   `kit.py` (two delegates; the face test gains them), new `file_routes.py`, `route_assembly.py` (mount),
   `tests/unit/api/test_file_routes.py`, `tests/unit/api/test_file_upload.py` (new),
