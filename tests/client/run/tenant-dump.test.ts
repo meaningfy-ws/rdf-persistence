@@ -14,7 +14,9 @@ test("a tenant of two books, dumped and restored, is a new tenant listing the tw
     orThrow(await owner.POST("/libraries/{t}/books", { params: { path: { t } }, body: { label } }));
   }
   const dump = orThrow(await owner.GET("/libraries/{t}/dump", { params: { path: { t } }, parseAs: "blob" }));
+  assert.equal(dump.type, "application/gzip", "the dump's blob carries the gzip type the restore sends on");
 
+  // The restore grants its caller the creator role in the new tenant, so the restorer may list it.
   const restored = await restorer.POST("/libraries/restore", { ...bytesBody(dump) });
   orThrow(restored);
   assert.equal(restored.response.status, 201, "the dump is restored");

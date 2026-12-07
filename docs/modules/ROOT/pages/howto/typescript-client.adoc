@@ -100,10 +100,13 @@ The client needs these compiler options in `web/tsconfig.json`; merge them into 
     "module": "ES2022",
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM"]
-  }
+  },
+  "include": ["src/**/*.ts"]
 }
 ----
 
+* `include` names your own files and the generated ones: `src/**/*.ts` takes in
+  `src/domain/generated/` (step 1) and `src/api/paths.ts` (step 3) with the rest of `src/`.
 * `strict` makes the compiler refuse a missing parameter or a body of the wrong type.
 * `moduleResolution` is `Bundler`: the generated files import each other without a suffix
   (`./rp_service`), which `NodeNext` refuses.

@@ -27,7 +27,7 @@ async function scannedBook() {
   });
   orThrow(created);
   assert.equal(created.response.status, 201, "the scan is created");
-  return { scan: { t, aggregate_id: memberIdOf(created.response) }, document, sent };
+  return { scan: { t, aggregate_id: memberIdOf(created.response) }, document, sent, etag: versionOf(created.response) };
 }
 
 async function contentOf(scan: { t: string; aggregate_id: string }) {
@@ -54,24 +54,24 @@ test("a scan deleted with its ETag answers 204, and its content is then a 404", 
   await assert.rejects(contentOf(scan), refusedWith(404), "a deleted scan has no content");
 });
 
-test("a replace with the last ETag gives a new one and new bytes; with the old ETag it is a 409", async () => {
-  const { scan, document } = await scannedBook();
-  const read = await owner.GET("/libraries/{t}/scans/{aggregate_id}", { params: { path: scan } });
-  orThrow(read);
-  const before = versionOf(read.response);
+test("a replace with the create's ETag gives a new one and new bytes; with the old ETag it is a 409", async () => {
+  const { scan, document, etag: before } = await scannedBook();
   const replacement = bytesOf(128, 2);
-  const replace = (ifMatch: string) =>
+  const replace = (ifMatch: string, bytes: Uint8Array<ArrayBuffer>) =>
     owner.PUT(content, {
       params: { path: scan, header: { "If-Match": ifMatch } },
-      ...upload(new Blob([replacement], { type: PDF }), "scan.pdf", document),
+      ...upload(new Blob([bytes], { type: PDF }), "scan.pdf", document),
     });
 
-  const replaced = await replace(before);
+  const replaced = await replace(before, replacement);
   orThrow(replaced);
   assert.equal(replaced.response.status, 200, "the content is replaced");
   assert.notEqual(versionOf(replaced.response), before, "the replace gives a new ETag");
   const { blob } = await contentOf(scan);
   assert.deepEqual(new Uint8Array(await blob.arrayBuffer()), replacement, "the content read is the new bytes");
 
-  await assert.rejects(async () => orThrow(await replace(before)), refusedWith(409), "a stale replace is refused");
+  const stale = bytesOf(64, 3);
+  await assert.rejects(async () => orThrow(await replace(before, stale)), refusedWith(409), "a stale replace is refused");
+  const after = await contentOf(scan);
+  assert.deepEqual(new Uint8Array(await after.blob.arrayBuffer()), replacement, "a stale replace leaves the new bytes");
 });
