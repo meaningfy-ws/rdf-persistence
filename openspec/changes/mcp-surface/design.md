@@ -710,3 +710,44 @@ workflow has the states `draft`, `in_review`, `accepted`, not D-5's worked examp
 `workflow_status` shows it. TC-2.2-1 reads "open" as `in_review`. Impact at stage start (worktree
 index): `served_class_of` LOW, `build_catalogue` LOW; `visible_tenants` not edited (DD-1), its one
 caller `tenant_routes.py:110`.
+
+### DD-7 Stage 2 review: accepted findings and the floor (lead, 2026-12-08)
+
+Three runs on `d173454be..796b463b8`: L2+L3 (3 Warnings, 4 Suggestions), L1 (2 Suggestions), and
+the cold reader of `howto/mcp.adoc` (15 findings); none labelled Critical. Re-labelled Critical,
+each with its reason, and fixed in one pass:
+
+- **F2-1 (L3 W1)** `mcp_calls.list_aggregates` re-types `DocumentApi.listing`'s JSON paging, and
+  `_rendered` copies `DocumentApi._item`. Reason: the spec's "a call answers what REST answers"
+  then rests on two copies kept in step by hand, and a copy instead of a public entry point is the
+  workaround of our own library `epic-delivery` forbids. Fix: one public `DocumentApi` method that
+  pages and renders the JSON body for a caller, its access and a plan; `listing`'s JSON path and
+  `list_aggregates` both call it; `_rendered` goes. Impact: `DocumentApi.listing` LOW (one caller,
+  `aggregate_routes.py:98`).
+- **F2-2 (L2 W3)** no test fails when `lookup`'s cap at `max_page` (D-5, RISK-8) or its default is
+  removed. Reason: a decided bound the how-to states, with no proof. Fix: a scene where the cap
+  changes the answer (a small `max_page` and more matches than it).
+- **F2-3 (cold reader; L2 S4)** `howto/mcp.adoc` contradicts itself on the ceiling (the agent
+  "never does more than that ceiling", and the configured agent "is not a cap"); leaves the 403 of
+  an unnamed agent and `list_tenants`' empty page for it unexplained; points its writes section
+  at itself; calls `install_mcp` before the verifier and the ceiling it needs exist; and says
+  `lookup` matches labels only, where `kit.lookup` also matches the IRI and the lookup slots
+  (`mcp_catalogue.py`'s `lookup` description says the same). Reason: a consumer reading the page
+  may give an `act` agent a wider ceiling than meant (RISK-11), or wire the surface in an order that
+  refuses to start. Fix: the page and the description corrected; `:page-checked:` moved.
+
+Under the floor (not fixed in this stage):
+
+- L3 W2: `described_classes` caches per kit in a module `WeakKeyDictionary`; `build_catalogue`
+  reads the same dict, so `Catalogue.classes` and `describe_class` share one object, not two
+  sources. D-5's "from the catalogue" holds in substance.
+- L2 S5: `mcp_calls.py`'s docstring names two of stage 2's four calls.
+- L2 S6: the S7 feature's third book is `draft`, not the spec's approved (`accepted`).
+- L2 S7: `tests/toy_mcp.py` imports `REVIEW_FOR_REVIEWERS` from a unit-tier module.
+- L1 S1: `describe_class` hands the cached `ClassDescription` to every caller; nothing edits it.
+- L1 S2: `lookup`'s `class_names` has no length bound and keeps duplicates; the body-size limit
+  bounds it.
+- Both reviewers: `list_aggregates` answers `bad-query` before the tenant's 404 for a malformed
+  query; it reveals only the public schema (L1).
+- Cold reader, the rest: terms not defined on the page (tenant, aggregate, audience, session
+  manager, problem), no snippet for setting the group, dense table cells, the `actions` vocabulary.
