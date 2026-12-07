@@ -54,6 +54,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   refuses the HTTP API's own verifier. This stage serves the `read_aggregate` tool, checked as the
   REST read is; a refused call carries REST's problem. New settings group `mcp`;
   `JwksTokenVerifier.audience`; `AccessPolicy.names_agent`.
+- **Search by words over REST and the kit** (`search`, stage 2, D-6, D-8). `GET
+  /{tenant_segment}/{t}/rp-search?text=…` (with `type`, `lang`, `limit`, `offset`) answers a
+  `SearchPage`, JSON only: the aggregates whose search slots hold every word, labels holding them
+  first, `next_offset` while a further match follows inside the first 1,000, never a total.
+  `ServiceKit.search(tenant, caller, text, types, *, lang, limit, offset)` answers the same.
+  Documented in the how-to "Search by words in text". A perf guard keeps a two-word search across
+  every class within 1.5 times its first median on the 1,226 fixture.
 
 ### Changed
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's
