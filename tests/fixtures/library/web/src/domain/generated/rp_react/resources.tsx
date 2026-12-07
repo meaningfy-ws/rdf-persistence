@@ -297,10 +297,13 @@ export interface ResourceResult extends Partial<Member> {
   problem?: Problem;
 }
 
-export function useResource(className: string, id: string): ResourceResult {
+/** One member, read with its version and the caller's allowed actions; without an `id` nothing is read. */
+export function useResource(className: string, id: string | undefined): ResourceResult {
   const layer = useLayer();
-  const path = fillPath(useRoutes(className).member, layer.params, id);
+  const member = useRoutes(className).member;
+  const path = id === undefined ? "" : fillPath(member, layer.params, id);
   const query = useQuery({
+    enabled: id !== undefined,
     queryKey: ["rp", className, "member", id],
     queryFn: (): Promise<Member> =>
       layer.guard(async () => {
@@ -335,7 +338,7 @@ function subPath(routes: ResourceRoutes, name: "comments" | "transitions", class
 }
 
 /** A mutation that runs `send`, guarded, and on success invalidates the class's queries. */
-function useWrite<V>(className: string, send: (layer: Layer, routes: ResourceRoutes, input: V) => Promise<unknown>) {
+function useWrite<V, R = unknown>(className: string, send: (layer: Layer, routes: ResourceRoutes, input: V) => Promise<R>) {
   const layer = useLayer();
   const routes = useRoutes(className);
   const queries = useQueryClient();
@@ -349,17 +352,23 @@ const ifMatch = (version: string) => ({ "If-Match": version });
 
 /** Creates a member from a body; gives the new member's id. */
 export function useCreate(className: string) {
-  return useWrite<Json>(className, async (layer, routes, body) => {
+  return useWrite<Json, string>(className, async (layer, routes, body) => {
     const outcome = await layer.client.POST(fillPath(routes.collection, layer.params), { body });
     answer(outcome);
     return memberIdOf(outcome.response);
   });
 }
 
+/** Replaces a member by a body, against the version read; gives the new version. */
 export function useReplace(className: string) {
-  return useWrite<{ id: string; body: Json; version: string }>(className, async (layer, routes, input) =>
-    answer(await layer.client.PUT(fillPath(routes.member, layer.params, input.id), { body: input.body, headers: ifMatch(input.version) })),
-  );
+  return useWrite<{ id: string; body: Json; version: string }, string>(className, async (layer, routes, input) => {
+    const outcome = await layer.client.PUT(fillPath(routes.member, layer.params, input.id), {
+      body: input.body,
+      headers: ifMatch(input.version),
+    });
+    answer(outcome);
+    return versionOf(outcome.response);
+  });
 }
 
 export function useRemove(className: string) {

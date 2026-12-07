@@ -95,6 +95,18 @@ const emptyOf = (kind: FieldKind): unknown => (kind === "boolean" ? false : "");
 
 const labelOf = (item: Item): string => (typeof item.label === "string" ? item.label : item.id);
 
+const ZONED = /(Z|[+-]\d{2}:?\d{2})$/i;
+
+/**
+ * What a `datetime-local` input can show of a stored date and time: one with a `Z` or an offset is shown as
+ * that instant in the browser's zone; the stored value is left as it is until the user edits it.
+ */
+function localInput(text: string): string {
+  const instant = ZONED.test(text) ? new Date(text) : undefined;
+  if (instant === undefined || Number.isNaN(instant.getTime())) return text;
+  return new Date(instant.getTime() - instant.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 interface InputProps {
   kind: FieldKind;
   field: Field;
@@ -128,7 +140,7 @@ function Input({ kind, field, value, onChange, attrs }: InputProps) {
     case "date":
       return <input {...attrs} type="date" value={text} onChange={set} />;
     case "datetime":
-      return <input {...attrs} type="datetime-local" value={text} onChange={set} />;
+      return <input {...attrs} type="datetime-local" value={localInput(text)} onChange={set} />;
     case "choice":
       return (
         <select {...attrs} value={text} onChange={set}>
