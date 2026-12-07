@@ -123,3 +123,12 @@ class KitAccess:
         """
         kit = self._kit
         kit.policy.decide_tenant_creation(caller, kit.settings.tenant_creator_roles or ())
+
+    def require_tenant_restorer(self, caller: VerifiedCaller) -> None:
+        """Raise unless the caller may restore a tenant: by ``settings.tenant_restorer_roles``, then its agent's ceiling.
+
+        Raises:
+            Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.
+        """
+        kit = self._kit
+        kit.policy.decide_tenant_creation(caller, kit.settings.tenant_restorer_roles or ())

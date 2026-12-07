@@ -33382,6 +33382,10 @@
             "$ref": "#/components/schemas/Any",
             "description": "The slots of the tenant's root object, as the application's schema defines them."
           },
+          "store": {
+            "type": "string",
+            "description": "The name of the wired store that holds the tenant's database; absent means `default`. A name that is not wired is refused."
+          },
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."

@@ -191,6 +191,7 @@ SERVICE_KIT_FACE = {
         (SELF, ("tenant", P, REQ), ("principal", P, REQ), ("action", P, REQ), ("agent", K, REQ)),
     ),
     "require_tenant_creator": ("method", (SELF, ("caller", P, REQ))),
+    "require_tenant_restorer": ("method", (SELF, ("caller", P, REQ))),
     "restore_tenant": (
         "async method",
         (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "'default'")),

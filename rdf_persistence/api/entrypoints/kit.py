@@ -344,6 +344,10 @@ class ServiceKit:
         """
         self._access.require_tenant_creator(caller)
 
+    def require_tenant_restorer(self, caller: VerifiedCaller) -> None:
+        """Raise unless the caller may restore a tenant; see ``rdf_persistence.api.entrypoints.kit_access.KitAccess.require_tenant_restorer``."""
+        self._access.require_tenant_restorer(caller)
+
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``."""
         return await self._tenants.bucket_of(tenant)

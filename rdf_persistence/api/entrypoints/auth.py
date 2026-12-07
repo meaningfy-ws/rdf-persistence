@@ -92,6 +92,17 @@ class Gate:
 
         return permitted
 
+    def tenant_restore(self):
+        """A dependency: the verified caller, once the tenant-restore rule allows it (no tenant is read)."""
+
+        as_caller = Depends(self.caller)
+
+        async def permitted(caller: VerifiedCaller = as_caller) -> VerifiedCaller:
+            self._kit.require_tenant_restorer(caller)
+            return caller
+
+        return permitted
+
     def tenant(self, action: Action):
         """A dependency: ``action`` on the tenant of the path."""
 

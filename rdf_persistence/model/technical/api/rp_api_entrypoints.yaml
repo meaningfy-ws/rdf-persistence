@@ -37,6 +37,7 @@ classes:
       - TenantLabelled
     slots:
       - root
+      - store
     slot_usage:
       root:
         required: true
@@ -463,6 +464,13 @@ slots:
     description: The slots of the tenant's root object, as the application's schema defines them.
     slot_uri: rp:root
     range: Any
+  store:
+    title: Store
+    description: >-
+      The name of the wired store that holds the tenant's database; absent means `default`. A name
+      that is not wired is refused.
+    slot_uri: rp:store
+    range: string
   problem_type:
     title: Problem type
     description: The IRI that identifies the kind of problem.

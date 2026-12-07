@@ -32,8 +32,10 @@ classes:
       - tenant_segment
       - creator_role
       - tenant_creator_roles
+      - tenant_restorer_roles
       - roles_claim
       - max_body_bytes
+      - max_file_bytes
       - max_restore_bytes
       - deployment
       - public_url
@@ -41,6 +43,8 @@ classes:
     slot_usage:
       max_body_bytes:
         ifabsent: int(1048576)
+      max_file_bytes:
+        ifabsent: int(104857600)
       max_restore_bytes:
         ifabsent: int(1073741824)
       base:
@@ -156,6 +160,16 @@ slots:
     slot_uri: rp:tenantCreatorRoles
     range: string
     multivalued: true
+  tenant_restorer_roles:
+    title: Tenant restorer roles
+    description: >-
+      The global role names whose holders may restore a tenant from a dump. `*` stands for any
+      verified caller. A role matches exactly, with no trimming or case folding. None or an empty list
+      means nobody may restore a tenant. In the environment it is a JSON list, for example
+      `RP_TENANT_RESTORER_ROLES='["operator"]'`.
+    slot_uri: rp:tenantRestorerRoles
+    range: string
+    multivalued: true
   roles_claim:
     title: Roles claim
     description: >-
@@ -170,6 +184,14 @@ slots:
       The most bytes a request body may hold; a larger one is refused with 413 before it is read
       whole.
     slot_uri: rp:maxBodyBytes
+    range: integer
+    minimum_value: 1
+  max_file_bytes:
+    title: Maximum file size
+    description: >-
+      The most bytes a file upload may hold, 100 MiB by default; a larger one is refused with 413
+      before it is stored.
+    slot_uri: rp:maxFileBytes
     range: integer
     minimum_value: 1
   max_restore_bytes:

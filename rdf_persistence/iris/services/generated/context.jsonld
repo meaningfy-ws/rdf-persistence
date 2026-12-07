@@ -53,6 +53,9 @@
       "max_body_bytes": {
          "@id": "maxBodyBytes"
       },
+      "max_file_bytes": {
+         "@id": "maxFileBytes"
+      },
       "max_restore_bytes": {
          "@id": "maxRestoreBytes"
       },
@@ -92,6 +95,10 @@
       "tenant_id": {
          "@type": "@id",
          "@id": "tenantId"
+      },
+      "tenant_restorer_roles": {
+         "@container": "@set",
+         "@id": "tenantRestorerRoles"
       },
       "tenant_segment": {
          "@id": "tenantSegment"

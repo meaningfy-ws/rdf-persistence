@@ -742,6 +742,9 @@
             "deleting": "https://meaningfy.ws/ns/rdf-persistence#Deleting"
          }
       },
+      "store": {
+         "@id": "store"
+      },
       "target_state": {
          "@id": "targetState"
       },

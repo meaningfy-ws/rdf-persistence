@@ -1064,6 +1064,8 @@ authorise(checked: Authorised, iri: str, action: Action) -> Authorised
 caller_of(checked: Authorised) -> VerifiedCaller
 # Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
 require_tenant_creator(caller: VerifiedCaller) -> None
+# Raise unless the caller may restore a tenant; see ``rdf_persistence.api.entrypoints.kit_access.KitAccess.require_tenant_restorer``.
+require_tenant_restorer(caller: VerifiedCaller) -> None
 # The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``.
 bucket_of(tenant: str) -> str
 # The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``.
@@ -1166,6 +1168,7 @@ class
 
 * `label`: `str`, required
 * `root`: `Any`, required
+* `store`: `str | None`, none
 
 
 ....
@@ -2965,8 +2968,10 @@ class
 * `tenant_segment`: `str`, required
 * `creator_role`: `str`, required
 * `tenant_creator_roles`: `list[str] | None`, none
+* `tenant_restorer_roles`: `list[str] | None`, none
 * `roles_claim`: `str`, required
 * `max_body_bytes`: `int | None`, 1048576
+* `max_file_bytes`: `int | None`, 104857600
 * `max_restore_bytes`: `int | None`, 1073741824
 * `deployment`: `str | None`, none
 * `public_url`: `str | None`, none

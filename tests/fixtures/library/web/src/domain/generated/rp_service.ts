@@ -109,10 +109,14 @@ export interface ServiceSettings {
   creator_role: string;
   /** The global role names whose holders may create a tenant. `*` stands for any verified caller. A role matches exactly, with no trimming or case folding. None or an empty list means nobody may create a tenant. In the environment it is a JSON list, for example `RP_TENANT_CREATOR_ROLES='["founder"]'`. */
   tenant_creator_roles?: string[];
+  /** The global role names whose holders may restore a tenant from a dump. `*` stands for any verified caller. A role matches exactly, with no trimming or case folding. None or an empty list means nobody may restore a tenant. In the environment it is a JSON list, for example `RP_TENANT_RESTORER_ROLES='["operator"]'`. */
+  tenant_restorer_roles?: string[];
   /** The claim of the token that holds the caller's global roles, an object keyed by role name; for Zitadel, urn:zitadel:iam:org:project:{project_id}:roles of the consumer's project. */
   roles_claim: string;
   /** The most bytes a request body may hold; a larger one is refused with 413 before it is read whole. */
   max_body_bytes?: number;
+  /** The most bytes a file upload may hold, 100 MiB by default; a larger one is refused with 413 before it is stored. */
+  max_file_bytes?: number;
   /** The most bytes a restore archive may hold once decompressed, counting each member's size and its tar block; a larger archive is refused with `InvalidBody` as it is read, so a small hostile upload cannot fill the memory or the object store. */
   max_restore_bytes?: number;
   /** A slug that names this deployment, for templates that use `{deployment}`; lower case letters and digits, at most 32. */
@@ -579,6 +583,8 @@ export interface PrefixList {
 export interface TenantCreate {
   /** The slots of the tenant's root object, as the application's schema defines them. */
   root: unknown;
+  /** The name of the wired store that holds the tenant's database; absent means `default`. A name that is not wired is refused. */
+  store?: string;
   /** The preferred label of the object. */
   label: string;
 }
