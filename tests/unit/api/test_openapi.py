@@ -377,6 +377,9 @@ def test_a_listing_takes_an_opaque_cursor_parameter_of_text(document) -> None:  
     assert cursor["schema"] == {"type": "string"}, (
         "an opaque text, as a page's next_cursor gives it"
     )
+    assert "summary listing" not in cursor["description"], (
+        "any aggregate listing takes it, summary or full body (DD-11)"
+    )
 
 
 @pytest.mark.spec(
@@ -591,7 +594,10 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
         "type": "array",
     }, "the summary page is its own component, its items the class's summary"
     assert summary_properties["next_cursor"]["type"] == "string", "and it names its next_cursor"
-    assert "next_cursor" not in body_page["properties"], "which the full-body page does not"
+    position = document["components"]["schemas"]["PagePosition"]["properties"]
+    assert position["next_cursor"]["type"] == "string", (
+        "the full-body page carries next_cursor through its page position (DD-11)"
+    )
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
     assert schema_of(ok[NDJSON]) == {"$ref": f"{COMPONENT}BookSummary"}, (

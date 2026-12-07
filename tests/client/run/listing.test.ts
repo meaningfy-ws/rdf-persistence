@@ -1,5 +1,5 @@
-// A cursor-paged listing is read page by page (typed-ts-client D-3, D-6, DD-8).
-// The toy gives `next_cursor` only to a summary listing, one that sends `fields`.
+// A cursor-paged listing is read page by page (typed-ts-client D-3, D-6, DD-8, DD-11).
+// Any aggregate listing gives `next_cursor`, a full-body one (no `fields`) as a summary one.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -33,7 +33,7 @@ test("five books are read in pages of two, two and one", async () => {
   const seen: string[] = [];
   for await (const items of pages((cursor) =>
     owner.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { limit: 2, cursor, fields: ["label"] } },
+      params: { path: { t }, query: { limit: 2, cursor } },
     }),
   )) {
     sizes.push(items.length);
@@ -53,7 +53,7 @@ test("a filtered listing is one page of the matches", async () => {
   const sizes: number[] = [];
   for await (const items of pages((cursor) =>
     owner.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { limit: 10, cursor, fields: ["label"], genre: "fiction" } },
+      params: { path: { t }, query: { limit: 10, cursor, genre: "fiction" } },
     }),
   )) {
     sizes.push(items.length);
@@ -68,7 +68,7 @@ test("a refused page ends the loop with an ApiError and its problem", async () =
       for await (const _items of pages((cursor) =>
         owner.GET("/libraries/{t}/books", {
           // a cursor the service never gave
-          params: { path: { t }, query: { limit: 2, cursor: cursor ?? "forged", fields: ["label"] } },
+          params: { path: { t }, query: { limit: 2, cursor: cursor ?? "forged" } },
         }),
       )) {
         // the first page is refused: nothing to read

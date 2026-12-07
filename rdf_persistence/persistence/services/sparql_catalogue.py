@@ -1,8 +1,8 @@
 """The SPARQL Catalogue (catalogue-port D-1 to D-3): the port's implementation over any ``Store``.
 
 It lives in services, not in an adapter: it builds the queries (PD-3) and the ``Store`` forwards
-them. The body projection is today's listing ``CONSTRUCT`` (``listing_query``) decoded by
-``items_of`` and ``total_of``; the ``iri`` and ``graph`` projections and ``walk`` are SELECTs.
+them. ``construct`` is the listing ``CONSTRUCT`` (``listing_query``); ``page``, in every projection, and
+``walk`` read by SELECT, the body and summary pages being keyset pages (D-10).
 """
 
 from collections.abc import AsyncIterator, Iterable
@@ -29,11 +29,9 @@ from rdf_persistence.persistence.services.listing_query import (
     MATCHING,
     PAGE_BY_IRI,
     PAGE_BY_SLOT,
-    items_of,
     listing_query,
     plan_targets,
     plan_terms,
-    total_of,
 )
 from rdf_persistence.persistence.services.lookup_query import is_empty, lookup_query
 from rdf_persistence.persistence.services.search_query import hits_of, search_query
@@ -47,6 +45,12 @@ _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER B
 _SUMMARY = (
     "SELECT DISTINCT ?total ?before ?root ?key ?root_key ?type ?p ?o WHERE { { %s } %s UNION { { %s } "
     "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } } } } } ORDER BY $order"
+)
+# The keyed roots of a body page, the size of the whole listing and, past a position, the matches up to
+# it (each one row with no root); the graphs are read after it (`_GRAPHS_OF`).
+_BODY_PAGE = (
+    "SELECT DISTINCT ?total ?before ?root ?key ?root_key WHERE { { %s } %s UNION { %s } } "
+    "ORDER BY $order"
 )
 # The matches up to a position: those the keyset filter leaves out.
 _BEFORE = " UNION { SELECT (COUNT(DISTINCT ?root) AS ?before) WHERE { %s $before } }"
@@ -104,8 +108,7 @@ class SparqlCatalogue:
         """As ``Catalogue.page``; a ``summary`` item holds the root's types and the plan's ``summary_predicates``."""
         projection = plan.projection or ListProjection.BODY
         if projection == ListProjection.BODY:
-            answer = await self.construct(plan)
-            return CataloguePage(items_of(answer, plan), plan.offset, total_of(answer, plan))
+            return await self._bodies(plan)
         if projection == ListProjection.IRI:
             return await self._counted_roots(plan)
         if projection == ListProjection.GRAPH:
@@ -193,13 +196,9 @@ class SparqlCatalogue:
         """The page of roots, the whole listing's size, and for each root its types and the plan's summary predicates (D-6).
 
         The store's order is kept as the roots first appear (D-12); an item's graph holds the
-        statements of the summary alone. The page is a keyset page (D-10): past ``plan.after`` it
-        starts after that position (``plan.offset`` is then not read) and its ``offset`` is the
-        number of matches up to it; it asks one root more than ``plan.limit`` to know whether more
-        follow, and then ``next_after`` is the position after its last item.
+        statements of the summary alone. The page is a keyset page, as ``_keyset_split`` says.
         """
         rows = await self._rows(self._summary_query(plan))
-        total = next(int(str(r.total)) for r in rows if r.total is not None)
         graphs: dict[URIRef, Graph] = {}
         keys: dict[URIRef, Literal | None] = {}
         for row in (r for r in rows if r.root is not None):  # the count's rows have no root
@@ -207,16 +206,37 @@ class SparqlCatalogue:
             graph = graphs.setdefault(root, Graph())
             keys[root] = cast(Literal | None, row.key)  # a key is a text or a native literal
             graph.add((root, row.p, row.o) if row.p is not None else (root, RDF.type, row.type))
-        offset = next((int(str(r.before)) for r in rows if r.before is not None), plan.offset)
-        items = list(graphs.items())
-        if len(items) <= plan.limit:
-            return CataloguePage(items, offset, total)
-        last = items[plan.limit - 1][0]
-        position = _position(last, keys[last], by_slot=plan.sort_by is not None)
-        return CataloguePage(items[: plan.limit], offset, total, position)
+        roots, offset, total, after = _keyset_split(rows, keys, plan)
+        return CataloguePage([(root, graphs[root]) for root in roots], offset, total, after)
+
+    async def _bodies(self, plan: ListPlan) -> CataloguePage:
+        """The page of roots, the whole listing's size, and each root's whole graph: the body projection.
+
+        One SELECT reads the keyed roots of the page and the counts (``_BODY_PAGE``), a second the
+        graphs (``_graphs``, without the hidden ones). The page is a keyset page, as
+        ``_keyset_split`` says.
+        """
+        rows = await self._rows(self._keyset_query(_BODY_PAGE, plan))
+        keys = {
+            URIRef(r.root): cast(Literal | None, r.key)  # a key is a text or a native literal
+            for r in rows
+            if r.root is not None  # the count's rows have no root
+        }
+        roots, offset, total, after = _keyset_split(rows, keys, plan)
+        return CataloguePage(await self._graphs(roots, plan), offset, total, after)
 
     def _summary_query(self, plan: ListPlan) -> str:
         """The keyset query of a summary page: one root more than ``plan.limit``, past ``plan.after``."""
+        return self._keyset_query(
+            _SUMMARY, plan, summary=join(term(URIRef(p)) for p in plan.summary_predicates or [])
+        )
+
+    def _keyset_query(self, template: str, plan: ListPlan, **extra: SparqlTerm) -> str:
+        """``template`` filled for a keyset page: one root more than ``plan.limit``, past ``plan.after``.
+
+        ``template`` takes the count, the count of the matches before the position (empty without
+        one) and the keyset page, in that order; ``extra`` are its own terms.
+        """
         by_slot, down = plan.sort_by is not None, bool(plan.descending)
         keyed = _KEYED_BY_SLOT if by_slot else _KEYED_BY_IRI
         past = _keyset_filter(plan)
@@ -232,10 +252,10 @@ class SparqlCatalogue:
             before = _BEFORE % keyed
             terms["before"] = SparqlTerm(f"FILTER (!({past}))")
         return fill(
-            _SUMMARY % (COUNT, before, _KEYSET_PAGE % keyed),
+            template % (COUNT, before, _KEYSET_PAGE % keyed),
             **terms,
+            **extra,
             targets=plan_targets(plan),
-            summary=join(term(URIRef(p)) for p in plan.summary_predicates or []),
         )
 
     async def _rows(self, text: str) -> list[ResultRow]:
@@ -259,6 +279,30 @@ class SparqlCatalogue:
         for row in await self._rows(text):
             graphs.setdefault(URIRef(row.root), Graph()).add((row.s, row.p, row.o))
         return [(root, graphs[root]) for root in roots if root in graphs]
+
+
+def _keyset_split(
+    rows: list[ResultRow], keys: dict[URIRef, Literal | None], plan: ListPlan
+) -> tuple[list[URIRef], int, int, KeysetPosition | None]:
+    """The roots of a keyset page (D-10), its ``offset``, the listing's ``total`` and the position after it.
+
+    ``keys`` holds the page's roots in the store's order, each with its sort key, one more than
+    ``plan.limit`` when more follow; then the position is the one after the page's last root, and
+    none otherwise. Past ``plan.after`` the ``offset`` is the number of matches up to the position
+    (``plan.offset`` is then not read); without one it is ``plan.offset``.
+    """
+    total = next(int(str(r.total)) for r in rows if r.total is not None)
+    offset = next((int(str(r.before)) for r in rows if r.before is not None), plan.offset)
+    roots = list(keys)
+    if len(roots) <= plan.limit:
+        return roots, offset, total, None
+    last = roots[plan.limit - 1]
+    return (
+        roots[: plan.limit],
+        offset,
+        total,
+        _position(last, keys[last], by_slot=plan.sort_by is not None),
+    )
 
 
 def _position(root: URIRef, key: Literal | None, *, by_slot: bool) -> KeysetPosition:

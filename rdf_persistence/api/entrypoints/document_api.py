@@ -51,9 +51,12 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON, JSON_LD, NDJSON
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.aggregate_reads import Stored
-from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
+from rdf_persistence.persistence.services.cursor import next_cursor, position_after
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ListProjection,
+    Page,
+)
 from rdf_persistence.persistence.services.list_parameters import FIELDS, http_list_request
-from rdf_persistence.persistence.services.listing_query import items_of, total_of
 from rdf_persistence.persistence.services.session import Session
 
 
@@ -100,7 +103,15 @@ class DocumentApi:
     async def listing(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
     ) -> Response:
-        """One page of the documents of the class, filtered and sorted as the query string says."""
+        """One page of the documents of the class, filtered and sorted as the query string says.
+
+        A page that is not the last carries ``next_cursor``; given ``cursor``, the page starts after
+        its position (typed-ts-client DD-11), as ``summary_listing``'s.
+
+        Raises:
+            BadQuery: The query string is not one the listing takes, or the cursor is not one this
+                listing gave.
+        """
         media_type = accepted_aggregate_listing_type(
             request.headers.get(ACCEPT), summary=FIELDS in request.query_params
         )
@@ -115,10 +126,18 @@ class DocumentApi:
             return await stream_listing(request, self._kit, self._cls, caller, access, asked, plan)
         if asked.fields is not None:
             return await summary_listing(self._kit, self._cls, caller, access, asked, plan)
+        body = plan.replaced(projection=ListProjection.BODY)
+        after = None if asked.cursor is None else position_after(asked.cursor, body)
         async with self._kit.checked_session(caller, access) as session:
-            answer = await session.page(plan)
-        items = [await self._item(*item, media_type) for item in items_of(answer, plan)]
-        page = Page(items=items, total=total_of(answer, plan), limit=plan.limit, offset=plan.offset)
+            answer = await session.catalogue.page(body.replaced(after=after))
+        assert answer.total is not None, "a body page counts the whole listing"
+        page = Page(
+            items=[await self._item(*item, media_type) for item in answer.items],
+            total=answer.total,
+            limit=plan.limit,
+            offset=answer.offset,
+            next_cursor=None if answer.next_after is None else next_cursor(body, answer.next_after),
+        )
         return page_response(self._kit.context_url, page, media_type)
 
     async def members(

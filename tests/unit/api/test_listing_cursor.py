@@ -1,4 +1,5 @@
-"""A summary listing pages by cursor over the router and the fakes (catalogue-port D-11, Q-18).
+"""A listing, summary or full body, pages by cursor over the router and the fakes (catalogue-port D-11,
+Q-18; typed-ts-client DD-11).
 
 Read-only, so one service and one shelf of five books serve the whole class, as in
 ``test_listing_routes_read.py``. Class decorators, not a module ``pytestmark`` (pytest.ini forbids it).
@@ -11,6 +12,7 @@ import pytest
 import pytest_asyncio
 
 from rdf_persistence import Page
+from rdf_persistence.core.domain.media import JSON_LD
 from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.listing_shelf import Shelf
 
@@ -20,6 +22,7 @@ pytestmark = pytest.mark.spec(
 
 CLASS_LOOP = "class"
 BAD_QUERY = "bad-query"
+FULL_BODY = "chapters"  # a slot a full body holds and the default summary does not
 IRI_ORDER = ("Dune", "Emma", "Ulysses", "Candide", "Beloved")
 
 
@@ -78,9 +81,67 @@ class TestListingCursor:
     @pytest.mark.spec(
         "rp-service-api", "A listing pages by cursor", "a full-body listing has no cursor"
     )
-    async def test_a_full_body_listing_carries_no_cursor(self, shelf: Shelf) -> None:
-        answer = (await shelf.page_of("limit=3")).json()
-        assert "next_cursor" not in answer, "the page holds b1 to b3 as full bodies and no cursor"
+    async def test_the_last_page_of_a_full_body_listing_carries_no_cursor(
+        self, shelf: Shelf
+    ) -> None:
+        answer = (await shelf.page_of("limit=5")).json()
+        assert [i["label"] for i in answer["items"]] == shelf.by_iri(*IRI_ORDER), "b1 to b5"
+        assert all(FULL_BODY in item for item in answer["items"]), "each as its full body"
+        assert "next_cursor" not in answer, "the last page carries no cursor"
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing pages by cursor", "a cursor on a full-body listing"
+    )
+    async def test_two_full_body_pages_by_cursor_hold_every_book_once_and_say_where_they_sit(
+        self, shelf: Shelf
+    ) -> None:
+        first, second = (await self.labels_by_cursor(shelf, "limit=3"))[0]
+        by_iri = shelf.by_iri(*IRI_ORDER)
+        assert [i["label"] for i in first.items] == by_iri[:3], "the first page, in IRI order"
+        assert first.next_cursor, "more follow, so the first page carries a cursor"
+        assert [i["label"] for i in second.items] == by_iri[3:], "the second page holds the rest"
+        assert all(FULL_BODY in i for i in [*first.items, *second.items]), "as full bodies"
+        assert second.next_cursor is None, "the last page carries no cursor"
+        assert (second.total, second.offset) == (5, 3), (
+            "a cursor page counts the listing and sits after 3"
+        )
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing pages by cursor", "a cursor on a full-body listing"
+    )
+    async def test_a_full_body_cursor_serves_the_json_ld_page_too(self, shelf: Shelf) -> None:
+        first = await self.page(shelf, "limit=3")
+        answer = await shelf.page_of(f"limit=3&cursor={first.next_cursor}", Accept=JSON_LD)
+        assert answer.status_code == 200, answer.text
+        assert len(answer.json()["items"]) == 2, "b4 and b5: one plan, one cursor for both types"
+
+    @pytest.mark.spec(
+        "rp-catalogue",
+        "A cursor walks a listing without repeating or skipping",
+        "a full-body walk sorted by a slot",
+    )
+    async def test_a_full_body_walk_sorted_by_a_slot_holds_every_book_once_in_the_pages_order(
+        self, shelf: Shelf
+    ) -> None:
+        pages, walked = await self.labels_by_cursor(shelf, "limit=2&sort=-label")
+        assert walked == await shelf.labels("limit=5&sort=-label"), "the one page's order"
+        assert sorted(walked) == sorted(IRI_ORDER), "every book, none twice"
+        assert all(FULL_BODY in i for page in pages for i in page.items), "as full bodies"
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing pages by cursor", "a cursor of the other kind of listing"
+    )
+    @pytest.mark.parametrize(
+        ("giving", "taking"),
+        [("fields=&limit=2", "limit=2"), ("limit=2", "fields=&limit=2")],
+        ids=["summary-to-full-body", "full-body-to-summary"],
+    )
+    async def test_a_cursor_of_the_other_kind_of_listing_is_a_bad_query(
+        self, shelf: Shelf, giving: str, taking: str
+    ) -> None:
+        given = await self.page(shelf, giving)
+        assert given.next_cursor, "the giving listing has more pages"
+        assert_problem(await shelf.page_of(f"{taking}&cursor={given.next_cursor}"), 400, BAD_QUERY)
 
     @pytest.mark.spec(
         "rp-service-api", "A listing pages by cursor", "the same query in another order"
@@ -98,7 +159,6 @@ class TestListingCursor:
     @pytest.mark.parametrize(
         "query",
         [
-            "limit=3&cursor={cursor}",
             "fields=&cursor={cursor}&offset=2",
             "fields=&cursor=abc",
             "fields=&genre=nonfiction&cursor={cursor}",
@@ -106,7 +166,6 @@ class TestListingCursor:
             "fields=&sort=label&cursor={cursor}",
         ],
         ids=[
-            "full-body-listing",
             "with-an-offset",
             "made-up",
             "other-filter",

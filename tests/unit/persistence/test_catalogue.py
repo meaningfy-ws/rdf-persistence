@@ -124,6 +124,43 @@ async def test_iris_narrow_a_page_to_the_roots_asked_for(
     assert page.total == len(numbers), "the total counts them alone"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping", confidence="medium"
+)
+@pytest.mark.parametrize(
+    ("params", "hidden", "pages", "total"),
+    [
+        ([], (), [[1, 2], [3, 4], [5]], 5),
+        ([("sort", "-label")], (), [[3, 2], [1, 4], [5]], 5),
+        ([], (2,), [[1, 3], [4, 5]], 4),
+    ],
+    ids=["by-iri", "by-label-descending", "one-hidden"],
+)
+async def test_a_body_page_is_a_keyset_page_of_whole_graphs(books, params, hidden, pages, total):
+    plan = plan_of(
+        ("limit", "2"),
+        *params,
+        projection=ListProjection.BODY,
+        hidden_graphs=[graph_of(book_iri(n)) for n in hidden] or None,
+    )
+    read = [await books.catalogue.page(plan)]
+    while read[-1].next_after is not None and len(read) <= len(pages):
+        read.append(await books.catalogue.page(plan.replaced(after=read[-1].next_after)))
+    assert [[number_of(root) for root, _ in page.items] for page in read] == pages, (
+        "each page past the one before, in the plan's order, every aggregate once"
+    )
+    assert [page.offset for page in read] == [2 * n for n in range(len(pages))], (
+        "each page sits after the matches before it"
+    )
+    assert {page.total for page in read} == {total}, "every page counts the whole listing"
+    assert [page.next_after is not None for page in read] == [True] * (len(pages) - 1) + [False], (
+        "only a page with more behind it says where to resume"
+    )
+    for root, graph in (item for page in read for item in page.items):
+        assert (root, RDF.type, BOOK_CLASS) in graph, "an item holds its root's statements"
+        assert {s for s in graph.subjects() if s != root}, "and its owned parts'"
+
+
 @pytest.fixture
 async def crowd(toy_session: Session) -> Session:
     """One more book than a walk page holds; each is only a root typed as a book."""

@@ -1,4 +1,4 @@
-"""The list cursor of a summary listing (catalogue-port D-11, D-16): its text, its fingerprint, its checks.
+"""The list cursor of a listing, summary or full body (catalogue-port D-11, D-16; typed-ts-client DD-11): its text, its fingerprint, its checks.
 
 A cursor is the base64url of the JSON of a generated ``ListCursor``: version ``1``, the fingerprint
 of the listing that gave it and the position after that page's last item. It is not signed: a

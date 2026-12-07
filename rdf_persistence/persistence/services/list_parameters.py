@@ -2,8 +2,9 @@
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
 ``schema_structure.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
-a slot of any of these names (RISK-7). ``cursor`` pages a summary listing (D-11, Q-18): it is read
-here as text; ``cursor.position_after`` checks it against the listing that gives it.
+a slot of any of these names (RISK-7). ``cursor`` pages any aggregate listing, summary or full body
+(D-11, Q-18, typed-ts-client DD-11): it is read here as text; ``cursor.position_after`` checks it
+against the listing that gives it.
 """
 
 from collections.abc import Callable, Iterable
@@ -87,19 +88,16 @@ def _split(
     return ids, fields, cursors, rest
 
 
-def _cursor(given: list[str], fields: list[str] | None, rest: list[tuple[str, str]]) -> str | None:
+def _cursor(given: list[str], rest: list[tuple[str, str]]) -> str | None:
     """The cursor text sent; ``None`` when there is none.
 
     Raises:
-        BadQuery: ``cursor`` is given more than once, on a listing with no ``fields`` (a full-body
-            listing pages by ``limit`` and ``offset``), or with an ``offset``.
+        BadQuery: ``cursor`` is given more than once, or with an ``offset``.
     """
     if not given:
         return None
     if len(given) > 1:
         raise BadQuery(f"{CURSOR} must be given once")
-    if fields is None:
-        raise BadQuery(f"a {CURSOR} pages a summary listing: give {FIELDS} with it")
     if any(name == OFFSET for name, _ in rest):
         raise BadQuery(f"a {CURSOR} gives the page's position: {OFFSET} cannot go with it")
     return given[0]
@@ -121,5 +119,5 @@ def http_list_request(
     ids, fields, cursors, rest = _split(params)
     asked = _fields(fields)
     return list_request(rest).replaced(
-        iris=_iris(ids, expand_iri), fields=asked, cursor=_cursor(cursors, asked, rest)
+        iris=_iris(ids, expand_iri), fields=asked, cursor=_cursor(cursors, rest)
     )

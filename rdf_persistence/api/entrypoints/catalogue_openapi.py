@@ -85,9 +85,8 @@ def shared_parameters() -> dict[str, Parameter | Reference]:
                 "required": False,
                 DESCRIPTION: (
                     "The page after the one that gave this `next_cursor`, of the same listing: "
-                    "the same filters, sort and `fields`. Opaque. Only a summary listing "
-                    "(`fields` given) takes it; it cannot go with `offset`, and the NDJSON "
-                    "answer refuses it."
+                    "the same filters, sort and `fields`. Opaque. It cannot go with `offset`, "
+                    "and the NDJSON answer refuses it."
                 ),
                 "schema": Schema(type="string"),
             }
