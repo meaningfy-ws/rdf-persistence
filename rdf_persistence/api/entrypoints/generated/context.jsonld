@@ -153,6 +153,10 @@
          "@type": "@id",
          "@id": "root"
       },
+      "triples": {
+         "@type": "@id",
+         "@id": "changeTriples"
+      },
       "checked_target": {
          "@type": "@id",
          "@id": "checkedTarget"

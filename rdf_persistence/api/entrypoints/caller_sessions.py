@@ -8,6 +8,8 @@ from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import TYPE_CHECKING
 
+from rdflib import Graph
+
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
@@ -31,8 +33,9 @@ class CallerSessions:
         """The guard of ``caller``, holding ``access`` in its tenant, from the kit's policy.
 
         The guard is built before its session is opened, so it cannot read through that session: its
-        reader of a root's assignees (asked only when a relation role is tried, D-9) opens a short
-        session of the toolkit on the tenant for the one query.
+        reader of a root's assignees (asked only when a relation role is tried, D-9) and its reader of
+        a root's stored graph (for the commit check on slots, D-6) each open a short session of the
+        toolkit on the tenant for the one read.
         """
         tenancy, tenant = self._kit.tenancy, access.tenant
 
@@ -40,7 +43,12 @@ class CallerSessions:
             async with tenancy.tenant_session(tenant, tenancy.toolkit) as session:
                 return await session.assignees(root)
 
-        return CallerGuard(self._kit.policy, caller, access, assignees=assignees)
+        async def stored(root: str) -> Graph:
+            async with tenancy.tenant_session(tenant, tenancy.toolkit) as session:
+                graph, _, _ = await session.stored_graph(root)
+                return graph
+
+        return CallerGuard(self._kit.policy, caller, access, assignees=assignees, stored=stored)
 
     def checked_session(
         self, caller: VerifiedCaller, access: CallerAccess

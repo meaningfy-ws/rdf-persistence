@@ -212,6 +212,7 @@ class CommitChange(ConfiguredBaseModel):
     "What one commit does to one aggregate, as the session\u0027s guard is asked about it before the commit is sent; held for one call, not stored."
     root: str = _Field(default=..., title="Change root", description="The IRI of the aggregate the commit changes.")
     kind: ChangeKind = _Field(default=..., title="Change kind", description="What the commit does to the aggregate.")
+    triples: _Optional[_Any] = _Field(default=None, title="Change triples", description="The triples the commit writes for the root, an rdflib graph; none for a removal or a cascaded record, which write none.")
 
 
 class PlannedWrite(ConfiguredBaseModel):

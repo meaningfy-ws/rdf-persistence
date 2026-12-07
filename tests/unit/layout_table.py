@@ -169,6 +169,7 @@ LAYOUT: tuple[Move, ...] = (
             "slot_policy",
             "agent_ceilings",
             "slot_questions",
+            "commit_slots",
         ),
     ),
     *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),

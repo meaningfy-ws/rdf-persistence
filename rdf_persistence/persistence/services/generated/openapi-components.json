@@ -62,6 +62,10 @@
           "format": "uri",
           "type": "string"
         },
+        "triples": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The triples the commit writes for the root, an rdflib graph; none for a removal or a cascaded record, which write none."
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"

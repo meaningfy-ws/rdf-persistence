@@ -31,6 +31,10 @@
          "@type": "@id",
          "@id": "changeRoot"
       },
+      "triples": {
+         "@type": "@id",
+         "@id": "changeTriples"
+      },
       "any_of": {
          "@type": "@id",
          "@container": "@set",

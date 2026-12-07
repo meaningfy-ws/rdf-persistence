@@ -2,7 +2,8 @@
 
 The guard answers from the policy and the caller's access record, both already loaded: it makes no
 store call. The one read it may ask for is the root's assignees, through the injected ``assignees``,
-and only for a caller whose grant holds by a relation (D-9).
+and only for a caller whose grant holds by a relation (D-9). A commit that replaces a root with
+protected slots also reads its stored graph, through the injected ``stored`` (fine-grained-access D-6).
 """
 
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Sequence
@@ -20,6 +21,7 @@ from rdf_persistence.access.domain.generated.rp_access import Action, RelationCo
 from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.body_completion import completed_body
+from rdf_persistence.access.services.commit_slots import CommitSlots, StoredReader
 from rdf_persistence.access.services.hidden_statements import without_hidden
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -32,6 +34,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 
 type AssigneesReader = Callable[[str], Awaitable[frozenset[str]]]
+_WRITES = (ChangeKind.CREATED, ChangeKind.REPLACED)
 
 _TRUSTED: ContextVar[frozenset[int]] = ContextVar("rp_access_trusted", default=frozenset())
 _ACTIONS = {
@@ -52,15 +55,19 @@ class CallerGuard:
         access: CallerAccess | None,
         *,
         assignees: AssigneesReader | None = None,
+        stored: StoredReader | None = None,
     ) -> None:
         """``access`` is the caller's record in the tenant; none makes an application guard.
 
         ``assignees`` answers who is assigned to an aggregate; none means no relation role is tried.
+        ``stored`` reads the stored graph of a root, unfiltered, for the commit check on slots; none
+        refuses a replace that must be compared with it (fail closed).
         """
         self._policy = policy
         self._caller = caller
         self._access = access
         self._assignees = assignees
+        self._slots = None if access is None else CommitSlots(policy, caller, access, stored)
 
     @classmethod
     def application(cls, policy: AccessPolicy, caller: VerifiedCaller) -> "CallerGuard":
@@ -239,6 +246,18 @@ class CallerGuard:
                     self._decide(action, target, RelationCondition.ASSIGNEE)
                 except (NotFound, Forbidden):
                     raise Forbidden(f"{action.value} is not permitted") from refusal
+            await self._require_slots(change)
+
+    async def _require_slots(self, change: CommitChange) -> None:
+        """A created or replaced root may not write or change a slot frozen for the caller (D-6, DD-21)."""
+        if self._slots is None or change.kind not in _WRITES or change.triples is None:
+            return  # an application has no roles; a change without triples is not checked
+        try:
+            if not await self._slots.breaks(change, await self._relations(change.root)):
+                return
+        except NotFound:  # the root is outside the caller's grants: nothing it may write
+            pass
+        raise Forbidden(f"{Action.MODIFY.value} is not permitted")
 
     def _require_not_prohibited(self, part: str) -> None:
         """A cascaded part needs no grant of its own, but a Prohibition of ``delete`` on it refuses (DD-31).

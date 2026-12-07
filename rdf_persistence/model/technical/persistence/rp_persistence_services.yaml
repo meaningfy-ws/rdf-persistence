@@ -292,6 +292,7 @@ classes:
     slots:
       - change_root
       - change_kind
+      - change_triples
     slot_usage:
       change_root:
         required: true
@@ -670,6 +671,14 @@ slots:
     slot_uri: rp:changeKind
     alias: kind
     range: ChangeKind
+  change_triples:
+    title: Change triples
+    description: >-
+      The triples the commit writes for the root, an rdflib graph; none for a removal or a cascaded
+      record, which write none.
+    slot_uri: rp:changeTriples
+    alias: triples
+    range: Any
   filter_slot:
     title: Filter slot
     description: The name of the slot the filter is on.

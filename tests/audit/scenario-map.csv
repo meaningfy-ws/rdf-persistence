@@ -2106,6 +2106,10 @@ tests/unit/access/test_caller_guard.py::test_an_application_guard_holds_no_roles
 tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_guard_commit_slots.py::test_a_change_the_slot_check_does_not_cover_reads_nothing_stored,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_commit_slots.py::test_a_commit_may_not_change_a_slot_frozen_for_the_caller,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_commit_slots.py::test_a_guard_without_a_stored_reader_refuses_only_what_it_cannot_compare,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_commit_slots.py::test_a_removal_needs_no_slot_check,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_guard_visible.py::test_a_hidden_slot_takes_its_owned_parts_with_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_guard_visible.py::test_a_policy_with_unresolved_slot_rules_refuses_the_read,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_guard_visible.py::test_a_policy_without_slot_rules_returns_the_same_graph,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
@@ -5557,6 +5561,7 @@ tests/unit/persistence/test_commit_ledger.py::test_the_removed_roots_are_those_o
 tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now_holds_another_version_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_slots.py::test_a_delete_is_refused_while_a_hidden_link_still_refers_to_the_root,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_the_pointer_is_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_commit_triples.py::test_a_change_carries_the_triples_it_writes_unless_it_removes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker

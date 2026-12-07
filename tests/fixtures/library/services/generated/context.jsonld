@@ -154,6 +154,10 @@
          "@type": "@id",
          "@id": "rp:root"
       },
+      "triples": {
+         "@type": "@id",
+         "@id": "rp:changeTriples"
+      },
       "check_findings": {
          "@type": "@id",
          "@container": "@set",

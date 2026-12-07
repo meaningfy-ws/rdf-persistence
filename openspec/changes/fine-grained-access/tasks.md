@@ -171,7 +171,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
   | TC-2.1-7 | `Aggregates.replace` for the editor of b1 (spy on `validate`) | `validate` receives the completed graph, with n1's triples |
   | TC-2.1-8 | the same, completed graph made invalid by the body | `InvalidBody` with no slot named |
 
-- [ ] 2.2 The commit check on slots ([D-6](design.md#d-6), DEC-9). Layer: persistence and access
+- [x] 2.2 The commit check on slots ([D-6](design.md#d-6), DEC-9). Layer: persistence and access
   services. Files (DD-8: `CommitChange` is generated, so this task edits a generation input, own
   worktree, `make generate`): `persistence/services/scope_guard.py` (`CommitChange.triples`), B4's
   `commit_request.py` (fills it from `Ledger.collected`), `access/services/guard.py`
