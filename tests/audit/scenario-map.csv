@@ -5432,6 +5432,7 @@ tests/unit/persistence/test_cursor.py::test_the_fingerprint_changes_with_each_pa
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_is_sixteen_hex_digits_and_ignores_the_order_of_what_it_sorts,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_their_values,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_cursor.py::test_the_fingerprint_tells_a_stamp_sort_from_a_slot_sort_of_the_same_predicate,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_cursor_walk_neither_repeats_nor_skips_under_every_order,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_cursor_walk_puts_unbound_keys_first_ascending_and_last_descending,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_cursor_walk_attack.py::test_a_forged_position_only_narrows_what_the_listing_holds,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
@@ -5537,22 +5538,27 @@ tests/unit/persistence/test_listing.py::test_a_contains_filter_that_cannot_be_pl
 tests/unit/persistence/test_listing.py::test_a_filter_iri_with_a_unicode_space_is_queried_and_an_ascii_space_is_refused,requirement,rp-service-api,A listing filter reads a compact IRI as a body does,,medium,marker
 tests/unit/persistence/test_listing.py::test_a_filter_on_a_language_string_slot_is_a_bad_query_naming_the_slot,scenario,rp-service-api,A language tag is never dropped,a listing filter on a language-string slot,high,marker; part
 tests/unit/persistence/test_listing.py::test_a_filter_on_a_slot_of_a_type_derived_from_lang_string_is_a_bad_query_naming_the_slot,requirement,rp-service-api,A language tag is never dropped,,high,marker
+tests/unit/persistence/test_listing.py::test_a_filter_on_a_stamp_is_still_refused,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_a_filter_that_is_both_contains_and_absent_is_a_bad_query,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/persistence/test_listing.py::test_a_filter_through_a_reference_in_another_database_is_a_bad_query,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker
 tests/unit/persistence/test_listing.py::test_a_filter_through_an_abstract_range_sees_only_the_slots_the_range_declares,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker
 tests/unit/persistence/test_listing.py::test_a_hop_whose_range_is_the_tenant_root_or_no_aggregate_is_a_bad_query,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker
 tests/unit/persistence/test_listing.py::test_a_limit_offset_or_sort_that_is_not_one_valid_value_is_a_bad_query,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/persistence/test_listing.py::test_a_listable_slot_named_like_a_stamp_is_sorted_as_a_slot,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_a_literal_filter_keeps_its_datatype_in_the_plan,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_a_name_ending_in_a_tilde_is_a_contains_filter,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_resolves_to_a_condition_on_its_last_slot_with_the_hops_as_via,scenario,rp-service-api,A listing filters through references,two references,high,marker
 tests/unit/persistence/test_listing.py::test_a_path_filter_that_cannot_be_resolved_is_a_bad_query_that_says_why,scenario,rp-service-api,A listing filters through references,a path that is not one,high,marker
 tests/unit/persistence/test_listing.py::test_a_slot_name_is_matched_exactly_not_as_a_pattern,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/persistence/test_listing.py::test_a_slot_sort_and_the_identifier_leave_sort_on_graph_unset,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_a_slot_the_type_does_not_offer_is_a_bad_query,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/persistence/test_listing.py::test_a_stamp_is_a_sort_key_read_on_the_graph,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_a_value_is_typed_by_the_range_of_its_slot,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_a_value_the_range_cannot_hold_is_a_bad_query,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_absent_is_a_reserved_name_so_a_slot_called_absent_is_not_listable,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/persistence/test_listing.py::test_an_absence_filter_becomes_an_absent_condition_that_is_never_typed,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/persistence/test_listing.py::test_an_absence_filter_on_a_slot_the_type_does_not_offer_is_a_bad_query,scenario,rp-service-api,A listing filters on an absent slot,an unknown slot,high,marker
+tests/unit/persistence/test_listing.py::test_checked_sort_passes_the_stamps,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_each_absent_parameter_is_an_absence_filter_on_the_slot_it_names,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/persistence/test_listing.py::test_each_value_of_a_repeated_iri_filter_is_expanded_alone,requirement,rp-service-api,A listing filter reads a compact IRI as a body does,,high,marker
 tests/unit/persistence/test_listing.py::test_limit_offset_sort_and_filters_are_read_from_the_query_string,requirement,rp-service-api,Listings are filtered and paged,,high,marker
@@ -5565,6 +5571,7 @@ tests/unit/persistence/test_listing.py::test_the_mapper_and_the_listing_hold_a_v
 tests/unit/persistence/test_listing.py::test_the_plan_of_a_listing_carries_the_typed_filters_the_sort_and_the_page,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_the_slots_a_listing_may_name_are_those_of_the_type_that_are_not_bookkeeping_or_owned,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing.py::test_the_sort_keys_are_the_identifier_and_the_listable_slots_up_and_down,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/persistence/test_listing.py::test_the_sort_keys_name_the_stamps_up_and_down_unless_a_slot_has_the_name,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing.py::test_two_filters_on_the_same_path_are_two_independent_path_conditions,requirement,rp-service-api,A listing filters through references,,high,marker
 tests/unit/persistence/test_listing.py::test_without_a_sort_key_the_listing_is_by_iri_ascending,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing_family.py::test_a_class_without_descendants_keeps_its_own_listable_slots,requirement,rp-service-api,A route serves its class's subclasses as themselves,,high,marker
@@ -5578,6 +5585,8 @@ tests/unit/persistence/test_listing_query.py::test_a_hidden_graph_is_left_out_of
 tests/unit/persistence/test_listing_query.py::test_a_hostile_contains_text_matches_nothing_and_leaves_the_store_unchanged,scenario,rp-aggregate-store,SPARQL is never built by concatenating input,an injection attempt,high,marker
 tests/unit/persistence/test_listing_query.py::test_a_hostile_filter_value_matches_nothing_and_leaves_the_store_unchanged,scenario,rp-aggregate-store,SPARQL is never built by concatenating input,an injection attempt,high,marker
 tests/unit/persistence/test_listing_query.py::test_a_hostile_path_filter_value_matches_nothing_and_leaves_the_store_unchanged,scenario,rp-aggregate-store,SPARQL is never built by concatenating input,an injection attempt,high,marker
+tests/unit/persistence/test_listing_query.py::test_a_keyset_walk_over_the_newest_first_repeats_and_skips_none,scenario,rp-service-api,A listing sorts by an aggregate's creation and modification times,by cursor,high,marker
+tests/unit/persistence/test_listing_query.py::test_a_listing_by_iri_has_no_sort_value,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing_query.py::test_a_listing_holds_the_aggregates_of_the_class_and_of_its_subclasses,scenario,rp-service-api,A route serves its class's subclasses as themselves,the parent's listing,high,marker
 tests/unit/persistence/test_listing_query.py::test_a_listing_of_aggregates_with_flat_parts_gives_each_item_its_own_parts_only,scenario,rp-iri-policy,Ownership does not depend on IRI nesting,a listing of aggregates with flat parts,high,marker
 tests/unit/persistence/test_listing_query.py::test_a_page_holds_the_aggregates_in_order_and_the_total_counts_the_whole_listing,requirement,rp-service-api,Listings are filtered and paged,,high,marker
@@ -5593,11 +5602,15 @@ tests/unit/persistence/test_listing_query.py::test_a_subject_stored_in_two_liste
 tests/unit/persistence/test_listing_query.py::test_an_aggregate_holding_only_a_blank_node_part_is_not_absent,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/persistence/test_listing_query.py::test_another_type_in_the_same_tenant_is_not_listed,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_listing_query.py::test_conditions_without_absence_render_as_before_and_an_absent_one_renders_a_not_exists,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
+tests/unit/persistence/test_listing_query.py::test_every_answer_lists_in_the_order_of_the_stamp,scenario,rp-service-api,A listing sorts by an aggregate's creation and modification times,last changed first,high,marker
+tests/unit/persistence/test_listing_query.py::test_every_answer_lists_in_the_order_of_the_stamp,scenario,rp-service-api,A listing sorts by an aggregate's creation and modification times,newest first,high,marker
 tests/unit/persistence/test_listing_query.py::test_find_through_a_reference_ignores_prohibitions_on_the_referenced_graph,scenario,rp-aggregate-store,find filters through references,a dotted keyword,high,marker
+tests/unit/persistence/test_listing_query.py::test_items_of_orders_by_the_modified_stamp_else_the_created_one,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing_query.py::test_path_conditions_number_their_variables_apart_after_the_path_less_ones,requirement,rp-service-api,A listing filters through references,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_listing_query_passes_the_hidden_graphs_to_every_hop,requirement,rp-service-api,A listing filters through references,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_plan_names_the_family_of_the_class_sorted_and_a_leaf_class_only_itself,requirement,rp-service-api,A route serves its class's subclasses as themselves,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_query_is_one_construct_with_the_total_and_no_value_pasted_in,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,high,marker
+tests/unit/persistence/test_listing_query.py::test_the_sort_value_is_the_slots_value_or_the_graphs_stamp,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_listing_query.py::test_the_triples_of_a_page_are_split_by_aggregate_with_their_parts,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/persistence/test_loading.py::test_a_broken_file_is_refused_with_the_parsers_message_and_nothing_is_sent,scenario,rp-aggregate-store,RDF files load into a graph of their own,a broken file,high,marker
 tests/unit/persistence/test_loading.py::test_a_commit_of_the_loaded_graph_keeps_its_registry_entry_and_listing,requirement,rp-aggregate-store,An aggregate's loaded graphs can be listed,,high,marker

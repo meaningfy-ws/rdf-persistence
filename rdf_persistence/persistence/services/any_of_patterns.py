@@ -13,6 +13,11 @@ from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 
 
+def split_any_of(conditions: list[Condition]) -> tuple[list[Condition], list[Condition]]:
+    """``conditions`` apart: the ones that need every statement they name, and the any-of ones (D-7)."""
+    return [c for c in conditions if not c.any_of], [c for c in conditions if c.any_of]
+
+
 def _term(condition: Condition, text: str) -> URIRef | Literal:
     """One value of the condition as the store holds it: its reference, or a literal of its datatype."""
     if condition.reference:

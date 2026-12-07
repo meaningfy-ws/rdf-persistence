@@ -54,7 +54,7 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
   `commit_state`, `aggregate_reads`. Test first: TC-1 (in `http_list_request`), TC-2 (on
   `any_of_patterns`; no `condition_pairs` case), TC-8 (`any_of` part). Accept: they pass; TC-4
   passes unchanged; `term_models_sparql.json` unchanged.
-- [ ] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
+- [x] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
   `listing_query.py` (`plan_terms` builds `sort_value`, `PAGE_BY_SLOT`, `items_of`),
   `keyset_query.py` (`KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
   TC-8 (`sort_on_graph`). Accept: they pass; `checked_sort` unchanged.
@@ -102,7 +102,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 

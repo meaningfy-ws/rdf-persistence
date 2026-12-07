@@ -25,13 +25,14 @@ from rdf_persistence.core.domain.sparql import (
     no_value_patterns,
 )
 from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
+from rdf_persistence.persistence.services.any_of_patterns import split_any_of
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
     ListPlan,
     ListRequest,
 )
-from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH
+from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH, STAMPS
 from rdf_persistence.persistence.services.typed_values import _refuse_lang_string, typed_value
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
@@ -123,11 +124,6 @@ def _root_patterns(variable: str, conditions: list[Condition]) -> SparqlTerm:
         no_value_patterns(variable, absent),
     ]
     return join(part for part in parts if part)
-
-
-def _split_any_of(conditions: list[Condition]) -> tuple[list[Condition], list[Condition]]:
-    """``conditions`` apart: the ones that need every statement they name, and the any-of ones (D-7)."""
-    return [c for c in conditions if not c.any_of], [c for c in conditions if c.any_of]
 
 
 class Listings:
@@ -279,15 +275,19 @@ class Listings:
             raise BadQuery(f"~= on {name!r} needs at least one character")
         return Condition(predicate=str(self._predicate(slot)), value=text, contains=True, via=via)
 
-    def _sort(self, cls: ClassDefinition, key: str | None) -> tuple[URIRef | None, bool]:
-        if key is None:
-            return None, False
-        descending = key.startswith(DESCENDING)
-        name = key.removeprefix(DESCENDING)
+    def _sort(
+        self, cls: ClassDefinition, by: str | None
+    ) -> tuple[URIRef | None, bool, bool | None]:
+        if by is None:
+            return None, False, None
+        descending = by.startswith(DESCENDING)
+        name = by.removeprefix(DESCENDING)
         identifier = self._view.get_identifier_slot(cls.name)
         if identifier is not None and name == underscore(identifier.name):
-            return None, descending
-        return self._predicate(self._slot(cls, name)), descending
+            return None, descending, None
+        if name in STAMPS and name not in self._listable(cls):
+            return STAMPS[name], descending, True
+        return self._predicate(self._slot(cls, name)), descending, None
 
     def _family(self, cls: ClassDefinition) -> list[str]:
         """The IRIs of ``cls`` and of the classes derived from it, sorted: the types a listed root may carry (D-3)."""
@@ -316,10 +316,9 @@ class Listings:
                 filter's value is not a value of its slot, or a contains filter is on a slot that is
                 not a string or has no text.
         """
-        conditions, any_of = _split_any_of(
-            [self._filtered(cls, f, expand_iri) for f in request.filters or []]
-        )
-        sort, descending = self._sort(cls, request.sort)
+        filtered = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
+        conditions, any_of = split_any_of(filtered)
+        sort, descending, on_graph = self._sort(cls, request.sort)
         return ListPlan(
             target=self._view.get_uri(cls, expand=True),
             targets=self._family(cls),
@@ -328,6 +327,7 @@ class Listings:
             iris=request.iris,
             sort_by=str(sort) if sort else None,
             descending=descending,
+            sort_on_graph=on_graph,
             limit=request.limit,
             offset=request.offset,
             hidden_graphs=[str(graph) for graph in hidden] or None,

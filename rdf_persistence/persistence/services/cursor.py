@@ -144,6 +144,7 @@ def fingerprint(plan: ListPlan) -> str:
         "iris": _sorted(plan.iris),
         "sort_by": plan.sort_by,
         "descending": bool(plan.descending),
+        **({"sort_on_graph": True} if plan.sort_on_graph else {}),
         "projection": ListProjection(plan.projection).value if plan.projection else None,
         "summary_predicates": _sorted(plan.summary_predicates),
     }

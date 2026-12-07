@@ -139,6 +139,20 @@ def test_the_fingerprint_changes_with_each_part_of_the_listing(changes) -> None:
     assert fingerprint(plan_of(**changes)) != fingerprint(plan_of()), "another listing"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_the_fingerprint_tells_a_stamp_sort_from_a_slot_sort_of_the_same_predicate() -> None:
+    slot, stamp = plan_of(sort_by=ISBN), plan_of(sort_by=ISBN, sort_on_graph=True)
+    assert fingerprint(stamp) != fingerprint(slot), "a stamp sort is another listing"
+    # the values develop gave before this stage: a cursor already given stays valid
+    assert fingerprint(plan_of()) == "b47b4b39756494b9", "no sort is as before"
+    assert fingerprint(slot) == "1300d6567581f05d", "a slot sort is as before"
+    assert fingerprint(plan_of(sort_by=ISBN, sort_on_graph=False)) == "1300d6567581f05d", (
+        "false is as unset"
+    )
+
+
 def any_of_condition(*values: str) -> Condition:
     return Condition(predicate=GENRE, value=min(values), reference=True, any_of=list(values))
 

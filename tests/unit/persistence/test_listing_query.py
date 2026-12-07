@@ -2,12 +2,12 @@
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, RDFS, BNode, Literal, URIRef
+from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.plugins.sparql import prepareQuery
 
 from rdf_persistence import new_part
@@ -20,6 +20,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     ListPlan,
@@ -29,9 +30,11 @@ from rdf_persistence.persistence.services.listing import Listings, condition_pat
 from rdf_persistence.persistence.services.listing_query import (
     items_of,
     listing_query,
+    plan_terms,
     total_of,
 )
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.testkit.fake_store import FakeStore
@@ -788,4 +791,150 @@ def test_the_query_is_one_construct_with_the_total_and_no_value_pasted_in(view):
     prepareQuery(text)
     assert text.count('\\"} ; DROP ALL ; #') == text.count("DROP ALL") > 0, (
         "every use is an escaped literal"
+    )
+
+
+STAMP_SORT = "A listing sorts by an aggregate's creation and modification times"
+DCTERMS = "http://purl.org/dc/terms/"
+CREATED, MODIFIED = URIRef(f"{DCTERMS}created"), URIRef(f"{DCTERMS}modified")
+_REGISTRY = URIRef(f"{FAKE_TENANT}/registry")
+
+
+def _sort_value(view, key: str) -> str:
+    plan = Listings(view).plan(view.get_class("Book"), list_request([("sort", key)]), [])
+    return str(plan_terms(_REGISTRY, plan).sort_value)
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+@pytest.mark.parametrize(
+    ("key", "expected"),
+    [
+        (
+            "label",
+            "OPTIONAL { GRAPH ?graph { ?root <http://www.w3.org/2004/02/skos/core#prefLabel> ?value } }",
+        ),
+        ("-created", f"OPTIONAL {{ GRAPH ?graph {{ ?graph <{CREATED}> ?value }} }}"),
+        (
+            "modified",
+            f"OPTIONAL {{ GRAPH ?graph {{ ?graph <{MODIFIED}> ?m }} }} "
+            f"OPTIONAL {{ GRAPH ?graph {{ ?graph <{CREATED}> ?c }} }} "
+            "BIND (COALESCE(?m, ?c) AS ?value)",
+        ),
+    ],
+    ids=["slot", "created", "modified"],
+)
+def test_the_sort_value_is_the_slots_value_or_the_graphs_stamp(view, key, expected):
+    assert " ".join(_sort_value(view, key).split()) == expected, "the pattern that binds ?value"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+def test_a_listing_by_iri_has_no_sort_value(view):
+    plan = Listings(view).plan(view.get_class("Book"), list_request([]), [])
+    assert plan_terms(_REGISTRY, plan).sort_value is None, "no value to bind"
+
+
+def _answer(stamps: dict[int, tuple[datetime, datetime | None]]) -> Graph:
+    """An answer graph: per book number, the ``(created, modified)`` of its graph."""
+    answer = Graph()
+    for n, (created, modified) in stamps.items():
+        root = URIRef(DEFAULT_IRIS.aggregate(FAKE_TENANT, "book", "books", str(UUID(int=n))))
+        graph = graph_iri(root)
+        answer.add((graph, v.VERSION, Literal("1")))
+        answer.add((graph, CREATED, Literal(created)))
+        if modified is not None:
+            answer.add((graph, MODIFIED, Literal(modified)))
+    return answer
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+@pytest.mark.parametrize(
+    ("key", "order"),
+    [
+        ("created", [1, 2, 3]),
+        ("-created", [3, 2, 1]),
+        ("modified", [2, 3, 1]),
+        ("-modified", [1, 3, 2]),
+    ],
+)
+def test_items_of_orders_by_the_modified_stamp_else_the_created_one(view, key, order):
+    day = lambda n: datetime(2026, 11, n, tzinfo=UTC)  # noqa: E731
+    # book 1 was created first and changed last, so only `modified` moves it
+    answer = _answer({1: (day(1), day(20)), 2: (day(2), None), 3: (day(3), None)})
+    plan = Listings(view).plan(view.get_class("Book"), list_request([("sort", key)]), [])
+    got = [UUID(str(root).rsplit("/", 1)[1]).int for root, _ in items_of(answer, plan)]
+    assert got == order, "a graph with no modified stamp sorts by its created one"
+
+
+class Clock:
+    """A clock the test moves, so the stamps differ without a sleep."""
+
+    def __init__(self) -> None:
+        self.at = datetime(2026, 11, 8, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.at
+
+    def pass_days(self, days: int) -> None:
+        self.at += timedelta(days=days)
+
+
+@pytest.fixture
+async def chronicle(policy) -> Session:
+    """Books 3, 1, 4, 2 created a day apart in that order; book 3, the oldest, changed ten days later."""
+    clock, store = Clock(), FakeStore()
+    await store.create_dataset(FAKE_DATABASE)
+    session = Session(
+        store,
+        database=FAKE_DATABASE,
+        tenant_iri=policy.tenant,
+        principal=FAKE_PRINCIPAL,
+        clock=clock,
+        iris=policy.iris,
+    )
+    versions = {}
+    for n in (3, 1, 4, 2):
+        iri, triples = book(policy, n, f"Book {n}")
+        versions[n] = await session.add_graph(iri, triples)
+        clock.pass_days(1)
+    clock.pass_days(10)
+    iri, triples = book(policy, 3, "Book 3, changed")
+    await session.replace_graph(iri, triples, versions[3])
+    return session
+
+
+def _page_plan(view, *params: tuple[str, str]):
+    return Listings(view).plan(view.get_class("Book"), list_request(list(params)))
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT, "newest first")
+@pytest.mark.spec("rp-service-api", STAMP_SORT, "last changed first")
+@pytest.mark.parametrize(
+    ("key", "numbers"),
+    [
+        ("created", [3, 1, 4, 2]),
+        ("-created", [2, 4, 1, 3]),
+        ("modified", [1, 4, 2, 3]),
+        ("-modified", [3, 2, 4, 1]),
+    ],
+)
+async def test_every_answer_lists_in_the_order_of_the_stamp(chronicle, view, policy, key, numbers):
+    plan = _page_plan(view, ("sort", key))
+    by_graph = [policy.number(root) for root, _ in items_of(await chronicle.page(plan), plan)]
+    assert by_graph == numbers, "the CONSTRUCT answer"
+    keyset = await chronicle.catalogue.page(plan)
+    assert [policy.number(str(root)) for root, _ in keyset.items] == numbers, "the keyset answer"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT, "by cursor")
+async def test_a_keyset_walk_over_the_newest_first_repeats_and_skips_none(chronicle, view, policy):
+    plan = _page_plan(view, ("sort", "-created"), ("limit", "1"))
+    seen, after = [], None
+    while True:
+        page = await chronicle.catalogue.page(plan.replaced(after=after))
+        seen += [policy.number(str(root)) for root, _ in page.items]
+        if page.next_after is None:
+            break
+        after = position_after(next_cursor(plan, page.next_after), plan)
+    assert seen == [2, 4, 1, 3], (
+        "each book once, newest first, the cursor's key read back as a time"
     )

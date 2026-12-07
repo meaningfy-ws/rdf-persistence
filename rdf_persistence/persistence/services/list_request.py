@@ -116,10 +116,12 @@ def page_request(params: Iterable[tuple[str, str]], refusal: str) -> ListRequest
 
 
 def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
-    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier and the family's listable slots."""
+    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier, the family's listable slots and the stamps no slot is named like."""
     identifier = view.get_identifier_slot(cls.name)
+    slots = family_listable_slots(view, cls)
     names = [
         *([underscore(identifier.name)] if identifier else []),
-        *sorted(family_listable_slots(view, cls)),
+        *sorted(slots),
+        *(stamp for stamp in STAMPS if stamp not in slots),
     ]
     return [*names, *(f"{DESCENDING}{name}" for name in names)]
