@@ -166,6 +166,9 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.7-8 | an anchor whose source is a part of `b9`, `b9` collected in the transaction | the anchor check reads the collected triples; stored |
   | TC-1.7-9 | `UnitOfWork.add(b9)`; `commit(also=...)` commenting `b9` | both stored; `also` raising stores neither |
   | TC-1.7-10 | `commit(batches=True, also=...)` | `ValueError` |
+  | TC-1.7-11 | (D-16 F-2) a stored `b1` commented in a transaction; another session removes `b1` before the block ends | `Conflict`; the removal stands; no comment stored |
+  | TC-1.7-12 | (D-16 F-2) a stored `b1` the same transaction replaces, then commented | the comment is stored with the replacement |
+  | TC-1.7-13 | (D-16 F-4) `b9` collected in the transaction; an anchor whose source is not in the collected triples | `InvalidBody`; nothing stored |
 
 - [x] 1.6 Docs, stage 1 ([D-2](design.md#d-2), [D-4](design.md#d-4), [D-5](design.md#d-5), [D-14](design.md#d-14)). Layer:
   docs. Files (there is no `user-manual/` folder; the pages that answer each question, D-15):

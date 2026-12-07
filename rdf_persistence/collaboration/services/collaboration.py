@@ -217,8 +217,9 @@ class Collaboration:
         is the post (``command``, if given, or a new ``PostComment``, a ``PostReply`` for a reply).
         ``anchor`` points it at part of ``iri``. ``transaction`` joins it to the caller's open
         transaction of this session, stored with the caller's writes, all or nothing, under the
-        transaction's command (``command`` is refused with it); the caller's commit is judged as
-        creating the comment, so it needs ``CREATE`` in the tenant besides ``ANNOTATE`` on ``iri``.
+        transaction's command (``command`` is refused with it); the caller's commit judges the
+        comment as an aggregate the caller creates, that is ``MODIFY`` on the tenant, so it needs
+        that besides ``ANNOTATE`` on ``iri``.
         The ``Raises`` are those of
         ``Discussion.comment``, among them ``InvalidBody`` for an anchor on a reply, a source that
         is not ``iri`` or one of its parts, a selector without an anchored property, a property

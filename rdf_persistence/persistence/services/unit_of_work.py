@@ -146,7 +146,9 @@ class UnitOfWork:
 
         A mapper given ``expand_iri`` first replaces each added root by its ``expanded`` copy (compact
         IRIs in IRI slots become full IRIs), so an edit made after ``add`` is kept, every check sees
-        the full IRI, and a later ``get`` of the root in this unit of work returns the copy.
+        the full IRI, and a later ``get`` of the root in this unit of work returns the copy. The unit
+        of work keeps the copy after a ``Conflict`` too, so a retry edits the root ``get`` returns,
+        not a reference held from before the commit.
 
         ``also`` is awaited once, with the commit's transaction, after the roots are collected, so
         whatever it collects (for example comments, through ``Collaboration.comment(...,

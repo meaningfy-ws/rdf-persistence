@@ -208,17 +208,17 @@ class Discussion:
         The checks are the same and the target is stored or written in that transaction, read from
         what it collected; the comment is collected there and stored with the caller's writes, both
         or neither, under the transaction's own command (``command`` is refused with it). The commit
-        is the caller's, so its guard judges the comment as an aggregate the caller creates: a
-        caller needs ``ANNOTATE`` on the target and ``CREATE`` in the tenant, else the commit is
-        ``Forbidden`` and nothing is stored (stricter than a comment of its own, never looser).
+        is the caller's, so its guard judges the comment as a root the caller creates, which is
+        ``MODIFY`` on the tenant (``guard.py`` ``_ACTIONS``): a caller needs ``ANNOTATE`` on the
+        target and ``MODIFY`` on the tenant, else the commit is ``Forbidden`` and nothing is stored (stricter than a comment of its own, never looser).
 
         Raises:
             ValueError: ``transaction`` is of another session or has ended, or ``command`` is given
                 with it; a programming error.
             LookupError: The schema does not import the module rp_discussion.
-            NotFound: (also) ``transaction`` removes ``iri``.
             InvalidIri: ``iri`` is the tenant, or a comment (an annotation the application wrote is none); or a reference is not an aggregate of the tenant.
-            NotFound: The caller can see nothing of ``iri``, ``iri`` has no graph, or ``reply_to``
+            NotFound: The caller can see nothing of ``iri``, ``iri`` has no graph (neither stored
+                nor collected in ``transaction``), ``transaction`` removes ``iri``, or ``reply_to``
                 is not in the thread as this caller sees it.
             Forbidden: The caller may see ``iri`` but not annotate it.
             InvalidBody: ``text`` is blank, or ``command`` is a ``PostReply`` without ``reply_to``
@@ -330,8 +330,9 @@ class Discussion:
     ) -> None:
         """The anchor is one the toolkit takes (D-2): refusals in the order of the design, each naming its field.
 
-        The graph read is the caller's view, so the answer never tells whether a slot the caller may
-        not read holds text. The quote and the positions are not compared with that text (DEC-3).
+        Without a transaction the graph read is the caller's view, so the answer never tells whether
+        a slot the caller may not read holds text. With one (``collected``), it reads the triples the
+        caller collected, not the caller's view. The quote and the positions are not compared with that text (DEC-3).
         """
         if reply_to is not None:
             raise InvalidBody("a reply is anchored by the comment it answers")

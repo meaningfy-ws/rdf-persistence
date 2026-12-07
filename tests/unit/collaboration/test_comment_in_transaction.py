@@ -18,7 +18,7 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import Anchor,
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
-from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
@@ -173,10 +173,13 @@ async def test_a_comment_on_a_stored_book_is_stored_under_the_transactions_comma
     post = PostComment(id=POST, used_resource=B1)
     async with session.transaction(served=toy_mapper().served(post)) as transaction:
         posted = await ada.comment(B1, "x", transaction=transaction)
+        assert await comments_on(session, B1) == [], "nothing is written before the block ends"
     assert await comments_on(session, B1) == [posted], "the comment is stored with the commit"
     graph = await stored_graph(store, PROVENANCE)
-    [activity] = graph.subjects(RDF.type, v.POST_COMMENT)
-    [generation] = graph.objects(activity, v.HAS_GENERATION)
+    assert list(graph.subjects(RDF.type, v.POST_COMMENT)) == [URIRef(POST)], (
+        "the one post is the transaction's served command, not a new one"
+    )
+    [generation] = graph.objects(URIRef(POST), v.HAS_GENERATION)
     assert list(graph.objects(generation, v.ENTITY)) == [URIRef(posted)], (
         "the transaction's own command generated the comment"
     )
@@ -200,9 +203,52 @@ async def test_a_book_the_same_transaction_removes_is_not_found(session, ada):  
     assert await comments_on(session, B1) == [], "no comment was collected beside it"
 
 
-@pytest.mark.parametrize("how", ["other-session", "command", "ended"])
+async def test_a_book_another_session_removes_meanwhile_is_a_conflict(  # TC-1.7-11 (D-16 F-2)
+    store, session, ada
+):
+    await seed(session, B1)
+    with pytest.raises(Conflict):
+        async with session.transaction() as transaction:
+            await ada.comment(B1, "x", transaction=transaction)
+            other = fake_session(store, tenant_iri=TENANT, principal=Principal(id=BOB))
+            async with other as opened, opened.transaction() as removal:
+                await removal.remove(B1, (await opened.get_graph(B1))[2])
+    assert not await stored(session, B1), "the other session's removal stands"
+    assert await comments_on(session, B1) == [], "no comment was stored beside it"
+
+
+async def test_a_book_the_same_transaction_replaces_takes_the_comment(  # TC-1.7-12 (D-16 F-2)
+    session, ada
+):
+    await seed(session, B1)
+    version = (await session.get_graph(B1))[2]
+    async with session.transaction() as transaction:
+        await transaction.replace_graph(B1, toy_mapper().to_triples(dune(B1, chapters=2)), version)
+        posted = await ada.comment(B1, "x", transaction=transaction)
+    assert await comments_on(session, B1) == [posted], "the comment is stored with the replacement"
+
+
+async def test_an_anchor_whose_source_is_not_in_the_collected_triples_is_refused(  # TC-1.7-13
+    session, ada
+):
+    async with session.transaction() as transaction:
+        await add_book(transaction, B9)
+        anchor = Anchor(has_source=B9 + "/nope")
+        with pytest.raises(InvalidBody, match="is not"):
+            await ada.comment(B9, "x", anchor=anchor, transaction=transaction)
+    assert await comments_on(session, B9) == [], "nothing was stored"
+
+
+@pytest.mark.parametrize(
+    ("how", "message"),
+    [
+        ("other-session", "of another session"),
+        ("command", "served by the transaction's command"),
+        ("ended", "has ended"),
+    ],
+)
 async def test_a_transaction_that_does_not_fit_is_a_programming_error(
-    rules, store, session, ada, how
+    rules, store, session, ada, how, message
 ):  # TC-1.7-5
     await seed(session, B1)
     command = PostComment(id=POST, used_resource=B1) if how == "command" else None
@@ -212,10 +258,10 @@ async def test_a_transaction_that_does_not_fit_is_a_programming_error(
             pass
         if how != "ended":
             async with owner.transaction() as transaction:
-                with pytest.raises(ValueError, match="session|command"):
+                with pytest.raises(ValueError, match=message):
                     await ada.comment(B1, "x", command=command, transaction=transaction)
             return
-    with pytest.raises(ValueError, match="ended"):
+    with pytest.raises(ValueError, match=message):
         await ada.comment(B1, "x", transaction=transaction)
     assert await comments_on(session, B1) == [], "nothing was stored"
 

@@ -136,7 +136,7 @@ W3C Web Annotation specific resource (`oa:SpecificResource`, class `Anchor`) wit
 |===
 |Slot |What it holds
 |`has_source` |Required. The IRI of the aggregate, or of one of its parts (an IRI that is a subject of the aggregate's graph).
-|`anchored_property` |The IRI of the property whose text is selected, for example the label's.
+|`anchored_property` |The IRI of the property whose text is selected, for example the label's. A full IRI: a compact one (`rdfs:label`) is not expanded here, only in a unit of work's `commit`.
 |`has_selector` |Which text: a `TextQuoteSelector` (`exact_text`, and optionally `prefix_text` and `suffix_text`) or a `TextPositionSelector` (`start_position` and `end_position`, from 0). A selector needs `anchored_property`.
 |===
 
