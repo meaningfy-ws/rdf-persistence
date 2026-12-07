@@ -10,6 +10,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-07
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.38.0).
+
 ### Added
 - **Threads, comments and assignees over REST** (`split-the-api-kit`, stage 4; how-to
   `howto/serve-collaboration-routes.adoc`):
@@ -2287,7 +2291,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.37.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...v0.35.0
