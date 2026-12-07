@@ -113,7 +113,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.3-2 | the same with `"has_selector": {"type": "Selector", …}` | 422 naming the abstract class |
   | TC-1.3-3 | TC-1.2-3's anchor | 422 |
 
-- [ ] 1.4 File mappings and their rendering ([D-4](design.md#d-4), DEC-4). Layer: model, generator.
+- [x] 1.4 File mappings and their rendering ([D-4](design.md#d-4), DEC-4). Layer: model, generator.
   Files: `rdf_persistence/model/rp_files.yaml`, `rdf_persistence_generation/extensions/asciidoc.py`,
   the regenerated reference partials. Own worktree, `make generate`. Tests:
   `tests/generator/unit/test_ext_asciidoc.py` (generator). Test first: TC-1.4-1 red. Accept: table
@@ -125,7 +125,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.4-2 | the reference of slot `byte_size` | `exact: dcat:byteSize` |
   | TC-1.4-3 | the reference of `Principal` | `exact: ODRL:Party` |
   | TC-1.4-4 | a class with no mappings | no "W3C mappings" row |
-  | TC-1.4-5 | the generated `shapes.ttl`, context and Python of the toy schema before and after | byte-identical |
+  | TC-1.4-5 | the generated `shapes.ttl`, context and Python of the toy schema before and after | byte-identical, but for the contexts' new prefix declarations (no term changes; D-15) |
 
 - [ ] 1.5 Compact IRIs expanded on write ([D-5](design.md#d-5), DEC-5). Layer: services. Files:
   `rdf_persistence/persistence/services/mapper.py` (`Mapper.__init__`, new `Mapper.expanded`,

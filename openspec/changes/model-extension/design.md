@@ -510,6 +510,12 @@ need that `CREATE` already meets in the issue's case, an import that creates wha
   union of the concrete selectors, so the slot is where the refusal is (task 1.1's builder).
 - The four anchor classes are exported from the `rdf_persistence` facade, since the generated
   modules import them from there; the public-surface baseline gains those four names only.
+- The mappings' prefixes (`ldp`, `dcat`, `spdx`, `prov`) appear as prefix declarations in the
+  generated core, files and toy contexts: LinkML writes every declared prefix. No term, shape or
+  Python changes, so the stage rule holds in substance and TC-1.4-5 says so (task 1.4's builder).
+  The reference renders through a new `doc_mappings` slot of the generator's own `DocClass` and
+  `DocSlot`; a first `make generate` after such a change fails until `rp_generation.py` is
+  regenerated (a known bootstrap order, noted for the next generator change).
 - Builders do not use Serena in this stage: the session's Serena project is the main checkout,
   so builders read and edit with absolute paths in their worktrees (`develop/agents.adoc`
   #serena-worktree).
