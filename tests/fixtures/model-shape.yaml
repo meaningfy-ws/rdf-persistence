@@ -732,6 +732,11 @@
     range: datetime
 - class_name: Condition
   slots:
+  - name: condition_any_of
+    required: false
+    multivalued: true
+    range: string
+    alias: any_of
   - name: condition_datatype
     required: false
     multivalued: false
@@ -917,6 +922,11 @@
     multivalued: false
     range: boolean
     alias: absent
+  - name: filter_any_of
+    required: false
+    multivalued: true
+    range: string
+    alias: any_of
   - name: filter_contains
     required: false
     multivalued: false
@@ -1302,6 +1312,11 @@
     multivalued: false
     range: KeysetPosition
     alias: after
+  - name: plan_any_of
+    required: false
+    multivalued: true
+    range: Condition
+    alias: any_of
   - name: plan_class
     required: true
     multivalued: false
@@ -1322,11 +1337,21 @@
     multivalued: false
     range: uri
     alias: sort_by
+  - name: plan_sort_on_graph
+    required: false
+    multivalued: false
+    range: boolean
+    alias: sort_on_graph
   - name: plan_summary
     required: false
     multivalued: true
     range: uri
     alias: summary_predicates
+  - name: plan_summary_stamps
+    required: false
+    multivalued: true
+    range: uri
+    alias: summary_stamps
 - class_name: ListRequest
   slots:
   - name: cursor

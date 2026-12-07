@@ -59,7 +59,7 @@
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
-      "sha256": "e71e2d5338fa79848e0878aa9dbd3f1ccecb1187e5fb1da7c316bea0d1ced55c"
+      "sha256": "e8dcc09e9eb7e3a043b58fb83c14b535458d3bda8a40c44b361bb81d06ec817f"
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
@@ -71,7 +71,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
-      "sha256": "0be25071110ee96070798e425d9fc6e59b0a3d5a1309c2c80639c012caa7ff55"
+      "sha256": "8549ff139d4f7e2e58f347845ba8b2c1c3917371b80d4c9bb0b88754e079b670"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",

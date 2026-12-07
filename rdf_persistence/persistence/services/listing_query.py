@@ -18,7 +18,8 @@ from rdf_persistence.core.domain.sparql import (
     term,
     term_list,
 )
-from rdf_persistence.iris.domain.layout import root_of_graph
+from rdf_persistence.iris.domain.layout import graph_iri, root_of_graph
+from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.schema.services import vocabulary as v
@@ -41,7 +42,7 @@ PAGE_BY_IRI = (
 PAGE_BY_SLOT = (
     "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
     + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    + " $sort_value }"
     # With no match the engine still answers one group with no root, which would join every graph.
     + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
 )
@@ -66,6 +67,41 @@ def _asked_roots(iris: list[str]) -> SparqlTerm:
     return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
 
 
+def _slot_sort_value(predicate: str) -> SparqlTerm:
+    """The pattern that binds ``?value`` to the values of the slot ``predicate`` in the aggregate's graph."""
+    return fragment(
+        "OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }", p_sort=term(URIRef(predicate))
+    )
+
+
+def _stamp_sort_value(predicate: str) -> SparqlTerm:
+    """The pattern that binds ``?value`` to a stamp of the aggregate's graph: ``modified``, else ``created`` (D-4)."""
+    if URIRef(predicate) != v.MODIFIED:
+        return fragment(
+            "OPTIONAL { GRAPH ?graph { ?graph $p_sort ?value } }", p_sort=term(URIRef(predicate))
+        )
+    return fragment(
+        "OPTIONAL { GRAPH ?graph { ?graph $p_modified ?m } } "
+        "OPTIONAL { GRAPH ?graph { ?graph $p_created ?c } } BIND (COALESCE(?m, ?c) AS ?value)",
+        p_modified=term(v.MODIFIED),
+        p_created=term(v.CREATED),
+    )
+
+
+def _sort_value(plan: ListPlan) -> SparqlTerm | None:
+    """The pattern that binds ``?value``, the key the plan sorts by; none for the IRI."""
+    if plan.sort_by is None:
+        return None
+    return (_stamp_sort_value if plan.sort_on_graph else _slot_sort_value)(plan.sort_by)
+
+
+def _condition_parts(plan: ListPlan) -> list[SparqlTerm]:
+    """The patterns of the plan's conditions, then of its any-of conditions when it has any (D-7)."""
+    hidden = plan.hidden_graphs or []
+    parts = [condition_patterns("root", plan.conditions or [], hidden)]
+    return [*parts, any_of_patterns("root", plan.any_of, hidden)] if plan.any_of else parts
+
+
 def plan_terms(
     registry: URIRef, plan: ListPlan, *, limit: int | None = None, offset: int | None = None
 ) -> ListingTerms:
@@ -79,17 +115,16 @@ def plan_terms(
         if by_slot
         else (("root", bool(plan.descending)),)
     )
-    patterns = condition_patterns("root", plan.conditions or [], plan.hidden_graphs or [])
     asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
     return v.listing_terms(
         registry,
         target=URIRef(plan.target),
-        patterns=join([patterns, *asked]),
+        patterns=join([*_condition_parts(plan), *asked]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         order=order_by(*keys),
         limit=count(plan.limit if limit is None else limit),
         offset=count(plan.offset if offset is None else offset),
-        sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
+        sort_value=_sort_value(plan),
     )
 
 
@@ -113,6 +148,15 @@ def _order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
     """The key an aggregate sorts by: its smallest value of the sort slot; none sorts first."""
     values = [o.toPython() if isinstance(o, Literal) else str(o) for o in graph.objects(root, sort)]
     return (1, min(values)) if values else (0,)
+
+
+def _stamp_order_key(graph: Graph, root: URIRef, sort: URIRef) -> tuple:
+    """The key a stamp sort uses: the stamp ``sort`` of the aggregate's graph, else its ``created``; none sorts first."""
+    for stamp in dict.fromkeys([sort, v.CREATED]):
+        key = _order_key(graph, graph_iri(root), stamp)
+        if len(key) > 1:
+            return key
+    return (0,)
 
 
 def _by_listed_graph(answer: Graph) -> defaultdict[str, Graph]:
@@ -142,5 +186,6 @@ def items_of(answer: Graph, plan: ListPlan) -> list[tuple[URIRef, Graph]]:
     descending = bool(plan.descending)
     ordered = sorted(roots, reverse=descending and sort is None)
     if sort is not None:
-        ordered.sort(key=lambda root: _order_key(answer, URIRef(root), sort), reverse=descending)
+        key = _stamp_order_key if plan.sort_on_graph else _order_key
+        ordered.sort(key=lambda root: key(answer, URIRef(root), sort), reverse=descending)
     return [(URIRef(root), parts[root]) for root in ordered]

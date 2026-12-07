@@ -54,10 +54,6 @@
          "@type": "rp:SparqlTerm",
          "@id": "p_owned_by"
       },
-      "p_sort": {
-         "@type": "rp:SparqlTerm",
-         "@id": "p_sort"
-      },
       "p_stamp": {
          "@type": "rp:SparqlTerm",
          "@id": "p_stamp"
@@ -81,6 +77,10 @@
       "schema_id": {
          "@type": "rp:SparqlTerm",
          "@id": "schema_id"
+      },
+      "sort_value": {
+         "@type": "rp:SparqlTerm",
+         "@id": "sort_value"
       },
       "stamps": {
          "@type": "rp:SparqlTerm",

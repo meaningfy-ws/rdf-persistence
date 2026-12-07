@@ -106,7 +106,16 @@ def _condition_order(condition: Condition) -> tuple:
         tuple(condition.via or ()),
         condition.datatype or "",
         flags,
+        tuple(sorted(condition.any_of or ())),
     )
+
+
+def _dumped(condition: Condition) -> dict:
+    """The condition as the fingerprint holds it: its any-of values, a set, in sorted order."""
+    dump = condition.model_dump(mode="json", exclude_none=True)
+    if condition.any_of:
+        dump["any_of"] = sorted(condition.any_of)
+    return dump
 
 
 def _sorted(values: list[str] | None) -> list[str] | None:
@@ -124,17 +133,21 @@ def fingerprint(plan: ListPlan) -> str:
     canonical = {
         "target": plan.target,
         "targets": _sorted(plan.targets),
-        "conditions": [
-            c.model_dump(mode="json", exclude_none=True)
-            for c in sorted(plan.conditions or [], key=_condition_order)
-        ]
+        "conditions": [_dumped(c) for c in sorted(plan.conditions or [], key=_condition_order)]
         if plan.conditions is not None
         else None,
+        **(
+            {"any_of": [_dumped(c) for c in sorted(plan.any_of, key=_condition_order)]}
+            if plan.any_of
+            else {}
+        ),
         "iris": _sorted(plan.iris),
         "sort_by": plan.sort_by,
         "descending": bool(plan.descending),
+        **({"sort_on_graph": True} if plan.sort_on_graph else {}),
         "projection": ListProjection(plan.projection).value if plan.projection else None,
         "summary_predicates": _sorted(plan.summary_predicates),
+        **({"summary_stamps": _sorted(plan.summary_stamps)} if plan.summary_stamps else {}),
     }
     text = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:FINGERPRINT_DIGITS]

@@ -158,18 +158,18 @@ class Renderer:
             summary_items.label_slot(self._scope.view, cls, readable),
             summary_items.shown_slots(self._scope.view, cls, fields, readable),
         )
+        asked = summary_items.stamps_asked(self._scope.view, cls, fields)
         result = []
         for root, graph in items:
             types = [str(t) for t in graph.objects(root, RDF.type)]
-            result.append(
-                summary_items.item_of(
-                    root,
-                    nodes.get(str(root)),
-                    self._classes.rendered_class(types).name,
-                    str(annotation_text(self._classes.served_class(types), RpAnnotation.RP_PATH)),
-                    keys,
-                )
+            item = summary_items.item_of(
+                root,
+                nodes.get(str(root)),
+                self._classes.rendered_class(types).name,
+                str(annotation_text(self._classes.served_class(types), RpAnnotation.RP_PATH)),
+                keys,
             )
+            result.append({**item, **summary_items.stamp_values(graph, root, asked)})
         return result
 
     def _summary_nodes(self, page: Graph, cls: ClassDefinition) -> dict[str, Any]:

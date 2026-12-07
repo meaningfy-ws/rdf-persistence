@@ -5,13 +5,15 @@ from linkml_runtime.linkml_model.meta import SlotDefinition, TypeDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import XSD, Literal, URIRef
 
+from rdf_persistence.api.services.summaries import checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Filter,
     ListRequest,
 )
 from rdf_persistence.persistence.services.list_request import list_request, sort_keys
-from rdf_persistence.persistence.services.listing import Listings, typed_value
+from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.typed_values import typed_value
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import RESERVED, listable_slots
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
@@ -19,6 +21,7 @@ from tests.toy import TOY_SCHEMA, dune, toy_mapper
 pytestmark = pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
 
 SCHEMA_ORG = "http://schema.org/"
+DCTERMS = "http://purl.org/dc/terms/"
 
 
 @pytest.fixture(scope="module")
@@ -201,6 +204,67 @@ def test_the_identifier_sorts_by_iri_in_the_direction_asked(listings, view):
     assert plan.descending is True, "the plan sorts descending"
 
 
+STAMP_SORT = "A listing sorts by an aggregate's creation and modification times"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+@pytest.mark.parametrize(
+    ("key", "predicate", "descending"),
+    [
+        ("created", f"{DCTERMS}created", False),
+        ("-created", f"{DCTERMS}created", True),
+        ("modified", f"{DCTERMS}modified", False),
+        ("-modified", f"{DCTERMS}modified", True),
+    ],
+)
+def test_a_stamp_is_a_sort_key_read_on_the_graph(listings, view, key, predicate, descending):
+    plan = plan_of(listings, view, ("sort", key))
+    assert plan.sort_by == predicate, "the plan sorts by the stamp's predicate"
+    assert plan.descending is descending, "a minus sign sorts downwards"
+    assert plan.sort_on_graph is True, "the stamp is read on the aggregate's graph"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+def test_a_listable_slot_named_like_a_stamp_is_sorted_as_a_slot():
+    named = load_schema(TOY_SCHEMA)
+    named.add_slot(SlotDefinition(name="created", range="string", slot_uri="urn:ex:created"))
+    named.get_class("Book").slots.append("created")
+    named.set_modified()
+    plan = plan_of(Listings(named), named, ("sort", "-created"))
+    assert plan.sort_by == "urn:ex:created", "the slot wins over the stamp"
+    assert plan.sort_on_graph is None, "a slot is read on the aggregate, not its graph"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+def test_a_slot_sort_and_the_identifier_leave_sort_on_graph_unset(listings, view):
+    assert plan_of(listings, view, ("sort", "label")).sort_on_graph is None, "a slot"
+    assert plan_of(listings, view, ("sort", "id")).sort_on_graph is None, "the identifier"
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+@pytest.mark.parametrize("key", ["created", "modified"])
+def test_a_filter_on_a_stamp_is_still_refused(listings, view, key):
+    with pytest.raises(BadQuery):
+        plan_of(listings, view, (key, "2026-01-01"))
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+def test_checked_sort_passes_the_stamps(view):
+    for key in ("created", "-modified"):
+        checked_sort(view, view.get_class("Book"), key, frozenset())
+
+
+@pytest.mark.spec("rp-service-api", STAMP_SORT)
+def test_the_sort_keys_name_the_stamps_up_and_down_unless_a_slot_has_the_name(view):
+    keys = sort_keys(view, view.get_class("Book"))
+    assert {"created", "-created", "modified", "-modified"} <= set(keys), "the stamps are keys"
+    named = load_schema(TOY_SCHEMA)
+    named.add_slot(SlotDefinition(name="created", range="string"))
+    named.get_class("Book").slots.append("created")
+    named.set_modified()
+    assert sort_keys(named, named.get_class("Book")).count("created") == 1, "the slot's key, once"
+
+
 @pytest.mark.parametrize(
     "params",
     [
@@ -346,10 +410,13 @@ def test_the_sort_keys_are_the_identifier_and_the_listable_slots_up_and_down(vie
     assert {"label", "published", "-label", "-published"} <= set(keys), (
         "the sort keys include the listable slots in both directions"
     )
-    assert not {"chapters", "-chapters", "created"} & set(keys), "no owned part, no bookkeeping"
+    assert not {"chapters", "-chapters"} & set(keys), "no owned part"
+    # the stamps are keys since listing-queries 1.3: two names, each up and down
     assert (
-        len(keys) == len(set(keys)) == 2 * (len(listable_slots(view, view.get_class("Book"))) + 1)
-    ), "the sort keys are unique and cover every listable slot both ways and the identifier"
+        len(keys) == len(set(keys)) == 2 * (len(listable_slots(view, view.get_class("Book"))) + 3)
+    ), (
+        "the sort keys are unique and cover every listable slot both ways, the identifier and the stamps"
+    )
 
 
 # DEC-5, D-3: absent=<slot> asks for the aggregates with no value for the slot

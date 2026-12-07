@@ -103,6 +103,7 @@ class Filter(ConfiguredBaseModel):
     value: str = _Field(default=..., title="Filter value", description="The value the slot must have, as text.")
     contains: _Optional[bool] = _Field(default=False, title="Filter contains", description="Whether the filter matches a substring of the slot\u0027s text, ignoring case, rather than the value.")
     absent: _Optional[bool] = _Field(default=False, title="Filter absent", description="Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter\u0027s value is then empty and unread.")
+    any_of: _Optional[list[str]] = _Field(default=None, title="Filter any of", description="The values of the slot the filter accepts, as the text the caller sent; an aggregate matches when it holds any of them (listing-queries D-1).")
 
 
 class Contains(ConfiguredBaseModel):
@@ -130,6 +131,7 @@ class Condition(ConfiguredBaseModel):
     via: _Optional[list[str]] = _Field(default=None, title="Condition via", description="The IRIs of the predicates of the references the condition crosses, in order, from the listed aggregate to the one whose statement is tested; empty when the condition is on the listed aggregate itself. The predicate and value are those of the last aggregate.")
     contains: _Optional[bool] = _Field(default=False, title="Filter contains", description="Whether the filter matches a substring of the slot\u0027s text, ignoring case, rather than the value.")
     absent: _Optional[bool] = _Field(default=False, title="Filter absent", description="Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter\u0027s value is then empty and unread.")
+    any_of: _Optional[list[str]] = _Field(default=None, title="Condition any of", description="The lexical forms of the typed values the condition accepts; the aggregate holds any of them (listing-queries D-1).")
 
 
 class ListPlan(ConfiguredBaseModel):
@@ -146,6 +148,9 @@ class ListPlan(ConfiguredBaseModel):
     projection: _Optional[ListProjection] = _Field(default=ListProjection("body"), title="Plan projection", description="What a page shows of each aggregate it lists.")
     summary_predicates: _Optional[list[str]] = _Field(default=None, title="Plan summary", description="The IRIs of the predicates a summary projection reads.")
     after: _Optional[KeysetPosition] = _Field(default=None, title="Plan after", description="The position a keyset page starts after; none for the first page.")
+    sort_on_graph: _Optional[bool] = _Field(default=None, title="Plan sort on graph", description="Whether the listing is ordered by a stamp of the aggregate\u0027s graph rather than by a slot (listing-queries D-2).")
+    summary_stamps: _Optional[list[str]] = _Field(default=None, title="Plan summary stamps", description="The IRIs of the stamp predicates a summary projection reads from the aggregate\u0027s graph (listing-queries D-2).")
+    any_of: _Optional[list[Condition]] = _Field(default=None, title="Plan any of", description="The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7).")
 
 
 class LookupRow(ConfiguredBaseModel):

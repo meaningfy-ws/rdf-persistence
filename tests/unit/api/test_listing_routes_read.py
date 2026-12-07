@@ -5,14 +5,16 @@ their own. The class shares one service, one client and one shelf, so the schema
 five books are built once. Class decorators, not a module ``pytestmark`` (pytest.ini forbids it).
 """
 
+import json
 from collections.abc import AsyncIterator
+from datetime import datetime
 
 import httpx
 import pytest
 import pytest_asyncio
 
 from rdf_persistence import GrantSet, Page
-from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
+from rdf_persistence.core.domain.media import JSON, JSON_LD, NDJSON, TURTLE
 from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.listing_shelf import BOOKS, PROBLEM_BAD_QUERY, Shelf, unordered
 
@@ -105,7 +107,6 @@ class TestReadOnlyListing:
             ("sort=published&limit=2", ["Candide", "Emma"]),
             ("genre=nonfiction&sort=label", ["Candide", "Emma"]),
             ("genre=fiction&authors=Herbert&sort=label", ["Dune", "Ulysses"]),
-            ("authors=Herbert&authors=Joyce", ["Ulysses"]),
             ("published=1922-02-02", ["Ulysses"]),
             ("label=Dune&genre=nonfiction", []),
             ("label=No+such+book", []),
@@ -117,6 +118,122 @@ class TestReadOnlyListing:
         assert await shelf.labels(query) == expected, (
             "the filters and the sort key give the expected labels"
         )
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing filter takes any of several values of one slot", "two genres"
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "two values of a multivalued slot",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "with another filter",
+    )
+    @pytest.mark.parametrize(
+        ("query", "expected"),
+        [
+            ("genre=nonfiction&genre=poetry&sort=label", ["Candide", "Emma"]),
+            ("authors=Herbert&authors=Joyce&sort=label", ["Dune", "Ulysses"]),
+            ("authors=Herbert&authors=Austen&genre=fiction&sort=label", ["Dune", "Ulysses"]),
+            ("authors=Herbert&authors=Herbert&sort=label", ["Dune", "Ulysses"]),
+            ("authors=Herbert&authors=Austen&genre=nonfiction&sort=label", ["Emma"]),
+        ],
+        ids=[
+            "two-genres",
+            "two-authors",
+            "with-another-filter",
+            "a-repeated-value-is-one",
+            "the-filters-combine",
+        ],
+    )
+    async def test_a_repeated_filter_matches_any_of_its_values_and_counts_once(
+        self, shelf: Shelf, query: str, expected: list[str]
+    ) -> None:  # TC-3
+        page = Page.model_validate((await shelf.page_of(query)).json())
+        assert [i["label"] for i in page.items] == expected, "any of the values, once each"
+        assert page.total == len(expected), "the total counts each match once"
+
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing filter takes any of several values of one slot",
+        "one bad value",
+    )
+    async def test_one_bad_value_of_a_filter_is_a_400(self, shelf: Shelf) -> None:  # TC-3
+        assert_problem(await shelf.page_of("published=1922-02-02&published=soon"), 400, "bad-query")
+
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "not a filter",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "documents unchanged",
+    )
+    async def test_the_stamps_are_no_filter_and_a_full_listing_carries_none(
+        self, shelf: Shelf
+    ) -> None:  # TC-6
+        for query in ("created=2026-12-06T00:00:00Z", "modified=2026-12-06T00:00:00Z"):
+            assert_problem(await shelf.page_of(query), 400, "bad-query")
+        page = (await shelf.page_of("sort=created")).json()
+        assert not any({"created", "modified"} & item.keys() for item in page["items"]), (
+            "no full-body item carries a stamp"
+        )
+        assert [i["label"] for i in page["items"]] == [label for label, *_ in BOOKS], (
+            "the books in the order they were created"
+        )
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+    )
+    @pytest.mark.parametrize(
+        "kind", ["", "fields=&", "fields=created,modified&"], ids=["full", "summary", "stamps"]
+    )
+    @pytest.mark.parametrize(
+        ("sort", "reverse"), [("created", False), ("-created", True), ("-modified", True)]
+    )
+    async def test_every_listing_sorts_by_the_creation_time_newest_or_oldest_first(
+        self, shelf: Shelf, kind: str, sort: str, reverse: bool
+    ) -> None:  # TC-6: newest first, on the full and the summary answers
+        created = [label for label, *_ in BOOKS]
+        expected = created[::-1] if reverse else created
+        assert await shelf.labels(f"{kind}sort={sort}") == expected, (
+            "never changed: by creation, newest or oldest first"
+        )
+
+    @pytest.mark.spec(
+        "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+    )
+    async def test_a_stream_sorts_by_the_creation_time_too(self, shelf: Shelf) -> None:  # TC-6
+        answer = await shelf.page_of("sort=-created", Accept=NDJSON)
+        lines = [json.loads(line) for line in answer.text.splitlines()]
+        assert [i["label"] for i in lines] == [label for label, *_ in BOOKS][::-1], (
+            "every match, newest first"
+        )
+
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "shown in summaries",
+    )
+    @pytest.mark.spec(
+        "rp-service-api",
+        "A listing sorts by an aggregate's creation and modification times",
+        "never changed",
+    )
+    async def test_a_summary_shows_created_in_creation_order_and_no_modified(
+        self, shelf: Shelf
+    ) -> None:  # TC-7 over HTTP: shown in summaries, never changed
+        items = (await shelf.page_of("fields=created,modified&sort=created")).json()["items"]
+        stamps = [item["created"] for item in items]
+        assert [i["label"] for i in items] == [label for label, *_ in BOOKS], "creation order"
+        assert stamps == sorted(stamps), "ISO 8601 date-times that order as written"
+        assert all(datetime.fromisoformat(s).tzinfo for s in stamps), "date-times with an offset"
+        assert not any("modified" in item for item in items), "never changed: no modified"
 
     async def test_the_total_of_a_filtered_listing_counts_the_matches_only(
         self, shelf: Shelf

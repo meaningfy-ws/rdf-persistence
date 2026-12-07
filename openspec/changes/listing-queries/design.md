@@ -1,7 +1,8 @@
 # Design: listing-queries
 
-Derives from: EPIC `listing-queries` (proposal.md), DEC-1 to DEC-9. Anchors are `develop` at
-833c95d93; B7 (`typed-ts-client`) stage 2b lands first (DEC-8), so task 0.1 re-reads every anchor.
+Derives from: EPIC `listing-queries` (proposal.md), DEC-1 to DEC-10. Anchors were `develop` at
+833c95d93; task 0.1 re-read them at 05e3f4503 (B7 stage 2b merged, task 2.6 included):
+§ Anchors re-read at 0.1 below wins where it differs from the text before it.
 
 ## Context
 
@@ -33,9 +34,83 @@ Facts the design rests on:
   raises `BadQuery` for a non-collection and `LookupError` when the schema has no collections, and
   returns the readable members (named, by rule, deep).
 
+## Anchors re-read at 0.1 (develop 05e3f4503)
+
+B7 2.6 gave the full listing a keyset page and moved the keyset templates out of the catalogue
+(39742f786). What changed for this design, and the lead's decisions on it (the owner may overrule):
+
+- **Full page path.** `DocumentApi.listing` (l.104) is unchanged in shape: plan, then stream,
+  summary or full page. The full page is now `SparqlCatalogue._bodies` → `_BODY_PAGE`, a keyset
+  page like the summary (`_summaries` → `_SUMMARY`) and the stream. All three order through
+  `KEYED_BY_SLOT` (`keyset_query.py`, not `sparql_catalogue._KEYED_BY_SLOT`). `PAGE_BY_SLOT`
+  (`listing_query.py`) now serves only the IRI and graph projections and `construct`.
+- **`items_of` has no production caller** (tests and `construct` readers only). D-2's
+  `_order_key` change stays (it keeps `construct` + `items_of` consistent), at its size.
+- **D-4 (new) The sort value is one listing term.** Both `KEYED_BY_SLOT` and `PAGE_BY_SLOT` hold
+  `OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }`, and `$p_sort` has no other use. A stamp sort
+  needs another subject (`?graph`) and, for `modified`, the `COALESCE`. So `ListingTerms.p_sort`
+  is replaced by `sort_value` (a `SparqlTerm`, the pattern that binds `?value`), built by
+  `plan_terms`: for a slot `OPTIONAL { GRAPH ?graph { ?root <p> ?value } }`, for `created`
+  `OPTIONAL { GRAPH ?graph { ?graph <created> ?value } }`, for `modified`
+  `OPTIONAL { GRAPH ?graph { ?graph <modified> ?m } } OPTIONAL { GRAPH ?graph { ?graph <created> ?c } } BIND (COALESCE(?m, ?c) AS ?value)`.
+  The two templates read `$sort_value`; no `sort_subject` term. `rp_schema_templates.yaml` is a
+  manifest input (the `schema/services/generated/templates` manifest), so task 1.1 edits it with
+  the four slots: 1.1's regenerated diff is the four slots plus `p_sort` → `sort_value`.
+  `vocabulary.listing_terms` takes `sort_value` in place of `sort`. Rejected: keep `p_sort` and add
+  `sort_subject` (two terms for one pattern, and no place for the `COALESCE`).
+- **D-5 (new) `listing.py` is split before it grows.** It is at 352 of its ceiling 353
+  (`test_module_size.CEILINGS`, "a listed module may not grow"), and D-1 and D-2 add code to it.
+  Task 1.2 first moves the condition functions (`_refuse_lang_string`, `typed_value`, `_condition`,
+  `_term`, `condition_pairs`, `_path_patterns`, `condition_patterns`, `_root_patterns`, l.51 to
+  l.161) to a new `persistence/services/listing_conditions.py`, bodies unchanged, its importers
+  (`listing_query`, `aggregate_reads`, `commit_state`, the tests) updated, a `layout_table.py` row
+  added, and `listing.py` removed from `CEILINGS` (about 240 lines); then the behaviour. Rejected:
+  raising the ceiling (the guard forbids it).
+- **`cursor._condition_order`** sorts conditions without `any_of`; two conditions equal but for
+  `any_of` would keep the query's order. Task 1.2 adds `any_of` to the order key; `fingerprint`
+  already dumps it (`model_dump`, `exclude_none`).
+- **`_SUMMARY`** is in `sparql_catalogue.py` (l.53, 274 lines: the stamp branch fits under 300);
+  `_SummaryRead` sets `summary_predicates` at `catalogue_routes.py` l.92; `MAX_IRIS` is
+  `list_parameters.py` l.21. Unchanged otherwise.
+- **D-6 (owner, 2026-12-07, re-plan) Repeats are grouped in `http_list_request`**, not in
+  `list_request`. `list_request` is CRITICAL only because `page_request` reuses it for seven routes
+  that refuse every filter; the class listing (`DocumentApi.listing` → `http_list_request`) is the
+  one HTTP path with filters. So `list_request` and `page_request` keep today's code: after
+  `list_request(rest)`, `http_list_request` replaces the equality filters of a name with more than
+  one distinct value by one `Filter` with `any_of` (sorted, `value = any_of[0]`), refusing more than
+  `MAX_VALUES`; contains and `absent` are not grouped. This supersedes D-1's first paragraph's
+  place (not its rules). `list_parameters.py` is a manifest input, so task 1.2 runs `make generate`
+  in the stage worktree (it builds alone, wave B).
+- **D-7 (owner, 2026-12-07, re-plan) Any-of conditions have their own plan slot.**
+  `Listings._filtered` gives a filter with `any_of` a `Condition` with `any_of` (typed as D-1
+  says), and `Listings.plan` puts it in `ListPlan.any_of` (`plan_any_of`), never in `conditions`.
+  A new function `any_of_patterns(variable, conditions, hidden)` in a new module
+  `persistence/services/any_of_patterns.py` renders each as
+  `FILTER EXISTS { ?root <p> ?v_n . VALUES ?v_n { … } }`, for a path inside the hop nesting
+  (`hop_patterns`, as `_path_patterns` builds it, repeated there). `plan_terms` joins it after the
+  condition patterns. So `condition_patterns`, `condition_pairs`, `_path_patterns`, the commit guard
+  (`commit_state`), `aggregate_reads` and the rule reader do not change and cannot receive an any-of
+  condition: DEC-2 holds by construction, and D-1's `ValueError` in `condition_pairs` is dropped.
+  `fingerprint` adds `any_of` (sorted as the conditions are). `plan_terms` changes only by addition:
+  the query-text golden (`tests/unit/migrations/golden/term_models_sparql.json`) must stay
+  unchanged through the stage, which proves no existing query moved. Rejected: the `any_of` branch
+  inside `condition_patterns` (touches the HIGH symbol the commit guard shares).
+- **D-5 amended by D-7:** room in `listing.py` is made by moving `_refuse_lang_string` and
+  `typed_value` (l.51 to l.83) to a new `persistence/services/typed_values.py` (bodies unchanged,
+  importers and a `layout_table.py` row updated), not the condition functions, so
+  `condition_patterns` is not moved either. If that does not bring `listing.py` under 300, it stays
+  in `CEILINGS` at its new, lower count.
+- **Impact at 0.1** (worktree index): `list_request` CRITICAL (2 direct, 7 flows: every listing,
+  members, referrers, transitions, threads); `condition_patterns` HIGH (3 direct: `plan_terms`,
+  `aggregate_reads`, `commit_state`); `plan_terms` HIGH (2 direct: catalogue `page`, `walk`);
+  `Listings.plan` LOW (lower bound: 3 untyped call sites); `fingerprint` LOW; `checked_fields` LOW;
+  `items_of` no production caller.
+
 ## D-1 Any of several values (DEC-1, DEC-2)
 
-`list_request` groups equality filters by parameter name: a name whose distinct values are one
+(Where it happens is superseded by D-6 and D-7 in § Anchors: `http_list_request` groups, the plan
+keeps any-of conditions in `ListPlan.any_of`, `any_of_patterns` renders them, `condition_pairs`
+is unchanged. The rules below hold.) `list_request` groups equality filters by parameter name: a name whose distinct values are one
 gives a plain `Filter` as today (`genre=a&genre=a` included); more than one gives one `Filter`
 with `any_of` = the distinct values, sorted, and `value = any_of[0]` (new multivalued slot
 `filter_any_of`), so the same query in another order plans, and fingerprints, the same. More than
@@ -52,8 +127,8 @@ lexical forms; `reference` and `datatype` shared, since one slot types them all)
 inside the hop nesting `_path_patterns` already builds). `VALUES` joins on RDF term equality, as a
 single equality's triple pattern does (`IN` would compare values: `1` would match `1.0`); EXISTS
 keeps one row per root (the `label~=` precedent). The rule reader and the commit guard never get
-`any_of` (DEC-2); `condition_pairs` raises `ValueError` on a condition with `any_of`, so an AND
-reader can never use only its first value.
+`any_of` (DEC-2): by construction, since D-7 keeps any-of conditions out of `conditions`, so no
+`ValueError` guard in `condition_pairs` is needed (superseded).
 
 `fingerprint` includes `any_of` (already sorted).
 
@@ -64,7 +139,8 @@ beside `sort_keys`, which needs it; `listing.py` and `summaries.py` import it).
 
 - **Sort.** `Listings._sort`: a key whose name is a listable slot resolves as today (the slot wins,
   spec); else a name in `STAMPS` gives that predicate and `ListPlan.sort_on_graph = True` (new
-  boolean slot `plan_sort_on_graph`). `plan_terms` passes `sort_subject` (`?graph` or `?root`),
+  boolean slot `plan_sort_on_graph`). (Superseded by D-4: `plan_terms` builds one `sort_value`
+  term; no `sort_subject`.) `plan_terms` passes `sort_subject` (`?graph` or `?root`),
   used in `PAGE_BY_SLOT` and `_KEYED_BY_SLOT` (`GRAPH ?graph { $sort_subject $p_sort ?value }`).
   A create writes no `modified`, so a `modified` sort reads
   `OPTIONAL { ?graph <modified> ?m } OPTIONAL { ?graph <created> ?c } BIND (COALESCE(?m, ?c) AS ?value)`:
@@ -134,7 +210,7 @@ c; the caller may not read d.
 | Render `any_of` as `VALUES ?v` outside `EXISTS` | a root holding two values counts twice | `VALUES` inside `FILTER EXISTS` |
 | Render `any_of` with `FILTER IN` | value equality: `1` matches `1.0`, unlike one equality | `VALUES` (term equality) |
 | Build an `Authorised` by hand for `held_by` | the collaboration trusts it unchecked | `Gate.authorised` then `kit.authorise` |
-| Read the stamps on `?root` | they are about the graph IRI | `sort_subject` / the stamp branch on `?graph` |
+| Read the stamps on `?root` | they are about the graph IRI | `sort_value` (D-4) / the stamp branch on `?graph` |
 | Add the stamps to `summary_predicates` | the predicates are read on `?root` and checked against the model | a separate `summary_stamps` slot |
 | Fingerprint `held_iris` | a membership change voids every open cursor | fingerprint the parameters as sent |
 | Import `collaboration` in `persistence/services` | breaks the layer contract | resolve in the API entrypoint |
@@ -147,7 +223,8 @@ c; the caller may not read d.
 | 51 distinct values of one equality parameter | 400 `bad-query` | TC-1 |
 | `genre=a&genre=a` | one plain filter, no `any_of` | TC-1 |
 | `genre=b&genre=a` then a cursor sent with `genre=a&genre=b` | 200, next page | TC-8 |
-| a `Condition` with `any_of` given to `condition_pairs` | `ValueError` | TC-2 |
+| an any-of condition reaching `condition_pairs` or `condition_patterns` | cannot happen: `ListPlan.any_of`, never `conditions` (D-7) | TC-2 |
+| an any-of filter on a protected slot, caller without the right | refused as a plain filter is (review F1) | `test_guarded_catalogue_slots.py` |
 | `sort=-modified`, an aggregate never changed | ordered by its `created` | TC-5, TC-6 |
 | one of several values ill-typed | 400 `bad-query` | TC-2 |
 | `created=…` as a filter | 400 `bad-query` | TC-6 |
@@ -195,7 +272,7 @@ Tiers per `develop/testing.adoc`; the toy schema's books and shelves.
 | TC | Tier, file | Proves |
 |---|---|---|
 | TC-1 | unit, `tests/unit/persistence/test_list_parameters.py` (its `list_request` cases) | repeats grouped into `any_of`, sorted, `value = any_of[0]`; one distinct value stays plain; contains and `absent` not grouped; 51 refused |
-| TC-2 | unit, `tests/unit/persistence/test_listing.py` | `any_of` typed per value (one bad → `BadQuery`), the `EXISTS … VALUES` pattern, on a path's last hop; `condition_pairs` refuses `any_of` |
+| TC-2 | unit, `tests/unit/persistence/test_any_of_patterns.py` (D-7; was `test_listing.py`) | `any_of` typed per value (one bad → `BadQuery`), the `EXISTS … VALUES` pattern, on a path's last hop; `condition_pairs` refuses `any_of` |
 | TC-3 | unit (routes), `tests/unit/api/test_listing_routes_read.py` | the spec's any-of scenarios; the row `authors=Herbert&authors=Joyce` now `["Dune", "Ulysses"]` |
 | TC-4 | unit, `tests/unit/access/test_session_find.py` | T-19 unchanged (find keeps AND) |
 | TC-5 | unit, `test_listing.py`, `test_summaries.py` | stamp sort keys, `sort_on_graph`, a listable `created` wins, `checked_sort` passes the stamps, the `COALESCE` template |
@@ -208,4 +285,61 @@ Tiers per `develop/testing.adoc`; the toy schema's books and shelves.
 | TC-12 | unit (routes), same file | a cursor across a membership change |
 | TC-13 | integration, `tests/integration/store/test_listing_queries_fuseki.py` (new) | the templates on Fuseki (`VALUES` inside `EXISTS`, `NOT IN`, the stamp branch, the `COALESCE`), and RISK-1's timing |
 
-Existing tests changed: only TC-3's row (a deliberate break). No test is moved.
+Existing tests changed: only TC-3's row (a deliberate break). No test is moved. Stage 1 changed
+more, each because the contract changed by design (§ Delivery decisions): the `sort_keys` count
+(the stamps are sort keys), `test_term_models` (`p_sort` → `sort_value`, D-4), the typed filters
+test and one TS client line (filters are arrays), and the TC-3 row gained `&sort=label` (random
+IRIs made its order unstable).
+
+## Delivery decisions (stage 1)
+
+Lead's decisions while delivering; the owner may overrule any.
+
+- **1.1 was built by a builder, not the lead** (tasks.md said "lead, alone"): P-0063 and the
+  session brief take precedence; the builder worked alone in the stage worktree, so the
+  manifest-input guard held.
+- **Serena not used**: it serves the main checkout; builders read and edited the worktree by
+  absolute paths with Read and Edit.
+- **The impact gate went to the owner** (`list_request` CRITICAL, `condition_patterns` and
+  `plan_terms` HIGH): the owner chose a re-plan; D-6 and D-7 are its result.
+- **1.2's move is not its own commit**: the builder interleaved it with the behaviour in
+  `listing.py`; the commit body names it. `listing.py` stays in `CEILINGS` at 334 (it could not
+  reach 300); `Listings._sort` lost its docstring to stay within it.
+- **Fingerprints keep their old value for an old listing**: every key this stage adds (`any_of`,
+  `sort_on_graph`, `summary_stamps`) enters the hash only when set, so cursors given before the
+  upgrade stay valid (1.3's first form hashed `sort_on_graph: false` always; returned and fixed).
+- **1.4's tests were written after its code** (no red run): the stage review's L2 lens is asked to
+  judge whether each 1.4 test would fail without the code it covers.
+- **1.4's route tests order by the real clock** (the routes have no clock seam): sequential commits
+  stamp microseconds apart; a tie would fall back to IRI order. Under the floor; a clock seam for the
+  route tests is a follow-up if one ever flakes.
+- **The typed TypeScript client's filters became arrays**: the OpenAPI marks equality parameters
+  repeatable (the PLAN's What Changes); recorded as BREAKING in the CHANGELOG and upgrade notes.
+
+### Stage 1 review (L2+L3, one pass), accepted findings
+
+- **F1 (Critical, accepted)** `scope_guard._asked_predicates` walks `plan.conditions` and the sort,
+  not `plan.any_of`: a caller without the right to a protected slot filters on it by repeating the
+  parameter, and learns its values from what matches. D-7's own slot is the cause. Fix: the guard
+  walks the any-of conditions too (their `via` hops included); a test in
+  `test_guarded_catalogue_slots.py` (positive and negative). The other readers of `conditions`
+  (`write_guards`, `reference_collections`) see rule plans only, which never hold `any_of`.
+- **F2 (accepted)** 11 stage-1 scenarios are named by no test (the markers carry the requirement
+  only): the six any-of, four stamp, and "a bookkeeping slot other than the stamps". Fix: name each
+  scenario on the test that proves it (T-19 in `test_session_find.py` for "find still needs every
+  value"); `make check-map CHANGE=listing-queries` green.
+- **F3 (accepted)** `test_summaries.py` "fields naming only a stamp" passes on develop (Book marks
+  no summary slot). Fix: assert it on `Loan`, which marks `lends` and `description`.
+- **F6 (accepted in part)** the 50/51 bound and `fields=creator` are each tested twice: keep the
+  unit case of each, drop the route repeat. The route tests that also cover 1.2 and 1.3 stay (route
+  tier by design): under the floor.
+- **F9 (accepted)** `listing.py` imports the private `_refuse_lang_string`: make it public.
+- **F4, F5, F7 (accepted, lead)** the CHANGELOG and upgrade note said AND stays possible over HTTP
+  by sending one value (false: AND of two values of one slot is gone over HTTP; `Session.find`
+  keeps it); `architecture/api.adoc` still says sort takes a slot only and filters AND; this
+  design's D-1, D-2 and TC-2 rows predate D-4, D-6, D-7.
+
+Under the floor (not fixed in stage 1): **F8** `any_of_patterns` repeats the hop-nesting loop and
+`_term` of `listing.py`, and `split_any_of` builds the plan from a query module; D-7 chose the
+repetition to keep the HIGH symbols untouched. Follow-up: a shared nesting helper beside
+`hop_patterns` and `split_any_of` back in `listing.py` once it has room (tasks.md Open issues).

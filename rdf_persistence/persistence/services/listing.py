@@ -20,65 +20,31 @@ from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     contains_patterns,
     hop_patterns,
-    is_absolute_iri,
     join,
     match_patterns,
     no_value_patterns,
 )
 from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
+from rdf_persistence.persistence.services.any_of_patterns import split_any_of
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
     ListPlan,
     ListRequest,
 )
-from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH
+from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH, STAMPS
+from rdf_persistence.persistence.services.typed_values import refuse_lang_string, typed_value
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
     family,
     family_listable_slots,
-    holds_iri,
-    holds_lang_string,
     holds_text,
     is_tenant_root,
     listable_slots,
     served_roots,
 )
-from rdf_persistence.schema.services.served_structure import holds_iri_value, rdf_term
-
-
-def _refuse_lang_string(view: SchemaView, slot: SlotDefinition) -> None:
-    """Refuse a filter on a slot of language strings, naming it (PD-16, D-15).
-
-    Raises:
-        BadQuery: The slot holds language strings.
-    """
-    if holds_lang_string(view, slot):
-        raise BadQuery(
-            f"slot {underscore(slot.name)!r} holds language strings; "
-            "a language string cannot be filtered on"
-        )
-
-
-def typed_value(view: SchemaView, slot: SlotDefinition, text: str) -> URIRef | Literal:
-    """``text`` as a value of the slot, the way the store holds it (``rdf_term``).
-
-    Raises:
-        BadQuery: The text is not a value of the slot's range, or the slot holds language strings.
-    """
-    _refuse_lang_string(view, slot)
-    range_ = slot.range or str(view.schema.default_range)
-    is_enum = range_ in view.all_enums()
-    if not is_enum and holds_iri(view, slot) and not is_absolute_iri(text):
-        raise BadQuery(f"{text!r} is not an IRI")
-    try:
-        term = rdf_term(view, slot, text)
-    except ValueError as error:
-        raise BadQuery(str(error)) from error
-    if isinstance(term, Literal) and term.ill_typed and not is_enum:
-        raise BadQuery(f"{text!r} is not a {range_}")
-    return term
+from rdf_persistence.schema.services.served_structure import holds_iri_value
 
 
 def _condition(
@@ -228,10 +194,19 @@ class Listings:
             return Condition(predicate=str(self._predicate(slot)), value="", absent=True)
         if filter_.contains:
             return self._contains(current, slot, filter_.value, via=via)
-        value = filter_.value
+        terms = self._typed(slot, filter_.any_of or [filter_.value], expand_iri)
+        condition = _condition(self._predicate(slot), terms[0], via=via)
+        if not filter_.any_of:
+            return condition
+        return condition.replaced(any_of=[str(t) for t in terms])
+
+    def _typed(
+        self, slot: SlotDefinition, texts: list[str], expand_iri: Callable[[str], str] | None
+    ) -> list[URIRef | Literal]:
+        """Each text typed as a value of ``slot``, an IRI slot's expanded first with ``expand_iri`` (PD-2)."""
         if expand_iri is not None and holds_iri_value(self._view, slot):
-            value = expand_iri(value)
-        return _condition(self._predicate(slot), typed_value(self._view, slot, value), via=via)
+            texts = [expand_iri(text) for text in texts]
+        return [typed_value(self._view, slot, text) for text in texts]
 
     def _resolved(
         self, cls: ClassDefinition, name: str
@@ -293,22 +268,26 @@ class Listings:
             BadQuery: The slot is not a string slot, or the text is empty.
         """
         name = underscore(slot.name)
-        _refuse_lang_string(self._view, slot)
+        refuse_lang_string(self._view, slot)
         if not holds_text(self._view, slot):
             raise BadQuery(f"{cls.name} slot {name!r} is not a string; ~= takes a string slot")
         if not text:
             raise BadQuery(f"~= on {name!r} needs at least one character")
         return Condition(predicate=str(self._predicate(slot)), value=text, contains=True, via=via)
 
-    def _sort(self, cls: ClassDefinition, key: str | None) -> tuple[URIRef | None, bool]:
-        if key is None:
-            return None, False
-        descending = key.startswith(DESCENDING)
-        name = key.removeprefix(DESCENDING)
+    def _sort(
+        self, cls: ClassDefinition, by: str | None
+    ) -> tuple[URIRef | None, bool, bool | None]:
+        if by is None:
+            return None, False, None
+        descending = by.startswith(DESCENDING)
+        name = by.removeprefix(DESCENDING)
         identifier = self._view.get_identifier_slot(cls.name)
         if identifier is not None and name == underscore(identifier.name):
-            return None, descending
-        return self._predicate(self._slot(cls, name)), descending
+            return None, descending, None
+        if name in STAMPS and name not in self._listable(cls):
+            return STAMPS[name], descending, True
+        return self._predicate(self._slot(cls, name)), descending, None
 
     def _family(self, cls: ClassDefinition) -> list[str]:
         """The IRIs of ``cls`` and of the classes derived from it, sorted: the types a listed root may carry (D-3)."""
@@ -337,15 +316,18 @@ class Listings:
                 filter's value is not a value of its slot, or a contains filter is on a slot that is
                 not a string or has no text.
         """
-        conditions = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
-        sort, descending = self._sort(cls, request.sort)
+        filtered = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
+        conditions, any_of = split_any_of(filtered)
+        sort, descending, on_graph = self._sort(cls, request.sort)
         return ListPlan(
             target=self._view.get_uri(cls, expand=True),
             targets=self._family(cls),
             conditions=conditions or None,
+            any_of=any_of or None,
             iris=request.iris,
             sort_by=str(sort) if sort else None,
             descending=descending,
+            sort_on_graph=on_graph,
             limit=request.limit,
             offset=request.offset,
             hidden_graphs=[str(graph) for graph in hidden] or None,

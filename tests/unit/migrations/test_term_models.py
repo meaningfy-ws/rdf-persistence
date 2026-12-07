@@ -194,13 +194,13 @@ def test_listing_terms_hold_the_fixed_vocabulary_and_the_varying_fields():
         target=URIRef(EX + "Book"),
         patterns=term_list([]),
         hidden=term_list([]),
-        sort=URIRef(EX + "title"),
+        sort_value=term(URIRef(EX + "title")),
         **page,
     )
 
     assert isinstance(unsorted, ListingTerms)
-    assert unsorted.p_sort is None
-    assert by_slot.p_sort == term(URIRef(EX + "title"))
+    assert unsorted.sort_value is None
+    assert by_slot.sort_value == term(URIRef(EX + "title"))
     assert unsorted.target == term(URIRef(EX + "Book"))
     assert unsorted.aggregate == term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])
     assert unsorted.p_listed_in == term(v.LISTED_IN)
@@ -338,7 +338,9 @@ FACTORIES_BY_THE_IRI_THEY_TAKE = {
         URIRef(EX + "st"), schema_id=URIRef(bad), from_version="1"
     ),
     "the-target-of-a-listing": lambda bad: _a_listing(target=URIRef(bad)),
-    "the-sort-of-a-listing": lambda bad: _a_listing(sort=URIRef(bad)),
+    "the-sort-of-a-listing": lambda bad: listing_query_module.plan_terms(
+        REGISTRY, ListPlan(target=EX + "T", limit=1, offset=0, sort_by=bad)
+    ),
 }
 
 

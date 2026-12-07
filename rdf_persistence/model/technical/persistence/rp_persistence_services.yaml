@@ -63,6 +63,7 @@ classes:
       - filter_value
       - filter_contains
       - filter_absent
+      - filter_any_of
     slot_usage:
       filter_slot:
         required: true
@@ -119,6 +120,7 @@ classes:
       - condition_via
       - filter_contains
       - filter_absent
+      - condition_any_of
     slot_usage:
       condition_predicate:
         required: true
@@ -150,6 +152,9 @@ classes:
       - plan_projection
       - plan_summary
       - plan_after
+      - plan_sort_on_graph
+      - plan_summary_stamps
+      - plan_any_of
     slot_usage:
       plan_class:
         required: true
@@ -358,6 +363,52 @@ slots:
     slot_uri: rp:filterContains
     alias: contains
     range: boolean
+  filter_any_of:
+    title: Filter any of
+    description: >-
+      The values of the slot the filter accepts, as the text the caller sent; an aggregate matches
+      when it holds any of them (listing-queries D-1).
+    slot_uri: rp:filterAnyOf
+    alias: any_of
+    range: string
+    multivalued: true
+  condition_any_of:
+    title: Condition any of
+    description: >-
+      The lexical forms of the typed values the condition accepts; the aggregate holds any of them
+      (listing-queries D-1).
+    slot_uri: rp:conditionAnyOf
+    alias: any_of
+    range: string
+    multivalued: true
+  plan_sort_on_graph:
+    title: Plan sort on graph
+    description: >-
+      Whether the listing is ordered by a stamp of the aggregate's graph rather than by a slot
+      (listing-queries D-2).
+    slot_uri: rp:planSortOnGraph
+    alias: sort_on_graph
+    range: boolean
+  plan_any_of:
+    title: Plan any of
+    description: >-
+      The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its
+      values; rendered apart from the conditions, so a rule, a find and the commit guard never read
+      them (listing-queries D-7).
+    slot_uri: rp:planAnyOf
+    alias: any_of
+    range: Condition
+    multivalued: true
+    inlined_as_list: true
+  plan_summary_stamps:
+    title: Plan summary stamps
+    description: >-
+      The IRIs of the stamp predicates a summary projection reads from the aggregate's graph
+      (listing-queries D-2).
+    slot_uri: rp:planSummaryStamps
+    alias: summary_stamps
+    range: uri
+    multivalued: true
   filter_absent:
     title: Filter absent
     description: >-

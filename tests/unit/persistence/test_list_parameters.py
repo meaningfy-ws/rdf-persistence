@@ -4,8 +4,13 @@ import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
 
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Condition,
+    Filter,
+    ListPlan,
+)
 from rdf_persistence.persistence.services.list_parameters import MAX_IRIS, http_list_request
-from rdf_persistence.persistence.services.list_request import list_request
+from rdf_persistence.persistence.services.list_request import MAX_VALUES, list_request
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA
@@ -19,6 +24,40 @@ PREFIX = "ex:"
 def expand(text: str) -> str:
     """A stand-in for ``Documents.expand_iri``: one prefix, anything else as it is."""
     return BASE + text.removeprefix(PREFIX) if text.startswith(PREFIX) else text
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_the_bound_of_distinct_values_is_one_for_ids_and_for_a_parameter():
+    assert MAX_IRIS == MAX_VALUES == 50, "the id bound is the alias of the values bound"
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.parametrize(
+    ("any_of", "dumped"),
+    [
+        pytest.param(None, False, id="without-any-of-no-key"),
+        pytest.param(["a", "b"], True, id="with-any-of-held"),
+    ],
+)
+def test_a_condition_dumps_any_of_only_when_set(any_of, dumped):
+    condition = Condition(predicate="https://example.org/p", value="a", any_of=any_of)
+
+    dump = condition.model_dump(mode="json", exclude_none=True)
+
+    assert ("any_of" in dump) is dumped, "any_of is dumped only when set"
+    assert dump.get("any_of") == any_of or not dumped, "the values are held in order"
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_a_plan_dumps_any_of_only_when_set():
+    condition = Condition(predicate="https://example.org/p", value="a", any_of=["a", "b"])
+    plan = {"target": "https://example.org/T", "limit": 10, "offset": 0}
+
+    without = ListPlan(**plan).model_dump(mode="json", exclude_none=True)
+    held = ListPlan(**plan, any_of=[condition]).model_dump(mode="json", exclude_none=True)
+
+    assert "any_of" not in without, "a plan without any_of dumps without the key"
+    assert held["any_of"][0]["any_of"] == ["a", "b"], "a plan holds its any-of conditions"
 
 
 def ids(*values: str) -> list[tuple[str, str]]:
@@ -120,3 +159,74 @@ def test_a_slot_named_cursor_is_still_filtered_by_a_find() -> None:  # RISK-7
     assert [c.value for c in plan.conditions or []] == ["x"], (
         "the plan of a find filters on the slot: the parameter names bind HTTP listings only"
     )
+
+
+def sent(name: str, *values: str) -> list[tuple[str, str]]:
+    return [(name, value) for value in values]
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.parametrize(
+    ("params", "filters"),
+    [
+        pytest.param(
+            sent("genre", "poetry", "fiction"),
+            [Filter(slot="genre", value="fiction", any_of=["fiction", "poetry"])],
+            id="two-values-sorted-first-is-value",
+        ),
+        pytest.param(
+            sent("genre", "fiction", "fiction"),
+            [Filter(slot="genre", value="fiction")],
+            id="one-distinct-value-stays-plain",
+        ),
+        pytest.param(
+            [*sent("genre", "b", "a"), ("isbn", "1")],
+            [Filter(slot="genre", value="a", any_of=["a", "b"]), Filter(slot="isbn", value="1")],
+            id="another-filter-is-kept-in-order",
+        ),
+        pytest.param(
+            sent("written_by.label", "y", "x"),
+            [Filter(slot="written_by.label", value="x", any_of=["x", "y"])],
+            id="a-path-is-grouped",
+        ),
+        pytest.param(
+            sent("label~", "a", "b"),
+            [
+                Filter(slot="label", value="a", contains=True),
+                Filter(slot="label", value="b", contains=True),
+            ],
+            id="contains-is-not-grouped",
+        ),
+        pytest.param(
+            sent("absent", "a", "b"),
+            [Filter(slot="a", value="", absent=True), Filter(slot="b", value="", absent=True)],
+            id="absent-is-not-grouped",
+        ),
+        pytest.param(
+            sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES))),
+            [
+                Filter(
+                    slot="genre",
+                    value="g00",
+                    any_of=[f"g{n:02}" for n in range(MAX_VALUES)],
+                )
+            ],
+            id="fifty-distinct-accepted",
+        ),
+    ],
+)
+def test_an_equality_parameter_sent_with_several_values_is_one_any_of_filter(
+    params, filters
+) -> None:
+    assert http_list_request(params, expand).filters == filters, (
+        "equality repeats group, sorted; contains and absent keep their meaning"
+    )
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter takes any of several values of one slot", "too many values"
+)
+def test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_it() -> None:
+    params = sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES + 1)))
+    with pytest.raises(BadQuery, match="genre"):
+        http_list_request(params, expand)

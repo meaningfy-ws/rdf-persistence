@@ -31,7 +31,7 @@ KEYED_BY_SLOT = (
     "(MIN(?text) AS ?key) "
     "WHERE { "
     + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }"
+    + " $sort_value"
     # A BIND over no value leaves ?text unbound on every store; inside the aggregate the same
     # error would be a bound error-text literal in rdflib (D-43).
     + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'

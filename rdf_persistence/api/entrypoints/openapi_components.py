@@ -115,11 +115,15 @@ def inline_property_refs(document: OpenAPI, raw: dict[str, JsonSchema]) -> None:
     paths: list[object] = list((document.paths or {}).values())
     for path in (p for p in paths if isinstance(p, dict)):
         for parameter in _parameters_of(path):
-            pointer = parameter.get("schema", {}).get(
-                REF, ""
-            )  # a shared parameter has no schema here
+            schema = parameter.get("schema", {})  # a shared parameter has no schema here
+            pointer = schema.get(REF, "")
             if PROPERTIES in pointer:
                 parameter["schema"] = _target_in(raw, pointer)
+            items = schema.get(
+                "items", {}
+            )  # a repeatable filter: an array of the property's values
+            if PROPERTIES in items.get(REF, ""):
+                schema["items"] = _target_in(raw, items[REF])
 
 
 def without_item_schemas(document: dict[str, object]) -> dict[str, object]:

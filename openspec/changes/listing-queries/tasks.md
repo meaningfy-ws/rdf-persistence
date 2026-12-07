@@ -21,11 +21,11 @@ lead checks `make check-map` at each close.
 
 ## 0. Before stage 1
 
-- [ ] 0.1 Stage start (lead; DEC-8, RISK-2). Confirm B7 (`typed-ts-client`) stage 2b, task 2.6
+- [x] 0.1 Stage start (lead; DEC-8, RISK-2). Confirm B7 (`typed-ts-client`) stage 2b, task 2.6
   included, is merged into `develop`. Branch `feat/listing-queries-1` from `develop`; re-read the
   anchors of design.md § Context and D-1 to D-3 (`DocumentApi.listing`, `list_parameters.py`,
   `cursor.fingerprint`, the templates of `listing_query.py` and `sparql_catalogue.py`) and amend
-  design.md where 2.6 moved them, before any brief. `make reindex` (after the coordinator grants
+  design.md where 2.6 moved them, before any brief. `make reindex-graph` (after the coordinator grants
   the slot); GitNexus impact on `list_request`, `Listings.plan`, `condition_patterns`,
   `plan_terms`, `fingerprint`, `checked_fields`, `items_of` (HIGH or CRITICAL → the owner).
   Accept: the amended anchors are committed; the impact results are in the stage PR.
@@ -35,30 +35,37 @@ lead checks `make check-map` at each close.
 Wave A: 1.1 (lead, alone). Wave B: 1.2. Wave C: 1.3 (it shares `listing.py`, `list_request.py`
 and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
 
-- [ ] 1.1 The models (lead; [D-1](design.md#d-1-any-of-several-values-dec-1-dec-2),
+- [x] 1.1 The models (lead; [D-1](design.md#d-1-any-of-several-values-dec-1-dec-2),
   [D-2](design.md#d-2-the-stamps-as-sort-keys-and-fields-dec-3-dec-4)). In
   `rp_persistence_services.yaml`: `filter_any_of` on `Filter`, `condition_any_of` on `Condition`,
-  `plan_sort_on_graph` and `plan_summary_stamps` on `ListPlan`. In `list_request.py`: the
+  `plan_sort_on_graph`, `plan_summary_stamps` and `plan_any_of` (D-7) on `ListPlan`. In `list_request.py`: the
   constants `MAX_VALUES = 50` and `STAMPS`; in `list_parameters.py`: `MAX_IRIS = MAX_VALUES`
-  (an alias, D-1). `make generate`, the refresh targets. Test first: a `Condition` dumps without
-  `any_of` when none is set; `MAX_IRIS == 50`. Accept: they pass; the regenerated diff adds
-  exactly those four slots.
-- [ ] 1.2 Any of several values (services; D-1, DEC-1, DEC-2). Files: `list_request.py`
-  (`list_request`), `listing.py` (`_filtered`, `condition_patterns`, `_path_patterns`,
-  `condition_pairs`), `cursor.py` (`fingerprint`). Test first: TC-1, TC-2, TC-8 (`any_of`
-  part). Accept: they pass; TC-4 passes unchanged.
-- [ ] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
-  `listing_query.py` (`plan_terms`, `PAGE_BY_SLOT`, `items_of`), `sparql_catalogue.py`
-  (`_KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
+  (an alias, D-1). In `rp_schema_templates.yaml`: `ListingTerms.p_sort` → `sort_value`, and
+  `vocabulary.listing_terms` takes it (design § Anchors, D-4). `make generate`, the refresh
+  targets. Test first: a `Condition` dumps without `any_of` when none is set; `MAX_IRIS == 50`;
+  `listing_terms` carries `sort_value`. Accept: they pass; the regenerated diff adds exactly those
+  five slots and the one renamed term.
+- [x] 1.2 Any of several values (services; D-1, D-6, D-7, DEC-1, DEC-2; owner re-plan
+  2026-12-07). First the move of D-5 as D-7 amends it (`typed_value` → `typed_values.py`, bodies
+  unchanged). Files: `list_parameters.py` (`http_list_request` groups; a manifest input: `make
+  generate` in the stage worktree), `listing.py` (`_filtered`, `plan`), `any_of_patterns.py` (new),
+  `listing_query.py` (`plan_terms` joins it, by addition only), `cursor.py` (`fingerprint`).
+  Untouched: `list_request`, `page_request`, `condition_patterns`, `condition_pairs`,
+  `commit_state`, `aggregate_reads`. Test first: TC-1 (in `http_list_request`), TC-2 (on
+  `any_of_patterns`; no `condition_pairs` case), TC-8 (`any_of` part). Accept: they pass; TC-4
+  passes unchanged; `term_models_sparql.json` unchanged.
+- [x] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
+  `listing_query.py` (`plan_terms` builds `sort_value`, `PAGE_BY_SLOT`, `items_of`),
+  `keyset_query.py` (`KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
   TC-8 (`sort_on_graph`). Accept: they pass; `checked_sort` unchanged.
-- [ ] 1.4 Stamps in summaries, and the routes (api; D-2, DEC-3, DEC-4). Files:
+- [x] 1.4 Stamps in summaries, and the routes (api; D-2, DEC-3, DEC-4). Files:
   `api/services/summaries.py` (`checked_fields`, `item_of`, `item_keys`),
   `api/entrypoints/catalogue_routes.py` (`_SummaryRead`: `summary_stamps`),
   `sparql_catalogue.py` (`_SUMMARY`'s stamp branch), `cursor.py` (`summary_stamps`), the
   listing's OpenAPI parts (repeatable equality parameters, the four sort keys, two summary
   properties). Test first: TC-3, TC-6, TC-7, TC-8 (`summary_stamps`). Accept: they pass; the
   TC-3 row change is the only existing assertion changed.
-- [ ] 1.5 Stage 1 close (lead). `tests/integration/store/test_listing_queries_fuseki.py` (new)
+- [x] 1.5 Stage 1 close (lead). `tests/integration/store/test_listing_queries_fuseki.py` (new)
   with TC-13's any-of and stamp parts; the OpenAPI and TypeScript goldens refreshed; CHANGELOG
   **BREAKING** entry with RISK-3's migration; the listings how-to (docs) names repeats, the stamp
   keys and fields, with `:page-checked:` moved; `make check-all`, `make test-containers`,
@@ -91,11 +98,15 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Open issues
 
-- None. Q-5 answered (round 2): 404 / 403 as the members route (DEC-10).
+- None blocking. Q-5 answered (round 2): 404 / 403 as the members route (DEC-10).
+- Follow-up (stage 1 review F8, under the floor): lift the hop-nesting loop shared by
+  `any_of_patterns` and `listing._path_patterns` into one helper beside `core.domain.sparql`
+  `hop_patterns`, and move `split_any_of` back into `listing.py` once it is under its ceiling;
+  why: one place for the hop nesting, and the plan built in the listing module.
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 

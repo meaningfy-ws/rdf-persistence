@@ -203,6 +203,8 @@ export interface Filter {
   contains?: boolean;
   /** Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter's value is then empty and unread. */
   absent?: boolean;
+  /** The values of the slot the filter accepts, as the text the caller sent; an aggregate matches when it holds any of them (listing-queries D-1). */
+  any_of?: string[];
 }
 
 /** A value of `Session.find` that asks for a case-insensitive substring of a string slot rather than its value. */
@@ -245,6 +247,8 @@ export interface Condition {
   contains?: boolean;
   /** Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter's value is then empty and unread. */
   absent?: boolean;
+  /** The lexical forms of the typed values the condition accepts; the aggregate holds any of them (listing-queries D-1). */
+  any_of?: string[];
 }
 
 /** A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read. */
@@ -273,6 +277,12 @@ export interface ListPlan {
   summary_predicates?: string[];
   /** The position a keyset page starts after; none for the first page. */
   after?: KeysetPosition;
+  /** Whether the listing is ordered by a stamp of the aggregate's graph rather than by a slot (listing-queries D-2). */
+  sort_on_graph?: boolean;
+  /** The IRIs of the stamp predicates a summary projection reads from the aggregate's graph (listing-queries D-2). */
+  summary_stamps?: string[];
+  /** The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7). */
+  any_of?: Condition[];
 }
 
 /** One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one. */

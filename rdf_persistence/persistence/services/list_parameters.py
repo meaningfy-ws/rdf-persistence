@@ -11,14 +11,17 @@ from collections.abc import Callable, Iterable
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
-from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.list_request import CONTAINS, list_request
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Filter,
+    ListRequest,
+)
+from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_VALUES, list_request
 from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
 PARAMETERS = frozenset({ID, FIELDS, CURSOR})
 # The most distinct IRIs one listing asks for: 50 percent-encoded IRIs stay under h11's request line.
-MAX_IRIS = 50
+MAX_IRIS = MAX_VALUES
 
 
 def _absolute(value: str, expand_iri: Callable[[str], str]) -> str:
@@ -103,6 +106,47 @@ def _cursor(given: list[str], rest: list[tuple[str, str]]) -> str | None:
     return given[0]
 
 
+def _grouped(filters: list[Filter] | None) -> list[Filter] | None:
+    """``filters`` with the equality filters of one slot name sent with several distinct values made one any-of filter (D-6).
+
+    The one filter stands where the name was first sent, holds the distinct values sorted, and its
+    ``value`` is the first of them, so a query string in another order plans the same.
+
+    Raises:
+        BadQuery: A name has more than ``MAX_VALUES`` distinct values.
+    """
+    if filters is None:
+        return None
+    values: dict[str, set[str]] = {}
+    for f in filters:
+        if _equality(f):
+            values.setdefault(f.slot, set()).add(f.value)
+    made = {slot: _equal_to_any(slot, distinct) for slot, distinct in values.items()}
+    grouped: list[Filter] = []
+    for f in filters:
+        if not _equality(f):
+            grouped.append(f)
+        elif made[f.slot] not in grouped:  # its name's group, or its plain filter, is not in yet
+            grouped.append(made[f.slot])
+    return grouped
+
+
+def _equality(filter_: Filter) -> bool:
+    return not filter_.contains and not filter_.absent
+
+
+def _equal_to_any(slot: str, values: set[str]) -> Filter:
+    """The filter that a slot holds one of ``values``: a plain one for one value, else any-of, sorted.
+
+    Raises:
+        BadQuery: There are more than ``MAX_VALUES`` values.
+    """
+    if len(values) > MAX_VALUES:
+        raise BadQuery(f"{slot} takes at most {MAX_VALUES} distinct values")
+    distinct = sorted(values)
+    return Filter(slot=slot, value=distinct[0], any_of=distinct if len(distinct) > 1 else None)
+
+
 def http_list_request(
     params: Iterable[tuple[str, str]], expand_iri: Callable[[str], str]
 ) -> ListRequest:
@@ -113,11 +157,17 @@ def http_list_request(
 
     Raises:
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
-            ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; or as
-            ``list_request``.
+            ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; a filter name has more than
+            ``MAX_VALUES`` distinct values (``_grouped``); or as ``list_request``.
+
+    An equality parameter sent with several distinct values is one any-of filter (D-6).
     """
     ids, fields, cursors, rest = _split(params)
     asked = _fields(fields)
-    return list_request(rest).replaced(
-        iris=_iris(ids, expand_iri), fields=asked, cursor=_cursor(cursors, rest)
+    request = list_request(rest)
+    return request.replaced(
+        filters=_grouped(request.filters),
+        iris=_iris(ids, expand_iri),
+        fields=asked,
+        cursor=_cursor(cursors, rest),
     )

@@ -7,6 +7,7 @@ for a name ending in ``~``), ordered by IRI or by one slot, and cut into a page.
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from typing import Final
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.formatutils import underscore
@@ -18,6 +19,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Filter,
     ListRequest,
 )
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     ABSENT,
     LIMIT,
@@ -26,6 +28,11 @@ from rdf_persistence.schema.services.schema_structure import (
     SORT,
     family_listable_slots,
 )
+
+# The most distinct values one parameter takes (listing-queries D-1); ``id`` is bound by the same number.
+MAX_VALUES: Final = 50
+# The names a listing sorts and summarises by, to the stamp predicate of the aggregate's graph (D-2).
+STAMPS: Final = {"created": v.CREATED, "modified": v.MODIFIED}
 
 # The largest page a listing gives: the bound the generated request model enforces.
 PAGE = next(m.le for m in ListRequest.model_fields["limit"].metadata if hasattr(m, "le"))
@@ -109,10 +116,12 @@ def page_request(params: Iterable[tuple[str, str]], refusal: str) -> ListRequest
 
 
 def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
-    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier and the family's listable slots."""
+    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier, the family's listable slots and the stamps no slot is named like."""
     identifier = view.get_identifier_slot(cls.name)
+    slots = family_listable_slots(view, cls)
     names = [
         *([underscore(identifier.name)] if identifier else []),
-        *sorted(family_listable_slots(view, cls)),
+        *sorted(slots),
+        *(stamp for stamp in STAMPS if stamp not in slots),
     ]
     return [*names, *(f"{DESCENDING}{name}" for name in names)]

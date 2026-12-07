@@ -22,6 +22,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
 )
+from rdf_persistence.schema.services import vocabulary as v
 
 pytestmark = pytest.mark.spec("rp-service-api", "A listing pages by cursor")
 
@@ -137,6 +138,63 @@ def test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position(chang
 )
 def test_the_fingerprint_changes_with_each_part_of_the_listing(changes) -> None:
     assert fingerprint(plan_of(**changes)) != fingerprint(plan_of()), "another listing"
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_the_fingerprint_tells_a_stamp_sort_from_a_slot_sort_of_the_same_predicate() -> None:
+    slot, stamp = plan_of(sort_by=ISBN), plan_of(sort_by=ISBN, sort_on_graph=True)
+    assert fingerprint(stamp) != fingerprint(slot), "a stamp sort is another listing"
+    # the values develop gave before this stage: a cursor already given stays valid
+    assert fingerprint(plan_of()) == "b47b4b39756494b9", "no sort is as before"
+    assert fingerprint(slot) == "1300d6567581f05d", "a slot sort is as before"
+    assert fingerprint(plan_of(sort_by=ISBN, sort_on_graph=False)) == "1300d6567581f05d", (
+        "false is as unset"
+    )
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_the_fingerprint_holds_the_stamps_a_summary_shows_only_when_it_shows_some() -> None:
+    created, modified = str(v.CREATED), str(v.MODIFIED)
+    none, one, both = (
+        plan_of(),
+        plan_of(summary_stamps=[created]),
+        plan_of(summary_stamps=[modified, created]),
+    )
+    assert fingerprint(one) != fingerprint(none), "another fields is another listing"
+    assert fingerprint(both) != fingerprint(one), "two stamps are not one"
+    assert fingerprint(both) == fingerprint(plan_of(summary_stamps=[created, modified])), (
+        "the order of the stamps does not matter"
+    )
+    assert fingerprint(none) == "b47b4b39756494b9", (
+        "no stamp is as before: a given cursor stays valid"
+    )
+    assert fingerprint(plan_of(summary_stamps=[])) == fingerprint(none), "empty is as unset"
+    with pytest.raises(BadQuery, match="another listing"):
+        position_after(next_cursor(one, KeysetPosition(after_root=ROOT)), none)
+
+
+def any_of_condition(*values: str) -> Condition:
+    return Condition(predicate=GENRE, value=min(values), reference=True, any_of=list(values))
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_their_values() -> None:
+    fiction, poetry = any_of_condition("a", "b"), any_of_condition("a", "c")
+    one = plan_of(any_of=[fiction, poetry])
+    assert fingerprint(plan_of(any_of=[poetry, fiction])) == fingerprint(one), (
+        "conditions equal but for their values keep no query order"
+    )
+    assert fingerprint(plan_of(any_of=[any_of_condition("b", "a"), poetry])) == fingerprint(one), (
+        "the values of one condition are a set"
+    )
+    assert fingerprint(plan_of(any_of=[fiction, any_of_condition("a", "d")])) != fingerprint(one), (
+        "a different value set is another listing"
+    )
+    assert fingerprint(one) != fingerprint(plan_of()), "a listing with any_of is not one without"
 
 
 def test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position() -> None:

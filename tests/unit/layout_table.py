@@ -145,6 +145,8 @@ LAYOUT: tuple[Move, ...] = (
             "list_request",
             "listing_query",
             "keyset_query",
+            "typed_values",
+            "any_of_patterns",
             "key_reads",
         ),
     ),

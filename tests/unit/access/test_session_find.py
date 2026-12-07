@@ -98,6 +98,12 @@ async def test_find_by_an_unknown_slot_is_a_bad_query_naming_slot_and_class(list
             await session.find(Scan, colour="red")
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values")
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter takes any of several values of one slot",
+    "find still needs every value",
+)
 async def test_find_by_several_values_of_a_slot_needs_them_all(listings):  # T-19
     async with fake_session(listings=listings) as session:
         both = await put_book(session, 1, ["X", "Y"])
