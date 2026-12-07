@@ -45,7 +45,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - Unless `tenant-dump` is declined: `GET /{tenant_segment}/{t}/dump` (administer; a gzip
     archive) and `POST /{tenant_segment}/restore` (`?store=`; the body bounded by
     `max_restore_bytes` while it is copied).
-  - `ServiceSettings.max_file_bytes` (100 MiB) and `tenant_restorer_roles`: restore is closed
+  - `ServiceSettings.max_file_bytes` (32 MiB; an upload holds about 8.5 times the file in memory
+    while it is parsed) and `tenant_restorer_roles`: restore is closed
     until a deployment names the global roles that may restore (`*` for any verified caller).
   - `TenantCreate.store`: a tenant created over HTTP may name a wired store; an unwired name is
     422 "not a wired store", naming no store.

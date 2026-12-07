@@ -240,7 +240,7 @@ metadata document) is unchanged.
 - `TenantCreate`: gains `store` (optional string).
 
 In `rdf_persistence/model/technical/iris/rp_iris_services.yaml`, `ServiceSettings` gains
-`max_file_bytes` (integer, `ifabsent: int(104857600)`, 100 MiB, Q-B6-4 (a)) and
+`max_file_bytes` (integer, `ifabsent: int(104857600)`, 100 MiB, Q-B6-4 (a); 32 MiB since DD-26) and
 `tenant_restorer_roles` (string, multivalued, not required, no `ifabsent`, so `None`: nobody
 restores; `*` for anyone verified; shaped as B1's `tenant_creator_roles`, DEC-15, Q-B6-9). `component_roots`
 (`openapi.py:808-815`, `openapi_components.py` after stage 3) lists the four new classes. Each edit
@@ -456,6 +456,8 @@ accept.
   start-up after upgrade, loudly. Mitigation: task 3.6 lists them before stage 4; `declined_routes`;
   the consumer trace (task 6.1).
 - **RISK-5** A file route holds a whole file in memory (the `FileStore` port has no stream).
+  Measured at stage 5: about 8.5 times `max_file_bytes` per concurrent upload, and the default is
+  32 MiB (DD-26); the estimate below is the PLAN's.
   Likelihood certain; impact memory per concurrent upload of about three times `max_file_bytes`
   (the bounded body, the parsed message's copy, the decoded payload; about 300 MiB at the
   default). Accepted, bounded

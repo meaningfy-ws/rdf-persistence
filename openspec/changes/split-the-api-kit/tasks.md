@@ -279,7 +279,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.1a | `POST /tenants` with `"store": "second"` (wired) | 201; the tenant's database on `second` |
   | TC-5.1b | `"store": "nowhere"` | 422 "not a wired store", the body naming neither `default` nor `second`; `Tenancy.create` not called |
   | TC-5.1c | no `store` | `default`, as today |
-  | TC-5.1d | `ServiceSettings()` | `max_file_bytes == 104857600`; `tenant_restorer_roles is None` |
+  | TC-5.1d | `ServiceSettings()` | `max_file_bytes == 104857600` (33554432 since DD-26); `tenant_restorer_roles is None` |
   | TC-5.1e | `require_tenant_restorer` with the setting `None`; `["restorer"]` and a caller holding the global role `restorer`; `["*"]` | `Forbidden`; passes; passes |
 
 - [x] 5.2 The upload service and the file routes ([D-7](design.md#d-7), [D-9](design.md#d-9)),

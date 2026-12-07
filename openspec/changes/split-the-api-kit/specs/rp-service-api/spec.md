@@ -76,7 +76,7 @@ who may read it;
 the aggregate; and `DELETE …/{id}` with a required `If-Match`, removing the aggregate and the blobs
 only it names. Each of the three member routes SHALL answer `404`, reading and changing nothing,
 when what is stored at the IRI is not of the route's class or a class derived from it. A file name
-with a control character, or longer than 255 bytes in UTF-8, SHALL be `422`. A body over `max_file_bytes` for the file (setting, default 104857600) SHALL be
+with a control character, or longer than 255 bytes in UTF-8, SHALL be `422`. A body over `max_file_bytes` for the file (setting, default 33554432) SHALL be
 `413` with nothing stored; a `document` part naming a slot the service sets SHALL be `422` naming
 it; a body that is not `multipart/form-data` SHALL be `415`. When the aggregate's write is refused,
 the bytes put for it SHALL be deleted, or left for the sweep when the delete fails. Content whose
