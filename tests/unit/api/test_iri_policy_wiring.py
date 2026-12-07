@@ -84,7 +84,7 @@ async def test_the_kit_hands_one_policy_to_every_service_it_wires(consumer) -> N
     assert str(kit.tenant_iri("p4x8k2m")) == f"{CONSUMER_BASE}library/p4x8k2m", (
         "the kit mints tenant IRIs from the example policy"
     )
-    assert kit.rules._iris is kit.iris, (
+    assert kit.policy.rules._iris is kit.iris, (
         "the rules the consumer built are rebound to the kit's policy"
     )
     held = {

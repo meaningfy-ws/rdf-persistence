@@ -104,6 +104,58 @@ def test_decide_answers_the_user_first_then_the_agent_ceiling(
         POLICY.decide(who, access, B1, action, relations=relations)
 
 
+@pytest.mark.parametrize(
+    ("who", "access", "action", "outcome", "message"),
+    [
+        (caller(), held(role("reader")), Action.MODIFY, None, ""),  # its own table, no grant of it
+        (_acting(AGENT_B), EDITOR, Action.MODIFY, None, ""),  # ceiling lists it
+        (caller(), OUTSIDER, Action.MODIFY, NotFound, ""),  # the user sees nothing
+        (_acting(AGENT_A), EDITOR, Action.MODIFY, Forbidden, ""),  # ceiling lacks it
+        (_acting(AGENT_A), OUTSIDER, Action.MODIFY, NotFound, ""),  # the user's step first
+        (
+            caller(),
+            held(role("editor"), bans=[ban(Action.MODIFY, graph_of(B1))]),
+            Action.MODIFY,
+            Forbidden,
+            "modify is prohibited",
+        ),
+        (
+            caller(),
+            held(role("editor"), bans=[ban(Action.ANNOTATE, graph_of(B1))]),
+            Action.MODIFY,
+            None,
+            "",
+        ),  # a Prohibition of another action does not bite
+    ],
+    ids=[
+        "no agent, right from its own table",
+        "agent within its ceiling",
+        "user sees nothing: not found",
+        "agent beyond its ceiling",
+        "agent for an outsider: not found first",
+        "a Prohibition of the action",
+        "a Prohibition of another action",
+    ],
+)
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+def test_decide_verb_does_the_user_step_the_ceiling_and_the_prohibition(
+    who, access, action, outcome, message
+):
+    if outcome is None:
+        assert POLICY.decide_verb(who, access, B1, action) is None, "the verb is allowed"
+        return
+    with pytest.raises(outcome, match=message or None):
+        POLICY.decide_verb(who, access, B1, action)
+
+
+@pytest.mark.parametrize(
+    ("role_name", "expected"), [("editor", True), ("ghost", False)], ids=["defined", "undefined"]
+)
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+def test_defines_answers_for_the_role_table(role_name, expected):
+    assert POLICY.defines(role_name) is expected, f"{role_name} defined: {expected}"
+
+
 @pytest.mark.spec("rp-access", "Access is checked below every surface")
 def test_visible_graphs_lists_what_a_prohibition_of_read_hides():
     visibility = POLICY.visible_graphs(

@@ -21,7 +21,7 @@ def wiring(toy: ToyService) -> dict:
         "store": toy.store,
         "files": toy.files,
         "verifier": toy.kit.verifier,
-        "rules": toy.kit.rules,
+        "rules": toy.kit.policy.rules,
         "settings": toy.settings,
         "workflows": [REVIEW_WORKFLOW],
         "migrations": TOY_MIGRATIONS,

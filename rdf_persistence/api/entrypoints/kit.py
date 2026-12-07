@@ -213,15 +213,6 @@ class ServiceKit:
         self.hub = parts.hub
         self.relay = parts.relay
 
-    @property
-    def rules(self) -> AccessRules:
-        """The role table of ``policy``; assigning one keeps the policy's agent ceilings (a test may swap it)."""
-        return self.policy.rules
-
-    @rules.setter
-    def rules(self, rules: AccessRules) -> None:
-        self.policy = self.policy.with_rules(rules)
-
     async def receive(self, envelope: EventEnvelope, body: bytes) -> None:
         """What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 

@@ -949,7 +949,7 @@ def test_install_service_takes_a_policy_file_a_rule_table_or_a_policy(given: str
     rules = {"path": ROLES, "rules": table, "policy": AccessPolicy.from_rules(table)}[given]
     kit = ToyService(rules=rules).kit
     assert isinstance(kit.policy, AccessPolicy), "the kit holds a policy"
-    assert kit.rules is kit.policy.rules, "kit.rules answers the policy's role table"
+    assert not hasattr(kit, "rules"), "the kit hands out no rule table without the agent's ceiling"
     editor = VerifiedCaller(principal=principal_of("eve"), global_roles=["app-editor"])
     kit.policy.decide_application(editor, Action.MODIFY)  # no error: the roles are the file's
     with pytest.raises(Forbidden):

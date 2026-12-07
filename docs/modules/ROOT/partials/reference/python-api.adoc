@@ -24,26 +24,20 @@ AccessPolicy(
 from_document(document: PolicyDocument, iris: Iris = <Iris>) -> AccessPolicy
 # A policy over ``rules`` and no agent: any token that names an agent is refused.
 from_rules(rules: AccessRules) -> AccessPolicy
-# The role table this policy decides with.
+# The role table, for wiring (the tenancy's grant checks, workflow loading).
 rules  (property)
+# True when the role table defines a role of this name, at any level.
+defines(role: str) -> bool
 # The same agent ceilings and slot rules over another role table; this object is unchanged.
 with_rules(rules: AccessRules) -> AccessPolicy
 # The same roles, ceilings and slot rules under the IRI policy ``iris``; this object is unchanged.
 with_iris(iris: Iris) -> AccessPolicy
 # The same policy with its declared slot rules resolved against ``view``; this object is unchanged.
 with_slot_rules(view: SchemaView) -> AccessPolicy
-# False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``.
-has_slot_rules  (property)
-# Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
-protected_predicates(class_iri: str) -> frozenset[str]
-# The IRIs of the classes that have a protected slot, descendants of a rule's class included.
-classes_with_rules  (property)
-# Whether ``predicate`` is a protected slot in any class, whoever asks.
-protects(predicate: str) -> bool
-# The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected.
-slot_name(class_iri: str, predicate: str) -> str | None
 # Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[RelationCondition] = frozenset()) -> None
+# Raise unless ``caller`` may do a verb of ``action`` on ``iri``, whose right is its own role table's.
+decide_verb(caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
 decide_application(caller: VerifiedCaller, action: Action) -> None
 # Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
@@ -60,18 +54,31 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
 # True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
 holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
+# Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
+within_ceiling(caller: VerifiedCaller, action: Action) -> None
+# False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``.
+has_slot_rules  (property)
+# Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles).
+protected_predicates(class_iri: str) -> frozenset[str]
+# The IRIs of the classes that have a protected slot, descendants of a rule's class included.
+classes_with_rules  (property)
+# Whether ``predicate`` is a protected slot in any class, whoever asks.
+protects(predicate: str) -> bool
+# The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected.
+slot_name(class_iri: str, predicate: str) -> str | None
 # The predicates of ``class_iri``'s protected slots the caller may not read (``SlotPolicy``; ``NotFound`` as ``roles``).
 hidden_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
 # The predicates of ``class_iri``'s protected slots the caller may not modify (``SlotPolicy``; ``NotFound`` as ``roles``).
 frozen_predicates(caller: VerifiedCaller, access: CallerAccess, class_iri: str, *, target_iri: str | None = None, relations: frozenset[RelationCondition] = frozenset()) -> frozenset[str]
 # The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18).
 readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition, *, target_iri: str | None = None) -> frozenset[str] | None
-# Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
-within_ceiling(caller: VerifiedCaller, action: Action) -> None
 ----
 
 ....
 Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application.
+
+The questions about slot rules (which slots are protected, which a caller may read or modify)
+are answered by its ``SlotPolicy``.
 ....
 
 [#api-AccessRules]
@@ -112,6 +119,8 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> list[Action]
 # The graphs of the aggregates a Prohibition of ``read`` keeps from the caller, sorted.
 hidden_graphs(caller: VerifiedCaller, access: CallerAccess) -> list[str]
+# The targets of the caller's Prohibitions that forbid ``action``; the one place that rule lives.
+prohibited_targets(caller: VerifiedCaller, access: CallerAccess, action: Action, *, implied: bool) -> set[str]
 ----
 
 ....
@@ -281,6 +290,10 @@ JwksTokenVerifier(
 ----
 iris  (property)
 verify(token: str) -> VerifiedCaller
+# Send a request; a transport error raises the adapter's ``unavailable`` error.
+request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Close the HTTP client.
+aclose() -> None
 ----
 
 ....
@@ -624,6 +637,10 @@ disable(account_id: str) -> None
 enable(account_id: str) -> None
 grant_global_role(account_id: str, role: str) -> None
 remove_global_role(account_id: str, role: str) -> None
+# Send a request; a transport error raises the adapter's ``unavailable`` error.
+request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Close the HTTP client.
+aclose() -> None
 ----
 
 ....
@@ -1031,8 +1048,6 @@ ServiceKit(
 .Methods
 [source,python]
 ----
-# The role table of ``policy``; assigning one keeps the policy's agent ceilings (a test may swap it).
-rules  (property)
 # What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 receive(envelope: EventEnvelope, body: bytes) -> None
 # The IRI of the tenant whose id is ``tenant_id`` in a path.
@@ -3114,6 +3129,15 @@ create_dataset(name: str) -> None
 drop_dataset(name: str) -> None
 # The names of the datasets the server holds.
 list_datasets() -> list[str]
+# The message of an answer that cannot be read.
+unreadable  (property)
+query(dataset: str, sparql: str) -> Result
+update(dataset: str, sparql: str) -> None
+put_graph(dataset: str, graph_iri: URIRef, graph: Graph) -> None
+# Send a request; a transport error raises the adapter's ``unavailable`` error.
+request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
+# Close the HTTP client.
+aclose() -> None
 ----
 
 ....
@@ -4192,6 +4216,10 @@ put(bucket: str, key: str, data: bytes) -> None
 list_blobs(bucket: str) -> list[BlobEntry]
 get(bucket: str, key: str) -> bytes
 delete(bucket: str, key: str) -> None
+# Raise ``error`` on ``times`` calls of ``operation``, the first one ``after`` calls from now.
+on(operation: str, error: PersistenceError, times: int = 1, after: int = 0) -> None
+# What each call of ``operation`` was given, in order.
+sent(operation: str) -> list[str]
 ----
 
 ....
@@ -4220,6 +4248,10 @@ disable(account_id: str) -> None
 enable(account_id: str) -> None
 grant_global_role(account_id: str, role: str) -> None
 remove_global_role(account_id: str, role: str) -> None
+# Raise ``error`` on ``times`` calls of ``operation``, the first one ``after`` calls from now.
+on(operation: str, error: PersistenceError, times: int = 1, after: int = 0) -> None
+# What each call of ``operation`` was given, in order.
+sent(operation: str) -> list[str]
 ----
 
 ....
@@ -4256,6 +4288,10 @@ import_quads(dataset: str, nquads: bytes) -> None
 create_dataset(name: str) -> None
 drop_dataset(name: str) -> None
 list_datasets() -> list[str]
+# Raise ``error`` on ``times`` calls of ``operation``, the first one ``after`` calls from now.
+on(operation: str, error: PersistenceError, times: int = 1, after: int = 0) -> None
+# What each call of ``operation`` was given, in order.
+sent(operation: str) -> list[str]
 ----
 
 ....

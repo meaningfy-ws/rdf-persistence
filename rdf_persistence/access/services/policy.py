@@ -7,7 +7,6 @@ agent may do; an agent never widens what its user may do.
 
 from collections.abc import Mapping, Sequence
 
-from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -24,13 +23,18 @@ from rdf_persistence.access.domain.generated.rp_access import (
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.agent_ceilings import AgentCeilings
 from rdf_persistence.access.services.slot_policy import SlotPolicy
+from rdf_persistence.access.services.slot_questions import SlotQuestions
 from rdf_persistence.access.services.slot_rules import SlotRules
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 
-class AccessPolicy:
-    """Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application."""
+class AccessPolicy(SlotQuestions):
+    """Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application.
+
+    The questions about slot rules (which slots are protected, which a caller may read or modify)
+    are answered by its ``SlotPolicy``.
+    """
 
     def __init__(
         self,
@@ -72,8 +76,16 @@ class AccessPolicy:
 
     @property
     def rules(self) -> AccessRules:
-        """The role table this policy decides with."""
+        """The role table, for wiring (the tenancy's grant checks, workflow loading).
+
+        It decides without the agent's ceiling, so a decision goes through the policy:
+        ``decide``, ``may``, ``allowed_actions`` or ``decide_verb``.
+        """
         return self._rules
+
+    def defines(self, role: str) -> bool:
+        """True when the role table defines a role of this name, at any level."""
+        return self._rules.defines(role)
 
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings and slot rules over another role table; this object is unchanged."""
@@ -96,28 +108,6 @@ class AccessPolicy:
         """
         return self._with(self._rules, SlotRules.of(self._declared_slots, view))
 
-    @property
-    def has_slot_rules(self) -> bool:
-        """False when no slot is protected, so a read can return at once; declared and unresolved raises ``InvalidRoleDefinition``."""
-        return self._slots.rules.any
-
-    def protected_predicates(self, class_iri: str) -> frozenset[str]:
-        """Every predicate of ``class_iri``'s protected slots, whoever asks (an application has no roles)."""
-        return frozenset(self._slots.rules.protected(class_iri))
-
-    @property
-    def classes_with_rules(self) -> frozenset[str]:
-        """The IRIs of the classes that have a protected slot, descendants of a rule's class included."""
-        return self._slots.rules.class_iris
-
-    def protects(self, predicate: str) -> bool:
-        """Whether ``predicate`` is a protected slot in any class, whoever asks."""
-        return any(predicate in self.protected_predicates(c) for c in self.classes_with_rules)
-
-    def slot_name(self, class_iri: str, predicate: str) -> str | None:
-        """The name of the protected slot ``predicate`` in ``class_iri``, as its rule gave it; none if not protected."""
-        return self._slots.rules.slot_name(class_iri, predicate)
-
     def decide(
         self,
         caller: VerifiedCaller,
@@ -139,6 +129,26 @@ class AccessPolicy:
         """
         self._rules.require(caller, access, target_iri, action, relations=relations)
         self.within_ceiling(caller, action)
+
+    def decide_verb(
+        self, caller: VerifiedCaller, access: CallerAccess, iri: str, action: Action
+    ) -> None:
+        """Raise unless ``caller`` may do a verb of ``action`` on ``iri``, whose right is its own role table's.
+
+        For a verb whose right comes from its own roles (a workflow move, taking or dropping
+        work), not from a grant of ``action``. The user's step and the ceiling run together:
+        the caller may read ``iri``, the agent's ceiling allows ``action`` and no Prohibition
+        forbids ``action`` on ``iri``.
+
+        Raises:
+            NotFound: The caller can see nothing of ``iri``.
+            Forbidden: The caller may see ``iri`` but not read it; the agent is not named in the
+                policy or its ceiling lacks ``action``; or a Prohibition forbids ``action``.
+        """
+        self.decide(caller, access, iri, Action.READ)
+        self.within_ceiling(caller, action)
+        if self.prohibits(caller, access, iri, action):
+            raise Forbidden(f"{action.value} is prohibited")
 
     def decide_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
@@ -244,45 +254,6 @@ class AccessPolicy:
             caller, access, target_iri, relations=frozenset({RelationCondition.ASSIGNEE})
         )
         return bool(with_relation - self._rules.roles(caller, access, target_iri))
-
-    def hidden_predicates(
-        self,
-        caller: VerifiedCaller,
-        access: CallerAccess,
-        class_iri: str,
-        *,
-        target_iri: str | None = None,
-        relations: frozenset[RelationCondition] = frozenset(),
-    ) -> frozenset[str]:
-        """The predicates of ``class_iri``'s protected slots the caller may not read (``SlotPolicy``; ``NotFound`` as ``roles``)."""
-        return self._slots.hidden_predicates(
-            caller, access, class_iri, target_iri=target_iri, relations=relations
-        )
-
-    def frozen_predicates(
-        self,
-        caller: VerifiedCaller,
-        access: CallerAccess,
-        class_iri: str,
-        *,
-        target_iri: str | None = None,
-        relations: frozenset[RelationCondition] = frozenset(),
-    ) -> frozenset[str]:
-        """The predicates of ``class_iri``'s protected slots the caller may not modify (``SlotPolicy``; ``NotFound`` as ``roles``)."""
-        return self._slots.frozen_predicates(
-            caller, access, class_iri, target_iri=target_iri, relations=relations
-        )
-
-    def readable_slots(
-        self,
-        caller: VerifiedCaller,
-        access: CallerAccess,
-        cls: ClassDefinition,
-        *,
-        target_iri: str | None = None,
-    ) -> frozenset[str] | None:
-        """The slots of ``cls`` the caller may read, or ``None`` when no slot is hidden (``SlotPolicy``, D-18)."""
-        return self._slots.readable_slots(caller, access, cls, target_iri=target_iri)
 
     def within_ceiling(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).

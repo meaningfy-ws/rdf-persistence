@@ -157,7 +157,9 @@ def _ttl_reader(following):
     following.run(go())
 
 
-@when("its grant is removed and, 2 seconds later, a book is replaced")
+@when(
+    "a book is replaced, then its grant is removed and, 2 seconds later, a book is replaced again"
+)
 def _revoked_then_replaced(following):
     async def go():
         scene = following.scene
@@ -177,7 +179,7 @@ def _revoked_then_replaced(following):
     following.run(go())
 
 
-@then("the reader receives no event of the replace")
+@then("the reader receives the first replace and no event of the second")
 def _replace_not_heard(following):
     events = following.run(following.opened()).events
     assert [e.event for e in events] == ["Replace"], (

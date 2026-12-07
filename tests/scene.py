@@ -105,7 +105,7 @@ async def ban_reading(scene: Scene, iri: str) -> None:
 def use_roles(scene: Scene, definitions: list[RoleDefinition]) -> None:
     """Run the scene's service under ``definitions``: the kit's rules and the ones its tenancy checks grants with."""
     rules = AccessRules(definitions).with_iris(scene.service.kit.iris)
-    scene.service.kit.rules = rules
+    scene.service.kit.policy = scene.service.kit.policy.with_rules(rules)
     # the kit gave the tenancy its rules at construction; a test that swaps the roles swaps them there too
     scene.service.kit.tenancy._rules = rules
 

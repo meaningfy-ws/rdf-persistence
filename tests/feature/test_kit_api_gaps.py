@@ -105,7 +105,7 @@ class Run:
             store=self.toy.store,
             files=self.toy.files,
             verifier=self.toy.kit.verifier,
-            rules=self.toy.kit.rules,
+            rules=self.toy.kit.policy.rules,
             settings=self.toy.settings,
             workflows=[REVIEW_WORKFLOW],
             migrations=TOY_MIGRATIONS,

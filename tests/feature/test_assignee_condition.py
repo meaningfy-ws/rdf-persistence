@@ -35,9 +35,10 @@ NAME = r'"(?P<{}>[^"]+)"'
 
 
 class Run:
-    """One service whose review edge names the assignee-only role, and what the scenario has seen."""
+    """One service whose review edge names the assignee-only role, one event loop, and what the scenario has seen."""
 
     def __init__(self, folder: Path) -> None:
+        self.loop = asyncio.new_event_loop()
         edited = yaml.safe_load(REVIEW_WORKFLOW.read_text(encoding="utf-8"))
         edited["assignable"] = True
         edited["workflow_transitions"][0]["transition_roles"] = ["reviewer"]
@@ -45,7 +46,10 @@ class Run:
         path.write_text(yaml.safe_dump(edited), encoding="utf-8")
         rules = AccessRules([*load_role_definitions(ROLES), ASSIGNED_REVIEWER])
         self.toy = ToyService(workflows=[path], rules=rules)
-        asyncio.run(self.toy.kit.tenancy.ensure_system_database())
+        self.lifespan = self.toy.app.router.lifespan_context(self.toy.app)
+        self.http = self.toy.client()
+        self.run(self.lifespan.__aenter__())
+        self.run(self.toy.kit.tenancy.ensure_system_database())
         self.ada = self.toy.bearer(ADA)
         self.tenant_path = ""
         self.tenant_iri = ""
@@ -54,6 +58,14 @@ class Run:
         self.answers: list[int] = []
         self.refused: list[bool] = []
         self.read: dict[str, dict[str, str]] = {}  # person -> the Held-Roles and Allowed-Actions
+
+    def run(self, coroutine):
+        return self.loop.run_until_complete(coroutine)
+
+    def close(self) -> None:
+        self.run(self.http.aclose())
+        self.run(self.lifespan.__aexit__(None, None, None))
+        self.loop.close()
 
     @property
     def tenant_id(self) -> str:
@@ -65,7 +77,9 @@ class Run:
 
 @pytest.fixture
 def run(tmp_path: Path) -> Iterator[Run]:
-    yield Run(tmp_path)
+    made = Run(tmp_path)
+    yield made
+    made.close()
 
 
 @given(
@@ -76,45 +90,42 @@ def run(tmp_path: Path) -> Iterator[Run]:
 )
 def _library(run: Run, state: str, role: str) -> None:
     async def create() -> None:
-        async with run.toy.client() as http:
-            tenant = await http.post("/libraries", json=TENANT_BODY, headers=run.ada)
-            assert tenant.status_code == 201, tenant.text
-            run.tenant_path, run.tenant_iri = tenant.headers["location"], tenant.json()["id"]
-            book = await http.post(f"{run.tenant_path}/books", json=DUNE_BODY, headers=run.ada)
-            assert book.status_code == 201, book.text
-            run.book_path, run.book_iri = book.headers["location"], book.json()["id"]
+        tenant = await run.http.post("/libraries", json=TENANT_BODY, headers=run.ada)
+        assert tenant.status_code == 201, tenant.text
+        run.tenant_path, run.tenant_iri = tenant.headers["location"], tenant.json()["id"]
+        book = await run.http.post(f"{run.tenant_path}/books", json=DUNE_BODY, headers=run.ada)
+        assert book.status_code == 201, book.text
+        run.book_path, run.book_iri = book.headers["location"], book.json()["id"]
 
-    asyncio.run(create())
+    run.run(create())
 
 
 @given("Pia and Pol are readers and reviewers of the library")
 def _grants(run: Run) -> None:
     async def grant() -> None:
-        async with run.toy.client() as http:
-            held = await http.get(f"{run.tenant_path}/grants", headers=run.ada)
-            body = GrantSet.model_validate(held.json())
-            added = [
-                Grant(assignee=principal_of(who), target=run.tenant_iri, role=role)
-                for who in ("pia", "pol")
-                for role in ("reader", "reviewer")
-            ]
-            put = await http.put(
-                f"{run.tenant_path}/grants",
-                content=GrantSet(grants=[*(body.grants or []), *added]).model_dump_json(
-                    exclude_none=True
-                ),
-                headers={**run.ada, "If-Match": held.headers["etag"], "Content-Type": JSON},
-            )
-            assert put.status_code == 200, put.text
+        held = await run.http.get(f"{run.tenant_path}/grants", headers=run.ada)
+        body = GrantSet.model_validate(held.json())
+        added = [
+            Grant(assignee=principal_of(who), target=run.tenant_iri, role=role)
+            for who in ("pia", "pol")
+            for role in ("reader", "reviewer")
+        ]
+        put = await run.http.put(
+            f"{run.tenant_path}/grants",
+            content=GrantSet(grants=[*(body.grants or []), *added]).model_dump_json(
+                exclude_none=True
+            ),
+            headers={**run.ada, "If-Match": held.headers["etag"], "Content-Type": JSON},
+        )
+        assert put.status_code == 200, put.text
 
-    asyncio.run(grant())
+    run.run(grant())
 
 
 @given(parsers.re(rf"the book {NAME.format('book')} is assigned to Pia$"))
 def _assign(run: Run, book: str) -> None:
     async def assign() -> None:
-        async with run.toy.client() as http:
-            current = await http.get(run.book_path, headers=run.ada)
+        current = await run.http.get(run.book_path, headers=run.ada)
         authorised = await run.toy.kit.require(
             run.ada["Authorization"], run.tenant_id, Action.MODIFY
         )
@@ -125,7 +136,7 @@ def _assign(run: Run, book: str) -> None:
                 if_version=current.headers["etag"].strip('"'),
             )
 
-    asyncio.run(assign())
+    run.run(assign())
 
 
 @when(
@@ -136,21 +147,17 @@ def _assign(run: Run, book: str) -> None:
 )
 def _rest_moves(run: Run, book: str, state: str) -> None:
     async def move() -> None:
-        async with run.toy.client() as http:
-            for who in (
-                "pol",
-                "pia",
-            ):  # a refused move leaves the state, so Pia's still has its edge
-                headers = run.toy.bearer(who)
-                current = await http.get(run.book_path, headers=headers)
-                sent = await http.post(
-                    f"{run.book_path}/transitions",
-                    json={"target_state": state},
-                    headers={**headers, "If-Match": current.headers["etag"]},
-                )
-                run.answers.append(sent.status_code)
+        for who in ("pol", "pia"):  # a refused move leaves the state, so Pia's still has its edge
+            headers = run.toy.bearer(who)
+            current = await run.http.get(run.book_path, headers=headers)
+            sent = await run.http.post(
+                f"{run.book_path}/transitions",
+                json={"target_state": state},
+                headers={**headers, "If-Match": current.headers["etag"]},
+            )
+            run.answers.append(sent.status_code)
 
-    asyncio.run(move())
+    run.run(move())
 
 
 @when(
@@ -174,22 +181,21 @@ def _session_changes(run: Run, book: str) -> None:
             except Forbidden:
                 run.refused.append(True)
 
-    asyncio.run(both())
+    run.run(both())
 
 
 @when(parsers.re(rf"Pia and Pol read the book {NAME.format('book')} through the REST route$"))
 def _rest_reads(run: Run, book: str) -> None:
     async def read() -> None:
-        async with run.toy.client() as http:
-            for who in ("pia", "pol"):
-                got = await http.get(run.book_path, headers=run.toy.bearer(who))
-                assert got.status_code == 200, got.text
-                run.read[who] = {
-                    "roles": got.headers["held-roles"],
-                    "actions": got.headers["allowed-actions"],
-                }
+        for who in ("pia", "pol"):
+            got = await run.http.get(run.book_path, headers=run.toy.bearer(who))
+            assert got.status_code == 200, got.text
+            run.read[who] = {
+                "roles": got.headers["held-roles"],
+                "actions": got.headers["allowed-actions"],
+            }
 
-    asyncio.run(read())
+    run.run(read())
 
 
 @then("the answers are 403 and 200")
@@ -205,7 +211,7 @@ def _changes(run: Run) -> None:
         async with run.toy.kit.session(run.tenant_iri, principal_of(ADA)) as session:
             return (await UnitOfWork(session, run.toy.kit.mapper).get(Book, run.book_iri)).label
 
-    assert asyncio.run(label()) == "pia", "only Pia's change is stored"
+    assert run.run(label()) == "pia", "only Pia's change is stored"
 
 
 @then(parsers.re(rf"Pia's Held-Roles name {NAME.format('role')} and Pol's do not$"))

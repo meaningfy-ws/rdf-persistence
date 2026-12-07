@@ -149,7 +149,7 @@ LAYOUT: tuple[Move, ...] = (
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
     *_rows("migrations", "services", "migrations"),
-    *_rows("access", "domain", created=("generated",)),
+    *_rows("access", "domain", created=("generated", "relations")),
     *_rows(
         "access",
         "services",
@@ -164,6 +164,7 @@ LAYOUT: tuple[Move, ...] = (
             "hidden_statements",
             "slot_policy",
             "agent_ceilings",
+            "slot_questions",
         ),
     ),
     *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),

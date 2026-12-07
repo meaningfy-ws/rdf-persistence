@@ -17,6 +17,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.domain.relations import relations_for
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.hidden_statements import without_hidden
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -92,8 +94,7 @@ class CallerGuard:
         """
         if self._access is None:
             return [], set()
-        assigned = await self._assigned(iri)
-        relations = frozenset({RelationCondition.ASSIGNEE}) if assigned else frozenset()
+        relations = await self._relations(iri)
         return (
             self._policy.allowed_actions(self._caller, self._access, iri, relations=relations),
             self._policy.roles(self._caller, self._access, iri, relations=relations),
@@ -208,7 +209,10 @@ class CallerGuard:
             except NotFound as refusal:  # a relation role makes nothing visible (D-9)
                 raise Forbidden(f"{action.value} is not permitted") from refusal
             except Forbidden as refusal:
-                if change.kind == ChangeKind.CREATED or not await self._assigned(change.root):
+                if (
+                    change.kind == ChangeKind.CREATED
+                    or RelationCondition.ASSIGNEE not in await self._relations(change.root)
+                ):
                     raise Forbidden(f"{action.value} is not permitted") from refusal
                 try:
                     self._decide(action, target, RelationCondition.ASSIGNEE)
@@ -224,10 +228,10 @@ class CallerGuard:
         if self._access is None:
             return
         scope = {self._access.tenant, str(graph_iri(part))}
-        if any(
-            p.assignee == self._caller.principal and p.action == Action.DELETE and p.target in scope
-            for p in self._access.prohibitions or []
-        ):
+        banned = AccessRules.prohibited_targets(
+            self._caller, self._access, Action.DELETE, implied=False
+        )
+        if banned & scope:
             raise Forbidden(f"{Action.DELETE.value} is not permitted")
 
     @contextmanager
@@ -257,16 +261,17 @@ class CallerGuard:
         relations = frozenset() if relation is None else frozenset({relation})
         self._policy.decide(self._caller, self._access, iri, action, relations=relations)
 
-    async def _assigned(self, root: str) -> bool:
-        """Whether the caller holds a relation role on ``root`` and is among its assignees (D-9)."""
+    async def _relations(self, root: str) -> frozenset[RelationCondition]:
+        """The relations the caller has to ``root``: the assignee one when it holds a relation role
+        there and is assigned (D-9)."""
         if self._access is None or self._assignees is None:
-            return False
+            return frozenset()
         try:
             if not self._policy.holds_relation_role(self._caller, self._access, root):
-                return False
+                return frozenset()
         except NotFound:
-            return False
+            return frozenset()
         try:
-            return self._caller.principal in await self._assignees(root)
+            return relations_for(self._caller.principal, await self._assignees(root))
         except (NotFound, Forbidden):  # a root the reader may not see: not assigned
-            return False
+            return frozenset()

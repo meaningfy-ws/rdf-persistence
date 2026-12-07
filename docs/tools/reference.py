@@ -46,6 +46,7 @@ CACHED = "cached function"
 LINE_WIDTH = 88
 VALUE_WIDTH = 80
 TESTKIT = "testkit"
+TOOLKIT = "rdf_persistence"
 
 
 def fixture_function(value: object) -> object | None:
@@ -221,10 +222,29 @@ def literal_block(doc: str) -> str:
     return f"{delimiter}\n{doc}\n{delimiter}\n"
 
 
-def public_methods(cls: type) -> str:
-    """The methods and properties defined on the class itself (no leading `_`), each with its first sentence."""
+def public_classes(*modules: types.ModuleType) -> frozenset[type]:
+    """The classes among the names of the `__all__` of `modules`: the public surface."""
+    values = (getattr(module, name) for module in modules for name in module.__all__)
+    return frozenset(value for value in values if inspect.isclass(value))
+
+
+def listed_members(cls: type, public: frozenset[type]) -> dict[str, object]:
+    """The members `cls` lists: its own, then those of each base of the toolkit that is not a public
+    name (a public base has its own entry), a name the class or an earlier base defines winning."""
+    members: dict[str, object] = {}
+    for base in cls.__mro__:
+        private_toolkit_base = base.__module__.split(".")[0] == TOOLKIT and base not in public
+        if base is cls or private_toolkit_base:
+            for name, member in vars(base).items():
+                members.setdefault(name, member)
+    return members
+
+
+def public_methods(cls: type, public: frozenset[type] = frozenset()) -> str:
+    """The methods and properties of the class and of its private toolkit bases (no leading `_`), each
+    with its first sentence."""
     lines = []
-    for name, member in vars(cls).items():
+    for name, member in listed_members(cls, public).items():
         if name.startswith("_"):
             continue
         if isinstance(member, property):
@@ -267,7 +287,9 @@ def model_anchors(root: Path) -> frozenset[str]:
     )
 
 
-def section(name: str, value: object, anchors: frozenset[str]) -> str:
+def section(
+    name: str, value: object, anchors: frozenset[str], public: frozenset[type] = frozenset()
+) -> str:
     """One name's section: anchor, heading, kind, then what the kind shows."""
     value_kind = kind(value)
     body = ""
@@ -284,7 +306,7 @@ def section(name: str, value: object, anchors: frozenset[str]) -> str:
             body = source_block(signature_text(name, value))
         except (TypeError, ValueError):  # a class whose signature cannot be read
             body = source_block(f"{name}(...)")
-        methods = public_methods(value)
+        methods = public_methods(value, public)
         body += f".Methods\n{source_block(methods)}" if methods else ""
     else:
         function = documented(value)
@@ -300,15 +322,17 @@ def api_sections(
     module: types.ModuleType,
     theme: dict[str, str] | None = None,
     anchors: frozenset[str] = frozenset(),
+    public: frozenset[type] | None = None,
 ) -> str:
     """One section per name of `module.__all__`, under a heading per theme, themes and names
-    sorted without case."""
+    sorted without case. `public` is the classes that have an entry (default: those of `module`)."""
     theme = themes(module) if theme is None else theme
+    public = public_classes(module) if public is None else public
     out = []
     for group in sorted(set(theme.values())):
         out.append(f"=== {group}\n")
         names = sorted((n for n in module.__all__ if theme[n] == group), key=str.lower)
-        out.extend(section(n, getattr(module, n), anchors) for n in names)
+        out.extend(section(n, getattr(module, n), anchors, public) for n in names)
     return "\n".join(out)
 
 
@@ -471,10 +495,11 @@ def render() -> dict[str, str]:
     )
     partials = "docs/modules/ROOT/partials/reference/"
     anchors = model_anchors(ROOT)
+    public = public_classes(rdf_persistence, rdf_persistence.testkit)
     sections = (
-        api_sections(rdf_persistence, None, anchors)
+        api_sections(rdf_persistence, None, anchors, public)
         + "\n"
-        + api_sections(rdf_persistence.testkit, None, anchors)
+        + api_sections(rdf_persistence.testkit, None, anchors, public)
     )
     return {
         f"{partials}public-api.adoc": api,

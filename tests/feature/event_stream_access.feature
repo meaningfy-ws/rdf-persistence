@@ -20,5 +20,5 @@ Feature: A follower of a tenant's events hears only what it may read
   # spec: rp-events / a revoked grant
   Scenario: A revoked grant
     Given a reader following the tenant's events, and access_ttl_seconds of 1
-    When its grant is removed and, 2 seconds later, a book is replaced
-    Then the reader receives no event of the replace
+    When a book is replaced, then its grant is removed and, 2 seconds later, a book is replaced again
+    Then the reader receives the first replace and no event of the second

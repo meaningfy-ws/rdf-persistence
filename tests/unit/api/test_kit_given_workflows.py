@@ -20,7 +20,7 @@ def wiring(toy: ToyService) -> dict:
         "store": toy.store,
         "files": toy.files,
         "verifier": toy.kit.verifier,
-        "rules": toy.kit.rules,
+        "rules": toy.kit.policy.rules,
         "settings": toy.settings,
         "migrations": TOY_MIGRATIONS,
     }
@@ -35,7 +35,7 @@ def wiring(toy: ToyService) -> dict:
 )
 def test_a_given_workflows_is_kept_as_the_kits_own():
     toy = ToyService()
-    given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.rules)
+    given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.policy.rules)
     kit = ServiceKit(**wiring(toy), workflows=given)
     assert kit.workflows is given, "the same object, so a rule built on it and the kit agree"
 
@@ -46,7 +46,7 @@ def test_a_given_workflows_is_kept_as_the_kits_own():
 def test_a_given_workflows_that_does_not_match_the_kit_stops_construction():
     toy = ToyService()
     other_schema = load_schema(TOY_SCHEMA.parent / "partial.yaml")  # no class names a workflow
-    given = Workflows.from_files([REVIEW_WORKFLOW], other_schema, toy.kit.rules)
+    given = Workflows.from_files([REVIEW_WORKFLOW], other_schema, toy.kit.policy.rules)
     with pytest.raises(InvalidWorkflow, match="Book"):
         ServiceKit(**wiring(toy), workflows=given)
 
@@ -58,7 +58,7 @@ def test_a_given_workflows_that_does_not_match_the_kit_stops_construction():
 )
 def test_a_given_workflows_with_a_role_the_kit_lacks_stops_construction():
     toy = ToyService()
-    given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.rules)
+    given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.policy.rules)
     without = AccessRules([d for d in load_role_definitions(ROLES) if d.role != "librarian"])
     with pytest.raises(InvalidWorkflow, match="librarian"):
         ServiceKit(**{**wiring(toy), "rules": without}, workflows=given)

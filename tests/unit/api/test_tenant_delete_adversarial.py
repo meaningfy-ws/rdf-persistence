@@ -20,8 +20,8 @@ async def test_a_system_role_with_administer_deletes_a_tenant_without_a_grant(sc
     root_role = RoleDefinition(
         role="superuser", level=RoleLevel.SYSTEM, actions=[Action.READ, Action.ADMINISTER]
     )
-    scene.service.kit.rules = AccessRules([*load_role_definitions(ROLES), root_role]).with_iris(
-        scene.service.kit.iris
+    scene.service.kit.policy = scene.service.kit.policy.with_rules(
+        AccessRules([*load_role_definitions(ROLES), root_role]).with_iris(scene.service.kit.iris)
     )
     response = await scene.http.delete(
         scene.tenant,
@@ -34,8 +34,8 @@ async def test_a_system_role_with_delete_only_cannot_delete_a_tenant(scene) -> N
     role = RoleDefinition(
         role="janitor", level=RoleLevel.SYSTEM, actions=[Action.READ, Action.DELETE]
     )
-    scene.service.kit.rules = AccessRules([*load_role_definitions(ROLES), role]).with_iris(
-        scene.service.kit.iris
+    scene.service.kit.policy = scene.service.kit.policy.with_rules(
+        AccessRules([*load_role_definitions(ROLES), role]).with_iris(scene.service.kit.iris)
     )
     response = await scene.http.delete(
         scene.tenant, headers=scene.headers("root", "janitor", **{"If-Match": scene.access_etag})
