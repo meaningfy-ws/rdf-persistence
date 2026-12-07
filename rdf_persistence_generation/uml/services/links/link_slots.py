@@ -33,6 +33,7 @@ from rdf_persistence_generation.uml.services.links.dependent_parts import (
     note_part_end,
     pointer_bounds,
     record_pointer,
+    refuse_toolkit_pointer,
 )
 from rdf_persistence_generation.uml.services.links.refusals import dependency_target_ok, refused
 from rdf_persistence_generation.uml.services.multiplicity import UNSPECIFIED, check_bounds
@@ -132,6 +133,7 @@ def _end_usage(  # noqa: PLR0913 - PD-7's explicit data flow: the pairs read and
         return None
     pointer = is_whole_end(end, pairs)
     if pointer:
+        refuse_toolkit_pointer(ctx, element, str(identities[1].iri))
         record_pointer(ctx, pointers, end, holder, slot)
     bounds = _end_bounds(ctx, element, end, pointer)
     marked = marks.get((link.connector_id, end.holder_id), ())

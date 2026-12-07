@@ -93,6 +93,18 @@ def record_pointer(
     pointers[end.holder_id] = slot
 
 
+def refuse_toolkit_pointer(ctx: Context, element: str, iri: str) -> None:
+    """A problem when the pointer's IRI is a toolkit slot's: that slot is kept, so the part has no pointer (PD-13)."""
+    found = ctx.toolkit.slot_by_uri(iri)
+    if found is not None:
+        ctx.findings.problem(
+            UmlRule.BOUNDARY_OWNED,
+            element,
+            f"the pointer to the whole of an «own graph» part has the IRI of the toolkit's "
+            f"{found.name}, which is kept and not a slot of the part; give the pointer its own IRI",
+        )
+
+
 def note_part_end(ctx: Context, holder: UmlElement, slot: str) -> None:
     """The role on the part's end, a slot of the whole, is not converted: the whole lists no parts (PD-13)."""
     ctx.findings.note(
