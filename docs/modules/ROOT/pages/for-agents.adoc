@@ -39,8 +39,8 @@ Read these five pages in this order.
   constants in your code. See xref:howto/settings.adoc[Configure the deployment values].
 . Take the routes and bodies of your service from its own OpenAPI document, served at
   `/openapi.json`. See xref:reference/http-api.adoc[The HTTP API].
-. Test with the testkit's fakes, and against containers only what reaches a real store or provider
-  (an adapter of your own, run through the conformance suites).
+. Test your service with the testkit's fakes. Test an adapter of your own against the real store
+  or provider, through the testkit's conformance suites.
   See xref:howto/test.adoc[Test the service].
 . When you upgrade the toolkit, read the note of each version you pass.
   See xref:reference/upgrade-notes.adoc[Upgrade notes].

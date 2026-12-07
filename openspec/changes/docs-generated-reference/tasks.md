@@ -25,7 +25,7 @@ it serves (lead, 1.7, 2.5).
 ## 0. Before stage 1
 
 - [x] 0.1 Lead: owner's answers to Q-1 to Q-6 folded in (`inputs/qa.md`); clarity gate logged.
-- [ ] 0.2 Lead, at each stage start: B15 archived; re-read `inputs/recheck.md` rows and the line
+- [x] 0.2 Lead, at each stage start: B15 archived; re-read `inputs/recheck.md` rows and the line
   numbers of [partials-map.md](partials-map.md) against develop ([RISK-1](design.md#risks--trade-offs)); for stage 2, `split-the-api-kit` stage 3 merged or its state
   named in 2.1's brief (RISK-2); for stage 2, B5 `enforcement-in-the-core` merged, or `gate.need`
   named in B5's brief and 2.1 rebased onto it ([RISK-8](design.md#risks--trade-offs)); `make reindex` as a background command.
@@ -161,7 +161,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
 
 Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
 
-- [ ] 2.1 `Needs:` on every operation (code, entrypoints; [D-5](design.md#d-5)). The operation
+- [x] 2.1 `Needs:` on every operation (code, entrypoints; [D-5](design.md#d-5)). The operation
   builders (named at 0.2: `openapi.py` or B6's `route_docs.py`, `tenant_openapi.py`,
   `aggregate_openapi.py`, `workflow_routes.py`, `transaction_routes.py`), `prefix_routes.py`,
   `catalogue_openapi.py`, `sse.py`, and the routes in `router.py` (l.874-1036, 1117). New frozen
@@ -191,7 +191,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   | TC-2.1g | `Need(tenant, READ, extra="each operation's own permission")`; `POST …/rp-transactions` | `Needs: read on the tenant, and each operation's own permission.`; the transaction operation's description opens with it |
   | TC-2.1h | `POST …/{aggregate_id}/transitions` | `Needs: read on it; the transition's roles decide.` |
 
-- [ ] 2.2 The routes table (tooling, docs; [D-5](design.md#d-5)), after 2.1. `routes_table()` reads
+- [x] 2.2 The routes table (tooling, docs; [D-5](design.md#d-5)), after 2.1. `routes_table()` reads
   the golden as JSON: the first path segment of the operations tagged `tenants` becomes
   `{tenant_segment}` (rows written with `{prefix}`); any other tag is a root's `rp_path`, its class
   the `$ref` of the `200` JSON schema of `GET …/{aggregate_id}` under that tag, replaced by
@@ -219,7 +219,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   | TC-2.2g | the untagged `/context.jsonld` | one row, path gets `{prefix}` only (no tenant segment), `Needs: nothing.` |
   | TC-2.2d | the golden | the tenant segment shown as `{tenant_segment}`; `/openapi.json` last row |
 
-- [ ] 2.3 `for-agents.adoc` (docs; [D-8](design.md#d-8)), top of the nav after "Common questions",
+- [x] 2.3 `for-agents.adoc` (docs; [D-8](design.md#d-8)), top of the nav after "Common questions",
   `:page-quadrant: reference` and `:page-checked:`; `index.adoc` and `questions.adoc` get D-12's
   check before their dates move. Sections: who it is for (an adopter's coding agent; contributors read
   `develop/agents.adoc`); what to read first (2.4's Read first list, a reason each); the rules, one
@@ -231,7 +231,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   `v` + `rdf_persistence.__version__` (DEC-5; `reference/upgrade-notes` for what changed). Files: the page, `nav.adoc`,
   `questions.adoc`, `index.adoc` (a line under the adopter door). Accept: every rule has its xref; a
   cold reader (technical-writing) finds no stuck point.
-- [ ] 2.4 `llms.txt` (tooling; [D-7](design.md#d-7)), after 2.3. `llms_index()` writes:
+- [x] 2.4 `llms.txt` (tooling; [D-7](design.md#d-7)), after 2.3. `llms_index()` writes:
   `# rdf-persistence`; a `>` line from `index.adoc`'s `:description:`; two plain lines (links are
   relative to the repository root at the release you read; `include::partial$X[]` is
   `docs/modules/ROOT/partials/X`, `example$X` is `docs/modules/ROOT/examples/X`); `## Read first`:
@@ -280,6 +280,16 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
 - [ ] `questions.adoc` and `develop/index.adoc#size` quote the size at 0.21.0 while `VERSION` is
   0.39.0. Why: found by 2.3's page check; outside this EPIC's pages.
 - [ ] Under the floor from stage 1 (`design.md` DD-4). Why: each is minor, recorded for a later pass.
+- [ ] Under the floor from stage 2 (`design.md` DD-9), and the M1 todos (`evidence/agent-read.md`):
+  no `llms.txt` description names the token verifier's keys or the routes table, so M1's agent
+  reached the settings page by a guess and never opened `reference/http-api.adoc`. Why: each is
+  minor; the `llms.txt` descriptions come from the pages' `:description:`, a later docs pass.
+- [ ] Cold read of `for-agents.adoc` (stage 2): rule 4's link text drops "toolkit's"; rule 1 does
+  not say what a generated file looks like (`rp-manifest.json`); rule 2 does not say exit 1 also
+  means a schema rule break, nor the `uv run` prefix; rule 3 does not name
+  `rdf_persistence.testkit` as allowed; the reading order does not flag that the IRI policy is
+  chosen early. Why: each is a sentence on a page that points elsewhere; D-8 keeps substance on
+  the linked pages.
 
 ## Roadmap
 
