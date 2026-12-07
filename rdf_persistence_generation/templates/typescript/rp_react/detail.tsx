@@ -1,0 +1,256 @@
+"use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { createElement, useState } from "react";
+import type { ReactNode } from "react";
+
+import { ApiError } from "../rp_client";
+import type { Referrer } from "../rp_service";
+import { refusalOf } from "./form";
+import { asText, referenceId } from "./list";
+import { itemId, useBehaviour, useRegistered, useRemove, useRenderers, useResource } from "./resources";
+import type { Field, Group } from "./shapes";
+
+// The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
+// caller's `Allowed-Actions` allow. A delete refused as in use lists the referrers. No class name, key or role
+// is written here.
+
+export interface ResourceDetailProps {
+  className: string;
+  id: string;
+  onOpen: (className: string, id: string) => void;
+  onEdit: () => void;
+  onDeleted: () => void;
+}
+
+type Json = Record<string, unknown>;
+
+const SILENT = "The service did not answer.";
+const IN_USE = /\/problems\/in-use$/;
+
+const items = (value: unknown): unknown[] => (Array.isArray(value) ? value : [value]).filter((v) => v !== undefined && v !== null && v !== "");
+
+/** A part's label: its `label`, else the last segment of its `@id`. */
+function partLabel(part: unknown): string {
+  if (typeof part !== "object" || part === null) return asText(part);
+  const { label, "@id": iri } = part as Json;
+  if (typeof label === "string") return label;
+  return typeof iri === "string" ? itemId({ id: iri }) : asText(part);
+}
+
+function langText(entry: unknown): string {
+  if (typeof entry !== "object" || entry === null) return asText(entry);
+  const { "@value": text, "@language": language } = entry as Json;
+  return language === undefined ? asText(text) : `${asText(text)} (${asText(language)})`;
+}
+
+/** One field's value: the application's viewer for it, else by its kind. */
+function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen: ResourceDetailProps["onOpen"] }) {
+  const renderers = useRenderers();
+  const target = field.kind === "reference" ? field.target : undefined;
+  const registered = useRegistered(target);
+  const viewer = field.viewer === undefined ? undefined : renderers.byViewer?.[field.viewer];
+  if (viewer !== undefined) return createElement(viewer, { field, value });
+  const list = items(value);
+  switch (field.kind) {
+    case "langText":
+      return <>{list.map(langText).join(", ")}</>;
+    case "part":
+      return <>{`${list.length}: ${list.map(partLabel).join(", ")}`}</>;
+    case "other":
+      return <>{JSON.stringify(value)}</>;
+    case "reference":
+      return (
+        <>
+          {list.map((entry, index) => {
+            const id = registered ? referenceId(entry) : undefined;
+            return (
+              <span key={index}>
+                {index > 0 && ", "}
+                {target !== undefined && id !== undefined ? (
+                  <button type="button" onClick={() => onOpen(target, id)}>
+                    {id}
+                  </button>
+                ) : (
+                  asText(typeof entry === "object" && entry !== null ? (entry as Json)["@id"] : entry)
+                )}
+              </span>
+            );
+          })}
+        </>
+      );
+    default:
+      return <>{asText(value)}</>;
+  }
+}
+
+/** The fields in a `dl`; one with no value is left out. */
+function Fields({ fields, body, onOpen }: { fields: Field[]; body: Json; onOpen: ResourceDetailProps["onOpen"] }) {
+  return (
+    <dl>
+      {fields
+        .filter((field) => items(body[field.key]).length > 0)
+        .map((field) => (
+          <div key={field.key} data-testid={`rp-field-${field.key}`}>
+            <dt>{field.title}</dt>
+            <dd>
+              <Value field={field} value={body[field.key]} onOpen={onOpen} />
+            </dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+/** The fields in the order they come, as runs of one group (the ungrouped run first). */
+function runsOf(fields: Field[]): { group?: Group; fields: Field[] }[] {
+  const runs: { group?: Group; fields: Field[] }[] = [];
+  for (const field of fields) {
+    const last = runs.at(-1);
+    if (last !== undefined && last.group?.iri === field.group?.iri) last.fields.push(field);
+    else runs.push({ ...(field.group === undefined ? {} : { group: field.group }), fields: [field] });
+  }
+  return runs;
+}
+
+// ---- the delete
+
+interface InUse {
+  referrers?: Referrer[];
+  more_count?: number;
+  hidden_count?: number;
+}
+
+function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: ResourceDetailProps["onOpen"] }) {
+  const registered = useRegistered(referrer.referrer_class);
+  const id = referrer.referrer_id;
+  const text = referrer.referrer_label ?? (id === undefined ? referrer.referrer : `${referrer.referrer_class} ${id}`);
+  if (id === undefined || !registered) return <li>{text}</li>;
+  return (
+    <li>
+      <button type="button" onClick={() => onOpen(referrer.referrer_class, id)}>
+        {text}
+      </button>
+    </li>
+  );
+}
+
+function InUseList({ problem, onOpen }: { problem: InUse; onOpen: ResourceDetailProps["onOpen"] }) {
+  return (
+    <>
+      <ul>
+        {(problem.referrers ?? []).map((referrer) => (
+          <ReferrerRow key={`${referrer.referrer}|${referrer.referrer_slot}`} referrer={referrer} onOpen={onOpen} />
+        ))}
+      </ul>
+      {(problem.more_count ?? 0) > 0 && <p>{`and ${problem.more_count} more`}</p>}
+      {(problem.hidden_count ?? 0) > 0 && <p>{`${problem.hidden_count} you cannot see`}</p>}
+    </>
+  );
+}
+
+type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUse };
+
+function deleteRefusal(error: unknown): Refusal {
+  if (error instanceof ApiError && error.status === 409 && IN_USE.test(error.problem?.type ?? "")) {
+    return { kind: "in-use", problem: error.problem as unknown as InUse };
+  }
+  if (error instanceof ApiError && error.status === 403) return { kind: "text", text: "You may not delete this.", conflict: false };
+  return { kind: "text", ...refusalOf(error) };
+}
+
+interface DeleteProps extends Pick<ResourceDetailProps, "className" | "id" | "onOpen" | "onDeleted"> {
+  name: string;
+  version: string;
+  onCancel: () => void;
+}
+
+/** The confirmation of a delete, and what the service said when it refused. */
+function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCancel }: DeleteProps) {
+  const remove = useRemove(className);
+  const queries = useQueryClient();
+  const [refused, setRefused] = useState<Refusal | undefined>();
+  const confirm = async () => {
+    setRefused(undefined);
+    try {
+      await remove.mutateAsync({ id, version });
+      onDeleted();
+    } catch (error) {
+      setRefused(deleteRefusal(error));
+    }
+  };
+  const reload = async () => {
+    setRefused(undefined);
+    await queries.refetchQueries({ queryKey: ["rp", className, "member", id] });
+  };
+  let refusal: ReactNode = null;
+  if (refused?.kind === "in-use") refusal = <InUseList problem={refused.problem} onOpen={onOpen} />;
+  else if (refused !== undefined) {
+    refusal = (
+      <>
+        <p role="alert">{refused.text || SILENT}</p>
+        {refused.conflict && (
+          <button type="button" onClick={() => void reload()}>
+            Reload
+          </button>
+        )}
+      </>
+    );
+  }
+  return (
+    <div role="dialog" aria-label={`Delete ${name}?`}>
+      <p>{`Delete ${name}?`}</p>
+      {refusal}
+      <button type="button" disabled={remove.isPending} onClick={() => void confirm()}>
+        Confirm
+      </button>
+      <button type="button" onClick={onCancel}>
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+// ---- the component
+
+/** A member of a class: its fields by group, with Edit and Delete where the caller may. */
+export function ResourceDetail({ className, id, onOpen, onEdit, onDeleted }: ResourceDetailProps) {
+  const behaviour = useBehaviour();
+  const resource = useResource(className, id);
+  const [deleting, setDeleting] = useState(false);
+  if (resource.status === "error") return <p role="alert">{resource.problem?.title ?? SILENT}</p>;
+  if (resource.status === "loading" || behaviour.status === "loading" || resource.body === undefined) return <p aria-busy="true">Loading</p>;
+  const { body, version, allowed } = resource;
+  const fields = behaviour.forms.get(className)?.fields ?? [];
+  const name = typeof body.label === "string" ? body.label : id;
+  return (
+    <div>
+      {runsOf(fields).map((run) => (
+        <section key={run.group?.iri ?? ""}>
+          {run.group !== undefined && <h3>{run.group.label}</h3>}
+          <Fields fields={run.fields} body={body} onOpen={onOpen} />
+        </section>
+      ))}
+      {allowed.has("modify") && (
+        <button type="button" onClick={onEdit}>
+          Edit
+        </button>
+      )}
+      {allowed.has("delete") && (
+        <button type="button" onClick={() => setDeleting(true)}>
+          Delete
+        </button>
+      )}
+      {deleting && (
+        <DeleteDialog
+          className={className}
+          id={id}
+          name={name}
+          version={version ?? ""}
+          onOpen={onOpen}
+          onDeleted={onDeleted}
+          onCancel={() => setDeleting(false)}
+        />
+      )}
+    </div>
+  );
+}

@@ -56,14 +56,14 @@ export function listStateFromSearch(search: string): ListState {
   return state;
 }
 
-const asText = (value: unknown): string => {
+export const asText = (value: unknown): string => {
   if (value === undefined || value === null) return "";
   if (Array.isArray(value)) return value.map(asText).join(", ");
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 };
 
 /** The id a reference value names: the last segment of its IRI or address; none when it is empty. */
-function referenceId(value: unknown): string | undefined {
+export function referenceId(value: unknown): string | undefined {
   const raw = typeof value === "object" && value !== null ? (value as { "@id"?: unknown })["@id"] : value;
   if (typeof raw !== "string" || raw === "") return undefined;
   const id = itemId({ id: raw });

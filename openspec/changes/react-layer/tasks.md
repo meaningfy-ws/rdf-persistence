@@ -331,7 +331,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.3-7 | (S8) the same `<ResourceForm className="Book">` over shapes with one added optional text property `edition` (and its context term) | an "Edition" input shows; a create sends `edition` |
   | TC-2.3-8 | a read-only field on edit | shown as text, not sent changed |
 
-- [ ] 2.4 The list ([D-7](design.md#d-7)). Files: `rp_react/list.tsx`; `layer-tests/list.test.tsx`.
+- [x] 2.4 The list ([D-7](design.md#d-7)). Files: `rp_react/list.tsx`; `layer-tests/list.test.tsx`.
   Test first: TC-2.4-1 red.
 
   Spec. `<ResourceList className state onState onOpen filters? columns? limit? />`, `state = {
@@ -353,7 +353,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.4-5 | an empty page; a 403 | "Nothing here yet."; the problem's title in `role="alert"` |
   | TC-2.4-6 | `listStateToSearch` then `listStateFromSearch` | the same state |
 
-- [ ] 2.5 The detail and the delete ([D-8](design.md#d-8)). Files: `rp_react/detail.tsx`;
+- [x] 2.5 The detail and the delete ([D-8](design.md#d-8)). Files: `rp_react/detail.tsx`;
   `layer-tests/detail.test.tsx`. Test first: TC-2.5-1 red.
 
   Spec. `<ResourceDetail className id onOpen onEdit onDeleted />`. Ungrouped fields first, then each
@@ -560,7 +560,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

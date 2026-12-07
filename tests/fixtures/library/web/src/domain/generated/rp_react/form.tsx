@@ -165,12 +165,13 @@ const REFUSALS: Refusal[] = [
   { applies: () => true, text: (problem) => problem?.title ?? SILENT },
 ];
 
-interface Refused {
+export interface Refused {
   text: string;
   conflict: boolean;
 }
 
-function refusalOf(error: unknown): Refused {
+/** How a failed write reads to the user (shared with the detail's delete). */
+export function refusalOf(error: unknown): Refused {
   const status = error instanceof ApiError ? error.status : 0;
   const problem = error instanceof ApiError ? error.problem : undefined;
   const row = REFUSALS.find((candidate) => candidate.applies(status, problem?.type ?? "")) as Refusal;

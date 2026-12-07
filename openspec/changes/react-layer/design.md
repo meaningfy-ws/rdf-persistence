@@ -413,3 +413,23 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     id the IRI shows as text.
   - **Impact:** the templates are globbed by `react_files()` (LOW, one caller), so stage 2 edits no
     Python symbol but adds `tests/generator/unit/test_react_hint_tables.py`.
+- **DD-6 Stage 2's choices the PLAN left open** (lead, 2026-12-07; the developer may overrule any):
+  - **401:** the hooks return the `problem` and call `onUnauthorised` once; each component shows
+    the alert, the provider renders nothing of its own.
+  - **Hint tables** (`fields.tsx`): editors `numberField` → `decimal`; `subClass`, `autoComplete`,
+    `instancesSelect` → `reference`; `blankNode`, `details` → `part`. Viewers `valueTable` →
+    `other`; `html` → `multiline`. TC-2.2-6's negative case is proven by parametrized rows, not by a
+    temporary edit.
+  - **Datetime:** a value with `Z` or an offset is shown in the local `datetime-local` input and
+    sent back unchanged when not edited; an edited value is sent as the input gives it, with no
+    zone (valid `xsd:dateTime`). A reference chip shows the id until a pick.
+  - **Hook returns:** `useResource` reads nothing without an `id` (a create form); `useReplace`
+    gives the new version from `ETag`; `submit` resolves to `{created}` or `{saved}`.
+  - **List state in the URL:** `listStateToSearch` writes `f.<name>=<value>` per filter and `c` once
+    per cursor, oldest first (the last is the page shown); a filter with no matching field is a
+    text input; an unchecked boolean filter is not sent.
+  - **Detail:** a `part` shows "<count>: <labels>", each label its `label` else the last segment of
+    its `@id`; the delete dialog's buttons are "Confirm" and "Cancel"; the detail reuses the form's
+    `refusalOf` and the list's `asText` and `referenceId`.
+  - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
+    worktree; they read and edit by absolute worktree paths.
