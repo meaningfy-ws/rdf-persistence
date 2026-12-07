@@ -55,8 +55,10 @@ _SUMMARY = (
     "UNION { { %(page)s } "
     "GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root } "
     "FILTER (?graph NOT IN ($hidden)) "
-    "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } } } } } ORDER BY $order"
+    "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } }$stamps } } } ORDER BY $order"
 )
+# The stamps of the page roots' graphs, about the graph itself (`_tracking_triples`); rendered only when asked.
+_STAMPS = " UNION { ?graph ?p ?o VALUES ?p { %s } }"
 # The keyed roots of a body page, the size of the whole listing and, past a position, the matches up to
 # it (each one row with no root); the graphs are read after it (`_GRAPHS_OF`).
 _BODY_PAGE = (
@@ -214,8 +216,12 @@ class SparqlCatalogue:
 
     def _summary_query(self, plan: ListPlan) -> str:
         """The keyset query of a summary page: one root more than ``plan.limit``, past ``plan.after``."""
+        stamps = join(term(URIRef(p)) for p in plan.summary_stamps or [])
         return self._keyset_query(
-            _SUMMARY, plan, summary=join(term(URIRef(p)) for p in plan.summary_predicates or [])
+            _SUMMARY,
+            plan,
+            summary=join(term(URIRef(p)) for p in plan.summary_predicates or []),
+            stamps=SparqlTerm(_STAMPS % stamps if plan.summary_stamps else ""),
         )
 
     def _keyset_query(self, template: str, plan: ListPlan, **extra: SparqlTerm) -> str:

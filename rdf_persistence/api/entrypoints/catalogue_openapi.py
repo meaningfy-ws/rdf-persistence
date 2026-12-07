@@ -23,6 +23,7 @@ from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
 from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
+from rdf_persistence.persistence.services.list_request import STAMPS
 from rdf_persistence.schema.services.schema_structure import (
     family_kinds,
     family_listable_slots,
@@ -131,6 +132,8 @@ def summary_schema(
     for name in sorted(family_listable_slots(view, cls)):
         kind = next((k for k in kinds if name in listable_slots(view, k)), cls)
         properties.setdefault(name, _property(raw, kind.name, name))
+    for stamp in STAMPS:  # shown on request, unless a slot has the name (DEC-3)
+        properties.setdefault(stamp, {"type": "string", "format": "date-time"})
     return {"type": "object", "properties": properties, "required": _REQUIRED}
 
 

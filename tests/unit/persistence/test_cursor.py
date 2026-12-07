@@ -22,6 +22,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
 )
+from rdf_persistence.schema.services import vocabulary as v
 
 pytestmark = pytest.mark.spec("rp-service-api", "A listing pages by cursor")
 
@@ -151,6 +152,29 @@ def test_the_fingerprint_tells_a_stamp_sort_from_a_slot_sort_of_the_same_predica
     assert fingerprint(plan_of(sort_by=ISBN, sort_on_graph=False)) == "1300d6567581f05d", (
         "false is as unset"
     )
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_the_fingerprint_holds_the_stamps_a_summary_shows_only_when_it_shows_some() -> None:
+    created, modified = str(v.CREATED), str(v.MODIFIED)
+    none, one, both = (
+        plan_of(),
+        plan_of(summary_stamps=[created]),
+        plan_of(summary_stamps=[modified, created]),
+    )
+    assert fingerprint(one) != fingerprint(none), "another fields is another listing"
+    assert fingerprint(both) != fingerprint(one), "two stamps are not one"
+    assert fingerprint(both) == fingerprint(plan_of(summary_stamps=[created, modified])), (
+        "the order of the stamps does not matter"
+    )
+    assert fingerprint(none) == "b47b4b39756494b9", (
+        "no stamp is as before: a given cursor stays valid"
+    )
+    assert fingerprint(plan_of(summary_stamps=[])) == fingerprint(none), "empty is as unset"
+    with pytest.raises(BadQuery, match="another listing"):
+        position_after(next_cursor(one, KeysetPosition(after_root=ROOT)), none)
 
 
 def any_of_condition(*values: str) -> Condition:

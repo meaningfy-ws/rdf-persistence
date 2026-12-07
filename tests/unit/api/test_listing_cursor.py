@@ -79,6 +79,27 @@ class TestListingCursor:
         assert sorted(walked) == sorted(IRI_ORDER), "every book, none twice"
 
     @pytest.mark.spec(
+        "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+    )
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "fields=&sort=-created&limit=2",
+            "sort=-created&limit=2",
+            "fields=created&sort=-created&limit=2",
+        ],
+        ids=["summary", "full-body", "summary-with-the-stamp"],
+    )
+    async def test_a_cursor_walk_by_the_creation_time_holds_every_book_once_newest_first(
+        self, shelf: Shelf, query: str
+    ) -> None:  # TC-6: by cursor
+        pages, walked = await self.labels_by_cursor(shelf, query)
+        assert [len(p.items) for p in pages] == [2, 2, 1], "b5, b4; b3, b2; b1"
+        assert walked == ["Beloved", "Candide", "Ulysses", "Emma", "Dune"], (
+            "newest first, none repeated or skipped"
+        )
+
+    @pytest.mark.spec(
         "rp-service-api", "A listing pages by cursor", "a full-body listing has no cursor"
     )
     async def test_the_last_page_of_a_full_body_listing_carries_no_cursor(
@@ -172,6 +193,7 @@ class TestListingCursor:
             "fields=&cursor=abc",
             "fields=&genre=nonfiction&cursor={cursor}",
             "fields=isbn&cursor={cursor}",
+            "fields=created&cursor={cursor}",
             "fields=&sort=label&cursor={cursor}",
             "limit=2&genre=nonfiction&cursor={full}",
         ],
@@ -180,6 +202,7 @@ class TestListingCursor:
             "made-up",
             "other-filter",
             "other-fields",
+            "other-stamps",
             "other-sort",
             "full-body-other-filter",
         ],

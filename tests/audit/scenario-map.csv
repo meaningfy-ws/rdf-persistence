@@ -2804,6 +2804,7 @@ tests/unit/api/test_library_app.py::test_the_apps_post_writes_the_record_through
 tests/unit/api/test_library_app.py::test_the_bytes_are_kept_under_the_id_of_the_scan_and_read_back,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",round trip,medium,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_of_the_other_kind_of_listing_is_a_bad_query,scenario,rp-service-api,A listing pages by cursor,a cursor of the other kind of listing,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_the_listing_cannot_take_is_a_bad_query,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_by_the_creation_time_holds_every_book_once_newest_first,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_sorted_by_a_slot_holds_every_book_once_in_the_pages_order,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,medium,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_cursor_serves_the_json_ld_page_too,scenario,rp-service-api,A listing pages by cursor,a cursor on a full-body listing,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_walk_sorted_by_a_slot_holds_every_book_once_in_the_pages_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
@@ -2818,6 +2819,7 @@ tests/unit/api/test_listing_page_schema.py::test_no_listing_page_refers_to_page,
 tests/unit/api/test_listing_page_schema.py::test_page_keeps_its_fields,requirement,rp-typescript-client,Listings are read page by page,,medium,marker
 tests/unit/api/test_listing_routes.py::test_a_book_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_listing_routes.py::test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted,scenario,rp-service-api,A listing filters through references,a hidden referenced aggregate,high,marker
+tests/unit/api/test_listing_routes.py::test_a_changed_book_is_last_changed_first_and_a_never_changed_one_sorts_by_its_creation,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_listing_routes.py::test_a_contains_filter_lists_the_books_whose_text_holds_it,scenario,rp-service-api,Listings filter by a case-insensitive substring,a substring in any case,high,marker
 tests/unit/api/test_listing_routes.py::test_a_contains_filter_lists_the_books_whose_text_holds_it,scenario,rp-service-api,Listings filter by a case-insensitive substring,combined filters,high,marker
 tests/unit/api/test_listing_routes.py::test_a_contains_filter_that_cannot_hold_is_a_bad_query,scenario,rp-service-api,Listings filter by a case-insensitive substring,a non-string slot,high,marker
@@ -2839,6 +2841,7 @@ tests/unit/api/test_listing_routes.py::test_an_offset_beyond_the_largest_whole_n
 tests/unit/api/test_listing_routes.py::test_the_tenant_listing_is_paged_by_iri_like_any_other,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes.py::test_the_tenant_listing_still_refuses_a_contains_filter,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker
 tests/unit/api/test_listing_routes.py::test_the_tenant_listing_still_refuses_a_contains_filter,scenario,rp-service-api,A caller lists the tenants it may read,a filter or a sort is refused,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_bad_or_too_many_values_of_one_filter_are_a_400_and_fifty_are_not,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_bad_query_is_a_400_problem_and_changes_nothing,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_global_reader_lists_the_books_of_any_tenant,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_hostile_filter_value_is_just_a_value,requirement,rp-aggregate-store,SPARQL is never built by concatenating input,,medium,marker
@@ -2847,11 +2850,16 @@ tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_listing_
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_listing_without_a_token_is_a_401,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_page_holds_the_third_and_fourth_books_by_iri_with_the_total,scenario,rp-service-api,Listings are filtered and paged,a page of books,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_reader_lists_and_an_outsider_does_not_see_the_tenant,requirement,rp-access,Tenants without a grant stay hidden,,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_repeated_filter_matches_any_of_its_values_and_counts_once,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_stream_sorts_by_the_creation_time_too,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_a_summary_shows_created_in_creation_order_and_no_modified,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_an_item_is_what_a_read_of_the_same_book_returns,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_an_offset_past_the_end_is_an_empty_page_that_still_counts,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_every_listing_sorts_by_the_creation_time_newest_or_oldest_first,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_filters_and_a_sort_key_select_and_order_the_page,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_json_items_come_without_context_and_the_link_header_leads_to_it,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_json_ld_items_carry_their_context,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
+tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_stamps_are_no_filter_and_a_full_listing_carries_none,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant_listing_takes_only_limit_and_offset,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant_listing_takes_only_limit_and_offset,scenario,rp-service-api,A caller lists the tenants it may read,a filter or a sort is refused,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_total_of_a_filtered_listing_counts_the_matches_only,requirement,rp-service-api,Listings are filtered and paged,,high,marker
@@ -2943,6 +2951,7 @@ tests/unit/api/test_openapi.py::test_a_route_without_subclasses_names_its_class_
 tests/unit/api/test_openapi.py::test_a_write_that_a_unique_key_can_refuse_lists_the_key_conflict,requirement,rp-service-api,A key clash is a problem of its own type,,high,marker
 tests/unit/api/test_openapi.py::test_an_aggregate_listing_describes_its_path_filters_and_no_other_operation_does,requirement,rp-service-api,A listing filters through references,,high,marker
 tests/unit/api/test_openapi.py::test_an_application_class_has_no_path_and_no_component,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
+tests/unit/api/test_openapi.py::test_an_equality_filter_is_repeatable_and_says_any_of_its_values_matches,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/api/test_openapi.py::test_an_equality_filter_on_an_iri_says_a_compact_iri_is_read_in_full,scenario,rp-service-api,A listing filter reads a compact IRI as a body does,the filter's documentation,high,marker
 tests/unit/api/test_openapi.py::test_an_update_carries_its_expected_version_in_if_match,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_every_aggregate_listing_refers_to_the_shared_id_fields_and_cursor_parameters,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
@@ -2978,6 +2987,7 @@ tests/unit/api/test_openapi.py::test_the_events_route_documents_each_event_as_ev
 tests/unit/api/test_openapi.py::test_the_filters_of_a_book_are_typed_by_the_schema,scenario,rp-service-api,Listing filters type their values inline,a multivalued slot's filter,high,marker
 tests/unit/api/test_openapi.py::test_the_history_operation_pages_the_transition_records_of_a_book_only,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_openapi.py::test_the_iri_of_a_document_is_read_only,requirement,rp-service-api,The contract is published,,high,marker
+tests/unit/api/test_openapi.py::test_the_listing_offers_the_four_stamp_sort_keys_and_the_summary_shows_two_date_times,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_openapi.py::test_the_lookup_takes_text_type_and_limit_and_answers_items_as_json_only,scenario,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",the lookup in the document,high,marker
 tests/unit/api/test_openapi.py::test_the_magazines_bodies_answers_and_items_are_any_of_the_family,scenario,rp-service-api,A route serves its class's subclasses as themselves,the OpenAPI lists the family,high,marker
 tests/unit/api/test_openapi.py::test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot,scenario,rp-service-api,A route serves its class's subclasses as themselves,the OpenAPI lists the family,high,marker
@@ -3426,11 +3436,13 @@ tests/unit/api/test_summaries.py::test_a_page_is_framed_once_and_keeps_the_order
 tests/unit/api/test_summaries.py::test_a_subclass_listed_by_its_parent_is_summarised_as_the_subclass_at_the_parents_path,scenario,rp-catalogue,A summary carries an aggregate's identity and its summary slots,a subclass listed by its parent,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_carries_the_slots_its_class_marks_that_hold_a_value_and_the_caller_reads,scenario,rp-catalogue,A summary carries an aggregate's identity and its summary slots,a summary slot without a value,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_carries_the_slots_its_class_marks_that_hold_a_value_and_the_caller_reads,scenario,rp-catalogue,A summary carries an aggregate's identity and its summary slots,marked summary slots,high,marker
+tests/unit/api/test_summaries.py::test_a_summary_shows_the_stamps_asked_and_held_as_date_times,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_sort_names_a_slot_the_caller_reads,requirement,rp-service-api,A listing answers summaries on request,,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_value_equals_the_full_bodys_value,scenario,rp-catalogue,A summary value equals the full body's value,a compact IRI,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_value_equals_the_full_bodys_value,scenario,rp-catalogue,A summary value equals the full body's value,a language-tagged slot,high,marker
 tests/unit/api/test_summaries.py::test_a_summary_value_equals_the_full_bodys_value,scenario,rp-catalogue,A summary value equals the full body's value,a multivalued slot,high,marker
 tests/unit/api/test_summaries.py::test_fields_name_slots_the_listing_takes_and_the_caller_reads,requirement,rp-service-api,A listing answers summaries on request,,high,marker
+tests/unit/api/test_summaries.py::test_fields_naming_only_a_stamp_read_no_model_slot_beyond_the_label,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/api/test_summaries.py::test_fields_replace_the_default_slots,requirement,rp-catalogue,A summary carries an aggregate's identity and its summary slots,,medium,marker
 tests/unit/api/test_summaries.py::test_the_default_summary_of_a_book_is_its_identity_and_its_label,scenario,rp-catalogue,A summary carries an aggregate's identity and its summary slots,the default summary of a book,high,marker
 tests/unit/api/test_summaries.py::test_the_summary_predicates_are_those_of_the_label_and_the_summary_slots,requirement,rp-catalogue,A summary carries an aggregate's identity and its summary slots,,medium,marker
@@ -5430,6 +5442,7 @@ tests/unit/persistence/test_cursor.py::test_a_page_answered_without_its_count_is
 tests/unit/persistence/test_cursor.py::test_a_text_that_is_no_cursor_the_service_gave_is_refused,scenario,rp-service-api,A listing pages by cursor,a made-up cursor,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_changes_with_each_part_of_the_listing,scenario,rp-service-api,A listing pages by cursor,a cursor after the schema changed,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_cursor.py::test_the_fingerprint_holds_the_stamps_a_summary_shows_only_when_it_shows_some,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_is_sixteen_hex_digits_and_ignores_the_order_of_what_it_sorts,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_their_values,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_tells_a_stamp_sort_from_a_slot_sort_of_the_same_predicate,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker

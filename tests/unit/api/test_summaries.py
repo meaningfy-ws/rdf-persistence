@@ -6,15 +6,16 @@ from typing import Any
 
 import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
-from rdflib import RDF, SKOS, Graph, Literal, URIRef
+from rdflib import RDF, SKOS, XSD, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.summaries import checked_fields, checked_sort
+from rdf_persistence.api.services.summaries import checked_fields, checked_sort, stamps_asked
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services import jsonld
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, author_iri, book_iri
 
@@ -244,6 +245,7 @@ async def test_the_summary_predicates_are_those_of_the_label_and_the_summary_slo
         (["creator"], None, "creator"),
         (["isbn"], frozenset({"genre"}), "isbn"),
         (["type"], None, "type"),
+        (["isbn", "created", "modified"], frozenset({"isbn"}), None),
     ],
     ids=[
         "listable-slots",
@@ -255,6 +257,7 @@ async def test_the_summary_predicates_are_those_of_the_label_and_the_summary_slo
         "bookkeeping",
         "unreadable",
         "reserved-key",
+        "stamps",
     ],
 )
 def test_fields_name_slots_the_listing_takes_and_the_caller_reads(fields, readable, refused):  # D-8
@@ -298,3 +301,61 @@ def test_a_summary_sort_names_a_slot_the_caller_reads(sort, readable, refused): 
         return
     with pytest.raises(BadQuery, match=re.escape(refused)):
         checked_sort(view, view.get_class("Book"), sort, readable)
+
+
+CREATED_AT, MODIFIED_AT = "2026-12-01T10:00:00+00:00", "2026-12-02T11:30:00+00:00"
+
+
+def stamped(root: str, *stamps: tuple[URIRef, str]) -> Graph:
+    """The book at ``root`` as the Catalogue gives it for stamps: each ``(predicate, lexical form)`` on the root."""
+    graph = stored(root, "Book", label="Dune")
+    for predicate, text in stamps:
+        graph.add((URIRef(root), predicate, Literal(text, datatype=XSD.dateTime)))
+    return graph
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+@pytest.mark.parametrize(
+    ("held", "fields", "expected"),
+    [
+        (
+            [(v.CREATED, CREATED_AT), (v.MODIFIED, MODIFIED_AT)],
+            ["isbn", "created", "modified"],
+            {"created": CREATED_AT, "modified": MODIFIED_AT},
+        ),
+        ([(v.CREATED, CREATED_AT)], ["modified"], {}),
+        ([(v.CREATED, CREATED_AT)], ["created"], {"created": CREATED_AT}),
+        ([(v.CREATED, CREATED_AT), (v.MODIFIED, MODIFIED_AT)], ["isbn"], {}),
+        ([(v.CREATED, CREATED_AT), (v.MODIFIED, MODIFIED_AT)], None, {}),
+    ],
+    ids=["both-shown", "never-changed", "created-only", "not-asked", "default-summary"],
+)
+async def test_a_summary_shows_the_stamps_asked_and_held_as_date_times(
+    documents, held, fields, expected
+) -> None:  # TC-7: shown in summaries, never changed
+    root = book_iri(7)
+    graph = stamped(root, *held)
+    (item,) = await documents.summaries(
+        [(URIRef(root), graph)], VIEW.get_class("Book"), fields=fields
+    )
+    shown = {key: item[key] for key in ("created", "modified") if key in item}
+    assert shown == expected, "the stamps asked for and held, as xsd:dateTime lexical forms"
+    assert item["label"] == "Dune", "the identity and the label stay"
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_fields_naming_only_a_stamp_read_no_model_slot_beyond_the_label(documents) -> None:
+    cls = VIEW.get_class("Book")
+    assert documents.summary_predicates(cls, ["modified"]) == documents.summary_predicates(
+        cls, ["created", "modified"]
+    ), "a stamp is no slot: it adds no predicate"
+    assert documents.summary_predicates(cls, ["modified"]) == [str(SKOS.prefLabel)], (
+        "the label alone, not the class's default slots"
+    )
+    assert stamps_asked(VIEW, cls, ["created", "isbn", "created"]) == {"created": v.CREATED}, (
+        "a name once, a slot is no stamp"
+    )

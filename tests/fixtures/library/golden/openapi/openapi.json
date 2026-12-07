@@ -2844,20 +2844,30 @@
             }
           },
           {
-            "description": "Only the books whose assigned_to is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the books whose assigned_to is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "assigned_to",
             "in": "query"
           },
           {
-            "description": "Only the books whose authors is this value. May be repeated: all the values must be present.",
+            "description": "Only the books whose authors is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "authors",
             "in": "query"
@@ -2873,10 +2883,15 @@
             "in": "query"
           },
           {
-            "description": "Only the books whose description is this value.",
+            "description": "Only the books whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -2892,19 +2907,29 @@
             "in": "query"
           },
           {
-            "description": "Only the books whose genre is this value.",
+            "description": "Only the books whose genre is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "$ref": "#/components/schemas/Genre"
+              "items": {
+                "$ref": "#/components/schemas/Genre"
+              },
+              "type": "array"
             },
             "name": "genre",
             "in": "query"
           },
           {
-            "description": "Only the books whose isbn is this value.",
+            "description": "Only the books whose isbn is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "isbn",
             "in": "query"
@@ -2920,10 +2945,15 @@
             "in": "query"
           },
           {
-            "description": "Only the books whose label is this value.",
+            "description": "Only the books whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -2939,73 +2969,103 @@
             "in": "query"
           },
           {
-            "description": "Only the books whose published is this value.",
+            "description": "Only the books whose published is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "date",
-              "type": "string"
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "published",
             "in": "query"
           },
           {
-            "description": "Only the books whose sequel_of is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the books whose sequel_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "sequel_of",
             "in": "query"
           },
           {
-            "description": "Only the books whose shelf is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the books whose shelf is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "shelf",
             "in": "query"
           },
           {
-            "description": "Only the books whose titles is this value. May be repeated: all the values must be present.",
+            "description": "Only the books whose titles is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "@language": {
-                  "type": "string"
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
                 },
-                "@value": {
-                  "type": "string"
-                }
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
               },
-              "required": [
-                "@value",
-                "@language"
-              ],
-              "type": "object"
+              "type": "array"
             },
             "name": "titles",
             "in": "query"
           },
           {
-            "description": "Only the books whose workflow_status is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the books whose workflow_status is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "workflow_status",
             "in": "query"
           },
           {
-            "description": "Only the books whose written_by is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the books whose written_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "written_by",
             "in": "query"
@@ -3060,6 +3120,8 @@
                 "titles",
                 "workflow_status",
                 "written_by",
+                "created",
+                "modified",
                 "-id",
                 "-assigned_to",
                 "-authors",
@@ -3072,7 +3134,9 @@
                 "-shelf",
                 "-titles",
                 "-workflow_status",
-                "-written_by"
+                "-written_by",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -5242,10 +5306,15 @@
             }
           },
           {
-            "description": "Only the shelves whose description is this value.",
+            "description": "Only the shelves whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -5261,20 +5330,30 @@
             "in": "query"
           },
           {
-            "description": "Only the shelves whose has_part is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the shelves whose has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "has_part",
             "in": "query"
           },
           {
-            "description": "Only the shelves whose label is this value.",
+            "description": "Only the shelves whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -5290,10 +5369,15 @@
             "in": "query"
           },
           {
-            "description": "Only the shelves whose member_class is this value.",
+            "description": "Only the shelves whose member_class is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "member_class",
             "in": "query"
@@ -5309,10 +5393,15 @@
             "in": "query"
           },
           {
-            "description": "Only the shelves whose nests is this value.",
+            "description": "Only the shelves whose nests is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "boolean"
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
             },
             "name": "nests",
             "in": "query"
@@ -5360,12 +5449,16 @@
                 "label",
                 "member_class",
                 "nests",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-has_part",
                 "-label",
                 "-member_class",
-                "-nests"
+                "-nests",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -7266,10 +7359,15 @@
             }
           },
           {
-            "description": "Only the study-shelves whose description is this value.",
+            "description": "Only the study-shelves whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -7285,20 +7383,30 @@
             "in": "query"
           },
           {
-            "description": "Only the study-shelves whose has_part is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the study-shelves whose has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "has_part",
             "in": "query"
           },
           {
-            "description": "Only the study-shelves whose label is this value.",
+            "description": "Only the study-shelves whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -7314,10 +7422,15 @@
             "in": "query"
           },
           {
-            "description": "Only the study-shelves whose member_class is this value.",
+            "description": "Only the study-shelves whose member_class is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "member_class",
             "in": "query"
@@ -7333,10 +7446,15 @@
             "in": "query"
           },
           {
-            "description": "Only the study-shelves whose nests is this value.",
+            "description": "Only the study-shelves whose nests is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "boolean"
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
             },
             "name": "nests",
             "in": "query"
@@ -7384,12 +7502,16 @@
                 "label",
                 "member_class",
                 "nests",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-has_part",
                 "-label",
                 "-member_class",
-                "-nests"
+                "-nests",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -9233,10 +9355,15 @@
             }
           },
           {
-            "description": "Only the book-collections whose description is this value.",
+            "description": "Only the book-collections whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -9252,20 +9379,30 @@
             "in": "query"
           },
           {
-            "description": "Only the book-collections whose has_part is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the book-collections whose has_part is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "has_part",
             "in": "query"
           },
           {
-            "description": "Only the book-collections whose label is this value.",
+            "description": "Only the book-collections whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -9281,11 +9418,16 @@
             "in": "query"
           },
           {
-            "description": "Only the book-collections whose member_class is this value.",
+            "description": "Only the book-collections whose member_class is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "const": "Book",
-              "type": "string"
+              "items": {
+                "const": "Book",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "member_class",
             "in": "query"
@@ -9301,10 +9443,15 @@
             "in": "query"
           },
           {
-            "description": "Only the book-collections whose nests is this value.",
+            "description": "Only the book-collections whose nests is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "boolean"
+              "items": {
+                "type": "boolean"
+              },
+              "type": "array"
             },
             "name": "nests",
             "in": "query"
@@ -9352,12 +9499,16 @@
                 "label",
                 "member_class",
                 "nests",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-has_part",
                 "-label",
                 "-member_class",
-                "-nests"
+                "-nests",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -11201,10 +11352,15 @@
             }
           },
           {
-            "description": "Only the displays whose description is this value.",
+            "description": "Only the displays whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -11220,20 +11376,30 @@
             "in": "query"
           },
           {
-            "description": "Only the displays whose features is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the displays whose features is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "features",
             "in": "query"
           },
           {
-            "description": "Only the displays whose label is this value.",
+            "description": "Only the displays whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -11289,10 +11455,14 @@
                 "description",
                 "features",
                 "label",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-features",
-                "-label"
+                "-label",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -12907,10 +13077,15 @@
             }
           },
           {
-            "description": "Only the authors whose description is this value.",
+            "description": "Only the authors whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -12926,10 +13101,15 @@
             "in": "query"
           },
           {
-            "description": "Only the authors whose label is this value.",
+            "description": "Only the authors whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -12984,9 +13164,13 @@
                 "id",
                 "description",
                 "label",
+                "created",
+                "modified",
                 "-id",
                 "-description",
-                "-label"
+                "-label",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -14600,10 +14784,15 @@
             }
           },
           {
-            "description": "Only the magazines whose description is this value.",
+            "description": "Only the magazines whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -14619,10 +14808,15 @@
             "in": "query"
           },
           {
-            "description": "Only the magazines whose label is this value.",
+            "description": "Only the magazines whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -14638,10 +14832,15 @@
             "in": "query"
           },
           {
-            "description": "Only the magazines whose theme is this value.",
+            "description": "Only the magazines whose theme is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "theme",
             "in": "query"
@@ -14697,10 +14896,14 @@
                 "description",
                 "label",
                 "theme",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-label",
-                "-theme"
+                "-theme",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -16357,10 +16560,15 @@
             }
           },
           {
-            "description": "Only the pamphlets whose description is this value.",
+            "description": "Only the pamphlets whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -16376,10 +16584,15 @@
             "in": "query"
           },
           {
-            "description": "Only the pamphlets whose label is this value.",
+            "description": "Only the pamphlets whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -16434,9 +16647,13 @@
                 "id",
                 "description",
                 "label",
+                "created",
+                "modified",
                 "-id",
                 "-description",
-                "-label"
+                "-label",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -18050,10 +18267,15 @@
             }
           },
           {
-            "description": "Only the loans whose description is this value.",
+            "description": "Only the loans whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -18069,10 +18291,15 @@
             "in": "query"
           },
           {
-            "description": "Only the loans whose label is this value.",
+            "description": "Only the loans whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -18088,11 +18315,16 @@
             "in": "query"
           },
           {
-            "description": "Only the loans whose lends is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the loans whose lends is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "lends",
             "in": "query"
@@ -18138,10 +18370,14 @@
                 "description",
                 "label",
                 "lends",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-label",
-                "-lends"
+                "-lends",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -19756,32 +19992,42 @@
             }
           },
           {
-            "description": "Only the terms whose definition is this value.",
+            "description": "Only the terms whose definition is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "@language": {
-                  "type": "string"
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
                 },
-                "@value": {
-                  "type": "string"
-                }
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
               },
-              "required": [
-                "@value",
-                "@language"
-              ],
-              "type": "object"
+              "type": "array"
             },
             "name": "definition",
             "in": "query"
           },
           {
-            "description": "Only the terms whose description is this value.",
+            "description": "Only the terms whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -19797,10 +20043,15 @@
             "in": "query"
           },
           {
-            "description": "Only the terms whose label is this value.",
+            "description": "Only the terms whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -19816,23 +20067,28 @@
             "in": "query"
           },
           {
-            "description": "Only the terms whose term_labels is this value. May be repeated: all the values must be present.",
+            "description": "Only the terms whose term_labels is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "@language": {
-                  "type": "string"
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "@language": {
+                    "type": "string"
+                  },
+                  "@value": {
+                    "type": "string"
+                  }
                 },
-                "@value": {
-                  "type": "string"
-                }
+                "required": [
+                  "@value",
+                  "@language"
+                ],
+                "type": "object"
               },
-              "required": [
-                "@value",
-                "@language"
-              ],
-              "type": "object"
+              "type": "array"
             },
             "name": "term_labels",
             "in": "query"
@@ -19879,11 +20135,15 @@
                 "description",
                 "label",
                 "term_labels",
+                "created",
+                "modified",
                 "-id",
                 "-definition",
                 "-description",
                 "-label",
-                "-term_labels"
+                "-term_labels",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -21499,10 +21759,15 @@
             }
           },
           {
-            "description": "Only the reviews whose description is this value.",
+            "description": "Only the reviews whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -21518,20 +21783,30 @@
             "in": "query"
           },
           {
-            "description": "Only the reviews whose ended_at_time is this value.",
+            "description": "Only the reviews whose ended_at_time is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "date-time",
-              "type": "string"
+              "items": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "ended_at_time",
             "in": "query"
           },
           {
-            "description": "Only the reviews whose label is this value.",
+            "description": "Only the reviews whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -21547,21 +21822,31 @@
             "in": "query"
           },
           {
-            "description": "Only the reviews whose started_at_time is this value.",
+            "description": "Only the reviews whose started_at_time is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "date-time",
-              "type": "string"
+              "items": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "started_at_time",
             "in": "query"
           },
           {
-            "description": "Only the reviews whose was_associated_with is this value. May be repeated: all the values must be present. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the reviews whose was_associated_with is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "was_associated_with",
             "in": "query"
@@ -21609,12 +21894,16 @@
                 "label",
                 "started_at_time",
                 "was_associated_with",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-ended_at_time",
                 "-label",
                 "-started_at_time",
-                "-was_associated_with"
+                "-was_associated_with",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -23231,19 +23520,29 @@
             }
           },
           {
-            "description": "Only the scans whose byte_size is this value.",
+            "description": "Only the scans whose byte_size is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "integer"
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
             },
             "name": "byte_size",
             "in": "query"
           },
           {
-            "description": "Only the scans whose description is this value.",
+            "description": "Only the scans whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -23259,10 +23558,15 @@
             "in": "query"
           },
           {
-            "description": "Only the scans whose file_name is this value.",
+            "description": "Only the scans whose file_name is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "file_name",
             "in": "query"
@@ -23278,10 +23582,15 @@
             "in": "query"
           },
           {
-            "description": "Only the scans whose label is this value.",
+            "description": "Only the scans whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -23297,10 +23606,15 @@
             "in": "query"
           },
           {
-            "description": "Only the scans whose media_type is this value.",
+            "description": "Only the scans whose media_type is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "media_type",
             "in": "query"
@@ -23316,21 +23630,31 @@
             "in": "query"
           },
           {
-            "description": "Only the scans whose scan_of is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the scans whose scan_of is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "scan_of",
             "in": "query"
           },
           {
-            "description": "Only the scans whose sha256 is this value.",
+            "description": "Only the scans whose sha256 is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "pattern": "^[0-9a-f]{64}$",
-              "type": "string"
+              "items": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "sha256",
             "in": "query"
@@ -23346,21 +23670,31 @@
             "in": "query"
           },
           {
-            "description": "Only the scans whose uploaded is this value.",
+            "description": "Only the scans whose uploaded is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "date-time",
-              "type": "string"
+              "items": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "uploaded",
             "in": "query"
           },
           {
-            "description": "Only the scans whose uploaded_by is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the scans whose uploaded_by is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "uploaded_by",
             "in": "query"
@@ -23412,6 +23746,8 @@
                 "sha256",
                 "uploaded",
                 "uploaded_by",
+                "created",
+                "modified",
                 "-id",
                 "-byte_size",
                 "-description",
@@ -23421,7 +23757,9 @@
                 "-scan_of",
                 "-sha256",
                 "-uploaded",
-                "-uploaded_by"
+                "-uploaded_by",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -25220,20 +25558,30 @@
             }
           },
           {
-            "description": "Only the audits whose cites_finding is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the audits whose cites_finding is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "cites_finding",
             "in": "query"
           },
           {
-            "description": "Only the audits whose description is this value.",
+            "description": "Only the audits whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -25249,10 +25597,15 @@
             "in": "query"
           },
           {
-            "description": "Only the audits whose label is this value.",
+            "description": "Only the audits whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -25308,10 +25661,14 @@
                 "cites_finding",
                 "description",
                 "label",
+                "created",
+                "modified",
                 "-id",
                 "-cites_finding",
                 "-description",
-                "-label"
+                "-label",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -26936,10 +27293,15 @@
             }
           },
           {
-            "description": "Only the audit-results whose description is this value.",
+            "description": "Only the audit-results whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -26955,10 +27317,15 @@
             "in": "query"
           },
           {
-            "description": "Only the audit-results whose label is this value.",
+            "description": "Only the audit-results whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -26974,11 +27341,16 @@
             "in": "query"
           },
           {
-            "description": "Only the audit-results whose of_audit is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the audit-results whose of_audit is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "of_audit",
             "in": "query"
@@ -27024,10 +27396,14 @@
                 "description",
                 "label",
                 "of_audit",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-label",
-                "-of_audit"
+                "-of_audit",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -28652,10 +29028,15 @@
             }
           },
           {
-            "description": "Only the audit-findings whose description is this value.",
+            "description": "Only the audit-findings whose description is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "description",
             "in": "query"
@@ -28671,10 +29052,15 @@
             "in": "query"
           },
           {
-            "description": "Only the audit-findings whose label is this value.",
+            "description": "Only the audit-findings whose label is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "string"
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "label",
             "in": "query"
@@ -28690,11 +29076,16 @@
             "in": "query"
           },
           {
-            "description": "Only the audit-findings whose of_result is this value. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "description": "Only the audit-findings whose of_result is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "format": "uri",
-              "type": "string"
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
             },
             "name": "of_result",
             "in": "query"
@@ -28740,10 +29131,14 @@
                 "description",
                 "label",
                 "of_result",
+                "created",
+                "modified",
                 "-id",
                 "-description",
                 "-label",
-                "-of_result"
+                "-of_result",
+                "-created",
+                "-modified"
               ]
             },
             "name": "sort",
@@ -30589,6 +30984,14 @@
           "of_result": {
             "type": "string",
             "format": "uri"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -30713,6 +31116,14 @@
           "of_audit": {
             "type": "string",
             "format": "uri"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -30801,6 +31212,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -30914,6 +31333,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -31186,6 +31613,14 @@
           },
           "nests": {
             "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -31344,6 +31779,14 @@
           "written_by": {
             "type": "string",
             "format": "uri"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -32018,6 +32461,14 @@
               "format": "uri"
             },
             "type": "array"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -32090,6 +32541,13 @@
           "absent": {
             "type": "boolean",
             "description": "Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter's value is then empty and unread."
+          },
+          "any_of": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The values of the slot the filter accepts, as the text the caller sent; an aggregate matches when it holds any of them (listing-queries D-1)."
           },
           "contains": {
             "type": "boolean",
@@ -32542,6 +33000,14 @@
           "lends": {
             "type": "string",
             "format": "uri"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -32717,6 +33183,14 @@
           },
           "theme": {
             "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -33194,6 +33668,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -33707,6 +34189,14 @@
               "format": "uri"
             },
             "type": "array"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -33904,6 +34394,14 @@
           "uploaded_by": {
             "type": "string",
             "format": "uri"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -34073,6 +34571,14 @@
           },
           "nests": {
             "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -34428,6 +34934,14 @@
           },
           "nests": {
             "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",
@@ -34721,6 +35235,14 @@
               ]
             },
             "type": "array"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object",

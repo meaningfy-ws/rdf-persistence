@@ -147,6 +147,7 @@ def fingerprint(plan: ListPlan) -> str:
         **({"sort_on_graph": True} if plan.sort_on_graph else {}),
         "projection": ListProjection(plan.projection).value if plan.projection else None,
         "summary_predicates": _sorted(plan.summary_predicates),
+        **({"summary_stamps": _sorted(plan.summary_stamps)} if plan.summary_stamps else {}),
     }
     text = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:FINGERPRINT_DIGITS]

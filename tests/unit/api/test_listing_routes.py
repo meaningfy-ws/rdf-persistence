@@ -342,6 +342,32 @@ async def test_an_offset_beyond_the_largest_whole_number_a_page_can_start_at_is_
     assert_problem(await dunes.page_of("offset=9223372036854775758"), 400, PROBLEM_BAD_QUERY_SLUG)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+@pytest.mark.parametrize("kind", ["", "fields=&"], ids=["full", "summary"])
+async def test_a_changed_book_is_last_changed_first_and_a_never_changed_one_sorts_by_its_creation(
+    shelf: Shelf, kind: str
+) -> None:  # TC-6: last changed first
+    dune = shelf.books["Dune"]
+    path = dune.replace(shelf.tenant_iri, shelf.tenant)
+    etag = (await shelf.http.get(path, headers=shelf.headers())).headers["etag"]
+    body = {**DUNE_BODY, "label": "Dune", "genre": "nonfiction"}
+    replaced = await shelf.http.put(path, json=body, headers={**shelf.headers(), "If-Match": etag})
+    assert replaced.status_code == 200, replaced.text
+    assert await shelf.labels(f"{kind}sort=-modified") == [
+        "Dune",
+        "Beloved",
+        "Candide",
+        "Ulysses",
+        "Emma",
+    ], "the changed book first, then the others by their creation, newest first"
+    shown = (await shelf.page_of("fields=created,modified&sort=modified")).json()["items"]
+    assert [i["label"] for i in shown][-1] == "Dune", "last changed sorts last, ascending"
+    assert "modified" in shown[-1], "the changed book shows when"
+    assert not any("modified" in i for i in shown[:-1]), "the others were never changed"
+
+
 # TC-09e
 @pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 @pytest.mark.spec(

@@ -53,7 +53,7 @@ test("a filtered listing is one page of the matches", async () => {
   const sizes: number[] = [];
   for await (const items of pages((cursor) =>
     owner.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { limit: 10, cursor, genre: "fiction" } },
+      params: { path: { t }, query: { limit: 10, cursor, genre: ["fiction"] } },
     }),
   )) {
     sizes.push(items.length);

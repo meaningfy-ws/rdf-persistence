@@ -23,7 +23,11 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import VARY, accepted_among
 from rdf_persistence.api.entrypoints.responses import page_response
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT
-from rdf_persistence.api.services.summaries import checked_fields, checked_sort
+from rdf_persistence.api.services.summaries import (
+    checked_fields,
+    checked_sort,
+    stamps_asked,
+)
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import BadQuery
@@ -87,9 +91,11 @@ class _SummaryRead:
         self.readable = kit.policy.readable_slots(caller, access, cls)
         checked_sort(kit.view, cls, asked.sort, self.readable)
         self.shown = checked_fields(kit.view, cls, asked.fields or [], self.readable) or None
+        stamps = stamps_asked(kit.view, cls, self.shown)
         self.plan = plan.replaced(
             projection=ListProjection.SUMMARY,
             summary_predicates=kit.documents.summary_predicates(cls, self.shown, self.readable),
+            summary_stamps=sorted(str(p) for p in stamps.values()) or None,
         )
 
     async def page(self, plan: ListPlan) -> CataloguePage:

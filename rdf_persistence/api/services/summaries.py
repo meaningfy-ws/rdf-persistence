@@ -10,10 +10,10 @@ from typing import Any
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import URIRef
+from rdflib import Graph, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
-from rdf_persistence.persistence.services.list_request import DESCENDING
+from rdf_persistence.persistence.services.list_request import DESCENDING, STAMPS
 from rdf_persistence.schema.services.schema_structure import (
     family_listable_slots,
     json_name,
@@ -57,9 +57,23 @@ def checked_fields(
     listable = family_listable_slots(view, cls)
     for name in fields:
         slot = listable.get(name)
+        if slot is None and name in STAMPS:  # a graph stamp, when no slot has the name (DEC-3)
+            continue
         if slot is None or not _readable(slot, readable) or (name in IDENTITY and name != LABEL):
             raise BadQuery(f"fields: {name!r} is not a slot this listing can show")
     return fields
+
+
+def stamps_asked(
+    view: SchemaView, cls: ClassDefinition, fields: Iterable[str] | None
+) -> dict[str, URIRef]:
+    """The graph stamps ``fields`` names, by key: ``created`` and ``modified`` when no listable slot of ``cls`` has the name."""
+    listable = family_listable_slots(view, cls)
+    return {
+        name: URIRef(STAMPS[name])
+        for name in dict.fromkeys(fields or [])
+        if name in STAMPS and name not in listable
+    }
 
 
 def checked_sort(
@@ -159,3 +173,9 @@ def item_of(
     }
     item.update({key: held[source] for key, source in keys.items() if source in held})
     return item
+
+
+def stamp_values(graph: Graph, root: URIRef, asked: dict[str, URIRef]) -> dict[str, str]:
+    """The ``xsd:dateTime`` lexical form of each asked stamp that the item's ``graph`` holds on ``root``; an absent one has no key."""
+    held = {key: graph.value(root, predicate) for key, predicate in asked.items()}
+    return {key: str(value) for key, value in held.items() if value is not None}

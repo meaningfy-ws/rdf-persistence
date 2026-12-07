@@ -523,11 +523,11 @@ def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
         for p in op["parameters"]
         if p["in"] == "query" and p["name"] not in LISTING_PARAMETERS
     }
-    assert params["genre"]["schema"] == {"$ref": f"{COMPONENT}Genre"}, (
-        "an enum filter points at the enum component"
+    assert params["genre"]["schema"] == {"type": "array", "items": {"$ref": f"{COMPONENT}Genre"}}, (
+        "an enum filter is repeatable, each value pointing at the enum component"
     )
-    assert params["authors"]["schema"] == {"type": "string"}, (
-        "a list-valued filter is typed as a string"
+    assert params["authors"]["schema"] == {"type": "array", "items": {"type": "string"}}, (
+        "a list-valued filter is repeatable, each value a string"
     )
     limit = params["limit"]["schema"]
     assert limit["type"] == "integer", "the limit parameter is an integer"
@@ -536,6 +536,44 @@ def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
     assert "-label" in params["sort"]["schema"]["enum"], "descending is the name with a minus sign"
     assert not {"creator", "chapters", "id"} & set(params), (
         "bookkeeping, parts and the id are not filters"
+    )
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.parametrize("name", ["label", "genre", "authors"])
+def test_an_equality_filter_is_repeatable_and_says_any_of_its_values_matches(
+    document, name: str
+) -> None:  # TC-3
+    op = operation(document, f"{TENANT}/books", "get")
+    parameter = next(p for p in op["parameters"] if p["name"] == name)
+    assert parameter["schema"]["type"] == "array", f"{name} is an array of values"
+    assert (parameter["style"], parameter["explode"]) == ("form", True), "each value its own name="
+    assert (
+        "May be repeated: an aggregate holding any of the values matches."
+        in (parameter["description"])
+    ), "the description says any of"
+    assert "all the values must be present" not in parameter["description"], "no longer all"
+
+
+@pytest.mark.spec(
+    "rp-service-api", "A listing sorts by an aggregate's creation and modification times"
+)
+def test_the_listing_offers_the_four_stamp_sort_keys_and_the_summary_shows_two_date_times(
+    document,
+) -> None:  # TC-6, TC-7
+    op = operation(document, f"{TENANT}/books", "get")
+    sort = next(p for p in op["parameters"] if p["name"] == "sort")
+    assert {"created", "-created", "modified", "-modified"} <= set(sort["schema"]["enum"]), (
+        "the sort enum offers the stamps"
+    )
+    item = document["components"]["schemas"]["BookSummary"]
+    for stamp in ("created", "modified"):
+        assert item["properties"][stamp] == {"type": "string", "format": "date-time"}, (
+            f"the summary item may show {stamp}"
+        )
+        assert stamp not in item["required"], f"{stamp} is optional"
+    assert not {"created", "modified"} & set(properties(document, "Book")), (
+        "a full document carries none"
     )
 
 

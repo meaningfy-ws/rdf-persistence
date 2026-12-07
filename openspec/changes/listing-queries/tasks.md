@@ -58,7 +58,7 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
   `listing_query.py` (`plan_terms` builds `sort_value`, `PAGE_BY_SLOT`, `items_of`),
   `keyset_query.py` (`KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
   TC-8 (`sort_on_graph`). Accept: they pass; `checked_sort` unchanged.
-- [ ] 1.4 Stamps in summaries, and the routes (api; D-2, DEC-3, DEC-4). Files:
+- [x] 1.4 Stamps in summaries, and the routes (api; D-2, DEC-3, DEC-4). Files:
   `api/services/summaries.py` (`checked_fields`, `item_of`, `item_keys`),
   `api/entrypoints/catalogue_routes.py` (`_SummaryRead`: `summary_stamps`),
   `sparql_catalogue.py` (`_SUMMARY`'s stamp branch), `cursor.py` (`summary_stamps`), the
@@ -102,7 +102,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 
