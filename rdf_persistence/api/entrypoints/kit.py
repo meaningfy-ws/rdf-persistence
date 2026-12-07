@@ -31,6 +31,7 @@ from rdf_persistence.api.entrypoints.caller_sessions import CallerSessions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LookupPage,
+    SearchPage,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit_access import KitAccess
@@ -464,6 +465,22 @@ class ServiceKit:
                 or a type is no path the service serves.
         """
         return await self._lookup.lookup(tenant, caller, text, types, limit)
+
+    async def search(
+        self,
+        tenant: str,
+        caller: VerifiedCaller,
+        text: str,
+        types: Sequence[str] | None = None,
+        *,
+        lang: str | None = None,
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+    ) -> SearchPage:
+        """The aggregates holding every word of ``text``, a page; see ``rdf_persistence.api.entrypoints.kit_lookup.KitLookup.search``."""
+        return await self._lookup.search(
+            tenant, caller, text, types, lang=lang, limit=limit, offset=offset
+        )
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object

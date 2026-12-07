@@ -23,6 +23,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
+from rdf_persistence.api.entrypoints.search_routes import add_search_route
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
@@ -188,6 +189,7 @@ def build_router(
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup())
+    add_search_route(router, kit, TenantOpenApi(kit.documents.tenant_root).search())
     stored_file = stored_file_class(kit.view)
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())

@@ -294,6 +294,7 @@ LAYOUT: tuple[Move, ...] = (
             "mcp_catalogue",  # mcp-surface D-6
             "mcp_calls",  # mcp-surface D-5
             "mcp_server",  # mcp-surface D-7
+            "search_routes",  # search D-6 (its fallback: catalogue_routes would pass 300)
         ),
     ),
 )

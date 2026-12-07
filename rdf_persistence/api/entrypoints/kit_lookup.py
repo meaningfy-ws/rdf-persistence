@@ -15,8 +15,10 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LookupItem,
     LookupPage,
+    SearchPage,
 )
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
+from rdf_persistence.api.services.search import Searches
 from rdf_persistence.iris.domain.layout import graph_iri
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
@@ -61,6 +63,52 @@ class KitLookup:
         async with kit.checked_session(caller, access) as session:
             items = await kit.lookups.find(session.catalogue, caller, access, text, types, limit)
         return LookupPage(items=[LookupItem.model_validate(item) for item in items])
+
+    @property
+    def searches(self) -> Searches:
+        """The search service over the kit's current rules (a test may swap them)."""
+        kit = self._kit
+        return Searches(kit.view, kit.lookups, kit.policy)
+
+    async def search(  # noqa: PLR0913 - the tenant, the caller, the text, the types and the three keyword options
+        self,
+        tenant: str,
+        caller: VerifiedCaller,
+        text: str,
+        types: Sequence[str] | None = None,
+        *,
+        lang: str | None = None,
+        limit: int = DEFAULT_LIMIT,
+        offset: int = 0,
+    ) -> SearchPage:
+        """The aggregates of the tenant holding every word of ``text``, best match first, a page of at most ``limit`` after ``offset`` (search D-6).
+
+        ``tenant`` is the tenant's id in a path and ``caller`` the verified caller. ``types`` are the
+        paths to look in (each with its family; none: every served path). The text is split on white
+        space into at most 8 distinct words; each is contained, ignoring case, in some search slot of
+        the aggregate, and with ``lang`` only values in that language (or a sub-tag) and untagged
+        ones are read. Aggregates a ``read`` Prohibition hides from the caller are left out before
+        paging, and nothing is counted: the page has ``next_offset`` when a further match follows.
+
+        Raises:
+            NotFound: The tenant is not a tenant, or not visible to the caller.
+            Forbidden: The caller may see the tenant but not read it.
+            BadQuery: The text is empty, white space only, over 200 characters or of more than 8
+                distinct words; ``limit`` is not between 1 and 200; ``offset`` is below 0 or
+                ``offset + limit`` is over 1,000; ``lang`` is no language tag; or a type is no path
+                the service serves.
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        kit = self._kit
+        access = await kit.gate.tenant_access(caller, tenant, Action.READ)
+        async with kit.checked_session(caller, access) as session:
+            items, next_offset = await self.searches.find(
+                session.catalogue, caller, access, text, types, lang, limit, offset
+            )
+        return SearchPage(
+            items=[LookupItem.model_validate(item) for item in items], next_offset=next_offset
+        )
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object

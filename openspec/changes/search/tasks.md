@@ -152,7 +152,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4.
 
 Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
-- [ ] 2.1 The kit and the route ([D-6](design.md#d-6); DEC-9, DEC-11). Layer: entrypoints.
+- [x] 2.1 The kit and the route ([D-6](design.md#d-6); DEC-9, DEC-11). Layer: entrypoints.
   Files: `api/entrypoints/kit.py` (`ServiceKit.search`, `ServiceKit.searches`),
   `api/entrypoints/catalogue_routes.py` (`add_search_route`, `SEARCH_ROUTE`, `_search_asked`, the
   page handler),

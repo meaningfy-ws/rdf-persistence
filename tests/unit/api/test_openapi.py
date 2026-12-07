@@ -98,6 +98,7 @@ ROUTES = [
     (f"{TENANT}/rp-events", "get", {200, 401, 403, 404, 503}),
     (f"{TENANT}/rp-transactions", "post", BATCH),
     (f"{TENANT}/rp-lookup", "get", {200, 400, 401, 403, 404, 406, 503}),
+    (f"{TENANT}/rp-search", "get", {200, 400, 401, 403, 404, 406, 503}),
     # the prefix registry's routes (tenant-prefix-registry D-5), answering its two kinds besides the write kinds
     (f"{TENANT}/rp-prefixes", "get", {200, 401, 403, 404, 503}),
     (f"{TENANT}/rp-prefixes", "post", {201, 401, 403, 404, 409, 413, 415, 422, 503}),
@@ -413,6 +414,30 @@ def test_the_lookup_takes_text_type_and_limit_and_answers_items_as_json_only(
         "id",
         "label",
     }, "an item holds its identity, its type, its path and its label"
+
+
+@pytest.mark.spec("rp-service-api", "The router serves a search across types")
+def test_the_search_takes_text_type_lang_limit_and_offset_and_answers_a_search_page_as_json_only(
+    document,
+) -> None:  # TC-2.1-8
+    search = operation(document, f"{TENANT}/rp-search", "get")
+    queries = {p["name"]: p for p in search["parameters"] if p["in"] == "query"}
+    assert set(queries) == {"text", "type", "lang", "limit", "offset"}, "the five parameters"
+    assert queries["text"]["required"] is True, "the text is required"
+    assert (queries["text"]["schema"]["minLength"], queries["text"]["schema"]["maxLength"]) == (
+        1,
+        200,
+    ), "the text is 1 to 200 characters"
+    assert queries["type"]["schema"]["type"] == "array", "the type may be repeated"
+    assert queries["lang"]["schema"]["type"] == "string", "the language is a tag"
+    limit, offset = queries["limit"]["schema"], queries["offset"]["schema"]
+    assert (limit["minimum"], limit["maximum"], limit["default"]) == (1, 200, 20), "limit 1..200"
+    assert (offset["minimum"], offset["default"]) == (0, 0), "offset from 0"
+    assert list(search["responses"]["200"]["content"]) == [JSON], "the search answers JSON only"
+    assert search["responses"]["200"]["content"][JSON]["schema"] == {
+        "$ref": f"{COMPONENT}SearchPage"
+    }, "the page is a SearchPage"
+    assert "total" not in document["components"]["schemas"]["SearchPage"]["properties"], "no total"
 
 
 @pytest.mark.spec(

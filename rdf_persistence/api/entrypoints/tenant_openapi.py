@@ -9,7 +9,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.api.entrypoints import problems
-from rdf_persistence.api.entrypoints.catalogue_openapi import lookup_media, lookup_parameters
+from rdf_persistence.api.entrypoints.catalogue_openapi import (
+    lookup_media,
+    lookup_parameters,
+    search_media,
+    search_parameters,
+)
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     LabelUpdate,
     TenantCreate,
@@ -155,6 +160,17 @@ class TenantOpenApi:
             (HTTPStatus.OK, found),
             (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
             parameters=lookup_parameters(),
+        )
+
+    def search(self) -> RouteDocs:
+        """The aggregates holding every word of a text, a page, as JSON only (search D-6)."""
+        found = success(search_media())
+        return route_options(
+            "Search aggregates across types by the words of a text",
+            self.TAG,
+            (HTTPStatus.OK, found),
+            (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            parameters=search_parameters(),
         )
 
     def transactions(self) -> RouteDocs:
