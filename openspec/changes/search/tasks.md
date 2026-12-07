@@ -253,6 +253,9 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   or answers every root of the types; only `Searches` refuses it today (DD-11 L3-W1).
 - [ ] The OpenAPI descriptions of `search_parameters` from `MAX_WORDS` and `SEARCH_WINDOW`, not
   literal 8 and 1,000. Why: they drift when a limit changes (DD-11 L4-W1).
+- [ ] A `search_query` case with a hostile `search_language` (`en") } #`), with the next query
+  change. Why: only the service's `LANG_TAG` is tested against it; the query layer should hold on
+  its own (DD-11 L1-S1).
 
 ## Roadmap
 
