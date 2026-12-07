@@ -230,3 +230,63 @@ def test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_
     params = sent("genre", *(f"g{n:02}" for n in range(MAX_VALUES + 1)))
     with pytest.raises(BadQuery, match="genre"):
         http_list_request(params, expand)
+
+
+HELD = "A listing filters by the collections that hold its aggregates"
+SHELF = f"{BASE}shelf"
+
+
+@pytest.mark.spec("rp-service-api", HELD, "deep alone")
+@pytest.mark.parametrize(
+    ("params", "reason"),
+    [
+        pytest.param([("held_by", SHELF), ("held_by", f"{BASE}b")], "held_by", id="held-by-twice"),
+        pytest.param(
+            [("not_held_by", SHELF), ("not_held_by", f"{BASE}b")],
+            "not_held_by",
+            id="not-held-by-twice",
+        ),
+        pytest.param(
+            [("held_by", SHELF), ("deep", "true"), ("deep", "false")], "deep", id="deep-twice"
+        ),
+        pytest.param([("held_by", "shelf")], "held_by", id="held-by-not-an-iri"),
+        pytest.param([("not_held_by", "")], "not_held_by", id="not-held-by-empty"),
+        pytest.param([("held_by", SHELF), ("deep", "yes")], "deep", id="deep-yes"),
+        pytest.param([("deep", "true")], "deep", id="deep-alone"),
+        pytest.param([("deep", "false")], "deep", id="deep-false-alone"),
+    ],
+)
+def test_the_membership_parameters_refuse_what_they_cannot_mean(params, reason) -> None:  # TC-9
+    with pytest.raises(BadQuery, match=reason):
+        http_list_request(params, expand)
+
+
+@pytest.mark.spec("rp-service-api", HELD)
+@pytest.mark.parametrize(
+    ("params", "held_by", "not_held_by", "held_deep"),
+    [
+        pytest.param([], None, None, None, id="none-asked"),
+        pytest.param([("held_by", "ex:shelf")], SHELF, None, None, id="held-by-compact-expanded"),
+        pytest.param([("not_held_by", SHELF)], None, SHELF, None, id="not-held-by-absolute"),
+        pytest.param([("held_by", SHELF), ("deep", "true")], SHELF, None, True, id="deep-true"),
+        pytest.param(
+            [("not_held_by", SHELF), ("deep", "false")], None, SHELF, False, id="deep-false"
+        ),
+        pytest.param(
+            [("held_by", SHELF), ("not_held_by", "ex:other")],
+            SHELF,
+            f"{BASE}other",
+            None,
+            id="both-together",
+        ),
+    ],
+)
+def test_the_membership_parameters_are_read_into_the_request(
+    params, held_by, not_held_by, held_deep
+) -> None:  # TC-9
+    request = http_list_request(params, expand)
+
+    assert request.held_by == held_by, "held_by is the expanded IRI, or unset"
+    assert request.not_held_by == not_held_by, "not_held_by is the expanded IRI, or unset"
+    assert request.held_deep == held_deep, "deep is a bool when sent, else unset"
+    assert not request.filters, "the membership names are not slot filters"

@@ -120,6 +120,9 @@ class ListRequest(ConfiguredBaseModel):
     iris: _Optional[list[str]] = _Field(default=None, title="IRIs", description="The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI.")
     fields: _Optional[list[str]] = _Field(default=None, title="Fields", description="The slots a summary listing shows. Absent means full bodies; an empty list means the class\u0027s default summary.")
     cursor: _Optional[str] = _Field(default=None, title="Cursor", description="The opaque position a summary listing resumes after, as an earlier page gave it.")
+    held_by: _Optional[str] = _Field(default=None, title="Held by", description="The IRI of the collection whose members a listing keeps, expanded; absent: no restriction (listing-queries D-3).")
+    not_held_by: _Optional[str] = _Field(default=None, title="Not held by", description="The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3).")
+    held_deep: _Optional[bool] = _Field(default=None, title="Held deep", description="Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3).")
 
 
 class Condition(ConfiguredBaseModel):
@@ -151,6 +154,11 @@ class ListPlan(ConfiguredBaseModel):
     sort_on_graph: _Optional[bool] = _Field(default=None, title="Plan sort on graph", description="Whether the listing is ordered by a stamp of the aggregate\u0027s graph rather than by a slot (listing-queries D-2).")
     summary_stamps: _Optional[list[str]] = _Field(default=None, title="Plan summary stamps", description="The IRIs of the stamp predicates a summary projection reads from the aggregate\u0027s graph (listing-queries D-2).")
     any_of: _Optional[list[Condition]] = _Field(default=None, title="Plan any of", description="The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7).")
+    held_by: _Optional[str] = _Field(default=None, title="Plan held by", description="The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3).")
+    not_held_by: _Optional[str] = _Field(default=None, title="Plan not held by", description="The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3).")
+    held_deep: _Optional[bool] = _Field(default=None, title="Plan held deep", description="Whether the membership filters count sub-collections, as the request gave it; fingerprinted (listing-queries D-3).")
+    held_iris: _Optional[list[str]] = _Field(default=None, title="Held IRIs", description="The IRIs of the aggregates the collection of held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).")
+    excluded_iris: _Optional[list[str]] = _Field(default=None, title="Excluded IRIs", description="The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).")
 
 
 class LookupRow(ConfiguredBaseModel):

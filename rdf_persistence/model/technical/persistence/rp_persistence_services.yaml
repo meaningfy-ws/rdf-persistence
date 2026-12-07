@@ -98,6 +98,9 @@ classes:
       - iris
       - fields
       - cursor
+      - held_by
+      - not_held_by
+      - held_deep
     slot_usage:
       limit:
         required: true
@@ -155,6 +158,11 @@ classes:
       - plan_sort_on_graph
       - plan_summary_stamps
       - plan_any_of
+      - plan_held_by
+      - plan_not_held_by
+      - plan_held_deep
+      - held_iris
+      - excluded_iris
     slot_usage:
       plan_class:
         required: true
@@ -409,6 +417,67 @@ slots:
     slot_uri: rp:planSummaryStamps
     alias: summary_stamps
     range: uri
+    multivalued: true
+  held_by:
+    title: Held by
+    description: >-
+      The IRI of the collection whose members a listing keeps, expanded; absent: no restriction
+      (listing-queries D-3).
+    slot_uri: rp:heldBy
+    range: string
+  not_held_by:
+    title: Not held by
+    description: >-
+      The IRI of the collection whose members a listing leaves out, expanded; absent: no
+      restriction (listing-queries D-3).
+    slot_uri: rp:notHeldBy
+    range: string
+  held_deep:
+    title: Held deep
+    description: >-
+      Whether the membership filters also count the members of sub-collections; absent: not asked,
+      read as false (listing-queries D-3).
+    slot_uri: rp:heldDeep
+    range: boolean
+  plan_held_by:
+    title: Plan held by
+    description: >-
+      The collection a listing keeps the members of, as the request gave it; fingerprinted
+      (listing-queries D-3).
+    slot_uri: rp:planHeldBy
+    alias: held_by
+    range: string
+  plan_not_held_by:
+    title: Plan not held by
+    description: >-
+      The collection a listing leaves the members of out, as the request gave it; fingerprinted
+      (listing-queries D-3).
+    slot_uri: rp:planNotHeldBy
+    alias: not_held_by
+    range: string
+  plan_held_deep:
+    title: Plan held deep
+    description: >-
+      Whether the membership filters count sub-collections, as the request gave it; fingerprinted
+      (listing-queries D-3).
+    slot_uri: rp:planHeldDeep
+    alias: held_deep
+    range: boolean
+  held_iris:
+    title: Held IRIs
+    description: >-
+      The IRIs of the aggregates the collection of held_by holds for the caller; set by the API
+      entrypoint, never fingerprinted (listing-queries D-3).
+    slot_uri: rp:heldIri
+    range: string
+    multivalued: true
+  excluded_iris:
+    title: Excluded IRIs
+    description: >-
+      The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API
+      entrypoint, never fingerprinted (listing-queries D-3).
+    slot_uri: rp:excludedIri
+    range: string
     multivalued: true
   filter_absent:
     title: Filter absent

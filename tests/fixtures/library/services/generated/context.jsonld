@@ -339,6 +339,10 @@
       "exact_text": {
          "@id": "oa:exact"
       },
+      "excluded_iris": {
+         "@container": "@set",
+         "@id": "rp:excludedIri"
+      },
       "expected_version": {
          "@id": "rp:expectedVersion"
       },
@@ -426,6 +430,16 @@
       },
       "head_version": {
          "@id": "rp:headVersion"
+      },
+      "held_by": {
+         "@id": "rp:planHeldBy"
+      },
+      "held_deep": {
+         "@id": "rp:planHeldDeep"
+      },
+      "held_iris": {
+         "@container": "@set",
+         "@id": "rp:heldIri"
       },
       "hidden": {
          "@type": "@id",
@@ -591,6 +605,9 @@
       },
       "next_offset": {
          "@id": "rp:nextOffset"
+      },
+      "not_held_by": {
+         "@id": "rp:planNotHeldBy"
       },
       "offset": {
          "@id": "rp:offset"

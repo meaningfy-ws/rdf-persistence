@@ -5774,6 +5774,8 @@ tests/unit/persistence/test_list_parameters.py::test_id_and_the_reserved_names_a
 tests/unit/persistence/test_list_parameters.py::test_id_is_read_as_the_iris_asked_for,requirement,rp-service-api,A listing takes any of several IRIs,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_more_than_fifty_distinct_values_of_one_parameter_is_a_bad_query_naming_it,scenario,rp-service-api,A listing filter takes any of several values of one slot,too many values,high,marker
 tests/unit/persistence/test_list_parameters.py::test_the_bound_of_distinct_values_is_one_for_ids_and_for_a_parameter,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
+tests/unit/persistence/test_list_parameters.py::test_the_membership_parameters_are_read_into_the_request,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
+tests/unit/persistence/test_list_parameters.py::test_the_membership_parameters_refuse_what_they_cannot_mean,scenario,rp-service-api,A listing filters by the collections that hold its aggregates,deep alone,high,marker
 tests/unit/persistence/test_list_parameters.py::test_what_id_cannot_mean_fields_twice_and_a_cursor_given_twice_or_with_an_offset_are_bad_queries,requirement,rp-service-api,A listing takes any of several IRIs,,high,marker
 tests/unit/persistence/test_listing.py::test_a_contains_filter_keeps_its_text_as_sent_in_the_plan,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker
 tests/unit/persistence/test_listing.py::test_a_contains_filter_that_cannot_be_planned_is_a_bad_query,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,marker

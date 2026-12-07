@@ -75,9 +75,10 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
 
 Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.0 Stage start (lead). Stage 1 merged; branch `feat/listing-queries-2`; `make reindex`;
-  GitNexus impact on `http_list_request`, `DocumentApi.listing`, `plan_terms`.
-- [ ] 2.1 The models and the parameters (lead; [D-3](design.md#d-3-held-by-a-collection-dec-5-to-dec-7),
+- [x] 2.0 Stage start (lead). Stage 1 merged; branch `feat/listing-queries-2`; `make reindex-graph`
+  (graph only suffices); GitNexus impact on `http_list_request`, `DocumentApi.listing`,
+  `plan_terms` (design § Anchors re-read at 2.0, D-8, D-9).
+- [x] 2.1 The models and the parameters (a builder, alone in the stage worktree, P-0063; [D-3](design.md#d-3-held-by-a-collection-dec-5-to-dec-7),
   DEC-5, DEC-7). `rp_persistence_services.yaml`: `held_by`, `not_held_by`, `held_deep` on
   `ListRequest`; `plan_held_by`, `plan_not_held_by`, `plan_held_deep`, `held_iris`,
   `excluded_iris` on `ListPlan`. `list_parameters.py`: the three reserved names and their
@@ -106,7 +107,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 

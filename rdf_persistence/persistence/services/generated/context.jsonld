@@ -83,6 +83,10 @@
       "descending": {
          "@id": "descending"
       },
+      "excluded_iris": {
+         "@container": "@set",
+         "@id": "excludedIri"
+      },
       "fields": {
          "@container": "@set",
          "@id": "field"
@@ -115,6 +119,16 @@
       },
       "head_version": {
          "@id": "headVersion"
+      },
+      "held_by": {
+         "@id": "planHeldBy"
+      },
+      "held_deep": {
+         "@id": "planHeldDeep"
+      },
+      "held_iris": {
+         "@container": "@set",
+         "@id": "heldIri"
       },
       "hidden_graphs": {
          "@type": "@id",
@@ -159,6 +173,9 @@
       },
       "next_cursor": {
          "@id": "nextCursor"
+      },
+      "not_held_by": {
+         "@id": "planNotHeldBy"
       },
       "offset": {
          "@id": "offset"
