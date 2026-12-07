@@ -255,12 +255,16 @@ document as before. How to write a class is in
 xref:howto/access.adoc#refuse-with-own-problem[Refuse with your own problem].
 
 *Listings.* A query takes `limit` (1 to 200, default 50), `offset` (default 0),
-`sort` (a slot name, descending with a leading `-`; by IRI when absent) and `?<slot>=<value>`
-equality filters. Filters are typed by the slot's range: an enum value is matched by its meaning
+`sort` (a slot name, or `created` or `modified`, the times the aggregate was first and last
+committed, read on its graph's stamps, with `created` standing in for a never-changed aggregate's
+`modified`; descending with a leading `-`; by IRI when absent) and `?<slot>=<value>` equality
+filters. An equality parameter sent more than once matches an aggregate holding any of its values
+(up to 50 distinct), kept in its own part of the plan so that a rule, `Session.find` and the commit
+guard, which need every value, never read it. Filters are typed by the slot's range: an enum value is matched by its meaning
 IRI, a reference by its IRI, anything else as a typed literal. The `id`, bookkeeping, `internal` and
 owned-part slots cannot be filtered on. A string-ranged slot also takes a contains filter,
 `?<slot>~=<text>` (`Session.find` takes `Contains(text=...)`): it matches the aggregates whose value
-holds the text, ignoring case. Filters combine with AND, paging and the total are unchanged, and an
+holds the text, ignoring case. Filters on different parameters combine with AND, paging and the total are unchanged, and an
 aggregate is listed once however many of its values match. A slot that is not a string, or an empty
 text, answers 400 `bad-query`. The text reaches SPARQL only as an escaped literal. One SPARQL `CONSTRUCT` per page counts the matches
 and selects the page. The query states, for each subject, the graph it found it in (`rp:listedIn`), and

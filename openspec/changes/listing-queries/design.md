@@ -108,7 +108,9 @@ B7 2.6 gave the full listing a keyset page and moved the keyset templates out of
 
 ## D-1 Any of several values (DEC-1, DEC-2)
 
-`list_request` groups equality filters by parameter name: a name whose distinct values are one
+(Where it happens is superseded by D-6 and D-7 in § Anchors: `http_list_request` groups, the plan
+keeps any-of conditions in `ListPlan.any_of`, `any_of_patterns` renders them, `condition_pairs`
+is unchanged. The rules below hold.) `list_request` groups equality filters by parameter name: a name whose distinct values are one
 gives a plain `Filter` as today (`genre=a&genre=a` included); more than one gives one `Filter`
 with `any_of` = the distinct values, sorted, and `value = any_of[0]` (new multivalued slot
 `filter_any_of`), so the same query in another order plans, and fingerprints, the same. More than
@@ -125,8 +127,8 @@ lexical forms; `reference` and `datatype` shared, since one slot types them all)
 inside the hop nesting `_path_patterns` already builds). `VALUES` joins on RDF term equality, as a
 single equality's triple pattern does (`IN` would compare values: `1` would match `1.0`); EXISTS
 keeps one row per root (the `label~=` precedent). The rule reader and the commit guard never get
-`any_of` (DEC-2); `condition_pairs` raises `ValueError` on a condition with `any_of`, so an AND
-reader can never use only its first value.
+`any_of` (DEC-2): by construction, since D-7 keeps any-of conditions out of `conditions`, so no
+`ValueError` guard in `condition_pairs` is needed (superseded).
 
 `fingerprint` includes `any_of` (already sorted).
 
@@ -137,7 +139,8 @@ beside `sort_keys`, which needs it; `listing.py` and `summaries.py` import it).
 
 - **Sort.** `Listings._sort`: a key whose name is a listable slot resolves as today (the slot wins,
   spec); else a name in `STAMPS` gives that predicate and `ListPlan.sort_on_graph = True` (new
-  boolean slot `plan_sort_on_graph`). `plan_terms` passes `sort_subject` (`?graph` or `?root`),
+  boolean slot `plan_sort_on_graph`). (Superseded by D-4: `plan_terms` builds one `sort_value`
+  term; no `sort_subject`.) `plan_terms` passes `sort_subject` (`?graph` or `?root`),
   used in `PAGE_BY_SLOT` and `_KEYED_BY_SLOT` (`GRAPH ?graph { $sort_subject $p_sort ?value }`).
   A create writes no `modified`, so a `modified` sort reads
   `OPTIONAL { ?graph <modified> ?m } OPTIONAL { ?graph <created> ?c } BIND (COALESCE(?m, ?c) AS ?value)`:
@@ -207,7 +210,7 @@ c; the caller may not read d.
 | Render `any_of` as `VALUES ?v` outside `EXISTS` | a root holding two values counts twice | `VALUES` inside `FILTER EXISTS` |
 | Render `any_of` with `FILTER IN` | value equality: `1` matches `1.0`, unlike one equality | `VALUES` (term equality) |
 | Build an `Authorised` by hand for `held_by` | the collaboration trusts it unchecked | `Gate.authorised` then `kit.authorise` |
-| Read the stamps on `?root` | they are about the graph IRI | `sort_subject` / the stamp branch on `?graph` |
+| Read the stamps on `?root` | they are about the graph IRI | `sort_value` (D-4) / the stamp branch on `?graph` |
 | Add the stamps to `summary_predicates` | the predicates are read on `?root` and checked against the model | a separate `summary_stamps` slot |
 | Fingerprint `held_iris` | a membership change voids every open cursor | fingerprint the parameters as sent |
 | Import `collaboration` in `persistence/services` | breaks the layer contract | resolve in the API entrypoint |
@@ -220,7 +223,8 @@ c; the caller may not read d.
 | 51 distinct values of one equality parameter | 400 `bad-query` | TC-1 |
 | `genre=a&genre=a` | one plain filter, no `any_of` | TC-1 |
 | `genre=b&genre=a` then a cursor sent with `genre=a&genre=b` | 200, next page | TC-8 |
-| a `Condition` with `any_of` given to `condition_pairs` | `ValueError` | TC-2 |
+| an any-of condition reaching `condition_pairs` or `condition_patterns` | cannot happen: `ListPlan.any_of`, never `conditions` (D-7) | TC-2 |
+| an any-of filter on a protected slot, caller without the right | refused as a plain filter is (review F1) | `test_guarded_catalogue_slots.py` |
 | `sort=-modified`, an aggregate never changed | ordered by its `created` | TC-5, TC-6 |
 | one of several values ill-typed | 400 `bad-query` | TC-2 |
 | `created=…` as a filter | 400 `bad-query` | TC-6 |
@@ -268,7 +272,7 @@ Tiers per `develop/testing.adoc`; the toy schema's books and shelves.
 | TC | Tier, file | Proves |
 |---|---|---|
 | TC-1 | unit, `tests/unit/persistence/test_list_parameters.py` (its `list_request` cases) | repeats grouped into `any_of`, sorted, `value = any_of[0]`; one distinct value stays plain; contains and `absent` not grouped; 51 refused |
-| TC-2 | unit, `tests/unit/persistence/test_listing.py` | `any_of` typed per value (one bad → `BadQuery`), the `EXISTS … VALUES` pattern, on a path's last hop; `condition_pairs` refuses `any_of` |
+| TC-2 | unit, `tests/unit/persistence/test_any_of_patterns.py` (D-7; was `test_listing.py`) | `any_of` typed per value (one bad → `BadQuery`), the `EXISTS … VALUES` pattern, on a path's last hop; `condition_pairs` refuses `any_of` |
 | TC-3 | unit (routes), `tests/unit/api/test_listing_routes_read.py` | the spec's any-of scenarios; the row `authors=Herbert&authors=Joyce` now `["Dune", "Ulysses"]` |
 | TC-4 | unit, `tests/unit/access/test_session_find.py` | T-19 unchanged (find keeps AND) |
 | TC-5 | unit, `test_listing.py`, `test_summaries.py` | stamp sort keys, `sort_on_graph`, a listable `created` wins, `checked_sort` passes the stamps, the `COALESCE` template |

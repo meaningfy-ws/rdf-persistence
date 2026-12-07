@@ -26,8 +26,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 *What to do.*
 
 * Search your clients for a listing query that repeats an equality parameter to ask for every
-  value. Send one value per parameter instead, or, in your service's code, use `Session.find` with
-  a list, which still needs every value. A collection's rule keeps its meaning.
+  value. An HTTP listing can no longer ask that: list by one of the values and keep those holding
+  the others yourself, or, in your service's code, use `Session.find` with a list, which still
+  needs every value. A collection's rule keeps its meaning.
 * Regenerate your typed client and wrap each single filter value in a list: `genre: "fiction"`
   becomes `genre: ["fiction"]`.
 

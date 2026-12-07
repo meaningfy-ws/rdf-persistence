@@ -15,8 +15,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `listing-queries` DEC-1). `authors=Herbert&authors=Joyce` now lists the books by either author,
   no longer only those by both. At most 50 distinct values per parameter; more answer 400
   `bad-query`. `Session.find` with a list of values, and a collection's rule, still need every
-  value. To keep AND over HTTP, send one value per parameter, or use `Session.find` with a list
-  (upgrade notes).
+  value. An HTTP listing can no longer ask for an aggregate holding two values of one slot; in a
+  service, `Session.find` with a list still does (upgrade notes).
 - **The typed TypeScript client types an equality filter parameter as an array** (DEC-1): a
   listing call passes `genre: ["fiction"]`, no longer `genre: "fiction"`.
 
