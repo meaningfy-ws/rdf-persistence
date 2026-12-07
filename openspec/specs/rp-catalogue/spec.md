@@ -276,12 +276,13 @@ stop at the limit asked. The lookup SHALL take no language preference.
 
 ### Requirement: A cursor walks a listing without repeating or skipping
 
-A summary listing page that is not the last SHALL carry an opaque cursor to the next page, absent
-on the last page; a full-body listing SHALL keep its `limit` and `offset` paging only. Pages SHALL
-be ordered by the listing's sort key and then by IRI, and the cursor SHALL
-hold the position after the page's last item, so that walking the cursor from the first page to
-the last answers each aggregate present throughout the walk exactly once, whatever is created or
-deleted meanwhile, whatever the sort slot's range (an IRI-valued slot included).
+A listing page that is not the last, of a summary listing or of a full-body one, SHALL carry an
+opaque cursor to the next page, absent on the last page; a full-body listing SHALL still take
+`limit` and `offset` on a page asked without a cursor. Pages SHALL be ordered by the listing's
+sort key and then by IRI, and the cursor SHALL hold the position after the page's last item, so
+that walking the cursor from the first page to the last answers each aggregate present throughout
+the walk exactly once, whatever is created or deleted meanwhile, whatever the sort slot's range
+(an IRI-valued slot included).
 
 #### Scenario: a walk with a create and a delete in between
 - **GIVEN** books B, D, F and H in IRI order
@@ -312,6 +313,13 @@ deleted meanwhile, whatever the sort slot's range (an IRI-valued slot included).
 - **GIVEN** three books
 - **WHEN** a client reads the book summaries with `limit=3`
 - **THEN** the page carries no cursor
+
+#### Scenario: a full-body walk sorted by a slot
+- **GIVEN** five books
+- **WHEN** a client walks the full-body book listing sorted by `-label` with `limit=2`, following
+  the cursors to the last page
+- **THEN** each book appears exactly once, as a full body, in the order of the one page asked
+  with `limit=5&sort=-label`
 
 ### Requirement: The stream gives every match
 

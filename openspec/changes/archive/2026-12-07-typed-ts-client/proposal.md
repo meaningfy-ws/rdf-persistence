@@ -208,7 +208,11 @@ B11 (React layer) and B17 (the first React tutorial, G2) build on this change.
 - `rp-generation`: ADDED "A TypeScript target may hold the client runtime"; ADDED "The components
   follow the LinkML types" (stage 1, DD-9, G-1).
 - `rp-service-api`: MODIFIED "The contract is published" (stage 1, DD-8, DD-9: listing pages on
-  `PagePosition`; a bookkeeping slot a class requires is documented).
+  `PagePosition`; a bookkeeping slot a class requires is documented); MODIFIED "A listing pages by
+  cursor" and "The contract shows summaries, cursors, the stream and the lookup" (stage 2b, task
+  2.6, DD-11: a full listing pages by cursor too).
+- `rp-catalogue`: MODIFIED "A cursor walks a listing without repeating or skipping" (stage 2b, task
+  2.6, DD-11, RISK-13).
 
 ## Impact
 
@@ -228,15 +232,20 @@ and listing pages built on it in the served document (`api/entrypoints/openapi.p
 required bookkeeping slot documented, abstract components open) and the TypeScript step (a slot
 fixed to one string typed as its literal).
 
-## Reconciliation (rolling)
+## Reconciliation (final)
 
 | Shaped | Delivered | PR |
 |---|---|---|
-| The key `typescript-client` and its refusals (DEC-2, D-2) | as shaped; the refusal returns at once without the key (DD-5) | stage 1 |
-| `rp_client.ts` (DEC-5, D-3) | as shaped; `pages` generic over the page, typed items (DD-8) | stage 1 |
-| `rp-openapi` (DEC-4, D-4) | as shaped; any import failure is exit 1 | stage 1 |
-| Types: components with a drift test, `Page` the one known difference (DEC-3, D-5) | no known difference left: the document changed to agree (DD-9); `Grant`, `GrantSet` checked one way | stage 1 |
-| Not shaped: the listing pages' base | `PagePosition` (DD-8), so `pages` can type items | stage 1 |
-| The type lane and CI job `client` (DEC-7, D-7) | as shaped | stage 1 |
-| The run tests against the served toy (DEC-7, D-6) | stage 2 | |
-| Docs (D-8) | stage 2, with two items from stage 1's review | |
+| The key `typescript-client` and its refusals (DEC-2, D-2) | as shaped; the refusal returns at once without the key (DD-5) | #911 |
+| `rp_client.ts` (DEC-5, D-3) | as shaped; `pages` generic over the page, typed items (DD-8) | #911 |
+| `rp-openapi` (DEC-4, D-4) | as shaped; any import failure is exit 1 | #911 |
+| Types: components with a drift test, `Page` the one known difference (DEC-3, D-5) | no known difference left: the document changed to agree (DD-9); `Grant`, `GrantSet` checked one way | #911 |
+| Not shaped: the listing pages' base | `PagePosition` (DD-8), so `pages` can type items | #911 |
+| The type lane and CI job `client` (DEC-7, D-7) | as shaped | #911 |
+| The run tests against the served toy (DEC-7, D-6) | split in two (DD-10): server, run, problems and paging in 2a; B6's families (comments, assignees, files, tenant dump and restore) in 2b, on the loopback toy | #925, #952 |
+| Docs (D-8) | as shaped, with stage 1's review items W-4 and S-6; B6's families in 2b | #925, #952 |
+| Not shaped: full listings by cursor (DD-11, RISK-13) | a full listing pages by cursor through one `cursor_page`; A-1 fixed (a keyset page counted graphs, not roots) | #952 |
+
+Shaped and not delivered: none. Left as follow-ups, outside B7, in [`tasks.md`](tasks.md) §
+Open issues: readable call names, React hooks (B11), a one-command `rp-openapi` mode, NodeNext
+import suffixes, a bare `next(...)` in `_counted_roots`, listing paths with no library caller.
