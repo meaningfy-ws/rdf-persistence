@@ -291,7 +291,11 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
-      "sha256": "4d3d7e738ef79229f8ee1879659a5ce26ff5ce2790ff36a9856e26a640e02715"
+      "sha256": "0dea1d28c6c7ce36a124e7ea37984fdc893a71b63e37ab4e8b17940144f10f2e"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",
+      "sha256": "b200f89573948c94b7ba3e98a5cae49f6432311fe7bd8669554d28489a841ae0"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/resources.tsx",

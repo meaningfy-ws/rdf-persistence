@@ -274,7 +274,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.1-7 | `defineResources<paths>` with a path not in `paths` (`types/misuse` file, `@ts-expect-error`) | `make typecheck-web` passes; removing the directive fails it (edit undone) |
   | TC-2.1-8 | a read answered 401, with `onUnauthorised` given | the problem's title in `role="alert"`; `onUnauthorised` called once |
 
-- [ ] 2.2 Fields ([D-5](design.md#d-5), DEC-4, DEC-7). Files: `rp_react/fields.tsx`;
+- [x] 2.2 Fields ([D-5](design.md#d-5), DEC-4, DEC-7). Files: `rp_react/fields.tsx`;
   `layer-tests/fields.test.tsx`; `tests/generator/unit/test_react_hint_tables.py` (new). Test
   first: TC-2.2-1 red.
 
@@ -302,7 +302,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.2-5 | an unknown editor name | the datatype's default; one warning |
   | TC-2.2-6 | `FORM_TERMS` against `EDITOR_KINDS`, `VIEWER_KINDS` and `HINT_IRIS` (pytest reads the TypeScript tables by pattern) | passes; a name added to `FORM_TERMS` alone fails naming it (edit undone) |
 
-- [ ] 2.3 The form ([D-6](design.md#d-6)). Files: `rp_react/form.tsx`; `layer-tests/form.test.tsx`.
+- [x] 2.3 The form ([D-6](design.md#d-6)). Files: `rp_react/form.tsx`; `layer-tests/form.test.tsx`.
   Test first: TC-2.3-1 red.
 
   Spec. `useResourceForm(className, id?)` → `{ form, fields, submit, problem, conflict, status }`;
@@ -560,7 +560,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
