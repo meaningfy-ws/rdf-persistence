@@ -165,6 +165,7 @@ LAYOUT: tuple[Move, ...] = (
             "guard",
             "slot_rules",
             "hidden_statements",
+            "body_completion",
             "slot_policy",
             "agent_ceilings",
             "slot_questions",

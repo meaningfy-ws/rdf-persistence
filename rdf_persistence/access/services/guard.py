@@ -19,6 +19,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
 from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.body_completion import completed_body
 from rdf_persistence.access.services.hidden_statements import without_hidden
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -117,6 +118,26 @@ class CallerGuard:
         every protected slot.
         """
         return self._without_hidden([root], graph, root)
+
+    @property
+    def has_slot_rules(self) -> bool:
+        """Whether the policy protects any slot, for every caller."""
+        return self._policy.has_slot_rules
+
+    def completed(self, root: str, body: Graph, stored: Graph | None) -> Graph:
+        """``body``, a replace of ``root``, with the stored statements the caller may not read kept (D-5, ``body_completion``).
+
+        ``stored`` is none for a create. ``body`` itself comes back with no slot rules, in a trusted
+        block, or when nothing is kept; slots are judged on ``root``'s roles, as in ``visible``.
+
+        Raises:
+            InvalidBody: The body names a part outside the caller's view.
+            Forbidden: The body drops, re-mints or states a hidden slot.
+        """
+        if not self._policy.has_slot_rules or self.is_trusted:
+            return body
+        held = set[tuple[Node, Node]]() if stored is None else self._hidden_statements(stored, root)
+        return completed_body(root, body, stored, held, self._hidden_statements(body, root))
 
     def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
         """As ``visible`` for ``graph`` holding the aggregates ``roots`` of a listing, with the tenant's roles (D-3).

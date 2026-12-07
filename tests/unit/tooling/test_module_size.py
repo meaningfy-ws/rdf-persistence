@@ -25,7 +25,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 469,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896
     "rdf_persistence/api/entrypoints/kit.py": 603,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9
     "rdf_persistence/api/entrypoints/problems.py": 410,
-    "rdf_persistence/api/services/aggregates.py": 470,
+    "rdf_persistence/api/services/aggregates.py": 529,  # +59fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
@@ -42,7 +42,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/persistence/services/listing.py": 334,  # was 579; split by concern (#862); was 353, typed_values moved out, any_of added: listing-queries D-5
     "rdf_persistence/persistence/services/mapper.py": 490,  # was 677; UnitOfWork to unit_of_work (#862); +46 model-extension stage 1: expanded, expand_iri (D-5, D-17)
     "rdf_persistence/persistence/services/transaction.py": 322,  # was 297, develop 299; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
-    "rdf_persistence/persistence/services/session.py": 652,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate
+    "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

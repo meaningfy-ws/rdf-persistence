@@ -152,7 +152,7 @@ override the file lists below where they differ.
 
 Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
 
-- [ ] 2.1 The replace keeps hidden values ([D-5](design.md#d-5), DEC-9). Layer: persistence services,
+- [x] 2.1 The replace keeps hidden values ([D-5](design.md#d-5), DEC-9). Layer: persistence services,
   API-kit services. Files: `persistence/services/session.py` (`completed`);
   `api/services/aggregates.py` (`replace`, `write_all`: session first, then parse, `completed`,
   validate the completed graph, stage; a validation failure after `completed` added triples gives

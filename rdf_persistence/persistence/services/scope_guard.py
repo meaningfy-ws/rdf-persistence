@@ -54,6 +54,22 @@ class ScopeGuard(Protocol):
         """
         ...
 
+    @property
+    def has_slot_rules(self) -> bool:
+        """Whether the policy protects any slot, for every caller."""
+        ...
+
+    def completed(self, root: str, body: Graph, stored: Graph | None) -> Graph:
+        """``body``, a replace of the aggregate ``root``, with the stored statements the caller may not read kept.
+
+        ``stored`` is the aggregate as stored, none when nothing is.
+
+        Raises:
+            InvalidBody: The body names a part stored but outside the caller's view.
+            Forbidden: The body drops or re-mints a part holding a hidden statement, or states one.
+        """
+        ...
+
     def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
         """As ``visible`` for ``graph`` holding the aggregates ``roots`` of a listing, with the tenant's roles."""
         ...

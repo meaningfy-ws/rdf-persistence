@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 from rdflib import BNode, Graph, Literal, URIRef
 
+from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
     DependenceLink,
@@ -32,6 +33,8 @@ from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
+    ChangeKind,
+    CommitChange,
     Condition,
     ListPlan,
 )
@@ -197,6 +200,31 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         return await self._reads.get_graph(iri)
+
+    async def completed(self, iri: str, body: Graph) -> Graph:
+        """``body``, a replace of the aggregate ``iri``, with the stored statements the caller may not read kept (D-5).
+
+        ``body`` itself comes back for a session without a guard, inside a trusted block, or under a
+        policy with no slot rules. Else, in this order: the caller must read ``iri`` (an outsider gets
+        ``NotFound`` before any slot is mentioned), the stored graph is read (none stored is a create),
+        the caller must be allowed that change, then the guard completes the body.
+
+        Raises:
+            NotFound: The caller may not see the aggregate.
+            Forbidden: The caller may not make the change, or the body drops, re-mints or states a hidden slot.
+            InvalidBody: The body names a part stored but outside the caller's view.
+        """
+        guard = self._scope.checking
+        if guard is None or not guard.has_slot_rules:
+            return body
+        guard.require_read(iri)
+        try:
+            stored: Graph | None = (await self.stored_graph(iri))[0]
+        except NotFound:
+            stored = None
+        kind = ChangeKind.CREATED if stored is None else ChangeKind.REPLACED
+        await guard.require_commit([CommitChange(root=iri, kind=kind)])
+        return guard.completed(iri, body, stored)
 
     async def page(self, plan: ListPlan) -> Graph:
         """The triples of the aggregates of one page of a listing, and the size of the whole listing.
