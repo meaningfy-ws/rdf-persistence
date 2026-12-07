@@ -79,7 +79,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   `## Delivery decisions` the pinned version, the request-state path (or RISK-7's fallback), the
   413 status, the mount and host settings, and the feature tests' client (D-10).
 
-- [ ] 1.2 Generated contracts and settings ([D-2](design.md#d-2), [D-3](design.md#d-3)), after
+- [x] 1.2 (2026-12-07; DD-3) Generated contracts and settings ([D-2](design.md#d-2), [D-3](design.md#d-3)), after
   1.1. Own worktree, `make generate`. Files: `rp_api_settings.yaml` (`McpSettings`, slot `mcp`),
   `rp_api_entrypoints.yaml` (the classes of D-3), their generated code,
   `tests/unit/api/test_mcp_models.py` (new). Test first: `ToolkitSettings().mcp.max_page == 50`,

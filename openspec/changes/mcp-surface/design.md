@@ -627,3 +627,24 @@ Re-read by symbol; where it differs from the PLAN, the delivered code wins and t
   id or protocol-version header (the SDK's client sends them anyway).
 - **Builders do not use Serena this stage** (the session's Serena is rooted in the main checkout;
   `develop/agents.adoc#serena-worktree`): they read and edit with absolute worktree paths.
+
+### DD-3 Tasks 1.2 and 1.4: slot names and the catalogue's calls (lead, 2026-12-07)
+
+- **Slot names (1.2).** LinkML merges slot names across imported schemas, so a D-3 or D-2 slot
+  whose name an import already uses with another meaning got a prefixed slot name and keeps D-3's
+  name as its `alias`, the schema's existing pattern (`operation_body` alias `body`): `mcp_path`,
+  `mcp_resource`, `mcp_authorization_servers`, `mcp_agent`, `mcp_allow_writes`,
+  `mcp_allow_deletes`, `mcp_max_page`; `mcp_tenant` (the path id; the existing `tenant` is the
+  tenant's IRI), `list_query`, `lookup_text`, `class_description`, `aggregate_actions` (the
+  existing `allowed_actions` is in `rp_tenancy_services`, which this schema does not import),
+  `parameter_name`, `parameter_value`, `metadata_resource`, `metadata_authorization_servers`.
+  Reused: `result_iri`, `result_version`, `class_name`, `items`, `total`, `limit`, `offset`,
+  `workflow_states`, `target_state`, `comment`. The Python fields and the JSON keys an assistant
+  sends are D-3's names. `Any` slots map to `"@type": "@id"` in the context, as `operation_body`
+  already does: these classes are transport, never stored.
+- **The catalogue's calls (amends D-6).** `build_catalogue(kit, settings, calls)` takes `calls`, a
+  mapping from tool name to its call function, so `mcp_catalogue` never imports `mcp_calls`; task
+  1.4 tests it with stand-in calls and `install_mcp` (1.6) passes `mcp_calls`'s. `Catalogue.call(name)`
+  answers the call of a listed tool, else `MCPError(INVALID_PARAMS, "unknown tool <name>")`.
+- **Docs partials.** A task that edits a generation input also runs `make docs-reference` (the
+  reference partials of the settings and the Python API are generated from it).
