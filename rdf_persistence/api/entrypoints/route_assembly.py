@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
+from rdf_persistence.api.entrypoints.route_doc_constants import PUBLIC_FILES
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
@@ -86,7 +87,7 @@ def add_public_route(  # noqa: PLR0913 - the router, the file, its endpoint and 
         endpoint,
         methods=[HTTPMethod.GET],
         name=name,
-        description=NOTHING.sentence(),
+        description=f"{NOTHING.sentence()} {PUBLIC_FILES[file]}",
         response_model=None,
         response_class=response_class,
         responses={HTTPStatus.OK: {"content": {m: {"schema": s} for m, s in schemas.items()}}},

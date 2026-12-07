@@ -12,6 +12,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     LISTING_ANSWER,
     parameter_ref,
@@ -203,12 +204,9 @@ class AggregateOpenApi:
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
             need=need,
+            description=notes.REFERRERS_DESCRIPTION,
             parameters=[
-                query(
-                    "with",
-                    Schema(type="string", enum=["label"]),
-                    "Also each referrer's label, read for this page.",
-                ),
+                query("with", Schema(type="string", enum=["label"]), notes.REFERRER_LABEL),
                 *PAGING,
             ],
         )
@@ -223,6 +221,7 @@ class AggregateOpenApi:
             (*READS, problems.BAD_QUERY),
             need=need,
             parameters=PAGING,
+            description=notes.COLLECTIONS_DESCRIPTION,
         )
 
     def transitions(self, need: Need) -> RouteDocs:
@@ -235,6 +234,7 @@ class AggregateOpenApi:
             (*READS, problems.BAD_QUERY),
             need=need,
             parameters=PAGING,
+            description=notes.TRANSITIONS_DESCRIPTION,
         )
 
     def replace(self, need: Need) -> RouteDocs:
@@ -268,6 +268,7 @@ class AggregateOpenApi:
             need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(TransitionRequest.__name__)),
+            description=notes.TRANSITION_DESCRIPTION,
         )
 
     def remove(self, need: Need) -> RouteDocs:

@@ -31,6 +31,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
 )
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import (
+    ASSIGNMENTS_DESCRIPTION,
     AUTHENTICATED,
     BODY,
     IN_A_TENANT,
@@ -62,9 +63,10 @@ ASSIGNMENTS_REFUSAL = (
 # the gate asks read; ``Collaboration.assign`` then decides who may change the set (D-3)
 ASSIGN = Need(READ_IT.scope, READ_IT.action, extra="; the workflow decides who may change the set")
 LIBRARY_DECIDES = (
-    "The route admits a caller who may read; the library then decides who may change the set: "
-    "a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role "
-    "on an edge that leaves the aggregate's state, taking the work."
+    "Replaces its assignees with the body's principals, with `If-Match`. On every class under an "
+    "assignable workflow, unless `declined_routes` names `assignees`. The library decides who may "
+    "change the set: a caller who may modify the aggregate, an assignee dropping itself, or the "
+    "holder of a role on an edge that leaves the aggregate's state, taking the work."
 )
 
 
@@ -153,6 +155,7 @@ def _assignments_docs(cls: ClassDefinition, rp_path: str, need: Need) -> RouteDo
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
         need=need,
         parameters=PAGING,
+        description=ASSIGNMENTS_DESCRIPTION,
     )
 
 

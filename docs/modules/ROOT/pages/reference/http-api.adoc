@@ -37,52 +37,17 @@ The events route takes the token in this header too, never in the query string (
 == The routes
 
 `{prefix}` is the path the application mounted the service under (empty by default) and `{t}` the
-tenant's id. `{rp_path}` is the path of an aggregate root of the schema (`books`); every root with
-an `rp_path` has these routes.
+tenant's id. `{tenant_segment}` is the path the schema gives the tenants (`libraries` in the toy).
+`{rp_path}` is the path of an aggregate root of the schema (`books`), `{Class}` its class (`Book`) and
+`{aggregate_id}` the id of one aggregate; every root with an `rp_path` has these routes. A row is
+shown once for all of them, and a route a class has only in some cases (`Served on …`) says so in its
+Does column.
 
-[cols="3,1,3,2",options="header"]
-|===
-|Route |Method |Does |Needs
+include::partial$reference/http-routes.adoc[]
 
-|`{prefix}/{tenant_segment}` |`GET` |one page of the tenants the caller may read |a token
-| |`POST` |create a tenant; the caller gets the creator role |a token with a global role listed in the service setting `tenant_creator_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
-|`{prefix}/{tenant_segment}/{t}` |`GET` |the tenant's root object |`read`
-| |`PUT` |replace the root object (not its label) |`modify`
-| |`DELETE` |delete the tenant |`administer`
-|`{prefix}/{tenant_segment}/{t}/grants` |`GET`, `PUT` |the grant set, read or replaced whole |`administer`
-|`{prefix}/{tenant_segment}/{t}/label` |`PUT` |rename the tenant |`modify`
-|`{prefix}/{tenant_segment}/{t}/{rp_path}` |`GET` |one page of the aggregates of the type |`read` on the tenant
-| |`POST` |create an aggregate |`modify` on the tenant
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`GET` |one aggregate |`read` on it
-| |`PUT` |replace it |`modify` on it
-| |`DELETE` |remove it; with `?cascade=members`, on the classes that mix in `ReferenceCollection`, remove its members too, all or nothing (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP]) |`delete` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` |one page of the aggregates that refer to it, those the caller may read, with the count of those it may not. `?with=label` adds to each item its `referrer_label`, when its root states one (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP]) |`read` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/collections` |`GET` |one page of the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not; on every root, service-written ones included, when some served class mixes in `ReferenceCollection` (xref:howto/reference-collections.adoc#collections-over-http[Find the collections over HTTP]) |`read` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/transitions` |`POST` |move it along its workflow to the body's state, with `If-Match`; on every class under a workflow, service-written ones included (xref:howto/workflow.adoc#make-a-transition[Make a transition]) |`read` on it; the transition's roles decide
-| |`GET` |one page of its recorded moves, oldest first (xref:howto/workflow.adoc#read-the-history[Read the history]) |`read` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/comments` |`GET` |one page of the comments on it the caller may see, oldest first, as a `ThreadPage`, JSON only; on every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments` (xref:howto/serve-collaboration-routes.adoc#comments[Serve the collaboration routes]) |`read` on it
-| |`POST` |comment on it; 201 with the `Comment`; the aggregate is not written |`annotate` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees` |`PUT` |replace its assignees with the body's principals, with `If-Match`; on every class under an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides who may change the set
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignments` |`GET` |one page of the changes of its assignees, oldest first, as an `AssignmentPage`, JSON only; on every class under a workflow, unless `declined_routes` names `assignees` |`read` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}` |`POST` |on a class with `StoredFile`, in place of the generic create: upload a file, a `multipart/form-data` body of a `file` and a `document` part; 201 with `Location` and `ETag`; unless `declined_routes` names `files` (xref:howto/serve-collaboration-routes.adoc#files[Files]) |`modify` on the tenant
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/content` |`GET` |the file's stored bytes, with its media type, `nosniff` and a `Content-Disposition` of `attachment`; unless `declined_routes` names `files` |`read` on it
-| |`PUT` |replace the file and the document, with `If-Match` and the multipart body of an upload |`modify` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`DELETE` |on a class with `StoredFile`: remove it and the blobs only it names, with `If-Match`; 204 |`delete` on it
-|`{prefix}/{tenant_segment}/{t}/dump` |`GET` |the tenant as one `application/gzip` archive; unless `declined_routes` names `tenant-dump` (xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant]) |`administer`
-|`{prefix}/{tenant_segment}/restore` |`POST` |restore an archive as a new tenant, with the caller as creator, on the wired store `?store=` names; 201 with the `TenantSummary` |a token with a global role listed in the service setting `tenant_restorer_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
-|`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:howto/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
-|`{prefix}/{tenant_segment}/{t}/rp-prefixes` |`GET` |the tenant's prefix declarations, ordered by prefix, when the schema imports `rp_prefixes` (xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes]) |`read` on the tenant
-| |`POST` |declare a prefix; 201 with the entry; 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault |`modify` on the tenant
-|`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match` |`modify` on the tenant
-| |`DELETE` |remove it, with `If-Match`; 204 |`modify` on the tenant
-|`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |the aggregates of any served type whose IRI, label or `rp_lookup` slot matches `text`, best first, as a `LookupPage`, JSON only (xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]) |`read` on the tenant
-|`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
-|`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
-|`{prefix}/shapes.ttl` |`GET` |the generated SHACL shapes the service validates with, as Turtle |nothing
-|`{prefix}/workflows.json` |`GET` |the workflows, and for each class that follows one whether its moves are served (`followed_by`), as JSON |nothing
-|`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing
-|===
+The table is read from the OpenAPI document the service serves, so a route's need is the one its
+gate asks. What a route does beyond its row (its parameters, its answers and when it is mounted) is
+in that document's description of the route.
 
 `install_service(publish_behaviour=False)` mounts neither `shapes.ttl` nor `workflows.json` and
 describes neither in the OpenAPI document.
@@ -96,6 +61,20 @@ the generic `POST`, `PUT` and `DELETE`; one annotated `rp_writes: service` that 
 `GET` routes, and those three answer 405 with `Allow: GET`. A service that declines `files` serves
 its own routes for the bytes and the record, with the same token and checks; see
 xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.adoc[Keep files].
+
+[#explained]
+=== Where each route is explained
+
+* The tenant routes: xref:howto/tenants.adoc[Tenants], with xref:howto/access.adoc#grant-and-prohibit[Grant and prohibit] for the grants.
+* Delete with its members (`?cascade=members`): xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP].
+* The members of a collection: xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]; the collections that hold an aggregate: xref:howto/reference-collections.adoc#collections-over-http[Find the collections over HTTP].
+* The referrers, and `?with=label`: xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP].
+* The transitions: xref:howto/workflow.adoc#make-a-transition[Make a transition] and xref:howto/workflow.adoc#read-the-history[Read the history].
+* The comments, the assignees and assignments, the file routes and the tenant dump and restore: xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes] (xref:howto/serve-collaboration-routes.adoc#comments[comments], xref:howto/serve-collaboration-routes.adoc#assignees[assignees], xref:howto/serve-collaboration-routes.adoc#files[files], xref:howto/serve-collaboration-routes.adoc#tenant-dump[dump and restore]).
+* `rp-transactions`: xref:howto/serve.adoc#transactions[Write several aggregates at once].
+* `rp-prefixes`: xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes].
+* `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text].
+* `rp-events`: <<events>>.
 
 [#headers]
 == The headers
@@ -171,7 +150,7 @@ carries `@type`.
 *A route serves its subclasses as themselves.* A subclass with no path of its own is served by its
 parent's route. An aggregate stored as that subclass is read as that subclass: the body carries the
 subclass's `type` and its slots, those of the parent and its own. In the toy, a `SpecialIssue` is a
-`Magazine` with no path of its own, so `GET …/magazines/{id}` on one answers `"type": "SpecialIssue"`
+`Magazine` with no path of its own, so `GET …/magazines/{aggregate_id}` on one answers `"type": "SpecialIssue"`
 and its `theme`. The same holds for a listing item and for a member of a collection.
 The writes follow the same rule. A create through the parent's route may name the subclass in
 `type` (`@type` in JSON-LD): `POST …/magazines` with `"type": "SpecialIssue"` stores a
@@ -219,7 +198,7 @@ operation: `{"method": "POST", "rp_path": "shelves", "content_type": "applicatio
 From 1 to `max_roots` operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
 `status`, `iri`, `rp_path`, `id` and `version`; see
 xref:howto/serve.adoc#transactions[Write several aggregates at once].
-|`POST …/{rp_path}/{id}/transitions` |A `TransitionRequest`: `{"target_state": "accepted", "comment": "reads well"}`.
+|`POST …/{rp_path}/{aggregate_id}/transitions` |A `TransitionRequest`: `{"target_state": "accepted", "comment": "reads well"}`.
 `target_state` is the name of a state (`^[a-z][a-z0-9_-]*$`), required; `comment` is optional, and
 blank is none. Needs `If-Match`. Answers 200 with the aggregate, as a read represents it, and its
 new `ETag`; see xref:howto/workflow.adoc#make-a-transition[Make a transition].
@@ -294,14 +273,14 @@ parameter, a value not of the slot's range, or a filter on the `id`, a bookkeepi
 or an owned-part slot answers 400 `bad-query`.
 The rules are in xref:architecture/api.adoc#serving[Listings].
 
-The moves of an aggregate (`GET …/{id}/transitions`) answer a `TransitionPage`, JSON only:
+The moves of an aggregate (`GET …/{aggregate_id}/transitions`) answer a `TransitionPage`, JSON only:
 `{"transitions": [ ... ], "total": 2, "limit": 50, "offset": 0}`. Each item is a `Transition`
 record as the toolkit stores it (`id`, `used_resource`, `from_state_iri`, `to_state_iri`,
 `started_at_time`, `was_associated_with`, `transition_comment` as an IRI,
 `released_principals`), oldest first. It takes only `limit` and `offset`; anything else answers
 400 `bad-query`.
 
-The collections that hold an aggregate (`GET …/{id}/collections`) answer a `CollectionPage`, JSON
+The collections that hold an aggregate (`GET …/{aggregate_id}/collections`) answer a `CollectionPage`, JSON
 only: `{"collections": [ ... ], "total": 2, "limit": 50, "offset": 0, "hidden_count": 1}`. Each
 item is a `CollectionRef`: `collection` (the IRI), `collection_class` (the most specific of its
 collection classes), `collection_rp_path` and `collection_id` (the address of the most specific served

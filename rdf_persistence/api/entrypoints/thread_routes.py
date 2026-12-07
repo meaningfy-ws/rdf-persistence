@@ -22,7 +22,13 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.need import ANNOTATE_IT, READ_IT, Need
 from rdf_persistence.api.entrypoints.responses import model_response
-from rdf_persistence.api.entrypoints.route_doc_constants import AUTHENTICATED, BODY, IN_A_TENANT
+from rdf_persistence.api.entrypoints.route_doc_constants import (
+    AUTHENTICATED,
+    BODY,
+    COMMENT_DESCRIPTION,
+    IN_A_TENANT,
+    THREAD_DESCRIPTION,
+)
 from rdf_persistence.api.entrypoints.route_docs import (
     PAGING,
     RouteDocs,
@@ -55,12 +61,13 @@ def thread_docs(tag: str, need: Need) -> RouteDocs:
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),
         need=need,
         parameters=PAGING,
+        description=THREAD_DESCRIPTION,
     )
 
 
 def comment_docs(tag: str, need: Need) -> RouteDocs:
     """``POST …/{aggregate_id}/comments``: post a comment on the aggregate."""
-    posted = success(media(ref(Comment.__name__), JSON), located=True)
+    posted = success(media(ref(Comment.__name__), JSON), located=True, description="The `Comment`")
     return route_options(
         "Comment on an aggregate",
         tag,
@@ -68,6 +75,7 @@ def comment_docs(tag: str, need: Need) -> RouteDocs:
         (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT, *BODY),
         need=need,
         request=body(ref(CommentRequest.__name__)),
+        description=COMMENT_DESCRIPTION,
     )
 
 

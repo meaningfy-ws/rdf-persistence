@@ -13,6 +13,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.create_body import create_body
 from rdf_persistence.api.entrypoints.need import Need
 from rdf_persistence.api.entrypoints.route_doc_constants import (
@@ -79,6 +80,7 @@ class FileOpenApi:
             (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
             need=need,
             request=self._body,
+            description=notes.UPLOAD_DESCRIPTION,
         )
 
     def content(self, need: Need) -> RouteDocs:
@@ -102,6 +104,7 @@ class FileOpenApi:
             (HTTPStatus.OK, answer),
             (*AUTHENTICATED, *IN_A_TENANT),
             need=need,
+            description=notes.CONTENT_DESCRIPTION,
         )
 
     def replace(self, need: Need) -> RouteDocs:
@@ -121,6 +124,7 @@ class FileOpenApi:
             need=need,
             parameters=[EXPECTED_VERSION],
             request=self._body,
+            description=notes.CONTENT_REPLACE,
         )
 
     def remove(self, need: Need) -> RouteDocs:
@@ -135,4 +139,5 @@ class FileOpenApi:
             kinds,
             need=need,
             parameters=[EXPECTED_VERSION],
+            description=notes.FILE_REMOVE,
         )

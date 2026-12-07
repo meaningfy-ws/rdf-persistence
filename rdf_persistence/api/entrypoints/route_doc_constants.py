@@ -72,6 +72,73 @@ OPERATION_PARTS = ("parameters", "requestBody", "security")
 SERVED_ON_COLLECTIONS = "Served on the classes that mix in ReferenceCollection."
 CASCADE_DESCRIPTION = "With ?cascade=members, removes its members too, all or nothing."
 
+# What the operations say after their ``Needs:`` sentence that the generated routes table does not
+# show (docs-generated-reference 2.2): a sentence of these never opens with ``Served on`` or ``With ?``.
+CREATOR_ROLES = (
+    'The caller gets the creator role. A `tenant_creator_roles` of `["*"]` lets any verified caller '
+    "create one; empty, the default, answers 403."
+)
+RESTORER_ROLES = (
+    'The caller is the new tenant\'s creator. A `tenant_restorer_roles` of `["*"]` lets any verified '
+    "caller restore one; empty, the default, answers 403. Answers 201 with the `TenantSummary`."
+)
+ROOT_REPLACE = "Replaces the root object only, not its label (`PUT …/label` renames the tenant)."
+DUMP_DECLINE = "Not mounted when `declined_routes` names `tenant-dump`."
+TRANSACTION_ANSWER = (
+    "The `WriteBatchResult`: `results`, each with `status`, `iri`, `rp_path`, `id` and `version`"
+)
+ALL_OR_NOTHING = "The operations are written in one transaction, all or nothing."
+LOOKUP_ANSWER = "Best match first, as a `LookupPage`, JSON only."
+REFERRER_LABEL = (
+    "Also each referrer's label, read for this page: `referrer_label` on each item, when its "
+    "root states one."
+)
+REFERRERS_DESCRIPTION = (
+    "Lists what refers to it, those the caller may read, with the count of those it may not."
+)
+COLLECTIONS_DESCRIPTION = (
+    "Lists the collections that hold it, by name or by rule, those the caller may read, with the "
+    "count of those it may not. On every root, service-written ones included, when some served "
+    "class mixes in `ReferenceCollection`."
+)
+TRANSITION_DESCRIPTION = (
+    "Moves it along its workflow to the body's state, with `If-Match`. On every class under a "
+    "workflow, service-written ones included."
+)
+TRANSITIONS_DESCRIPTION = "Its recorded moves, oldest first."
+THREAD_DESCRIPTION = (
+    "Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports "
+    "`rp_discussion`, unless `declined_routes` names `comments`."
+)
+COMMENT_DESCRIPTION = "The aggregate is not written."
+ASSIGNMENTS_DESCRIPTION = (
+    "Oldest first, as an `AssignmentPage`, JSON only. On every class under a workflow, unless "
+    "`declined_routes` names `assignees`."
+)
+UPLOAD_DESCRIPTION = (
+    "In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. "
+    "Answers 201 with `Location` and `ETag`. Not mounted when `declined_routes` names `files`."
+)
+CONTENT_DESCRIPTION = "Not mounted when `declined_routes` names `files`."
+CONTENT_REPLACE = (
+    "Replaces the file and the document, with `If-Match` and the multipart body of an upload."
+)
+FILE_REMOVE = "Removes it and the blobs only it names, with `If-Match`; answers 204."
+PREFIX_LIST = "Ordered by prefix. Mounted when the schema imports `rp_prefixes`."
+PREFIX_DECLARE = (
+    "Answers 201 with the entry; a refused declaration answers 422 `invalid-prefix-declaration` or "
+    "409 `prefix-taken`, each with the `field` at fault."
+)
+# What each public file says after its ``Needs:`` sentence, by the file's name.
+PUBLIC_FILES = {
+    "context.jsonld": "The generated JSON-LD context.",
+    "shapes.ttl": "The generated SHACL shapes the service validates with, as Turtle.",
+    "workflows.json": (
+        "The workflows, and for each class that follows one whether its moves are served "
+        "(`followed_by`), as JSON."
+    ),
+}
+
 # What an aggregate listing says of its filters beyond the one parameter per slot (no parameter is added).
 PATH_FILTER_DESCRIPTION = (
     f"A filter may go through up to {MAX_HOPS} references: "

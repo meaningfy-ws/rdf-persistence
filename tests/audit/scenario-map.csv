@@ -7675,6 +7675,15 @@ tests/unit/tooling/test_docs_reference.py::test_the_problem_table_has_every_kind
 tests/unit/tooling/test_docs_reference.py::test_the_settings_table_gives_each_field_its_group_default_bounds_and_description,scenario,rp-developer-checks,The generated reference is fresh,a setting's default changed,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_theme_is_the_second_segment_of_the_module_the_name_is_imported_from,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_uml2linkml_table_has_every_option_of_the_old_table,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_a_delete_with_a_cascade_sentence_on_some_roots_gives_two_rows_the_plain_one_first,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_a_root_whose_tag_ends_with_another_root_tag_is_replaced_whole,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_a_route_added_to_the_document_changes_the_table,scenario,rp-developer-checks,The generated reference is fresh,a route added,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_an_operation_without_a_needs_sentence_raises_naming_its_method_and_path,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_an_untagged_operation_keeps_its_path_and_goes_after_the_tagged_rows,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_the_golden_renders_with_the_tenant_segment_and_the_openapi_row_last,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_the_listing_filter_sentence_is_not_in_the_does_column,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_two_roots_with_one_route_and_different_needs_raise_naming_both,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_two_roots_with_the_same_op_give_one_row_with_the_placeholders,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_generator_workflow.py::test_a_pull_request_into_develop_runs_it,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the generator,high,marker
 tests/unit/tooling/test_generator_workflow.py::test_each_make_target_it_calls_exists,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_generator_workflow.py::test_every_run_step_calls_a_make_target_only,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
