@@ -97,7 +97,7 @@ public surface:
 | `JsonMedia` | `"application/json" \| "application/problem+json"` | the media filter: answers and refusals typed as JSON only (spike) |
 | `RpClientOptions` | `{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }` | |
 | `createRpClient` | `<Paths extends {}>(options) => Client<Paths, JsonMedia>` | `createClient<Paths, JsonMedia>({ baseUrl, fetch })`, plus one middleware: `onRequest` sets `Authorization: Bearer <token>` when `token()` gives one and the request has none |
-| `ApiError` | `class extends Error { status: number; problem?: Problem }`, `constructor(status: number, body: unknown, message?: string)` (as shipped; amended at task 2.4b) | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
+| `ApiError` | `class extends Error { readonly status: number; readonly problem?: Problem }`, `constructor(status: number, body: unknown, message?: string)` (as shipped; amended at task 2.4b) | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
 | `orThrow` | `<T>(result: { data?: T; error?: unknown; response: Response }) => T` | returns `data`; on `error`, throws `ApiError(response.status, error)`; a 204 returns `undefined as T` |
 | `versionOf` | `(response: Response) => string` | the `ETag` header as sent (quoted); throws `ApiError(status, undefined)` with message `no ETag on <url>` when absent |
 | `memberIdOf` | `(response: Response) => string` | the last path segment of `Location`, URI-decoded; throws when absent |
@@ -877,6 +877,15 @@ datatypes: a LinkML slot has one range and SHACL refuses another, so valid data 
 L4 S6 (the counts per page, accepted by RISK-12); L4 S8, S9, L3 S5, L2 S7 (names, test splits, a
 shared registry constant, a duplicate marker); L2 W4 (task 2.6 is ticked at the close, with the
 gates); L2 W5 (2.4b's docs, known).
+
+L2+L3 on 2.3b and 2.4b (`0883d8e81..d7ca0aab3`, after B6 stage 5 merged): 9 findings, none
+Critical. Fixed: **R2b-10** (W1: the dump's blob type `application/gzip` asserted before the
+restore), **R2b-11** (W3: the first replace takes the create's `ETag`, the path the how-to shows),
+**R2b-12** (S4: the stale replace leaves the new bytes), **R2b-13** (W2: a comment saying why the
+restorer may list the tenant it restored), **R2b-14** (S6: the how-to's `tsconfig` says what to
+`include`), and S7 (D-3's `ApiError` row says `readonly`, the lead). Under the floor: S5 (an
+aggregate read after the delete: the content read's 404 is the TC), L3 8 (the setting is read:
+TC-2.3-5's restore passes), L3 9 (helpers local to their one user).
 
 ## Open Questions
 
