@@ -1,11 +1,14 @@
 """The SPARQL Catalogue over the fake store: the projections of a page and the keyset walk (catalogue-port D-2, D-3)."""
 
+from datetime import date
+
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, Literal, URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import term
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
+from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
     ListProjection,
@@ -18,7 +21,16 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Genre
-from tests.toy import BOOK_CLASS, TENANT, TOY_SCHEMA, book_iri, dune, graph_of, toy_mapper
+from tests.toy import (
+    BOOK_CLASS,
+    TENANT,
+    TOY_SCHEMA,
+    author_iri,
+    book_iri,
+    dune,
+    graph_of,
+    toy_mapper,
+)
 
 pytestmark = pytest.mark.spec(
     "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
@@ -159,6 +171,148 @@ async def test_a_body_page_is_a_keyset_page_of_whole_graphs(books, params, hidde
     for root, graph in (item for page in read for item in page.items):
         assert (root, RDF.type, BOOK_CLASS) in graph, "an item holds its root's statements"
         assert {s for s in graph.subjects() if s != root}, "and its owned parts'"
+
+
+async def keyset_walk(session: Session, plan: ListPlan) -> list[CataloguePage]:
+    """Every page of ``plan``, each asked after the previous one's ``next_after``; at most 20."""
+    pages = [await session.catalogue.page(plan)]
+    while pages[-1].next_after is not None and len(pages) < 20:
+        pages.append(await session.catalogue.page(plan.replaced(after=pages[-1].next_after)))
+    return pages
+
+
+def walked(pages: list[CataloguePage]) -> list[int]:
+    return [number_of(root) for page in pages for root, _ in page.items]
+
+
+async def shelve(session: Session, n: int, label: str, *extra: tuple[URIRef, object]) -> None:
+    """The book ``n`` with one chapter, labelled ``label``, and ``extra`` statements of its root."""
+    book = dune(book_iri(n), chapters=1).model_copy(update={"label": label})
+    triples = [*toy_mapper().to_triples(book), *((URIRef(book.id), p, o) for p, o in extra)]
+    await session.add_graph(book.id, triples)
+
+
+def sort_predicate(slot: str) -> URIRef:
+    sort_by = plan_of(("sort", slot)).sort_by
+    assert sort_by is not None, f"{slot} is a slot the toy sorts by"
+    return URIRef(sort_by)
+
+
+def _dated(n: int) -> list[tuple[URIRef, object]]:  # 3 and 6 have no date; 2 and 4 the earlier one
+    return [] if n % 3 == 0 else [(sort_predicate("published"), Literal(date(2000, 1, 1 + n % 2)))]
+
+
+def _written(n: int) -> list[tuple[URIRef, object]]:  # 3 has no author; 1 and 5 the lower IRI
+    return [] if n == 3 else [(sort_predicate("written_by"), URIRef(author_iri(2 - n % 2)))]
+
+
+_TITLES = {
+    1: [("B", "en")],
+    2: [("A", "fr"), ("Z", "en")],
+    3: [("A", "en")],
+    4: [],
+    5: [("B", "de")],
+}
+# Text that N-Triples and SPARQL escape: a quote, a backslash (twice: a tie), control characters.
+_ESCAPED = ['a"b', "a\\b", "a\nb", "a\\b", "é", "a b ", "a\tb", "'", "x"]
+
+
+def _titled(n: int) -> list[tuple[URIRef, object]]:
+    return [(sort_predicate("titles"), Literal(text, lang=lang)) for text, lang in _TITLES[n]]
+
+
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A cursor walks a listing without repeating or skipping",
+    "a full-body walk sorted by a slot",
+)
+@pytest.mark.parametrize(
+    ("sort", "books", "order"),
+    [
+        ("label", {n: ("Same", []) for n in range(1, 6)}, [1, 2, 3, 4, 5]),
+        ("-label", {n: ("Same", []) for n in range(1, 6)}, [1, 2, 3, 4, 5]),
+        ("published", {n: (f"L{n}", _dated(n)) for n in range(1, 7)}, [3, 6, 2, 4, 1, 5]),
+        ("-published", {n: (f"L{n}", _dated(n)) for n in range(1, 7)}, [1, 5, 2, 4, 3, 6]),
+        ("written_by", {n: (f"L{n}", _written(n)) for n in range(1, 6)}, [3, 1, 5, 2, 4]),
+        ("-titles", {n: (f"L{n}", _titled(n)) for n in range(1, 6)}, [1, 5, 2, 3, 4]),
+        ("label", {n: (t, []) for n, t in enumerate(_ESCAPED, 1)}, [8, 7, 3, 6, 1, 2, 4, 9, 5]),
+    ],
+    ids=[
+        "equal-keys",
+        "equal-keys-descending",
+        "absent-keys-first",
+        "absent-keys-last-descending",
+        "iri-valued-with-an-absent-key",
+        "language-strings-by-text-descending",
+        "escaped-text-keys",
+    ],
+)
+async def test_a_body_walk_of_one_item_pages_crosses_every_key_boundary_in_order(
+    toy_session, sort, books, order
+):
+    """typed-ts-client DD-11, RISK-11: each page boundary sits on a tie, an absent key or an escaped key."""
+    for n, (label, extra) in books.items():
+        await shelve(toy_session, n, label, *extra)
+    plan = plan_of(("sort", sort), ("limit", "1"), projection=ListProjection.BODY)
+    pages = await keyset_walk(toy_session, plan)
+    assert walked(pages) == order, "the key, then the IRI ascending; no aggregate twice or missing"
+    assert [page.offset for page in pages] == list(range(len(order))), (
+        "each page sits after the matches before it"
+    )
+    assert {page.total for page in pages} == {len(order)}, "every page counts the whole listing"
+    summary = plan.replaced(
+        projection=ListProjection.SUMMARY, summary_predicates=[str(sort_predicate("label"))]
+    )
+    assert walked(await keyset_walk(toy_session, summary)) == order, (
+        "the summary walk meets the same aggregates in the same order"
+    )
+
+
+@pytest.mark.spec("rp-catalogue", "A cursor walks a listing without repeating or skipping")
+async def test_a_body_page_asked_with_an_offset_resumes_by_its_position(books):
+    """A full-body page without a cursor still takes ``offset``; its position then resumes past it."""
+    plan = plan_of(("limit", "2"), ("offset", "1"), projection=ListProjection.BODY)
+    pages = await keyset_walk(books, plan)
+    assert [[number_of(root) for root, _ in page.items] for page in pages] == [[2, 3], [4, 5]], (
+        "the offset page, then the rest past its last item"
+    )
+    assert [page.offset for page in pages] == [1, 3], "the offset sent, then the matches before"
+
+
+@pytest.mark.spec("rp-catalogue", "A cursor walks a listing without repeating or skipping")
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "_KEYSET_PAGE limits (root, graph) rows, not roots: a root with two typed aggregate graphs "
+        "fills two rows, _keyset_split sees no more than limit roots and gives no next_after, so the "
+        "walk ends early (sparql_catalogue.py _KEYSET_PAGE, _keyset_split)"
+    ),
+)
+@pytest.mark.parametrize("projection", [ListProjection.BODY, ListProjection.SUMMARY])
+async def test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk(projection):
+    store = FakeStore()
+    async with fake_session(
+        store, tenant_iri=TENANT, listings=Listings(load_schema(TOY_SCHEMA))
+    ) as session:
+        for n in range(1, 6):
+            await shelve(session, n, f"L{n}")
+        root, extra = URIRef(book_iri(1)), URIRef("https://example.org/second-graph")
+        registry = DEFAULT_IRIS.registry(TENANT)
+        await store.update(
+            FAKE_DATABASE,
+            f"INSERT DATA {{ GRAPH {term(extra)} {{ {term(root)} {term(RDF.type)} "
+            f"{term(BOOK_CLASS)} }} "
+            f"GRAPH {term(registry)} {{ {term(extra)} {term(v.REGISTRY_KIND)} "
+            f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+            f"{term(v.REGISTRY_OWNED_BY)} {term(root)} }} }}",
+        )
+        plan = plan_of(
+            ("limit", "2"),
+            projection=projection,
+            summary_predicates=[str(sort_predicate("label"))],
+        )
+        pages = await keyset_walk(session, plan)
+        assert walked(pages) == [1, 2, 3, 4, 5], "every book once, though one has two graphs"
 
 
 @pytest.fixture

@@ -1782,6 +1782,7 @@ tests/integration/store/test_activity_cost.py::test_a_commit_that_records_its_ac
 tests/integration/store/test_activity_iri_policy.py::test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_writes_nothing,requirement,rp-messages,A command goes to the nearest handler,,high,marker
 tests/integration/store/test_activity_iri_policy.py::test_a_served_commit_records_its_activity_at_the_placed_iri,scenario,rp-iri-policy,Activities follow the activity template,a commit under an activity template,high,marker; part
 tests/integration/store/test_activity_iri_policy.py::test_relayed_since_the_placed_iri_returns_the_later_activity,scenario,rp-iri-policy,Activities follow the activity template,resuming a stream under the template,medium,marker; part
+tests/integration/store/test_catalogue.py::test_a_body_keyset_walk_on_fuseki_gives_each_book_once_with_its_graph,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
 tests/integration/store/test_catalogue.py::test_a_graph_page_narrowed_by_iris_holds_each_whole_graph_and_no_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/integration/store/test_catalogue.py::test_a_keyset_walk_on_fuseki_gives_each_book_once_in_the_total_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,equal sort values,high,marker
 tests/integration/store/test_catalogue.py::test_a_summary_page_holds_the_roots_their_summary_statements_and_the_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
@@ -5338,10 +5339,13 @@ tests/unit/persistence/test_cascade.py::test_named,requirement,rp-aggregate-stor
 tests/unit/persistence/test_cascade.py::test_note_part,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_cascade.py::test_note_part_without_pointer_is_refused,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_cascade.py::test_veiled,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,high,marker
+tests/unit/persistence/test_catalogue.py::test_a_body_page_asked_with_an_offset_resumes_by_its_position,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_catalogue.py::test_a_body_page_is_a_keyset_page_of_whole_graphs,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,medium,marker
+tests/unit/persistence/test_catalogue.py::test_a_body_walk_of_one_item_pages_crosses_every_key_boundary_in_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
 tests/unit/persistence/test_catalogue.py::test_a_graph_page_holds_each_aggregates_whole_graph_and_no_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_graph_walk_holds_each_aggregates_whole_graph,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_item,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,high,marker
+tests/unit/persistence/test_catalogue.py::test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_catalogue.py::test_a_walk_pages_by_iri_keyset_and_leaves_no_aggregate_out,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_walk_refuses_a_plan_it_cannot_page_by_iri,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_an_iri_page_carries_no_triples,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker

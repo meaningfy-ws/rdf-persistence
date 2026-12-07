@@ -199,6 +199,34 @@ async def test_a_keyset_walk_on_fuseki_gives_each_book_once_in_the_total_order(
 @pytest.mark.spec(
     "rp-catalogue",
     "A cursor walks a listing without repeating or skipping",
+    "a full-body walk sorted by a slot",
+)
+@pytest.mark.parametrize(
+    ("sort_by", "descending", "expected"),
+    [
+        (ISSUED, False, [1, 2, 3, 8, 4, 5, 6, 7]),
+        (ISSUED, True, [7, 4, 5, 6, 1, 2, 3, 8]),
+        (WRITTEN_BY, False, [1, 2, 3, 5, 8, 7, 4, 6]),
+        (TITLE, True, [4, 6, 8, 3, 2, 1, 5, 7]),
+    ],
+    ids=["date-equal-values", "date-descending", "iri-valued-slot", "language-string-descending"],
+)
+async def test_a_body_keyset_walk_on_fuseki_gives_each_book_once_with_its_graph(
+    dated, sort_by, descending, expected
+):  # typed-ts-client DD-11, RISK-11: _BODY_PAGE is its own query text, read here by Fuseki
+    plan = plan_of(ListProjection.BODY, limit=3, sort_by=str(sort_by), descending=descending)
+    pages = await read_pages(dated, plan)
+    assert numbers(pages) == expected, "the key, then the IRI; no book twice or missing"
+    assert [p.offset for p in pages] == [0, 3, 6], "each page's offset counts the matches up to it"
+    assert {p.total for p in pages} == {8}, "every page counts the whole listing"
+    assert all((root, RDF.type, BOOK) in graph for p in pages for root, graph in p.items), (
+        "each item holds its whole graph"
+    )
+
+
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A cursor walks a listing without repeating or skipping",
     "a walk with a create and a delete in between",
 )
 @pytest.mark.parametrize("sort_by", [None, TITLE], ids=["by-iri", "by-title"])
