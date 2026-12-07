@@ -9,6 +9,7 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.checks.hard import warning_problems
 from rdf_persistence_generation.checks.importable import import_problems, type_problems
 from rdf_persistence_generation.checks.project_iris import project_iri_problems
+from rdf_persistence_generation.checks.provenance import provenance_warnings
 from rdf_persistence_generation.config import cli_flags, python_folder, read_targets, toml_key
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, GenerationTarget
@@ -73,9 +74,13 @@ def _warnings(targets: list[GenerationTarget], base: Path) -> list[CheckProblem]
     found = []
     for target in targets:
         path = base / target.schema_file
+        view = load_schema(path)
         found += [
             warning.replaced(schema_file=target.schema_file)
-            for warning in warning_problems(load_schema(path), path.parent)
+            for warning in [
+                *warning_problems(view, path.parent),
+                *provenance_warnings(view, path.parent),
+            ]
         ]
     return found
 
