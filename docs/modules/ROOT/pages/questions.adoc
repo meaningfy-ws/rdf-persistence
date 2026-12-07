@@ -14,6 +14,11 @@ With the first tutorial. You install the current release, model one aggregate, g
 serve it as an HTTP API over in-memory fakes, and create and read a book with `curl`. See
 xref:tutorials/first-api.adoc[Your first API].
 
+*I am a coding agent working in an application built on the toolkit: what do I read first, and which rules do I follow?*::
+The introduction, the first tutorial, Build an application and the reference landing, in that
+order, then seven rules, each with the page that states it. See
+xref:for-agents.adoc[For coding agents].
+
 *How do I get from a UML model to a service I can call?*::
 Follow the second tutorial: draw the smallest model a service needs in EA, convert and generate
 it, serve it over the testkit's fakes, sign tokens with `TokenSigner`, and call it in process or on

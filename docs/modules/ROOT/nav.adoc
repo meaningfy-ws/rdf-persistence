@@ -1,5 +1,6 @@
 * xref:index.adoc[Introduction]
 * xref:questions.adoc[Common questions]
+* xref:for-agents.adoc[For coding agents]
 
 .Start here
 * xref:tutorials/first-api.adoc[Your first API]

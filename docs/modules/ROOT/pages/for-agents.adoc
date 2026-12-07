@@ -1,0 +1,44 @@
+= For coding agents
+:description: What a coding agent working in an application built on rdf-persistence reads first, and the seven rules it follows, each with the page that states it.
+:page-quadrant: reference
+:page-checked: 2026-12-07
+
+_What does my coding agent read first, and which rules does it follow?_
+
+== Who this page is for
+
+This page is for a coding agent that works in an application built on rdf-persistence: the
+application's own repository, which depends on the toolkit. It lists what to read first and the
+rules to follow. Each rule is one line and points to the page that states it; this page adds no
+rule of its own.
+
+An agent that works on the toolkit itself reads xref:develop/agents.adoc[Working with agents]
+instead.
+
+== What to read first
+
+Read these five pages in this order.
+
+. This page: the order and the rules.
+. xref:index.adoc[Introduction]: what the toolkit is, and which door fits your task.
+. xref:tutorials/first-api.adoc[Your first API]: one model, generated and served, end to end; the
+  shortest path to see every moving part once.
+. xref:howto/index.adoc#build-an-application[Build an application]: the steps in the order the work
+  is done, and the guides for the features beyond them.
+. xref:reference/index.adoc[Reference]: where to look up an exact name, option, key or route.
+
+== The rules
+
+. Change the LinkML model and run `rp-generate`; never edit a generated file.
+  See xref:howto/generate.adoc[Generate the code].
+. Run `rp-generate --check` before a commit; it exits 1 on a stale or hand-edited file.
+  See xref:reference/rp-generate.adoc#exit-codes[Exit codes].
+. Import only the names listed on the Python API page, from the package and never from a module
+  path. See xref:reference/python-api.adoc[The Python API].
+. Set deployment values (timeouts, caches, limits) through the settings models, not through
+  constants in your code. See xref:howto/settings.adoc[Configure the deployment values].
+. Take the routes and bodies of your service from its own OpenAPI document, served at
+  `/openapi.json`. See xref:reference/http-api.adoc[The HTTP API].
+. Test with the testkit's fakes, not with a running store. See xref:howto/test.adoc[Test the service].
+. When you upgrade the toolkit, read the note of each version you pass.
+  See xref:reference/upgrade-notes.adoc[Upgrade notes].
