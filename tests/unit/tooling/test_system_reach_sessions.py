@@ -1,6 +1,6 @@
 """The toolkit's entrypoints open a session of system reach only at the named sites (#895).
 
-``kit.session(...)`` and ``tenancy.tenant_session(...)`` without ``guard=`` check nothing. A surface that
+``kit.session(...)``, ``kit.application_session(...)`` and ``tenancy.tenant_session(...)`` without ``guard=`` check nothing. A surface that
 serves a caller opens ``kit.caller_session`` (or passes ``guard=``). Each allowed site names its file and
 its enclosing function, so edits elsewhere in the file do not break the list.
 """
@@ -15,11 +15,15 @@ pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surfac
 REPO = Path(__file__).resolve().parents[3]
 PACKAGE = REPO / "rdf_persistence"
 ENTRYPOINTS = PACKAGE / "api" / "entrypoints"
-OPENERS = {"session", "tenant_session"}
+OPENERS = {"session", "tenant_session", "application_session"}
 
 # (path under api/entrypoints, enclosing function) -> why system reach is right there
 ALLOWED = {
     ("kit.py", "session"): "the system-reach door itself: its docstring says it checks nothing",
+    (
+        "kit.py",
+        "application_session",
+    ): "the application-level system-reach door: it is not an authorisation on any tenant",
     (
         "kit_collaboration.py",
         "release_assignees",
@@ -119,6 +123,7 @@ def test_every_allowed_site_still_opens_a_session() -> None:
             ["kit.py:2"],
         ),
         ("y.py", "def session(self):\n    return self.tenancy.tenant_session(t, p)\n", ["y.py:2"]),
+        ("x.py", "def f(kit):\n    return kit.application_session(p)\n", ["x.py:2"]),
     ],
     ids=[
         "kit-session-outside",
@@ -128,6 +133,7 @@ def test_every_allowed_site_still_opens_a_session() -> None:
         "the-named-door",
         "the-door-file-other-function",
         "the-door-function-other-file",
+        "application-session-outside",
     ],
 )
 def test_the_check_names_a_planted_call_and_spares_the_rest(

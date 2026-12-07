@@ -13,6 +13,25 @@ Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry a
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
+[#unreleased]
+== Unreleased
+
+*What breaks.* `ServiceKit.rules`, the getter and the setter, is removed (#894). It handed out the
+role table, which decides with the user's roles only, so a call on it skipped the ceiling of the
+agent acting for the user.
+
+*What to do.* Search your code for `kit.rules` and replace each use:
+
+* `kit.rules.roles(caller, access, iri)` becomes `kit.policy.roles(caller, access, iri)`: same
+  arguments, same answer.
+* `kit.rules.require(caller, access, iri, action)` becomes `kit.policy.decide(caller, access, iri,
+  action)`, which also applies the agent's ceiling. For a verb whose right comes from its own role
+  table (a workflow move, taking work) use `kit.policy.decide_verb(...)`.
+* `kit.rules.defines(role)` becomes `kit.policy.defines(role)`.
+* `kit.rules = rules` becomes `kit.policy = kit.policy.with_rules(rules)`.
+* Wiring that needs the table itself reads `kit.policy.rules`, which decides without the ceiling:
+  do not decide with it.
+
 [#v0-37-0]
 == 0.37.0
 

@@ -6,5 +6,5 @@ from rdf_persistence.access.domain.generated.rp_access import RelationCondition
 
 
 def relations_for(principal: str, assignees: Collection[str]) -> frozenset[RelationCondition]:
-    """``{assignee}`` when ``principal`` is among ``assignees``, else nothing; the one place that is decided."""
+    """The relations ``principal`` has to the aggregate whose assignees are given: ``{assignee}`` or none."""
     return frozenset({RelationCondition.ASSIGNEE}) if principal in assignees else frozenset()

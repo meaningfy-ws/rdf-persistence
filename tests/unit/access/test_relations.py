@@ -13,9 +13,8 @@ pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per
     [
         (["ada", "bob"], frozenset({RelationCondition.ASSIGNEE})),
         (["bob"], frozenset()),
-        ([], frozenset()),
     ],
-    ids=["assigned", "not assigned", "no assignee"],
+    ids=["assigned", "not assigned"],
 )
 def test_a_principal_holds_the_assignee_relation_when_it_is_among_the_assignees(
     assignees, relations

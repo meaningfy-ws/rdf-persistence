@@ -166,9 +166,14 @@ the user's rule first (`AccessRules.require`), then, when the caller acts throug
 agent's ceiling. The user's step comes first, so a target the user cannot see stays 404 whatever
 the agent may do, and an agent never does more than its user. Its other questions are
 `may`, `allowed_actions`, `roles`, `prohibits`, `visible_graphs` (whether the tenant is readable and
-which aggregate graphs a Prohibition hides), `decide_application`, `decide_tenant_creation`,
-`within_ceiling` (for a verb that decides with the user's roles, such as a workflow move) and
-`readable_slots`, which is `None` until `fine-grained-access` narrows it.
+which aggregate graphs a Prohibition hides), `defines` (whether the roles file defines a role of
+that name), `decide_application`, `decide_tenant_creation`, `decide_verb`, `within_ceiling` and
+`readable_slots`, which is `None` until `fine-grained-access` narrows it. `decide_verb` is for a
+verb whose right comes from its own role table, such as a workflow move: in one call the caller
+may read the target, the agent's ceiling allows the action and no Prohibition forbids it.
+`within_ceiling` stays for the assignment verbs, whose version and body checks must answer before
+the ceiling does; no code outside `access/services` calls `within_ceiling` or `prohibits` but
+them (`tests/unit/tooling/test_policy_decisions.py`).
 
 A role definition may carry `relation: assignee`: its actions count only for a principal named as
 an assignee of the aggregate, passed as `relations` to the decision. A relation role never
@@ -303,12 +308,12 @@ who may make it, not `modify`: a reviewer moves a book to `accepted` without the
 `Transitions.transition` checks in this order (a schema that does not import the workflow module
 raises `LookupError` before all of them):
 
-. `read` on the aggregate (404 or 403 as in <<check>>).
-. No Prohibition of `modify` on the aggregate or the tenant (`AccessRules.prohibits`): it freezes
-  the aggregate, its state included (`Forbidden`).
-. With a comment that is not blank, no Prohibition of `annotate`. The comment of a transition
-  needs no `annotate` right, since the role on the edge stands in for it, but an explicit ban
-  still holds (`Forbidden`).
+. `AccessPolicy.decide_verb` for `modify`: `read` on the aggregate (404 or 403 as in <<check>>),
+  the agent's ceiling allows `modify`, and no Prohibition of `modify` on the aggregate or the
+  tenant: it freezes the aggregate, its state included (`Forbidden`).
+. With a comment that is not blank, `decide_verb` for `annotate` the same way. The comment of a
+  transition needs no `annotate` right, since the role on the edge stands in for it, but an
+  explicit ban, or an agent ceiling without `annotate`, still holds (`Forbidden`).
 . The aggregate is at the version the caller read (`Conflict`). This comes before everything
   about the workflow, so a caller on stale data is told to read again, not that its move is
   refused.

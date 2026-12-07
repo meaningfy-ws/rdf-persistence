@@ -209,7 +209,10 @@ class CallerGuard:
             except NotFound as refusal:  # a relation role makes nothing visible (D-9)
                 raise Forbidden(f"{action.value} is not permitted") from refusal
             except Forbidden as refusal:
-                if change.kind == ChangeKind.CREATED or not await self._assigned(change.root):
+                if (
+                    change.kind == ChangeKind.CREATED
+                    or RelationCondition.ASSIGNEE not in await self._relations(change.root)
+                ):
                     raise Forbidden(f"{action.value} is not permitted") from refusal
                 try:
                     self._decide(action, target, RelationCondition.ASSIGNEE)
@@ -259,7 +262,8 @@ class CallerGuard:
         self._policy.decide(self._caller, self._access, iri, action, relations=relations)
 
     async def _relations(self, root: str) -> frozenset[RelationCondition]:
-        """The relations the caller has to ``root``: the assignee one when it holds a relation role there and is assigned (D-9)."""
+        """The relations the caller has to ``root``: the assignee one when it holds a relation role
+        there and is assigned (D-9)."""
         if self._access is None or self._assignees is None:
             return frozenset()
         try:
@@ -271,7 +275,3 @@ class CallerGuard:
             return relations_for(self._caller.principal, await self._assignees(root))
         except (NotFound, Forbidden):  # a root the reader may not see: not assigned
             return frozenset()
-
-    async def _assigned(self, root: str) -> bool:
-        """Whether the caller holds a relation role on ``root`` and is among its assignees (D-9)."""
-        return RelationCondition.ASSIGNEE in await self._relations(root)
