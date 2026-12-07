@@ -45,6 +45,11 @@ Does column.
 
 include::partial$reference/http-routes.adoc[]
 
+The table cannot show one route, because the toy schema has no assignable workflow: `PUT
+…/{rp_path}/{aggregate_id}/assignees`, on every class under an assignable workflow unless
+`declined_routes` names `assignees`. It needs read on the aggregate; the workflow decides who may
+change the set.
+
 The table is read from the OpenAPI document the service serves, so a route's need is the one its
 gate asks. What a route does beyond its row (its parameters, its answers and when it is mounted) is
 in that document's description of the route.

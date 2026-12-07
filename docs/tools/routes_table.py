@@ -16,7 +16,7 @@ TENANTS = "tenants"
 PREFIX = "{prefix}"
 MEMBER = "/{aggregate_id}"
 NEEDS = "Needs: "
-CONDITIONS = ("Served on ", "With ?")
+CONDITIONS = ("Served on ", "With ?", "Not mounted when ", "Mounted when ", "On every ")
 OPENAPI_ROW = (
     "|`/openapi.json` |`GET` |the OpenAPI document, completed from the schema "
     "(FastAPI's path, not under `{prefix}`) |nothing"

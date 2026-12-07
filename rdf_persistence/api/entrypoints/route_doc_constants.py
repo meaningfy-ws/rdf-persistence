@@ -105,29 +105,38 @@ TRANSITION_DESCRIPTION = (
     "Moves it along its workflow to the body's state, with `If-Match`. On every class under a "
     "workflow, service-written ones included."
 )
-TRANSITIONS_DESCRIPTION = "Its recorded moves, oldest first."
+TRANSITIONS_DESCRIPTION = "Its recorded moves, oldest first. On every class under a workflow."
 THREAD_DESCRIPTION = (
     "Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports "
     "`rp_discussion`, unless `declined_routes` names `comments`."
 )
-COMMENT_DESCRIPTION = "The aggregate is not written."
+COMMENT_DESCRIPTION = (
+    "The aggregate is not written. On every root when the schema imports `rp_discussion`, unless "
+    "`declined_routes` names `comments`."
+)
 ASSIGNMENTS_DESCRIPTION = (
     "Oldest first, as an `AssignmentPage`, JSON only. On every class under a workflow, unless "
     "`declined_routes` names `assignees`."
 )
+SERVED_ON_FILES = "Served on the classes with `StoredFile`."
+FILES_DECLINE = "Not mounted when `declined_routes` names `files`."
 UPLOAD_DESCRIPTION = (
     "In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. "
-    "Answers 201 with `Location` and `ETag`. Not mounted when `declined_routes` names `files`."
+    f"Answers 201 with `Location` and `ETag`. {SERVED_ON_FILES} {FILES_DECLINE}"
 )
-CONTENT_DESCRIPTION = "Not mounted when `declined_routes` names `files`."
+CONTENT_DESCRIPTION = f"{SERVED_ON_FILES} {FILES_DECLINE}"
 CONTENT_REPLACE = (
-    "Replaces the file and the document, with `If-Match` and the multipart body of an upload."
+    "Replaces the file and the document, with `If-Match` and the multipart body of an upload. "
+    f"{SERVED_ON_FILES} {FILES_DECLINE}"
 )
-FILE_REMOVE = "Removes it and the blobs only it names, with `If-Match`; answers 204."
+FILE_REMOVE = (
+    "Removes it and the blobs only it names, with `If-Match`; answers 204. "
+    f"{SERVED_ON_FILES} {FILES_DECLINE}"
+)
 PREFIX_LIST = "Ordered by prefix. Mounted when the schema imports `rp_prefixes`."
 PREFIX_DECLARE = (
     "Answers 201 with the entry; a refused declaration answers 422 `invalid-prefix-declaration` or "
-    "409 `prefix-taken`, each with the `field` at fault."
+    "409 `prefix-taken`, each with the `field` at fault. Mounted when the schema imports `rp_prefixes`."
 )
 # What each public file says after its ``Needs:`` sentence, by the file's name.
 PUBLIC_FILES = {

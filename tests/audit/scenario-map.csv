@@ -2895,9 +2895,11 @@ tests/unit/api/test_needs.py::test_a_listing_keeps_its_filter_text_after_the_nee
 tests/unit/api/test_needs.py::test_a_need_makes_its_sentence,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_needs.py::test_a_need_with_an_extra_reads_on_in_the_transactions_operation,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_needs.py::test_a_public_route_needs_nothing,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
-tests/unit/api/test_needs.py::test_a_scope_on_a_target_needs_an_action,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_a_scope_on_a_target_needs_an_action,requirement,rp-service-api,Each operation of the OpenAPI document states what the caller needs,,high,marker
 tests/unit/api/test_needs.py::test_each_operation_states_the_need_its_gate_was_built_from,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_needs.py::test_every_operation_opens_with_a_needs_sentence,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,reading one aggregate,high,marker
+tests/unit/api/test_needs.py::test_nothing_is_no_dependency_and_an_aggregate_need_without_a_path_is_refused,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_the_gate_builds_the_check_each_scope_names,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_needs.py::test_the_members_route_says_where_it_is_served,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,a route on some roots only,high,marker
 tests/unit/api/test_needs.py::test_the_transition_operation_says_the_edge_decides,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_negotiation.py::test_a_client_that_refuses_every_representation_by_name_gets_nothing,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -7653,10 +7655,10 @@ tests/unit/tooling/test_ci_workflows.py::test_the_nightly_uploads_the_durations_
 tests/unit/tooling/test_ci_workflows.py::test_the_pr_gate_ignores_the_spine_and_never_code,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",a PR that changes the spine and the code,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
 tests/unit/tooling/test_container_selection.py::test_a_generator_folder_stamps_its_test_type_and_containers,requirement,rp-generation,The generator has its own test pyramid,,high,marker
-tests/unit/tooling/test_docs_llms.py::test_a_nav_anchor_is_kept_in_the_link,requirement,rp-developer-checks,a page added to the nav,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_nav_anchor_is_kept_in_the_link,requirement,rp-developer-checks,The generated reference is fresh,,high,marker
 tests/unit/tooling/test_docs_llms.py::test_a_nav_page_without_a_description_raises_naming_it,requirement,rp-developer-checks,a page without a description,,high,marker
 tests/unit/tooling/test_docs_llms.py::test_a_nav_section_is_listed_unless_it_is_contribute_or_archive,requirement,rp-developer-checks,an archived page is not offered to agents,,high,marker
-tests/unit/tooling/test_docs_llms.py::test_a_page_in_read_first_and_a_section_is_listed_once,requirement,rp-developer-checks,a page added to the nav,,high,marker
+tests/unit/tooling/test_docs_llms.py::test_a_page_in_read_first_and_a_section_is_listed_once,requirement,rp-developer-checks,The generated reference is fresh,,high,marker
 tests/unit/tooling/test_docs_llms.py::test_two_runs_give_one_text,requirement,rp-developer-checks,two runs give one text,,high,marker
 tests/unit/tooling/test_docs_reference.py::test_a_class_lists_the_methods_of_its_private_toolkit_bases_and_not_of_its_public_ones,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_a_default_is_its_name_or_its_type_and_never_an_address,scenario,rp-developer-checks,The generated reference is fresh,two runs give one text,medium,marker
@@ -7668,6 +7670,9 @@ tests/unit/tooling/test_docs_reference.py::test_a_model_table_without_flags_has_
 tests/unit/tooling/test_docs_reference.py::test_aliases_wrapped_functions_and_fixtures_have_their_kinds_and_import_site_themes,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_bounds_are_written_as_text,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_check_fails_on_a_stale_partial_and_passes_once_written,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_docs_reference.py::test_check_names_llms_txt_when_a_page_is_added_to_the_nav,scenario,rp-developer-checks,The generated reference is fresh,a page added to the nav,medium,marker
+tests/unit/tooling/test_docs_reference.py::test_check_names_the_routes_partial_when_a_route_is_added_to_the_served_document,scenario,rp-developer-checks,The generated reference is fresh,a route added,medium,marker
+tests/unit/tooling/test_docs_reference.py::test_render_writes_the_routes_partial_and_llms_txt_of_the_repository,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_api_table_has_a_row_per_name_with_its_first_sentence,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_model_table_has_a_row_per_field_with_its_alias_and_flag,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_options_table_has_a_row_for_a_positional_and_a_default_metavar,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
@@ -7676,10 +7681,13 @@ tests/unit/tooling/test_docs_reference.py::test_the_settings_table_gives_each_fi
 tests/unit/tooling/test_docs_reference.py::test_the_theme_is_the_second_segment_of_the_module_the_name_is_imported_from,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_reference.py::test_the_uml2linkml_table_has_every_option_of_the_old_table,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_a_delete_with_a_cascade_sentence_on_some_roots_gives_two_rows_the_plain_one_first,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_a_mount_condition_sentence_reaches_the_does_column_and_a_plain_fact_does_not,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_a_root_whose_tag_ends_with_another_root_tag_is_replaced_whole,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
-tests/unit/tooling/test_docs_routes.py::test_a_route_added_to_the_document_changes_the_table,scenario,rp-developer-checks,The generated reference is fresh,a route added,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_a_route_added_to_the_document_changes_the_table,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_an_operation_without_a_needs_sentence_raises_naming_its_method_and_path,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_an_untagged_operation_keeps_its_path_and_goes_after_the_tagged_rows,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_every_mount_condition_the_golden_states_reaches_a_does_cell,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
+tests/unit/tooling/test_docs_routes.py::test_the_four_file_routes_show_the_class_condition_and_the_decline_in_does,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_the_golden_renders_with_the_tenant_segment_and_the_openapi_row_last,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_the_listing_filter_sentence_is_not_in_the_does_column,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker
 tests/unit/tooling/test_docs_routes.py::test_two_roots_with_one_route_and_different_needs_raise_naming_both,requirement,rp-developer-checks,The generated reference is fresh,,medium,marker

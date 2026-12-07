@@ -170,12 +170,6 @@ def test_the_golden_renders_with_the_tenant_segment_and_the_openapi_row_last():
     assert len(rows) < 60, "the 162 operations of the roots merge into a few dozen rows"
 
 
-@pytest.mark.spec(
-    "rp-developer-checks",
-    "The generated reference is fresh",
-    "a route added",
-    confidence="medium",
-)
 def test_a_route_added_to_the_document_changes_the_table():
     before = _doc(TENANTS, _root("books", "Book"))
     after = _doc(
@@ -202,3 +196,51 @@ def test_the_listing_filter_sentence_is_not_in_the_does_column():
     listing = [r for r in _rows(routes.routes_table(document)) if r[0].endswith("{rp_path}`")]
 
     assert [r[2] for r in listing] == ["List the {rp_path}"], "only the summary"
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "Not mounted when `declined_routes` names `files`.",
+        "Mounted when the schema imports `rp_prefixes`.",
+        "On every class under a workflow, unless `declined_routes` names `assignees`.",
+    ],
+)
+def test_a_mount_condition_sentence_reaches_the_does_column_and_a_plain_fact_does_not(condition):
+    document = _doc(
+        TENANTS,
+        _root("books", "Book"),
+        (
+            "/libs/{t}/books/{aggregate_id}/x",
+            "get",
+            _op(["books"], "Do x", f"Needs: read on it. Oldest first, JSON only. {condition}"),
+        ),
+    )
+
+    row = [r for r in _rows(routes.routes_table(document)) if r[0].endswith("/x`")]
+
+    assert [r[2] for r in row] == [f"Do x. {condition}"], "the condition shows, the fact does not"
+
+
+def test_the_four_file_routes_show_the_class_condition_and_the_decline_in_does():
+    golden = json.loads(GOLDEN.read_text())
+    served = "Served on the classes with `StoredFile`."
+    declined = "Not mounted when `declined_routes` names `files`."
+    files = [r for r in _rows(routes.routes_table(golden)) if served in r[2] and declined in r[2]]
+
+    assert len(files) == 4, "upload, content, content replace and the file delete"
+
+
+def test_every_mount_condition_the_golden_states_reaches_a_does_cell():
+    golden = json.loads(GOLDEN.read_text())
+    conditions = {
+        sentence
+        for _, _, op in routes.operations(golden)
+        for sentence in routes.sentences(op.get("description", ""))[1:]
+        if "declined_routes" in sentence or "Mounted" in sentence or "StoredFile" in sentence
+    }
+
+    table = routes.routes_table(golden)
+
+    assert conditions, "the golden states mount conditions"
+    assert [c for c in conditions if c not in table] == [], "each is in a Does cell"

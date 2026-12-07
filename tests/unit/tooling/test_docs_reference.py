@@ -3,6 +3,7 @@ stale copy (documentation-improvements DEC-6)."""
 
 import argparse
 import importlib.util
+import json
 import types
 from pathlib import Path
 
@@ -346,3 +347,56 @@ def test_check_fails_on_a_stale_partial_and_passes_once_written(tmp_path, monkey
     assert reference.main(["--check"]) == 1, "a stale partial fails the check"
     assert reference.main([]) == 0, "writing succeeds"
     assert reference.main(["--check"]) == 0, "the written partials are fresh"
+
+
+def test_render_writes_the_routes_partial_and_llms_txt_of_the_repository():
+    files = reference.render()
+
+    routes = files["docs/modules/ROOT/partials/reference/http-routes.adoc"]
+    assert "|Route |Method |Does |Needs" in routes, "the routes table is written"
+    assert files["llms.txt"].startswith("# "), "llms.txt is the docs' index"
+
+
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "a route added",
+    confidence="medium",
+)
+def test_check_names_the_routes_partial_when_a_route_is_added_to_the_served_document(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(reference, "ROOT", tmp_path)
+    monkeypatch.setattr(reference, "llms_index", lambda root: "index\n")
+    assert reference.main([]) == 0, "written once"
+    served = json.loads(reference.OPENAPI_GOLDEN.read_text())
+    served["paths"]["/libraries/{t}/rp-lookup-new"] = {
+        "get": {
+            "summary": "A new route",
+            "description": "Needs: a token.",
+            "tags": ["tenants"],
+            "responses": {"200": {"description": "ok"}},
+        }
+    }
+    document = tmp_path / "openapi.json"
+    document.write_text(json.dumps(served))
+    monkeypatch.setattr(reference, "OPENAPI_GOLDEN", document)
+
+    assert reference.main(["--check"]) == 1, "the table no longer matches the document"
+    assert "http-routes.adoc is stale" in capsys.readouterr().out, "the partial is named"
+
+
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "a page added to the nav",
+    confidence="medium",
+)
+def test_check_names_llms_txt_when_a_page_is_added_to_the_nav(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(reference, "ROOT", tmp_path)
+    monkeypatch.setattr(reference, "llms_index", lambda root: "index\n")
+    assert reference.main([]) == 0, "written once"
+    monkeypatch.setattr(reference, "llms_index", lambda root: "index\n- a new page\n")
+
+    assert reference.main(["--check"]) == 1, "the index no longer matches the nav"
+    assert "llms.txt is stale" in capsys.readouterr().out, "llms.txt is named"

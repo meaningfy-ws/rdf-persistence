@@ -1982,7 +1982,7 @@
           "tenants"
         ],
         "summary": "Declare a prefix of a tenant",
-        "description": "Needs: modify on the tenant. Answers 201 with the entry; a refused declaration answers 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault.",
+        "description": "Needs: modify on the tenant. Answers 201 with the entry; a refused declaration answers 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault. Mounted when the schema imports `rp_prefixes`.",
         "operationId": "declare_libraries__t__rp_prefixes_post",
         "parameters": [
           {
@@ -4662,7 +4662,7 @@
           "books"
         ],
         "summary": "The moves of a Book",
-        "description": "Needs: read on it. Its recorded moves, oldest first.",
+        "description": "Needs: read on it. Its recorded moves, oldest first. On every class under a workflow.",
         "operationId": "transitions_libraries__t__books__aggregate_id__transitions_get",
         "parameters": [
           {
@@ -5126,7 +5126,7 @@
           "books"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__books__aggregate_id__comments_post",
         "parameters": [
           {
@@ -7188,7 +7188,7 @@
           "shelves"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -9193,7 +9193,7 @@
           "study-shelves"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__study_shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -11199,7 +11199,7 @@
           "book-collections"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__book_collections__aggregate_id__comments_post",
         "parameters": [
           {
@@ -12932,7 +12932,7 @@
           "displays"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__displays__aggregate_id__comments_post",
         "parameters": [
           {
@@ -14647,7 +14647,7 @@
           "authors"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__authors__aggregate_id__comments_post",
         "parameters": [
           {
@@ -16431,7 +16431,7 @@
           "magazines"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__magazines__aggregate_id__comments_post",
         "parameters": [
           {
@@ -18146,7 +18146,7 @@
           "pamphlets"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__pamphlets__aggregate_id__comments_post",
         "parameters": [
           {
@@ -19879,7 +19879,7 @@
           "loans"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__loans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -21654,7 +21654,7 @@
           "terms"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__terms__aggregate_id__comments_post",
         "parameters": [
           {
@@ -23423,7 +23423,7 @@
           "reviews"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__reviews__aggregate_id__comments_post",
         "parameters": [
           {
@@ -24028,7 +24028,7 @@
           "scans"
         ],
         "summary": "Upload a Scan",
-        "description": "Needs: modify on the tenant. In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. Answers 201 with `Location` and `ETag`. Not mounted when `declined_routes` names `files`.",
+        "description": "Needs: modify on the tenant. In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. Answers 201 with `Location` and `ETag`. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "upload_libraries__t__scans_post",
         "parameters": [
           {
@@ -24441,7 +24441,7 @@
           "scans"
         ],
         "summary": "Delete a Scan",
-        "description": "Needs: delete on it. Removes it and the blobs only it names, with `If-Match`; answers 204.",
+        "description": "Needs: delete on it. Removes it and the blobs only it names, with `If-Match`; answers 204. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "remove_libraries__t__scans__aggregate_id__delete",
         "parameters": [
           {
@@ -24919,7 +24919,7 @@
           "scans"
         ],
         "summary": "The content of a Scan",
-        "description": "Needs: read on it. Not mounted when `declined_routes` names `files`.",
+        "description": "Needs: read on it. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "content_libraries__t__scans__aggregate_id__content_get",
         "parameters": [
           {
@@ -25062,7 +25062,7 @@
           "scans"
         ],
         "summary": "Replace the content of a Scan",
-        "description": "Needs: modify on it. Replaces the file and the document, with `If-Match` and the multipart body of an upload.",
+        "description": "Needs: modify on it. Replaces the file and the document, with `If-Match` and the multipart body of an upload. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "replace_libraries__t__scans__aggregate_id__content_put",
         "parameters": [
           {
@@ -25470,7 +25470,7 @@
           "scans"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__scans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -27213,7 +27213,7 @@
           "audits"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audits__aggregate_id__comments_post",
         "parameters": [
           {
@@ -28956,7 +28956,7 @@
           "audit-results"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audit_results__aggregate_id__comments_post",
         "parameters": [
           {
@@ -30689,7 +30689,7 @@
           "audit-findings"
         ],
         "summary": "Comment on an aggregate",
-        "description": "Needs: annotate on it. The aggregate is not written.",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audit_findings__aggregate_id__comments_post",
         "parameters": [
           {
