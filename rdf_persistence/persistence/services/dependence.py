@@ -86,7 +86,8 @@ def pointed_whole(part: str, triples: Iterable[Triple], link: DependenceLink) ->
     if not values and link.pointer_optional:
         return None
     if len(values) != 1:
-        raise InvalidBody(f"{part} needs exactly one value for {link.pointer}, not {len(values)}")
+        wanted = "at most one value" if link.pointer_optional else "exactly one value"
+        raise InvalidBody(f"{part} needs {wanted} for {link.pointer}, not {len(values)}")
     (whole,) = values
     if not isinstance(whole, URIRef):
         raise InvalidBody(f"the value of {link.pointer} on {part} is not an IRI")

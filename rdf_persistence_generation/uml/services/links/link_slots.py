@@ -206,5 +206,5 @@ def _check_pointers_found(ctx: Context, pairs: dict[int, int], pointers: dict[in
                 UmlRule.BOUNDARY_OWNED,
                 f"{name_of(ctx, whole)} -> {name_of(ctx, part)}",
                 f"an «own graph» part needs a role on the whole's end, "
-                f"a required pointer to {name_of(ctx, whole)}",
+                f"a pointer to {name_of(ctx, whole)}",
             )

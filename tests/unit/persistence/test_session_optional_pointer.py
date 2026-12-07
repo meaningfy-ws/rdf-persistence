@@ -74,6 +74,12 @@ async def test_the_pointer_cannot_be_added_or_dropped_later(store, direction):
         assert (stored, set(graph) >= set(before)) == (version, True), "R1 is unchanged"
 
 
+async def test_a_standalone_part_is_replaced_still_standing_alone(store):
+    async with opened(store, links=(OPTIONAL,)) as session:
+        version = await session.add_graph(R1, result(R1))
+        assert await session.replace_graph(R1, result(R1), version) != version, "replaced"
+
+
 @pytest.mark.spec(
     "rp-aggregate-store",
     "Deleting a whole deletes its dependent parts",

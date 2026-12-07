@@ -1,7 +1,7 @@
 = UML conventions
 :description: The conventions an Enterprise Architect class model follows so that rp-uml2linkml converts it into a toolkit-conformant LinkML schema: model2owl's UML conventions and the toolkit's own, each with its UML and the LinkML it becomes.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _Which UML conventions does a model for rdf-persistence follow?_
 
@@ -301,9 +301,11 @@ slots:
 
 `AuditResult` is a root, not a part of `Audit`; `Audit` has no slot listing its results. The rules:
 
-* The role on the whole's end is required, and its multiplicity is `1` (or `1..1`). A part with no
-  such role fails, naming the association (`Audit -> AuditResult`); so does a multiplicity of `0..1`,
-  `*`, `1..*` or any other, naming the slot (`AuditResult.of_audit`). Two roles on that end fail too.
+* The role on the whole's end is required. Its multiplicity is `1` (or `1..1`), which makes the
+  pointer required, or `0..1`, which makes it optional: a part stored with no pointer stands alone,
+  with no whole and out of every cascade, and its pointer never changes afterwards. A part with no
+  such role fails, naming the association (`Audit -> AuditResult`); so does a multiplicity of `*`,
+  `1..*` or any other, naming the slot (`AuditResult.of_audit`). Two roles on that end fail too.
 * A role on the part's end, a slot the whole would hold to list its parts, is not converted and gets a
   `composition-named` line: the whole lists no parts.
 * The whole must be a root itself (a class no composition makes a part, and not the «tenant root»);
@@ -1438,8 +1440,9 @@ a plain composition to a not-generated class
 one (<<own-graph>>).
 
 |A generated «own graph» part with no role on the whole's end, a second one, or a multiplicity other
-than `1` there
-|Draw the association with the role on the whole's end and multiplicity `1`
+than `1` or `0..1` there
+|Draw the association with the role on the whole's end and multiplicity `1` (or `0..1` for a part
+that may stand alone)
 (<<own-graph-generated>>).
 
 |A generalisation to or from a class inside an own graph

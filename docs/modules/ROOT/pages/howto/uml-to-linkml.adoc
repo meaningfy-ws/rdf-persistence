@@ -1,7 +1,7 @@
 = Generate the model from UML
 :description: How to write the LinkML schemas of a model from an Enterprise Architect .qea file with rp-uml2linkml: the prefixes file, the command and its options, the exit codes, the report, and the rp-generate run that follows.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _How do I get the LinkML of my model from an Enterprise Architect (EA) UML model? What does the
 converter write, what does it tell me, and what do I run next?_
@@ -85,7 +85,8 @@ When the part that is deleted with its whole is kept apart and is a generated cl
 attributes the application reads and writes), draw the composition «own graph» and give the
 association beside it a role on the whole's end, with multiplicity `1`. Take an `Audit` and its
 `AuditResult`: a result is stored in a graph of its own, deleted with its audit, and cannot exist
-without it.
+without it. With multiplicity `0..1` instead, the pointer is optional: a result stored with no audit
+stands alone, and one stored with an audit is deleted with it.
 
 [mermaid]
 ....

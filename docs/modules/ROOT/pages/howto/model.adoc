@@ -233,7 +233,7 @@ The annotation states that the part is deleted with its whole. In the toy librar
     slots: [of_audit]
     slot_usage:
       of_audit:
-        required: true                       # optional: a part with no whole stands alone
+        required: true                       # or false: a part with no whole then stands alone
     annotations:
       rp_path: audit-results
       database: tenant

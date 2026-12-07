@@ -2,7 +2,7 @@
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
 :page-aliases: user-manual/store-and-read.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _How do I store and read an aggregate?_
 
@@ -686,9 +686,12 @@ slip through.
 * *The whole may come in the same commit.* A unit of work that adds an `Audit` and its
   `AuditResult` together is accepted, in either order of `add`.
 * *The pointer has exactly one value, and not the part itself.* Otherwise the write is refused with
-  `InvalidBody`. Over HTTP the SHACL shapes refuse most of it first.
-* *The pointer is fixed.* A `replace` that changes `of_audit` to another audit is refused with
-  `Conflict` naming the slot (409). A part does not move to another whole: write a new part under
+  `InvalidBody`. Over HTTP the SHACL shapes refuse most of it first. When the pointer slot is
+  optional, a part may have no value: it then stands alone, no whole is checked and no cascade
+  reaches it.
+* *The pointer is fixed.* A `replace` that changes `of_audit` to another audit, or (for an optional
+  pointer) sets it where there was none or drops it, is refused with `Conflict` naming the slot
+  (409). A part does not move to another whole: write a new part under
   the other whole and delete the old one.
 * *A part and the removal of its whole in one commit contradict each other.* Adding or replacing
   an `AuditResult` and removing its `Audit` (or the audit's whole, further up) in one commit is

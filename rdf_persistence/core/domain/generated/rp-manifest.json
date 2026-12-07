@@ -507,7 +507,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/link_slots.py",
-      "sha256": "bda2196061540e67ee3d62a48f82678de4c7bf0cac8bd9db083f7a02868c18da"
+      "sha256": "5b52c547c53349cf1ca5071aeafa40b9ef19edbfb79442b104cdb4e5e8df265c"
     },
     {
       "path": "rdf_persistence_generation/uml/services/links/refusals.py",

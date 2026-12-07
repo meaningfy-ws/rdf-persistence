@@ -1,7 +1,7 @@
 # problems
 [boundary_owned] Alpha: compositions form a cycle Alpha → Beta → Alpha that no root reaches
 [boundary_owned] Leaf: no root reaches it (wholes Container)
-[boundary_owned] NoPointer -> NoPointerResult: an «own graph» part needs a role on the whole's end, a required pointer to NoPointer
+[boundary_owned] NoPointer -> NoPointerResult: an «own graph» part needs a role on the whole's end, a pointer to NoPointer
 [boundary_owned] OptionalResult.of_optional: the pointer to the whole of an «own graph» part has multiplicity 1 or 0..1, not *
 [boundary_owned] ShapeResult: inside the own graph of ShapeReport; it cannot take part in a generalisation
 [boundary_owned] Shelf -> Log: a domain part cannot live in module kind technical (packages library, tech)
