@@ -624,3 +624,14 @@ Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's cho
 - **DD-23 (stage 2) No Serena for the builders.** 2.1 and 2.2 run in two worktrees at once and the
   session's Serena points at one project, so builders read and edit with Read and Edit on absolute
   worktree paths (`develop/agents.adoc#serena-worktree`).
+- **DD-24 (2.1, 2.2) The application guard, as built.** An application guard holds no roles: on a
+  replace, `completed` follows `visible` and treats every protected slot as hidden (a body that
+  states one is refused, the stored values are kept); the commit's slot check skips it, as there
+  are no roles to freeze against. No application class carries a slot rule today. Open to the
+  owner: apply the commit check to the application guard too (every protected slot frozen).
+- **DD-25 (2.1 ∥ 2.2) `guard.py` split by concern.** Merged, the two tasks put `guard.py` at 318
+  lines. Its slot questions (`visible`, `visible_in_listing`, `refused_slot`, `refuses_predicate`,
+  `protects`, `completed`, `has_slot_rules`, the commit's slot check) move to a mixin module that
+  `CallerGuard` inherits, as `SlotQuestions` is for `AccessPolicy`; the public API is unchanged.
+- **DD-26 (2.1) A guard port question.** `ScopeGuard.has_slot_rules` was added so `completed`
+  costs nothing under a policy without slot rules.
