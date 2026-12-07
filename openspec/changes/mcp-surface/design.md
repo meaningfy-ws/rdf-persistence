@@ -672,7 +672,8 @@ none labelled Critical. Re-labelled Critical, each with its reason, and fixed in
 - **F1-2 (L2 W1)** no test proves the 413 (body over `max_body_bytes`) or the host and origin
   refusal (DD-2's DNS-rebinding settings). Reason: both are security controls of DD-2 and an error
   matrix row; a dropped limit or a wrong host would pass every test. Fix: one test each through
-  the installed endpoint.
+  the installed endpoint. Found: a foreign `Host` is 421, a foreign `Origin` 403 (the SDK's
+  answers), a body over the limit 413 after the token is verified.
 - **F1-3 (L2 W5)** the spec's "a call to an unknown tool SHALL be a protocol error" is proven only
   on `Catalogue.call`, not that `on_call_tool` passes the `MCPError` through. Reason: a spec
   SHALL of the stage with no end-to-end proof. Fix: one test calling `delete_aggregate` (deletes

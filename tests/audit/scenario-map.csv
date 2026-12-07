@@ -2886,6 +2886,7 @@ tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_total_
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_without_parameters_the_page_starts_at_zero_with_fifty_places,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_mcp_calls.py::test_a_reader_reads_the_document_and_its_version,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_a_stored_data_fault_is_an_internal_error_logged_as_rest_logs_it,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_a_tool_that_is_off_is_a_protocol_error_through_the_client,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_is_a_protocol_error_logged_once,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_the_token_names_brings_its_own_ceiling,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_the_tenant_root_is_not_found_and_answered_as_such,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
@@ -2896,12 +2897,15 @@ tests/unit/api/test_mcp_catalogue.py::test_stored_text_stays_out_of_the_tools,sc
 tests/unit/api/test_mcp_catalogue.py::test_the_classes_a_listing_takes_come_from_the_schema,scenario,rp-mcp-surface,The tools are built from the model at start-up,the classes come from the schema,high,marker
 tests/unit/api/test_mcp_catalogue.py::test_the_read_group_is_listed_in_order_and_read_only,none,,,,none,tooling: the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_edge.py::test_a_refused_token_is_a_401_with_the_error,capability,rp-mcp-surface,,,medium,marker
+tests/unit/api/test_mcp_edge.py::test_a_scope_that_is_not_http_never_reaches_the_inner_app,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_a_token_for_the_http_api_is_refused,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
 tests/unit/api/test_mcp_edge.py::test_no_token_is_refused_with_the_metadata_address,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,no token,high,marker
 tests/unit/api/test_mcp_edge.py::test_the_caller_acts_through_an_agent,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_the_metadata_is_public,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_the_metadata_url_follows_rfc_9728,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_unavailable_issuer_keys_are_a_503,capability,rp-mcp-surface,,,medium,marker
+tests/unit/api/test_mcp_install.py::test_a_body_over_the_limit_is_a_413_after_the_token,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
+tests/unit/api/test_mcp_install.py::test_a_foreign_host_or_origin_is_refused_with_a_valid_token,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
 tests/unit/api/test_mcp_install.py::test_a_start_up_that_would_not_serve_safely_is_refused,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
 tests/unit/api/test_mcp_install.py::test_a_verifier_that_states_no_audience_is_checked_by_identity_only,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
 tests/unit/api/test_mcp_install.py::test_importing_the_package_does_not_import_the_sdk,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker

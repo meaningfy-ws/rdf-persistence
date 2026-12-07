@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from fastapi.responses import JSONResponse
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.websockets import WebSocketClose
 
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
@@ -28,6 +29,11 @@ from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidT
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 
 HTTP_SCOPE = "http"
+WEBSOCKET_SCOPE = "websocket"
+LIFESPAN_SCOPE = "lifespan"
+LIFESPAN_STARTUP = "lifespan.startup"
+LIFESPAN_SHUTDOWN = "lifespan.shutdown"
+WS_POLICY_VIOLATION = 1008
 CALLER_KEY = "rp_mcp_caller"
 METADATA_PREFIX = "/.well-known/oauth-protected-resource"
 NO_TOKEN = "a bearer token is required"
@@ -75,7 +81,7 @@ class McpEdge:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != HTTP_SCOPE:
-            await self._inner(scope, receive, send)
+            await self._refuse_other(scope, receive, send)
             return
         token = self._token(scope)
         if token is None:
@@ -103,6 +109,23 @@ class McpEdge:
         path = scope["path"]
         inner_scope = {**scope, "path": "/", "root_path": scope.get("root_path", "") + path}
         await self._inner(inner_scope, receive, send)
+
+    @staticmethod
+    async def _refuse_other(scope: Scope, receive: Receive, send: Send) -> None:
+        """Only ``http`` reaches the inner app: a websocket is closed, a lifespan is completed here.
+
+        The service's own lifespan runs from the FastAPI app, not through the edge (DD-2).
+        """
+        if scope["type"] == WEBSOCKET_SCOPE:
+            await WebSocketClose(code=WS_POLICY_VIOLATION)(scope, receive, send)
+        elif scope["type"] == LIFESPAN_SCOPE:
+            while True:
+                message = await receive()
+                if message["type"] == LIFESPAN_STARTUP:
+                    await send({"type": "lifespan.startup.complete"})
+                elif message["type"] == LIFESPAN_SHUTDOWN:
+                    await send({"type": "lifespan.shutdown.complete"})
+                    return
 
     @staticmethod
     def _token(scope: Scope) -> str | None:

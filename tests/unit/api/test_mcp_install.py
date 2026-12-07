@@ -18,7 +18,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import T
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.testkit.tokens import ISSUER
 from tests.toy import SETTINGS
-from tests.toy_mcp import MCP_SETTINGS, READ_ONLY, policy_of
+from tests.toy_mcp import MCP_SETTINGS, READ_ONLY, mcp_http, policy_of
 from tests.toy_service import MCP_ORIGIN, ToyService
 
 pytestmark = pytest.mark.spec(
@@ -189,6 +189,43 @@ def test_a_verifier_that_states_no_audience_is_checked_by_identity_only() -> Non
     install_mcp(toy.app, toy.kit, verifier=Bare(toy.mcp_verifier()))
     paths = {getattr(route, "path", None) for route in toy.app.router.routes}
     assert {"/mcp", METADATA_PATH} <= paths, "the endpoint and its metadata are served"
+
+
+MCP_POST = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+
+
+async def installed_post(headers: Mapping[str, str], content: bytes, *, max_body_bytes: int):
+    """One POST to the installed endpoint of a toy whose body limit is ``max_body_bytes``."""
+    toy = ToyService(
+        rules=policy_of(READ_ONLY),
+        toolkit=ToolkitSettings(mcp=MCP_SETTINGS.model_copy()),
+        max_body_bytes=max_body_bytes,
+    )
+    install_mcp(toy.app, toy.kit, verifier=toy.mcp_verifier())
+    async with (
+        toy.app.router.lifespan_context(toy.app),
+        mcp_http(toy, {**toy.mcp_bearer("ada"), **MCP_POST, **headers}) as http,
+    ):
+        return await http.post("/mcp", content=content)
+
+
+async def test_a_body_over_the_limit_is_a_413_after_the_token() -> None:  # DD-5 F1-2
+    response = await installed_post({}, b" " * 4096, max_body_bytes=1024)
+    assert response.status_code == 413, "the SDK's body limit, the kit's max_body_bytes"
+
+
+@pytest.mark.parametrize(
+    ("header", "value", "status"),
+    [
+        pytest.param("Host", "evil.example", 421, id="foreign-host"),
+        pytest.param("Origin", "https://evil.example", 403, id="foreign-origin"),
+    ],
+)
+async def test_a_foreign_host_or_origin_is_refused_with_a_valid_token(
+    header: str, value: str, status: int
+) -> None:  # DD-5 F1-2
+    response = await installed_post({header: value}, b"{}", max_body_bytes=1024)
+    assert response.status_code == status, f"the SDK refuses a foreign {header}"
 
 
 def test_without_the_extra_the_message_names_it(

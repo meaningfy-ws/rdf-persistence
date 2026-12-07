@@ -12,7 +12,7 @@ from typing import cast
 
 import pytest
 from mcp import MCPError
-from mcp.types import INTERNAL_ERROR
+from mcp.types import INTERNAL_ERROR, INVALID_PARAMS
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
@@ -93,6 +93,16 @@ async def test_an_unexpected_failure_is_a_protocol_error_logged_once(
         trace = errors[0].exc_info
         assert trace is not None, "with its trace"
         assert trace[0] is RuntimeError
+
+
+async def test_a_tool_that_is_off_is_a_protocol_error_through_the_client() -> None:
+    """DD-5 F1-3: ``delete_aggregate`` with deletes off is the unknown-tool SHALL, -32602."""
+    async with mcp_scene(CEILINGS) as scene:
+        service = scene.service
+        async with mcp_session(service, service.mcp_bearer("ada")) as session:
+            with pytest.raises(MCPError) as raised:
+                await session.call_tool("delete_aggregate", {"iri": scene.book_iri})
+        assert raised.value.code == INVALID_PARAMS, "-32602, not a tool result and not -32603"
 
 
 async def test_a_stored_data_fault_is_an_internal_error_logged_as_rest_logs_it(

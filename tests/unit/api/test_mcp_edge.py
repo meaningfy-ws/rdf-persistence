@@ -147,6 +147,43 @@ async def test_a_token_for_the_http_api_is_refused(world: World, http) -> None:
 
 
 @pytest.mark.parametrize(
+    ("scope_type", "incoming", "answers"),
+    [
+        pytest.param(
+            "websocket",
+            [{"type": "websocket.connect"}],
+            [{"type": "websocket.close", "code": 1008, "reason": ""}],
+            id="websocket-is-closed",
+        ),
+        pytest.param(
+            "lifespan",
+            [{"type": "lifespan.startup"}, {"type": "lifespan.shutdown"}],
+            [{"type": "lifespan.startup.complete"}, {"type": "lifespan.shutdown.complete"}],
+            id="lifespan-is-completed-by-the-edge",
+        ),
+        pytest.param("other", [], [], id="an-unknown-scope-is-dropped"),
+    ],
+)
+async def test_a_scope_that_is_not_http_never_reaches_the_inner_app(
+    world: World, scope_type: str, incoming: list[dict], answers: list[dict]
+) -> None:
+    """DD-5 F1-1: the edge is the authentication boundary, whatever routes to it."""
+    queue = list(incoming)
+    sent: list[dict] = []
+
+    async def receive() -> dict:
+        return queue.pop(0)
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+
+    await world.edge({"type": scope_type, "path": "/mcp", "headers": []}, receive, send)
+
+    assert world.inner.calls == 0, "the inner app is not reached"
+    assert sent == answers, "the edge answers the scope itself"
+
+
+@pytest.mark.parametrize(
     ("act", "agent"),
     [
         pytest.param(None, AGENT, id="no-act-takes-the-configured-agent"),
