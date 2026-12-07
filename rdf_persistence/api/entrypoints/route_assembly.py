@@ -154,6 +154,51 @@ def _decline_hint(method: str, toolkit_path: str) -> str:
     return ""
 
 
+def _is_param(segment: str) -> bool:
+    return segment.startswith("{") and segment.endswith("}")
+
+
+def _more_specific(path: str, toolkit_path: str) -> bool:
+    """Whether ``path`` has a literal segment where ``toolkit_path`` has a parameter, and is otherwise the same."""
+    mine, theirs = path.split("/"), toolkit_path.split("/")
+    if len(mine) != len(theirs):
+        return False
+    narrower = False
+    for a, b in zip(mine, theirs, strict=True):
+        if _is_param(a) and _is_param(b):
+            continue
+        if _is_param(b):
+            narrower = True
+        elif a != b:
+            return False
+    return narrower
+
+
+def lift_fixed_routes(routes: list[BaseRoute], ours: Sequence[BaseRoute]) -> None:
+    """Move each route after the toolkit's that is more specific than a toolkit route ahead of the toolkit's, so its fixed segment wins over ``{id}`` (DD-23).
+
+    More specific: the same method, the same number of segments, and a literal segment where the
+    toolkit's route has a parameter. The lifted routes keep their relative order; ``routes`` is
+    changed in place. Run it after ``refuse_shadowed``.
+    """
+    theirs = [(method, path) for (method, _), path in _route_keys(ours)]
+    first, last = routes.index(ours[0]), routes.index(ours[-1])
+    lifted: list[BaseRoute] = []
+    kept: list[BaseRoute] = []
+    for route in routes[last + 1 :]:
+        (lifted if _lifts(route, theirs) else kept).append(route)
+    routes[first:] = [*lifted, *routes[first : last + 1], *kept]
+
+
+def _lifts(route: BaseRoute, theirs: Sequence[tuple[str, str]]) -> bool:
+    """Whether ``route`` has a method and path more specific than one of the toolkit's ``(method, path)``."""
+    return any(
+        method == toolkit_method and _more_specific(path, toolkit_path)
+        for (method, _), path in _route_keys([route])
+        for toolkit_method, toolkit_path in theirs
+    )
+
+
 def refuse_shadowed(routes: Sequence[BaseRoute], ours: Sequence[BaseRoute]) -> None:
     """Refuse a route after the toolkit's whose method and path repeat one of the toolkit's: it is never reached (DEC-3, DEC-4)."""
     last = next(i for i, route in enumerate(routes) if route is ours[-1])
