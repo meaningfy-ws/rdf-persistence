@@ -634,6 +634,7 @@ tests/generator/unit/test_ext_asciidoc.py::test_t8_no_roles_file_means_no_roles_
 tests/generator/unit/test_ext_asciidoc.py::test_t8_text_is_escaped_in_cells_and_paragraphs,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_with_mappings_lists_them,scenario,rp-generation,The reference lists the W3C mappings,the stored file,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_without_mappings_has_no_row,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_byte_size_lists_dcat_byte_size_and_keeps_its_iri,scenario,rp-metamodel,The file metadata states its W3C equivalents,the byte size,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_mappings_come_in_the_order_exact_close_broad_narrow_related,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
@@ -3402,7 +3403,7 @@ tests/unit/api/test_service_kit.py::test_the_kit_restores_a_dump_of_an_older_ver
 tests/unit/api/test_service_kit.py::test_the_kit_restores_no_more_than_the_settings_max_restore_bytes,scenario,rp-tenancy,A restore refuses a dump it cannot trust,an archive past the restore budget,high,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sessions_drop_the_comments_of_a_removed_aggregate,scenario,rp-discussion,Comments are found through what they reference,deleting the target,medium,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sweeps_a_tenant_with_its_own_store_files_and_iris,requirement,rp-tenancy,Orphans inside a live tenant are removed,,medium,marker
-tests/unit/api/test_service_kit.py::test_the_kits_mapper_expands_a_compact_iri_on_commit,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/api/test_service_kit.py::test_the_kits_mapper_expands_a_compact_iri_on_commit,scenario,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,values written through the kit,high,marker
 tests/unit/api/test_service_kit.py::test_the_prefix_mounts_every_route_below_it,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_service_kit.py::test_the_text_of_a_404_does_not_tell_a_tenant_that_exists_from_one_that_does_not,requirement,rp-access,Tenants without a grant stay hidden,,high,marker
 tests/unit/api/test_service_kit.py::test_without_an_id_source_two_creates_draw_different_ids_of_the_policy_length,scenario,rp-service-api,A test can choose the ids the service draws,no id source,high,marker
@@ -4360,8 +4361,10 @@ tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_r
 tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_block_that_raises_after_the_comment_stores_neither,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_another_session_removes_meanwhile_is_a_conflict,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_neither_stored_nor_collected_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_the_same_transaction_removes_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_the_same_transaction_replaces_takes_the_comment,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_and_create_stores_a_book_and_its_comment,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_but_not_create_is_refused_at_the_commit,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_comment_on_a_stored_book_is_stored_under_the_transactions_command,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
@@ -4369,6 +4372,7 @@ tests/unit/collaboration/test_comment_in_transaction.py::test_a_new_book_and_its
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_transaction_that_does_not_fit_is_a_programming_error,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_a_unit_of_work_commits_its_book_and_the_comment_its_step_posts,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_comment_in_transaction.py::test_an_anchor_on_a_part_of_a_book_collected_in_the_transaction_is_read_from_it,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_an_anchor_whose_source_is_not_in_the_collected_triples_is_refused,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -5881,7 +5885,7 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_version_of_an_unread_bo
 tests/unit/persistence/test_mapper_values.py::test_a_class_outside_the_schema_is_refused,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_class_with_an_identifier_is_refused_naming_the_aggregate_call,scenario,rp-aggregate-store,A value maps to and from a graph,a class with an identifier,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_graph_missing_a_required_slot_fails_validation,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
-tests/unit/persistence/test_mapper_values.py::test_a_mapper_without_expand_iri_returns_the_object_itself,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_a_mapper_without_expand_iri_returns_the_object_itself,scenario,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,a mapper without the expansion,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_nested_class_missing_from_the_generated_models_is_a_lookup_error,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_absent_from_the_graph_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root the graph does not hold,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_that_is_not_an_iri_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root that is not an IRI,high,marker

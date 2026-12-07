@@ -246,7 +246,7 @@ def test_expanded_expands_each_value_of_a_multivalued_reference_slot() -> None:
     )
 
 
-@pytest.mark.spec(*CASE)
+@pytest.mark.spec(*CASE, "a mapper without the expansion")
 def test_a_mapper_without_expand_iri_returns_the_object_itself() -> None:
     book = Book(id=BOOK, label="Dune", shelf="ex:a")
     assert toy_mapper().expanded(book) is book, "no expansion given, no copy"

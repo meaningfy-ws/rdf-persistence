@@ -711,7 +711,6 @@ def slot_cell(text: str, slot: str) -> str:
             None,
             "W3C mappings:: close: ldp:NonRDFSource, close: dcat:Distribution",
         ),
-        ("rp_files", "StoredFile", "byte_size", "W3C mappings: exact: dcat:byteSize"),
         ("rp_files", "StoredFile", "media_type", "W3C mappings: close: dcat:mediaType"),
         ("rp_files", "StoredFile", "sha256", "W3C mappings: close: spdx:checksumValue"),
         ("rp_files", "StoredFile", "uploaded_by", "W3C mappings: close: prov:wasAttributedTo"),
@@ -722,10 +721,22 @@ def slot_cell(text: str, slot: str) -> str:
 def test_tc_1_4_a_class_or_slot_with_mappings_lists_them(
     module: str, name: str, slot: str | None, expected: str
 ) -> None:
-    """TC-1.4-1 (StoredFile), TC-1.4-2 (byte_size), TC-1.4-3 (Principal)."""
+    """TC-1.4-1 (StoredFile), TC-1.4-3 (Principal)."""
     text = toolkit_section(module, name)
     seen = slot_cell(text, slot) if slot else line_with(text, MAPPINGS_ROW)
     assert expected in seen, f"{name} {slot or ''} lists its mappings"
+
+
+@pytest.mark.spec(
+    "rp-metamodel",
+    "The file metadata states its W3C equivalents",
+    "the byte size",
+)
+def test_tc_1_4_the_byte_size_lists_dcat_byte_size_and_keeps_its_iri() -> None:
+    """TC-1.4-2."""
+    cell = slot_cell(toolkit_section("rp_files", "StoredFile"), "byte_size")
+    assert "W3C mappings: exact: dcat:byteSize" in cell, "the slot lists its exact mapping"
+    assert "|`rp:byteSize` |" in cell, "the slot's IRI is still rp:byteSize"
 
 
 @pytest.mark.spec("rp-generation", "The reference lists the W3C mappings")

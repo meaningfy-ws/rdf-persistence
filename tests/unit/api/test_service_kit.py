@@ -872,18 +872,32 @@ async def test_a_roots_limit_of_the_toolkit_settings_reaches_the_units_of_work()
                 await work.commit()
 
 
-@pytest.mark.spec("rp-aggregate-store", "A compact IRI in an IRI slot is expanded on write")
-async def test_the_kits_mapper_expands_a_compact_iri_on_commit(service, client) -> None:  # TC-1.5-6
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A compact IRI in an IRI slot is expanded on write",
+    "values written through the kit",
+)
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("lib:s1", "https://example.org/ns/library#s1"),  # lib is a prefix the toy schema declares
+        ("zz:s1", "zz:s1"),
+        ("https://example.org/ns/library#s2", "https://example.org/ns/library#s2"),
+    ],
+)
+async def test_the_kits_mapper_expands_a_compact_iri_on_commit(
+    service, client, value, expected
+) -> None:  # TC-1.5-6
     tenant = (
         await client.post("/libraries", json=TENANT_BODY, headers=service.bearer("ada"))
     ).json()
     iri = f"{tenant['id']}/books/{A_UUID}"
     async with service.kit.session(tenant["id"], "ada") as session:
         work = UnitOfWork(session, service.kit.mapper)
-        work.add(dune(iri, shelf="lib:s1"))  # lib is a prefix the toy schema declares
+        work.add(dune(iri, shelf=value))
         await work.commit()
         stored = await UnitOfWork(session, service.kit.mapper).get(Book, iri)
-    assert stored.shelf == "https://example.org/ns/library#s1", "the stored value is the full IRI"
+    assert stored.shelf == expected, "a declared prefix is expanded, anything else is kept"
 
 
 @pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
