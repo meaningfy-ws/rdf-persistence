@@ -83,6 +83,47 @@ def test_a_function_a_class_and_a_constant_each_get_a_section_without_private_me
     assert "_hidden" not in text, "a method with a leading underscore is absent"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
+def test_a_class_lists_the_methods_of_its_private_toolkit_bases_and_not_of_its_public_ones():
+    module = types.ModuleType("pkg")
+
+    class Helper:
+        """A private base."""
+
+        __module__ = "rdf_persistence.x"
+
+        def help(self) -> None:
+            """Help it."""
+
+        def spin(self) -> None:
+            """The base's spin."""
+
+    class Shared:
+        """A public base."""
+
+        __module__ = "rdf_persistence.x"
+
+        def share(self) -> None:
+            """Share it."""
+
+    class Widget(Helper, Shared):
+        """A widget."""
+
+        def spin(self) -> None:
+            """Spin it."""
+
+    module.Widget, module.Shared = Widget, Shared
+    module.__all__ = ["Widget", "Shared"]
+
+    text = reference.api_sections(module, dict.fromkeys(module.__all__, "core"))
+    widget = text.split("[#api-Widget]")[1].split("[#api-Shared]")[0]
+
+    assert "help() -> None" in widget, "a private base's method is listed"
+    assert widget.count("spin(") == 1, "a name the class defines wins over the base's"
+    assert widget.index("spin(") < widget.index("help("), "the class's own members come first"
+    assert "share(" not in widget, "a public base's method is left to that base's entry"
+
+
 def test_the_theme_is_the_second_segment_of_the_module_the_name_is_imported_from():
     source = "from pkg.persistence.services.x import f\nfrom pkg.core.domain import C as D\n"
 
