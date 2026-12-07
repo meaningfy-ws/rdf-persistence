@@ -65,7 +65,7 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
   listing's OpenAPI parts (repeatable equality parameters, the four sort keys, two summary
   properties). Test first: TC-3, TC-6, TC-7, TC-8 (`summary_stamps`). Accept: they pass; the
   TC-3 row change is the only existing assertion changed.
-- [ ] 1.5 Stage 1 close (lead). `tests/integration/store/test_listing_queries_fuseki.py` (new)
+- [x] 1.5 Stage 1 close (lead). `tests/integration/store/test_listing_queries_fuseki.py` (new)
   with TC-13's any-of and stamp parts; the OpenAPI and TypeScript goldens refreshed; CHANGELOG
   **BREAKING** entry with RISK-3's migration; the listings how-to (docs) names repeats, the stamp
   keys and fields, with `:page-checked:` moved; `make check-all`, `make test-containers`,
@@ -106,7 +106,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
 
 ## Verification
 
