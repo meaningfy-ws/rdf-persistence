@@ -110,6 +110,14 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's
   consumer-term scan also reads `.ts` and `.tsx` files (react-layer).
 
+### Fixed
+- The write-cost perf test times SHACL validation again: its spy patches `validate_warm` in
+  `rdf_persistence.schema.services.shacl`, where #838 moved it, and checks each write was
+  validated at least once (#966).
+- The `run_queue` shim test no longer compares two worker counts read a moment apart from the
+  machine's free memory; it checks that both names print a count, and it is out of quarantine
+  (#945).
+
 ## [0.39.0] - 2026-12-07
 
 Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.39.0).
