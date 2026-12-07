@@ -20,8 +20,8 @@ def run_vitest(path: str | None = None) -> str:
     env = None if path is None else {"PATH": path}
     try:
         done = subprocess.run(
-            ["npx", "--prefix", str(WEB), "vitest", "run"],
-            cwd=ROOT,
+            ["npx", "--prefix", str(WEB), "vitest", "run", "--reporter=verbose"],
+            cwd=WEB,  # the web project's own config decides which tests Vitest collects
             capture_output=True,
             text=True,
             check=False,
@@ -39,7 +39,9 @@ def run_vitest(path: str | None = None) -> str:
 @pytest.mark.slow
 @pytest.mark.timeout(300)
 def test_the_component_tests_pass() -> None:
-    run_vitest()
+    output = run_vitest()
+    assert "layer-tests/shapes.test.ts" in output, f"the layer's tests did not run:\n{output}"
+    assert "tests/client" not in output, f"Vitest collected the typed client's tests:\n{output}"
 
 
 @pytest.mark.spec(*SPEC)
