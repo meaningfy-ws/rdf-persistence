@@ -14,20 +14,29 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     TextPositionSelector,
     TextQuoteSelector,
 )
-from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.collaboration.services.collaboration import Collaboration
+from rdf_persistence.collaboration.services.toolkit_writes import mint_iri
+from rdf_persistence.core.domain.exceptions import Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import commenting_rules
-from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
+from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, ToyService, principal_of
 
 THEME = "rp-discussion", "A comment may be anchored to part of its target"
+JOINED = "rp-discussion", "A comment may be committed with the aggregate it comments on"
 SPEC_SCENARIOS = {
     "A quote in a description": pytest.mark.spec(*THEME, "a quote in a description"),
     "The text changes after the comment": pytest.mark.spec(
         *THEME, "the text changes after the comment"
     ),
     "An anchor the toolkit refuses": pytest.mark.spec(*THEME, "an anchor the toolkit refuses"),
+    "A new book and its comment in one commit": pytest.mark.spec(
+        *JOINED, "a new aggregate and its comment in one commit"
+    ),
+    "The commit fails": pytest.mark.spec(*JOINED, "the commit fails"),
+    "A caller who may not create": pytest.mark.spec(*JOINED, "a caller who may not create"),
 }
 
 scenarios("anchored_comments.feature")
@@ -58,6 +67,7 @@ class Run:
         self.posted: str | None = None
         self.sent: Anchor | None = None
         self.refusal: InvalidBody | None = None
+        self.commit_refusal: Exception | None = None
 
     def anchors(self, phrase: str, book: str) -> tuple[Anchor, bool]:
         """The anchor a phrase of the feature stands for, and whether it goes on a reply."""
@@ -164,6 +174,127 @@ def _reviewer(run: Run) -> None:
             assert put.status_code == 200, put.text
 
     asyncio.run(grant())
+
+
+async def _commit_with_comment(
+    run: Run, who: str, new_book: str | None, target: str, *, refuse: bool
+) -> None:
+    """One unit of work for ``who``: the new book, if any, and, in its ``also`` step, a comment on ``target``."""
+    kit = run.toy.kit
+    authorised = await kit.require(
+        run.toy.bearer(who)["Authorization"], run.tenant_id, Action.ANNOTATE
+    )
+    caller, access = kit.caller_of(authorised), authorised.caller_access
+    async with kit.checked_session(caller, access) as session:
+        collaboration = Collaboration(
+            session,
+            view=kit.view,
+            policy=kit.policy,
+            iris=kit.iris,
+            mapper=kit.mapper,
+            models=kit.models,
+            listings=kit.listings,
+            caller=caller,
+            access=access,
+        )
+        unit = UnitOfWork(session, kit.mapper)
+        if new_book is not None:
+            iri = run.iris[new_book] = mint_iri(
+                kit.view.get_class("Book"), kit.iris, run.tenant_iri
+            )
+            unit.add(Book(id=iri, label="Dune", description="A new tale."))
+
+        async def also(transaction: Transaction) -> None:
+            run.posted = await collaboration.comment(
+                run.iris[target], "see this", transaction=transaction
+            )
+            if refuse:
+                raise RuntimeError("the commit is refused")
+
+        await unit.commit(also=also)
+
+
+def _commit(run: Run, who: str, new_book: str | None, target: str, *, refuse: bool = False) -> None:
+    try:
+        asyncio.run(_commit_with_comment(run, who, new_book, target, refuse=refuse))
+    except (Forbidden, RuntimeError) as refused:
+        run.commit_refusal = refused
+
+
+@given(parsers.re(r"Rita may annotate and read the library but not change it$"))
+def _rita(run: Run) -> None:
+    async def grant() -> None:
+        async with run.toy.client() as http:
+            held = await http.get(f"{run.tenant_path}/grants", headers=run.ada)
+            body = GrantSet.model_validate(held.json())
+            added = Grant(assignee=principal_of(RITA), target=run.tenant_iri, role="reviewer")
+            put = await http.put(
+                f"{run.tenant_path}/grants",
+                content=GrantSet(grants=[*(body.grants or []), added]).model_dump_json(
+                    exclude_none=True
+                ),
+                headers={**run.ada, "If-Match": held.headers["etag"], "Content-Type": JSON},
+            )
+            assert put.status_code == 200, put.text
+
+    asyncio.run(grant())
+
+
+@when(
+    parsers.re(rf"Ada adds the book {NAME.format('book')} and, in the same commit, comments on it$")
+)
+def _adds_and_comments(run: Run, book: str) -> None:
+    _commit(run, ADA, book, book)
+
+
+@when(
+    parsers.re(
+        rf"Ada adds the book {NAME.format('book')} and comments on it in a commit that is refused$"
+    )
+)
+def _adds_and_is_refused(run: Run, book: str) -> None:
+    _commit(run, ADA, book, book, refuse=True)
+
+
+@when(parsers.re(rf"Rita comments on {NAME.format('book')} within her own commit$"))
+def _rita_comments(run: Run, book: str) -> None:
+    _commit(run, RITA, None, book)
+
+
+@then(parsers.re(rf"the book {NAME.format('book')} is stored$"))
+def _book_stored(run: Run, book: str) -> None:
+    assert run.commit_refusal is None, f"the commit went through: {run.commit_refusal}"
+    assert asyncio.run(_is_stored(run, book)), "the book is stored"
+
+
+@then(parsers.re(rf"the book {NAME.format('book')} is not stored$"))
+def _book_not_stored(run: Run, book: str) -> None:
+    assert isinstance(run.commit_refusal, RuntimeError), "the commit was refused"
+    assert not asyncio.run(_is_stored(run, book)), "the book is not stored"
+
+
+async def _is_stored(run: Run, book: str) -> bool:
+    async with run.toy.kit.caller_session(_caller(run), run.tenant_id, Action.READ) as session:
+        try:
+            await session.get_graph(run.iris[book])
+        except NotFound:
+            return False
+        return True
+
+
+@then(parsers.re(rf"the thread of {NAME.format('book')} shows the comment$"))
+def _shows_posted(run: Run, book: str) -> None:
+    assert [c.id for c in asyncio.run(_thread(run, book))] == [run.posted], "the comment is there"
+
+
+@then(parsers.re(rf"the thread of {NAME.format('book')} is empty$"))
+def _thread_empty(run: Run, book: str) -> None:
+    assert asyncio.run(_thread(run, book)) == [], "no comment is stored"
+
+
+@then("the commit is refused as forbidden")
+def _forbidden(run: Run) -> None:
+    assert isinstance(run.commit_refusal, Forbidden), f"refused as forbidden: {run.commit_refusal}"
 
 
 @given(parsers.re(rf"the description of {NAME.format('book')} reads {NAME.format('text')}$"))

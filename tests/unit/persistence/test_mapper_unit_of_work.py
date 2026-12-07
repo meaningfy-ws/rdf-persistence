@@ -826,6 +826,53 @@ async def test_tc15_7_a_compact_iri_set_after_add_is_stored_expanded(session, ba
     )
 
 
+COMMIT_ALSO = ("rp-discussion", "A comment may be committed with the aggregate it comments on")
+
+
+@pytest.mark.spec(*COMMIT_ALSO)
+@pytest.mark.parametrize("fails", [False, True], ids=["stored", "also-raises"])
+async def test_tc17_9_what_also_collects_is_stored_with_the_roots_or_not_at_all(session, fails):
+    first, second = book_iri(170), book_iri(171)
+
+    async def also(transaction) -> None:
+        await transaction.add_graph(second, toy_mapper().to_triples(dune(second)))
+        if fails:
+            raise RuntimeError("the step failed")
+
+    work = unit(session)
+    work.add(dune(first))
+    if fails:
+        with pytest.raises(RuntimeError, match="the step failed"):
+            await work.commit(also=also)
+    else:
+        await work.commit(also=also)
+    assert [await _stored(session, i) for i in (first, second)] == [not fails] * 2, (
+        "the roots and what also collected are stored together, or neither is"
+    )
+
+
+@pytest.mark.spec(*COMMIT_ALSO)
+async def test_tc17_10_a_step_to_run_with_batches_is_refused_before_anything_is_written(session):
+    first = book_iri(172)
+    work = unit(session)
+    work.add(dune(first))
+
+    async def also(transaction) -> None:
+        raise AssertionError("never awaited")
+
+    with pytest.raises(ValueError, match="batches"):
+        await work.commit(batches=True, also=also)
+    assert not await _stored(session, first), "nothing was written"
+
+
+async def _stored(session: Session, iri: str) -> bool:
+    try:
+        await session.get_graph(iri)
+    except NotFound:
+        return False
+    return True
+
+
 @pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 def test_tc26b_a_unit_of_work_no_longer_takes_a_limit_of_its_own(session):  # DEC-5
     with pytest.raises(TypeError, match="max_roots"):

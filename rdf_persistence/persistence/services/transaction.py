@@ -256,6 +256,29 @@ class Transaction:
             iri, graph, if_version, None, parts, absent(graph, len(ledger.roots)), change
         )
 
+    def collected_triples(self, iri: str) -> tuple[Triple, ...] | None:
+        """The triples this transaction collected for the root ``iri`` by an add or a replace, or
+        None when it collected none (a root it removes, or does not touch, has none).
+
+        Read-only: it lets a verb check a target that the caller writes in the same commit.
+        """
+        return self._ledger.collected.get(str(iri))
+
+    def removes(self, iri: str) -> bool:
+        """Whether this transaction collected the removal of the root ``iri`` (read-only)."""
+        return str(iri) in self._ledger.removed
+
+    def _require_open_of(self, session: "Session") -> None:
+        """Refuse a transaction that is not of ``session`` or has ended: a caller's mistake.
+
+        Raises:
+            ValueError: The transaction belongs to another session, or has ended.
+        """
+        if self._session is not session:
+            raise ValueError("the transaction is of another session")
+        if self._ledger.ended:
+            raise ValueError("the transaction has ended; a comment now would be dropped")
+
     def _require_present(self, iri: str) -> None:
         """Guard the commit on ``iri`` still having a version when applied (PD-15); see the ledger."""
         self._ledger.require_present(iri)

@@ -37,3 +37,22 @@ Feature: A comment may be anchored to part of the book it is about
       | a position from 5 to 2                  | start after end       |
       | a quote of spaces only                  | the quoted text       |
       | an anchor on a reply                    | the reply             |
+
+  # spec: rp-discussion / A comment may be committed with the aggregate it comments on / a new aggregate and its comment in one commit
+  Scenario: A new book and its comment in one commit
+    When Ada adds the book "b9" and, in the same commit, comments on it
+    Then the book "b9" is stored
+    And the thread of "b9" shows the comment
+
+  # spec: rp-discussion / A comment may be committed with the aggregate it comments on / the commit fails
+  Scenario: The commit fails
+    When Ada adds the book "b9" and comments on it in a commit that is refused
+    Then the book "b9" is not stored
+    And the thread of "b9" is empty
+
+  # spec: rp-discussion / A comment may be committed with the aggregate it comments on / a caller who may not create
+  Scenario: A caller who may not create
+    Given Rita may annotate and read the library but not change it
+    When Rita comments on "b1" within her own commit
+    Then the commit is refused as forbidden
+    And the thread of "b1" is empty

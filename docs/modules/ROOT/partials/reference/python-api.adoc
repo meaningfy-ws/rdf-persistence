@@ -1415,7 +1415,7 @@ members(collection: str, *, deep: bool = False) -> MemberList
 # The collections that hold ``iri``, by name or by rule, that the caller may read, sorted in ``member_iris``; ``hidden_count`` is the number of other collections that hold it.
 collections_of(iri: str) -> MemberList
 # Post a comment on the aggregate ``iri`` and return its IRI.
-comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None, anchor: Anchor | None = None) -> str
+comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None, anchor: Anchor | None = None, transaction: Transaction | None = None) -> str
 # The comments on ``iri`` that the caller sees, oldest first, a reply naming its parent.
 thread(iri: str) -> list[Comment]
 # Move the aggregate ``iri`` to the state named ``to`` and return its new version.
@@ -3623,7 +3623,7 @@ discard(iri: str) -> None
 # The version token of the stored root ``iri``, as read or as last committed here.
 version(iri: str) -> str
 # Write every added root and remove every removed one, in one transaction, in the order of the first ``get`` or ``add`` of each root.
-commit(*, batches: bool = False) -> None
+commit(*, batches: bool = False, also: Callable[[Transaction], Awaitable[None]] | None = None) -> None
 ----
 
 ....

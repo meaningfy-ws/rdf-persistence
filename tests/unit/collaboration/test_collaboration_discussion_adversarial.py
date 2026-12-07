@@ -1347,7 +1347,11 @@ SKOLEM = str(skolem_iri(graph_of(B1)))
     "A comment may be anchored to part of its target",
     "an anchor the toolkit refuses",
 )
-@pytest.mark.parametrize("source", [SKOLEM, "_:b0"], ids=["skolem-iri", "blank-node-label"])
+@pytest.mark.parametrize(
+    "source",
+    [SKOLEM, "_:b0", str(graph_of(B1))],
+    ids=["skolem-iri", "blank-node-label", "graph-iri"],  # L-1: the tracking statements name it
+)
 async def test_an_anchor_source_that_is_a_blank_node_of_the_graph_is_refused(
     session, ada, books, source
 ):  # TC-1.2-8b

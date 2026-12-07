@@ -1,7 +1,7 @@
 """The object-level unit of work over a session (PD-7a, PD-8a, PD-10, PD-12 D-2)."""
 
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from typing import cast
 
 from pydantic import BaseModel
@@ -14,6 +14,7 @@ from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.stored_triples import without_bookkeeping
+from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.provenance.services.provenance import Served
 
 
@@ -120,7 +121,12 @@ class UnitOfWork:
             raise ValueError(f"{type(obj).__name__} is not an aggregate root")
         return str(getattr(obj, "id"))  # noqa: B009
 
-    async def commit(self, *, batches: bool = False) -> None:
+    async def commit(
+        self,
+        *,
+        batches: bool = False,
+        also: Callable[[Transaction], Awaitable[None]] | None = None,
+    ) -> None:
         """Write every added root and remove every removed one, in one transaction, in the order
         of the first ``get`` or ``add`` of each root.
 
@@ -142,19 +148,23 @@ class UnitOfWork:
         IRIs in IRI slots become full IRIs), so an edit made after ``add`` is kept, every check sees
         the full IRI, and a later ``get`` of the root in this unit of work returns the copy.
 
+        ``also`` is awaited once, with the commit's transaction, after the roots are collected, so
+        whatever it collects (for example comments, through ``Collaboration.comment(...,
+        transaction=)``) is stored in the same request: all or nothing. An error from it stores
+        nothing. A guarded caller's commit judges what it collects as it judges the roots.
+
         Raises:
             ValueError: ``batches`` is set on a unit of work that serves a command (``served``): one
-                command is one commit; nothing was read or written.
+                command is one commit; or ``batches`` is set with ``also`` (batches are not
+                atomic); nothing was read or written.
             CommitTooLarge: More than ``max_roots`` roots were added, changed or removed, and
                 ``batches`` is not set; nothing was read or written.
             Conflict: A new root already exists, or a read one changed since it was read; nothing
                 was written (in batch mode: nothing of that batch) and the unit of work keeps the
                 roots not yet committed.
         """
-        if batches and self._served is not None:
-            raise ValueError(
-                "a unit of work that serves a command commits once: batches is not allowed"
-            )
+        if batches:
+            self._refuse_batches(also)
         for iri in self._dirty:  # every guard, validator and write below sees the full IRIs
             self._objects[iri] = self._mapper.expanded(self._objects[iri])
         order = [i for i in self._objects if i in self._dirty or i in self._removed]
@@ -163,9 +173,18 @@ class UnitOfWork:
                 raise CommitTooLarge(
                     f"{len(order)} roots to commit, more than the limit of {self._max_roots}"
                 )
-            await self._write(order)
+            await self._write(order, also)
             return
         await self._write_batches(order)
+
+    def _refuse_batches(self, also: Callable[[Transaction], Awaitable[None]] | None) -> None:
+        """Batches are not atomic: a command's commit, or one with a step to run, takes none."""
+        if self._served is not None:
+            raise ValueError(
+                "a unit of work that serves a command commits once: batches is not allowed"
+            )
+        if also is not None:
+            raise ValueError("a commit with a step to run (also) is atomic: batches is not allowed")
 
     async def _write_batches(self, order: list[str]) -> None:
         """Commit ``order`` in batches of ``max_roots``; a failing batch says how many went before."""
@@ -199,7 +218,9 @@ class UnitOfWork:
         written = self._mapper.to_graph(self._objects[iri])
         return version if _same_triples(graph_iri, stored, written) else None
 
-    async def _write(self, order: list[str]) -> None:
+    async def _write(
+        self, order: list[str], also: Callable[[Transaction], Awaitable[None]] | None = None
+    ) -> None:
         written: dict[str, str] = {}
         async with self._session.transaction(served=self._served) as transaction:
             for iri in order:
@@ -213,6 +234,8 @@ class UnitOfWork:
                     )
                 else:
                     written[iri] = await transaction.add_graph(iri, triples)
+            if also is not None:
+                await also(transaction)
         self._versions.update(written)
         for iri in self._removed & self._objects.keys() & set(order):  # stays in _removed
             del self._objects[iri], self._versions[iri]

@@ -20,8 +20,11 @@ tests/feature/test_aggregate_referrers.py::test_each_holder_is_named_with_what_h
 tests/feature/test_aggregate_referrers.py::test_every_page_tells_the_same_counts,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker
 tests/feature/test_aggregate_referrers.py::test_something_that_is_no_author_has_no_authors_holders,scenario,rp-service-api,The router serves an aggregate's referrers,no aggregate of the route's class,high,marker
 tests/feature/test_aggregate_referrers.py::test_the_holders_cannot_be_narrowed,scenario,rp-service-api,The router serves an aggregate's referrers,a filter is refused,high,marker
+tests/feature/test_anchored_comments.py::test_a_caller_who_may_not_create,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,a caller who may not create,high,marker
+tests/feature/test_anchored_comments.py::test_a_new_book_and_its_comment_in_one_commit,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,a new aggregate and its comment in one commit,high,marker
 tests/feature/test_anchored_comments.py::test_a_quote_in_a_description,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
 tests/feature/test_anchored_comments.py::test_an_anchor_the_toolkit_refuses,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
+tests/feature/test_anchored_comments.py::test_the_commit_fails,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,the commit fails,high,marker
 tests/feature/test_anchored_comments.py::test_the_text_changes_after_the_comment,scenario,rp-discussion,A comment may be anchored to part of its target,the text changes after the comment,high,marker
 tests/feature/test_application_data.py::test_a_class_in_the_wrong_space,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a class in the wrong space,high,marker
 tests/feature/test_application_data.py::test_a_global_role_permits,scenario,rp-access,Application data is decided by global roles,a global role permits,high,marker
@@ -4353,6 +4356,16 @@ tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_
 tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_rule_reads_a_protected_slot_is_not_named,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_block_that_raises_after_the_comment_stores_neither,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_neither_stored_nor_collected_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_the_same_transaction_removes_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_and_create_stores_a_book_and_its_comment,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_but_not_create_is_refused_at_the_commit,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_comment_on_a_stored_book_is_stored_under_the_transactions_command,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_new_book_and_its_comment_are_stored_together,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_transaction_that_does_not_fit_is_a_programming_error,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_unit_of_work_commits_its_book_and_the_comment_its_step_posts,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_an_anchor_on_a_part_of_a_book_collected_in_the_transaction_is_read_from_it,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -5845,6 +5858,8 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_one_commit_stores_new_b
 tests/unit/persistence/test_mapper_unit_of_work.py::test_only_roots_are_added,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_remove_wins_over_an_earlier_add_and_a_later_add_is_refused,requirement,rp-aggregate-store,The unit of work removes roots and exposes version tokens,,medium,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc15_7_a_compact_iri_set_after_add_is_stored_expanded,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc17_10_a_step_to_run_with_batches_is_refused_before_anything_is_written,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc17_9_what_also_collects_is_stored_with_the_roots_or_not_at_all,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_no_longer_takes_a_limit_of_its_own,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper,requirement,rp-aggregate-store,A commit has a size limit and an explicit batch mode,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc30_a_commit_over_the_limit_is_refused_naming_both_numbers_and_sends_nothing,scenario,rp-aggregate-store,A commit has a size limit and an explicit batch mode,over the limit,high,marker

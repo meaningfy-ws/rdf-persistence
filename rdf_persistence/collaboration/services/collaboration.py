@@ -40,6 +40,7 @@ from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows imp
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.transaction import Transaction
 
 
 class Collaboration:
@@ -208,12 +209,17 @@ class Collaboration:
         reply_to: str | None = None,
         command: PostComment | None = None,
         anchor: Anchor | None = None,
+        transaction: Transaction | None = None,
     ) -> str:
         """Post a comment on the aggregate ``iri`` and return its IRI.
 
         The aggregate is not written, and deleting it deletes its comments. The request's activity
         is the post (``command``, if given, or a new ``PostComment``, a ``PostReply`` for a reply).
-        ``anchor`` points it at part of ``iri``. The ``Raises`` are those of
+        ``anchor`` points it at part of ``iri``. ``transaction`` joins it to the caller's open
+        transaction of this session, stored with the caller's writes, all or nothing, under the
+        transaction's command (``command`` is refused with it); the caller's commit is judged as
+        creating the comment, so it needs ``CREATE`` in the tenant besides ``ANNOTATE`` on ``iri``.
+        The ``Raises`` are those of
         ``Discussion.comment``, among them ``InvalidBody`` for an anchor on a reply, a source that
         is not ``iri`` or one of its parts, a selector without an anchored property, a property
         with no text on its source, a start after the end or a blank quote.
@@ -226,6 +232,7 @@ class Collaboration:
             reply_to=reply_to,
             command=command,
             anchor=anchor,
+            transaction=transaction,
         )
 
     async def thread(self, iri: str) -> list[Comment]:
