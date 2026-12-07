@@ -102,11 +102,14 @@ class ThreadApi:
         """Store the comment of the body on the aggregate ``checked`` names; answer it.
 
         The answer is the comment as the caller's thread lists it; a comment whose audience leaves
-        its author out is not listed there, so it is answered as it was sent.
+        its author out is not listed there, so it is answered as it was sent. The comment's anchor, if
+        the body has one, is stored with it and answered with it.
 
         Raises:
             UnsupportedMediaType: The body is not JSON.
-            ValidationError: The body does not fit ``CommentRequest``.
+            ValidationError: The body does not fit ``CommentRequest``, an abstract selector in its
+                anchor included.
+            InvalidBody: The library refuses the anchor (its source, property or selector).
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
         sent = await read_model(request, CommentRequest, self._kit.max_body_bytes)
@@ -119,6 +122,7 @@ class ThreadApi:
                 audience=sent.comment_audience or (),
                 references=sent.comment_references or (),
                 reply_to=sent.replies_to,
+                anchor=sent.anchor,
             )
             listed = {c.id: c for c in await collaboration.thread(target)}
         posted = listed.get(iri) or Comment(
@@ -129,6 +133,7 @@ class ThreadApi:
             comment_audience=sent.comment_audience,
             comment_references=sent.comment_references,
             replies_to=sent.replies_to,
+            anchor=sent.anchor,
         )
         return model_response(
             posted, status=HTTPStatus.CREATED, location=request.url.path.rstrip("/")

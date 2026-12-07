@@ -296,13 +296,15 @@ classes:
     title: Comment request
     description: >-
       The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it
-      points to and, for a reply, the comment it answers.
+      points to and, for a reply, the comment it answers, or else the part of the aggregate it is
+      about.
     class_uri: rp:CommentRequest
     slots:
       - body_value
       - comment_audience
       - comment_references
       - replies_to
+      - anchor
     slot_usage:
       body_value:
         required: true

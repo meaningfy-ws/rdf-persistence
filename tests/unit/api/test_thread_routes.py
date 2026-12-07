@@ -141,6 +141,62 @@ async def test_a_comment_the_library_refuses_stores_nothing(
     assert page.total == 0, "nothing was stored"
 
 
+DESCRIPTION = "http://purl.org/dc/terms/description"
+QUOTE = {"type": "TextQuoteSelector", "exact_text": "a third", "prefix_text": "Later, "}
+
+
+def anchored(scene: Scene, **changes: object) -> dict:
+    """A comment body anchored to the quote of the book's description, with ``changes`` laid over the anchor."""
+    anchor = {"has_source": scene.book_iri, "anchored_property": DESCRIPTION, "has_selector": QUOTE}
+    return {"body_value": "Which third?", "anchor": {**anchor, **changes}}
+
+
+@pytest.mark.spec("rp-discussion", "A comment may be anchored to part of its target")
+async def test_the_answer_to_an_anchored_comment_carries_its_anchor(commenting: Scene) -> None:
+    """TC-1.3-1: the anchor goes in with the body, and is answered as the thread lists it."""
+    answer = await post(commenting, anchored(commenting))
+    assert answer.status_code == 201, answer.text
+    sent = Comment.model_validate(answer.json())
+    assert sent.anchor is not None, "the answer carries the anchor"
+    assert sent.anchor.has_selector.exact_text == "a third", "the quote is kept"
+    page = ThreadPage.model_validate((await thread(commenting)).json())
+    assert page.comments[0].anchor == sent.anchor, "the thread lists the same anchor"
+
+
+@pytest.mark.spec("rp-discussion", "A comment may be anchored to part of its target")
+async def test_an_anchored_comment_the_author_cannot_list_is_answered_with_its_anchor(
+    commenting: Scene,
+) -> None:
+    """The fallback answer, rebuilt from the body, keeps the anchor too."""
+    body = {**anchored(commenting), "comment_audience": ["librarian"]}
+    answer = await post(commenting, body)
+    assert answer.status_code == 201, answer.text
+    assert Comment.model_validate(answer.json()).anchor is not None, "the anchor is answered"
+    page = ThreadPage.model_validate((await thread(commenting)).json())
+    assert page.comments == [], "the author's own thread leaves it out"
+
+
+@pytest.mark.spec("rp-discussion", "A comment may be anchored to part of its target")
+@pytest.mark.parametrize(
+    ("changes", "words"),
+    [
+        pytest.param({"has_selector": {"type": "Selector"}}, "Selector", id="abstract-selector"),
+        pytest.param(
+            {"has_source": "https://example.org/library/b2"}, "anchor source", id="other-source"
+        ),
+    ],
+)
+async def test_an_anchor_that_is_refused_stores_nothing(
+    commenting: Scene, changes: dict, words: str
+) -> None:
+    """TC-1.3-2 (the generated union refuses an abstract selector) and TC-1.3-3 (the library's check)."""
+    answer = await post(commenting, anchored(commenting, **changes))
+    assert_problem(answer, 422, "invalid-body")
+    assert words in answer.text, "the refusal names what was wrong"
+    page = ThreadPage.model_validate((await thread(commenting)).json())
+    assert page.total == 0, "nothing was stored"
+
+
 async def test_a_target_written_by_the_toolkit_takes_no_comment(commenting: Scene) -> None:
     """The library refuses an aggregate typed with a class the toolkit writes (a prefix declaration, a transition record).
 

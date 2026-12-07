@@ -648,8 +648,12 @@
     },
     "CommentRequest": {
       "additionalProperties": false,
-      "description": "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers.",
+      "description": "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers, or else the part of the aggregate it is about.",
       "properties": {
+        "anchor": {
+          "$ref": "#/components/schemas/Anchor",
+          "description": "The part of the target the comment is about; none means the target as a whole."
+        },
         "body_value": {
           "description": "The text of the comment.",
           "type": "string"

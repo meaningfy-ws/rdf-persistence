@@ -3564,8 +3564,11 @@ tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_
 tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_target_written_by_the_toolkit_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_anchor_that_is_refused_stores_nothing,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_anchored_comment_the_author_cannot_list_is_answered_with_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_still_answered_with_the_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_iri_of_another_class_is_not_found_and_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_answer_to_an_anchored_comment_carries_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_gate_refuses_before_the_body_is_read,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_thread_is_paged_oldest_first_with_the_whole_total,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_events_route_gets_every_slot_of_the_sse_group,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
