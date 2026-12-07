@@ -2728,6 +2728,7 @@ tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,req
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
