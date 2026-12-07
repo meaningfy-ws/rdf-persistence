@@ -23,13 +23,18 @@ from rdflib import Literal, Namespace, URIRef
 from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
+from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    Motivation,
+)
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     Forbidden,
+    InvalidBody,
     InvalidIri,
     NotFound,
     PersistenceError,
@@ -1332,3 +1337,31 @@ def test_a_reserved_type_on_a_class_that_is_not_a_root_is_refused(tmp_path):  # 
     new = "      rp_unlabelled: true\n      rp_iri_type: rp-chapter\n  Note:"
     found = reserved_problems(tmp_path, "books.yaml", old, new)
     assert any("Chapter" in p for p in found), f"a part's type is reserved too: {found}"
+
+
+SKOLEM = str(skolem_iri(graph_of(B1)))
+
+
+@pytest.mark.spec(
+    "rp-discussion",
+    "A comment may be anchored to part of its target",
+    "an anchor the toolkit refuses",
+)
+@pytest.mark.parametrize("source", [SKOLEM, "_:b0"], ids=["skolem-iri", "blank-node-label"])
+async def test_an_anchor_source_that_is_a_blank_node_of_the_graph_is_refused(
+    session, ada, books, source
+):  # TC-1.2-8b
+    await session.replace_graph(
+        B1,
+        [
+            *toy_mapper().to_triples(dune(B1, chapters=1)),
+            *annotation(
+                SKOLEM, (URIRef("http://purl.org/dc/terms/description"), Literal("text")), types=()
+            ),
+        ],
+        await version(session, B1),
+    )
+    anchor = Anchor(has_source=source, anchored_property="http://purl.org/dc/terms/description")
+    with pytest.raises(InvalidBody, match="anchor source"):
+        await ada.comment(B1, "this", anchor=anchor)
+    assert await roots_targeting(session, B1) == [], "nothing was stored"

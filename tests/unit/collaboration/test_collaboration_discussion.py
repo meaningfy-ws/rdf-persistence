@@ -22,10 +22,13 @@ from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
     Comment,
     Motivation,
     PostComment,
     PostReply,
+    TextPositionSelector,
+    TextQuoteSelector,
 )
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
@@ -749,3 +752,102 @@ def test_a_comment_is_in_the_thread_if_and_only_if_its_audience_meets_the_roles_
         assert was_seen is bool(audience & held_now), (
             f"audience {audience} for roles held {held_now}"
         )
+
+
+# -- anchored comments (model-extension D-2, DEC-3) ---------------------------------------------
+
+ANCHOR_SPEC = ("rp-discussion", "A comment may be anchored to part of its target")
+DESCRIPTION = "http://purl.org/dc/terms/description"
+QUOTE = TextQuoteSelector(exact_text="a third")
+
+
+@pytest.mark.spec(*ANCHOR_SPEC, "a quote in a description")
+async def test_an_anchored_comment_is_stored_and_the_thread_returns_its_anchor(
+    ada, books
+):  # TC-1.2-1
+    anchor = Anchor(has_source=B1, anchored_property=DESCRIPTION, has_selector=QUOTE)
+    await ada.comment(B1, "this", anchor=anchor)
+    [stored] = await ada.thread(B1)
+    assert stored.anchor == anchor, "the thread returns the anchor as posted"
+    assert stored.has_target == B1, "the target stays the aggregate"
+
+
+@pytest.mark.spec(*ANCHOR_SPEC, "a quote in a description")
+async def test_an_anchor_on_a_part_of_the_book_needs_no_property_or_selector(
+    ada, books, session
+):  # TC-1.2-2
+    anchor = Anchor(has_source=(await a_part_of(session, B1)))
+    await ada.comment(B1, "this chapter", anchor=anchor)
+    [stored] = await ada.thread(B1)
+    assert stored.anchor == anchor, "a part of the book's graph is a source"
+
+
+async def a_part_of(session: Session, iri: str) -> str:
+    """The IRI of a part (a chapter) stored in the graph of the book ``iri``."""
+    graph, _, _ = await session.get_graph(iri)
+    return str(next(s for s in graph.subjects() if isinstance(s, URIRef) and str(s) != iri))
+
+
+@pytest.mark.spec(*ANCHOR_SPEC, "the text changes after the comment")
+async def test_the_anchor_stays_when_the_description_is_replaced(session, ada, books):  # TC-1.2-9
+    anchor = Anchor(has_source=B1, anchored_property=DESCRIPTION, has_selector=QUOTE)
+    await ada.comment(B1, "this", anchor=anchor)
+    await session.replace_graph(
+        B1,
+        toy_mapper().to_triples(dune(B1, chapters=1).model_copy(update={"description": "New."})),
+        await version(session, B1),
+    )
+    [stored] = await ada.thread(B1)
+    assert stored.anchor == anchor, "the quote stays as it was"
+
+
+@pytest.mark.spec(*ANCHOR_SPEC)
+async def test_a_comment_without_an_anchor_leaves_no_anchor_triple(store, ada, books):  # TC-1.2-10
+    comment = await ada.comment(B1, "plain")
+    graph = await stored_graph(store, URIRef(graph_of(comment)))
+    assert list(graph.objects(None, v.RP.anchor)) == [], "the graph has no rp:anchor"
+    [stored] = await ada.thread(B1)
+    assert stored.anchor is None, "and the comment has none"
+
+
+@pytest.mark.spec(*ANCHOR_SPEC, "an anchor the toolkit refuses")
+@pytest.mark.parametrize(
+    ("anchor", "reply", "named"),
+    [
+        (Anchor(has_source=B2), False, B2),
+        (
+            Anchor(has_source=B1, has_selector=QUOTE),
+            False,
+            "a selector needs the anchored property",
+        ),
+        (Anchor(has_source=B1, anchored_property="http://example.org/none"), False, "none"),
+        (
+            Anchor(
+                has_source=B1,
+                anchored_property=DESCRIPTION,
+                has_selector=TextPositionSelector(start_position=5, end_position=2),
+            ),
+            False,
+            "start after end",
+        ),
+        (
+            Anchor(
+                has_source=B1,
+                anchored_property=DESCRIPTION,
+                has_selector=TextQuoteSelector(exact_text="  "),
+            ),
+            False,
+            "the quoted text is blank",
+        ),
+        (Anchor(has_source=B1), True, "a reply is anchored by the comment it answers"),
+    ],
+    ids=["other-book", "no-property", "no-text", "start-after-end", "blank-quote", "reply"],
+)
+async def test_a_refused_anchor_is_an_invalid_body_and_nothing_is_stored(
+    session, ada, books, anchor, reply, named
+):  # TC-1.2-3 to 8
+    parent = await ada.comment(B1, "first") if reply else None
+    stored_before = await comments_on(session, B1)
+    with pytest.raises(InvalidBody, match=named):
+        await ada.comment(B1, "this", anchor=anchor, reply_to=parent)
+    assert await comments_on(session, B1) == stored_before, "nothing was stored"

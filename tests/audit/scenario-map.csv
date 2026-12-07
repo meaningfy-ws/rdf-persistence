@@ -20,6 +20,9 @@ tests/feature/test_aggregate_referrers.py::test_each_holder_is_named_with_what_h
 tests/feature/test_aggregate_referrers.py::test_every_page_tells_the_same_counts,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker
 tests/feature/test_aggregate_referrers.py::test_something_that_is_no_author_has_no_authors_holders,scenario,rp-service-api,The router serves an aggregate's referrers,no aggregate of the route's class,high,marker
 tests/feature/test_aggregate_referrers.py::test_the_holders_cannot_be_narrowed,scenario,rp-service-api,The router serves an aggregate's referrers,a filter is refused,high,marker
+tests/feature/test_anchored_comments.py::test_a_quote_in_a_description,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
+tests/feature/test_anchored_comments.py::test_an_anchor_the_toolkit_refuses,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
+tests/feature/test_anchored_comments.py::test_the_text_changes_after_the_comment,scenario,rp-discussion,A comment may be anchored to part of its target,the text changes after the comment,high,marker
 tests/feature/test_application_data.py::test_a_class_in_the_wrong_space,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a class in the wrong space,high,marker
 tests/feature/test_application_data.py::test_a_global_role_permits,scenario,rp-access,Application data is decided by global roles,a global role permits,high,marker
 tests/feature/test_application_data.py::test_a_schema_without_application_classes,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a schema without application classes,high,marker
@@ -4008,10 +4011,12 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_that_i
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_that_references_an_aggregate_is_one_of_its_referrers,scenario,rp-discussion,Comments are found through what they reference,a comment that mentions another book,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_the_caller_sees_in_the_thread_is_listed_without_the_right_to_read_it,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_with_an_audience_is_seen_by_those_in_it_only,scenario,rp-discussion,A thread shows only what the caller's roles may see,an audience the caller is not in,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_without_an_anchor_leaves_no_anchor_triple,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_given_command_is_stored_with_the_target_it_is_for,capability,rp-messages,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reader_may_not_comment_and_nothing_is_stored,scenario,rp-discussion,A comment can be posted on any aggregate,no annotate permission,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reference_is_checked_for_its_shape_and_not_for_existence,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reference_to_a_removed_aggregate_stays,requirement,rp-discussion,Comments are found through what they reference,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_a_refused_anchor_is_an_invalid_body_and_nothing_is_stored,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_command_without_a_parent_is_refused_and_nothing_is_stored,capability,rp-messages,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_is_recorded_as_a_post_reply,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_names_its_parent_and_is_a_reply,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
@@ -4021,6 +4026,8 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_a_reviewer_comme
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_target_with_many_comments_is_removed_with_them_in_one_request,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_thread_is_oldest_first_and_ties_go_by_iri,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_thread_needs_read_on_the_aggregate,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_an_anchor_on_a_part_of_the_book_needs_no_property_or_selector,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_an_anchored_comment_is_stored_and_the_thread_returns_its_anchor,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_an_annotation_the_application_wrote_takes_a_comment_but_a_comment_does_not,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_comments_on_a_schema_without_the_module_are_a_lookup_error,capability,rp-discussion,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_removing_a_comment_keeps_its_replies_stored_and_hidden,requirement,rp-discussion,Comments are found through what they reference,,medium,marker
@@ -4028,6 +4035,7 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_removing_a_comme
 tests/unit/collaboration/test_collaboration_discussion.py::test_removing_an_aggregate_removes_the_comments_on_it_and_keeps_the_others,scenario,rp-discussion,Comments are found through what they reference,deleting the target,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_roles_held_answers_the_roles_in_scope_only,requirement,rp-access,A caller learns the roles it holds on an aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_roles_held_refuses_a_caller_who_may_not_read_as_the_thread_does,requirement,rp-access,A caller learns the roles it holds on an aggregate,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_the_anchor_stays_when_the_description_is_replaced,scenario,rp-discussion,A comment may be anchored to part of its target,the text changes after the comment,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_author_does_not_see_its_comment_outside_its_audience,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_comments_on_an_aggregate_are_not_its_referrers,requirement,rp-reverse-references,A session lists the referrers of a resource,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_replies_to_a_hidden_comment_are_counted_and_not_named,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
@@ -4076,6 +4084,7 @@ tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_ro
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_session_without_dependents_orphans_the_comments,requirement,rp-discussion,Comments are found through what they reference,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_tenant_ban_of_annotate_refuses_comments_and_keeps_the_thread_readable,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_visible_reply_under_a_hidden_parent_a_hidden_reply_and_its_replies_are_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_anchor_source_that_is_a_blank_node_of_the_graph_is_refused,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_annotation_that_is_no_comment_is_a_referrer_like_any_other,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_annotation_without_a_text_is_not_in_the_thread,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_audience_entry_that_is_not_exactly_a_defined_role_is_refused,requirement,rp-discussion,A comment can be posted on any aggregate,,medium,marker

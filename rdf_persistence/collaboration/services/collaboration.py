@@ -17,7 +17,11 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, PostComment
+from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
+    Comment,
+    PostComment,
+)
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.assignments import AccessOf, Assignments
 from rdf_persistence.collaboration.services.discussion import Discussion
@@ -203,12 +207,16 @@ class Collaboration:
         references: Sequence[str] = (),
         reply_to: str | None = None,
         command: PostComment | None = None,
+        anchor: Anchor | None = None,
     ) -> str:
         """Post a comment on the aggregate ``iri`` and return its IRI.
 
         The aggregate is not written, and deleting it deletes its comments. The request's activity
         is the post (``command``, if given, or a new ``PostComment``, a ``PostReply`` for a reply).
-        The ``Raises`` are those of ``Discussion.comment``.
+        ``anchor`` points it at part of ``iri``. The ``Raises`` are those of
+        ``Discussion.comment``, among them ``InvalidBody`` for an anchor on a reply, a source that
+        is not ``iri`` or one of its parts, a selector without an anchored property, a property
+        with no text on its source, a start after the end or a blank quote.
         """
         return await self._discussion.comment(
             iri,
@@ -217,6 +225,7 @@ class Collaboration:
             references=references,
             reply_to=reply_to,
             command=command,
+            anchor=anchor,
         )
 
     async def thread(self, iri: str) -> list[Comment]:

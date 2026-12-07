@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -23,10 +23,13 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
     Comment,
     Motivation,
     PostComment,
     PostReply,
+    TextPositionSelector,
+    TextQuoteSelector,
 )
 from rdf_persistence.collaboration.services.toolkit_writes import mint_iri, trusted_transaction
 from rdf_persistence.core.domain.exceptions import (
@@ -36,7 +39,7 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
     UnknownRole,
 )
-from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.domain.layout import graph_iri, is_skolem_of
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.mapper import Mapper
@@ -158,6 +161,7 @@ class Discussion:
         references: Sequence[str] = (),
         reply_to: str | None = None,
         command: PostComment | None = None,
+        anchor: Anchor | None = None,
     ) -> str:
         """Post a comment on the aggregate ``iri``; returns the comment's IRI.
 
@@ -166,7 +170,10 @@ class Discussion:
         thread of ``iri`` that this caller sees. The aggregate itself is not written, so its
         version does not change. The author and the time are the session's. The request's activity
         is the post: ``command`` (a ``PostReply`` for a reply; none: a new one), with its target
-        and, for a reply, its parent overwritten by ``iri`` and ``reply_to``.
+        and, for a reply, its parent overwritten by ``iri`` and ``reply_to``. ``anchor`` points the
+        comment at part of ``iri``: a source that is ``iri`` or an IRI subject of its graph as this
+        caller reads it, the property whose text it selects and a selector; the quote and the
+        positions are not compared with the text, now or later.
 
         Raises:
             LookupError: The schema does not import the module rp_discussion.
@@ -175,7 +182,11 @@ class Discussion:
                 is not in the thread as this caller sees it.
             Forbidden: The caller may see ``iri`` but not annotate it.
             InvalidBody: ``text`` is blank, or ``command`` is a ``PostReply`` without ``reply_to``
-                or a post that is no reply with one.
+                or a post that is no reply with one; or ``anchor`` is on a reply, has a source that
+                is neither ``iri`` nor an IRI subject of its graph (a blank node or its skolem IRI
+                is none), a selector without an anchored property, an anchored property that holds
+                no text on its source, a position selector that starts after its end, or a blank
+                quote.
             UnknownRole: An audience role is not defined by the roles file.
             Conflict: ``iri`` was removed meanwhile; nothing was stored (``iris`` names it).
             DatabaseGone: The tenant database does not exist.
@@ -188,7 +199,9 @@ class Discussion:
         self._require_valid(text, audience, references)
         if reply_to is not None and reply_to not in {c.id for c in await self.thread(iri)}:
             raise NotFound(f"no comment {reply_to} in the thread of {iri}")
-        return await self._store(iri, text, audience, references, reply_to, command)
+        if anchor is not None:
+            await self._require_anchor(iri, anchor, reply_to)
+        return await self._store(iri, text, audience, references, reply_to, command, anchor)
 
     async def thread(self, iri: str) -> list[Comment]:
         """The comments on the aggregate ``iri`` that the caller sees, oldest first, ties by IRI.
@@ -249,6 +262,47 @@ class Discussion:
         if self._decode(iri, graph) is not None or self._toolkit_written(iri, graph):
             raise InvalidIri(f"{iri} is written by the toolkit; it takes no comment")
 
+    async def _require_anchor(self, iri: str, anchor: Anchor, reply_to: str | None) -> None:
+        """The anchor is one the toolkit takes (D-2): refusals in the order of the design, each naming its field.
+
+        The graph read is the caller's view, so the answer never tells whether a slot the caller may
+        not read holds text. The quote and the positions are not compared with that text (DEC-3).
+        """
+        if reply_to is not None:
+            raise InvalidBody("a reply is anchored by the comment it answers")
+        graph, _, _ = await self._session.get_graph(iri)
+        source = URIRef(anchor.has_source)
+        self._require_source(iri, source, graph)
+        selector, prop = anchor.has_selector, anchor.anchored_property
+        if selector is not None and prop is None:
+            raise InvalidBody("a selector needs the anchored property")
+        if prop is not None and not any(
+            isinstance(o, Literal) for o in graph.objects(source, URIRef(prop))
+        ):
+            raise InvalidBody(f"{prop} holds no text on {source}")
+        self._require_selector(selector)
+
+    @staticmethod
+    def _require_source(iri: str, source: URIRef, graph: Graph) -> None:
+        """The source is ``iri`` or an IRI subject of its graph, never a blank node or its skolem IRI."""
+        known = str(source) == iri or (
+            any(True for _ in graph.triples((source, None, None)))
+            and not is_skolem_of(graph_iri(iri), source)
+        )
+        if not known:
+            raise InvalidBody(f"anchor source {source} is not {iri} or one of its parts")
+
+    @staticmethod
+    def _require_selector(selector: TextPositionSelector | TextQuoteSelector | None) -> None:
+        """A position selector does not start after its end, and a quote is not blank."""
+        if (
+            isinstance(selector, TextPositionSelector)
+            and selector.start_position > selector.end_position
+        ):
+            raise InvalidBody("the position selector has its start after end")
+        if isinstance(selector, TextQuoteSelector) and not selector.exact_text.strip():
+            raise InvalidBody("the quoted text is blank")
+
     def _toolkit_written(self, iri: str, graph: Graph) -> bool:
         """True when the root is typed with a toolkit-written class other than the web annotation."""
         return any(str(t) in self._written for t in graph.objects(URIRef(iri), RDF.type))
@@ -269,6 +323,7 @@ class Discussion:
         references: Sequence[str],
         reply_to: str | None,
         command: PostComment | None,
+        anchor: Anchor | None,
     ) -> str:
         if command is not None and isinstance(command, PostReply) != (reply_to is not None):
             raise InvalidBody("a reply command goes with a reply_to, and a comment command without")
@@ -291,6 +346,7 @@ class Discussion:
             comment_audience=list(audience) or None,
             comment_references=list(references) or None,
             replies_to=reply_to,
+            anchor=anchor,
         )
         served = self._mapper.served(post)
         async with trusted_transaction(self._session, "comment", served=served) as transaction:
