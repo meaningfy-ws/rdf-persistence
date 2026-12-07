@@ -1,0 +1,369 @@
+---
+title: "From a LinkML schema to a running RDF service"
+subtitle: "What we built on top of LinkML to store, serve and secure a model as RDF, and what we learned"
+author: "rdf-persistence · for the LinkML community"
+date: 2026-12-07
+---
+
+# Why we built it {background-color="#212C4A"}
+
+## We want to build data-centric applications, fast
+
+::: notes
+The whole idea in one picture. The yellow part is where people spend their thinking: the domain, what users do, the rules. The navy part is written once, tested hard and reused by every application. The grey part changes fast and can be built by coding agents.
+:::
+
+We bring the **domain model**, the **use cases** and the **rules**. A robust middleware takes care of the fundamentals. Coding agents then build the **React front end** on top, safely, because the middleware enforces the model whatever the agents write.
+
+```{mermaid}
+flowchart LR
+  subgraph YOU["What we write"]
+    direction TB
+    M["Domain model<br/>classes, relations"]:::g
+    U["Use cases<br/>what people do"]:::g
+    R["Rules<br/>roles, workflows, keys"]:::g
+  end
+  subgraph MW["The middleware"]
+    direction TB
+    F["Storage, safe saves, tenants,<br/>access, files, history, events,<br/>an HTTP API"]:::s
+  end
+  subgraph APP["What agents build"]
+    direction TB
+    RE["React front end<br/>screens, forms, lists"]:::r
+  end
+  YOU --> MW --> APP
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## LinkML gave us a strong start, not a running service
+
+::: notes
+Our state-of-the-art study reviewed the Python object-to-RDF mappers: every one fell below our reuse threshold. LinkML was the strongest model source, because its classes are persistence-free and carry the IRIs. So we built the missing layer on top of it.
+:::
+
+LinkML already turns one schema into typed classes and standard files. What it does not describe is how objects are stored, changed together and served. [Source: our state-of-the-art study (November 2026): “Nothing generates RDF repositories, mappers or API routes.”]{.source}
+
+| LinkML gives us | What was missing |
+|---|---|
+| Python classes free of storage code, carrying the RDF identifiers (`class_uri`, `slot_uri`) | Which objects are saved together: `inlined` is about serialisation only, there is no composition |
+| Generators for shapes, JSON-LD, JSON Schema, TypeScript | A mapper from objects to RDF graphs, and API routes |
+| `SchemaView`, to read a schema in code | All-or-nothing saves, version checks, tenants, access, events |
+| `linkml-lint` | Data migrations when the schema changes |
+
+## LinkML is the single source {.statement background-color="#EFE509"}
+
+**Generate the contracts, configure the behaviour.**
+
+Code a compiler reads (Python, TypeScript) is generated. What the server does (routes, validation, forms, access, workflows) is data generated from the same schema and read at start-up. Nothing that restates the model is written by hand.
+
+# What we built on LinkML {background-color="#212C4A"}
+
+## Draw it in UML, keep it in LinkML, generate the rest
+
+::: notes
+UML is optional: a team can write LinkML directly. The converter only reads the Enterprise Architect file, so it never changes the model; the same model gives the same bytes, so a diff of the output shows what changed in EA. Its check mode goes in CI and fails the build when a model drifts from the conventions.
+:::
+
+Modellers may draw the domain in **Enterprise Architect** (a `.qea` file). `rp-uml2linkml` writes one LinkML schema per UML package, with a report; `rp-generate` then treats it like hand-written LinkML.
+
+```{mermaid}
+flowchart LR
+  EA["UML class model<br/>Enterprise Architect<br/>(.qea)"]:::m --> C["rp-uml2linkml<br/>converter,<br/>with a report"]:::s
+  C --> L["LinkML schemas<br/>the single source<br/>of truth"]:::g
+  L --> G["rp-generate<br/>checks, then<br/>every target"]:::s
+  G --> O["Code, contracts,<br/>validation, docs"]:::r
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## From one schema, the domain reaches every layer
+
+::: notes
+SHACL is the W3C Shapes Constraint Language: it says what a valid graph looks like. JSON-LD is JSON that reads as RDF through a context; a frame says how to shape a graph back into a JSON tree. OpenAPI is the standard description of an HTTP API.
+:::
+
+Change a class once, and the backend, the API contract, the browser code, the validation, the forms and the documentation all follow.
+
+```{mermaid}
+flowchart TB
+  L(("LinkML<br/>schema")):::g
+  L --> PY["Python classes<br/>for the backend"]:::r
+  L --> TS["TypeScript types<br/>for the React app"]:::r
+  L --> SH["SHACL shapes<br/>validation and<br/>form hints"]:::r
+  L --> JL["JSON-LD<br/>context and frames"]:::r
+  L --> OA["OpenAPI<br/>components"]:::r
+  L --> RW["Roles and<br/>workflow files"]:::r
+  L --> DO["Diagrams and<br/>AsciiDoc reference"]:::r
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## A small metamodel, imported like any LinkML schema
+
+::: notes
+The metamodel lives in the namespace https://meaningfy.ws/ns/rdf-persistence#. Each module is optional: a schema that does not import one gets none of its behaviour. PROV-O is the W3C provenance vocabulary; ODRL is the W3C policy language.
+:::
+
+The toolkit ships its own LinkML schema, split into modules (an arrow is an import). An application imports the ones it needs, and its generated code imports their classes instead of generating them again.
+
+```{mermaid}
+flowchart BT
+  CORE["rp_core<br/>AggregateRoot, owned"]:::g
+  ANN["rp_annotations<br/>Described, Tracked"]:::m
+  PROV["rp_provenance<br/>Activity, PROV-O"]:::m
+  ACC["rp_access<br/>grants, ODRL"]:::m
+  COL["rp_collections<br/>groups of records"]:::r
+  TEN["rp_tenancy<br/>tenant records"]:::r
+  FIL["rp_files<br/>StoredFile"]:::r
+  DIS["rp_discussion<br/>comments"]:::r
+  WF["rp_workflow<br/>states and moves"]:::r
+  ANN & PROV & ACC & COL --> CORE
+  TEN --> ACC
+  TEN & FIL & DIS --> ANN
+  FIL & DIS & WF --> PROV
+  WF --> DIS
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## A few annotations say how to store and serve
+
+::: notes
+Annotation names and values are generated enums, so a typo fails the build instead of being silently ignored. LinkML does not inherit class annotations; our checks and our mapper resolve them over the induced class, so an abstract root's annotations reach its subclasses.
+:::
+
+LinkML has no word for “saved together” or “served at this path”, so we add a handful of annotations and mixins. Generic code reads them; nothing is generated per class.
+
+| In the schema | What the generic code does with it |
+|---|---|
+| `AggregateRoot` (mixin) | one named graph, versioned, saved whole |
+| `owned` (slot) | the value is a part, stored in the root’s graph |
+| `rp_path` (class) | the API collection and the identifier segment |
+| `database`, `graph: meta` | which database and graph hold the class |
+| `internal` (slot) | set only by the service, never in the API |
+| `rp_unique_scope` | a key unique across a tenant’s records |
+| `rp_policy`, `rp_workflows` | roles and workflows, written into files |
+
+## An application’s schema: plain LinkML plus annotations
+
+::: notes
+This is the first step of the tutorial "Your first API". The rp_policy annotation is a rule in the model: who may do what.
+:::
+
+A book is a record saved as one unit and served at `/books`; a library is the tenant. [Source: trimmed from examples/first-api/models/library.yaml.]{.source}
+
+```yaml
+imports: [linkml:types, rdf_persistence/model/rp_core]
+annotations:
+  rp_policy:                                # who may do what
+    value: {roles: [{role: librarian, level: tenant,
+                     actions: [read, modify, delete, administer]}]}
+classes:
+  Book:
+    class_uri: bibo:Book                    # reuse a known vocabulary
+    mixins: [AggregateRoot, Described, Tracked]
+    annotations: {rp_path: books}           # its place in the API
+  Library:                                  # the tenant root
+    class_uri: schema:Library
+    annotations: {graph: meta}
+```
+
+## What `owned` means: one record, one named graph
+
+::: notes
+In domain-driven design this unit is an aggregate. The deletion test decides it: a chapter cannot exist without its book and goes down with it, so it is a part. A reader and a book outlive each other, so both are roots, and the reader points at the book by identifier. In UML the converter reads this from compositions.
+:::
+
+A book and the chapters it owns live in one **named graph**, saved as a whole and carrying one version stamp. Any other class-valued slot points to another record by its identifier, never copies it in.
+
+```{mermaid}
+flowchart LR
+  subgraph G["Graph of a book, v7"]
+    B["Book<br/>the root"]:::g
+    C1["Chapter 1<br/>owned part"]:::m
+    C2["Chapter 2<br/>owned part"]:::m
+    B -- owns --> C1
+    B -- owns --> C2
+  end
+  subgraph H["Graph of a reader"]
+    RD["Reader<br/>another root"]:::r
+  end
+  RD -- "borrows,<br/>by identifier" --> B
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## rp-generate: one command over LinkML’s generator API
+
+::: notes
+It is a Python wrapper, not a shell script, because split generation (importing the metamodel's classes instead of regenerating them) exists only in LinkML's Python API. Each step writes to a temporary file and moves it into place only on success, so a failed run leaves the previous output intact.
+:::
+
+The checks run first, and nothing is written from a schema that fails them. Then each stock LinkML generator runs with our extensions, and a lock of the schema is written last.
+
+```{mermaid}
+flowchart LR
+  S["LinkML schema<br/>+ metamodel"]:::m --> L["1 lint"]:::s --> K["2 checks"]:::s --> LK["2b lock<br/>check"]:::s
+  LK --> P["Code<br/>3 Python<br/>6 TypeScript"]:::g
+  LK --> H["Data<br/>4 SHACL, 5 JSON-LD<br/>5a roles, workflows<br/>5b OpenAPI"]:::g
+  LK --> D["Docs<br/>7 diagrams,<br/>reference pages"]:::g
+  P & H & D --> W["8 write<br/>the lock"]:::s
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Stock generators, extended where they fall short
+
+::: notes
+Each extension is a subclass or a template, never a patch to generated output, and each has a golden test. Extending means subclassing LinkML internals, which can change in a minor release, so we pin linkml and linkml-runtime together.
+:::
+
+We kept LinkML’s own generators and closed each gap with a subclass or a template of our own.
+
+| Stock generator | What we added |
+|---|---|
+| `gen-pydantic` (split) | strict base class; validators for declared rules |
+| `gen-shacl` | closed shapes; rule constraints; form hints |
+| `gen-jsonld-context` | `id`/`type` aliases; one frame per record type |
+| `gen-json-schema` | trimmed to OpenAPI components |
+| `gen-typescript` | own template: interfaces, one file per module |
+| `gen-mermaid-class-diagram` | roots and parts marked; workflow diagrams |
+| `gen-doc` | an AsciiDoc reference page per module |
+
+## Shapes also tell a user interface how to draw a form
+
+::: notes
+The terms are those of SHACL 1.2 UI, which is still a W3C Working Draft: we pin to the draft's terms and accept that risk. The hints are non-validating: pySHACL ignores them, so a graph validates the same with or without them. A typo in an editor name fails the hard check.
+:::
+
+From plain LinkML fields and two annotations, the SHACL step adds hints a form builder, or a coding agent, can read. They never change what validates. [Source: reference/form-hints.adoc.]{.source}
+
+```{mermaid}
+flowchart LR
+  A["slot_group,<br/>with its rank"]:::m --> A2["sh:group<br/>ordered, labelled"]:::g
+  B["derived or<br/>toolkit-filled slot"]:::m --> B2["shui:readOnly"]:::g
+  C["rp_editor,<br/>rp_viewer"]:::m --> C2["shui:editor,<br/>shui:viewer"]:::g
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+```
+
+## Checks that a schema can be stored and served
+
+::: notes
+The hard check is linkml-lint with three rule sets raised to errors, plus our own rules over SchemaView, because linkml-lint cannot load extra rules. LinkML rules, all_of and none_of make the run fail: the generated code would silently ignore them.
+:::
+
+Before anything is generated, four checks ask whether the schema makes sense as stored, served data. Each failure names the class or slot to fix.
+
+```{mermaid}
+flowchart LR
+  S["Schema"]:::m --> B["Boundary<br/>every class a root,<br/>or owned by one"]:::s
+  B --> H["Hard check<br/>identifiers, titles,<br/>definitions"]:::s
+  H --> M["Module kinds<br/>domain never imports<br/>technical"]:::s
+  M --> L["Schema lock<br/>breaking change needs<br/>a migration"]:::s
+  L --> OK["Generate"]:::g
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+# Run time and lessons {background-color="#212C4A"}
+
+## The running service reads the same schema
+
+::: notes
+One root schema per running service. A schema change is served after regenerating and restarting. The mapper, the repositories and the routes are generic code; none is generated per class.
+:::
+
+The generated package carries a copy of the schema. At start-up, generic code reads it with LinkML’s `SchemaView`, so the code and the mapping always come from the same schema version.
+
+```{mermaid}
+flowchart TB
+  S["Schema copy<br/>in the generated package"]:::g
+  S --> M["Mapper<br/>identifiers from<br/>class_uri, slot_uri"]:::r
+  S --> R["Generic router<br/>a collection<br/>per rp_path"]:::r
+  S --> V["Validation<br/>the generated<br/>SHACL shapes"]:::r
+  S --> J["JSON-LD<br/>the generated<br/>context and frames"]:::r
+  S --> O["OpenAPI document<br/>the generated<br/>components"]:::r
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## Generated files can never drift from the schema
+
+::: notes
+No LLM sits in the generation path: same inputs, same bytes. Two more guards fail the tests on a model class, a shapes file or a context written by hand outside a generated folder; applications get the same guards. Generated Python must import and pass mypy; generated TypeScript passes tsc in strict mode in CI.
+:::
+
+Every run writes a manifest with the hash of each input and output. A changed input means **stale**; a changed output means **edited by hand**. Four places check it.
+
+```{mermaid}
+flowchart TB
+  MF["Manifest<br/>linkml version, hashes<br/>of inputs and outputs"]:::g
+  MF --> C1["rp-generate --check<br/>before every pull request"]:::s
+  MF --> C2["Every test session<br/>stops on anything stale"]:::s
+  MF --> C3["Pre-commit hook<br/>on model changes"]:::s
+  MF --> C4["CI: regenerate and diff<br/>catches non-determinism"]:::s
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Agents build the front end; the model guards the data
+
+::: notes
+This is why we can let coding agents move fast on the front end. The checks that protect the data are generated from the model and enforced by the server, not left to front-end code.
+:::
+
+A coding agent gets the generated TypeScript types and the API contract, so it writes against the real domain. Whatever it gets wrong, the server refuses before anything is stored.
+
+```{mermaid}
+flowchart LR
+  AG["Coding agent"]:::g --> RA["React app"]:::r
+  T["Generated types,<br/>API contract,<br/>form hints"]:::m -.-> AG
+  RA --> G1["Shape check<br/>unknown or missing<br/>field: refused"]:::s
+  G1 --> G2["Access check<br/>not allowed:<br/>refused"]:::s
+  G2 --> G3["Version check<br/>stale data:<br/>refused"]:::s
+  G3 --> DB[("Stored<br/>safely")]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Where stock LinkML fell short for us
+
+::: notes
+Check each row against the current LinkML release before the talk: some may have been fixed since November 2026.
+:::
+
+Each gap below cost us an extension or a workaround. [Source: our state-of-the-art study (November 2026) and the generation page’s known gaps.]{.source}
+
+| Gap | Effect for us |
+|---|---|
+| No composition construct | saved-together needs our `owned` annotation |
+| Class annotations are not inherited | our checks and mapper resolve them themselves |
+| IRIs typed as plain strings | a URI slot becomes `str`, not an IRI type |
+| Language-tagged strings | weak across generators; no `@language` containers |
+| Collections keyed by `@index` | need template fixes before use |
+| `exactly_one_of`, `unique_keys` | not enforced by the stock Python classes |
+| Split generation | available only through the Python API |
+
+## Questions for the LinkML community
+
+::: notes
+These questions are drafts: adjust them to what you want from the community before the talk.
+:::
+
+1. Should persistence annotations such as `owned` and `rp_path` become a shared convention, or a LinkML construct for composition?
+2. Which of our generator extensions belong upstream?
+3. Can generators offer stable extension points, so subclasses survive a minor release?
+4. Who else runs LinkML models as live services, and how?
+
+github.com/meaningfy-ws/rdf-persistence

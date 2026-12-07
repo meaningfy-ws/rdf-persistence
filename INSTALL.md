@@ -15,6 +15,7 @@ the package layout, the Make targets, the checks and the release.
 | `make` | any | Task runner |
 | Docker + Compose | recent | The container tests, `make test-containers` (optional) |
 | Node.js | 18+ | Building the Antora docs site and type-checking the generated TypeScript (optional) |
+| [Quarto](https://quarto.org) | 1.11+ | Rendering the slide decks, `make slides` (optional; see `docs/presentations/README.md`) |
 
 ## 1. Clone and install
 
@@ -53,6 +54,16 @@ make install-antora # first time only
 make build-docs     # writes the site to docs/build/site/
 make preview-docs   # builds, then serves it at http://localhost:47381 (DOCS_PORT=... to change)
 ```
+
+## 5. (Optional) Render the slide decks
+
+```bash
+make slides         # HTML, PPTX and PDF of each deck in docs/presentations/, into docs/build/slides/
+```
+
+It needs Quarto and, once, `quarto install chrome-headless-shell` (Quarto draws the Mermaid
+diagrams with it). The PDF also needs LaTeX with Beamer and the Outfit font; see
+`docs/presentations/README.md`.
 
 ## Troubleshooting
 

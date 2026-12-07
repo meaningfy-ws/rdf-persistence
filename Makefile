@@ -520,7 +520,7 @@ clean-code: ## Xenon threshold checks
 #-----------------------------------------------------------------------------
 # Docs (Antora) — see references/antora-docs.md. Remove this block if --no-docs.
 #-----------------------------------------------------------------------------
-.PHONY: install-antora build-docs preview-docs clean-docs check-docs fix-spec-links check-diagrams
+.PHONY: install-antora build-docs preview-docs clean-docs slides check-docs fix-spec-links check-diagrams
 
 DOCS_DIR  = $(REPO_ROOT)/docs
 DOCS_SITE = $(DOCS_DIR)/build/site
@@ -542,6 +542,13 @@ build-docs: ## Build the documentation site to docs/build/site/
 
 preview-docs: build-docs ## Build then serve docs at http://localhost:$(DOCS_PORT) (47381 by default)
 	@ python3 -m http.server --directory $(DOCS_SITE) $(DOCS_PORT)
+
+slides: ## Render the decks in docs/presentations to HTML, PPTX and PDF in docs/build/slides/ (needs Quarto)
+	@ command -v quarto >/dev/null || { echo -e "$(ICON_ERROR) quarto not found; see docs/presentations/README.md"; exit 1; }
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Rendering slides$(END_BUILD_PRINT)"
+	@ mkdir -p $(REPO_ROOT)/temp/quarto-tmp
+	@ cd $(DOCS_DIR)/presentations && TMPDIR=$(REPO_ROOT)/temp/quarto-tmp quarto render --quiet
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Slides at $(DOCS_DIR)/build/slides$(END_BUILD_PRINT)"
 
 check-docs: ## No consumer terms in architecture pages, the package or the tests; every page in the nav; one mermaid version; every link resolves; the generated reference is fresh
 	@ python3 -I docs/tools/check_docs.py

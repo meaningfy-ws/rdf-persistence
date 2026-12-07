@@ -1,0 +1,24 @@
+## A record and its parts are saved together, as one named graph
+
+::: notes
+In domain-driven design this unit is an aggregate: the root record and the parts it owns, loaded and saved as a whole. The middleware mints the identifiers: the root under the tenant and its collection, parts under the root. A part with no identifier of its own is a blank node, given a stable identifier on save.
+:::
+
+A book and its chapters live in one **named graph** and are always saved as a whole. Other records, such as a scan of the book, are linked by their web identifier, never copied in. The graph carries the **version stamp** that makes saves safe.
+
+```{mermaid}
+flowchart LR
+  subgraph G["Graph of book 42, version 7"]
+    B["Book (the root)<br/>&lt;…/books/42&gt;"]:::m
+    C1["Chapter 1<br/>&lt;…/books/42/parts/…&gt;"]
+    C2["Chapter 2<br/>&lt;…/books/42/parts/…&gt;"]
+    B -- owns --> C1
+    B -- owns --> C2
+  end
+  subgraph H["Graph of scan 7"]
+    S["Scan<br/>a stored file of the book"]:::g
+  end
+  S -- "links to, by identifier" --> B
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+```

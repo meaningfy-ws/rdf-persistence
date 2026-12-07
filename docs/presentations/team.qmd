@@ -1,0 +1,385 @@
+---
+title: "RDF Persistence"
+subtitle: "Describe the domain once. Get a safe, data-centric backend. Let agents build the app on top."
+author: "Team overview"
+date: 2026-12-07
+---
+
+# What we want {background-color="#212C4A"}
+
+## We want to build data-centric applications, fast
+
+::: notes
+This is the whole idea in one picture. The yellow part is where people spend their thinking: what the domain is, what users do, what the rules are. The navy part is written once, tested hard, and reused by every application. The grey part changes fast and can be built by coding agents.
+:::
+
+You bring the **domain model**, the **use cases** and the **rules**. A robust middleware takes care of the fundamentals. Coding agents build the **React app** on top, and we sleep well, because the fundamentals do not depend on what the agents write.
+
+```{mermaid}
+flowchart LR
+  subgraph YOU["What we write"]
+    direction TB
+    M["Domain model<br/>classes, relations"]:::g
+    U["Use cases<br/>what people do"]:::g
+    R["Rules<br/>roles, workflows, keys"]:::g
+  end
+  subgraph MW["The middleware"]
+    direction TB
+    F["Storage, safe saves, tenants,<br/>access, files, history, events,<br/>an HTTP API with a contract"]:::s
+  end
+  subgraph APP["What agents build"]
+    direction TB
+    RE["React front end<br/>screens, forms, lists"]:::r
+  end
+  YOU --> MW --> APP
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Data-centric: the model and the data outlive every screen
+
+Screens change every month; the meaning of a client, an order or a contract does not. So the model is the asset, stored as linked data (RDF) with stable web identifiers, and every app reads and writes through it.
+
+```{mermaid}
+flowchart TB
+  D[("Domain data<br/>one meaning, stable identifiers")]:::s
+  A1["Web app"]:::r --> D
+  A2["Admin screens"]:::r --> D
+  A3["Integrations, other services"]:::r --> D
+  A4["Reports, search, AI agents"]:::r --> D
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## The fundamentals every app needs, and nobody should rewrite
+
+::: notes
+These eight came from the first application built on the toolkit, the Mapping Workbench v2, written down in generic terms so every later app gets them too.
+:::
+
+Every application we build needed the same eight things. They are hard to get right and dangerous to get wrong, so they belong in one well-tested middleware.
+
+```{mermaid}
+flowchart TB
+  A1["Storage<br/>objects in, triples out"]:::m --- R
+  A2["Safe saves<br/>all or nothing"]:::g --- R
+  A3["Tenants<br/>each customer apart"]:::m --- R
+  A4["Access<br/>who may read, change, delete"]:::g --- R
+  R(("The<br/>fundamentals")):::s
+  R --- B1["An API<br/>a published contract"]:::g
+  R --- B2["Files<br/>next to their metadata"]:::m
+  R --- B3["History and events<br/>who changed what, when"]:::g
+  R --- B4["Tests<br/>fast, without servers"]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Nothing mature did this, so we built a thin core on solid parts
+
+Our study of existing tools (November 2026) found that no Python library maps objects to RDF well enough to reuse, and that nothing turns a model into storage and an API. So we reuse proven parts and build only the thin core between them.
+
+```{mermaid}
+flowchart LR
+  R["Reuse proven parts<br/>LinkML · rdflib · pydantic · pySHACL<br/>FastAPI · Jena Fuseki · S3 · Zitadel · Redis"]:::m --> B["Build one thin core<br/>mapping · safe saves · tenants · access<br/>events · API · test kit · generator"]:::g
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+```
+
+# One source of truth {background-color="#212C4A"}
+
+## Draw it in UML, keep it in LinkML, generate everything else
+
+::: notes
+UML is optional: a team can write LinkML directly. Either way, nobody edits a generated file by hand, and no AI sits in the generation path: the same model always gives the same output, byte for byte.
+:::
+
+Modellers draw the domain in **Enterprise Architect** (a `.qea` file). A converter turns it into **LinkML**, a plain-text model language and the single source of truth; one command generates everything else.
+
+```{mermaid}
+flowchart LR
+  EA["Enterprise Architect<br/>UML class diagrams<br/>(.qea)"]:::m --> C["rp-uml2linkml<br/>converter, with a report"]:::s
+  C --> L["LinkML model<br/>the single source of truth"]:::g
+  L --> G["rp-generate<br/>one command, build time"]:::s
+  G --> O["Code, contracts,<br/>validation, docs"]:::r
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## From one model, the domain reaches every layer
+
+Change a class once, and the backend, the API, the browser code, the validation rules and the documentation all follow.
+
+```{mermaid}
+flowchart TB
+  L(("LinkML<br/>model")):::g
+  L --> PY["Python classes<br/>for the backend"]:::r
+  L --> TS["TypeScript types<br/>for the React app"]:::r
+  L --> OA["OpenAPI contract<br/>for every API client"]:::r
+  L --> SH["SHACL shapes<br/>validate every write,<br/>hint how to draw forms"]:::r
+  L --> JL["JSON-LD context<br/>for linked-data clients"]:::r
+  L --> RW["Roles and workflows<br/>who may do what, which states"]:::r
+  L --> DO["Diagrams and<br/>reference docs"]:::r
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## Use cases and rules live in the model too
+
+:::: {.columns}
+::: {.column width="55%"}
+[Source: examples/first-api/models/library.yaml, trimmed.]{.source}
+
+```yaml
+Book:                       # a thing we keep
+  class_uri: bibo:Book      # reuse a known vocabulary
+  mixins: [AggregateRoot]   # saved as one unit
+  annotations:
+    rp_path: books          # its place in the API
+
+rp_policy:                  # a rule: who may do what
+  roles:
+    - role: librarian
+      level: tenant
+      actions: [read, modify, delete]
+```
+:::
+::: {.column width="45%"}
+- **Things we keep**: classes, with their parts and links
+- **Use cases**: each one is a *command* class; its handler makes one safe save, and the system records it
+- **Rules**: roles and permissions, workflow states, keys that must be unique
+- **All in one file family**, all generated from
+:::
+::::
+
+## Change once, and everything follows, safely
+
+A model change never slips through half done: a check fails the build if any generated file is out of date, and a change that would break stored data needs a migration step, which the generator drafts for you.
+
+```{mermaid}
+flowchart LR
+  E["Modeller changes<br/>a class in EA"]:::m --> C["Convert<br/>to LinkML"]:::s --> G["Generate"]:::s
+  G --> K{"Breaks stored<br/>data?"}
+  K -- no --> OK["Backend, API, types,<br/>shapes, docs updated"]:::r
+  K -- yes --> MIG["Migration drafted,<br/>reviewed, run at start-up"]:::g --> OK
+  OK --> CI["CI check: nothing stale,<br/>nothing edited by hand"]:::s
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+# The middleware {background-color="#212C4A"}
+
+## Four layers, each with one job
+
+The React app talks only to the HTTP API. Everything below it is the middleware, and the products at the bottom can be swapped without touching the rest.
+
+```{mermaid}
+flowchart TB
+  APP["React app, built by people or agents"]:::r
+  API["HTTP API: one generic router, driven by the model"]:::s
+  SVC["Services: safe saves · tenants · access · collaboration · history · events"]:::m
+  ADP["Adapters: Jena Fuseki (triple store) · S3 (files) · Zitadel (login) · Redis (events)"]:::r
+  APP --> API --> SVC --> ADP
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+{{< include _shared/aggregate.qmd >}}
+
+{{< include _shared/commit.qmd >}}
+
+## Each customer’s data sits in its own database
+
+A tenant (a customer, a team, a library) gets a database of its own and a file bucket of its own. Nothing is ever read across tenants, and creating or deleting a tenant is crash-safe.
+
+```{mermaid}
+flowchart TB
+  SYS["Catalogue of tenants<br/>who has access to which tenant"]:::s
+  SYS --> TA & TB & TC
+  TA["Tenant A<br/>database + file bucket"]:::m
+  TB["Tenant B<br/>database + file bucket"]:::m
+  TC["Tenant C<br/>database + file bucket"]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Every request is checked, with rules written as data
+
+::: notes
+Rules can grant or forbid an action on a whole tenant or on one record. They are stored as W3C ODRL policies. Access is checked per tenant and per record; per-field access is not built.
+:::
+
+The user signs in with a standard login provider. On every request, the middleware checks the token, then checks the user’s roles against the rules from the model. Someone who may not see a resource is told it does not exist.
+
+```{mermaid}
+flowchart LR
+  Q["Request<br/>with a login token"] --> V["Is the token genuine<br/>and still valid?"]:::r
+  V --> C["May this user do<br/>this action, here?"]:::m
+  C --> N["No: “not found” or<br/>“forbidden”"]:::g
+  C --> OK["Yes: the request runs"]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+```
+
+## One API serves every class in the model, with no code per class
+
+Add a class to the model, and it gets its routes: create, list with filters and paging, read, update and delete. The same record comes as plain JSON for the React app, or as linked data (JSON-LD, Turtle and five other RDF formats) for other systems.
+
+```http
+POST   /libraries/{tenant}/books              create
+GET    /libraries/{tenant}/books?author=…     list, filter, page
+GET    /libraries/{tenant}/books/{id}         read
+PUT    /libraries/{tenant}/books/{id}         update (sends its version)
+DELETE /libraries/{tenant}/books/{id}         delete (sends its version)
+GET    /tenants/{tenant}/rp-events            live updates for the browser
+```
+
+## Beyond single records: people working together
+
+The middleware also gives what collaborative apps need, so no app writes it again.
+
+```{mermaid}
+flowchart TB
+  A1["Who refers to this?<br/>a delete others depend on<br/>can be refused"]:::m --- R
+  A2["Collections<br/>group records<br/>you do not own"]:::g --- R
+  A3["Comments<br/>discuss a record<br/>without editing it"]:::m --- R
+  R(("Working<br/>together")):::s
+  R --- B1["Workflows<br/>draft, review, published:<br/>only allowed moves"]:::g
+  R --- B2["Files<br/>uploads kept safe,<br/>described by metadata"]:::m
+  R --- B3["Unique keys<br/>an ISBN used once<br/>per tenant"]:::g
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Every change is recorded and announced
+
+Each use case runs as one command and one safe save. The save records who did what and when, and tells everyone who needs to know: code in the same service, other services, and the browsers watching.
+
+```{mermaid}
+flowchart LR
+  CMD["Use case<br/>(a command)"]:::g --> H["Handler<br/>one safe save"]:::s --> REC["History record<br/>who, when, which versions"]:::r
+  REC --> OBS["Code in the<br/>same service"]:::m
+  REC --> BUS["Event bus<br/>other services"]:::m
+  REC --> WEB["Browsers<br/>live updates"]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+# Vibe-coding, safely {background-color="#212C4A"}
+
+## Agents build the React app; the middleware guards the data
+
+::: notes
+This is why we can let agents move fast on the front end. The checks that protect the data are generated from the model and enforced by the server, not left to the front-end code. The shapes even carry hints for drawing forms, so an agent can lay out an edit screen from them.
+:::
+
+A coding agent gets the generated TypeScript types and the API contract, so it writes against the real domain. Whatever it gets wrong, the middleware refuses before anything is stored.
+
+```{mermaid}
+flowchart LR
+  AG["Coding agent"]:::g --> RA["React app"]:::r
+  T["Generated types<br/>and API contract"]:::m -.-> AG
+  RA --> G1["Shape check<br/>unknown or missing field?<br/>refused"]:::s
+  G1 --> G2["Access check<br/>not allowed?<br/>refused"]:::s
+  G2 --> G3["Version check<br/>stale data?<br/>refused"]:::s
+  G3 --> DB[("Data,<br/>stored safely")]:::m
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## What the agent never has to write
+
+| The agent writes | The middleware already does |
+|---|---|
+| Screens, forms, lists, navigation | Storage, identifiers, linked data |
+| Calls to the API, with typed data | Validation of every write |
+| Look and feel | Login, roles, permissions |
+| Workflow buttons (“submit for review”) | Allowed workflow moves, history |
+| Live views | Live update stream, filtered by access |
+
+# Running and using it {background-color="#212C4A"}
+
+## Built to run in production, not only for demos
+
+Before it serves a single request, the service checks itself, migrates the data, and cleans up anything a crash left behind.
+
+```{mermaid}
+flowchart TB
+  A1["Model changes<br/>migrations drafted by the<br/>generator, run at start-up"]:::g --- R
+  A2["Backup and move<br/>one tenant to one archive,<br/>restored as a new tenant"]:::m --- R
+  R(("Production")):::s
+  R --- B1["Clean-up<br/>half-deleted tenants finished,<br/>orphan files and graphs found"]:::m
+  R --- B2["Scale out<br/>tenants over several<br/>triple stores"]:::g
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## Tested fast without servers, and against real ones in CI
+
+Every outside product sits behind a port with a test suite. The same tests run on fast in-memory fakes and on the real products in containers, so the fakes cannot drift.
+
+```{mermaid}
+flowchart LR
+  U["Your app’s tests<br/>in-memory fakes, no servers"]:::m --> S["Shared test suites<br/>store · files · login · events"]:::s --> R["Real products in containers<br/>Fuseki · S3 · Zitadel · Redis"]:::r
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## From model to running app, in five steps
+
+::: notes
+The tutorial "Your first API" runs steps 3 and 4 over in-memory fakes, from a model to a book created and read with curl, in one sitting.
+:::
+
+Steps 1 to 4 give a running, secured API with no code per class. Step 5 is where the people, or the agents, spend their time.
+
+```{mermaid}
+flowchart LR
+  S1["1 Model<br/>draw in EA,<br/>or write LinkML"]:::g --> S2["2 Convert<br/>rp-uml2linkml"]:::s --> S3["3 Generate<br/>rp-generate"]:::s --> S4["4 Serve<br/>install_service:<br/>the API is up"]:::m --> S5["5 Build the app<br/>React, by people<br/>or agents"]:::r
+  classDef m fill:#EEF1F7,stroke:#212C4A,color:#212C4A
+  classDef g fill:#EFE509,stroke:#212C4A,color:#212C4A
+  classDef r fill:#DDE2EE,stroke:#8A92A8,color:#212C4A
+  classDef s fill:#212C4A,stroke:#212C4A,color:#FFFFFF
+```
+
+## What it does not do yet
+
+:::: {.columns}
+::: {.column width="50%"}
+**By design, today**
+
+- One model per running service
+- Generation at build time: a model change means regenerate and redeploy
+- One process per deployment
+:::
+::: {.column width="50%"}
+**Next candidates, built when an app needs them**
+
+- Another triple store (Oxigraph, Virtuoso)
+- A ready-made typed TypeScript client
+- A read-only GraphQL API; per-field access
+:::
+::::
+
+## Where to read next
+
+- **Common questions**: short answers, with links
+- **Your first API**: from a model to a working API in one sitting
+- **Generate the model from UML**: the EA to LinkML guide
+- **Architecture overview**: how the parts fit, and why
+
+github.com/meaningfy-ws/rdf-persistence · docs under `docs/modules/ROOT/pages`

@@ -1,0 +1,91 @@
+/*-- scss:defaults --*/
+// Meaningfy slide style, taken from the 2026 talk decks and brochures:
+// Outfit, navy #212C4A, yellow #EFE509, white content slides, navy section slides.
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+$navy: #212C4A;
+$yellow: #EFE509;
+$ink-soft: #4A526B;
+$muted: #8A92A8;
+$panel: #EEF1F7;
+$panel-strong: #DDE2EE;
+
+$body-bg: #FFFFFF;
+$body-color: $navy;
+$link-color: $navy;
+$presentation-heading-color: $navy;
+$presentation-heading-font: "Outfit", Arial, sans-serif;
+$presentation-heading-font-weight: 500;
+$font-family-sans-serif: "Outfit", Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", "Courier New", monospace;
+$presentation-font-size-root: 32px;
+$presentation-h2-font-size: 1.75em;
+$code-block-bg: $panel;
+
+/*-- scss:rules --*/
+// Brand bars: navy band and skewed yellow stripe at the top, the mirror at the bottom.
+.reveal .slide-background::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.4vh; background: $navy; z-index: 1;
+}
+.reveal .slide-background::after {
+  content: ""; position: absolute; top: 3.4vh; right: -3vw; width: 25vw; height: 1.1vh;
+  background: $yellow; transform: skewX(45deg); z-index: 1;
+}
+.reveal .slide-background-content::before {
+  content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2vh; background: $navy; z-index: 1;
+}
+.reveal .slide-background-content::after {
+  content: ""; position: absolute; bottom: 2vh; left: -2vw; width: 17vw; height: 2.4vh;
+  background: $yellow; transform: skewX(45deg); z-index: 1;
+}
+.reveal .slide-logo { height: 36px !important; max-height: none !important; bottom: 3.2vh !important; right: 2.5vw !important; }
+.reveal.has-dark-background .slide-logo { filter: brightness(0) invert(1); }
+.reveal .slide-number { color: $muted; background: transparent; bottom: 3.2vh; }
+
+// Headings and text
+.reveal h2 { line-height: 1.15; margin-bottom: 0.5em; }
+.reveal p, .reveal li { line-height: 1.4; }
+.reveal strong { font-weight: 600; }
+.reveal ul li::marker { color: $yellow; }
+.reveal .source { font-size: 0.7em; color: $muted; }
+.reveal blockquote { border-left: 6px solid $yellow; background: $panel; box-shadow: none; padding: 0.4em 0.8em; width: auto; font-style: normal; }
+
+// Dark slides: the title, the section openers
+.reveal section.has-dark-background,
+.reveal section.has-dark-background h1,
+.reveal section.has-dark-background h2,
+.reveal section.has-dark-background p { color: #FFFFFF; }
+.reveal .slides { counter-reset: part; }
+.reveal section.level1 { counter-increment: part; }
+.reveal section.level1 h1 { font-size: 3em; font-weight: 700; }
+.reveal section.level1 h1::before {
+  content: "0" counter(part); display: block; color: $yellow; font-size: 1.6em; line-height: 1; margin-bottom: 0.15em;
+}
+.reveal section.level1 h1::after,
+.reveal .quarto-title-block .title::after {
+  content: ""; display: block; width: 132px; height: 6px; background: $yellow; margin-top: 0.4em;
+}
+.reveal .quarto-title-block, .reveal .quarto-title-block * { text-align: left !important; }
+.reveal .quarto-title-block .quarto-title-authors { justify-content: flex-start !important; }
+.reveal .quarto-title-block .title { font-size: 2.6em; font-weight: 700; color: #FFFFFF; }
+.reveal .quarto-title-block .subtitle { color: #C9CEDB; font-weight: 500; }
+.reveal .quarto-title-block .quarto-title-author-name, .reveal .quarto-title-block .date { color: #C9CEDB; }
+
+// Statement slides: yellow, navy type
+.reveal .statement h2 { font-size: 2.4em; font-weight: 700; line-height: 1.1; }
+
+// Tables: navy header with yellow type, banded rows
+.reveal table { border-collapse: separate; border-spacing: 0; font-size: 0.8em; }
+.reveal table thead th { background: $navy; color: $yellow; font-weight: 600; border: none; }
+.reveal table tbody tr:nth-child(odd) { background: $panel; }
+.reveal table td, .reveal table th { border: none !important; padding: 0.35em 0.7em; }
+
+// Code
+.reveal pre code { font-size: 0.8em; }
+.reveal div.sourceCode { border: none; border-left: 6px solid $navy; border-radius: 6px; }
+
+// Diagrams: fill the slide's width, keep the aspect, use the brand face
+.reveal .cell-output-display svg { width: 100% !important; max-width: 100% !important; height: auto; max-height: 620px; }
+.reveal .cell-output-display svg text,
+.reveal .cell-output-display svg .nodeLabel,
+.reveal .cell-output-display svg .edgeLabel { font-family: "Outfit", Arial, sans-serif !important; }
