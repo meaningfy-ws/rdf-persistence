@@ -404,6 +404,9 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   `toy.kit.settings.tenant_restorer_roles = ["restorer"]` (B6's own tests do so) before
   `files.test.ts` and `tenant-dump.test.ts`. Why: `ServiceSettings` forbids the unknown field
   until stage 5 adds it.
+- [ ] `sparql_catalogue._counted_roots` still reads its count with a bare `next(...)`. Why: the
+  fix pass of R2b-2 named the two failures in its scope (`StoreUnavailable`); this third one
+  raises an opaque `RuntimeError` inside a coroutine if a store answers no count row. Follow-up.
 - [ ] After task 2.6: `Catalogue.construct`, `listing_query`, `items_of`, `total_of` and
   `Session.page` have no library caller. Why: dead paths to remove or keep as public API; a
   follow-up outside B7, not this change.
