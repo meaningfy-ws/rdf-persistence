@@ -72,6 +72,7 @@ from rdf_persistence import (
     RpAnnotation,
     Rule,
     SlotEquality,
+    SlotRule,
     StoredFile,
     TenantAccess,
     TenantLabelled,

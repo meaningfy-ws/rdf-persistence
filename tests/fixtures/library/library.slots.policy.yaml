@@ -1,0 +1,9 @@
+roles:
+  - {role: librarian, level: tenant, actions: [read, modify, delete, annotate]}
+  - {role: cataloguer, level: tenant, actions: [read, modify]}
+  - {role: reader, level: tenant, actions: [read]}
+  - {role: editor, level: aggregate, actions: [read, modify]}
+  - {role: cataloguer, level: aggregate, actions: [read, modify]}
+slots:
+  - {class_name: Book, slot_name: published, reader_roles: [cataloguer], modifier_roles: [librarian]}
+  - {class_name: Chapter, slot_name: notes, modifier_roles: [librarian]}

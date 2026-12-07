@@ -1727,6 +1727,10 @@
     required: false
     multivalued: true
     range: RoleDefinition
+  - name: slots
+    required: false
+    multivalued: true
+    range: SlotRule
 - class_name: PostComment
   slots:
   - name: body_value
@@ -2484,6 +2488,24 @@
     multivalued: false
     range: string
   - name: equals_value
+    required: true
+    multivalued: false
+    range: string
+- class_name: SlotRule
+  slots:
+  - name: class_name
+    required: true
+    multivalued: false
+    range: string
+  - name: modifier_roles
+    required: false
+    multivalued: true
+    range: string
+  - name: reader_roles
+    required: false
+    multivalued: true
+    range: string
+  - name: slot_name
     required: true
     multivalued: false
     range: string

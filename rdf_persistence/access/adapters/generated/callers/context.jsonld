@@ -60,6 +60,9 @@
          "@container": "@set",
          "@id": "sweptBlob"
       },
+      "class_name": {
+         "@id": "className"
+      },
       "id": "@id",
       "contributor": {
          "@type": "@id",
@@ -162,6 +165,10 @@
          "@type": "xsd:dateTime",
          "@id": "dcterms:modified"
       },
+      "modifier_roles": {
+         "@container": "@set",
+         "@id": "modifierRoles"
+      },
       "older_than_seconds": {
          "@id": "olderThanSeconds"
       },
@@ -186,6 +193,10 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "prohibition"
+      },
+      "reader_roles": {
+         "@container": "@set",
+         "@id": "readerRoles"
       },
       "relation": {
          "@id": "relation",
@@ -215,6 +226,14 @@
       "skipped_blobs": {
          "@container": "@set",
          "@id": "skippedBlob"
+      },
+      "slot_name": {
+         "@id": "slotName"
+      },
+      "slots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "slots"
       },
       "started_at": {
          "@type": "xsd:dateTime",
@@ -311,6 +330,9 @@
       },
       "Rule": {
          "@id": "ODRL:Rule"
+      },
+      "SlotRule": {
+         "@id": "SlotRule"
       },
       "TenantAccess": {
          "@id": "TenantAccess"

@@ -83,10 +83,24 @@ export interface AgentCeiling {
   actions: Action[];
 }
 
-/** The one policy file an application supplies, the role definitions and the agent ceilings. */
+/** Protects one slot of one class: the roles that may read it and the roles that may modify it. A modifier may also read. At least one of the two role lists is non-empty (checked on loading). */
+export interface SlotRule {
+  /** The name of a class of the served schema. */
+  class_name: string;
+  /** The name of a slot of that class. */
+  slot_name: string;
+  /** The roles that may read the protected slot. */
+  reader_roles?: string[];
+  /** The roles that may modify, and so read, the protected slot. */
+  modifier_roles?: string[];
+}
+
+/** The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules. */
 export interface PolicyDocument {
   /** The role definitions of the policy file. */
   roles?: RoleDefinition[];
   /** The agent ceilings of the policy file. */
   agents?: AgentCeiling[];
+  /** The slot rules of the policy file. */
+  slots?: SlotRule[];
 }

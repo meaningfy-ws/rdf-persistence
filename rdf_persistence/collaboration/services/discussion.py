@@ -245,7 +245,7 @@ class Discussion:
     async def _require_commentable(self, iri: str) -> None:
         """The aggregate exists and is not a comment or another toolkit-written aggregate (a transition
         record): an annotation the application wrote takes one."""
-        graph, _, _ = await self._session.get_graph(iri)
+        graph, _, _ = await self._session.stored_graph(iri)
         if self._decode(iri, graph) is not None or self._toolkit_written(iri, graph):
             raise InvalidIri(f"{iri} is written by the toolkit; it takes no comment")
 

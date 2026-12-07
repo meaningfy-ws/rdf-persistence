@@ -15,7 +15,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
+      "sha256": "8ec6b0deced4c89beaaf7fd4fa081f7dba0a1430c3c929be2d88c6a884332bfe"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",

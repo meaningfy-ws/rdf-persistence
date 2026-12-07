@@ -244,7 +244,7 @@ class ReferenceCollections:
         self._require_collections()
         self._require_aggregate(collection)
         self._policy.decide(self._caller, self._access, collection, Action.DELETE)
-        stored = await self._collection(collection)
+        stored = await self._stored_collection(collection)
         self._require_served(collection, stored)
         found_named, found_ruled = await self._direct(collection, stored)
         # a rule member the caller may not read is no member for it: not deleted, and no refusal that
@@ -321,7 +321,7 @@ class ReferenceCollections:
                 continue
             iri = str(head.head_iri)
             try:
-                graph, _, version = await self._session.get_graph(iri)
+                graph, _, version = await self._session.stored_graph(iri)
             except NotFound:  # went since the heads were read: nothing to check or rely on
                 continue
             if {str(c) for c in graph.objects(URIRef(iri), v.MEMBER_CLASS)} != {
@@ -490,7 +490,13 @@ class ReferenceCollections:
         return named, matched - named
 
     async def _collection(self, iri: str) -> ReferenceCollection:
+        """The collection as the caller sees it: a ``members`` read, so a slot it may not read is empty."""
         graph, _, _ = await self._session.get_graph(iri)
+        return self._decoded(iri, graph)
+
+    async def _stored_collection(self, iri: str) -> ReferenceCollection:
+        """The collection as stored: the cascade must reach every member, whatever the caller may read."""
+        graph, _, _ = await self._session.stored_graph(iri)
         return self._decoded(iri, graph)
 
     def _decoded(self, iri: str, graph: Graph) -> ReferenceCollection:
@@ -535,8 +541,19 @@ class ReferenceCollections:
             return held
 
     async def _meets(self, iri: str, collection: ReferenceCollection, member: str) -> bool:
-        """Whether ``member`` meets the rule of the collection ``iri``, by the conditions ``find`` uses."""
+        """Whether ``member`` meets the rule of the collection ``iri``, by the conditions ``find`` uses.
+
+        A rule with a condition on a slot the caller may not read (stored before the slot was protected, so the write
+        refusal never ran) meets no member: naming its collection would tell the value (fine-grained-access D-4).
+        """
         plan = self._plan(iri, collection)
+        guard = self._session.guard
+        if guard is not None and any(
+            guard.refused_slot(p) is not None
+            for c in plan.conditions or []
+            for p in (c.predicate, *(c.via or []))
+        ):
+            return False
         return await self._session.matches(member, plan.target, plan.conditions or [])
 
     def _plan(self, iri: str, collection: ReferenceCollection) -> ListPlan:

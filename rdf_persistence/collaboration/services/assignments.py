@@ -133,7 +133,7 @@ class Assignments:
         self._policy.decide(self._caller, self._access, iri, Action.READ)
         if self._policy.prohibits(self._caller, self._access, iri, Action.MODIFY):
             raise Forbidden("modify is prohibited")
-        graph, _, held = await self._session.get_graph(iri)
+        graph, _, held = await self._session.stored_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
             raise Conflict(changed_text(iri, held), iris=(iri,))
         wanted = set(principals)
@@ -234,7 +234,7 @@ class Assignments:
         for _attempt in range(2):  # one retry after a lost race
             try:
                 # the scan's graph and this fresh one can differ: the answer on this one is what is stored
-                graph, _, version = await self._session.get_graph(iri)
+                graph, _, version = await self._session.stored_graph(iri)
                 dropped = self._unreadable(iri, graph)
                 if dropped:  # else released meanwhile
                     record = assignment_record(iri, None, set(), dropped)

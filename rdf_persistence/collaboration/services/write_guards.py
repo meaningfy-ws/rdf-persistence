@@ -250,9 +250,14 @@ class WriteGuards:
         )
         heads = await self._check_members(check, stored)
         try:
-            rule_plan(self._listings, collection)
+            plan = rule_plan(self._listings, collection)
         except BadQuery as error:
             raise InvalidBody(str(error)) from error
+        # members are shown to callers who may not read the slot: no writer may rule on it, whatever
+        # its roles (D-4, DD-5); the guard answers from the policy, inside the trusted block too
+        guard = check.session.guard
+        if guard is not None and any(guard.protects(c.predicate) for c in plan.conditions or []):
+            raise InvalidBody("a membership rule may not use a protected slot")
         if collection.nests:
             await self._check_no_cycle(check, heads, stored)
 

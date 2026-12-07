@@ -47,7 +47,7 @@ Aggregate role:: abstract
 [#rp_PolicyDocument]
 == PolicyDocument
 
-The one policy file an application supplies, the role definitions and the agent ceilings.
+The one policy file an application supplies, the role definitions, the agent ceilings and the slot rules.
 
 [horizontal]
 IRI:: `rp:PolicyDocument`
@@ -58,6 +58,7 @@ Aggregate role:: none
 |Slot |IRI |Range |Cardinality |Description
 |`roles` |`rp:roles` |<<rp_RoleDefinition,RoleDefinition>> |* |The role definitions of the policy file.
 |`agents` |`rp:agents` |<<rp_AgentCeiling,AgentCeiling>> |* |The agent ceilings of the policy file.
+|`slots` |`rp:slots` |<<rp_SlotRule,SlotRule>> |* |The slot rules of the policy file.
 |===
 
 [#rp_Prohibition]
@@ -109,6 +110,24 @@ Aggregate role:: abstract
 |`assignee` |`ODRL:assignee` |<<rp_Principal,Principal>> |1 |The principal the rule applies to.
 |`target` |`ODRL:target` |`uri` |1 |The IRI of the tenant, or of an aggregate's graph, the rule applies to.
 |`action` |`ODRL:action` |<<rp_Action,Action>> |0..1 |The action a direct permission allows, or a prohibition forbids.
+|===
+
+[#rp_SlotRule]
+== SlotRule
+
+Protects one slot of one class: the roles that may read it and the roles that may modify it. A modifier may also read. At least one of the two role lists is non-empty (checked on loading).
+
+[horizontal]
+IRI:: `rp:SlotRule`
+Aggregate role:: none
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`class_name` |`rp:className` |`string` |1 |The name of a class of the served schema.
+|`slot_name` |`rp:slotName` |`string` |1 |The name of a slot of that class.
+|`reader_roles` |`rp:readerRoles` |`string` |* |The roles that may read the protected slot.
+|`modifier_roles` |`rp:modifierRoles` |`string` |* |The roles that may modify, and so read, the protected slot.
 |===
 
 [#rp_Action]

@@ -24,6 +24,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     AgentCeiling,
     Grant,
     PolicyDocument,
+    SlotRule,
 )
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
@@ -344,6 +345,19 @@ def test_an_invalid_role_definitions_file_refuses_to_start_naming_the_entry(tmp_
     )
     with pytest.raises(InvalidRoleDefinition, match="entry 2.*broken"):
         installed(FastAPI(), ToyService(), rules=bad)
+
+
+@pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
+def test_a_slot_rule_on_a_unique_key_slot_refuses_to_start_naming_it() -> None:
+    """The kit resolves the policy's slot rules at start (``.with_slot_rules(view)``), so a bad rule stops it."""
+    policy = AccessPolicy.from_document(
+        PolicyDocument(
+            roles=load_role_definitions(ROLES),
+            slots=[SlotRule(class_name="Book", slot_name="isbn", reader_roles=["librarian"])],
+        )
+    )
+    with pytest.raises(InvalidRoleDefinition, match=r"Book\.isbn.*unique key"):
+        installed(FastAPI(), ToyService(), rules=policy)
 
 
 @pytest.mark.spec(

@@ -39,6 +39,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.guard_port import WriteGuard
+from rdf_persistence.persistence.services.key_reads import KeyReads
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
 from rdf_persistence.persistence.services.outbox import Outbox
@@ -118,6 +119,7 @@ class Session:
             max_roots=(limits or LimitSettings()).max_roots,
         )
         self._reads = AggregateReads(self._scope, self._rules, listings)
+        self._keys = KeyReads(self._scope, self._rules)
         self._outbox = Outbox(self._scope)
         self._loaded = LoadedGraphs(self._scope, self._reads)
 
@@ -172,6 +174,24 @@ class Session:
         The graph IRI is where the tracking statements are made (PD-7); hand it to
         ``Mapper.from_graph``.
 
+        Outside a trusted block, a session with a guard returns the graph through ``guard.visible``:
+        the protected slots the caller may not read, and the parts only they reach, are left out; the
+        graph IRI and the version are the same for every caller.
+
+        Raises:
+            NotFound: The aggregate has no graph.
+            DatabaseGone: The tenant database does not exist.
+        """
+        graph, graph_iri, version = await self._reads.get_graph(iri)
+        guard = self._scope.checking
+        return (graph if guard is None else guard.visible(iri, graph)), graph_iri, version
+
+    async def stored_graph(self, iri: str) -> Stored:
+        """As ``get_graph``, whatever the caller may not read left in.
+
+        The toolkit's own read for its checks (a version, a state, a comment's target); the aggregate
+        check is kept. Never the source of a surface's answer: that is ``get_graph`` (DD-2).
+
         Raises:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
@@ -190,8 +210,9 @@ class Session:
         """What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
 
         A link whose predicate and referrer class equal a ``dependent_records`` pair of this session (the
-        pairs a remove drops with its target) is left out. No access is checked, and nothing is
-        narrowed: the caller decides what to show.
+        pairs a remove drops with its target) is left out. No read access to the referrer is checked:
+        the caller decides what to show. Outside a trusted block, a row whose link is a slot the caller
+        may not read is left out (fine-grained-access D-4); the commit's own checks read every row.
 
         Raises:
             DatabaseGone: The tenant database does not exist.
@@ -244,6 +265,9 @@ class Session:
 
         Triples about another subject inside an aggregate's graph stay in that aggregate's graph.
         No access is checked and no schema name is known: the caller decodes each graph.
+
+        The graphs are whole as stored, unfiltered by slot rules (as ``stored_graph``): never a
+        surface's source unless the caller filters each graph for the reader first.
 
         Internal to the toolkit's own services (D-15): a consumer's code reads by slot value with
         ``ServiceKit.aggregates_with``, which checks access.
@@ -455,7 +479,9 @@ class Session:
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
         """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
 
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7).
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The triples
+        are as stored, not filtered by slot rules: a consumer route must not take a key (a file key, a
+        name) from a slot the caller may not read.
 
         Raises:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
@@ -467,7 +493,8 @@ class Session:
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
         """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
 
-        The session checks no access; the caller gates the read like ``get_graph`` (PD-7).
+        The session checks no access; the caller gates the read like ``get_graph`` (PD-7). The IRIs
+        are as stored: a consumer route must not take a key from a slot the caller may not read.
 
         Raises:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
@@ -478,7 +505,7 @@ class Session:
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
         """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
-        return await self._reads.named_file_keys(keys)
+        return await self._keys.named_file_keys(keys)
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
         """The key values two aggregates of the tenant or more hold now, for the keys of the session.
@@ -492,7 +519,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._reads.key_duplicates()
+        return await self._keys.key_duplicates()
 
     async def remove(
         self,

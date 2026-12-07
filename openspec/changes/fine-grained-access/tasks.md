@@ -13,8 +13,9 @@ stages 1 and 2.
 
 **`rp-manifest.json` inputs.** Task 1.1 edits `rdf_persistence/model/rp_access.yaml`; task 3.3 edits
 `rdf_persistence/model/technical/api/rp_api_settings.yaml`. Each builder works in its own worktree
-and runs `make generate` there after each edit; the regenerated code goes into its commit. No other
-task edits an input.
+and runs `make generate` there after each edit; the regenerated code goes into its commit. Task 2.2
+edits `rp_persistence_services.yaml` (`CommitChange.triples`, design.md DD-8) the same way. No
+other task edits an input.
 
 **Stage rule (security first).** No stage leaves a surface less guarded: every existing access test
 (`tests/unit/access/`, `tests/unit/api/`, the feature files on grants and hidden aggregates,
@@ -34,7 +35,7 @@ source); 3.5 adds an integration test that runs the same 90 cells with the OpenF
 - [x] 0.1 EPIC re-shaped, PLAN derived, attacked and gated (planner, 2026-12-05). Accept: gate ≥ 9,
   or from 8.8 by the owner's standing rule R-0005 with the gaps folded in, logged in
   [evidence/clarity-gate.md](evidence/clarity-gate.md).
-- [ ] 0.2 Preconditions (lead). B5's stage 2 is on `develop` (owner, Q-R4): `AccessPolicy`,
+- [x] 0.2 Preconditions (lead). B5's stage 2 is on `develop` (owner, Q-R4): `AccessPolicy`,
   `CallerGuard`, `ScopeGuard`, `CommitChange`, `GuardedCatalogue`, `kit.caller_session`, the policy
   file. Branch `feat/fine-grained-access-1` from `develop`; `make reindex` (ask the coordinator for
   the slot); re-read B4's and B5's delivered names and fold any drift into D-3 to D-6 (RISK-1);
@@ -47,9 +48,11 @@ source); 3.5 adds an integration test that runs the same 90 cells with the OpenF
 
 ## 1. Stage 1: slot rules and filtered reads
 
-Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
+Wave A: 1.1. Wave B: 1.2. Wave C: 1.3, then the tester on its diff (DD-9). Wave D: 1.4 (after
+1.3, DD-7). Wave E: 1.5. Wave F: 1.6. Files and seams as delivered: design.md DD-1 to DD-7, which
+override the file lists below where they differ.
 
-- [ ] 1.1 Slot rules in the policy file ([D-1](design.md#d-1), DEC-3, DEC-7). Layer: domain model
+- [x] 1.1 Slot rules in the policy file ([D-1](design.md#d-1), DEC-3, DEC-7). Layer: domain model
   (generated), access services. Files: `rdf_persistence/model/rp_access.yaml` (`SlotRule`,
   `PolicyDocument.slots`) and its regenerated code; `rdf_persistence/access/services/policy_file.py`;
   `tests/fixtures/library/library.slots.policy.yaml` (new, [D-9](design.md#d-9)). Own worktree,
@@ -64,7 +67,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
   | TC-1.1-4 | `reader_roles: [curator]`, `curator` undefined | `InvalidRoleDefinition` naming `curator` |
   | TC-1.1-5 | today's list file | `slots == []` |
 
-- [ ] 1.2 Rules resolved and the policy's answers ([D-2](design.md#d-2), [D-3](design.md#d-3),
+- [x] 1.2 Rules resolved and the policy's answers ([D-2](design.md#d-2), [D-3](design.md#d-3),
   DEC-6, DEC-7, DEC-8), after 1.1. Layer: access services. Files: new
   `rdf_persistence/access/services/slot_rules.py`; `policy.py` (`hidden_predicates`,
   `frozen_predicates`, `readable_slots` filled, `target_iri`). Tests:
@@ -88,10 +91,13 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
   | TC-1.2-12 | a direct-action grant `modify` on b1 (no role): `hidden_predicates(Book, target_iri=b1)` | `{published}` (D-1: no role, no slot) |
   | TC-1.2-13 | rule on a slot with `ifabsent` (test schema built in the test from the toy view) | `InvalidRoleDefinition` |
 
-- [ ] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2. Layer:
+- [x] 1.3 Reads filtered at the guard ([D-4](design.md#d-4), DEC-6, DEC-8), after 1.2, and only
+  after B6 stage 3 and #862 merge and the branch is rebased on them (DD-3, owner). Layer:
   persistence and access services. Files: `persistence/services/scope_guard.py` (`visible`,
   `refuses_predicate`); `access/services/guard.py`; `persistence/services/session.py` (the façade's
-  `get_graph`, `page`); the internal callers listed in 0.2 moved to `AggregateReads`. Tests:
+  `get_graph`, new `stored_graph`, DD-2); every internal caller DD-3 lists (collaboration, `api/`,
+  `mapper.py`) moved to `stored_graph`; the `with_slot_rules(view)` call in
+  `api/entrypoints/kit_wiring.py` (DD-10). Tests:
   `tests/unit/access/test_guard_visible.py` (new, unit, in-memory graphs),
   `tests/unit/persistence/test_session_visible.py` (new, unit, the in-memory store). Test first:
   TC-1.3-1 red. Accept: tables green; `tests/unit/persistence/` green unchanged.
@@ -106,13 +112,14 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
   | TC-1.3-6 | a write rule reading b1 in the reader's session | sees `published` (internal read) |
   | TC-1.3-7 | `get_graph` version triple for reader and librarian | equal (DEC-12) |
 
-- [ ] 1.4 Listings, rules and referrers ([D-4](design.md#d-4)), after 1.2, beside 1.3 (disjoint
-  files: 1.3 edits `session.py`'s `get_graph` and `page` only; 1.4 edits `find`, `matches`,
-  `root_values`, `root_texts` through the guard, not `session.py`, unless 0.2 shows they live there,
-  in which case 1.4 runs after 1.3). Layer: persistence services (B5's `GuardedCatalogue`),
-  collaboration services. Files: the guarded catalogue's module;
-  `collaboration/services/reference_collections.py` (rule write refusal);
-  `collaboration/services/referrer_naming.py` and the referrer rows' reader. Tests:
+- [x] 1.4 Listings, rules and referrers ([D-4](design.md#d-4), DD-4 to DD-6), after 1.3 (DD-7:
+  both edit `scope_guard.py` and `guard.py`). Layer: persistence services (B5's
+  `GuardedCatalogue`), collaboration services. Files: `persistence/services/scope_guard.py`
+  (`GuardedCatalogue._hiding` refusal; `construct`, `page`, `walk` results through `visible`, which
+  covers the façade's `page`, `find`, `find_graphs`); `persistence/services/aggregate_reads.py`
+  (`referrer_rows`, `root_values`, `root_texts`); `collaboration/services/write_guards.py`
+  (`_check_collection`, rule write refusal, DD-5). Not `referrers.py`, `lookup_query.py`,
+  `sparql_catalogue.py`, `listing.py` or `api/`. Tests:
   `tests/unit/persistence/test_guarded_catalogue_slots.py`,
   `tests/unit/collaboration/test_referrer_slots.py`,
   `tests/unit/collaboration/test_membership_rule_slots.py` (new, unit). Test first: TC-1.4-1 red.
@@ -130,13 +137,14 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: 1.5. Wave E: 1.6.
   | TC-1.4-8 | librarian writes a membership rule `published = 2020` | `InvalidBody` |
   | TC-1.4-9 | a stored rule on `published` (written before the policy), run by `find` for a reader | `BadQuery` |
 
-- [ ] 1.5 Feature tests through two surfaces ([D-4](design.md#d-4), spec "Protected properties are
-  hidden"). Layer: feature tests. Files: `tests/feature/access/protected_slots_read.feature` (new),
+- [x] 1.5 Feature tests through two surfaces ([D-4](design.md#d-4), spec "Protected properties are
+  hidden"). Layer: feature tests. Files: `tests/feature/protected_slots_read.feature` (new; the
+  feature folder is flat, not `access/`),
   its steps, the slot policy fixture. Every scenario runs through REST (the test client) and through
   `kit.caller_session` directly. Accept: the spec's read scenarios green; for the reader, the body of
   every read path (GET JSON, JSON-LD, Turtle; full listing; summaries; lookup; referrers; members)
   holds no `published` value of b1 (RISK-3).
-- [ ] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
+- [x] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`feat: hide protected slots on every read`), GitNexus `detect_changes` before the last commit.
   Accept: the stage rule holds.
 
@@ -164,7 +172,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
   | TC-2.1-8 | the same, completed graph made invalid by the body | `InvalidBody` with no slot named |
 
 - [ ] 2.2 The commit check on slots ([D-6](design.md#d-6), DEC-9). Layer: persistence and access
-  services. Files: `persistence/services/scope_guard.py` (`CommitChange.triples`), B4's
+  services. Files (DD-8: `CommitChange` is generated, so this task edits a generation input, own
+  worktree, `make generate`): `persistence/services/scope_guard.py` (`CommitChange.triples`), B4's
   `commit_request.py` (fills it from `Ledger.collected`), `access/services/guard.py`
   (`require_commit`, `stored` wired by the kit). Tests: `tests/unit/access/test_guard_commit_slots.py`
   (new, unit). Test first: TC-2.2-1 red. Accept: table green; B5's guard tests green unchanged.
@@ -275,10 +284,22 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 - [ ] A per-view version (ETag): only if the accepted leak (DEC-12) becomes a requirement.
 - [ ] Listings by aggregate-level roles (D-3 uses tenant roles): revisit if a consumer grants slot
   readers per aggregate.
+- [ ] Generation bootstraps from the library (found in 1.1): adding a class to `rp_access.yaml`
+  and importing it in `policy_file.py` in one change makes `rp-generate` fail on the import (the
+  generator imports `access.services.access` → `policy_file`), so the builder stubbed the name for
+  one run. Worth a generator issue so a schema class and its first use can land together.
+- [x] (fixed, e4d876468, DD-14 F-2) `Transaction._keep_pointer` (`transaction.py`, found in 1.4) reads `root_values` with the
+  caller's guard: a protected pointer slot reads empty, so "a part keeps its whole" would not fire.
+  Fix pass: an unfiltered read there, or `SlotRules.of` refusing a pointer slot.
+- [ ] `visible` judges typed subjects only (tester, 1.3a): an untyped subject keeps every
+  predicate, since slot rules bind classes. Under the floor; the writer always types parts.
+- [ ] Module ceilings raised in stage 1 (`test_module_size.py`): `session.py` 625 → 652 for
+  `stored_graph`, `reference_collections.py` 544 → 561, `write_guards.py` 456 → 461. A real
+  split of `Session` is a follow-up; it is already past the 600 a split usually starts at.
 
 ## Roadmap
 
-[x] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 ∥ [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
+[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
 
 ## Verification
 

@@ -12,7 +12,7 @@ from rdflib import BNode, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
-from rdf_persistence.core.domain.generated.rp_core import KeyDuplicate, RegistryKind
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     fill,
@@ -39,7 +39,6 @@ from rdf_persistence.persistence.services.referrers import (
 )
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
 from rdf_persistence.persistence.services.stored_triples import tracking_of
-from rdf_persistence.persistence.services.unique_keys import duplicates, duplicates_query
 from rdf_persistence.provenance.services.provenance import first_class
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -61,9 +60,6 @@ SELECT ?version ?created ?creator ?contributor ?type WHERE {
 READ_GRAPH = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph { ?s ?p ?o } }"
 READ_ROOT_VALUES = "SELECT ?p ?o WHERE { GRAPH $graph { $iri ?p ?o FILTER (?p IN ($predicates)) } }"
 READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
-READ_NAMED_KEYS = (
-    "SELECT DISTINCT ?key WHERE { GRAPH ?g { ?s $p_file_key ?key } FILTER (?key IN ($keys)) }"
-)
 # The registered aggregates among $members: each one's types and version (PD-6).
 READ_HEADS = """
 SELECT ?m ?type ?version WHERE {
@@ -137,13 +133,44 @@ class AggregateReads:
                 URIRef(iri), self._scope.registry, self._rules.dependent_records, SparqlTerm("")
             ),
         )
-        results = await self._scope.rows(text)
-        return [row_of(r) for r in results]
+        rows = [row_of(r) for r in await self._scope.rows(text)]
+        guard = self._scope.checking
+        if guard is None:
+            return rows
+        classes: dict[str, set[str]] = {}
+        for row in rows:
+            classes.setdefault(row.referrer, set()).add(row.referrer_class)
+        # the predicate is the statement's subject's: the part's class, else the referrer's own
+        return [
+            row
+            for row in rows
+            if not guard.refuses_predicate(
+                [row.subject_class] if row.subject_class else classes[row.referrer], row.predicate
+            )
+        ]
 
     async def root_values(
         self, iri: str, predicates: Sequence[URIRef]
     ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
-        """What the aggregate ``iri`` states of its root with each of ``predicates``."""
+        """What the aggregate ``iri`` states of its root with each of ``predicates``.
+
+        Outside a trusted block, a predicate the caller may not read in some class states nothing.
+        """
+        found = await self.stored_root_values(iri, predicates)
+        if (guard := self._scope.checking) is not None:
+            for predicate in found:
+                if guard.refused_slot(str(predicate)) is not None:
+                    found[predicate] = set()
+        return found
+
+    async def stored_root_values(
+        self, iri: str, predicates: Sequence[URIRef]
+    ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
+        """As ``root_values``, but no slot rule narrows it: the toolkit's own read of what is stored.
+
+        For a check that must hold whatever the caller may read (a part keeps its whole); never a
+        source of what a surface shows. The caller still needs to read the aggregate itself.
+        """
         return await self._root_values(self._scope.graph(iri), iri, predicates)
 
     async def assignees(self, iri: str) -> frozenset[str]:
@@ -167,8 +194,13 @@ class AggregateReads:
         return found
 
     async def root_texts(self, iris: Sequence[str], predicate: URIRef) -> dict[str, str]:
-        """The text each of ``iris`` states of its root with ``predicate``."""
+        """The text each of ``iris`` states of its root with ``predicate``.
+
+        Outside a trusted block, a predicate the caller may not read in some class gives no text.
+        """
         if not iris:
+            return {}
+        if (guard := self._scope.checking) is not None and guard.refused_slot(str(predicate)):
             return {}
         pairs = join(
             fragment("($s $g)", s=term(URIRef(i)), g=term(self._scope.graph(i)))
@@ -266,20 +298,3 @@ class AggregateReads:
         definition = self._listings.served_root(cls.__name__)
         request = ListRequest(filters=filters(equals) or None)
         return self._listings.plan(definition, request, hidden).replaced(projection=projection)
-
-    async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
-        """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
-        wanted = [Literal(k) for k in keys]
-        if not wanted:
-            return set()
-        text = fill(READ_NAMED_KEYS, p_file_key=term(v.FILE_KEY), keys=term_list(wanted))
-        rows = await self._scope.rows(text)
-        return {str(r.key) for r in rows}
-
-    async def key_duplicates(self) -> list[KeyDuplicate]:
-        """The key values two aggregates of the tenant or more hold now, for the keys of the session."""
-        found: list[KeyDuplicate] = []
-        for key in self._rules.keys:
-            result = await self._scope.query(duplicates_query(key, self._scope.registry))
-            found.extend(duplicates(key, result))
-        return sorted(found, key=lambda d: (d.key_name, d.key_values, d.key_roots))

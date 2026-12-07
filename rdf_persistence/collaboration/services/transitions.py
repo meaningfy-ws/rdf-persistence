@@ -120,7 +120,7 @@ class Transitions:
             raise Forbidden("modify is prohibited")
         if comment and self._policy.prohibits(self._caller, self._access, iri, Action.ANNOTATE):
             raise Forbidden("annotate is prohibited")
-        graph, _, held = await self._session.get_graph(iri)
+        graph, _, held = await self._session.stored_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
             raise Conflict(changed_text(iri, held), iris=(iri,))
         workflow = workflow_of(self._workflows, iri, graph)

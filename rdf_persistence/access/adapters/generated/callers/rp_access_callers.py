@@ -38,7 +38,8 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RelationCondition,
     RoleDefinition,
     RoleLevel,
-    Rule
+    Rule,
+    SlotRule
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantAccess,

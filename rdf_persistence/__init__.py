@@ -20,6 +20,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleDefinition,
     RoleLevel,
     Rule,
+    SlotRule,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantAccess,
@@ -487,6 +488,7 @@ __all__ = [
     "ServiceSettings",
     "Session",
     "SlotEquality",
+    "SlotRule",
     "SseSettings",
     "Store",
     "StoreUnavailable",

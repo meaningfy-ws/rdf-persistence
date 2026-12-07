@@ -188,6 +188,7 @@ SESSION_FACE = {
     ),
     "root_texts": ("async method", (SELF, ("iris", P, REQ), ("predicate", P, REQ))),
     "root_values": ("async method", (SELF, ("iri", P, REQ), ("predicates", P, REQ))),
+    "stored_graph": ("async method", (SELF, ("iri", P, REQ))),
     "tenant": ("property", ()),
     "transaction": (
         "async context manager",
@@ -273,9 +274,9 @@ def test_the_face_is_the_recorded_literal(subject, expected):
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_36_public_members():
+def test_session_records_37_public_members():
     """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 36, "the literal lost a member"
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 37, "the literal lost a member"
 
 
 def _planted(change: str):

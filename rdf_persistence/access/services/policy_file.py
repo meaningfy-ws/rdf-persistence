@@ -1,6 +1,7 @@
 """The policy file: the role definitions and the agent ceilings an application supplies as one YAML file.
 
-A file is a list (the role definitions only) or a mapping with the keys ``roles`` and ``agents``.
+A file is a list (the role definitions only) or a mapping with the keys ``roles``, ``agents`` and
+``slots``.
 Every entry is validated against ``rp_access``; the first fault refuses the whole file.
 """
 
@@ -14,30 +15,34 @@ from rdf_persistence.access.domain.generated.rp_access import (
     PolicyDocument,
     RoleDefinition,
     RoleLevel,
+    SlotRule,
 )
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.core.services.yaml_files import read_yaml
 
 _ROLE_KEY = "role"  # the key of a role definition that names the role
 _AGENT_KEY = "agent"  # the key of an agent ceiling that names the agent
-_KEYS = ("roles", "agents")  # the keys of a policy file that is a mapping
+_ROLE_LISTS = ("reader_roles", "modifier_roles")  # the role lists of a slot rule
+_KEYS = ("roles", "agents", "slots")  # the keys of a policy file that is a mapping
 
 
 def load_policy(path: Path) -> PolicyDocument:
     """The policy file ``path``, validated against ``rp_access``.
 
-    A list holds role definitions only; a mapping holds ``roles`` and ``agents``, both optional.
+    A list holds role definitions only; a mapping holds ``roles``, ``agents`` and ``slots``, all
+    optional.
 
     Raises:
         InvalidRoleDefinition: The file cannot be read, is not UTF-8, is not YAML, is nested too
             deeply, gives a key twice, is neither a list nor a mapping, has a mapping key other than
-            ``roles`` and ``agents``, an entry is invalid (no actions included), a role is defined
-            twice at one level, a role that needs a relation permits ``read``, or an agent is named
-            twice; the message names the file and the entry.
+            ``roles``, ``agents`` and ``slots``, an entry is invalid (no actions included), a role
+            is defined twice at one level, a role that needs a relation permits ``read``, an agent
+            is named twice, a slot rule has no role, names a role no ``roles`` entry defines, or
+            repeats a class and slot; the message names the file and the entry.
     """
     data = read_yaml(path, "policy file", InvalidRoleDefinition)
     if isinstance(data, list):
-        return PolicyDocument(roles=_roles(path, data), agents=[])
+        return PolicyDocument(roles=_roles(path, data), agents=[], slots=[])
     if not isinstance(data, dict):
         raise InvalidRoleDefinition(f"{path} must hold a list of role definitions or a mapping")
     for key in data:
@@ -46,9 +51,11 @@ def load_policy(path: Path) -> PolicyDocument:
                 f"{path}: unknown key {key!r}; a policy file is a list of role definitions or a "
                 f"mapping with only {' and '.join(_KEYS)}"
             )
+    roles = _roles(path, _entries(path, data, "roles"))
     return PolicyDocument(
-        roles=_roles(path, _entries(path, data, "roles")),
+        roles=roles,
         agents=_agents(path, _entries(path, data, "agents")),
+        slots=_slots(path, _entries(path, data, "slots"), {r.role for r in roles}),
     )
 
 
@@ -88,6 +95,34 @@ def _agents(path: Path, entries: list) -> list[AgentCeiling]:
     return list(ceilings.values())
 
 
+def _slots(path: Path, entries: list, defined: set[str]) -> list[SlotRule]:
+    rules: dict[tuple[str, str], SlotRule] = {}
+    for number, entry in enumerate(entries, start=1):
+        rule = _slot_rule(path, number, entry, defined)
+        if (rule.class_name, rule.slot_name) in rules:
+            raise InvalidRoleDefinition(
+                f"{path}: slot {rule.class_name}.{rule.slot_name} has two rules"
+            )
+        rules[(rule.class_name, rule.slot_name)] = rule
+    return list(rules.values())
+
+
+def _slot_rule(path: Path, number: int, entry: object, defined: set[str]) -> SlotRule:
+    if not isinstance(entry, dict):
+        raise InvalidRoleDefinition(f"{path}: slot rule {number} is not a mapping: {entry!r}")
+    # an absent or null role list is an empty one
+    absent: dict[str, list[str]] = {key: [] for key in _ROLE_LISTS if entry.get(key) is None}
+    rule = _validated(path, f"slot rule {number}", SlotRule, entry | absent)
+    where = f"{path}: slot rule {number} ({rule.class_name}.{rule.slot_name})"
+    roles = (*(rule.reader_roles or []), *(rule.modifier_roles or []))
+    if not roles:
+        raise InvalidRoleDefinition(f"{where}: reader_roles and modifier_roles are both empty")
+    undefined = [role for role in roles if role not in defined]
+    if undefined:
+        raise InvalidRoleDefinition(f"{where}: role {undefined[0]!r} is not defined in roles")
+    return rule
+
+
 def _definition(path: Path, number: int, entry: object) -> RoleDefinition:
     if not isinstance(entry, dict):
         raise InvalidRoleDefinition(f"{path}: entry {number} is not a mapping: {entry!r}")
@@ -103,7 +138,7 @@ def _definition(path: Path, number: int, entry: object) -> RoleDefinition:
     return definition
 
 
-def _validated[M: (RoleDefinition, AgentCeiling)](
+def _validated[M: (RoleDefinition, AgentCeiling, SlotRule)](
     path: Path, where: str, model: type[M], entry: dict
 ) -> M:
     try:

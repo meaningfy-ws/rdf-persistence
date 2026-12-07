@@ -85,6 +85,9 @@
       "byte_size": {
          "@id": "byteSize"
       },
+      "class_name": {
+         "@id": "className"
+      },
       "clears_assignees": {
          "@id": "clearsAssignees"
       },
@@ -260,6 +263,10 @@
          "@type": "xsd:dateTime",
          "@id": "dcterms:modified"
       },
+      "modifier_roles": {
+         "@container": "@set",
+         "@id": "modifierRoles"
+      },
       "motivated_by": {
          "@id": "oa:motivatedBy",
          "@type": "@vocab",
@@ -298,6 +305,10 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "prohibition"
+      },
+      "reader_roles": {
+         "@container": "@set",
+         "@id": "readerRoles"
       },
       "relation": {
          "@id": "relation",
@@ -344,6 +355,14 @@
       "skipped_blobs": {
          "@container": "@set",
          "@id": "skippedBlob"
+      },
+      "slot_name": {
+         "@id": "slotName"
+      },
+      "slots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "slots"
       },
       "started_at": {
          "@type": "xsd:dateTime",
@@ -541,6 +560,9 @@
       },
       "SlotEquality": {
          "@id": "SlotEquality"
+      },
+      "SlotRule": {
+         "@id": "SlotRule"
       },
       "StoredFile": {
          "@id": "StoredFile"

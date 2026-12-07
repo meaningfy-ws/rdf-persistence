@@ -7,12 +7,14 @@ out of every listing before it is paged. The commit's change (``CommitChange``, 
 generated model of ``rp_persistence_services``.
 """
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Iterable, Iterator, Sequence
 from contextlib import AbstractContextManager
+from dataclasses import replace
 from typing import Protocol
 
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.catalogue import Catalogue, CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     CommitChange,
@@ -43,6 +45,32 @@ class ScopeGuard(Protocol):
         """The graphs of the aggregates a listing leaves out, before it is paged."""
         ...
 
+    def visible(self, root: str, graph: Graph) -> Graph:
+        """``graph``, the stored triples of the aggregate ``root``, without what the caller may not read.
+
+        Protected slots the caller holds no role for are dropped, and the parts only they reached;
+        the tracking statements stay. ``graph`` itself comes back when nothing is hidden or the task
+        is trusted.
+        """
+        ...
+
+    def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
+        """As ``visible`` for ``graph`` holding the aggregates ``roots`` of a listing, with the tenant's roles."""
+        ...
+
+    def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
+        """Whether ``predicate`` is a protected slot the caller may not read in any of ``class_iris``."""
+        ...
+
+    def refused_slot(self, predicate: str, class_iris: Iterable[str] | None = None) -> str | None:
+        """The name of the protected slot ``predicate`` the caller may not read in any of ``class_iris``
+        (every class with a protected slot when none are given), or none."""
+        ...
+
+    def protects(self, predicate: str) -> bool:
+        """Whether ``predicate`` is protected in any class, for every caller, inside a trusted block or not."""
+        ...
+
     def require_listing(self) -> None:
         """Return if the caller may list the aggregates of the tenant.
 
@@ -70,6 +98,17 @@ class ScopeGuard(Protocol):
         ...
 
 
+def _asked_predicates(plan: ListPlan) -> Iterator[tuple[str, list[str] | None]]:
+    """Each predicate ``plan`` filters or sorts by, with the classes to judge it in (none: every class with a rule)."""
+    family = plan.targets or [plan.target]
+    for condition in plan.conditions or []:
+        yield condition.predicate, None if condition.via else family
+        for hop in condition.via or []:
+            yield hop, None
+    if plan.sort_by is not None:
+        yield plan.sort_by, family
+
+
 class GuardedCatalogue:
     """A ``Catalogue`` that adds the guard's hidden graphs to the plan of every read it forwards.
 
@@ -91,14 +130,43 @@ class GuardedCatalogue:
             plan = plan.replaced(iris=[i for i in plan.iris if self._guard.may_read(i)])
         else:  # a lookup or a search by text, or a listing, enumerates the tenant
             self._guard.require_listing()
+        if isinstance(plan, ListPlan):
+            self._refuse_protected(plan)
         hidden = {*(plan.hidden_graphs or []), *self._guard.hidden()}
         return plan.replaced(hidden_graphs=sorted(hidden) or None)
 
+    def _refuse_protected(self, plan: ListPlan) -> None:
+        """Raise unless every predicate ``plan`` filters or sorts by may be read by the caller (D-4).
+
+        A direct condition is judged in the plan's family, the class and every descendant: a rule on
+        one descendant refuses it, which is conservative. A predicate reached through references, or
+        a ``via`` hop, is judged in every class with a rule.
+
+        Raises:
+            BadQuery: Naming the slot of the rule.
+        """
+        for predicate, classes in _asked_predicates(plan):
+            if (slot := self._guard.refused_slot(predicate, classes)) is not None:
+                raise BadQuery(f"the slot {slot} cannot be used to filter or sort this listing")
+
+    def _shown(self, roots: Iterable[str], graph: Graph) -> Graph:
+        return self._guard.visible_in_listing(roots, graph)
+
+    def _shown_page(self, page: CataloguePage) -> CataloguePage:
+        items = [(root, self._shown([str(root)], graph)) for root, graph in page.items]
+        return replace(page, items=items)
+
     async def construct(self, plan: ListPlan) -> Graph:
-        return await self._inner.construct(self._hiding(plan))
+        graph = await self._inner.construct(self._hiding(plan))
+        if self._guard.is_trusted:
+            return graph
+        listed = {URIRef(iri) for iri in plan.targets or [plan.target]}
+        roots = [str(s) for s, t in graph.subject_objects(RDF.type) if t in listed]
+        return self._shown(roots, graph)
 
     async def page(self, plan: ListPlan) -> CataloguePage:
-        return await self._inner.page(self._hiding(plan))
+        page = await self._inner.page(self._hiding(plan))
+        return page if self._guard.is_trusted else self._shown_page(page)
 
     async def lookup(self, plan: LookupPlan) -> list[URIRef]:
         return await self._inner.lookup(self._hiding(plan))
@@ -108,4 +176,4 @@ class GuardedCatalogue:
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
         async for page in self._inner.walk(self._hiding(plan)):
-            yield page
+            yield page if self._guard.is_trusted else self._shown_page(page)

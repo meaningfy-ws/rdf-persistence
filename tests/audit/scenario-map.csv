@@ -219,6 +219,11 @@ tests/feature/test_prefix_registry.py::test_a_reader_reads_and_cannot_write,scen
 tests/feature/test_prefix_registry.py::test_a_test_sets_prefixes_without_a_store,scenario,rp-prefix-registry,Tests set a tenant's prefixes without a store,prefixes set on the in-memory store,high,marker
 tests/feature/test_prefix_registry.py::test_aliases_are_kept_and_a_held_prefix_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,marker
 tests/feature/test_prefix_registry.py::test_without_the_registry_in_the_schema_there_is_nothing_to_reach,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
+tests/feature/test_protected_slots_read.py::test_a_filter_or_a_sort_on_a_protected_slot_is_refused,scenario,rp-access,Protected slots are hidden from callers without access,a filter would reveal a protected value,high,marker
+tests/feature/test_protected_slots_read.py::test_a_hidden_slot_takes_its_owned_parts_with_it,scenario,rp-access,Protected slots are hidden from callers without access,a hidden slot takes its owned parts with it,high,marker
+tests/feature/test_protected_slots_read.py::test_a_librarian_is_shown_the_protected_slot,scenario,rp-access,Protected slots are hidden from callers without access,a reader cannot see a protected slot,high,marker
+tests/feature/test_protected_slots_read.py::test_a_readers_answer_holds_no_value_of_a_protected_slot,scenario,rp-access,Protected slots are hidden from callers without access,a reader cannot see a protected slot,high,marker
+tests/feature/test_protected_slots_read.py::test_a_referrer_through_a_protected_slot_is_not_listed,scenario,rp-access,Protected slots are hidden from callers without access,a referrer through a protected slot,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_body_that_names_another_kind_is_refused,scenario,rp-service-api,A read body goes back unchanged,a type of another class,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_book_goes_back_as_it_was_read,scenario,rp-service-api,A read body goes back unchanged,a book goes back as it was read,high,marker
 tests/feature/test_read_body_round_trip.py::test_a_read_body_goes_back_in_a_batch,scenario,rp-service-api,A read body goes back unchanged,in a batch,high,marker
@@ -2012,6 +2017,14 @@ tests/unit/access/test_caller_guard.py::test_an_application_guard_holds_no_roles
 tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_hidden_slot_takes_its_owned_parts_with_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_policy_with_unresolved_slot_rules_refuses_the_read,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_policy_without_slot_rules_returns_the_same_graph,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_predicate_is_refused_when_hidden_in_any_class,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_protected_slot_is_left_out_for_a_caller_without_its_roles,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_a_trusted_block_sees_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_the_application_guard_hides_every_protected_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_guard_visible.py::test_the_version_and_bookkeeping_are_kept,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_jwks.py::test_a_broken_discovery_document_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_burst_of_unknown_kids_refreshes_once,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_jwks.py::test_a_cooldown_longer_than_the_ttl_is_refused_naming_both,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
@@ -2076,9 +2089,19 @@ tests/unit/access/test_policy.py::test_holds_relation_role_when_a_grant_names_a_
 tests/unit/access/test_policy.py::test_readable_slots_is_none_until_fine_grained_access,none,,,,none,design decision D-18; marker
 tests/unit/access/test_policy.py::test_visible_graphs_lists_what_a_prohibition_of_read_hides,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_policy.py::test_with_rules_keeps_the_agent_ceilings,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_policy_file.py::test_files_without_slots_have_none,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_policy_file.py::test_list_file_holds_roles_only,scenario,rp-access,One policy file holds the roles and the agents,today's file,high,marker
 tests/unit/access/test_policy_file.py::test_mapping_file_holds_roles_and_agents,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
 tests/unit/access/test_policy_file.py::test_refused_files,scenario,rp-access,One policy file holds the roles and the agents,a relation role that reads,high,marker
+tests/unit/access/test_policy_file.py::test_refused_slot_rules,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_file.py::test_slot_role_defined_at_another_level_counts,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_file.py::test_slot_rules_are_decoded,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_policy_slots.py::test_a_direct_action_grant_opens_no_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_a_policy_with_declared_slots_that_are_not_resolved_refuses_to_answer,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_a_reader_cannot_read_a_protected_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_an_aggregate_role_counts_on_its_target_only,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_readable_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_policy_slots.py::test_roles_decide_hidden_and_frozen,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_principal_iris_typing.py::test_an_iris_is_a_principal_iris_under_mypy,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_session_find.py::test_a_contains_refuses_a_text_that_is_not_a_string,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_filter_value_is_its_rdf_lexical_form,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
@@ -2104,6 +2127,11 @@ tests/unit/access/test_session_find.py::test_find_refuses_none_inside_a_list,sce
 tests/unit/access/test_session_find.py::test_find_returns_an_aggregate_the_principal_may_not_read,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_find_returns_exactly_the_aggregate_with_the_value,scenario,rp-aggregate-store,A session finds aggregates by slot values,one match,high,marker
 tests/unit/access/test_session_find.py::test_find_without_listings_says_how_to_get_them,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_rule_reaches_the_class_and_its_descendants,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_rule_that_cannot_hold_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_slot_with_a_default_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_no_rule_is_no_table,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_two_rules_on_one_predicate_agree,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_token_verifier.py::test_a_roles_claim_of_another_shape_gives_no_roles,capability,rp-identity,,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_token_refused_by_pyjwt_chains_its_message_as_the_cause,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_valid_token_gives_the_caller_with_the_principal_from_sub,requirement,rp-identity,Every request carries a valid token,,high,marker
@@ -2118,6 +2146,19 @@ tests/unit/access/test_token_verifier.py::test_global_roles_come_from_an_object_
 tests/unit/access/test_token_verifier.py::test_hs256_is_refused_for_its_algorithm,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_token_verifier.py::test_the_roles_claim_is_configurable,capability,rp-identity,,,medium,marker
 tests/unit/access/test_token_verifier.py::test_the_subject_is_percent_encoded_in_the_principal,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_cycle_among_hidden_parts_vanishes_whole,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_part_cut_from_the_root_does_not_leak_its_hidden_notes,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_part_reachable_through_an_open_slot_too_stays,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_reference_to_another_aggregate_leaves_no_trace_in_the_hidden_slot,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_rule_on_a_class_binds_its_subclass_instances,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_a_subject_typed_with_a_second_class_is_still_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_an_agent_not_named_by_the_policy_sees_no_protected_slot_even_as_librarian,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_an_aggregate_level_role_on_this_root_only_lifts_the_hiding_here,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_blank_node_parts_vanish_with_their_blank_children,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_nested_trusted_blocks_end_with_the_outer_one,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_refuses_predicate_covers_a_subclass_and_an_unknown_class,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_the_filter_keeps_namespaces_and_graph_identifier_and_spares_its_input,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/access/test_visible_attacks.py::test_the_root_pointing_at_itself_through_a_hidden_predicate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_wire_models.py::test_every_wire_class_is_generated_in_the_access_adapters_package,requirement,rp-generation,Technical models are generated apart from domain models,,high,marker
 tests/unit/access/test_wire_models.py::test_every_wire_class_is_generated_in_the_access_adapters_package,scenario,rp-generation,Technical models are generated apart from domain models,a wire record,high,marker
 tests/unit/access/test_wire_models.py::test_no_domain_package_declares_a_wire_class,scenario,rp-package-boundaries,Layers import downward only,a domain module imports a technical model,medium,marker
@@ -2175,6 +2216,10 @@ tests/unit/api/test_aggregate_validators_api.py::test_a_transition_through_the_k
 tests/unit/api/test_aggregate_validators_api.py::test_a_unit_of_work_commit_is_refused_with_invalid_body_and_writes_nothing,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a write that is not the generic API,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_an_async_rule_reads_the_class_of_a_referenced_aggregate,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,an async rule reads a referenced class,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_without_validators_a_shelf_is_written_as_before,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,no validators,high,marker
+tests/unit/api/test_aggregates_slots.py::test_a_served_read_hides_the_protected_slot_from_a_reader,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_an_internal_read_is_unfiltered_and_a_served_read_is_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_create_answers_with_the_callers_view,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/api/test_aggregates_slots.py::test_the_kit_policy_carries_the_resolved_slot_rules,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_conditional_read_keeps_the_header_if_the_service_answers_304,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_direct_modify_grant_lists_read_and_modify_and_both_work,requirement,rp-service-api,Reads tell the caller what it may do,,high,marker
 tests/unit/api/test_allowed_actions_adversarial.py::test_a_grant_on_one_book_only_shows_the_book_and_hides_the_tenant,scenario,rp-access,Access is decided per tenant and per aggregate,a permission on one aggregate only,medium,marker
@@ -3115,6 +3160,7 @@ tests/unit/api/test_service_kit.py::test_a_reviewer_who_comments_is_still_refuse
 tests/unit/api/test_service_kit.py::test_a_role_definitions_path_is_loaded_into_the_rules,capability,rp-access,,,medium,marker
 tests/unit/api/test_service_kit.py::test_a_roots_limit_of_the_toolkit_settings_reaches_the_units_of_work,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/api/test_service_kit.py::test_a_route_the_consumer_writes_gets_the_same_problem_answers,capability,rp-service-api,,,medium,marker
+tests/unit/api/test_service_kit.py::test_a_slot_rule_on_a_unique_key_slot_refuses_to_start_naming_it,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/api/test_service_kit.py::test_a_stale_if_match_is_a_409_problem,scenario,rp-service-api,Writes are versioned,a stale replace,medium,marker
 tests/unit/api/test_service_kit.py::test_a_tenant_id_that_clashes_is_redrawn_and_the_first_tenant_is_unchanged,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,high,marker
 tests/unit/api/test_service_kit.py::test_a_token_for_another_audience_is_a_401,requirement,rp-identity,Every request carries a valid token,,high,marker
@@ -4057,6 +4103,9 @@ tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_what_t
 tests/unit/collaboration/test_collection_class.py::test_a_cascade_deletes_a_collection_stored_as_shelf_and_study_shelf_as_a_nested_member,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker; part
 tests/unit/collaboration/test_collection_class.py::test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_study_shelf,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker; part
 tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_the_most_specific_of_the_collection_types,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker
+tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_rule_reads_a_protected_slot_is_not_named,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -4101,6 +4150,7 @@ tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answe
 tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answer_is_false_and_the_slot_is_still_checked,scenario,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,no caller still refuses an unknown slot,high,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_a_hidden_book_of_another_tenant_does_not_count,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_the_call_changes_nothing_and_asks_the_store_once,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
+tests/unit/collaboration/test_membership_rule_slots.py::test_a_rule_naming_a_protected_slot_is_refused_for_every_writer,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
@@ -4135,6 +4185,9 @@ tests/unit/collaboration/test_referrer_location.py::test_a_root_of_two_classes_l
 tests/unit/collaboration/test_referrer_location.py::test_a_row_of_an_unlocated_class_keeps_its_three_names,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_location.py::test_located_is_the_path_and_id_of_a_served_aggregate_or_none,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_naming.py::test_a_referrer_stored_with_several_types_is_named_once_as_its_most_specific,scenario,rp-reverse-references,A session lists the referrers of a resource,a referrer stored with two types,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_hidden_value_of_the_root_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_label_in_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_referrer_slots.py::test_a_referrer_through_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_only_the_assignee_makes_a_move_that_names_a_relation_role,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_the_roles_held_name_the_relation_role_only_for_an_assignee,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_duplicate_key_is_refused,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,a duplicate key is refused,high,marker
@@ -5212,6 +5265,8 @@ tests/unit/persistence/test_commit_ledger.py::test_the_activity_iri_is_placed_on
 tests/unit/persistence/test_commit_ledger.py::test_the_ended_ledger_refuses_a_change,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_ledger.py::test_the_removed_roots_are_those_of_the_removed_graphs_only,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now_holds_another_version_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_slots.py::test_a_delete_is_refused_while_a_hidden_link_still_refers_to_the_root,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_the_pointer_is_hidden,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
@@ -5270,6 +5325,10 @@ tests/unit/persistence/test_fuseki_store.py::test_the_store_closes_its_client,ca
 tests/unit/persistence/test_fuseki_store.py::test_the_store_waits_as_its_http_settings_say,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/persistence/test_fuseki_store.py::test_update_posts_sparql_update,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_fuseki_store_parity.py::test_every_status_maps_to_the_old_error_with_the_old_text,capability,rp-aggregate-store,,,medium,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_filter_or_sort_on_a_slot_the_caller_may_not_read_is_refused,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_stored_rule_on_a_protected_slot_is_refused_by_find,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_a_trusted_block_refuses_no_filter,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_guarded_catalogue_slots.py::test_the_results_of_a_listing_leave_out_hidden_slots,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_naming_a_graph_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_a_relative_reference_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
 tests/unit/persistence/test_jsonld.py::test_a_body_with_an_iri_that_is_not_valid_is_refused,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,medium,marker
@@ -5687,7 +5746,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_36_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_37_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_graphs_with.py::test_an_object_narrows_the_aggregates,capability,rp-aggregate-store,,,high,marker
@@ -5940,6 +5999,10 @@ tests/unit/persistence/test_session_updates.py::test_replace_of_a_graph_without_
 tests/unit/persistence/test_session_updates.py::test_replace_runs_only_when_the_guard_matches,requirement,rp-aggregate-store,Stale writes are refused,,high,marker
 tests/unit/persistence/test_session_updates.py::test_replace_stores_blank_node_statements_once_though_the_guard_matches_many_rows,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_updates.py::test_without_bookkeeping_drops_only_the_statements_about_the_graph_that_the_session_writes,requirement,rp-metamodel,Write tracking is stated about the graph,,high,marker
+tests/unit/persistence/test_session_visible.py::test_a_reader_is_not_shown_a_protected_slot_and_a_librarian_is,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_an_unguarded_session_and_a_trusted_block_read_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_stored_graph_is_unfiltered_but_checks_the_aggregate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/persistence/test_session_visible.py::test_the_version_and_graph_iri_are_the_same_for_every_reader,requirement,rp-access,Accepted disclosures are stated,,high,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_graph_is_put_to_the_subclass_path_as_turtle_under_a_graph_parameter,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_query_goes_to_the_subclass_path_as_sparql_query_text,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_refused_query_says_so_in_the_name_of_the_service,capability,rp-aggregate-store,,,medium,marker
@@ -5961,6 +6024,7 @@ tests/unit/persistence/test_store.py::test_tc18_no_span_holds_the_text_of_an_upd
 tests/unit/persistence/test_store.py::test_tc25_each_port_method_is_one_client_span_named_after_it,requirement,rp-observability,Store calls are traced with database conventions,,high,marker
 tests/unit/persistence/test_store.py::test_tc26_system_name_of_reads_the_attribute_and_falls_back_to_sparql,requirement,rp-observability,Store calls are traced with database conventions,,high,marker
 tests/unit/persistence/test_store.py::test_the_dataset_level_export_and_import_pass_through_unchanged,requirement,rp-aggregate-store,A store exports and imports a whole database as N-Quads,,high,marker
+tests/unit/persistence/test_unit_of_work_slots.py::test_the_version_decision_compares_the_stored_graph_whatever_the_caller_reads,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_is_timezone_aware_utc,capability,rp-aggregate-store,,,low,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_reads_the_current_time,capability,rp-aggregate-store,,,low,marker
 tests/unit/provenance/test_activity_root.py::test_s3_committing_a_review_records_one_separate_add_generating_the_review,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
