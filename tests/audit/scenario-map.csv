@@ -2877,6 +2877,10 @@ tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant_listing_takes_only_limit_and_offset,scenario,rp-service-api,A caller lists the tenants it may read,a filter or a sort is refused,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_total_of_a_filtered_listing_counts_the_matches_only,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_without_parameters_the_page_starts_at_zero_with_fifty_places,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/api/test_mcp_models.py::test_a_page_outside_one_to_two_hundred_is_refused,none,,,,none,tooling: the generated models of the MCP surface; marker
+tests/unit/api/test_mcp_models.py::test_a_read_without_its_iri_is_refused,none,,,,none,tooling: the generated models of the MCP surface; marker
+tests/unit/api/test_mcp_models.py::test_a_replace_requires_tenant_iri_version_and_document,none,,,,none,tooling: the generated models of the MCP surface; marker
+tests/unit/api/test_mcp_models.py::test_the_default_settings_serve_reads_only,none,,,,none,tooling: the generated models of the MCP surface; marker
 tests/unit/api/test_mcp_sdk_names.py::test_sdk_name_imports,none,,,,none,tooling: pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_has_session_manager,none,,,,none,tooling: pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_keyword,none,,,,none,tooling: pins the SDK names of mcp-surface D-1; marker

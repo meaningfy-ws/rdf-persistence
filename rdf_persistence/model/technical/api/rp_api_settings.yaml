@@ -33,6 +33,19 @@ classes:
       - access_ttl_seconds
       - keep_alive_seconds
       - resume_window_seconds
+  McpSettings:
+    title: MCP settings
+    description: >-
+      The endpoint of the MCP surface: where it is mounted, the resource and issuers its tokens
+      name, the agent a call acts through, which groups of tools it serves and the largest page.
+    slots:
+      - mcp_path
+      - mcp_resource
+      - mcp_authorization_servers
+      - mcp_agent
+      - mcp_allow_writes
+      - mcp_allow_deletes
+      - mcp_max_page
   ToolkitSettings:
     title: Toolkit settings
     description: >-
@@ -45,8 +58,63 @@ classes:
       - events
       - sse
       - limits
+      - mcp
 
 slots:
+  mcp_path:
+    title: MCP path
+    description: Where the MCP endpoint is mounted on the app.
+    alias: path
+    range: string
+    required: true
+    ifabsent: string(/mcp)
+  mcp_resource:
+    title: MCP resource
+    description: >-
+      The canonical URI of the endpoint, the audience of its tokens (RFC 8707) and the `resource`
+      of its metadata.
+    alias: resource
+    range: uri
+  mcp_authorization_servers:
+    title: MCP authorization servers
+    description: The issuers a client gets tokens from (RFC 9728).
+    alias: authorization_servers
+    range: uri
+    multivalued: true
+  mcp_agent:
+    title: MCP agent
+    description: The agent a call acts through when its token names none.
+    alias: agent
+    range: uri
+  mcp_allow_writes:
+    title: MCP allow writes
+    description: Whether the endpoint lists and serves the write group of tools.
+    alias: allow_writes
+    range: boolean
+    required: true
+    ifabsent: "false"
+  mcp_allow_deletes:
+    title: MCP allow deletes
+    description: Whether the endpoint lists and serves the delete group of tools.
+    alias: allow_deletes
+    range: boolean
+    required: true
+    ifabsent: "false"
+  mcp_max_page:
+    title: MCP maximum page
+    description: The largest page a list tool answers.
+    alias: max_page
+    range: integer
+    required: true
+    ifabsent: int(50)
+    minimum_value: 1
+    maximum_value: 200
+  mcp:
+    title: MCP
+    description: The settings of the MCP surface.
+    range: McpSettings
+    annotations:
+      default_instance: 'true'
   max_lifetime_seconds:
     title: Maximum lifetime
     description: The seconds an events connection stays open before the client must reconnect.

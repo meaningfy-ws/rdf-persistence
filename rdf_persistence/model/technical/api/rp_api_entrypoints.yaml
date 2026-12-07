@@ -471,8 +471,332 @@ classes:
       followed_by:
         inlined_as_list: true
 
+  ProtectedResourceMetadata:
+    title: Protected resource metadata
+    description: The RFC 9728 document that tells an MCP client which issuers give tokens for the endpoint.
+    class_uri: rp:ProtectedResourceMetadata
+    slots:
+      - metadata_resource
+      - metadata_authorization_servers
+      - bearer_methods_supported
+    slot_usage:
+      metadata_resource:
+        required: true
+      metadata_authorization_servers:
+        required: true
+
+  QueryParameter:
+    title: Query parameter
+    description: One name and value pair of the query of a listing.
+    class_uri: rp:QueryParameter
+    slots:
+      - parameter_name
+      - parameter_value
+    slot_usage:
+      parameter_name:
+        required: true
+      parameter_value:
+        required: true
+
+  TenantPageArguments:
+    title: Tenant page arguments
+    description: The arguments of the tool that lists the tenants the caller may see.
+    class_uri: rp:TenantPageArguments
+    slots:
+      - limit
+      - offset
+
+  ClassArguments:
+    title: Class arguments
+    description: The arguments of the tool that describes one served class.
+    class_uri: rp:ClassArguments
+    slots:
+      - class_name
+    slot_usage:
+      class_name:
+        required: true
+
+  ListArguments:
+    title: List arguments
+    description: The arguments of the tool that lists the aggregates of one class of a tenant.
+    class_uri: rp:ListArguments
+    slots:
+      - mcp_tenant
+      - class_name
+      - list_query
+      - limit
+      - offset
+    slot_usage:
+      mcp_tenant:
+        required: true
+      class_name:
+        required: true
+
+  ReadArguments:
+    title: Read arguments
+    description: The arguments of the tool that reads one aggregate.
+    class_uri: rp:ReadArguments
+    slots:
+      - mcp_tenant
+      - result_iri
+    slot_usage:
+      mcp_tenant:
+        required: true
+      result_iri:
+        required: true
+        description: The IRI of the aggregate to read.
+
+  LookupArguments:
+    title: Lookup arguments
+    description: The arguments of the tool that looks aggregates up by their label.
+    class_uri: rp:LookupArguments
+    slots:
+      - mcp_tenant
+      - lookup_text
+      - class_names
+      - limit
+    slot_usage:
+      mcp_tenant:
+        required: true
+      lookup_text:
+        required: true
+
+  CreateArguments:
+    title: Create arguments
+    description: The arguments of the tool that creates an aggregate.
+    class_uri: rp:CreateArguments
+    slots:
+      - mcp_tenant
+      - class_name
+      - document
+    slot_usage:
+      mcp_tenant:
+        required: true
+      class_name:
+        required: true
+      document:
+        required: true
+
+  ReplaceArguments:
+    title: Replace arguments
+    description: The arguments of the tool that replaces an aggregate at the version the caller read.
+    class_uri: rp:ReplaceArguments
+    slots:
+      - mcp_tenant
+      - result_iri
+      - result_version
+      - document
+    slot_usage:
+      mcp_tenant:
+        required: true
+      result_iri:
+        required: true
+        description: The IRI of the aggregate to replace.
+      result_version:
+        required: true
+        description: The version the caller read, which the replace expects.
+      document:
+        required: true
+
+  MoveArguments:
+    title: Move arguments
+    description: The arguments of the tool that moves an aggregate along its workflow.
+    class_uri: rp:MoveArguments
+    slots:
+      - mcp_tenant
+      - result_iri
+      - result_version
+      - target_state
+      - comment
+    slot_usage:
+      mcp_tenant:
+        required: true
+      result_iri:
+        required: true
+        description: The IRI of the aggregate to move.
+      result_version:
+        required: true
+        description: The version the caller read, which the move expects.
+      target_state:
+        required: true
+
+  DeleteArguments:
+    title: Delete arguments
+    description: The arguments of the tool that deletes an aggregate at the version the caller read.
+    class_uri: rp:DeleteArguments
+    slots:
+      - mcp_tenant
+      - result_iri
+      - result_version
+    slot_usage:
+      mcp_tenant:
+        required: true
+      result_iri:
+        required: true
+        description: The IRI of the aggregate to delete.
+      result_version:
+        required: true
+        description: The version the caller read, which the delete expects.
+
+  ClassDescription:
+    title: Class description
+    description: >-
+      What a served class is, as the describe tool answers it: its description, whether it is
+      writable, its workflow states and its body's JSON Schema.
+    class_uri: rp:ClassDescription
+    slots:
+      - class_name
+      - class_description
+      - writable
+      - workflow_states
+      - body_schema
+    slot_usage:
+      class_name:
+        required: true
+      writable:
+        required: true
+      body_schema:
+        required: true
+
+  AggregateRead:
+    title: Aggregate read
+    description: >-
+      One aggregate as a tool answers it, with its IRI, class, version, the actions the caller may
+      take and its document.
+    class_uri: rp:AggregateRead
+    slots:
+      - result_iri
+      - class_name
+      - result_version
+      - aggregate_actions
+      - document
+    slot_usage:
+      result_iri:
+        required: true
+        description: The IRI of the aggregate.
+      class_name:
+        required: true
+      result_version:
+        required: true
+        description: The current version of the aggregate.
+      document:
+        required: true
+
+  AggregatePage:
+    title: Aggregate page
+    description: One page of the aggregates of a class, as the list tool answers it.
+    class_uri: rp:AggregatePage
+    slots:
+      - items
+      - total
+      - limit
+      - offset
+    slot_usage:
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
+  Deleted:
+    title: Deleted
+    description: The answer of the tool that deleted an aggregate.
+    class_uri: rp:Deleted
+    slots:
+      - result_iri
+    slot_usage:
+      result_iri:
+        required: true
+        description: The IRI of the aggregate that was deleted.
+
 
 slots:
+  metadata_resource:
+    title: Metadata resource
+    description: The canonical URI of the MCP endpoint, the audience its tokens name.
+    slot_uri: rp:metadataResource
+    alias: resource
+    range: uri
+  metadata_authorization_servers:
+    title: Metadata authorization servers
+    description: The issuers a client gets tokens from.
+    slot_uri: rp:metadataAuthorizationServers
+    alias: authorization_servers
+    range: uri
+    multivalued: true
+  bearer_methods_supported:
+    title: Bearer methods supported
+    description: The ways the endpoint takes a bearer token, such as `header`.
+    slot_uri: rp:bearerMethodsSupported
+    range: string
+    multivalued: true
+  parameter_name:
+    title: Parameter name
+    description: The name of the query parameter.
+    slot_uri: rp:parameterName
+    alias: name
+    range: string
+  parameter_value:
+    title: Parameter value
+    description: The value of the query parameter, as text.
+    slot_uri: rp:parameterValue
+    alias: value
+    range: string
+  mcp_tenant:
+    title: Tenant id
+    description: The tenant's id, as in a REST path.
+    slot_uri: rp:mcpTenant
+    alias: tenant
+    range: string
+  list_query:
+    title: List query
+    description: The name and value pairs that filter, sort or search the listing, as the REST query takes them.
+    slot_uri: rp:listQuery
+    alias: query
+    range: QueryParameter
+    multivalued: true
+    inlined_as_list: true
+  lookup_text:
+    title: Lookup text
+    description: The text to find in the labels of the aggregates.
+    slot_uri: rp:lookupText
+    alias: text
+    range: string
+  class_names:
+    title: Class names
+    description: The names of the served classes the lookup is limited to; absent means all.
+    slot_uri: rp:classNames
+    range: string
+    multivalued: true
+  document:
+    title: Document
+    description: The aggregate's body as a JSON object, as its REST route takes and answers it.
+    slot_uri: rp:document
+    range: Any
+  aggregate_actions:
+    title: Aggregate actions
+    description: The actions the caller may take on the aggregate, in the order read, modify, delete, administer.
+    slot_uri: rp:aggregateActions
+    alias: allowed_actions
+    range: Action
+    multivalued: true
+  class_description:
+    title: Class description
+    description: What the served class is for, as its schema describes it.
+    slot_uri: rp:classDescription
+    alias: description
+    range: string
+  writable:
+    title: Writable
+    description: Whether the caller's surface may create, replace or delete aggregates of the class.
+    slot_uri: rp:writable
+    range: boolean
+  body_schema:
+    title: Body schema
+    description: The JSON Schema of the class's body, as a JSON object.
+    slot_uri: rp:bodySchema
+    range: Any
   next_offset:
     title: Next offset
     description: The offset of the page that follows; absent on the last page.

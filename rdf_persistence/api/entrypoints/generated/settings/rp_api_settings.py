@@ -56,6 +56,17 @@ class SseSettings(ConfiguredBaseModel):
     resume_window_seconds: float = _Field(default=604800, title="Resume window", description="The seconds back from now a client may resume from with its `Last-Event-ID`.", ge=0.001, le=31536000)
 
 
+class McpSettings(ConfiguredBaseModel):
+    "The endpoint of the MCP surface: where it is mounted, the resource and issuers its tokens name, the agent a call acts through, which groups of tools it serves and the largest page."
+    path: str = _Field(default="/mcp", title="MCP path", description="Where the MCP endpoint is mounted on the app.")
+    resource: _Optional[str] = _Field(default=None, title="MCP resource", description="The canonical URI of the endpoint, the audience of its tokens (RFC 8707) and the `resource` of its metadata.")
+    authorization_servers: _Optional[list[str]] = _Field(default=None, title="MCP authorization servers", description="The issuers a client gets tokens from (RFC 9728).")
+    agent: _Optional[str] = _Field(default=None, title="MCP agent", description="The agent a call acts through when its token names none.")
+    allow_writes: bool = _Field(default=False, title="MCP allow writes", description="Whether the endpoint lists and serves the write group of tools.")
+    allow_deletes: bool = _Field(default=False, title="MCP allow deletes", description="Whether the endpoint lists and serves the delete group of tools.")
+    max_page: int = _Field(default=50, title="MCP maximum page", description="The largest page a list tool answers.", ge=1, le=200)
+
+
 class ToolkitSettings(ConfiguredBaseModel):
     "Every group of settings; each group is a new instance of its class with its own defaults, never absent."
     http: HttpSettings = _Field(default_factory=HttpSettings, title="HTTP", description="The HTTP client settings.")
@@ -64,9 +75,11 @@ class ToolkitSettings(ConfiguredBaseModel):
     events: EventSettings = _Field(default_factory=EventSettings, title="Events", description="The event bus, relay and hub settings.")
     sse: SseSettings = _Field(default_factory=SseSettings, title="Server-sent events", description="The settings of the events route.")
     limits: LimitSettings = _Field(default_factory=LimitSettings, title="Limits", description="The size and count limits.")
+    mcp: McpSettings = _Field(default_factory=McpSettings, title="MCP", description="The settings of the MCP surface.")
 
 
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 SseSettings.model_rebuild()
+McpSettings.model_rebuild()
 ToolkitSettings.model_rebuild()

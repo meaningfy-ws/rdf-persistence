@@ -68,6 +68,18 @@
          "@container": "@set",
          "@id": "agents"
       },
+      "allowed_actions": {
+         "@container": "@set",
+         "@id": "aggregateActions",
+         "@type": "@vocab",
+         "@context": {
+            "read": "http://www.w3.org/ns/odrl/2/read",
+            "modify": "http://www.w3.org/ns/odrl/2/modify",
+            "delete": "http://www.w3.org/ns/odrl/2/delete",
+            "administer": "https://meaningfy.ws/ns/rdf-persistence#administer",
+            "annotate": "http://www.w3.org/ns/odrl/2/annotate"
+         }
+      },
       "assignable": {
          "@id": "assignable"
       },
@@ -94,9 +106,17 @@
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
       },
+      "bearer_methods_supported": {
+         "@container": "@set",
+         "@id": "bearerMethodsSupported"
+      },
       "blobs": {
          "@container": "@set",
          "@id": "sweptBlob"
+      },
+      "body_schema": {
+         "@type": "@id",
+         "@id": "bodySchema"
       },
       "body_value": {
          "@id": "oa:bodyValue"
@@ -129,8 +149,15 @@
          "@type": "@id",
          "@id": "checkedTarget"
       },
+      "description": {
+         "@id": "dcterms:description"
+      },
       "class_name": {
          "@id": "servedClassName"
+      },
+      "class_names": {
+         "@container": "@set",
+         "@id": "classNames"
       },
       "clears_assignees": {
          "@id": "clearsAssignees"
@@ -191,7 +218,7 @@
          "@id": "conditionReference"
       },
       "value": {
-         "@id": "filterValue"
+         "@id": "parameterValue"
       },
       "via": {
          "@type": "@id",
@@ -204,7 +231,7 @@
          "@id": "condition"
       },
       "text": {
-         "@id": "containsText"
+         "@id": "lookupText"
       },
       "contributor": {
          "@type": "@id",
@@ -238,8 +265,9 @@
       "descending": {
          "@id": "descending"
       },
-      "description": {
-         "@id": "dcterms:description"
+      "document": {
+         "@type": "@id",
+         "@id": "document"
       },
       "email": {
          "@id": "email"
@@ -409,6 +437,11 @@
       "limit": {
          "@id": "limit"
       },
+      "query": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "listQuery"
+      },
       "listed_in": {
          "@type": "@id",
          "@id": "listedIn"
@@ -436,18 +469,28 @@
          "@container": "@set",
          "@id": "lookupRow"
       },
-      "lookup_text": {
-         "@id": "lookupText"
-      },
       "types": {
          "@type": "@id",
          "@container": "@set",
          "@id": "lookupType"
       },
+      "tenant": {
+         "@type": "@id",
+         "@id": "tenant"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
          "@id": "memberIri"
+      },
+      "authorization_servers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "metadataAuthorizationServers"
+      },
+      "resource": {
+         "@type": "@id",
+         "@id": "metadataResource"
       },
       "modified": {
          "@type": "xsd:dateTime",
@@ -525,6 +568,9 @@
       "owned_by": {
          "@type": "@id",
          "@id": "ownedBy"
+      },
+      "name": {
+         "@id": "parameterName"
       },
       "part_classes": {
          "@type": "@id",
@@ -772,10 +818,6 @@
       "target_state": {
          "@id": "targetState"
       },
-      "tenant": {
-         "@type": "@id",
-         "@id": "tenant"
-      },
       "tenant_readable": {
          "@id": "tenantReadable"
       },
@@ -856,6 +898,9 @@
          "@container": "@set",
          "@id": "servedWorkflows"
       },
+      "writable": {
+         "@id": "writable"
+      },
       "@version": 1.1,
       "AccountSummary": {
          "@id": "AccountSummary"
@@ -874,6 +919,12 @@
       },
       "AggregateKey": {
          "@id": "AggregateKey"
+      },
+      "AggregatePage": {
+         "@id": "AggregatePage"
+      },
+      "AggregateRead": {
+         "@id": "AggregateRead"
       },
       "AggregateRoot": {
          "@id": "AggregateRoot"
@@ -895,6 +946,12 @@
       },
       "CallerAccess": {
          "@id": "CallerAccess"
+      },
+      "ClassArguments": {
+         "@id": "ClassArguments"
+      },
+      "ClassDescription": {
+         "@id": "ClassDescription"
       },
       "CollectionPage": {
          "@id": "CollectionPage"
@@ -919,6 +976,15 @@
       },
       "Contains": {
          "@id": "Contains"
+      },
+      "CreateArguments": {
+         "@id": "CreateArguments"
+      },
+      "DeleteArguments": {
+         "@id": "DeleteArguments"
+      },
+      "Deleted": {
+         "@id": "Deleted"
       },
       "DependenceLink": {
          "@id": "DependenceLink"
@@ -953,6 +1019,9 @@
       "LabelUpdate": {
          "@id": "LabelUpdate"
       },
+      "ListArguments": {
+         "@id": "ListArguments"
+      },
       "ListCursor": {
          "@id": "ListCursor"
       },
@@ -961,6 +1030,9 @@
       },
       "ListRequest": {
          "@id": "ListRequest"
+      },
+      "LookupArguments": {
+         "@id": "LookupArguments"
       },
       "LookupItem": {
          "@id": "LookupItem",
@@ -985,6 +1057,9 @@
       },
       "MemberPage": {
          "@id": "MemberPage"
+      },
+      "MoveArguments": {
+         "@id": "MoveArguments"
       },
       "Page": {
          "@id": "Page"
@@ -1037,8 +1112,17 @@
       "Prohibition": {
          "@id": "ODRL:Prohibition"
       },
+      "ProtectedResourceMetadata": {
+         "@id": "ProtectedResourceMetadata"
+      },
       "Provenanced": {
          "@id": "Provenanced"
+      },
+      "QueryParameter": {
+         "@id": "QueryParameter"
+      },
+      "ReadArguments": {
+         "@id": "ReadArguments"
       },
       "Referrer": {
          "@id": "Referrer"
@@ -1057,6 +1141,9 @@
       },
       "Replace": {
          "@id": "Replace"
+      },
+      "ReplaceArguments": {
+         "@id": "ReplaceArguments"
       },
       "RoleDefinition": {
          "@id": "RoleDefinition"
@@ -1090,6 +1177,9 @@
       },
       "TenantLabelled": {
          "@id": "TenantLabelled"
+      },
+      "TenantPageArguments": {
+         "@id": "TenantPageArguments"
       },
       "TenantSweepReport": {
          "@id": "TenantSweepReport"

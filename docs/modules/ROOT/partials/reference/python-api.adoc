@@ -1194,6 +1194,7 @@ class
 * `events`: `EventSettings`, EventSettings(stream='rp-events', retention_seconds=604800.0, claim_idle_seconds=30.0, polling_interval_ms=100, relay_interval_seconds=5.0, publish_timeout_seconds=10.0, hub_queue_size=1000)
 * `sse`: `SseSettings`, SseSettings(max_lifetime_seconds=300.0, access_ttl_seconds=1.0, keep_alive_seconds=15.0, resume_window_seconds=604800.0)
 * `limits`: `LimitSettings`, LimitSettings(max_messages=100, max_roots=500, max_named_referrers=20, max_document_nodes=10000, max_manifest_bytes=65536)
+* `mcp`: `McpSettings`, McpSettings(path='/mcp', resource=None, authorization_servers=None, agent=None, allow_writes=False, allow_deletes=False, max_page=50)
 
 
 ....
