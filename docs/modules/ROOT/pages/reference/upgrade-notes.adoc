@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -12,6 +12,31 @@ xref:howto/change-model.adoc#upgrade-the-toolkit[Upgrade the toolkit].
 Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry asks you to change
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
+
+[#v0-37-0]
+== 0.37.0
+
+*What breaks.* Some bodies that were accepted are now refused, deep imports moved, and
+`Session.get_graph` became a caller's view:
+
+* A create or replace is refused (422) when a reference slot names an aggregate of another tenant
+  or no aggregate (#884), when it gives a `toolkit_filled` slot a value (`invalidations`,
+  `generations`, `started_at_time`, ... — #741), or when a JSON-LD node carries a slot of a
+  subclass of its stated type (#785). An aggregate that already stores a cross-tenant reference
+  must drop it at its next replace.
+* The router and its OpenAPI, the mapper and the listings are split by concern, with no shim at
+  the old deep paths (`router.*`, `openapi.*`, `mapper.UnitOfWork`, `listing.*`): `CHANGELOG.md`
+  0.37.0 lists every moved name. `install_service`, `install_openapi`, `Mapper`, `UnitOfWork`,
+  `Listings` and every root name keep their imports.
+* `Session.get_graph` now returns what the caller may see; code that needs the stored graph
+  whatever the caller calls `Session.stored_graph`. Without `slots:` in the policy the two are the
+  same.
+* `rp-uml2linkml` refuses an «own graph» part whose pointer to its whole has a toolkit slot's IRI
+  (#910); give the pointer its own IRI.
+
+*What to do.* Stop sending `toolkit_filled` slots and cross-tenant references; send JSON-LD nodes
+typed as the class whose slots they carry. Move deep imports as `CHANGELOG.md` 0.37.0 lists.
+Protected slots are opt-in: add `slots:` to the policy file when you want them.
 
 [#v0-36-0]
 == 0.36.0

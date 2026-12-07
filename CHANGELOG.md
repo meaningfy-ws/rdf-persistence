@@ -8,9 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 What each version asks of you beyond regenerating is in the upgrade notes,
 `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`.
 
-## [Unreleased]
+## [0.37.0] - 2026-12-07
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.37.0).
 
 ### Added
+- **Protected slots** (`fine-grained-access`, stage 1). The policy file declares `slots:`
+  (`SlotRule`: a class, a slot, and the roles that may read and modify it), resolved per class and
+  its descendants at kit start; an unknown class or slot, an identifier, a unique-key slot, an
+  `ifabsent` slot or conflicting roles are refused. A caller who may not read a slot does not see
+  it: in an aggregate read, a listing item, referrer rows, lookup values and texts, a collection
+  rule and a members page; a filter, `via` or sort on a hidden slot is refused. A policy that
+  declares slots but is never resolved refuses its first slot question (fail closed). A policy
+  without `slots:` behaves as before. `Session.get_graph` is now the caller's view;
+  `Session.stored_graph` is the toolkit's internal read.
 - `persistence.services.store.result_rows`: the rows of a `SELECT` answer, the one row filter of
   the services outside the session's parts.
 
@@ -84,6 +95,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rdf_persistence/model/rp_provenance`: every write records an activity, and without the module
   the relay cannot decode it, so no event is published; `generation.adoc` says the import is
   required (#781).
+- `rp-uml2linkml` refuses, at conversion, an «own graph» part whose pointer to its whole has a
+  toolkit slot's IRI (for example `prov:used`), and names the slot; it passed conversion and failed
+  late in `rp-generate` (#910).
 
 ## [0.36.0] - 2026-12-06
 
@@ -2182,7 +2196,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...v0.34.0
