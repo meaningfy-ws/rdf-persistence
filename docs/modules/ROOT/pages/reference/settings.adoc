@@ -1,7 +1,7 @@
 = The settings
 :description: The groups of ToolkitSettings with their slots and defaults, and the fields of the IRI policy.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _What can I set, and what does each value default to?_
 
@@ -23,8 +23,14 @@ xref:reference/upgrade-notes.adoc#removed[Moving from the old keywords] first.
 include::partial$reference/settings-groups.adoc[]
 
 `retention_seconds` and `resume_window_seconds` both default to 604800, seven days.
-`max_body_bytes` and `max_restore_bytes` are not here: they stay in `ServiceSettings`, the settings
-you give `install_service` (xref:howto/serve.adoc[Serve the application]). The protocol
+`max_body_bytes`, `max_file_bytes` and `max_restore_bytes` are not here: they stay in
+`ServiceSettings`, the settings you give `install_service`
+(xref:howto/serve.adoc[Serve the application]), as do the role lists `tenant_creator_roles` and
+`tenant_restorer_roles`. `max_file_bytes` is the most bytes a file upload may hold, 100 MiB by
+default (a larger one answers 413). `tenant_restorer_roles` lists the global roles whose holders may
+restore a tenant from a dump: shaped like `tenant_creator_roles`, so `*` stands for any verified
+caller, a role matches exactly, and none or an empty list means nobody may restore
+(xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant]). The protocol
 constants of the identity provider and the store (slugs, header names, paths) are not settings.
 
 == The fields

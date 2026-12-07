@@ -877,6 +877,17 @@ Without the transformer the shapes refuse it, because `label` is required.
 batch, before the shapes and the validators judge the body, so they judge the derived one. A
 replace gives `old`. A class with no transformer is untouched: nothing is read, nothing is changed.
 
+*In your own code.* `kit.write_all(checked, writes)` applies a list of generated `PlannedWrite`
+values in one transaction, all or nothing, as `POST …/rp-transactions` does, and runs the write
+transformers and the aggregate validators on each. `checked` is the answer of `kit.require` or `kit.require_principal`. Each write
+names its `planned_method` (`POST`, `PUT` or `DELETE`), `planned_rp_path`, `planned_iri` (a `PUT` or
+`DELETE`), `planned_version` (what a `PUT` or `DELETE` expects, as `If-Match` does) and
+`planned_body` (the JSON text, as the routes take it). It answers the writes with `planned_iri` and
+`planned_version` set. What it does not do that the transaction route does: it checks no permission
+per operation beforehand, and it does not check that the class is one written through the generic
+routes; the caller's session guard decides access, and a path no aggregate is served at is a
+`KeyError`.
+
 *A snapshot.* The value is derived at write time and is not checked again at commit. When an
 aggregate it came from changes, nothing re-derives it; the consumer saves again when that matters.
 Two creates in one batch do not see each other. The reader answers for the caller of the write, so a

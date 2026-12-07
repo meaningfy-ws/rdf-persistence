@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -17,19 +17,23 @@ xref:howto/store-and-read.adoc[Store and read aggregates].
 A root that includes the `StoredFile` mixin describes a kept file
 (`file_name`, `media_type`, `byte_size`, `sha256`, `uploaded`, `uploaded_by`, `file_key`); the toy
 library's `Scan` does. The bytes go to the tenant's bucket through the `FileStore` port:
-`put(bucket, key, data)`, `get(bucket, key)` and `delete(bucket, key)`. The toolkit has no route
-for the bytes, so you add one. `file_key` is `internal`: no request body can set it and no response
+`put(bucket, key, data)`, `get(bucket, key)` and `delete(bucket, key)`. The service mounts the
+routes for the bytes: upload, content, replace and delete, as
+xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration routes describes; use
+them unless you must write the record and the bytes yourself, which the rest of this section shows.
+`file_key` is `internal`: no request body can set it and no response
 shows it, but a domain service can, since the mapper writes internal slots. Store the blob's key in
 `file_key` every time: the sweep (<<sweep-live-tenant>>) and `kit.remove_with_files` find a blob
-through it. The toy library keeps the bytes under the scan's id and sets `file_key` to that same id,
-so the key is the id and `file_key` names it. Its routes for the bytes are in the composition root
-of xref:howto/serve.adoc[Serve the application].
+through it. The toolkit's upload sets it to a random key; the toy library's own route, below, keeps
+the bytes under the scan's id and sets `file_key` to that same id. Its routes for the bytes are in
+the composition root of xref:howto/serve.adoc[Serve the application].
 
 *A file root is written through a session.* The record and its bytes must change together, so the
-router serves a `StoredFile` root's `GET` and listing but not its `POST`, `PUT` or `DELETE` (a
-request for one gets 405, and the OpenAPI document does not describe them). Write the record in your
-own route with `kit.session(...)` and a `UnitOfWork`, and the bytes with `kit.files`. The toy
-library's `POST …/scan-files` does both:
+router does not mount the generic `POST`, `PUT` or `DELETE` of a `StoredFile` root: it mounts the
+file routes in their place. When a service declines the `files` family (`declined_routes`), a
+request for one of those gets 405 and the OpenAPI document does not describe them, and you write the
+record in your own route with `kit.session(...)` and a `UnitOfWork`, and the bytes with `kit.files`.
+The toy library's `POST …/scan-files` does both:
 
 [source,python]
 ----

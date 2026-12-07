@@ -265,7 +265,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 5. Stage 5: file content, tenant dump and restore
 
-- [ ] 5.1 The settings, the bodies, the store pre-check ([D-8](design.md#d-8),
+- [x] 5.1 The settings, the bodies, the store pre-check ([D-8](design.md#d-8),
   [D-10](design.md#d-10), DEC-8, DEC-14, DEC-15). Own worktree, `make generate`. Files:
   `rp_iris_services.yaml` (`max_file_bytes`, `tenant_restorer_roles`), `rp_api_entrypoints.yaml`
   (`TenantCreate.store`), `tenant_routes.py` (`require_wired_store`; `store` passed to
@@ -321,7 +321,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.3e | restore with `?store=nowhere` | 422, nothing read |
   | TC-5.3f | dump of a tenant being deleted | 409 |
 
-- [ ] 5.7 `aggregates_with` closable early (#888, DD-23). Files: `kit.py` (the face's return type
+- [x] 5.7 `aggregates_with` closable early (#888, DD-23). Files: `kit.py` (the face's return type
   and docstring), `tests/unit/api/test_aggregates_with_close.py` (new). Test first: TC-5.7a red
   under `make lint check-quality`'s mypy.
 
@@ -329,7 +329,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   |---|---|---|
   | TC-5.7a | `async with aclosing(kit.aggregates_with(checked, Book)) as it: async for b in it: break` | type-checks under mypy strict; the checked session closed before the `async with` exits |
 
-- [ ] 5.8 The public in-process write (#759, DD-23). Files: new `kit_writes.py`, `kit.py` (one
+- [x] 5.8 The public in-process write (#759, DD-23). Files: new `kit_writes.py`, `kit.py` (one
   delegate; the face test gains it), `.importlinter` (`kit-parts`), `tests/unit/layout_table.py`,
   `tests/unit/api/test_kit_write_all.py` (new). Test first: TC-5.8a red (`AttributeError`).
 
@@ -339,7 +339,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.8b | an aggregate validator refuses one of two writes | its refusal raised; nothing stored |
   | TC-5.8c | a caller whose rights do not cover the write | `Forbidden` or `NotFound` as the route answers; nothing stored |
 
-- [ ] 5.9 A fixed sub-path ahead of a class's `{id}` route (#788, DD-23). Files:
+- [x] 5.9 A fixed sub-path ahead of a class's `{id}` route (#788, DD-23). Files:
   `route_assembly.py` (`lift_fixed_routes`), `service.py` (one call in the lifespan),
   `tests/unit/api/test_fixed_sub_paths.py` (new). Test first: TC-5.9a red (404).
 
@@ -349,10 +349,10 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.9b | the consumer's route repeats a toolkit route's method and path | start-up still stops (`refuse_shadowed`) |
   | TC-5.9c | a consumer `POST …/books/workflow` (no toolkit `POST` with that shape) or a route of another length | left where it is |
 
-- [ ] 5.4 Through B5's point, after 5.2, 5.3: `test_route_modules_reach.py` extended to
+- [x] 5.4 (folded into 5.2 and 5.3, DD-23, DD-24) Through B5's point, after 5.2, 5.3: `test_route_modules_reach.py` extended to
   `file_routes.py`, `tenant_dump_routes.py`; `toolkit-route-modules` gains them. Accept:
   TC-4.4a and TC-4.4b on the four modules.
-- [ ] 5.5 Docs, after 5.4: the how-to's files and dump sections (`max_file_bytes`,
+- [x] 5.5 Docs, after 5.4: the how-to's files and dump sections (`max_file_bytes`,
   `declined_routes`), `user-manual` settings page names `max_file_bytes`. Accept: `make
   check-docs` green.
 - [ ] 5.6 Close stage 5 (lead): the snapshot's diff against stage 4's read (added operations,
@@ -432,7 +432,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [ ] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [ ] 6.1
 
 ## Verification
 

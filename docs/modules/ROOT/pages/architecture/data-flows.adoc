@@ -465,9 +465,11 @@ activities stay; see <<commit>>, _Delete removes dependent records_). 409 if the
 statements remain. What was done, by whom and when is kept as the activity of the commit, in the
 provenance graph (<<commit>>, _The activity_), with version tokens and no content.
 
-*Some aggregates have no write routes.* A class annotated `rp_writes: service`, or a file
-aggregate, gets only `GET` routes; a `POST`, `PUT` or `DELETE` on them answers 405. The consumer
-writes it through a session in its own route (`is_service_written`,
+*Some aggregates have no generic write routes.* A class annotated `rp_writes: service`, or a file
+aggregate whose service declines the `files` family, gets only `GET` routes; a `POST`, `PUT` or
+`DELETE` on them answers 405. A file aggregate of a service that does not decline `files` gets the
+file routes instead (<<files>>). The consumer writes the others
+through a session in its own route (`is_service_written`,
 `schema/services/schema_structure.py`). A class annotated `rp_writes: toolkit` (the toolkit's
 `Comment`) gets no route at all, so its path answers 404 (`is_toolkit_written`).
 
@@ -873,9 +875,12 @@ observers cannot send.
 [#files]
 == Files and loaded graphs
 
-The toolkit has no generic upload route: the consumer writes it, as the toy library's
-`POST /libraries/{t}/scan-files` does (`tests/library_app.py`). The bytes go to the bucket
-first and the record second; removal goes the other way:
+The toolkit mounts an upload route for a `StoredFile` class (`api/entrypoints/file_routes.py`,
+`api/services/file_upload.py`), which does what the diagram shows: the bytes first, then the record,
+and the bytes deleted again when the write is refused. A service that declines the `files` family
+writes its own route instead, as the toy library's `POST /libraries/{t}/scan-files` does
+(`tests/library_app.py`), and the diagram and the table below follow that route, whose steps are the
+same in outline. The bytes go to the bucket first and the record second; removal goes the other way:
 
 [mermaid]
 ....

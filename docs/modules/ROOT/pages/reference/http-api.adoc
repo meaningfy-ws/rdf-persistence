@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _How does a front end or another system call the service?_
 
@@ -63,6 +63,12 @@ an `rp_path` has these routes.
 | |`POST` |comment on it; 201 with the `Comment`; the aggregate is not written |`annotate` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees` |`PUT` |replace its assignees with the body's principals, with `If-Match`; on every class under an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides who may change the set
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignments` |`GET` |one page of the changes of its assignees, oldest first, as an `AssignmentPage`, JSON only; on every class under a workflow, unless `declined_routes` names `assignees` |`read` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}` |`POST` |on a class with `StoredFile`, in place of the generic create: upload a file, a `multipart/form-data` body of a `file` and a `document` part; 201 with `Location` and `ETag`; unless `declined_routes` names `files` (xref:howto/serve-collaboration-routes.adoc#files[Files]) |`modify` on the tenant
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/content` |`GET` |the file's stored bytes, with its media type, `nosniff` and a `Content-Disposition` of `attachment`; unless `declined_routes` names `files` |`read` on it
+| |`PUT` |replace the file and the document, with `If-Match` and the multipart body of an upload |`modify` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`DELETE` |on a class with `StoredFile`: remove it and the blobs only it names, with `If-Match`; 204 |`delete` on it
+|`{prefix}/{tenant_segment}/{t}/dump` |`GET` |the tenant as one `application/gzip` archive; unless `declined_routes` names `tenant-dump` (xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant]) |`administer`
+|`{prefix}/{tenant_segment}/restore` |`POST` |restore an archive as a new tenant, with the caller as creator, on the wired store `?store=` names; 201 with the `TenantSummary` |a token with a global role listed in the service setting `tenant_restorer_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:howto/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes` |`GET` |the tenant's prefix declarations, ordered by prefix, when the schema imports `rp_prefixes` (xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes]) |`read` on the tenant
@@ -79,11 +85,11 @@ A tenant or aggregate the caller may not see answers 404, like one that does not
 see but not act on answers 403. The order of the checks is in
 xref:reference/access-rules.adoc#what-the-check-answers[What the check answers].
 
-*Files.* The toolkit serves no file bytes. A root that holds a file (the toy library's `scans`), or
-one annotated `rp_writes: service`, has only the `GET` routes; `POST`, `PUT` and `DELETE` answer
-405 with `Allow: GET`. The application adds its own routes for the bytes and the record, with the
-same token and checks (the toy library's are under `{t}/scan-files`); see
-xref:howto/files.adoc[Keep files].
+*Files.* A root that holds a file (the toy library's `scans`) has the file routes above in place of
+the generic `POST`, `PUT` and `DELETE`; one annotated `rp_writes: service` that holds none has only the
+`GET` routes, and those three answer 405 with `Allow: GET`. A service that declines `files` serves
+its own routes for the bytes and the record, with the same token and checks; see
+xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.adoc[Keep files].
 
 [#headers]
 == The headers

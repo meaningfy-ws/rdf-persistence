@@ -1,7 +1,7 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 :page-aliases: user-manual/serve.adoc
 
 _How do I serve it over HTTP?_
@@ -63,6 +63,7 @@ def build_library_app(
         settings=settings,
         workflows=[REVIEW_WORKFLOW],
         migrations=MIGRATIONS,
+        declined_routes={"files"},   # this service serves the bytes of a scan itself, below
     )
     path = f"/{settings.tenant_segment}/{{t}}/scan-files/{{scan_id}}"
 
@@ -149,6 +150,8 @@ async with (
 
 `tenant_creator_roles` names the global roles that may create a tenant; unset, every creation answers
 403. In the environment it is a JSON list: `RP_TENANT_CREATOR_ROLES='["founder"]'`.
+`tenant_restorer_roles` is shaped the same and names who may restore a tenant from a dump over HTTP;
+unset, nobody may. `max_file_bytes` bounds a file upload (100 MiB by default).
 
 Run the whole block in one coroutine (`asyncio.run(main())`), so the adapters stay open while the
 server runs and close when it stops.
@@ -202,7 +205,16 @@ Add your own routes after `install_service`. When the app starts, a route of you
 the method and path pattern of a route the toolkit serves (parameter names aside; a parameter
 with another converter is another pattern) stops the start with
 `ValueError`, naming the method and both paths: Starlette serves the first route that matches, so
-yours would never be reached. To serve your own move on an aggregate's `transitions`, decline the
+yours would never be reached.
+
+[#fixed-segment]
+A route of yours with a *fixed segment* where a toolkit route of the same method has a path
+parameter is not refused: it is more specific, so at start-up, after that check, it is moved ahead of
+the toolkit's routes and answers. `GET /libraries/{t}/books/workflow` is moved ahead of
+`GET /libraries/{t}/books/{aggregate_id}`, so a request for `…/books/workflow` reaches yours and
+every other id still reaches the toolkit's. The route must have the same method and the same number
+of segments, and differ only where the toolkit's has a parameter; routes moved keep their order. Like
+the check above, it runs when the app starts, so an app that is never started is not changed. To serve your own move on an aggregate's `transitions`, decline the
 generic one with `declined_moves`
 (xref:howto/workflow.adoc#own-move[Keep your own move]).
 
@@ -292,6 +304,9 @@ wires and its `rules` all use it
 reverse references for the caller `require` authorised, each call checked (xref:howto/discussion.adoc[Comment on a resource], xref:howto/workflow.adoc[Give a resource a workflow])
 |`remove_with_files(tenant, principal, iri, if_version)` |Remove an aggregate and the blobs only it
 names (xref:howto/files.adoc#keep-a-files-bytes[Keep a file's bytes])
+|`write_all(checked, writes)` |Write a list of `PlannedWrite` in one transaction, all or nothing, as
+`POST …/rp-transactions` does, running the write transformers and validators; no per-operation
+permission check beforehand (xref:howto/access.adoc#derive-slots[Derive slots on the generic writes])
 |`sweep_tenant(tenant, ...)` |Find, and optionally delete, the loaded graphs and blobs nothing
 owns in a live tenant; a dry run by default (xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant])
 |`dump_tenant(tenant, out)`, `restore_tenant(src, creator, store=...)` |Write a tenant to one

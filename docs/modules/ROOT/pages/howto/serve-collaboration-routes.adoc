@@ -1,13 +1,14 @@
 = Serve the collaboration routes
-:description: Which routes the service mounts for the comments and the assignees of an aggregate, what each takes and answers, and how a consumer declines a family of them to serve its own.
+:description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
-_Which routes does the service serve for comments and assignees? What do they take and answer?
-How do I decline one and serve my own?_
+_Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
+do they take and answer? How do I decline one and serve my own?_
 
 `install_service` mounts, beside the generic routes of each aggregate, routes for the comments on
-it and for its assignees. This guide lists them and shows how to decline a family of them. It
+it, for its assignees and, for a file class, for its file; and two routes to dump and restore a
+tenant. This guide lists them and shows how to decline a family of them. It
 assumes the service of xref:howto/serve.adoc[Serve the application]. The comments themselves, who
 sees them and the library calls behind the routes are in xref:howto/discussion.adoc[Comment on a
 resource without editing it]; the assignees are in xref:howto/workflow.adoc#assign-the-work[Assign
@@ -146,6 +147,117 @@ Each item is an `Assignment`, oldest first, as `collab.assignments` returns it
 (xref:howto/workflow.adoc#read-the-assignments[Read the assignments]). The paging and its `400`
 are those of the comments above.
 
+[#files]
+== Files
+
+A class with the `StoredFile` mixin holds a file with its aggregate. The service writes such a class
+itself, so the generic create, replace and delete are not mounted for it; these four routes take
+their place. In the toy library, `{collection}` is `/libraries/{t}/scans`.
+
+[cols="2,1,3",options="header"]
+|===
+|Route |Needs |What it does
+|`POST {collection}` |`modify` on the tenant, as a generic create |Stores a new file aggregate; `201` with the aggregate, a `Location` and its `ETag`.
+|`GET {member}/content` |`read` on the aggregate |Answers the stored bytes, `200`, with the `ETag`.
+|`PUT {member}/content` |`modify` on the aggregate, `If-Match` |Replaces the file and the document; `200` with the aggregate.
+|`DELETE {member}` |`delete` on the aggregate, `If-Match` |Removes the aggregate and the blobs only it names; `204`.
+|===
+
+Each of the three member routes answers `404`, reading and changing nothing, when what is stored at
+the IRI is not of the route's class (or a class derived from it). A caller who can see nothing of the
+aggregate gets `404`, as for a read.
+
+=== Upload and replace
+
+`POST` and `PUT` take a `multipart/form-data` body of exactly two parts, each once: `file`, the
+bytes, and `document`, the JSON of the class's other slots (the body a generic create takes).
+
+[source,http]
+----
+POST /libraries/L/scans
+Content-Type: multipart/form-data; boundary=xyz
+
+--xyz
+Content-Disposition: form-data; name="file"; filename="deed.pdf"
+Content-Type: application/pdf
+
+...the bytes...
+--xyz
+Content-Disposition: form-data; name="document"
+Content-Type: application/json
+
+{"label": "Deed of 1904", "scan_of": "https://example.org/library/libraries/L/books/B"}
+--xyz--
+----
+
+The service sets `file_name`, `media_type`, `byte_size`, `sha256`, `uploaded`, `uploaded_by` and
+`file_key` itself, from the `file` part and the caller. A client may not send them: a `document`
+that holds one is refused with `422` naming it, and nothing is stored. The `file` part's own
+`Content-Type` is the stored `media_type` (`application/octet-stream` when it gives none), and its
+`filename` the `file_name`. The aggregate is checked as a generic create or replace checks it: the
+shapes, the form, the write transformers and the aggregate validators. The bytes go to the tenant's
+bucket before the write; a refused write deletes them again.
+
+`PUT` needs the `ETag` you read in `If-Match`; the answer is the aggregate as a read gives it
+(`Accept` as for a read).
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`403` |The caller may not take the action asked.
+|`404` |The caller sees nothing of the aggregate, nothing of the route's class is stored at the IRI, or the file's blob is missing (content).
+|`406` |`Accept` names no form the aggregate has.
+|`409` |The `If-Match` version is stale, or a key is already taken.
+|`413` |The `file` part is larger than `max_file_bytes`, the `document` part larger than `max_body_bytes`, or the body larger than both together.
+|`415` |The body is not `multipart/form-data`.
+|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, or the file name holds a control character or is longer than 255 bytes in UTF-8.
+|`428` |`If-Match` is missing (`PUT`, `DELETE`).
+|===
+
+`max_file_bytes` is a setting of `ServiceSettings`, 100 MiB by default
+(xref:reference/settings.adoc[The settings]); a larger file is refused before anything is stored.
+
+=== Read the content and delete
+
+`GET {member}/content` answers the stored bytes with the stored media type, `X-Content-Type-Options:
+nosniff` and a `Content-Disposition` of type `attachment`. When the file has a name, it follows RFC
+6266 and RFC 8187: an ASCII `filename` (any other character becomes `_`) and the UTF-8 `filename*`
+percent-encoded, for example `attachment; filename="deed.pdf"; filename*=UTF-8''deed.pdf`. With no
+name it is `attachment`.
+
+`DELETE {member}` removes the aggregate and the blobs only it names. When another aggregate refers to
+it and its class refuses deletion, it answers `409` naming the referrers the caller may read.
+
+[#tenant-dump]
+== Dump and restore a tenant
+
+Two routes move a tenant's data out and in as one archive (xref:howto/dump-restore.adoc[Dump and
+restore a tenant] explains the archive and the library calls behind the routes).
+
+`GET /{tenant_segment}/{t}/dump` needs `administer` on the tenant. It answers `200` with the archive
+as `application/gzip` and a `Content-Disposition` of `attachment; filename="{t}.tar.gz"`. A tenant
+being deleted answers `404` (the gate does not see it), or `409` when the deletion starts after the
+gate; nothing is sent. The archive passes through a buffer of 16 MiB in memory, the rest on local
+disk.
+
+`POST /{tenant_segment}/restore` takes an archive `GET …/dump` answered as an `application/gzip`
+body and creates a new tenant from it, with the caller as its creator. It answers `201` with the
+tenant's summary and a `Location`.
+
+* *Closed by default.* It needs a global role of the service setting `tenant_restorer_roles`,
+  shaped like `tenant_creator_roles`: `["*"]` lets any verified caller restore, and none or an empty
+  list means nobody may, so every restore answers `403`. The check comes before the body is read.
+* *`?store=`.* The optional query parameter names the wired store of the new tenant
+  (xref:howto/tenant-stores.adoc[Put tenants on several stores]). A name that is not wired answers
+  `422`, checked before a byte is read, without listing the wired names.
+* *Size.* A body over `max_restore_bytes` (1 GiB by default, a `ServiceSettings` slot) answers `413`
+  as it is read; the decompressed archive is bounded by the same setting, and a larger one answers
+  `422`.
+* *Refusals.* A body that is not a dump this service can restore answers `422`. A refused restore
+  leaves no tenant.
+* *Trust.* Restore only an archive you trust. Its objects are not checked against their shapes
+  (xref:howto/dump-restore.adoc[Dump and restore a tenant] says what restore does check).
+
 [#decline]
 == Decline a family
 
@@ -165,7 +277,9 @@ async def assign_book(...):
   other name stops `install_service` with `ValueError`, naming it, before anything is created.
 * A declined family has no route and no operation in the OpenAPI document, on every class:
   `comments` takes both comment routes, `assignees` takes both `PUT …/assignees` and
-  `GET …/assignments`. Serve the history too if your clients need it. A path no route of yours
+  `GET …/assignments`, `files` takes the four file routes (a file class then has no write route
+  until you serve one) and `tenant-dump` takes the dump and the restore. Serve the history too if
+  your clients need it. A path no route of yours
   serves answers `404`.
 * Forget to decline, and the service does not start: a route added after `install_service` that
   repeats a method and path the toolkit serves stops the start with `ValueError`, naming both

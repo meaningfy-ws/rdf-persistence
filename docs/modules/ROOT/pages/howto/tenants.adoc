@@ -1,7 +1,7 @@
 = Create tenants
 :description: Create, read, rename and remove tenants, each with its own database.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 :page-aliases: user-manual/tenants.adoc
 
 _How do tenants work?_
@@ -59,6 +59,13 @@ and in `root` the slots of the tenant's root object:
 ----
 
 The root's `label` is the tenant's: leave it out of `root`, or give the same one; another label is refused with 422.
+
+The body may also carry `store`, the name of a wired store to put the tenant's database on
+(xref:howto/tenant-stores.adoc[Put tenants on several stores]); left out, the default store is used.
+A name that is not wired is refused with 422 `invalid-body`, "not a wired store", and the answer
+names none of the wired stores. A refused request creates nothing. To copy a tenant's data into a
+new tenant, see
+xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant].
 
 Not every caller may create a tenant. The service setting `tenant_creator_roles` lists the global
 roles, those of the caller's token, whose holders may. A role matches exactly, with no trimming or
