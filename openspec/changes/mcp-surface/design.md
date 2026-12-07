@@ -555,4 +555,147 @@ routes, per-class tools, scopes, cascade delete, and the line B5's how-to needs 
 
 ## Delivery decisions
 
-None yet.
+### DD-1 Task 0.3: what B4, B5, B6 and #941 delivered (lead, 2026-12-07, `develop` at `2c28efdee`)
+
+Re-read by symbol; where it differs from the PLAN, the delivered code wins and the PLAN reads so:
+
+- **`kit.policy`** is B5's `AccessPolicy` (`api/entrypoints/kit.py:199`); `kit.rules` is gone (#941).
+  `decide`, `allowed_actions` (the ceiling applied), `roles`, `visible_graphs` as D-5 uses them.
+- **Moves and the ceiling are already in the core.** `Transitions.transition`
+  (`collaboration/services/transitions.py:114-116`) calls `policy.decide_verb(…, MODIFY)` and, with a
+  non-blank comment, `decide_verb(…, ANNOTATE)`; `decide_verb` runs the user's `read`, then
+  `within_ceiling(caller, action)` (B5 DD-18; `access/services/policy.py:258`), then the
+  Prohibition. So D-5's "Moves and the ceiling" holds as delivered by B5: **no
+  `AccessPolicy.require_ceiling` is added**; the public name is `within_ceiling`. Task 3.2 drops the
+  `policy.py` and `transitions.py` edits; TC-3.2-12 to TC-3.2-15 stay as tests proving the existing
+  behaviour over MCP and REST (TC-3.2-15 reads `within_ceiling`). The proposal's no-go list naming
+  `require_ceiling` is read as `within_ceiling` (existing, not new).
+- **`Tenancy.visible_tenants`** already takes `policy: AccessPolicy`
+  (`tenancy/services/tenancy.py:911`): stage 2 does not widen it; TC-2.1-4 and TC-2.1-5 stay.
+- **`provenance.completed`** is called in `persistence/services/commit_request.py:216`, and
+  `activity_triples` at `:245` (B4's commit module): D-9's `session.py:1906` and `:1949` read so.
+- **`ScopeGuard`** (`persistence/services/scope_guard.py:28`) has no `agent`, and `CallerGuard`
+  (`access/services/guard.py:44`) no `agent` property: D-9 stands (stage 3).
+- **`DocumentApi`** now lives in `api/entrypoints/document_api.py`; its listing passes
+  `hidden = kit.policy.visible_graphs(caller, access).hidden or []` (`:119`), which D-5's
+  `list_aggregates` copies.
+- **`Gate.authorised`** copies `caller.agent` (`api/entrypoints/auth.py:74-81`). `Gate.check` and
+  `Gate.tenant_access` as D-5 uses them.
+- **`Aggregates.create`, `replace`, `remove`** take a keyword-only `guard: ScopeGuard | None` and
+  `represented_as` (`api/services/aggregates.py`), as D-5 uses them.
+- **`kit.lookup(tenant, caller, text, types, limit)`** as D-5 uses it (`kit.py:445`).
+- **`declined_moves`** reach `build_router` through `route_assembly.py:79` (B11 in flight there);
+  the kit still lacks them. Stage 3 re-reads it after B11 merges.
+- Stage 1's own symbols moved lines only: `refusal_response` `problems.py:287`, `mapped_error`
+  `:342`, `problem_response` `:251`; `located` passed at `service.py:242`, `_require_same_principals`
+  `:253`, `_run_at_startup` `:264`; `JwksTokenVerifier._audience` `access/adapters/jwks.py:112`;
+  `MISSING_EXTRA` `environment.py:15`.
+- Impact at stage start (GitNexus, worktree index): `refusal_response` LOW (1 direct),
+  `install_problem_handlers` LOW (1 direct), `JwksTokenVerifier` LOW (3 direct; the property is
+  additive).
+- The REST filters of 0.3 (`assigned_to`, `workflow_status`) are checked before stage 2, not here.
+
+### DD-2 Task 1.1: the SDK as found (lead, 2026-12-07; [evidence/spike-mcp-sdk.md](evidence/spike-mcp-sdk.md))
+
+- **Pinned:** `mcp==2.3.0`, still the current release; `uv lock` resolves with the toolkit's pins
+  (RISK-2 closed). `INVALID_PARAMS` is `mcp.types.INVALID_PARAMS`.
+- **The caller reaches the handler:** `ctx.request.state.rp_mcp_caller` holds what the edge put in
+  `scope["state"]` (RISK-7's first fallback not needed).
+- **Over-size body:** the SDK answers `413` in plain text, before any JSON-RPC; the error matrix's
+  row reads so.
+- **Mount (amends D-7):** a Starlette `Mount` at `/mcp` answers `POST /mcp` with `307 → /mcp/`,
+  which MCP clients do not follow for a POST. So `install_mcp` mounts nothing: it adds one
+  `Route(settings.mcp.path, endpoint=<the edge>)`, the edge an ASGI object (a function endpoint
+  would be wrapped as a request handler, 405), which hands the SDK app the scope with `path="/"`
+  (the SDK's own `streamable_http_path="/"`). `/mcp/` is not served, as no REST route answers a
+  trailing slash. One `Server` per `install_mcp`: `session_manager.run()` runs once per server, and
+  a mounted sub-app's lifespan does not run, so the app's lifespan enters it (as D-7 says).
+- **Host and origin (amends D-7):** the SDK's DNS-rebinding check is on by default and refuses any
+  host it is not told of (`421`). `install_mcp` passes
+  `transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
+  allowed_hosts=[<host[:port] of settings.mcp.resource>], allowed_origins=[<origin of
+  settings.mcp.resource>])`: the canonical resource already names the one host the endpoint
+  answers as, so no new setting. Tests use the toy's resource host as their base URL.
+- **Unknown tool:** the SDK turns a plain exception in `on_call_tool` into a JSON-RPC error with
+  code 0 and logs a trace; `Catalogue.call` raises `MCPError(INVALID_PARAMS, …)` (D-6), which TC-1.4-5
+  and the feature tests pin.
+- **Feature tests' client (D-10):** the SDK's client,
+  `mcp.client.streamable_http.streamable_http_client(<url>, http_client=httpx.AsyncClient(transport=ASGITransport(app)))`
+  with `ClientSession`, for tool calls; plain `httpx` for the 401, 413 and metadata answers, which
+  are HTTP and not MCP. No `tests/mcp_http.py` helper.
+- **Stateless calls** need `Accept: application/json, text/event-stream`; no `initialize`, session
+  id or protocol-version header (the SDK's client sends them anyway).
+- **Builders do not use Serena this stage** (the session's Serena is rooted in the main checkout;
+  `develop/agents.adoc#serena-worktree`): they read and edit with absolute worktree paths.
+
+### DD-3 Tasks 1.2 and 1.4: slot names and the catalogue's calls (lead, 2026-12-07)
+
+- **Slot names (1.2).** LinkML merges slot names across imported schemas, so a D-3 or D-2 slot
+  whose name an import already uses with another meaning got a prefixed slot name and keeps D-3's
+  name as its `alias`, the schema's existing pattern (`operation_body` alias `body`): `mcp_path`,
+  `mcp_resource`, `mcp_authorization_servers`, `mcp_agent`, `mcp_allow_writes`,
+  `mcp_allow_deletes`, `mcp_max_page`; `mcp_tenant` (the path id; the existing `tenant` is the
+  tenant's IRI), `list_query`, `lookup_text`, `class_description`, `aggregate_actions` (the
+  existing `allowed_actions` is in `rp_tenancy_services`, which this schema does not import),
+  `parameter_name`, `parameter_value`, `metadata_resource`, `metadata_authorization_servers`.
+  Reused: `result_iri`, `result_version`, `class_name`, `items`, `total`, `limit`, `offset`,
+  `workflow_states`, `target_state`, `comment`. The Python fields and the JSON keys an assistant
+  sends are D-3's names. `Any` slots map to `"@type": "@id"` in the context, as `operation_body`
+  already does: these classes are transport, never stored.
+- **The catalogue's calls (amends D-6).** `build_catalogue(kit, settings, calls)` takes `calls`, a
+  mapping from tool name to its call function, so `mcp_catalogue` never imports `mcp_calls`; task
+  1.4 tests it with stand-in calls and `install_mcp` (1.6) passes `mcp_calls`'s. `Catalogue.call(name)`
+  answers the call of a listed tool, else `MCPError(INVALID_PARAMS, "unknown tool <name>")`.
+- **Docs partials.** A task that edits a generation input also runs `make docs-reference` (the
+  reference partials of the settings and the Python API are generated from it).
+
+### DD-4 Task 1.6: an unexpected failure (lead, 2026-12-07; amends D-8's last bullet)
+
+The spike (DD-2) showed that the SDK answers a plain exception raised in `on_call_tool` with a
+JSON-RPC error of code 0 and logs its own trace, so re-raising would give the wrong code and two
+records. So `on_call_tool` logs a non-toolkit error once (`logger.exception` on
+`rdf_persistence.api.entrypoints.mcp`) and raises `MCPError(INTERNAL_ERROR, "internal error")`
+(`mcp.types.INTERNAL_ERROR`, -32603), which carries no detail. TC-1.6-7 pins the code, the empty
+detail and the one record.
+
+### DD-5 Stage 1 review: accepted findings and the floor (lead, 2026-12-07)
+
+Two runs: L2+L3 (9 findings) and L1 (3 findings, plus one warning that is an accepted risk);
+none labelled Critical. Re-labelled Critical, each with its reason, and fixed in one pass:
+
+- **F1-1 (L1 W1)** `mcp_edge.py:77-79` forwards every non-HTTP scope to the SDK app unchecked.
+  Reason: the edge is the authentication boundary (D-4: "the check stands whatever the SDK does"),
+  and today its guarantee rests on Starlette routing only `http` scopes to a `Route`; mounted any
+  other way, a `websocket` scope would reach the SDK without a token. Fix: the edge closes a
+  `websocket` scope, completes a `lifespan` scope itself, and never calls the inner app for a
+  scope that is not `http`; a unit test per scope type.
+- **F1-2 (L2 W1)** no test proves the 413 (body over `max_body_bytes`) or the host and origin
+  refusal (DD-2's DNS-rebinding settings). Reason: both are security controls of DD-2 and an error
+  matrix row; a dropped limit or a wrong host would pass every test. Fix: one test each through
+  the installed endpoint. Found: a foreign `Host` is 421, a foreign `Origin` 403 (the SDK's
+  answers), a body over the limit 413 after the token is verified.
+- **F1-3 (L2 W5)** the spec's "a call to an unknown tool SHALL be a protocol error" is proven only
+  on `Catalogue.call`, not that `on_call_tool` passes the `MCPError` through. Reason: a spec
+  SHALL of the stage with no end-to-end proof. Fix: one test calling `delete_aggregate` (deletes
+  off) through the SDK client, expecting -32602.
+
+Not a defect: **L1 W2** (a verifier with no `audience` passes the audience check) is RISK-4, accepted
+by the PLAN and pinned by TC-1.6-16; the how-to (task 2.4) says to pass a verifier that states its
+audience.
+
+Under the floor (not fixed in this stage):
+
+- L2 W2: `names_agent` and `audience` have no test in their own tier; both are proven through
+  `install_mcp`'s start-up tests.
+- L2 W3: `test_mcp_calls.py`'s module marker names the error requirement for TC-1.6-1 and
+  TC-1.6-11 too; the scenarios they serve are marked by the feature tests.
+- L2 W4: "no token" and "a token for the HTTP API" are proven at the unit and the feature tier;
+  the unit tests pin the edge alone, the feature the installed surface.
+- L3 S6: the edge's 503 builds its own `JSONResponse` instead of `problem_response`.
+- L3 S7: the `problems.py` ceiling carries no inline reason; tasks.md's open issue names it.
+- L2 S8: the feature's Background step asserts its parameters instead of building from them.
+- L2 S9: `test_mcp_models.py` re-checks generated bounds besides TC-1.2-1.
+- L1 S1: the -32603 path logs a traceback where REST withholds one for a quoted stored value; only
+  a non-toolkit error reaches it, and only the operator's log holds it.
+- L1 S2: `settings.mcp.resource` is not checked for quote or control characters before it enters
+  the 401 header; it comes only from the operator's settings.

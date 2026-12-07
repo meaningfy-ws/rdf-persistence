@@ -239,7 +239,7 @@ def install_service(
         refusal_problems=refusal_problems,
     )
     kit.bus = bus
-    _require_same_principals(kit)
+    require_same_principals(kit, kit.verifier)
     install_problem_handlers(
         app,
         settings.base,
@@ -255,10 +255,10 @@ def install_service(
     return kit
 
 
-def _require_same_principals(kit: ServiceKit) -> None:
-    """Refuse a verifier that mints principals by another template than the kit's: grants would never match (PD-14c)."""
+def require_same_principals(kit: ServiceKit, verifier: TokenVerifier) -> None:
+    """Refuse a ``verifier`` (the kit's, or the one ``install_mcp`` is given) that mints principals by another template than the kit's, as ``InvalidIri``: grants would never match (PD-14c)."""
     ours = kit.iris.effective_policy.principal_template
-    theirs = kit.verifier.iris.effective_policy.principal_template
+    theirs = verifier.iris.effective_policy.principal_template
     if ours != theirs:
         raise InvalidIri(
             f"the verifier mints principals by {theirs!r}, the settings say {ours!r}: "

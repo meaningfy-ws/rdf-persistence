@@ -69,6 +69,18 @@
          "@container": "@set",
          "@id": "rp:agents"
       },
+      "allowed_actions": {
+         "@container": "@set",
+         "@id": "rp:aggregateActions",
+         "@type": "@vocab",
+         "@context": {
+            "read": "http://www.w3.org/ns/odrl/2/read",
+            "modify": "http://www.w3.org/ns/odrl/2/modify",
+            "delete": "http://www.w3.org/ns/odrl/2/delete",
+            "administer": "https://meaningfy.ws/ns/rdf-persistence#administer",
+            "annotate": "http://www.w3.org/ns/odrl/2/annotate"
+         }
+      },
       "assignable": {
          "@id": "rp:assignable"
       },
@@ -95,9 +107,17 @@
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
       },
+      "bearer_methods_supported": {
+         "@container": "@set",
+         "@id": "rp:bearerMethodsSupported"
+      },
       "blobs": {
          "@container": "@set",
          "@id": "rp:sweptBlob"
+      },
+      "body_schema": {
+         "@type": "@id",
+         "@id": "rp:bodySchema"
       },
       "body_value": {
          "@id": "oa:bodyValue"
@@ -148,8 +168,15 @@
          "@container": "@set",
          "@id": "checks"
       },
+      "description": {
+         "@id": "dcterms:description"
+      },
       "class_name": {
          "@id": "rp:className"
+      },
+      "class_names": {
+         "@container": "@set",
+         "@id": "rp:classNames"
       },
       "clears_assignees": {
          "@id": "rp:clearsAssignees"
@@ -210,7 +237,7 @@
          "@id": "rp:conditionReference"
       },
       "value": {
-         "@id": "rp:filterValue"
+         "@id": "rp:parameterValue"
       },
       "via": {
          "@type": "@id",
@@ -257,8 +284,9 @@
       "descending": {
          "@id": "rp:descending"
       },
-      "description": {
-         "@id": "dcterms:description"
+      "document": {
+         "@type": "@id",
+         "@id": "rp:document"
       },
       "email": {
          "@id": "rp:email"
@@ -438,6 +466,11 @@
       "limit": {
          "@id": "rp:limit"
       },
+      "query": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:listQuery"
+      },
       "listed_in": {
          "@type": "@id",
          "@id": "rp:listedIn"
@@ -473,10 +506,23 @@
          "@container": "@set",
          "@id": "rp:lookupType"
       },
+      "tenant": {
+         "@type": "@id",
+         "@id": "rp:tenant"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:memberIri"
+      },
+      "authorization_servers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:metadataAuthorizationServers"
+      },
+      "resource": {
+         "@type": "@id",
+         "@id": "rp:metadataResource"
       },
       "modified": {
          "@type": "xsd:dateTime",
@@ -554,6 +600,9 @@
       "owned_by": {
          "@type": "@id",
          "@id": "rp:ownedBy"
+      },
+      "name": {
+         "@id": "rp:parameterName"
       },
       "part_classes": {
          "@type": "@id",
@@ -809,10 +858,6 @@
       "target_state": {
          "@id": "rp:targetState"
       },
-      "tenant": {
-         "@type": "@id",
-         "@id": "rp:tenant"
-      },
       "tenant_readable": {
          "@id": "rp:tenantReadable"
       },
@@ -893,6 +938,9 @@
          "@container": "@set",
          "@id": "rp:servedWorkflows"
       },
+      "writable": {
+         "@id": "rp:writable"
+      },
       "@version": 1.1,
       "AccountSummary": {
          "@id": "rp:AccountSummary"
@@ -911,6 +959,12 @@
       },
       "AggregateKey": {
          "@id": "rp:AggregateKey"
+      },
+      "AggregatePage": {
+         "@id": "rp:AggregatePage"
+      },
+      "AggregateRead": {
+         "@id": "rp:AggregateRead"
       },
       "AggregateRoot": {
          "@id": "rp:AggregateRoot"
@@ -932,6 +986,12 @@
       },
       "CallerAccess": {
          "@id": "rp:CallerAccess"
+      },
+      "ClassArguments": {
+         "@id": "rp:ClassArguments"
+      },
+      "ClassDescription": {
+         "@id": "rp:ClassDescription"
       },
       "CollectionPage": {
          "@id": "rp:CollectionPage"
@@ -956,6 +1016,15 @@
       },
       "Contains": {
          "@id": "rp:Contains"
+      },
+      "CreateArguments": {
+         "@id": "rp:CreateArguments"
+      },
+      "DeleteArguments": {
+         "@id": "rp:DeleteArguments"
+      },
+      "Deleted": {
+         "@id": "rp:Deleted"
       },
       "DependenceLink": {
          "@id": "rp:DependenceLink"
@@ -993,6 +1062,9 @@
       "LabelUpdate": {
          "@id": "rp:LabelUpdate"
       },
+      "ListArguments": {
+         "@id": "rp:ListArguments"
+      },
       "ListCursor": {
          "@id": "rp:ListCursor"
       },
@@ -1010,6 +1082,9 @@
       },
       "LoanFinding": {
          "@id": "LoanFinding"
+      },
+      "LookupArguments": {
+         "@id": "rp:LookupArguments"
       },
       "LookupItem": {
          "@id": "rp:LookupItem",
@@ -1034,6 +1109,9 @@
       },
       "MemberPage": {
          "@id": "rp:MemberPage"
+      },
+      "MoveArguments": {
+         "@id": "rp:MoveArguments"
       },
       "Page": {
          "@id": "rp:Page"
@@ -1086,8 +1164,17 @@
       "Prohibition": {
          "@id": "ODRL:Prohibition"
       },
+      "ProtectedResourceMetadata": {
+         "@id": "rp:ProtectedResourceMetadata"
+      },
       "Provenanced": {
          "@id": "rp:Provenanced"
+      },
+      "QueryParameter": {
+         "@id": "rp:QueryParameter"
+      },
+      "ReadArguments": {
+         "@id": "rp:ReadArguments"
       },
       "Referrer": {
          "@id": "rp:Referrer"
@@ -1106,6 +1193,9 @@
       },
       "Replace": {
          "@id": "rp:Replace"
+      },
+      "ReplaceArguments": {
+         "@id": "rp:ReplaceArguments"
       },
       "RoleDefinition": {
          "@id": "rp:RoleDefinition"
@@ -1139,6 +1229,9 @@
       },
       "TenantLabelled": {
          "@id": "rp:TenantLabelled"
+      },
+      "TenantPageArguments": {
+         "@id": "rp:TenantPageArguments"
       },
       "TenantSweepReport": {
          "@id": "rp:TenantSweepReport"

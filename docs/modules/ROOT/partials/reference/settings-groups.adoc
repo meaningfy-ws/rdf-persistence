@@ -28,4 +28,11 @@
 |`max_named_referrers` |20 |The most referrer aggregates an `in-use` refusal names (`InUse`, 409); the rest are counted in `more_count`. 0 names none and counts all of them. (at least 0)
 |`max_document_nodes` |10000 |The most objects and list values one request body, plain JSON or JSON-LD, may hold (413 above it). (at least 1)
 |`max_manifest_bytes` |65536 |The most bytes the manifest of a tenant dump may hold. (at least 1)
+.7+|`mcp` (`McpSettings`) |`path` |`/mcp` |Where the MCP endpoint is mounted on the app.
+|`resource` |none |The canonical URI of the endpoint, the audience of its tokens (RFC 8707) and the `resource` of its metadata.
+|`authorization_servers` |none |The issuers a client gets tokens from (RFC 9728).
+|`agent` |none |The agent a call acts through when its token names none.
+|`allow_writes` |false |Whether the endpoint lists and serves the write group of tools.
+|`allow_deletes` |false |Whether the endpoint lists and serves the delete group of tools.
+|`max_page` |50 |The largest page a list tool answers. (1 to 200)
 |===

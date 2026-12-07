@@ -460,6 +460,141 @@ class ServedWorkflows(ConfiguredBaseModel):
     followed_by: _Optional[list[ServedWorkflowClass]] = _Field(default=None, title="Followed by", description="The served root classes that follow a workflow, sorted by class name.")
 
 
+class ProtectedResourceMetadata(ConfiguredBaseModel):
+    "The RFC 9728 document that tells an MCP client which issuers give tokens for the endpoint."
+    resource: str = _Field(default=..., title="Metadata resource", description="The canonical URI of the MCP endpoint, the audience its tokens name.")
+    authorization_servers: list[str] = _Field(default=..., title="Metadata authorization servers", description="The issuers a client gets tokens from.")
+    bearer_methods_supported: _Optional[list[str]] = _Field(default=None, title="Bearer methods supported", description="The ways the endpoint takes a bearer token, such as `header`.")
+
+
+class QueryParameter(ConfiguredBaseModel):
+    "One name and value pair of the query of a listing."
+    name: str = _Field(default=..., title="Parameter name", description="The name of the query parameter.")
+    value: str = _Field(default=..., title="Parameter value", description="The value of the query parameter, as text.")
+
+
+class TenantPageArguments(ConfiguredBaseModel):
+    "The arguments of the tool that lists the tenants the caller may see."
+    limit: _Optional[int] = _Field(default=None, title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: _Optional[int] = _Field(default=None, title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
+class ClassArguments(ConfiguredBaseModel):
+    "The arguments of the tool that describes one served class."
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+
+
+class ListArguments(ConfiguredBaseModel):
+    "The arguments of the tool that lists the aggregates of one class of a tenant."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+    query: _Optional[list[QueryParameter]] = _Field(default=None, title="List query", description="The name and value pairs that filter, sort or search the listing, as the REST query takes them.")
+    limit: _Optional[int] = _Field(default=None, title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: _Optional[int] = _Field(default=None, title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
+class ReadArguments(ConfiguredBaseModel):
+    "The arguments of the tool that reads one aggregate."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate to read.")
+
+
+class LookupArguments(ConfiguredBaseModel):
+    "The arguments of the tool that looks aggregates up by their label."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    text: str = _Field(default=..., title="Lookup text", description="The text to find in the labels of the aggregates.")
+    class_names: _Optional[list[str]] = _Field(default=None, title="Class names", description="The names of the served classes the lookup is limited to; absent means all.")
+    limit: _Optional[int] = _Field(default=None, title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+
+
+class CreateArguments(ConfiguredBaseModel):
+    "The arguments of the tool that creates an aggregate."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+    document: _Any = _Field(default=..., title="Document", description="The aggregate\u0027s body as a JSON object, as its REST route takes and answers it.")
+
+
+class ReplaceArguments(ConfiguredBaseModel):
+    "The arguments of the tool that replaces an aggregate at the version the caller read."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate to replace.")
+    version: str = _Field(default=..., title="Result version", description="The version the caller read, which the replace expects.")
+    document: _Any = _Field(default=..., title="Document", description="The aggregate\u0027s body as a JSON object, as its REST route takes and answers it.")
+
+
+class MoveArguments(ConfiguredBaseModel):
+    "The arguments of the tool that moves an aggregate along its workflow."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate to move.")
+    version: str = _Field(default=..., title="Result version", description="The version the caller read, which the move expects.")
+    target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
+    comment: _Optional[str] = _Field(default=None, title="Comment", description="A comment posted with the move; blank is none.")
+
+    @field_validator("target_state")
+    def pattern_target_state(cls, v):
+        pattern=re.compile("^[a-z][a-z0-9_-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid target_state format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid target_state format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+
+class DeleteArguments(ConfiguredBaseModel):
+    "The arguments of the tool that deletes an aggregate at the version the caller read."
+    tenant: str = _Field(default=..., title="Tenant id", description="The tenant\u0027s id, as in a REST path.")
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate to delete.")
+    version: str = _Field(default=..., title="Result version", description="The version the caller read, which the delete expects.")
+
+
+class ClassDescription(ConfiguredBaseModel):
+    "What a served class is, as the describe tool answers it: its description, whether it is writable, its workflow states and its body\u0027s JSON Schema."
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+    description: _Optional[str] = _Field(default=None, title="Class description", description="What the served class is for, as its schema describes it.")
+    writable: bool = _Field(default=..., title="Writable", description="Whether the caller\u0027s surface may create, replace or delete aggregates of the class.")
+    workflow_states: _Optional[list[str]] = _Field(default=None, title="Workflow states", description="The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow\u0027s identifier, a slash and its name.")
+    body_schema: _Any = _Field(default=..., title="Body schema", description="The JSON Schema of the class\u0027s body, as a JSON object.")
+
+    @field_validator("workflow_states")
+    def pattern_workflow_states(cls, v):
+        pattern=re.compile("^[a-z][a-z0-9_-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid workflow_states format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid workflow_states format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+
+class AggregateRead(ConfiguredBaseModel):
+    "One aggregate as a tool answers it, with its IRI, class, version, the actions the caller may take and its document."
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate.")
+    class_name: str = _Field(default=..., title="Class name", description="The name of the schema class.")
+    version: str = _Field(default=..., title="Result version", description="The current version of the aggregate.")
+    allowed_actions: _Optional[list[Action]] = _Field(default=None, title="Aggregate actions", description="The actions the caller may take on the aggregate, in the order read, modify, delete, administer.")
+    document: _Any = _Field(default=..., title="Document", description="The aggregate\u0027s body as a JSON object, as its REST route takes and answers it.")
+
+
+class AggregatePage(ConfiguredBaseModel):
+    "One page of the aggregates of a class, as the list tool answers it."
+    items: _Optional[list[_Any]] = _Field(default=None, title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
+class Deleted(ConfiguredBaseModel):
+    "The answer of the tool that deleted an aggregate."
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate that was deleted.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 TenantCreate.model_rebuild()
@@ -489,3 +624,18 @@ WriteBatchResult.model_rebuild()
 ProblemKind.model_rebuild()
 ServedWorkflowClass.model_rebuild()
 ServedWorkflows.model_rebuild()
+ProtectedResourceMetadata.model_rebuild()
+QueryParameter.model_rebuild()
+TenantPageArguments.model_rebuild()
+ClassArguments.model_rebuild()
+ListArguments.model_rebuild()
+ReadArguments.model_rebuild()
+LookupArguments.model_rebuild()
+CreateArguments.model_rebuild()
+ReplaceArguments.model_rebuild()
+MoveArguments.model_rebuild()
+DeleteArguments.model_rebuild()
+ClassDescription.model_rebuild()
+AggregateRead.model_rebuild()
+AggregatePage.model_rebuild()
+Deleted.model_rebuild()

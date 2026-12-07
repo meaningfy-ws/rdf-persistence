@@ -287,7 +287,16 @@ def validation_detail(error: ValidationError) -> str:
 def refusal_response(
     base: str, error: errors.RuleRefusal, refusal_problems: tuple[type[BaseModel], ...]
 ) -> Response:
-    """The answer to a rule's refusal (PD-6): its problem as built, or a 500 internal-error.
+    """The answer to a rule's refusal (PD-6): ``refusal_problem`` as a response."""
+    return problem_response(refusal_problem(base, error, refusal_problems))
+
+
+def refusal_problem(
+    base: str, error: errors.RuleRefusal, refusal_problems: tuple[type[BaseModel], ...]
+) -> Problem:
+    """The problem of a rule's refusal (PD-6): as built, or a 500 internal-error.
+
+    REST (``refusal_response``) and MCP both call it (mcp-surface D-8).
 
     The problem is sent as the rule built it, extra fields and ``detail`` included, when its class is
     exactly one of ``refusal_problems`` and its status is 409 or 422. Any other (an unregistered
@@ -299,7 +308,7 @@ def refusal_response(
     is_int = isinstance(status, int) and not isinstance(status, bool)
     if type(problem) in refusal_problems and is_int and status in _REFUSAL_STATUSES:
         assert isinstance(problem, Problem), "registration admits only subclasses of Problem"
-        return problem_response(problem)
+        return problem
     reason = "unregistered class" if type(problem) not in refusal_problems else f"status {status!r}"
     log.error(
         "rule refusal answered as internal error",
@@ -312,7 +321,41 @@ def refusal_response(
             )
         ),
     )
-    return problem_response(problem_for(base, INTERNAL_ERROR))
+    return problem_for(base, INTERNAL_ERROR)
+
+
+def problem_of(
+    error: Exception,
+    *,
+    base: str,
+    locate: Callable[[str, str], tuple[str, str] | None] | None,
+    refusal_problems: tuple[type[BaseModel], ...],
+) -> Problem:
+    """The problem a mapped toolkit error is answered with, and the error record of a 500.
+
+    REST (``install_problem_handlers``) and MCP both call it (mcp-surface D-8), so a status, a
+    message and a log record never differ between the two.
+    """
+    if isinstance(error, errors.RuleRefusal):  # first: the 500 for a refusal is logged by its own
+        return refusal_problem(base, error, refusal_problems)
+    kind = kind_of(error)
+    assert kind is not None, "a handler is registered only for mapped errors"
+    if kind.status == HTTPStatus.INTERNAL_SERVER_ERROR:
+        # A stored value can be quoted by the error or its cause (D-11): no traceback then.
+        refusal = next(
+            (e for e in (error, error.__cause__) if isinstance(e, ValidationError)), None
+        )
+        context = LogContext(
+            step="answer-internal-error",
+            error_type=error_type(error),
+            error_detail=None if refusal is None else error_text(refusal),
+        )
+        log.error(
+            "internal error answered",
+            exc_info=error if refusal is None else None,
+            extra=log_extra(context),
+        )
+    return structured_problem(base, error, locate) or problem_for(base, kind, str(error))
 
 
 def marked(request: Request, response: Response) -> Response:
@@ -340,29 +383,9 @@ def install_problem_handlers(
         return marked(request, mapped_error(error))
 
     def mapped_error(error: Exception) -> Response:
-        if isinstance(
-            error, errors.RuleRefusal
-        ):  # first: the 500 for a refusal is logged by its own
-            return refusal_response(base, error, refusal_problems)
-        kind = kind_of(error)
-        assert kind is not None, "a handler is registered only for mapped errors"
-        if kind.status == HTTPStatus.INTERNAL_SERVER_ERROR:
-            # A stored value can be quoted by the error or its cause (D-11): no traceback then.
-            refusal = next(
-                (e for e in (error, error.__cause__) if isinstance(e, ValidationError)), None
-            )
-            context = LogContext(
-                step="answer-internal-error",
-                error_type=error_type(error),
-                error_detail=None if refusal is None else error_text(refusal),
-            )
-            log.error(
-                "internal error answered",
-                exc_info=error if refusal is None else None,
-                extra=log_extra(context),
-            )
-        structured = structured_problem(base, error, locate)
-        return problem_response(structured or problem_for(base, kind, str(error)))
+        return problem_response(
+            problem_of(error, base=base, locate=locate, refusal_problems=refusal_problems)
+        )
 
     async def invalid_body(request: Request, error: Exception) -> Response:
         assert isinstance(error, ValidationError)

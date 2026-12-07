@@ -124,6 +124,8 @@ HAND_WRITTEN = (
     # holds the Members above and the render's folder, what every module's generator shares
     # (class-hierarchy-parts D-2)
     "rdf_persistence_generation/extensions/pydantic_split.py:_Run",
+    # holds the argument and result classes of one MCP tool (mcp-surface D-6, DD-3)
+    "rdf_persistence/api/entrypoints/mcp_catalogue.py:ToolRow",
 )
 
 

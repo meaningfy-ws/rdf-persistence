@@ -172,6 +172,7 @@
   "delete_rules": "rdf_persistence.services.aggregate_validators",
   "expected_version": "rdf_persistence.entrypoints.negotiation",
   "generated_models": "rdf_persistence.services.mapper",
+  "install_mcp": "rdf_persistence.api.entrypoints.mcp_server",
   "install_service": "rdf_persistence.entrypoints.service",
   "iri_types": "rdf_persistence.schema.services.served_structure",
   "limited_body": "rdf_persistence.entrypoints.router",

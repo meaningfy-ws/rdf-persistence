@@ -106,6 +106,89 @@
       "title": "Add",
       "type": "object"
     },
+    "AggregatePage": {
+      "additionalProperties": false,
+      "description": "One page of the aggregates of a class, as the list tool answers it.",
+      "properties": {
+        "items": {
+          "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.",
+          "items": {
+            "$ref": "#/components/schemas/Any"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "The number of objects in the whole listing.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "total",
+        "limit",
+        "offset"
+      ],
+      "title": "AggregatePage",
+      "type": "object"
+    },
+    "AggregateRead": {
+      "additionalProperties": false,
+      "description": "One aggregate as a tool answers it, with its IRI, class, version, the actions the caller may take and its document.",
+      "properties": {
+        "allowed_actions": {
+          "description": "The actions the caller may take on the aggregate, in the order read, modify, delete, administer.",
+          "items": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "type": "array"
+        },
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "document": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The aggregate's body as a JSON object, as its REST route takes and answers it."
+        },
+        "iri": {
+          "description": "The IRI of the aggregate.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The current version of the aggregate.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "iri",
+        "class_name",
+        "version",
+        "document"
+      ],
+      "title": "AggregateRead",
+      "type": "object"
+    },
     "AssigneesRequest": {
       "additionalProperties": false,
       "description": "The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused.",
@@ -310,6 +393,66 @@
       "title": "BodyMediaType",
       "type": "string"
     },
+    "ClassArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that describes one served class.",
+      "properties": {
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_name"
+      ],
+      "title": "ClassArguments",
+      "type": "object"
+    },
+    "ClassDescription": {
+      "additionalProperties": false,
+      "description": "What a served class is, as the describe tool answers it: its description, whether it is writable, its workflow states and its body's JSON Schema.",
+      "properties": {
+        "body_schema": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The JSON Schema of the class's body, as a JSON object."
+        },
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the served class is for, as its schema describes it.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "workflow_states": {
+          "description": "The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow's identifier, a slash and its name.",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "writable": {
+          "description": "Whether the caller's surface may create, replace or delete aggregates of the class.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "class_name",
+        "writable",
+        "body_schema"
+      ],
+      "title": "ClassDescription",
+      "type": "object"
+    },
     "CollectionPage": {
       "additionalProperties": false,
       "description": "One page of the collections that hold an aggregate, by name or by rule, and that the caller may read, and the number of holding collections left out because the caller may not read them.",
@@ -502,6 +645,85 @@
       "title": "CommentRequest",
       "type": "object"
     },
+    "CreateArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that creates an aggregate.",
+      "properties": {
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "document": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The aggregate's body as a JSON object, as its REST route takes and answers it."
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "class_name",
+        "document"
+      ],
+      "title": "CreateArguments",
+      "type": "object"
+    },
+    "DeleteArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that deletes an aggregate at the version the caller read.",
+      "properties": {
+        "iri": {
+          "description": "The IRI of the aggregate to delete.",
+          "format": "uri",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version the caller read, which the delete expects.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "iri",
+        "version"
+      ],
+      "title": "DeleteArguments",
+      "type": "object"
+    },
+    "Deleted": {
+      "additionalProperties": false,
+      "description": "The answer of the tool that deleted an aggregate.",
+      "properties": {
+        "iri": {
+          "description": "The IRI of the aggregate that was deleted.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "iri"
+      ],
+      "title": "Deleted",
+      "type": "object"
+    },
     "Generation": {
       "additionalProperties": false,
       "description": "The generation of one version of an entity by an activity.",
@@ -658,6 +880,86 @@
       "title": "LabelUpdate",
       "type": "object"
     },
+    "ListArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that lists the aggregates of one class of a tenant.",
+      "properties": {
+        "class_name": {
+          "description": "The name of the schema class.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "query": {
+          "description": "The name and value pairs that filter, sort or search the listing, as the REST query takes them.",
+          "items": {
+            "$ref": "#/components/schemas/QueryParameter"
+          },
+          "type": "array"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "class_name"
+      ],
+      "title": "ListArguments",
+      "type": "object"
+    },
+    "LookupArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that looks aggregates up by their label.",
+      "properties": {
+        "class_names": {
+          "description": "The names of the served classes the lookup is limited to; absent means all.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The text to find in the labels of the aggregates.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "text"
+      ],
+      "title": "LookupArguments",
+      "type": "object"
+    },
     "LookupItem": {
       "additionalProperties": false,
       "description": "One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the path, and its label as the label rule shows it (none when it has no label value).",
@@ -776,6 +1078,46 @@
       ],
       "title": "Motivation",
       "type": "string"
+    },
+    "MoveArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that moves an aggregate along its workflow.",
+      "properties": {
+        "comment": {
+          "description": "A comment posted with the move; blank is none.",
+          "type": "string"
+        },
+        "iri": {
+          "description": "The IRI of the aggregate to move.",
+          "format": "uri",
+          "type": "string"
+        },
+        "target_state": {
+          "description": "The name of the state the aggregate moves to.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version the caller read, which the move expects.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "iri",
+        "version",
+        "target_state"
+      ],
+      "title": "MoveArguments",
+      "type": "object"
     },
     "PostComment": {
       "additionalProperties": false,
@@ -1095,6 +1437,42 @@
       "title": "ProblemSlug",
       "type": "string"
     },
+    "ProtectedResourceMetadata": {
+      "additionalProperties": false,
+      "description": "The RFC 9728 document that tells an MCP client which issuers give tokens for the endpoint.",
+      "properties": {
+        "authorization_servers": {
+          "description": "The issuers a client gets tokens from.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bearer_methods_supported": {
+          "description": "The ways the endpoint takes a bearer token, such as `header`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resource": {
+          "description": "The canonical URI of the MCP endpoint, the audience its tokens name.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource",
+        "authorization_servers"
+      ],
+      "title": "ProtectedResourceMetadata",
+      "type": "object"
+    },
     "Provenanced": {
       "additionalProperties": false,
       "description": "A mixin for entities whose derivation, generating activity and attribution are recorded.",
@@ -1128,6 +1506,55 @@
         }
       },
       "title": "Provenanced",
+      "type": "object"
+    },
+    "QueryParameter": {
+      "additionalProperties": false,
+      "description": "One name and value pair of the query of a listing.",
+      "properties": {
+        "name": {
+          "description": "The name of the query parameter.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value of the query parameter, as text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "QueryParameter",
+      "type": "object"
+    },
+    "ReadArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that reads one aggregate.",
+      "properties": {
+        "iri": {
+          "description": "The IRI of the aggregate to read.",
+          "format": "uri",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "iri"
+      ],
+      "title": "ReadArguments",
       "type": "object"
     },
     "ReferrerPage": {
@@ -1284,6 +1711,41 @@
       "title": "Replace",
       "type": "object"
     },
+    "ReplaceArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that replaces an aggregate at the version the caller read.",
+      "properties": {
+        "document": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The aggregate's body as a JSON object, as its REST route takes and answers it."
+        },
+        "iri": {
+          "description": "The IRI of the aggregate to replace.",
+          "format": "uri",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The tenant's id, as in a REST path.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version the caller read, which the replace expects.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "iri",
+        "version",
+        "document"
+      ],
+      "title": "ReplaceArguments",
+      "type": "object"
+    },
     "SearchPage": {
       "additionalProperties": false,
       "description": "The aggregates a search found, best match first; it counts nothing.",
@@ -1394,6 +1856,30 @@
         "label"
       ],
       "title": "TenantCreate",
+      "type": "object"
+    },
+    "TenantPageArguments": {
+      "additionalProperties": false,
+      "description": "The arguments of the tool that lists the tenants the caller may see.",
+      "properties": {
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "title": "TenantPageArguments",
       "type": "object"
     },
     "ThreadPage": {

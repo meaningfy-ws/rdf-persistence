@@ -11,6 +11,7 @@ from rdf_persistence.access.adapters.generated.settings.rp_access_settings impor
     JwksSettings,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
+    McpSettings,
     SseSettings,
     ToolkitSettings,
 )
@@ -73,6 +74,15 @@ OLD_DEFAULTS = {
         "max_document_nodes": 10_000,
         "max_manifest_bytes": 64 * 1024,
     },
+    "mcp": {  # no replaced code: mcp-surface's own defaults, the surface off until set (D-7)
+        "path": "/mcp",
+        "resource": None,
+        "authorization_servers": None,
+        "agent": None,
+        "allow_writes": False,
+        "allow_deletes": False,
+        "max_page": 50,
+    },
 }
 GROUPS = {
     "http": HttpSettings,
@@ -81,6 +91,7 @@ GROUPS = {
     "events": EventSettings,
     "sse": SseSettings,
     "limits": LimitSettings,
+    "mcp": McpSettings,
 }
 
 
@@ -101,7 +112,7 @@ def test_a_group_built_alone_has_the_defaults_of_the_group_inside_the_toolkit(gr
 
 
 def test_two_default_toolkits_share_no_group_and_no_list() -> None:
-    """Invariant: each ``ToolkitSettings()`` builds six new groups, and each algorithm list is its own."""
+    """Invariant: each ``ToolkitSettings()`` builds seven new groups, and each algorithm list is its own."""
     first, second = ToolkitSettings(), ToolkitSettings()
     for group in GROUPS:
         assert getattr(first, group) is not getattr(second, group), f"{group} is shared"

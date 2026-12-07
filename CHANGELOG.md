@@ -45,6 +45,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   its meaning. They are not filters, and full documents do not carry them (DEC-4).
 - The OpenAPI document declares equality filter parameters as repeatable, the four sort keys and
   the two optional summary properties.
+- **An MCP surface for a user's assistant** (`mcp-surface`, stage 1). `install_mcp(app, kit,
+  verifier=…)`, with the optional extra `rdf-persistence[mcp]`, serves the kit's schema over MCP
+  at `settings.mcp.path`. The endpoint is an OAuth resource server of its own: a call needs a
+  bearer token for `settings.mcp.resource`, and a call without one is answered 401 with the RFC
+  9728 metadata address, which is served without a token. Every call acts through an agent, the
+  token's `act` agent or `settings.mcp.agent`, whose ceiling the policy file must hold; start-up
+  refuses the HTTP API's own verifier. This stage serves the `read_aggregate` tool, checked as the
+  REST read is; a refused call carries REST's problem. New settings group `mcp`;
+  `JwksTokenVerifier.audience`; `AccessPolicy.names_agent`.
 
 ### Changed
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's

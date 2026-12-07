@@ -290,6 +290,10 @@ LAYOUT: tuple[Move, ...] = (
             "file_routes",  # split-the-api-kit D-7
             "file_openapi",  # split-the-api-kit D-7 (its fallback: file_routes was over 300)
             "tenant_dump_routes",  # split-the-api-kit D-7
+            "mcp_edge",  # mcp-surface D-4
+            "mcp_catalogue",  # mcp-surface D-6
+            "mcp_calls",  # mcp-surface D-5
+            "mcp_server",  # mcp-surface D-7
         ),
     ),
 )

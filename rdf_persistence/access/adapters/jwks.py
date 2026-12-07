@@ -122,6 +122,11 @@ class JwksTokenVerifier(HttpAdapter):
     def iris(self) -> PrincipalIris:
         return self._iris
 
+    @property
+    def audience(self) -> str:
+        """The audience a token must name, as the verifier was built with it."""
+        return self._audience
+
     async def verify(self, token: str) -> VerifiedCaller:
         if not token:
             raise InvalidToken("the token is missing")

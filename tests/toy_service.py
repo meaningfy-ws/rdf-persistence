@@ -58,6 +58,8 @@ from tests.toy import (
 )
 
 BASE_URL = "http://test"
+MCP_ORIGIN = "https://toy.example"
+MCP_RESOURCE = f"{MCP_ORIGIN}/mcp"  # the audience of the MCP signer's tokens
 LIBRARIAN, READER, OUTSIDER = "librarian", "reader", "outsider"
 
 
@@ -252,6 +254,9 @@ class ToyService:
         publish_behaviour: bool = True,
     ) -> None:
         self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
+        self.mcp_signer = TokenSigner(
+            key=shared_key() if signing_key is None else signing_key, audience=MCP_RESOURCE
+        )
         self.store = store or FakeStore()
         self.files = files or FakeFileStore()
         self.mount = mount
@@ -312,6 +317,21 @@ class ToyService:
     def bearer(self, sub: str, *global_roles: str) -> dict[str, str]:
         """The ``Authorization`` header of a caller with ``sub`` and the given global roles."""
         return {"Authorization": f"Bearer {self.signer.issue(sub=sub, roles=list(global_roles))}"}
+
+    def mcp_bearer(self, sub: str, act: str | None = None) -> dict[str, str]:
+        """The ``Authorization`` header of a caller of the MCP endpoint (its own audience); ``act`` names the agent."""
+        extra = None if act is None else {"act": {"sub": act}}
+        return {"Authorization": f"Bearer {self.mcp_signer.issue(sub=sub, extra=extra)}"}
+
+    def mcp_verifier(self) -> JwksTokenVerifier:
+        """A verifier for the MCP endpoint's audience, minting principals as the REST one does."""
+        return JwksTokenVerifier(
+            ISSUER,
+            self.mcp_signer.audience,
+            self.mcp_signer.roles_claim,
+            transport=self.mcp_signer.transport,
+            iris=DEFAULT_IRIS,
+        )
 
 
 def assert_problem(

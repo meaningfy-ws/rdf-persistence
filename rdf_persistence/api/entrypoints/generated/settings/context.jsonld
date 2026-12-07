@@ -120,6 +120,35 @@
       "max_roots": {
          "@id": "max_roots"
       },
+      "mcp": {
+         "@type": "@id",
+         "@id": "mcp"
+      },
+      "agent": {
+         "@type": "@id",
+         "@id": "agent"
+      },
+      "allow_deletes": {
+         "@id": "allow_deletes"
+      },
+      "allow_writes": {
+         "@id": "allow_writes"
+      },
+      "authorization_servers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "authorization_servers"
+      },
+      "max_page": {
+         "@id": "max_page"
+      },
+      "path": {
+         "@id": "path"
+      },
+      "resource": {
+         "@type": "@id",
+         "@id": "resource"
+      },
       "rp.message.limit": {
          "@id": "messageLimit"
       },
@@ -231,6 +260,9 @@
       },
       "LogContext": {
          "@id": "LogContext"
+      },
+      "McpSettings": {
+         "@id": "McpSettings"
       },
       "SseSettings": {
          "@id": "SseSettings"

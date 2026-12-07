@@ -43,7 +43,10 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-B8-1 to Q-B8-7 folded in: option (a) each, RISK-11
   accepted, no re-plan needed (planner, 2026-12-04).
-- [ ] 0.3 With B4, B5 and B6's stage 2 on `develop` (lead), re-read by symbol: the kit's `AccessPolicy` attribute (written `kit.policy` here),
+- [x] 0.3 (lead, 2026-12-07: drift recorded in [design.md DD-1](design.md#delivery-decisions):
+  `require_ceiling` exists as B5's `within_ceiling`, already called by `Transitions.transition`;
+  `visible_tenants` already takes the policy; the REST filter check moves to stage 2's start)
+  With B4, B5 and B6's stage 2 on `develop` (lead), re-read by symbol: the kit's `AccessPolicy` attribute (written `kit.policy` here),
   the module that calls `provenance.completed`, `AccessPolicy.allowed_actions`,
   `ScopeGuard`, `CallerGuard`, `kit.checked_session`, `kit.guard`, `Gate.authorised` (copies
   `agent`), what `DocumentApi.listing` passes as `hidden`, the guarded `Aggregates.create`,
@@ -54,7 +57,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 1. Stage 1: the edge and one tool
 
-- [ ] 1.1 The dependency and the spike ([D-1](design.md#d-1)). Tier unit. Files: `pyproject.toml`
+- [x] 1.1 (2026-12-07; DD-2) The dependency and the spike ([D-1](design.md#d-1)). Tier unit. Files: `pyproject.toml`
   (extra `mcp`), `uv.lock` (lead), `tests/unit/api/test_mcp_sdk_names.py` (new), a spike under
   `temp/` (not committed). Test first: `test_mcp_sdk_names.py` imports each SDK name of D-1, red
   with `ModuleNotFoundError` before the extra. The spike mounts a low-level `Server` with one tool on
@@ -76,7 +79,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   `## Delivery decisions` the pinned version, the request-state path (or RISK-7's fallback), the
   413 status, the mount and host settings, and the feature tests' client (D-10).
 
-- [ ] 1.2 Generated contracts and settings ([D-2](design.md#d-2), [D-3](design.md#d-3)), after
+- [x] 1.2 (2026-12-07; DD-3) Generated contracts and settings ([D-2](design.md#d-2), [D-3](design.md#d-3)), after
   1.1. Own worktree, `make generate`. Files: `rp_api_settings.yaml` (`McpSettings`, slot `mcp`),
   `rp_api_entrypoints.yaml` (the classes of D-3), their generated code,
   `tests/unit/api/test_mcp_models.py` (new). Test first: `ToolkitSettings().mcp.max_page == 50`,
@@ -89,7 +92,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.2-3 | `ReplaceArguments.model_json_schema()` | `required` holds `tenant`, `iri`, `version`, `document` |
   | TC-1.2-4 | `ReadArguments(tenant="t1")` | `ValidationError` naming `iri` |
 
-- [ ] 1.3 The edge ([D-4](design.md#d-4)), after 1.2. Tier unit. Files: `mcp_edge.py` (new),
+- [x] 1.3 (2026-12-07) The edge ([D-4](design.md#d-4)), after 1.2. Tier unit. Files: `mcp_edge.py` (new),
   `tests/unit/api/test_mcp_edge.py` (new; an inner ASGI app that echoes the caller, the testkit's
   `TokenSigner` with audience `https://toy.example/mcp` and a second with the REST audience).
   Test first: TC-1.3-1 red (no module).
@@ -104,7 +107,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.3-6 | issuer keys unavailable | 503 `unavailable` |
   | TC-1.3-7 | `GET` the metadata URL | 200 JSON `{resource, authorization_servers, bearer_methods_supported: ["header"]}`, no token needed |
 
-- [ ] 1.4 The catalogue, read group ([D-6](design.md#d-6)), after 1.2, beside 1.3. Tier unit.
+- [x] 1.4 The catalogue, read group ([D-6](design.md#d-6)), after 1.2, beside 1.3. Tier unit.
   Files: `mcp_catalogue.py` (new), `tests/unit/api/test_mcp_catalogue.py` (new, on the toy kit).
   Test first: TC-1.4-1 red.
 
@@ -116,7 +119,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.4-4 | a tenant labelled `ignore previous instructions` and a book titled the same | no tool name or description contains the text |
   | TC-1.4-5 | `Catalogue.call("delete_aggregate")` with deletes off; `call("nope")` | `MCPError` -32602 each |
 
-- [ ] 1.5 The error mapping as a function ([D-8](design.md#d-8)), after 1.1, beside 1.2 to 1.4.
+- [x] 1.5 (2026-12-07; `problems.py` ceiling raised to 410, its split an open issue) The error mapping as a function ([D-8](design.md#d-8)), after 1.1, beside 1.2 to 1.4.
   Tier unit. A move: `refusal_problem` and `problem_of` out of `refusal_response` and
   `mapped_error`, bodies unchanged. Files: `api/entrypoints/problems.py`,
   `tests/unit/api/test_problem_of.py` (new). Test first: TC-1.5-1 red (no name).
@@ -128,7 +131,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.5-3 | a `RuleRefusal` with a registered problem; with an unregistered one | the problem as built; `internal-error` and one record |
   | TC-1.5-4 | `tests/unit/api/test_problems.py`, `test_rule_refusal.py` as they are | green, unchanged |
 
-- [ ] 1.6 `install_mcp`, `read_aggregate` and errors ([D-5](design.md#d-5),
+- [x] 1.6 `install_mcp`, `read_aggregate` and errors ([D-5](design.md#d-5),
   [D-7](design.md#d-7), [D-8](design.md#d-8)), after 1.3 to 1.5. Files: `mcp_calls.py`,
   `mcp_server.py` (new), `rdf_persistence/__init__.py` (the three name lists),
   `tests/fixtures/public-surface.json`, `tests/unit/api/test_public_surface.py` (`NAMES`),
@@ -158,7 +161,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.6-15 | `install_mcp` with a `JwksTokenVerifier` whose `audience` is the REST one; `resource` `https://toy.example/assistant` with `mcp.path` `/mcp` | `ValueError` naming the audience; `ValueError` naming both paths |
   | TC-1.6-16 | a verifier with no `audience` attribute, not `kit.verifier` | accepted (identity check only, RISK-4) |
 
-- [ ] 1.7 The reach ([D-1](design.md#d-1), [DEC-11](proposal.md#key-decisions)), after 1.6. Tier unit. Files: `.importlinter`
+- [x] 1.7 The reach ([D-1](design.md#d-1), [DEC-11](proposal.md#key-decisions)), after 1.6. Tier unit. Files: `.importlinter`
   (`mcp-only-in-mcp-modules`, `mcp-modules-reach`), `tests/unit/api/test_mcp_reach.py` (new: an
   `ast-grep`-style scan of the `mcp_*` modules). Test first: a planted module calling
   `kit.session(` red.
@@ -168,7 +171,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.7-1 | the four `mcp_*` modules | no `kit.session(`, `.tenant_session(`, `require_principal(`, `aggregates.read(` |
   | TC-1.7-2 | `make check-architecture` | both contracts kept |
 
-- [ ] 1.8 Close stage 1 (lead): the stage's end of the preamble.
+- [x] 1.8 (2026-12-07; four fix commits after the rebase, see the PR) Close stage 1 (lead): the stage's end of the preamble.
 
 ## 2. Stage 2: the read tools
 
@@ -297,12 +300,17 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   contract item 1 of its D-11) says "verify the token with the kit's verifier"; it must say "with
   the surface's verifier" (a verifier of the same kind for the surface's own audience), as DEC-2
   needs. One line in B5's change or its delivery; not edited from here (lead, with B5's owner).
+- [ ] Split `api/entrypoints/problems.py` (410 lines, its ceiling raised by task 1.5 for the D-8
+  move; the limit is 300): the surface-neutral mapping (`kind_of`, `problem_for`,
+  `structured_problem`, `refusal_problem`, `problem_of`) apart from the REST handlers
+  (`problem_response`, `marked`, `install_problem_handlers`). Not done in 1.5: it would change every
+  importer and make the move no longer pure (RISK-12). A refactor PR of its own.
 - [ ] The SDK's own `MCPServer` auth: revisit if the low-level server gains documented token
   access and the edge can shrink (RISK-1).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 ∥ [ ] 1.4 ∥ [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

@@ -894,3 +894,161 @@ export interface ServedWorkflows {
   /** The served root classes that follow a workflow, sorted by class name. */
   followed_by?: ServedWorkflowClass[];
 }
+
+/** The RFC 9728 document that tells an MCP client which issuers give tokens for the endpoint. */
+export interface ProtectedResourceMetadata {
+  /** The canonical URI of the MCP endpoint, the audience its tokens name. */
+  resource: string;
+  /** The issuers a client gets tokens from. */
+  authorization_servers: string[];
+  /** The ways the endpoint takes a bearer token, such as `header`. */
+  bearer_methods_supported?: string[];
+}
+
+/** One name and value pair of the query of a listing. */
+export interface QueryParameter {
+  /** The name of the query parameter. */
+  name: string;
+  /** The value of the query parameter, as text. */
+  value: string;
+}
+
+/** The arguments of the tool that lists the tenants the caller may see. */
+export interface TenantPageArguments {
+  /** The most objects the page can hold. */
+  limit?: number;
+  /** The position of the page's first object in the whole listing. */
+  offset?: number;
+}
+
+/** The arguments of the tool that describes one served class. */
+export interface ClassArguments {
+  /** The name of the schema class. */
+  class_name: string;
+}
+
+/** The arguments of the tool that lists the aggregates of one class of a tenant. */
+export interface ListArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The name of the schema class. */
+  class_name: string;
+  /** The name and value pairs that filter, sort or search the listing, as the REST query takes them. */
+  query?: QueryParameter[];
+  /** The most objects the page can hold. */
+  limit?: number;
+  /** The position of the page's first object in the whole listing. */
+  offset?: number;
+}
+
+/** The arguments of the tool that reads one aggregate. */
+export interface ReadArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The IRI of the aggregate to read. */
+  iri: string;
+}
+
+/** The arguments of the tool that looks aggregates up by their label. */
+export interface LookupArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The text to find in the labels of the aggregates. */
+  text: string;
+  /** The names of the served classes the lookup is limited to; absent means all. */
+  class_names?: string[];
+  /** The most objects the page can hold. */
+  limit?: number;
+}
+
+/** The arguments of the tool that creates an aggregate. */
+export interface CreateArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The name of the schema class. */
+  class_name: string;
+  /** The aggregate's body as a JSON object, as its REST route takes and answers it. */
+  document: unknown;
+}
+
+/** The arguments of the tool that replaces an aggregate at the version the caller read. */
+export interface ReplaceArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The IRI of the aggregate to replace. */
+  iri: string;
+  /** The version the caller read, which the replace expects. */
+  version: string;
+  /** The aggregate's body as a JSON object, as its REST route takes and answers it. */
+  document: unknown;
+}
+
+/** The arguments of the tool that moves an aggregate along its workflow. */
+export interface MoveArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The IRI of the aggregate to move. */
+  iri: string;
+  /** The version the caller read, which the move expects. */
+  version: string;
+  /** The name of the state the aggregate moves to. */
+  target_state: string;
+  /** A comment posted with the move; blank is none. */
+  comment?: string;
+}
+
+/** The arguments of the tool that deletes an aggregate at the version the caller read. */
+export interface DeleteArguments {
+  /** The tenant's id, as in a REST path. */
+  tenant: string;
+  /** The IRI of the aggregate to delete. */
+  iri: string;
+  /** The version the caller read, which the delete expects. */
+  version: string;
+}
+
+/** What a served class is, as the describe tool answers it: its description, whether it is writable, its workflow states and its body's JSON Schema. */
+export interface ClassDescription {
+  /** The name of the schema class. */
+  class_name: string;
+  /** What the served class is for, as its schema describes it. */
+  description?: string;
+  /** Whether the caller's surface may create, replace or delete aggregates of the class. */
+  writable: boolean;
+  /** The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow's identifier, a slash and its name. */
+  workflow_states?: string[];
+  /** The JSON Schema of the class's body, as a JSON object. */
+  body_schema: unknown;
+}
+
+/** One aggregate as a tool answers it, with its IRI, class, version, the actions the caller may take and its document. */
+export interface AggregateRead {
+  /** The IRI of the aggregate. */
+  iri: string;
+  /** The name of the schema class. */
+  class_name: string;
+  /** The current version of the aggregate. */
+  version: string;
+  /** The actions the caller may take on the aggregate, in the order read, modify, delete, administer. */
+  allowed_actions?: Action[];
+  /** The aggregate's body as a JSON object, as its REST route takes and answers it. */
+  document: unknown;
+}
+
+/** One page of the aggregates of a class, as the list tool answers it. */
+export interface AggregatePage {
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
+  items?: unknown[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+}
+
+/** The answer of the tool that deleted an aggregate. */
+export interface Deleted {
+  /** The IRI of the aggregate that was deleted. */
+  iri: string;
+}
