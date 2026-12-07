@@ -300,7 +300,10 @@ at `:275`. The route module is `thread_routes.py`, whose rebuilt answer (`:124-1
 place that builds `Comment` by name. #741 now refuses a toolkit-filled value in a create or replace
 body, and #785 a slot the node's class lacks; neither reads `CommentRequest`, but E5 and the
 `fields` check must agree with #785's rule when an extension's slot reaches a JSON-LD body.
-Whoever takes stage 3 from the pool re-reads these lines first.
+GitNexus at the stage 1 index rates `specificity.most_specific` **CRITICAL** (9 direct callers,
+52 dependents, 14 flows: the document read, create and replace, framing, listings, the relay):
+D-9's change to it goes to the developer before its brief. Whoever takes stage 3 from the pool
+re-reads these lines first.
 
 ### D-10
 
