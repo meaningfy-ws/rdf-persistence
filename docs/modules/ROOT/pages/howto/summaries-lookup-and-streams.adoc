@@ -1,11 +1,11 @@
 = List summaries, look up by text and stream a listing
-:description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text; and how a service reads aggregates by slot value with kit.aggregates_with.
+:description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text and searches them by words; and how a service reads aggregates by slot value with kit.aggregates_with.
 :page-quadrant: how-to
 :page-checked: 2026-12-07
 
 _How do I fill a picker or a table without reading whole aggregates? How do I read 25 aggregates I
 know the IRIs of in one call? How do I read every match of a listing? How do I find an aggregate by
-its label when I do not know its type?_
+its label when I do not know its type? How do I find aggregates by words anywhere in their text?_
 
 This guide uses the toy library: `books`, `pamphlets` and `terms` served under
 `/libraries/{t}`. Every call needs `read` on the tenant, as any listing does
@@ -23,6 +23,7 @@ aggregates].
 |page after page, of summaries or full bodies, without `offset` |`GET …/books?fields=&cursor=…` or `GET …/books?cursor=…` (<<cursor>>)
 |every match in one answer |`GET …/books` with `Accept: application/x-ndjson` (<<stream>>)
 |aggregates of any type whose label holds a text |`GET …/rp-lookup?text=…` (<<lookup>>)
+|aggregates of any type holding some words anywhere in their text |`GET …/rp-search?text=…` (<<search>>)
 |aggregates of a class by slot value, in your service's code |`kit.aggregates_with` (<<by-slot>>)
 |===
 
@@ -165,6 +166,113 @@ and its `label`, by the same rule as a summary. The answer is JSON only (406 for
 `total`, and leaves out without counting what the caller may not read. Comments are never
 answered.
 
+[#search]
+== Search by words in text
+
+Lookup and search answer different questions, and neither replaces the other:
+
+* *Lookup* fills a picker. The user types the start of a label, or pastes an IRI, and picks one
+  aggregate. The text is matched as one string.
+* *Search* finds aggregates by words that may sit anywhere in their text, in any order: in a
+  label, a description, a definition. It never matches an IRI.
+
+=== Mark the slots a search reads
+
+A search of a class reads its lookup slots (its label slots and the slots it marks `rp_lookup`),
+then the slots it marks `rp_search`. Mark a text or language-string slot `rp_search: true`, on the
+slot or in a class's `slot_usage`; a subclass inherits the mark:
+
+[source,yaml]
+----
+classes:
+  Book:
+    mixins: [AggregateRoot, Described, Tracked, UnderWorkflow]
+    slot_usage:
+      description:
+        annotations:
+          rp_search: true
+----
+
+A book's description is then searched but not looked up. A pamphlet marks its `description`
+`rp_lookup`, so a search reads it too, without an `rp_search` mark. Generation refuses an
+`rp_search` mark on the identifier, an owned part, a slot the listing does not take, or a slot
+that is neither text nor a language string (xref:architecture/generation.adoc[the annotations]).
+
+=== Call `rp-search`
+
+Say the tenant holds a book "Dune" described as "The desert planet Arrakis", a book "Desert Planet"
+with no description, and a pamphlet "Planets" described as "a desert guide":
+
+[source,http]
+----
+GET /libraries/{t}/rp-search?text=desert%20planet&type=books&type=pamphlets&limit=10
+----
+
+[source,json]
+----
+{"items": [{"iri": "https://…/books/9c01…", "type": "Book", "rp_path": "books", "id": "9c01…", "label": "Desert Planet"},
+           {"iri": "https://…/books/3f2a…", "type": "Book", "rp_path": "books", "id": "3f2a…", "label": "Dune"},
+           {"iri": "https://…/pamphlets/77b0…", "type": "Pamphlet", "rp_path": "pamphlets", "id": "77b0…", "label": "Planets"}]}
+----
+
+A lookup of the same text finds "Desert Planet" only, the one label that holds the whole string.
+
+[cols="1,4",options="header"]
+|===
+|Parameter |Meaning
+|`text` |Required, once, 1 to 200 characters, at most 8 distinct words.
+|`type` |An `rp_path` to search in, with its subclasses; may be repeated. Absent: every served path.
+A path the service does not serve answers 400 naming it.
+|`lang` |A language tag, such as `en` or `en-GB`: only values in that language, in one of its
+sub-tags, or with no language are read. Absent: every value.
+|`limit` |The most items, 1 to 200, 20 by default.
+|`offset` |The matches to skip, 0 by default; `offset + limit` is at most 1,000.
+|===
+
+What matches:
+
+* The text is split on white space into words; a word given twice, ignoring case, counts once.
+* An aggregate matches when it holds every word, ignoring case, somewhere in its search slots: the
+  words may sit in one value or in several. A word is plain text found inside a value, so `planet`
+  matches "Planets", and characters such as `.` or `*` stand only for themselves.
+* With `lang=en`, a term defined as "arid land" in English and "trockenes Land" in German is found
+  by `text=land` but not by `text=trockenes`; `lang=de` finds it by `trockenes`.
+* A slot the caller may not read is not searched, and an aggregate the caller may not read is left
+  out.
+
+Best first: the aggregates whose label slots alone hold every word, then the others. Within each,
+the items go by their lowest label, then by IRI. In the example, "Desert Planet" holds both words
+in its label; "Dune" and "Planets" hold one or both outside it, so they follow in label order.
+Each item holds the summary keys and its `label`, as a lookup's. The answer is a `SearchPage`,
+JSON only (406 otherwise).
+
+=== Page through the matches
+
+A page that is not the last carries `next_offset`. Send it back as `offset`, with the same `text`,
+`type` and `lang`, for the next page:
+
+[source,http]
+----
+GET /libraries/{t}/rp-search?text=desert%20planet&limit=10&offset=10
+----
+
+* Paging reaches the first 1,000 matches only: `offset + limit` over 1,000 answers 400, and the
+  page that ends at 1,000 has no `next_offset`. To reach further, add words or narrow `type`.
+* There is no `total`. Aggregates the caller may not read are left out before the page is cut and
+  never counted, and the search reads one match past the page to know whether another follows,
+  not every match.
+* An aggregate deleted or relabelled between two reads of one request is left out or shows its new
+  label, so a page may hold fewer than `limit` items and still carry `next_offset`.
+
+In your own code, `kit.search(t, caller, text, types, lang=…, limit=…, offset=…)` answers the same
+`SearchPage`, with the same rules and the same refusals (`BadQuery`, `NotFound`, `Forbidden`).
+
+=== What a search costs
+
+There is no text index yet. Every word is a scan of the search slots of every aggregate in scope,
+so a search costs about what a lookup costs, once per word, and slows as the tenant grows. `type`
+narrows the scope; the 8-word limit caps the words.
+
 [#by-slot]
 == Read aggregates by slot value in a service
 
@@ -211,7 +319,8 @@ The catalogue's reads have two time targets (requirement "The reads meet their t
 stream of all 1,226 summaries of one class taking at most 1 s from the request to the last line.
 They are measured against the local store on a fixture of 1,226 aggregates of one class.
 
-* The lookup and summaries have no text index: a lookup reads every label and marked value in
-  scope, so it slows as the tenant grows. `type` narrows it.
+* The lookup, the search and summaries have no text index: a lookup reads every label and marked
+  value in scope, and a search does so once per word, so both slow as the tenant grows. `type`
+  narrows them.
 * Over HTTP a slot named `fields` or `cursor` cannot be filtered on, since the name is read as the
   parameter; `Session.find`, collection rules and `kit.aggregates_with` still filter on it.
