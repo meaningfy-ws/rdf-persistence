@@ -511,7 +511,7 @@ None. Q-22 and Q-B13-1 to Q-B13-4 answered, option (a) each, 2026-12-05 ([inputs
   (`problems.py` is develop's 410) and the CHANGELOG; the served golden refreshed. Search shares
   neither `plan_terms` nor the listing request. `route_assembly.py` came out at 302 lines (develop
   left it at 300), so lookup's and search's registration moved into `catalogue_assembly.py`'s
-  `add_catalogue_routes` (299 lines). `search_routes.py` was not the home: `catalogue_openapi.py`
+  `add_catalogue_routes`, leaving `route_assembly.py` at 299 lines. `search_routes.py` was not the home: `catalogue_openapi.py`
   imports it, and it importing `TenantOpenApi` closes a cycle. The perf guard's first median is
   95.0 ms; the probe's worst row is 578 ms at 12,260, so DEC-12's trigger does not fire
   (`evidence/search-timing.md`). `detect_changes`: HIGH, every flagged symbol inside the plan
