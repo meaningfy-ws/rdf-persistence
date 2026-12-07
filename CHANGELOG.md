@@ -12,6 +12,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [0.39.0] - 2026-12-07
 
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.39.0).
+
 ### Added
 - **An optional pointer from a dependent part to its whole** (#909). `rp-uml2linkml` converts an
   «own graph» composition with `0..1` on the whole's end into an optional pointer, and
