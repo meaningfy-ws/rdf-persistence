@@ -9,6 +9,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     lookup_media,
     lookup_parameters,
@@ -84,6 +85,7 @@ class TenantOpenApi:
             (*AUTHENTICATED, *BODY),
             need=need,
             request=body(ref(TenantCreate.__name__)),
+            description=notes.CREATOR_ROLES,
         )
 
     def read_root(self, need: Need) -> RouteDocs:
@@ -110,6 +112,7 @@ class TenantOpenApi:
             need=need,
             parameters=[EXPECTED_VERSION],
             request=body(self._root, documents=True),
+            description=notes.ROOT_REPLACE,
         )
 
     def delete(self, need: Need) -> RouteDocs:
@@ -167,6 +170,7 @@ class TenantOpenApi:
             (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
             need=need,
             parameters=lookup_parameters(),
+            description=notes.LOOKUP_ANSWER,
         )
 
     def search(self) -> RouteDocs:
@@ -182,7 +186,9 @@ class TenantOpenApi:
 
     def transactions(self, need: Need) -> RouteDocs:
         """Several aggregates written in one transaction, all or none (PD-14)."""
-        written = success(media(ref(WriteBatchResult.__name__), JSON))
+        written = success(
+            media(ref(WriteBatchResult.__name__), JSON), description=notes.TRANSACTION_ANSWER
+        )
         kinds = [
             *AUTHENTICATED,
             *IN_A_TENANT,
@@ -201,6 +207,7 @@ class TenantOpenApi:
             kinds,
             need=need,
             request=body(ref(WriteBatch.__name__)),
+            description=notes.ALL_OR_NOTHING,
             indexed=True,
         )
 
@@ -221,7 +228,7 @@ class TenantOpenApi:
             (HTTPStatus.OK, archive),
             (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT),
             need=need,
-            description="A tenant being deleted is a conflict and nothing is sent.",
+            description=f"A tenant being deleted is a conflict and nothing is sent. {notes.DUMP_DECLINE}",
         )
 
     def restore(self, need: Need) -> RouteDocs:
@@ -240,7 +247,8 @@ class TenantOpenApi:
             request=RequestBody(required=True, content=media(ARCHIVE, GZIP)),
             description=(
                 "The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; "
-                "a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes."
+                "a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes. "
+                + notes.RESTORER_ROLES
             ),
         )
 

@@ -216,7 +216,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   | TC-2.2c | two roots, same path and method, different `Needs:` | raises naming both |
   | TC-2.2e | `DELETE …/{aggregate_id}`, `cascade` sentence on some roots | two rows, the plain one first |
   | TC-2.2f | tags `shelves` and `study-shelves` | `study-shelves` paths become `{rp_path}` whole, never `study-{rp_path}` |
-  | TC-2.2g | the untagged `/context.jsonld` | one row, path unchanged, `Needs: nothing.` |
+  | TC-2.2g | the untagged `/context.jsonld` | one row, path gets `{prefix}` only (no tenant segment), `Needs: nothing.` |
   | TC-2.2d | the golden | the tenant segment shown as `{tenant_segment}`; `/openapi.json` last row |
 
 - [ ] 2.3 `for-agents.adoc` (docs; [D-8](design.md#d-8)), top of the nav after "Common questions",

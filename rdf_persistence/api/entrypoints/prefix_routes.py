@@ -32,6 +32,8 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
     IN_A_TENANT,
+    PREFIX_DECLARE,
+    PREFIX_LIST,
     WRITES,
 )
 from rdf_persistence.api.entrypoints.route_docs import (
@@ -92,6 +94,7 @@ class PrefixOpenApi:
             (HTTPStatus.OK, listed),
             (*AUTHENTICATED, *IN_A_TENANT),
             need,
+            description=PREFIX_LIST,
         )
 
     def declare(self, need: Need) -> RouteDocs:
@@ -102,6 +105,7 @@ class PrefixOpenApi:
             (*WRITES, *BODY, *self._PREFIX_KINDS),
             need,
             request=body(ref(PrefixDeclarationBody.__name__)),
+            description=PREFIX_DECLARE,
         )
 
     def replace(self, need: Need) -> RouteDocs:
