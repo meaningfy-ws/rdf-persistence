@@ -175,7 +175,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 2. Stage 2: the read tools
 
-- [ ] 2.1 `list_tenants`, `describe_class` ([D-5](design.md#d-5)). Files: `mcp_calls.py`,
+- [x] 2.1 (2026-12-07; `tenancy.py` not widened, DD-1) `list_tenants`, `describe_class` ([D-5](design.md#d-5)). Files: `mcp_calls.py`,
   `tenancy/services/tenancy.py` (`visible_tenants`'s `rules` widened to `AccessRules |
   AccessPolicy`), `tests/unit/api/test_mcp_calls.py`, the feature file. Test first: TC-2.1-1 red.
 
@@ -200,7 +200,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-2.2-4 | an unknown slot in `query` | tool error `bad-query`, as REST |
   | TC-2.2-5 | caller who sees nothing of t1 | tool error `not-found` |
 
-- [ ] 2.3 `lookup` ([D-5](design.md#d-5)), after 2.2. Files: as 2.1. Test first: TC-2.3-1 red.
+- [x] 2.3 (2026-12-08; the catalogue's `lookup` row answers `LookupPage`, as `kit.lookup` does) `lookup` ([D-5](design.md#d-5)), after 2.2. Files: as 2.1. Test first: TC-2.3-1 red.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -208,7 +208,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-2.3-2 | `text` of 201 characters; `class_names: ["Nope"]` | tool error `bad-query` each |
   | TC-2.3-3 | token `act` naming an agent not in the policy | tool error `forbidden` |
 
-- [ ] 2.4 The how-to, read part ([D-11](design.md#d-11)), after 2.3. Files: `howto/mcp.adoc`
+- [x] 2.4 (2026-12-07; built beside 2.1, written from D-5 for the tools not yet in `CALLS`) The how-to, read part ([D-11](design.md#d-11)), after 2.3. Files: `howto/mcp.adoc`
   (new), `questions.adoc`, `howto/settings.adoc`, `howto/access.adoc`. Accept: `make check-docs`
   green (the checker); generic terms only.
 - [ ] 2.5 Close stage 2 (lead).
@@ -294,6 +294,9 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 - [ ] Per-class tools with per-class output schemas (DEC-5): if assistants choose classes badly
   through the generic tools.
 - [ ] OAuth scopes per tool group (DEC-2): if an identity provider needs them to limit consent.
+- [ ] A `search` tool over `kit.search` (B13 stage 2, merged during this stage, #968): every-word
+  search with a language and `next_offset`, which `lookup` does not give. Not in this PLAN; add a
+  read-group row and a call when a story needs it (R-0021).
 - [ ] Cascade delete over MCP (`delete_aggregate` takes no cascade, D-5): when a story needs it.
 - [ ] `require_principal` drops the agent: B5's open issue, unchanged here (DEC-11).
 - [ ] B5's how-to (`enforcement-in-the-core` D-10 `howto/enforce-access-on-a-new-surface.adoc`,
@@ -310,7 +313,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
