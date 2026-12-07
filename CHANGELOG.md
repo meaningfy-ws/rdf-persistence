@@ -54,8 +54,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - The served OpenAPI document gains the six operations and `TenantCreate.store`.
 - **`ServiceKit.write_all(checked, writes)`** (#759): the in-process write of `PlannedWrite` items
   in one transaction, running the write transformers, the aggregate validators and the caller's
-  access check as the routes do. It checks no permission per write beforehand and no "written
-  through the generic routes" class; the session's guard decides access.
+  access check as the routes do. A write to a class the service writes itself (a file class) is
+  refused with `InvalidBody` before anything is written. It checks no permission per write
+  beforehand: the session's guard decides access.
 - **A fixed sub-path wins over a class's `{id}` route** (#788): a consumer route added after
   `install_service` with a literal segment where a toolkit route of the same method has a
   parameter (`GET /{t}/books/workflow`) is moved ahead of the toolkit's routes at start-up.

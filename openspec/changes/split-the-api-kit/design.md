@@ -757,6 +757,16 @@ accept.
   The streaming `FileStore` port stays the todo. Rejected: keeping 100 MiB (about 850 MiB per
   upload), building the streaming port in this stage (it would delay B7 stage 2b and B11 stage 2).
 
+- **DD-27 (stage 5 check, the owner, 2026-12-07; after the checker's `fail` and the cold
+  reader):** both fixed in this stage, nothing else.
+  - The checker's unmet item: after F1, the CHANGELOG, `howto/access.adoc` and `howto/serve.adoc`
+    still said `write_all` does not check a service-written class. Corrected; with them the cold
+    reader's points on the same pages: where a background job's `checked` comes from and what a
+    `PlannedWrite` holds, `serve.adoc`'s "the toolkit serves no bytes", the 405 against 404 of a
+    declined file route, and whether restore also needs the creator's rights.
+  - The checker's disputed item: F6 and F7 had no test. Each gets one that fails if the body is
+    joined to its header again or the digest leaves the parsing thread.
+
 **Stage 5 review, the epic's full review set** (`L1: critical=0 warning=4 suggestion=3`; `L2:
 critical=0 warning=7`; `L3: critical=0 warning=0 suggestion=3`; `L4+L5: critical=0 warning=5
 suggestion=6`; run on `b8596ba58` before the rebase onto develop, while B11 stage 1 was not yet
