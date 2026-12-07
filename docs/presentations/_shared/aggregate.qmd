@@ -1,0 +1,42 @@
+## [How it saves · one unit]{.eyebrow} A record and its parts are saved together, as one named graph
+
+::: notes
+In domain-driven design this unit is an aggregate: the root record and the parts it owns, loaded and saved as a whole. The middleware mints the identifiers: the root under the tenant and its collection, parts under the root. A part with no identifier of its own is a blank node, given a stable identifier on save.
+:::
+
+[A book and its chapters live in one named graph and are always saved as a whole. Other records, such as a scan of the book, are linked by their web identifier, never copied in.]{.lede}
+
+::: flow
+::: {.card .yellow}
+[]{.icon-scan}
+**Scan**
+
+A stored file of the book, in a graph of its own. It links to book 42 by identifier.
+:::
+::: {.card .outline .w3}
+[]{.icon-boxes}
+**Graph of book 42, version 7**
+
+::: {.cards .c3}
+::: {.card .navy}
+**Book, the root**
+
+`…/books/42`
+:::
+::: card
+**Chapter 1**
+
+Owned: `…/42/parts/…`
+:::
+::: card
+**Chapter 2**
+
+Owned: `…/42/parts/…`
+:::
+:::
+:::
+:::
+
+::: banner
+**The graph carries the version stamp** that makes saves safe.
+:::

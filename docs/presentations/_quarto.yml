@@ -1,0 +1,22 @@
+project:
+  type: default
+  output-dir: ../build/slides
+
+lang: en-GB
+
+mermaid:
+  theme: neutral
+
+# HTML only: the brochure parts (cards, flows, pills) are HTML and CSS.
+# The PDF is printed from the HTML by `make slides`, so it looks the same.
+format:
+  revealjs:
+    theme: [default, icons.scss, theme.scss]
+    logo: assets/meaningfy-logo-navy.svg
+    width: 1600
+    height: 900
+    center: false
+    slide-number: true
+    transition: fade
+    hash-type: number
+    embed-resources: true
