@@ -699,3 +699,14 @@ Under the floor (not fixed in this stage):
   a non-toolkit error reaches it, and only the operator's log holds it.
 - L1 S2: `settings.mcp.resource` is not checked for quote or control characters before it enters
   the 401 header; it comes only from the operator's settings.
+
+### DD-6 Stage 2 start: the REST filters combine (lead, 2026-12-07, `develop` at `22de20d9a`)
+
+0.3's last check, run as a spike (probe under `temp/`, not kept): over REST on the toy service,
+`assigned_to=<rita>&workflow_status=review:in_review` answers exactly the books that meet both
+filters (the intersection of each filter alone), so S7 needs no new filter. The toy's review
+workflow has the states `draft`, `in_review`, `accepted`, not D-5's worked example's `open` and
+`approved`; a state is written in its compact form (`review:in_review`), as the document's
+`workflow_status` shows it. TC-2.2-1 reads "open" as `in_review`. Impact at stage start (worktree
+index): `served_class_of` LOW, `build_catalogue` LOW; `visible_tenants` not edited (DD-1), its one
+caller `tenant_routes.py:110`.
