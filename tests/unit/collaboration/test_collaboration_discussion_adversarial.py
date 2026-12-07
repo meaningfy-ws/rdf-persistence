@@ -70,6 +70,7 @@ from tests.toy import (
     shelf_iri,
     toy_mapper,
 )
+from tests.toy_copy import toy_ignore
 from tests.unit.collaboration.collaboration_data import (
     OA,
     RP,
@@ -1309,9 +1310,7 @@ RESERVED = [
 
 def reserved_problems(tmp_path: Path, module: str, old: str, new: str) -> list[str]:
     folder = tmp_path / "library"
-    shutil.copytree(
-        TOY_SCHEMA.parent, folder, ignore=shutil.ignore_patterns("__pycache__", "generated")
-    )
+    shutil.copytree(TOY_SCHEMA.parent, folder, ignore=toy_ignore("__pycache__", "generated"))
     text = (folder / module).read_text(encoding="utf-8")
     assert old in text, f"{old!r} is not in {module}"
     (folder / module).write_text(text.replace(old, new, 1), encoding="utf-8")

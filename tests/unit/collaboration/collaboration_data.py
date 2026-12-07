@@ -50,6 +50,7 @@ from tests.toy import (
     shelf_iri,
     toy_mapper,
 )
+from tests.toy_copy import toy_ignore
 
 OA = Namespace("http://www.w3.org/ns/oa#")
 RP = Namespace("https://meaningfy.ws/ns/rdf-persistence#")
@@ -245,9 +246,7 @@ async def go(who: Collaboration, session: Session, to: str, iri: str = B1, **mor
 
 def copy_schema(tmp_path: Path) -> Path:
     folder = tmp_path / "library"
-    shutil.copytree(
-        TOY_SCHEMA.parent, folder, ignore=shutil.ignore_patterns("__pycache__", "generated")
-    )
+    shutil.copytree(TOY_SCHEMA.parent, folder, ignore=toy_ignore("__pycache__", "generated"))
     return folder
 
 

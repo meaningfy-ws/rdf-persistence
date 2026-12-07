@@ -9,6 +9,7 @@ from pathlib import Path
 from types import ModuleType
 
 from rdf_persistence_generation.cli import main as generate
+from tests.toy_copy import toy_ignore
 
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 PACKAGE = "toy_e2e"
@@ -22,7 +23,7 @@ def generated_toy(tmp_path: Path) -> Iterator[ModuleType]:
     ``tmp_path`` is on ``sys.path`` and ``toy_e2e`` in ``sys.modules`` only inside the block.
     """
     folder = tmp_path / PACKAGE
-    shutil.copytree(TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated"))
+    shutil.copytree(TOY, folder, ignore=toy_ignore("__pycache__", "generated"))
     # every target and module names its package; --package overrides only a single target
     for text in [folder / "pyproject.toml", *folder.rglob("*.yaml")]:
         text.write_text(text.read_text().replace(TOY_PACKAGE, PACKAGE))

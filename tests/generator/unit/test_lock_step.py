@@ -10,6 +10,7 @@ from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.generated.rp_generation import SchemaLock
 from rdf_persistence_generation.lock_step import _write_draft
 from rdf_persistence_generation.manifest import MANIFEST_NAME
+from tests.toy_copy import toy_ignore
 
 from .golden import SCHEMA, TOY, Breaker
 from .lock_helpers import (
@@ -96,7 +97,7 @@ def toy(toy_copy: Path, break_toy: Breaker, capsys: pytest.CaptureFixture[str]) 
 def bootstrapped_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The toy generated once per session at version 1, with its lock written; never changed."""
     folder = tmp_path_factory.mktemp("bootstrapped") / "library"
-    shutil.copytree(TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated"))
+    shutil.copytree(TOY, folder, ignore=toy_ignore("__pycache__", "generated"))
     (folder / "migrations" / LOCK_NAME).unlink(missing_ok=True)
     assert main(["--project", str(folder / "pyproject.toml")]) == 0, "the toy must generate"
     return folder

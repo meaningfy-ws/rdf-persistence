@@ -32,6 +32,7 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit.tokens import ISSUER
 from rdf_persistence_generation.cli import main as generate
 from tests.import_contracts import Linted, lint_scratch
+from tests.toy_copy import toy_ignore
 from tests.toy_service import ToyService
 
 pytestmark = pytest.mark.spec(
@@ -316,7 +317,7 @@ def _snapshot(folder: Path) -> dict[str, bytes]:
 
 def _toy_copy(run: Run, package: str | None) -> None:
     folder = run.tmp / "library"
-    shutil.copytree(TOY, folder, ignore=shutil.ignore_patterns("__pycache__", "generated"))
+    shutil.copytree(TOY, folder, ignore=toy_ignore("__pycache__", "generated"))
     project = folder / "pyproject.toml"
     if package is not None:
         text = project.read_text(encoding="utf-8")
