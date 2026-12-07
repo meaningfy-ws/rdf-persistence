@@ -708,6 +708,44 @@ accept.
   - Review: this is the last stage, so the full review set runs once here (DD-4, P-0005): L1, L2
     and L3 single, L4+L5 one pass, then the checker.
 
+- **DD-24 (task 5.3, builder, accepted by the lead, 2026-12-07; D-7, the error matrix):**
+  - A dump of a tenant being deleted answers 404, not 409: the `tenant(ADMINISTER)` gate finds a
+    tenant that is not active "not visible" (`rp-access`'s refusal order) before `dump_tenant`
+    runs. 409 stays reachable only when the deletion starts after the gate; the operation lists
+    both. TC-5.3f and the error-matrix row "Dump of a tenant being deleted" read 404 from here.
+  - A defect of the library itself, fixed in the task: `tenant_dump.restore` opened the archive
+    with `gzip.GzipFile(fileobj=src)`, and a `SpooledTemporaryFile` reports mode `w+b`, so gzip
+    opened it for writing and a restore from the route's buffer failed with 500. The mode is now
+    `"rb"`; the route tests TC-5.3a and TC-5.3d cover it.
+  - `tenant_dump_routes` may not import `tenancy.services` (`toolkit-route-modules`): `store` is
+    passed to `restore_tenant` only when given, and the restore's response schema is built in
+    `tenant_openapi.py`.
+  - 5.4 is folded into 5.2 and 5.3 (DD-23): `test_route_modules_reach.py` picked up
+    `tenant_dump_routes` from `.importlinter` with no change; TC-4.4a and TC-4.4b hold on it.
+
+- **DD-25 (task 5.2, builder, accepted by the lead, 2026-12-07; D-2, D-7, D-9):**
+  - The face measured 613 lines with `upload` and `content`, so D-2's fallback ran for
+    `remove_with_files`: its face docstring is one line pointing to `KitFiles`, which keeps the
+    text. Face 595, ceiling 595 (DD-23's bound 600).
+  - Two cuts at 300 lines: the operation docs moved from `file_routes.py` to `file_openapi.py`
+    (`openapi-parts`, sibling of `aggregate_openapi`), and the multipart parser, the file name
+    rule and the slot rule from `file_upload.py` to `multipart_upload.py`.
+  - The file routes mount from `aggregate_routes.add_aggregate_routes` beside the assignee routes:
+    a `StoredFile` class is service-written and has no generic create, replace or delete, so
+    `DELETE {member}` is added, not swapped. It has no segment of its own, so a consumer route
+    there gets no `declined_routes` hint (`content` does).
+  - `KitFiles` takes the face's `log` (DD-2); `content` answers `(bytes, media type, file name,
+    version)`; `upload` refuses `replacing` without `if_version` and the reverse (`ValueError`).
+  - The 404 for missing content carries no `detail` (`problems.py` `_EXPLAINED` leaves it out of a
+    404), so "the file's content is missing" is in the log (`rp.step` `content-missing`), which
+    TC-5.2j asserts.
+  - `uploaded` comes from `FileUpload`'s clock (`utc_now` by default): the kit has no public clock.
+  - The tests were written after the code, so "upload a scan" was not seen red (405) first.
+    Recorded; the full gates run them, and the checker judges.
+  - Not done, under the floor unless the review raises it: a part sent with a
+    `Content-Transfer-Encoding` (base64, quoted-printable) is decoded and accepted; the bound
+    holds on the encoded body (`limited_body`) and the decoded file part.
+
 **Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
 suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
 
