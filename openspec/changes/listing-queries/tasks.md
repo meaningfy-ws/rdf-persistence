@@ -103,7 +103,13 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 - Follow-up (stage 1 review F8, under the floor): lift the hop-nesting loop shared by
   `any_of_patterns` and `listing._path_patterns` into one helper beside `core.domain.sparql`
   `hop_patterns`, and move `split_any_of` back into `listing.py` once it is under its ceiling;
-  why: one place for the hop nesting, and the plan built in the listing module.
+  why: one place for the hop nesting, and the plan built in the listing module. (Stage 2 did the
+  first half, D-8: `any_of_patterns.nested_hops`; `split_any_of` stays.)
+- Follow-up for the owner (stage 2 review S2-1): a cap on a listing's resolved members
+  (`MAX_HELD`, a 400 above it); why: a collection of 100k aggregates makes a query of megabytes on
+  every page, and only 1,000 is measured.
+- Follow-up (stage 2 review S2-2 to S2-8, under the floor): the small test and tidy items listed in
+  design.md § Stage 2 review; why: none changes behaviour, each makes the code or tests clearer.
 
 ## Roadmap
 
