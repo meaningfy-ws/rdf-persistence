@@ -60,6 +60,39 @@ Left on `howto/generate.adoc`: the exit code 2 without `schema` or `package`, th
 | IRI policy: `loaded_graph_template`, `activity_template` | descriptions; the Activity IRIs xref is page prose |
 | IRI policy: `tenant_id`, `object_id` | descriptions ("absent, a UUIDv4"); the Default column now reads `none`; the `IdSpec` xref is page prose |
 
+## Stage 2
+
+### `reference/http-api.adoc` routes table (task 2.2)
+
+The old table is `git show b552fd2cf:docs/modules/ROOT/pages/reference/http-api.adoc`. Each row's
+Needs is now the `Needs:` sentence of the operation (2.1); the texts below are constants in
+`route_doc_constants.py`, in the description after that sentence unless noted.
+
+| Old row | Where its fact lives now |
+|---|---|
+| tenants POST | "creator role", `["*"]` and 403: `CREATOR_ROLES` |
+| tenant PUT | "not its label": `ROOT_REPLACE` |
+| referrers | the readable ones and the hidden count: `REFERRERS_DESCRIPTION`; `?with=label`: the `with` parameter's description (`REFERRER_LABEL`) |
+| collections | by name or by rule, the hidden count, on every root with `ReferenceCollection`: `COLLECTIONS_DESCRIPTION` |
+| transitions POST / GET | `TRANSITION_DESCRIPTION`; "oldest first": `TRANSITIONS_DESCRIPTION` |
+| comments GET / POST | `ThreadPage`, JSON only, `rp_discussion`, `declined_routes`: `THREAD_DESCRIPTION`; "not written": `COMMENT_DESCRIPTION`; 201 "The `Comment`" in the response |
+| assignees PUT | `LIBRARY_DECIDES` (`assignee_routes.py`), with `If-Match` and the mount condition |
+| assignments GET | `ASSIGNMENTS_DESCRIPTION` |
+| file upload, content GET and PUT, file DELETE | `UPLOAD_DESCRIPTION`, `CONTENT_DESCRIPTION`, `CONTENT_REPLACE`, `FILE_REMOVE`; `nosniff` and `attachment` were already response headers |
+| dump | `DUMP_DECLINE`; the gzip archive was already the 200 description |
+| restore | `RESTORER_ROLES`; `?store` was already a parameter description |
+| rp-transactions | `WriteBatchResult`: the 200 description (`TRANSACTION_ANSWER`); all or nothing: `ALL_OR_NOTHING` |
+| rp-prefixes GET / POST | `PREFIX_LIST`; 201, 422, 409 and `field`: `PREFIX_DECLARE` |
+| prefix PUT, DELETE; rp-events, members, cascade, tenants GET, the rest | already in the document |
+| rp-lookup | `LOOKUP_ANSWER` |
+| context, shapes, workflows | `PUBLIC_FILES`, by file name, used by `add_public_route` |
+| every row's xref | the page's hand-written list "Where each route is explained" (`#explained`) |
+
 ## Docs owed
 
-Stage 1: none beyond the pages above (`CHANGELOG.md` carries the entry). Stage 2 adds its rows.
+Stage 1: none beyond the pages above (`CHANGELOG.md` carries the entry).
+
+Stage 2: `CHANGELOG.md` and `reference/upgrade-notes.adoc` (every operation's description now opens
+with `Needs:`, so an adopter's own OpenAPI golden or snapshot changes); the routes table and
+`llms.txt` are generated; `for-agents.adoc` is new (2.3). Todos found on the way are in `tasks.md`
+and `agent-read.md`.
