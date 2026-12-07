@@ -10,6 +10,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **A repeated equality filter on an HTTP listing matches any of its values** (#879,
+  `listing-queries` DEC-1). `authors=Herbert&authors=Joyce` now lists the books by either author,
+  no longer only those by both. At most 50 distinct values per parameter; more answer 400
+  `bad-query`. `Session.find` with a list of values, and a collection's rule, still need every
+  value. To keep AND over HTTP, send one value per parameter, or use `Session.find` with a list
+  (upgrade notes).
+- **The typed TypeScript client types an equality filter parameter as an array** (DEC-1): a
+  listing call passes `genre: ["fiction"]`, no longer `genre: "fiction"`.
+
 ### Added
 - **A service publishes its behaviour data** (react-layer). `GET /shapes.ttl` serves the SHACL
   shapes the service validates with, and `GET /workflows.json` a `ServedWorkflows` body (the
@@ -26,6 +36,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   aggregate (never `sh:class`, which would validate), and the read-only hint widened to the
   `internal` slots and, on a class under a workflow, its state and assignee slots. Neither
   validates; every consumer's shapes change once on regeneration.
+- **Listings sort by creation and modification time** (#881, `listing-queries` DEC-3). Every
+  listing (full, summary, NDJSON stream and by cursor) takes `sort=created`, `-created`,
+  `modified` and `-modified`: the times the aggregate was first and last committed, read where
+  the session already stamps them. An aggregate never changed since its creation sorts by its
+  creation under `modified`. A summary listing shows them when `fields` names them, as ISO 8601
+  date-times (no `modified` on a never-changed aggregate). A listable slot of the same name keeps
+  its meaning. They are not filters, and full documents do not carry them (DEC-4).
+- The OpenAPI document declares equality filter parameters as repeatable, the four sort keys and
+  the two optional summary properties.
 
 ### Changed
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's

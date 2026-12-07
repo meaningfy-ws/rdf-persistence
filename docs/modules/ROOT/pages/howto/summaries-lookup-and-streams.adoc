@@ -48,6 +48,11 @@ GET /libraries/{t}/books?fields=&genre=fiction&sort=label
 * `fields=isbn,published` asks for exactly those slots, beside the keys and the label. A name that
   is not a slot the listing can filter on, `*`, a path, an owned part, or one of the keys other
   than `label` answers 400 `bad-query`. `fields` is given once, its names comma separated.
+* `fields=isbn,created&sort=-created` adds when each book was first committed and lists the newest
+  first; `modified` is when it was last committed, and a book never changed has no `modified`
+  (under `sort=modified` it sorts by its `created`). Neither is in a full body or a filter.
+* `genre=fiction&genre=poetry` lists the books of either genre: a filter sent more than once
+  matches any of its values, up to 50.
 * Every item holds `iri`, `type` (its class, as its body names it), `rp_path` and `id`, the
   address to read it at. `label` is the class's label slot as the body shows it; a class with two label slots
   shows the language-string one. A slot with no value is left out, as in the body.

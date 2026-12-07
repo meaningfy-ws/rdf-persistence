@@ -243,8 +243,12 @@ A listing answers one page:
 
 |`limit` |The most items on the page: 1 to 200, 50 by default.
 |`offset` |The position of the page's first item: 0 to 9007199254740991 (2^53 - 1), 0 by default.
-|`sort` |A slot name; descending with a leading `-`. By IRI when absent.
-|`<slot>=<value>` |An equality filter on a slot; several must all hold. The value is read by the
+|`sort` |A slot name, or `created` or `modified` (when the aggregate was first or last committed;
+one never changed since its creation sorts by `created` under `modified`); descending with a
+leading `-`. A slot named `created` or `modified` keeps its meaning. By IRI when absent.
+|`<slot>=<value>` |An equality filter on a slot. Sent more than once, it matches an aggregate
+holding any of the values, up to 50 distinct (more answers 400); filters on different slots must
+all hold. `created` and `modified` are not filters. The value is read by the
 slot's range: a reference takes an IRI. A reference or IRI slot takes a full IRI or a compact IRI with
 one of the schema's prefixes, as `review:draft`; any other value is matched as written.
 |`<slot>~=<text>` |A contains filter on a string slot: the value holds the text, ignoring case, as in
@@ -256,7 +260,8 @@ default is stored.
 |`id=<iri>` |Only the aggregates at these IRIs, absolute or compact; may be repeated, up to 50
 distinct. An IRI the caller may not read, or that names nothing, is not listed.
 |`fields=<slot>,…` |Each item as a summary of these slots; empty (`fields=`) is the class's
-default summary. JSON or NDJSON only.
+default summary; `created` and `modified` show when the aggregate was first and last committed
+(ISO 8601; no `modified` on one never changed). JSON or NDJSON only.
 |`cursor` |The `next_cursor` of the page before, on the same listing: the same filters, `sort`
 and `fields` (or none, for a full-body listing); not with `offset`.
 |===
