@@ -44,6 +44,13 @@ def test_the_read_group_is_listed_in_order_and_read_only() -> None:  # TC-1.4-1
         assert tool.annotations.open_world_hint is False, f"{tool.name} is closed-world"
 
 
+def test_a_tool_with_no_call_is_not_listed() -> None:  # DD-3: a stage adds calls, never rows
+    catalogue = build_catalogue(ToyService().kit, McpSettings(), {READ_AGGREGATE: stand_in})
+    assert [t.name for t in catalogue.tools] == [READ_AGGREGATE], "only the tool that has a call"
+    with pytest.raises(MCPError):
+        catalogue.call(LOOKUP)
+
+
 @pytest.mark.spec(
     "rp-mcp-surface",
     "The tools are built from the model at start-up",

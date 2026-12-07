@@ -83,6 +83,10 @@ class AccessPolicy(SlotQuestions):
         """
         return self._rules
 
+    def names_agent(self, agent: str) -> bool:
+        """True when the policy holds a ceiling for the agent ``agent`` (an unnamed agent may do nothing)."""
+        return agent in self._ceilings
+
     def defines(self, role: str) -> bool:
         """True when the role table defines a role of this name, at any level."""
         return self._rules.defines(role)

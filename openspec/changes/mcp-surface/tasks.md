@@ -131,7 +131,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.5-3 | a `RuleRefusal` with a registered problem; with an unregistered one | the problem as built; `internal-error` and one record |
   | TC-1.5-4 | `tests/unit/api/test_problems.py`, `test_rule_refusal.py` as they are | green, unchanged |
 
-- [ ] 1.6 `install_mcp`, `read_aggregate` and errors ([D-5](design.md#d-5),
+- [x] 1.6 `install_mcp`, `read_aggregate` and errors ([D-5](design.md#d-5),
   [D-7](design.md#d-7), [D-8](design.md#d-8)), after 1.3 to 1.5. Files: `mcp_calls.py`,
   `mcp_server.py` (new), `rdf_persistence/__init__.py` (the three name lists),
   `tests/fixtures/public-surface.json`, `tests/unit/api/test_public_surface.py` (`NAMES`),

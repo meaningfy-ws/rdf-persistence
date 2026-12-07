@@ -166,6 +166,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         ToolkitSettings,
     )
     from rdf_persistence.api.entrypoints.kit import ServiceKit
+    from rdf_persistence.api.entrypoints.mcp_server import install_mcp
     from rdf_persistence.api.entrypoints.negotiation import expected_version, matched_version
     from rdf_persistence.api.entrypoints.router import limited_body
     from rdf_persistence.api.entrypoints.service import install_service
@@ -300,6 +301,7 @@ _LAZY_MODULES = {
     "S3FileStore": _S3,
     "ZitadelIdentity": f"{_ACCESS_ADAPTERS}.zitadel",
     "zitadel_roles_claim": f"{_ACCESS_ADAPTERS}.zitadel",
+    "install_mcp": f"{_API_ENTRYPOINTS}.mcp_server",
     "install_service": f"{_API_ENTRYPOINTS}.service",
     "ServiceKit": f"{_API_ENTRYPOINTS}.kit",
     "limited_body": f"{_API_ENTRYPOINTS}.router",
@@ -532,6 +534,7 @@ __all__ = [
     "bootstrap",
     "expected_version",
     "generated_models",
+    "install_mcp",
     "install_service",
     "limited_body",
     "load_caller_access",

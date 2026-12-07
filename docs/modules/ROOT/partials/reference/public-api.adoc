@@ -62,6 +62,7 @@
 |<<api-IdKind,`IdKind`>> |iris |class |The ways an id is drawn.
 |<<api-IdSource,`IdSource`>> |iris |type alias |
 |<<api-IdSpec,`IdSpec`>> |iris |class |How the toolkit draws an id: a UUIDv4, or `length` characters drawn from `alphabet`.
+|<<api-install_mcp,`install_mcp`>> |api |function |Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
 |<<api-install_service,`install_service`>> |api |function |Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 |<<api-InUse,`InUse`>> |core |class |A removal is refused because an aggregate of the tenant still refers to a root it removes.
 |<<api-Invalidation,`Invalidation`>> |provenance |class |The invalidation of one version of an entity by an activity.

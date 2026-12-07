@@ -207,19 +207,15 @@ def _describe_classes(kit: ServiceKit) -> dict[str, ClassDescription]:
 def build_catalogue(kit: ServiceKit, settings: McpSettings, calls: Mapping[str, Call]) -> Catalogue:
     """The catalogue of ``kit``'s service for the groups ``settings`` switch on.
 
-    ``calls`` maps each tool's name to its call function.
-
-    Raises:
-        ValueError: ``calls`` has no call for a tool the groups list.
+    ``calls`` maps each tool's name to its call function; a tool of the groups with no call is not
+    listed (a stage adds calls, never rows).
     """
     classes = _describe_classes(kit)
     served = {
         name: _first_sentence(described.description or "") for name, described in classes.items()
     }
     groups = _groups_on(settings)
-    rows = [row for row in TOOLS if row.group in groups]
-    if missing := [row.name for row in rows if row.name not in calls]:
-        raise ValueError(f"no call for the tools {', '.join(missing)}")
+    rows = [row for row in TOOLS if row.group in groups and row.name in calls]
     tools = [
         Tool(
             name=row.name,

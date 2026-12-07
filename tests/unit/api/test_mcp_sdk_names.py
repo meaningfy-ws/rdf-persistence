@@ -16,6 +16,11 @@ IMPORTS = [
     ("mcp.types", "TextContent"),
     ("mcp", "MCPError"),
     ("mcp.types", "INVALID_PARAMS"),
+    ("mcp.types", "INTERNAL_ERROR"),
+    ("mcp.types", "CallToolRequestParams"),
+    ("mcp.types", "PaginatedRequestParams"),
+    ("mcp.server", "ServerRequestContext"),
+    ("mcp.server.transport_security", "TransportSecuritySettings"),
 ]
 
 
@@ -34,6 +39,7 @@ def test_sdk_name_imports(module: str, name: str) -> None:
         ("streamable_http_app", "json_response"),
         ("streamable_http_app", "streamable_http_path"),
         ("streamable_http_app", "max_request_body_size"),
+        ("streamable_http_app", "transport_security"),
     ],
 )
 def test_server_keyword(callable_name: str, keyword: str) -> None:

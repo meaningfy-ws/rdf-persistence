@@ -292,6 +292,8 @@ LAYOUT: tuple[Move, ...] = (
             "tenant_dump_routes",  # split-the-api-kit D-7
             "mcp_edge",  # mcp-surface D-4
             "mcp_catalogue",  # mcp-surface D-6
+            "mcp_calls",  # mcp-surface D-5
+            "mcp_server",  # mcp-surface D-7
         ),
     ),
 )

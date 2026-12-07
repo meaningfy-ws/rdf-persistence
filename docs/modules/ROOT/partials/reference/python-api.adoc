@@ -26,6 +26,8 @@ from_document(document: PolicyDocument, iris: Iris = <Iris>) -> AccessPolicy
 from_rules(rules: AccessRules) -> AccessPolicy
 # The role table, for wiring (the tenancy's grant checks, workflow loading).
 rules  (property)
+# True when the policy holds a ceiling for the agent ``agent`` (an unnamed agent may do nothing).
+names_agent(agent: str) -> bool
 # True when the role table defines a role of this name, at any level.
 defines(role: str) -> bool
 # The same agent ceilings and slot rules over another role table; this object is unchanged.
@@ -289,6 +291,8 @@ JwksTokenVerifier(
 [source,python]
 ----
 iris  (property)
+# The audience a token must name, as the verifier was built with it.
+audience  (property)
 verify(token: str) -> VerifiedCaller
 # Send a request; a transport error raises the adapter's ``unavailable`` error.
 request(method: HTTPMethod | str, url: str, **kwargs: Any) -> Response
@@ -691,6 +695,33 @@ The version an update or a delete expects, from an ``If-Match`` with one strong 
 Raises:
     PreconditionRequired: The header is missing or empty, or is not one entity tag.
     Conflict: The tag is weak, which never matches (RFC 9110 strong comparison).
+....
+
+[#api-install_mcp]
+==== install_mcp
+
+function
+
+[source,python]
+----
+install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> None
+----
+
+....
+Serve the kit's schema over MCP at ``kit.toolkit.mcp.path``, after ``install_service``.
+
+``verifier`` verifies the endpoint's own tokens, those whose audience is
+``settings.mcp.resource``; the HTTP API's verifier is refused. A call acts for its token's user
+through the agent the token names, else ``settings.mcp.agent``, whose ceiling the policy must
+hold. The endpoint is a route of ``app``; its protected-resource metadata is a public ``GET``.
+
+Raises:
+    ImportError: The extra ``rdf-persistence[mcp]`` is not installed.
+    ValueError: ``settings.mcp.resource``, ``authorization_servers`` or ``agent`` is unset;
+        ``verifier`` is ``kit.verifier``, or states an audience that is not the resource; the
+        path of the resource is not ``settings.mcp.path``; the policy holds no ceiling for the
+        agent; or a route of ``app`` already answers the endpoint's path or its metadata's.
+    InvalidIri: ``verifier`` mints principals by another template than the kit's.
 ....
 
 [#api-install_service]

@@ -188,6 +188,13 @@ tests/feature/test_langstring.py::test_changing_another_detail_of_the_book_keeps
 tests/feature/test_langstring.py::test_every_format_shows_each_title_with_its_language,scenario,rp-service-api,A language tag is never dropped,every format shows each title with its language,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_be_filtered_on,scenario,rp-service-api,A language tag is never dropped,a listing filter on a language-string slot,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_make_a_book_unique,scenario,rp-generation,A language-string slot keeps one range and stays out of unique keys,a language string in a unique key,high,marker
+tests/feature/test_mcp_surface.py::test_a_token_for_the_http_api,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
+tests/feature/test_mcp_surface.py::test_an_agent_the_policy_does_not_know,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,an agent the policy does not know,high,marker
+tests/feature/test_mcp_surface.py::test_arguments_are_checked_before_any_read,scenario,rp-mcp-surface,The tools are built from the model at start-up,arguments are checked before any read,high,marker
+tests/feature/test_mcp_surface.py::test_hidden_from_the_user,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
+tests/feature/test_mcp_surface.py::test_no_token,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,no token,high,marker
+tests/feature/test_mcp_surface.py::test_not_found,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,not found,high,marker
+tests/feature/test_mcp_surface.py::test_the_configured_agent,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,the configured agent,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_for_a_member_who_has_left_reads_nothing,scenario,rp-service-api,Trusted code acts as a principal without a token,a principal who lost the tenant,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_lists_the_shelves_that_hold_a_book,scenario,rp-service-api,Trusted code acts as a principal without a token,a job lists the collections of an aggregate,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_reads_the_members_of_a_shelf_named_and_by_rule_as_pia,scenario,rp-service-api,Trusted code acts as a principal without a token,a job reads the members of a collection as a member,high,marker
@@ -2877,7 +2884,13 @@ tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant_listing_takes_only_limit_and_offset,scenario,rp-service-api,A caller lists the tenants it may read,a filter or a sort is refused,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_total_of_a_filtered_listing_counts_the_matches_only,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_without_parameters_the_page_starts_at_zero_with_fifty_places,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_reader_reads_the_document_and_its_version,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_a_stored_data_fault_is_an_internal_error_logged_as_rest_logs_it,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_is_a_protocol_error_logged_once,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_the_agent_the_token_names_brings_its_own_ceiling,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_the_tenant_root_is_not_found_and_answered_as_such,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_catalogue.py::test_a_tool_not_listed_is_refused_as_invalid_params,none,,,,none,tooling: the MCP catalogue's read group (mcp-surface D-6); marker
+tests/unit/api/test_mcp_catalogue.py::test_a_tool_with_no_call_is_not_listed,none,,,,none,tooling: the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_describing_a_class_gives_its_body_schema_writability_and_workflow,none,,,,none,tooling: the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_stored_text_stays_out_of_the_tools,scenario,rp-mcp-surface,The tools are built from the model at start-up,stored text stays out of the tools,high,marker
 tests/unit/api/test_mcp_catalogue.py::test_the_classes_a_listing_takes_come_from_the_schema,scenario,rp-mcp-surface,The tools are built from the model at start-up,the classes come from the schema,high,marker
@@ -2889,6 +2902,10 @@ tests/unit/api/test_mcp_edge.py::test_the_caller_acts_through_an_agent,capabilit
 tests/unit/api/test_mcp_edge.py::test_the_metadata_is_public,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_the_metadata_url_follows_rfc_9728,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_unavailable_issuer_keys_are_a_503,capability,rp-mcp-surface,,,medium,marker
+tests/unit/api/test_mcp_install.py::test_a_start_up_that_would_not_serve_safely_is_refused,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
+tests/unit/api/test_mcp_install.py::test_a_verifier_that_states_no_audience_is_checked_by_identity_only,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
+tests/unit/api/test_mcp_install.py::test_importing_the_package_does_not_import_the_sdk,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
+tests/unit/api/test_mcp_install.py::test_without_the_extra_the_message_names_it,requirement,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,,medium,marker
 tests/unit/api/test_mcp_models.py::test_a_page_outside_one_to_two_hundred_is_refused,none,,,,none,tooling: the generated models of the MCP surface; marker
 tests/unit/api/test_mcp_models.py::test_a_read_without_its_iri_is_refused,none,,,,none,tooling: the generated models of the MCP surface; marker
 tests/unit/api/test_mcp_models.py::test_a_replace_requires_tenant_iri_version_and_document,none,,,,none,tooling: the generated models of the MCP surface; marker
