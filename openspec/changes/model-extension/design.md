@@ -519,6 +519,13 @@ need that `CREATE` already meets in the issue's case, an import that creates wha
   The reference renders through a new `doc_mappings` slot of the generator's own `DocClass` and
   `DocSlot`; a first `make generate` after such a change fails until `rp_generation.py` is
   regenerated (a known bootstrap order, noted for the next generator change).
+- TC-1.5-6's collection-guard half is proven by the order, not a kit test: the toy schema declares
+  no prefix that covers a tenant's aggregate IRIs, and adding one is a schema change for one row;
+  `UnitOfWork.commit` expands every dirty root before any guard runs (TC-1.5-7 shows the copy is
+  what is written). The kit test covers a compact reference written through the kit's mapper.
+- `_require_anchor`'s source check (task 1.2) accepts any IRI subject of the stored graph, which
+  also holds the tracking statements about the aggregate's graph IRI: that IRI is no part, so
+  task 1.7, which edits the same file next, refuses it (a lead finding at the diff reading).
 - Builders do not use Serena in this stage: the session's Serena project is the main checkout,
   so builders read and edit with absolute paths in their worktrees (`develop/agents.adoc`
   #serena-worktree).

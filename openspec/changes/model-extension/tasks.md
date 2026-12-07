@@ -78,7 +78,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.1-5 | a `Comment` with an anchor, `mapper.to_triples` then `from_graph` | equal model; the graph types the anchor `oa:SpecificResource` and the selector `oa:TextQuoteSelector` |
   | TC-1.1-6 | that graph (worked example 1) validated with pyshacl against the toolkit's generated `shapes.ttl` | conforms (the closed `Comment` shape admits `rp:anchor`; the selector's single type passes the `oa:Selector` range as the shapes check a subclass today) |
 
-- [ ] 1.2 Posting an anchored comment ([D-2](design.md#d-2), DEC-3), after 1.1. Layer: services.
+- [x] 1.2 Posting an anchored comment ([D-2](design.md#d-2), DEC-3), after 1.1. Layer: services.
   Files: `rdf_persistence/collaboration/services/discussion.py` (`comment`, new `_require_anchor`
   reading the caller's view `get_graph` once when an anchor is given (D-2, "At 0.2"), `_store`), `collaboration.py` (`comment(..., anchor=)`).
   Tests: `tests/unit/collaboration/test_collaboration_discussion.py`,
@@ -127,9 +127,9 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.4-4 | a class with no mappings | no "W3C mappings" row |
   | TC-1.4-5 | the generated `shapes.ttl`, context and Python of the toy schema before and after | byte-identical, but for the contexts' new prefix declarations (no term changes; D-15) |
 
-- [ ] 1.5 Compact IRIs expanded on write ([D-5](design.md#d-5), DEC-5). Layer: services. Files:
+- [x] 1.5 Compact IRIs expanded on write ([D-5](design.md#d-5), DEC-5). Layer: services. Files:
   `rdf_persistence/persistence/services/mapper.py` (`Mapper.__init__`, new `Mapper.expanded`,
-  `UnitOfWork.add`, module docstring), `rdf_persistence/api/entrypoints/kit.py` (or B6's
+  `UnitOfWork.commit` in `unit_of_work.py` (D-5, "At 0.2"), module docstring), `rdf_persistence/api/entrypoints/kit.py` (or B6's
   `kit_wiring.py`). Tests: `tests/unit/persistence/test_mapper_values.py`,
   `test_mapper_unit_of_work.py` (unit), a case in `tests/unit/api/test_service_kit.py` (unit). Test
   first: TC-1.5-1 red. Accept: table green.
