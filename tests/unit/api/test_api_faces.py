@@ -141,6 +141,16 @@ SERVICE_KIT_FACE = {
     "checked_session": ("method", (SELF, ("caller", P, REQ), ("access", P, REQ))),
     "collaboration": ("async context manager", (SELF, ("authorised", P, REQ))),
     "dump_tenant": ("async method", (SELF, ("tenant", P, REQ), ("out", P, REQ))),
+    "content": (
+        "async method",
+        (
+            SELF,
+            ("tenant", P, REQ),
+            ("principal", P, REQ),
+            ("iri", P, REQ),
+            ("guard", K, REQ),
+        ),
+    ),
     "guard": ("method", (SELF, ("caller", P, REQ), ("access", P, REQ))),
     "lookup": (
         "async method",
@@ -191,6 +201,7 @@ SERVICE_KIT_FACE = {
         (SELF, ("tenant", P, REQ), ("principal", P, REQ), ("action", P, REQ), ("agent", K, REQ)),
     ),
     "require_tenant_creator": ("method", (SELF, ("caller", P, REQ))),
+    "require_tenant_restorer": ("method", (SELF, ("caller", P, REQ))),
     "restore_tenant": (
         "async method",
         (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "'default'")),
@@ -218,6 +229,23 @@ SERVICE_KIT_FACE = {
         ),
     ),
     "tenant_iri": ("method", (SELF, ("tenant_id", P, REQ))),
+    "upload": (
+        "async method",
+        (
+            SELF,
+            ("tenant", P, REQ),
+            ("principal", P, REQ),
+            ("cls", P, REQ),
+            ("rp_path", P, REQ),
+            ("content_type", P, REQ),
+            ("body", P, REQ),
+            ("represented_as", K, "'application/json'"),
+            ("replacing", K, "None"),
+            ("if_version", K, "None"),
+            ("guard", K, REQ),
+        ),
+    ),
+    "write_all": ("async method", (SELF, ("checked", P, REQ), ("writes", P, REQ))),
 }
 
 _REQUEST_CALLER = (SELF, ("request", P, REQ), ("caller", P, REQ))

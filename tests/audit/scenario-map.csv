@@ -155,6 +155,10 @@ tests/feature/test_events.py::test_a_restore_publishes_nothing_again,scenario,rp
 tests/feature/test_events.py::test_a_stale_write_records_nothing,scenario,rp-events,A committed change is pending publication atomically,a stale write records nothing,high,marker
 tests/feature/test_events.py::test_events_of_one_aggregate_arrive_in_order,scenario,rp-events,"Events reach the bus at least once, in order per aggregate",events of one aggregate arrive in order,high,marker
 tests/feature/test_events.py::test_resuming_a_stream,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/feature/test_file_routes.py::test_a_file_over_the_limit_is_refused,scenario,rp-service-api,The router serves a file's content,a file over the limit is refused,high,marker
+tests/feature/test_file_routes.py::test_a_file_route_on_an_aggregate_of_another_class,scenario,rp-service-api,The router serves a file's content,a file route on an aggregate of another class,high,marker
+tests/feature/test_file_routes.py::test_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
+tests/feature/test_file_routes.py::test_the_client_may_not_set_the_digest,scenario,rp-service-api,The router serves a file's content,the client may not set the digest,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_consumer_registers_two_refusal_classes_that_bring_a_definition_named_status,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker; part
 tests/feature/test_floor_behaviour_fixes.py::test_a_refusal_class_takes_a_name_fastapi_already_uses,scenario,rp-service-api,A consumer rule refuses a write with its own problem,a name FastAPI uses,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_root_added_in_the_commit_that_removes_the_author_it_links_to,scenario,rp-reverse-references,A class may refuse deletion while referenced,an untyped root added in the same commit,high,marker; part
@@ -276,6 +280,10 @@ tests/feature/test_tenant_creation.py::test_a_caller_without_a_creator_role,scen
 tests/feature/test_tenant_creation.py::test_a_restore_route_uses_the_same_rule,scenario,rp-access,Creating a tenant is closed until the consumer names who may,a restore route uses the same rule,high,marker
 tests/feature/test_tenant_creation.py::test_creation_opened_on_purpose,scenario,rp-access,Creating a tenant is closed until the consumer names who may,creation opened on purpose,high,marker
 tests/feature/test_tenant_creation.py::test_nobody_creates_a_tenant_by_default,scenario,rp-access,Creating a tenant is closed until the consumer names who may,nobody creates a tenant by default,high,marker
+tests/feature/test_tenant_dump_routes.py::test_a_caller_without_the_restorer_role_may_not_restore,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
+tests/feature/test_tenant_dump_routes.py::test_a_modifier_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
+tests/feature/test_tenant_dump_routes.py::test_an_administrator_moves_a_tenants_content_into_a_new_tenant,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
+tests/feature/test_tenant_dump_routes.py::test_restore_is_closed_by_default,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
 tests/feature/test_tenant_stores.py::test_a_deleted_library_is_removed_from_its_own_server,scenario,rp-tenancy,A tenant's database may live on another wired store,deletion on the tenant's store,high,marker
 tests/feature/test_tenant_stores.py::test_a_leftover_on_another_server_is_removed_at_startup,scenario,rp-tenancy,The start-up sweep covers every wired store,an orphan on another store,high,marker
 tests/feature/test_tenant_stores.py::test_a_library_is_copied_to_another_server_by_dump_and_restore,scenario,rp-tenancy,A tenant's database may live on another wired store,a copy on another store,high,marker
@@ -2141,6 +2149,8 @@ tests/unit/access/test_slot_rules.py::test_a_rule_that_cannot_hold_is_refused,re
 tests/unit/access/test_slot_rules.py::test_a_slot_with_a_default_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_slot_rules.py::test_no_rule_is_no_table,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_slot_rules.py::test_two_rules_on_one_predicate_agree,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_tenant_restorer.py::test_tc_5_1d_the_settings_default_to_a_100_mib_file_limit_and_no_restorer,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
+tests/unit/access/test_tenant_restorer.py::test_tc_5_1e_a_caller_restores_exactly_when_the_setting_lists_its_role,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
 tests/unit/access/test_token_verifier.py::test_a_roles_claim_of_another_shape_gives_no_roles,capability,rp-identity,,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_token_refused_by_pyjwt_chains_its_message_as_the_cause,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_token_verifier.py::test_a_valid_token_gives_the_caller_with_the_principal_from_sub,requirement,rp-identity,Every request carries a valid token,,high,marker
@@ -2367,8 +2377,10 @@ tests/unit/api/test_contract.py::test_the_service_keeps_to_its_document,scenario
 tests/unit/api/test_declined_routes.py::test_a_consumers_assignees_route_without_the_decline_stops_the_start,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_assignees_family_leaves_the_path_to_the_consumers_own_route,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_declined_file_or_dump_family_has_no_route_and_no_operation,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a consumer keeps its own file routes,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_name_is_checked_before_anything_is_created,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a misspelt family,high,marker
 tests/unit/api/test_declined_routes.py::test_a_family_that_is_not_declined_is_served_and_documented,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
+tests/unit/api/test_declined_routes.py::test_a_multipart_post_of_a_scan_is_not_served_when_files_are_declined,scenario,rp-service-api,A consumer may decline a family of toolkit routes,a consumer keeps its own file routes,high,marker
 tests/unit/api/test_declined_routes.py::test_a_route_that_repeats_an_undeclined_family_stops_the_start_naming_both,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_another_book_is_the_sequel_of_is_still_deleted,scenario,rp-reverse-references,A class may refuse deletion while referenced,opt-in only,high,marker
 tests/unit/api/test_delete_in_use.py::test_a_book_that_refers_to_the_author_refuses_its_deletion,scenario,rp-service-api,A delete refused while referenced is a problem of its own type,the in-use problem,high,marker
@@ -2559,6 +2571,35 @@ tests/unit/api/test_events_route.py::test_an_id_that_cannot_anchor_a_resume_send
 tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2d_a_refused_write_deletes_the_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2e_a_failing_file_store_creates_no_aggregate,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2f_a_put_replaces_the_bytes_and_deletes_the_old_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2g_a_delete_removes_the_aggregate_and_its_blob,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2h_a_reader_reads_the_content_but_may_not_post,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2i_a_json_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2j_content_whose_blob_is_gone_is_not_found_and_logged,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2k_and_5_2n_a_refused_body_stores_nothing,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2l_the_file_routes_refuse_an_aggregate_of_another_class,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2m_a_file_name_is_served_as_rfc_6266_gives_it,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_content_type_with_a_line_break_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_document_without_such_a_slot_is_left_to_the_parser,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,medium,marker
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker
@@ -2632,6 +2673,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
@@ -2707,6 +2749,10 @@ tests/unit/api/test_kit_without_identity.py::test_a_consumer_route_that_uses_the
 tests/unit/api/test_kit_without_identity.py::test_a_kit_built_with_an_identity_keeps_it,requirement,rp-identity,A kit may be built without an identity,,medium,marker
 tests/unit/api/test_kit_without_identity.py::test_a_kit_built_without_identity_has_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/api/test_kit_without_identity.py::test_install_service_without_identity_gives_a_kit_with_a_no_identity,requirement,rp-identity,A kit may be built without an identity,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothing_is_stored,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_write_all_on_a_service_written_class_is_refused_and_nothing_changes,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_a_write_transformer_runs_on_a_write_all_as_on_a_post,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_an_aggregate_validator_refusing_one_write_stores_none,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_library_app.py::test_a_body_over_the_limit_is_a_413_and_stores_nothing,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_failing_cleanup_does_not_hide_the_error_that_caused_it,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_name_that_is_not_a_scan_id_is_a_404_before_the_store_is_asked,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -2907,6 +2953,7 @@ tests/unit/api/test_openapi_dump.py::test_a_usage_error_exits_2,capability,rp-ty
 tests/unit/api/test_openapi_dump.py::test_the_document_goes_to_stdout_without_out,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_dump.py::test_the_document_is_written_to_the_out_file,scenario,rp-typescript-client,The served document is written without serving it,a consumer writes its document,high,marker
 tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,requirement,rp-service-api,The contract is published,,medium,marker
+tests/unit/api/test_openapi_served.py::test_the_document_equals_the_golden_file,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,the split leaves the REST contract unchanged,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_refused_by_the_first_check_it_fails,scenario,rp-service-api,A plain JSON part is typed by the class it names,a part without a type over an abstract range,high,marker
 tests/unit/api/test_part_types.py::test_a_part_is_the_most_specific_class_it_names,scenario,rp-service-api,A plain JSON part is typed by the class it names,a typed part,high,marker
 tests/unit/api/test_part_types.py::test_a_part_keys_are_checked_on_the_class_it_names,requirement,rp-service-api,A plain JSON part is typed by the class it names,,high,marker
@@ -3348,9 +3395,20 @@ tests/unit/api/test_tenancy_double.py::test_the_tenancy_double_takes_what_tenant
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_admin_with_read_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_administer_deletes_a_tenant_without_a_grant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_delete_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3b_a_caller_who_may_only_modify_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,restore is closed by default,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3d_a_body_too_large_or_not_a_dump_leaves_no_tenant,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3d_a_restore_body_is_held_in_the_spool_and_rolls_to_disk,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3e_a_store_that_is_not_wired_is_refused_before_the_body_is_read,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3f_a_tenant_being_deleted_is_not_dumped,requirement,rp-service-api,The router dumps and restores a tenant,,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_root_put_with_a_new_part_mints_its_iri,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_tenant_create_refuses_a_part_iri_from_the_body,scenario,rp-tenancy,A new tenant's root may own parts,a part IRI from the body is refused,high,marker
 tests/unit/api/test_tenant_root_parts.py::test_a_tenant_whose_root_owns_a_part_is_created_with_the_part_iri_minted,scenario,rp-tenancy,A new tenant's root may own parts,a root with a part is created,high,marker
+tests/unit/api/test_tenant_store_route.py::test_tc_5_1a_a_tenant_naming_a_wired_store_has_its_database_there,scenario,rp-service-api,A tenant created over HTTP may name a wired store,a tenant on a second store,high,marker
+tests/unit/api/test_tenant_store_route.py::test_tc_5_1b_a_store_that_is_not_wired_is_refused_and_nothing_is_made,scenario,rp-service-api,A tenant created over HTTP may name a wired store,an unknown store,high,marker
+tests/unit/api/test_tenant_store_route.py::test_tc_5_1c_a_tenant_naming_no_store_is_on_default,scenario,rp-service-api,A tenant created over HTTP may name a wired store,a tenant on a second store,high,marker
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_pydantic_error_from_a_root_validator_on_rename_is_a_422_and_nothing_moves,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_pydantic_error_from_a_validator_on_a_root_put_is_a_422_and_the_root_keeps_its_etag,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
 tests/unit/api/test_tenant_write_validators_adversarial.py::test_a_refusal_on_rename_is_a_422_and_the_label_stays,requirement,rp-service-api,A consumer enforces its own rules on tenant writes,,high,marker
@@ -3432,6 +3490,8 @@ tests/unit/api/test_transitions_route.py::test_a_query_other_than_limit_and_offs
 tests/unit/api/test_transitions_route.py::test_an_iri_of_another_class_is_not_found,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_the_history_needs_a_token,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_two_moves_are_listed_oldest_first_with_their_states_and_agents,scenario,rp-service-api,The router serves an aggregate's moves,the moves of a book,high,marker
+tests/unit/api/test_upload_parsing.py::test_the_body_is_fed_to_the_parser_as_its_own_chunk_never_joined_to_the_header,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_upload_parsing.py::test_the_digest_is_computed_off_the_event_loop,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_no_generic_route_reads_replaces_or_deletes_a_transition,requirement,rp-workflow,Every transition is recorded as provenance,,medium,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_delete_of_a_book_keeps_its_transitions_and_removes_its_comments,scenario,rp-workflow,Every transition is recorded as provenance,the history outlives the book,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_post_cannot_create_a_book_with_two_states,requirement,rp-workflow,The toolkit owns the current state of an aggregate under a workflow,,high,marker

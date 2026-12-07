@@ -1064,6 +1064,8 @@ authorise(checked: Authorised, iri: str, action: Action) -> Authorised
 caller_of(checked: Authorised) -> VerifiedCaller
 # Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
 require_tenant_creator(caller: VerifiedCaller) -> None
+# Raise unless the caller may restore a tenant; see ``rdf_persistence.api.entrypoints.kit_access.KitAccess.require_tenant_restorer``.
+require_tenant_restorer(caller: VerifiedCaller) -> None
 # The tenant's file bucket: the database name its access record stores; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.bucket_of``.
 bucket_of(tenant: str) -> str
 # The store that holds the database of ``tenant``; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.store_of``.
@@ -1074,14 +1076,20 @@ sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, o
 dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
 # Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
 restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
-# Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in ``rp:fileKey``.
+# Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
+# Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
+upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes, *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
+# The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
+content(tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None) -> tuple[bytes, str, str | None, str]
 # The lookup service over the kit's current rules (a test may swap them).
 lookups  (property)
 # The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
 lookup(tenant: str, caller: VerifiedCaller, text: str, types: Sequence[str] | None = None, limit: int = 20) -> LookupPage
 # The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
-aggregates_with(checked: Authorised, cls: type[M], **equals: object) -> AsyncIterator[M]
+aggregates_with(checked: Authorised, cls: type[M], **equals: object) -> AsyncGenerator[M]
+# Apply ``writes`` in one transaction, all or nothing; see ``rdf_persistence.api.entrypoints.kit_writes.KitWrites.write_all``.
+write_all(checked: Authorised, writes: Sequence[PlannedWrite]) -> list[PlannedWrite]
 # A collaboration on the tenant of ``authorised``, acting as its principal; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.collaboration``.
 collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
 # Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``.
@@ -1164,6 +1172,7 @@ class
 
 * `label`: `str`, required
 * `root`: `Any`, required
+* `store`: `str | None`, none
 
 
 ....
@@ -2963,8 +2972,10 @@ class
 * `tenant_segment`: `str`, required
 * `creator_role`: `str`, required
 * `tenant_creator_roles`: `list[str] | None`, none
+* `tenant_restorer_roles`: `list[str] | None`, none
 * `roles_claim`: `str`, required
 * `max_body_bytes`: `int | None`, 1048576
+* `max_file_bytes`: `int | None`, 33554432
 * `max_restore_bytes`: `int | None`, 1073741824
 * `deployment`: `str | None`, none
 * `public_url`: `str | None`, none

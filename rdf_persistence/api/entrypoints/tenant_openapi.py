@@ -2,7 +2,7 @@
 
 from http import HTTPStatus
 
-from fastapi.openapi.models import Header, ParameterInType, Response, Schema
+from fastapi.openapi.models import Header, ParameterInType, RequestBody, Response, Schema
 from fastapi.sse import EventSourceResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -34,15 +34,19 @@ from rdf_persistence.api.entrypoints.route_docs import (
     media,
     page_of,
     parameter,
+    query,
     ref,
     route_options,
     server_sent_event,
     success,
     with_caller_headers,
 )
-from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.domain.media import GZIP, JSON
 from rdf_persistence.schema.services.served_structure import refusing_classes
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
+
+CONTENT_DISPOSITION = "Content-Disposition"
+ARCHIVE = Schema(type="string", format="binary")
 
 
 class TenantOpenApi:
@@ -175,6 +179,45 @@ class TenantOpenApi:
             request=body(ref(WriteBatch.__name__)),
             description=READ_THEN_CHECKED_DESCRIPTION,
             indexed=True,
+        )
+
+    def dump(self) -> RouteDocs:
+        """The archive ``ServiceKit.dump_tenant`` writes, as a gzipped tar download (D-10)."""
+        archive = success(
+            media(ARCHIVE, GZIP),
+            description="The tenant's graphs and blobs as one gzipped tar archive",
+        )
+        archive.headers = {
+            CONTENT_DISPOSITION: Header(
+                description='`attachment; filename="<tenant>.tar.gz"`', schema=Schema(type="string")
+            )
+        }
+        return route_options(
+            "Dump a tenant into an archive",
+            self.TAG,
+            (HTTPStatus.OK, archive),
+            (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT),
+            description="Needs the `administer` action. A tenant being deleted is a conflict and nothing is sent.",
+        )
+
+    def restore(self) -> RouteDocs:
+        """A dump restored as a new tenant, whose creator is the caller; closed unless the caller's global roles allow it (DEC-15)."""
+        created = success(media(ref(TenantSummary.__name__), JSON), located=True)
+        wired = query(
+            "store", Schema(type="string"), "The wired store of the new tenant's database."
+        )
+        return route_options(
+            "Restore a dump as a new tenant",
+            self.TAG,
+            (HTTPStatus.CREATED, created),
+            (*AUTHENTICATED, problems.FORBIDDEN, problems.PAYLOAD_TOO_LARGE, problems.INVALID_BODY),
+            parameters=[wired],
+            request=RequestBody(required=True, content=media(ARCHIVE, GZIP)),
+            description=(
+                "Needs a global role of the service's `tenant_restorer_roles`, checked before the body is read. "
+                "The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; "
+                "a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes."
+            ),
         )
 
     def set_grants(self) -> RouteDocs:

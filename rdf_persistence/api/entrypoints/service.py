@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.problems import install_problem_handlers
 from rdf_persistence.api.entrypoints.route_assembly import (
     build_router,
     checked_families,
+    lift_fixed_routes,
     refuse_shadowed,
 )
 from rdf_persistence.collaboration.services.aggregate_validators import (
@@ -267,6 +268,7 @@ def _run_at_startup(app: FastAPI, kit: ServiceKit, ours: Sequence[BaseRoute]) ->
     @asynccontextmanager
     async def lifespan(scope_app: FastAPI) -> AsyncIterator[Any]:
         refuse_shadowed(app.router.routes, ours)
+        lift_fixed_routes(app.router.routes, ours)
         await kit.tenancy.ensure_system_database()
         await guard_iri_policy(kit.store, kit.tenancy, kit.settings)
         await kit.tenancy.ensure_application_database()

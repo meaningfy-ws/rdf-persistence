@@ -1,0 +1,155 @@
+"""The parsing of an upload and its file-name rule, at unit level (split-the-api-kit D-9 steps 1 and 2)."""
+
+import pytest
+
+from rdf_persistence.api.services.multipart_upload import (
+    MAX_NAME_BYTES,
+    SERVICE_SLOTS,
+    checked_file_name,
+    parse_multipart,
+    refuse_service_slots,
+)
+from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
+from rdf_persistence.schema.services.vocabulary import metamodel
+
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
+
+BOUNDARY = "xBOUNDARYx"
+CONTENT_TYPE = f"multipart/form-data; boundary={BOUNDARY}"
+DOCUMENT = b'{"label": "Dune"}'
+LIMITS = {"max_file_bytes": 1000, "max_document_bytes": 100}
+
+
+def part(name: str, content: bytes, disposition: str = "", ctype: str | None = None) -> bytes:
+    """One part of a multipart body: its headers, a blank line and its bytes."""
+    head = f'Content-Disposition: form-data; name="{name}"{disposition}\r\n'
+    head += f"Content-Type: {ctype}\r\n" if ctype else ""
+    return f"--{BOUNDARY}\r\n{head}\r\n".encode() + content + b"\r\n"
+
+
+def body_of(*parts: bytes, closed: bool = True) -> bytes:
+    return b"".join(parts) + (f"--{BOUNDARY}--\r\n".encode() if closed else b"")
+
+
+def named(filename: str) -> bytes:
+    """A valid upload whose ``file`` part names itself by the RFC 8187 ``filename*`` (``%``-escapes decode)."""
+    return body_of(
+        part("document", DOCUMENT),
+        part("file", b"x", f"; filename*=UTF-8''{filename}", "text/plain"),
+    )
+
+
+VALID = body_of(
+    part("document", DOCUMENT),
+    part("file", b"\r\n\r\x00\n", '; filename="a.pdf"', "application/pdf"),
+)
+
+
+def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
+    assert parse_multipart(CONTENT_TYPE, VALID, **LIMITS) == (
+        DOCUMENT,
+        b"\r\n\r\x00\n",
+        "a.pdf",
+        "application/pdf",
+    ), "the document, the file's bytes, its name and its media type"
+
+
+def test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name() -> None:
+    body = body_of(part("document", DOCUMENT), part("file", b"x"))
+    assert parse_multipart(CONTENT_TYPE, body, **LIMITS)[2:] == (None, "application/octet-stream")
+
+
+# TC-5.2k: a body the parser or the part rule refuses is a 422
+MALFORMED = [
+    pytest.param(b"just some text", id="not-multipart"),
+    pytest.param(
+        body_of(part("document", DOCUMENT), part("file", b"x"), closed=False),
+        id="no-closing-boundary",
+    ),
+    pytest.param(
+        body_of(part("document", DOCUMENT), part("file", b"x"), part("file", b"y")),
+        id="a-third-part",
+    ),
+    pytest.param(body_of(part("document", DOCUMENT), part("other", b"x")), id="a-part-named-other"),
+    pytest.param(body_of(part("file", b"x")), id="no-document"),
+]
+
+
+@pytest.mark.parametrize("body", MALFORMED)
+def test_tc_5_2k_a_malformed_body_is_refused(body: bytes) -> None:
+    with pytest.raises(InvalidBody):
+        parse_multipart(CONTENT_TYPE, body, **LIMITS)
+
+
+def test_a_content_type_with_a_line_break_is_refused() -> None:
+    with pytest.raises(InvalidBody):
+        parse_multipart(CONTENT_TYPE + "\r\nX-Evil: 1", VALID, **LIMITS)
+
+
+@pytest.mark.parametrize(
+    ("size", "part_name", "fits"),
+    [
+        pytest.param(100, "document", True, id="document-at-the-limit"),
+        pytest.param(101, "document", False, id="document-over"),
+        pytest.param(1000, "file", True, id="file-at-the-limit"),
+        pytest.param(1001, "file", False, id="file-over"),
+    ],
+)
+def test_a_part_over_its_bound_is_too_large(size: int, part_name: str, fits: bool) -> None:
+    sent = {"document": DOCUMENT, "file": b"x", part_name: b"x" * size}
+    body = body_of(part("document", sent["document"]), part("file", sent["file"]))
+    if fits:
+        assert parse_multipart(CONTENT_TYPE, body, **LIMITS), "a part at its bound is taken"
+    else:
+        with pytest.raises(PayloadTooLarge):
+            parse_multipart(CONTENT_TYPE, body, **LIMITS)
+
+
+# TC-5.2n and the one rule for a file name: (the name, what it becomes, or None when refused)
+NAMES = [
+    pytest.param("rapport.pdf", "rapport.pdf", id="plain"),
+    pytest.param("C%3A%5Cdocs%5Crapport.pdf", "rapport.pdf", id="stripped-of-a-windows-path"),
+    pytest.param("..%2F..%2Fetc%2Fpasswd", "passwd", id="stripped-of-a-unix-path"),
+    pytest.param("a" * MAX_NAME_BYTES, "a" * MAX_NAME_BYTES, id="at-255-bytes"),
+    pytest.param("a" * (MAX_NAME_BYTES + 1), None, id="over-255-bytes"),
+    pytest.param("%C3%A9" * 128, None, id="over-255-bytes-in-utf-8-though-128-characters"),
+    pytest.param("a%0D%0Ab.pdf", None, id="carriage-return-line-feed"),
+    pytest.param("a%00b.pdf", None, id="nul"),
+    pytest.param("a%7Fb.pdf", None, id="delete"),
+]
+
+
+@pytest.mark.parametrize(("filename", "kept"), NAMES)
+def test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused(
+    filename: str, kept: str | None
+) -> None:
+    if kept is None:
+        with pytest.raises(InvalidBody):
+            parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)
+    else:
+        assert parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)[2] == kept
+
+
+def test_a_name_that_is_only_a_path_is_no_name() -> None:
+    assert checked_file_name("docs/") is None, "nothing is left of it"
+
+
+@pytest.mark.parametrize("slot", SERVICE_SLOTS)
+def test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name(slot: str) -> None:
+    with pytest.raises(InvalidBody, match=slot):
+        refuse_service_slots(b'{"label": "Dune", "%s": "x"}' % slot.encode())
+
+
+@pytest.mark.parametrize("document", [b'{"label": "Dune"}', b"[1]", b"not json"])
+def test_a_document_without_such_a_slot_is_left_to_the_parser(document: bytes) -> None:
+    refuse_service_slots(document)
+
+
+def test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal() -> None:
+    view = metamodel()
+    wanted = {
+        name
+        for name in view.class_slots("StoredFile")
+        if "internal" not in view.get_slot(name).annotations
+    }
+    assert set(SERVICE_SLOTS) == wanted, "the list follows rp_files.yaml"

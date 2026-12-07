@@ -16,6 +16,7 @@ from rdf_persistence_generation.cli import main as generate
 from tests.scene import NIL, Scene, problem_of
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import SCAN_BODY, ToyService, principal_of, store_scan
+from tests.unit.api.transition_scene import served
 
 pytestmark = pytest.mark.spec("rp-service-api", "Some roots are written only through a session")
 
@@ -73,25 +74,25 @@ async def scan_path(scene: Scene) -> str:
     "a stored file cannot be rewritten by a client",
 )
 @pytest.mark.parametrize("method", ["POST", "PUT", "DELETE"])
-async def test_the_generic_writes_of_a_scan_answer_405_and_leave_it_unchanged(
-    scene: Scene, method: str
-) -> None:
-    member = await scan_path(scene)
-    before = await scene.http.get(member, headers=scene.headers("ada"))
-    url = f"{scene.tenant}/scans" if method == "POST" else member
-    response = await scene.http.request(
-        method,
-        url,
-        json=SCAN_BODY,
-        headers=scene.headers("ada", **{"If-Match": before.headers["etag"]}),
-    )
-    assert response.status_code == 405, response.text
-    assert problem_of(response).type.endswith("method-not-allowed"), "the existing problem"
-    assert response.headers["allow"] == "GET", "only the read is served"
-    after = await scene.http.get(member, headers=scene.headers("ada"))
-    assert (after.json(), after.headers["etag"]) == (before.json(), before.headers["etag"]), (
-        "the scan is as it was"
-    )
+async def test_the_generic_writes_of_a_scan_answer_405_and_leave_it_unchanged(method: str) -> None:
+    # the file routes serve a scan's writes (D-7); a service that declines ``files`` keeps it service-written (D-11)
+    async with served(declined_routes={"files"}) as scene:
+        member = await scan_path(scene)
+        before = await scene.http.get(member, headers=scene.headers("ada"))
+        url = f"{scene.tenant}/scans" if method == "POST" else member
+        response = await scene.http.request(
+            method,
+            url,
+            json=SCAN_BODY,
+            headers=scene.headers("ada", **{"If-Match": before.headers["etag"]}),
+        )
+        assert response.status_code == 405, response.text
+        assert problem_of(response).type.endswith("method-not-allowed"), "the existing problem"
+        assert response.headers["allow"] == "GET", "only the read is served"
+        after = await scene.http.get(member, headers=scene.headers("ada"))
+        assert (after.json(), after.headers["etag"]) == (before.json(), before.headers["etag"]), (
+            "the scan is as it was"
+        )
 
 
 @pytest.mark.spec(

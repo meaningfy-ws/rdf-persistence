@@ -265,7 +265,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 5. Stage 5: file content, tenant dump and restore
 
-- [ ] 5.1 The settings, the bodies, the store pre-check ([D-8](design.md#d-8),
+- [x] 5.1 The settings, the bodies, the store pre-check ([D-8](design.md#d-8),
   [D-10](design.md#d-10), DEC-8, DEC-14, DEC-15). Own worktree, `make generate`. Files:
   `rp_iris_services.yaml` (`max_file_bytes`, `tenant_restorer_roles`), `rp_api_entrypoints.yaml`
   (`TenantCreate.store`), `tenant_routes.py` (`require_wired_store`; `store` passed to
@@ -279,10 +279,10 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.1a | `POST /tenants` with `"store": "second"` (wired) | 201; the tenant's database on `second` |
   | TC-5.1b | `"store": "nowhere"` | 422 "not a wired store", the body naming neither `default` nor `second`; `Tenancy.create` not called |
   | TC-5.1c | no `store` | `default`, as today |
-  | TC-5.1d | `ServiceSettings()` | `max_file_bytes == 104857600`; `tenant_restorer_roles is None` |
+  | TC-5.1d | `ServiceSettings()` | `max_file_bytes == 104857600` (33554432 since DD-26); `tenant_restorer_roles is None` |
   | TC-5.1e | `require_tenant_restorer` with the setting `None`; `["restorer"]` and a caller holding the global role `restorer`; `["*"]` | `Forbidden`; passes; passes |
 
-- [ ] 5.2 The upload service and the file routes ([D-7](design.md#d-7), [D-9](design.md#d-9)),
+- [x] 5.2 The upload service and the file routes ([D-7](design.md#d-7), [D-9](design.md#d-9)),
   after 5.1. Files: new `api/services/file_upload.py`, `kit_files.py` (`upload`, `content`),
   `kit.py` (two delegates; the face test gains them), new `file_routes.py`, `route_assembly.py` (mount),
   `tests/unit/api/test_file_routes.py`, `tests/unit/api/test_file_upload.py` (new),
@@ -307,7 +307,7 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.2i | body `application/json` | 415 |
   | TC-5.2j | the blob deleted behind the aggregate, then `GET …/content` | 404 "the file's content is missing" |
 
-- [ ] 5.3 Dump and restore routes ([D-7](design.md#d-7), [D-10](design.md#d-10)), after 5.2.
+- [x] 5.3 Dump and restore routes ([D-7](design.md#d-7), [D-10](design.md#d-10)), after 5.2.
   Files: new `tenant_dump_routes.py`, `route_assembly.py` (mount), `tests/unit/api/test_tenant_dump_routes.py` (new),
   `tests/feature/tenant_dump_routes.feature` and steps (new). Test first: "an administrator
   dumps a tenant" red.
@@ -321,13 +321,41 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.3e | restore with `?store=nowhere` | 422, nothing read |
   | TC-5.3f | dump of a tenant being deleted | 409 |
 
-- [ ] 5.4 Through B5's point, after 5.2, 5.3: `test_route_modules_reach.py` extended to
+- [x] 5.7 `aggregates_with` closable early (#888, DD-23). Files: `kit.py` (the face's return type
+  and docstring), `tests/unit/api/test_aggregates_with_close.py` (new). Test first: TC-5.7a red
+  under `make lint check-quality`'s mypy.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.7a | `async with aclosing(kit.aggregates_with(checked, Book)) as it: async for b in it: break` | type-checks under mypy strict; the checked session closed before the `async with` exits |
+
+- [x] 5.8 The public in-process write (#759, DD-23). Files: new `kit_writes.py`, `kit.py` (one
+  delegate; the face test gains it), `.importlinter` (`kit-parts`), `tests/unit/layout_table.py`,
+  `tests/unit/api/test_kit_write_all.py` (new). Test first: TC-5.8a red (`AttributeError`).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.8a | a toy class with a registered write transformer; `kit.write_all(checked, [create])` | the stored aggregate carries the transformed slot, as a `POST` of the same body gives |
+  | TC-5.8b | an aggregate validator refuses one of two writes | its refusal raised; nothing stored |
+  | TC-5.8c | a caller whose rights do not cover the write | `Forbidden` or `NotFound` as the route answers; nothing stored |
+
+- [x] 5.9 A fixed sub-path ahead of a class's `{id}` route (#788, DD-23). Files:
+  `route_assembly.py` (`lift_fixed_routes`), `service.py` (one call in the lifespan),
+  `tests/unit/api/test_fixed_sub_paths.py` (new). Test first: TC-5.9a red (404).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.9a | after `install_service`, the consumer adds `GET /{tenant_segment}/{t}/books/workflow` | its handler answers; `GET …/books/{id}` still reads a book |
+  | TC-5.9b | the consumer's route repeats a toolkit route's method and path | start-up still stops (`refuse_shadowed`) |
+  | TC-5.9c | a consumer `POST …/books/workflow` (no toolkit `POST` with that shape) or a route of another length | left where it is |
+
+- [x] 5.4 (folded into 5.2 and 5.3, DD-23, DD-24) Through B5's point, after 5.2, 5.3: `test_route_modules_reach.py` extended to
   `file_routes.py`, `tenant_dump_routes.py`; `toolkit-route-modules` gains them. Accept:
   TC-4.4a and TC-4.4b on the four modules.
-- [ ] 5.5 Docs, after 5.4: the how-to's files and dump sections (`max_file_bytes`,
+- [x] 5.5 Docs, after 5.4: the how-to's files and dump sections (`max_file_bytes`,
   `declined_routes`), `user-manual` settings page names `max_file_bytes`. Accept: `make
   check-docs` green.
-- [ ] 5.6 Close stage 5 (lead): the snapshot's diff against stage 4's read (added operations,
+- [x] 5.6 Close stage 5 (lead): the snapshot's diff against stage 4's read (added operations,
   `TenantCreate.store`, the components only); CHANGELOG; scenario-map rows; `make check-all`; `make test-containers` (the
   S3 file store and the dump over containers); review set with the security lens; checker; PR
   `feat: serve file content and tenant dump and restore over REST`.
@@ -399,12 +427,30 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 - [ ] `component_roots` per mounted family (stage 4 review): leave out a declined family's
   components, and the assignment bodies for a schema with no assignable workflow. Why: the
   document keeps components no operation references.
+- [ ] Shared response helpers for the file and dump routes (stage 5 review, L1 S1, L4 W5, L4 W3,
+  W4, S2): one `Content-Disposition` helper and header constant, one blob-delete helper taking
+  the face's `log`, the family names declared once, `max_file_bytes` from the kit's limits. Why:
+  each is written two to four times and already drifts.
+- [ ] `lift_fixed_routes` finds the toolkit's routes by identity, as `refuse_shadowed` does, and
+  the how-to says a lifted route is the consumer's, outside the toolkit's gate, moved at start-up
+  only (stage 5 review, L1 S2, S3, L3 S2). Why: an equal route would move the splice point.
+- [ ] The restorer's agent ceiling in the docs and a `[]` case (stage 5 review, L2 W4). Why: the
+  check applies `modify` on the agent too, which no page says.
+- [ ] Stage 5's untested branches (stage 5 review, L2 S1 to S4): the 409 of a dump that a deletion
+  overtakes, a base64 part, TC-5.8c's `NotFound`; TC-5.7a's test lives in
+  `test_kit_aggregates_with.py`. Why: each is documented behaviour with no test.
+- [ ] One call of `Aggregates.write_all` for the transaction route and `KitWrites` (stage 5 review,
+  L3 S1). Why: two copies of the guard wiring drift.
+- [ ] A cancelled upload deletes its blob, and the dump's buffer closes when the response is never
+  sent (stage 5 review, L4 S1, S3). Why: both now wait for the sweep or the garbage collector.
+- [ ] One session for a file replacement (stage 5 review, L4 S5) and no keyword dict for `store`
+  (L4 S4). Why: four sessions check the class three times.
 - [ ] A stable blank-node order in the generated `shapes.ttl` (stage 4): each `make generate`
   rewrites thousands of lines for a few added shapes. Why: the diff hides what changed.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [ ] 6.1
 
 ## Verification
 

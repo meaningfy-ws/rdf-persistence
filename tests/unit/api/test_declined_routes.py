@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.scene import Scene
 from tests.toy_service import ToyService
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, written
 
@@ -74,6 +75,62 @@ async def test_a_declined_family_has_no_route_and_no_operation() -> None:
     assert not [path for path in toy.app.openapi()["paths"] if path.endswith("/comments")], (
         "the OpenAPI document holds no comments operation"
     )
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer may decline a family of toolkit routes",
+    "a consumer keeps its own file routes",
+)
+@pytest.mark.parametrize(
+    ("family", "calls", "suffixes"),
+    [
+        pytest.param(
+            "tenant-dump",
+            [("GET", "/libraries/t1/dump"), ("POST", "/libraries/restore")],
+            ("/dump", "/restore"),
+            id="tenant-dump",
+        ),
+        pytest.param(
+            "files", [("GET", "/libraries/t1/scans/s1/content")], ("/content",), id="files"
+        ),
+    ],
+)
+async def test_a_declined_file_or_dump_family_has_no_route_and_no_operation(
+    family: str, calls: list[tuple[str, str]], suffixes: tuple[str, ...]
+) -> None:
+    served = ToyService()
+    declined = ToyService(declined_routes={family})
+    async with served.client() as with_family, declined.client() as without_family:
+        for method, path in calls:
+            assert (await with_family.request(method, path)).status_code == 401, (
+                f"{path}: the toolkit's route answers and asks for a token"
+            )
+            # 405 where another route owns the path (``/libraries/restore`` reads as a tenant id)
+            assert (await without_family.request(method, path)).status_code in (404, 405), (
+                f"{path}: no toolkit route answers a declined family"
+            )
+    for toy, expected in ((served, True), (declined, False)):
+        found = [p for p in toy.app.openapi()["paths"] if p.endswith(suffixes)]
+        assert bool(found) is expected, f"{family}: the OpenAPI operations are {found}"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer may decline a family of toolkit routes",
+    "a consumer keeps its own file routes",
+)
+async def test_a_multipart_post_of_a_scan_is_not_served_when_files_are_declined() -> None:
+    toy = ToyService(declined_routes={"files"})
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        sent = await http.post(
+            f"{scene.tenant}/scans",
+            files={"file": ("a.pdf", b"x", "application/pdf")},
+            data={"document": "{}"},
+            headers=scene.headers("ada"),
+        )
+    assert sent.status_code == 405, "no toolkit route takes a scan's POST: none is made"
 
 
 MEMBER = "/libraries/{t}/books/{aggregate_id}"

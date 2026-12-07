@@ -42,6 +42,17 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT
 from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
+from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE
+
+
+def require_wired_store(kit: ServiceKit, store: str) -> None:
+    """Raise unless ``store`` names a store the service wires; the message names no store (D-10).
+
+    Raises:
+        InvalidBody: ``store`` is not a wired store.
+    """
+    if store not in kit.tenancy.stores():
+        raise InvalidBody("not a wired store")
 
 
 class TenantApi:
@@ -55,8 +66,10 @@ class TenantApi:
         body = await read_model(request, TenantCreate, self._kit.max_body_bytes)
         if not isinstance(body.root, dict):
             raise InvalidBody("root must be an object holding the slots of the tenant's root")
+        store = body.store or DEFAULT_STORE
+        require_wired_store(self._kit, store)
         summary = await self._kit.tenancy.create(
-            body.label, body.root, Principal(id=caller.principal)
+            body.label, body.root, Principal(id=caller.principal), store=store
         )
         location = f"{request.url.path.rstrip('/')}/{_last_segment(summary.id)}"
         return model_response(summary, status=HTTPStatus.CREATED, location=location)

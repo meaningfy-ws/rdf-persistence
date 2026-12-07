@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -123,16 +123,23 @@ the tenant's IRI, as the IRI policy mints it (a UUID by default). Deleting a ten
 `administer`. In the code, `api/entrypoints/route_assembly.py` builds the router from the route
 modules: `tenant_routes.py`, `prefix_routes.py`, `sse.py`, `catalogue_routes.py` and, for each
 served class, `aggregate_routes.py`, with the comments of an aggregate in `thread_routes.py` and
-its assignees in `assignee_routes.py`. A route module that pages a list takes its paging from
-`api/services/paging.py`. The comment and assignee routes, and how a consumer declines them with
-`declined_routes`, are in xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].
+its assignees in `assignee_routes.py`, the file routes of a class with `StoredFile` in
+`file_routes.py` (its operation documents in `file_openapi.py`) and the dump and restore of a tenant
+in `tenant_dump_routes.py`. The file upload is `api/services/file_upload.py`, its multipart parser
+`api/services/multipart_upload.py`, and the kit's in-process write of several aggregates is
+`api/entrypoints/kit_writes.py`. A route module that pages a list takes its paging from
+`api/services/paging.py`. The comment, assignee, file and dump routes, and how a consumer declines
+them with `declined_routes`, are in xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].
 
 *Service-written roots.* A root annotated `rp_writes: service`, and every root that includes
 `StoredFile`, gets the listing and the read but not the generic `POST`, `PUT` and `DELETE`: the
-record and the bytes of a file must change together, which only the consumer's own route can do, in
-a session (xref:howto/serve.adoc#the-composition-root[the composition root] shows the kit calls). The routes are not mounted, so they are also absent from
-the OpenAPI document, and the framework answers 405 with `Allow: GET`. There is no way to opt back
-in. See xref:howto/files.adoc[Keep files]. The annotation's other value, `rp_writes: toolkit`
+record and the bytes of a file must change together, which only a route that writes both in a session
+can do. For a `StoredFile` class the toolkit mounts those routes itself (upload, content, replace and
+delete, xref:howto/serve-collaboration-routes.adoc#files[Files]); a consumer that declines the
+`files` family, and any other `rp_writes: service` root, has no write route until it serves its own
+(xref:howto/serve.adoc#the-composition-root[the composition root] shows the kit calls). A route that is not mounted is also absent from
+the OpenAPI document, and the framework answers 405 with `Allow: GET`. There is no way to opt the
+generic routes back in. See xref:howto/files.adoc[Keep files]. The annotation's other value, `rp_writes: toolkit`
 (on the toolkit's `Comment`), marks a root the toolkit writes and reads itself: no route is mounted
 for it at all, so its path answers 404.
 

@@ -234,6 +234,8 @@ LAYOUT: tuple[Move, ...] = (
             "part_settling",  # split-the-api-kit D-1
             "plain_bodies",  # split-the-api-kit D-1
             "paging",  # split-the-api-kit DD-20
+            "file_upload",  # split-the-api-kit D-9
+            "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
         ),
     ),
     *_rows(
@@ -265,6 +267,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_files",  # split-the-api-kit D-2
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2
+            "kit_writes",  # split-the-api-kit DD-23
             "route_docs",  # split-the-api-kit D-3
             "route_doc_constants",  # split-the-api-kit D-3 (its fallback)
             "tenant_openapi",  # split-the-api-kit D-3
@@ -281,6 +284,9 @@ LAYOUT: tuple[Move, ...] = (
             "tenant_routes",  # split-the-api-kit D-3
             "transaction_routes",  # split-the-api-kit D-3
             "assignee_routes",  # split-the-api-kit D-7
+            "file_routes",  # split-the-api-kit D-7
+            "file_openapi",  # split-the-api-kit D-7 (its fallback: file_routes was over 300)
+            "tenant_dump_routes",  # split-the-api-kit D-7
         ),
     ),
 )

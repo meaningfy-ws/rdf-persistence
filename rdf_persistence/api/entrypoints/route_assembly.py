@@ -19,6 +19,7 @@ from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
+from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
@@ -33,6 +34,8 @@ CONTEXT_ROUTE = "context"
 COMMENTS = "comments"
 FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
 """The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
+
+TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
 
@@ -96,6 +99,8 @@ def build_router(
     gate = kit.gate
     add_context_route(router, kit)
     add_tenant_routes(router, kit, gate)
+    if TENANT_DUMP not in declined_routes:
+        add_tenant_dump_routes(router, kit, gate)
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
@@ -130,6 +135,7 @@ _FAMILY_SEGMENTS = {
     "comments": "comments",
     "assignees": "assignees",
     "assignments": "assignees",
+    "content": "files",
     "dump": "tenant-dump",
     "restore": "tenant-dump",
 }
@@ -152,6 +158,51 @@ def _decline_hint(method: str, toolkit_path: str) -> str:
     if family := _FAMILY_SEGMENTS.get(toolkit_path.rsplit("/", 1)[-1]):
         return f"; decline it with declined_routes ({family!r})"
     return ""
+
+
+def _is_param(segment: str) -> bool:
+    return segment.startswith("{") and segment.endswith("}")
+
+
+def _more_specific(path: str, toolkit_path: str) -> bool:
+    """Whether ``path`` has a literal segment where ``toolkit_path`` has a parameter, and is otherwise the same."""
+    mine, theirs = path.split("/"), toolkit_path.split("/")
+    if len(mine) != len(theirs):
+        return False
+    narrower = False
+    for a, b in zip(mine, theirs, strict=True):
+        if _is_param(a) and _is_param(b):
+            continue
+        if _is_param(b):
+            narrower = True
+        elif a != b:
+            return False
+    return narrower
+
+
+def lift_fixed_routes(routes: list[BaseRoute], ours: Sequence[BaseRoute]) -> None:
+    """Move each route after the toolkit's that is more specific than a toolkit route ahead of the toolkit's, so its fixed segment wins over ``{id}`` (DD-23).
+
+    More specific: the same method, the same number of segments, and a literal segment where the
+    toolkit's route has a parameter. The lifted routes keep their relative order; ``routes`` is
+    changed in place. Run it after ``refuse_shadowed``.
+    """
+    theirs = [(method, path) for (method, _), path in _route_keys(ours)]
+    first, last = routes.index(ours[0]), routes.index(ours[-1])
+    lifted: list[BaseRoute] = []
+    kept: list[BaseRoute] = []
+    for route in routes[last + 1 :]:
+        (lifted if _lifts(route, theirs) else kept).append(route)
+    routes[first:] = [*lifted, *routes[first : last + 1], *kept]
+
+
+def _lifts(route: BaseRoute, theirs: Sequence[tuple[str, str]]) -> bool:
+    """Whether ``route`` has a method and path more specific than one of the toolkit's ``(method, path)``."""
+    return any(
+        method == toolkit_method and _more_specific(path, toolkit_path)
+        for (method, _), path in _route_keys([route])
+        for toolkit_method, toolkit_path in theirs
+    )
 
 
 def refuse_shadowed(routes: Sequence[BaseRoute], ours: Sequence[BaseRoute]) -> None:

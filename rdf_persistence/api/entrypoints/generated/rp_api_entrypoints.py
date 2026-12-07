@@ -191,6 +191,7 @@ class ProblemSlug(str, _Enum):
 class TenantCreate(TenantLabelled):
     "The body that creates a tenant, its label and the slots of the tenant\u0027s root object."
     root: _Any = _Field(default=..., title="Root", description="The slots of the tenant\u0027s root object, as the application\u0027s schema defines them.")
+    store: _Optional[str] = _Field(default=None, title="Store", description="The name of the wired store that holds the tenant\u0027s database; absent means `default`. A name that is not wired is refused.")
     label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
 
     @field_validator("label")

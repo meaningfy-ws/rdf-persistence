@@ -24,6 +24,12 @@ def served_text() -> str:
     return json.dumps(ToyService().app.openapi(), indent=2, ensure_ascii=False) + "\n"
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The API kit's concerns live in their own modules behind their faces",
+    "the split leaves the REST contract unchanged",
+)
 def test_the_document_equals_the_golden_file(served_text: str) -> None:  # TC-07
     if os.environ.get(REFRESH_VARIABLE):
         GOLDEN.parent.mkdir(parents=True, exist_ok=True)

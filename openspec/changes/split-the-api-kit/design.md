@@ -240,7 +240,7 @@ metadata document) is unchanged.
 - `TenantCreate`: gains `store` (optional string).
 
 In `rdf_persistence/model/technical/iris/rp_iris_services.yaml`, `ServiceSettings` gains
-`max_file_bytes` (integer, `ifabsent: int(104857600)`, 100 MiB, Q-B6-4 (a)) and
+`max_file_bytes` (integer, `ifabsent: int(104857600)`, 100 MiB, Q-B6-4 (a); 32 MiB since DD-26) and
 `tenant_restorer_roles` (string, multivalued, not required, no `ifabsent`, so `None`: nobody
 restores; `*` for anyone verified; shaped as B1's `tenant_creator_roles`, DEC-15, Q-B6-9). `component_roots`
 (`openapi.py:808-815`, `openapi_components.py` after stage 3) lists the four new classes. Each edit
@@ -456,6 +456,8 @@ accept.
   start-up after upgrade, loudly. Mitigation: task 3.6 lists them before stage 4; `declined_routes`;
   the consumer trace (task 6.1).
 - **RISK-5** A file route holds a whole file in memory (the `FileStore` port has no stream).
+  Measured at stage 5: about 8.5 times `max_file_bytes` per concurrent upload, and the default is
+  32 MiB (DD-26); the estimate below is the PLAN's.
   Likelihood certain; impact memory per concurrent upload of about three times `max_file_bytes`
   (the bounded body, the parsed message's copy, the decoded payload; about 300 MiB at the
   default). Accepted, bounded
@@ -675,6 +677,152 @@ accept.
 - **DD-22 (stage 4 review, the lead, 2026-12-06; D-8, L1 W1):** `AssigneesRequest.assigned_to`
   is required (`slot_usage`). A `PUT …/assignees` with `{}` cleared every assignee; now clearing
   takes an explicit `"assigned_to": []`, which D-8's "may be empty" still allows, and `{}` is 422.
+
+- **DD-23 (stage 5 start, the lead, 2026-12-07; the owner's decision of 2026-12-06, "I agree with
+  your recommendations", relayed under P-0061):** three consumer issues join stage 5, each its own
+  task (5.7 to 5.9), each a public change the CHANGELOG names.
+  - **#888** (task 5.7): the face's `ServiceKit.aggregates_with` is typed `AsyncGenerator[M, None]`
+    (the part's already is), and its docstring says a caller who stops early closes it with
+    `contextlib.aclosing`, which closes the read session before the `async with` exits (DD-11
+    already closes the part's generator inside `aclose()`). Rejected: documenting a plain `break` as
+    safe; the loop's finaliser closes it later, in another task.
+  - **#759** (task 5.8): `ServiceKit.write_all(checked, writes)`, the public in-process write: the
+    generated `PlannedWrite` list the transaction route builds (JSON bodies), applied in one
+    transaction through `Aggregates.write_all` with `guard=kit.guard(caller, access)` and the
+    collaboration's `readable_referrers`, so the write transformers, validators and B5's check run
+    as on the routes. Its body sits in a new part `kit_writes.py` (`KitWrites`; `kit-parts` and
+    `layout_table.py` gain it); the face keeps a one-line delegate pointing to it (DD-12). Rejected:
+    a `Session` write that runs transformers (the session sits below the kit and knows no
+    transformer), and a model-taking `create(obj)` (a second body path beside the routes').
+  - **#788** (task 5.9): a consumer route added after `install_service` whose path differs from a
+    toolkit route of the same method only where the toolkit's has a path parameter and the
+    consumer's a literal segment (`GET /{t}/books/workflow` against `GET /{t}/books/{aggregate_id}`)
+    is moved ahead of the toolkit's routes at start-up, in the lifespan, after `refuse_shadowed`
+    (`route_assembly.lift_fixed_routes`), so the more specific path wins. Rejected: a new
+    `install_service` keyword (23 already, DEC-10; `service.py` is at 293 of 300 lines).
+  - The face grows by `write_all` beside D-5's three members, so `test_api_faces.py` gains it; the
+    face's ceiling (561) moves to the measured face, at most 600 (D-2's fallback bound).
+  - How stage 5 is built: 5.1, 5.7 + 5.8 and 5.9 start at once, each in its own worktree; 5.2 and
+    5.3 start after 5.1's commit, each in its own worktree, and 5.3 rebases onto 5.2 before its
+    commit. 5.4 is folded into 5.2 and 5.3: each adds its module to `toolkit-route-modules` and
+    `route-parts` (DD-19). Tester: no; the TC tables of 5.2 and 5.3 already enumerate the error
+    matrix's rows, and the security lens (L1) reads every new route at the epic review.
+  - Review: this is the last stage, so the full review set runs once here (DD-4, P-0005): L1, L2
+    and L3 single, L4+L5 one pass, then the checker.
+
+- **DD-24 (task 5.3, builder, accepted by the lead, 2026-12-07; D-7, the error matrix):**
+  - A dump of a tenant being deleted answers 404, not 409: the `tenant(ADMINISTER)` gate finds a
+    tenant that is not active "not visible" (`rp-access`'s refusal order) before `dump_tenant`
+    runs. 409 stays reachable only when the deletion starts after the gate; the operation lists
+    both. TC-5.3f and the error-matrix row "Dump of a tenant being deleted" read 404 from here.
+  - A defect of the library itself, fixed in the task: `tenant_dump.restore` opened the archive
+    with `gzip.GzipFile(fileobj=src)`, and a `SpooledTemporaryFile` reports mode `w+b`, so gzip
+    opened it for writing and a restore from the route's buffer failed with 500. The mode is now
+    `"rb"`; the route tests TC-5.3a and TC-5.3d cover it.
+  - `tenant_dump_routes` may not import `tenancy.services` (`toolkit-route-modules`): `store` is
+    passed to `restore_tenant` only when given, and the restore's response schema is built in
+    `tenant_openapi.py`.
+  - 5.4 is folded into 5.2 and 5.3 (DD-23): `test_route_modules_reach.py` picked up
+    `tenant_dump_routes` from `.importlinter` with no change; TC-4.4a and TC-4.4b hold on it.
+
+- **DD-25 (task 5.2, builder, accepted by the lead, 2026-12-07; D-2, D-7, D-9):**
+  - The face measured 613 lines with `upload` and `content`, so D-2's fallback ran for
+    `remove_with_files`: its face docstring is one line pointing to `KitFiles`, which keeps the
+    text. Face 595, ceiling 595 (DD-23's bound 600).
+  - Two cuts at 300 lines: the operation docs moved from `file_routes.py` to `file_openapi.py`
+    (`openapi-parts`, sibling of `aggregate_openapi`), and the multipart parser, the file name
+    rule and the slot rule from `file_upload.py` to `multipart_upload.py`.
+  - The file routes mount from `aggregate_routes.add_aggregate_routes` beside the assignee routes:
+    a `StoredFile` class is service-written and has no generic create, replace or delete, so
+    `DELETE {member}` is added, not swapped. It has no segment of its own, so a consumer route
+    there gets no `declined_routes` hint (`content` does).
+  - `KitFiles` takes the face's `log` (DD-2); `content` answers `(bytes, media type, file name,
+    version)`; `upload` refuses `replacing` without `if_version` and the reverse (`ValueError`).
+  - The 404 for missing content carries no `detail` (`problems.py` `_EXPLAINED` leaves it out of a
+    404), so "the file's content is missing" is in the log (`rp.step` `content-missing`), which
+    TC-5.2j asserts.
+  - `uploaded` comes from `FileUpload`'s clock (`utc_now` by default): the kit has no public clock.
+  - The tests were written after the code, so "upload a scan" was not seen red (405) first.
+    Recorded; the full gates run them, and the checker judges.
+  - Not done, under the floor unless the review raises it: a part sent with a
+    `Content-Transfer-Encoding` (base64, quoted-printable) is decoded and accepted; the bound
+    holds on the encoded body (`limited_body`) and the decoded file part.
+
+- **DD-26 (stage 5 fix pass, the owner, 2026-12-07; changes D-8's default and RISK-5; Q-B6-4):**
+  F6's fix brought the parser's peak to about 8.5 times the file (measured with `tracemalloc` on a
+  10 MiB upload, parsing only; 10.5 before), not RISK-5's three. The owner chose to lower
+  `ServiceSettings.max_file_bytes`'s default from 100 MiB to 32 MiB (`ifabsent: int(33554432)`):
+  about 270 MiB per concurrent upload at the default; a deployment that needs larger files raises
+  it knowingly. RISK-5 reads "about 8.5 times `max_file_bytes` per concurrent upload" from here.
+  The streaming `FileStore` port stays the todo. Rejected: keeping 100 MiB (about 850 MiB per
+  upload), building the streaming port in this stage (it would delay B7 stage 2b and B11 stage 2).
+
+- **DD-27 (stage 5 check, the owner, 2026-12-07; after the checker's `fail` and the cold
+  reader):** both fixed in this stage, nothing else.
+  - The checker's unmet item: after F1, the CHANGELOG, `howto/access.adoc` and `howto/serve.adoc`
+    still said `write_all` does not check a service-written class. Corrected; with them the cold
+    reader's points on the same pages: where a background job's `checked` comes from and what a
+    `PlannedWrite` holds, `serve.adoc`'s "the toolkit serves no bytes", the 405 against 404 of a
+    declined file route, and whether restore also needs the creator's rights.
+  - The checker's disputed item: F6 and F7 had no test. Each gets one that fails if the body is
+    joined to its header again or the digest leaves the parsing thread.
+
+**Stage 5 review, the epic's full review set** (`L1: critical=0 warning=4 suggestion=3`; `L2:
+critical=0 warning=7`; `L3: critical=0 warning=0 suggestion=3`; `L4+L5: critical=0 warning=5
+suggestion=6`; run on `b8596ba58` before the rebase onto develop, while B11 stage 1 was not yet
+merged (P-0024); the second full pass runs after the rebase and this fix pass, T3):
+
+- Accepted for the one fix pass, re-labelled Critical:
+  - F1 (L1 W1): `ServiceKit.write_all` lets in-process code write a `StoredFile` class's
+    `sha256`, `byte_size`, `uploaded_by` with no blob, and delete one without its blob. D-9 says
+    the service alone writes them. Fix: `write_all` refuses an operation on a service-written
+    class, as the transaction route does (`is_service_written`), naming it; a test.
+  - F2 (L2 W2): TC-5.2k and TC-5.2n say "422, nothing stored"; only the parser is tested. Fix: a
+    route test over those inputs asserting 422, no blob and no aggregate.
+  - F3 (L2 W3): `PUT …/content` and `DELETE {member}` require `If-Match`; no test sends none (428)
+    or a stale one (409). A lost update of a file's bytes is data loss. Fix: those cases, with
+    the old bytes and the aggregate unchanged.
+  - F4 (L2 W5): TC-5.3d's "at most 16 MiB held in memory" is unasserted; replacing the spool by
+    `request.body()` would pass. Fix: a test that fails if the restore holds more than the spool.
+  - F5 (L2 W6): the ADDED scenario "a consumer keeps its own file routes" has no test (`make
+    check-map CHANGE=split-the-api-kit` fails on it). Fix: the declined `files` and `tenant-dump`
+    cases of the declined-family test (no route, no operation), marked with the scenario.
+  - F6 (L4 W1): memory per upload is about seven times the file, not RISK-5's three (the joined
+    body, `head + body`, the parser's string copies): about 700 MiB per upload at the default.
+    RISK-5 was accepted on three. Fix: feed the parser the header line and the body without
+    concatenating them, and drop the route's body before the write; then RISK-5's figure is
+    corrected to what is measured.
+  - F7 (L4 W2): `sha256` over up to 100 MiB runs on the event loop (about 0.2 s, every request
+    waits). Fix: compute the size and digest in the thread that parses.
+- Decided by the lead, no code: L2 W7: `write_all`, the fixed sub-path and `aclosing` stay in the
+  CHANGELOG, the docs and their tests; no requirement is added to `specs/` (they serve consumer
+  issues, not the change's routes).
+- Under the floor, not fixed in this stage (a todo each in tasks.md "Open issues" where work
+  remains):
+  - L1 W2: the blob is put before the session's guard decides the class write: D-9's order,
+    RISK-7 (a refused write's blob is deleted, else swept).
+  - L1 W3: concurrent uploads multiply memory: RISK-5 (bounded by the setting; the streaming port
+    is the todo).
+  - L1 S1, L4 W5: the dump's `Content-Disposition` is hand-written from the path's tenant id, and
+    its header constant repeats `file_openapi`'s: one helper in a shared module, a todo.
+  - L1 S2: `lift_fixed_routes` finds the toolkit's routes by `==`, `refuse_shadowed` by `is`; no
+    equal route exists today; a todo.
+  - L1 S3, L3 S2: a lifted consumer route is outside the toolkit's gate (it is the consumer's
+    route) and is moved only when the lifespan runs (idempotent); the how-to says the first in
+    this fix pass's docs if the fixer touches the page, else a todo.
+  - L2 W4: `require_tenant_restorer` also applies the agent ceiling (`modify`), as tenant creation
+    does; the docs name the roles only, and `[]` has no case of its own (`None` has); a todo.
+  - L2 S1 to S4: the 409 branch of a dump during a deletion, a base64 part, the task's file name for
+    TC-5.7a, TC-5.8c's `NotFound` case: untested or misnamed; todos.
+  - L3 S1: `kit_writes` repeats the transaction route's call of `Aggregates.write_all`; a todo.
+  - L3 S3: `kit.py` is at its ceiling 595; the next delegate cuts first the `aggregates_with`
+    docstring to a pointer (D-2's fallback).
+  - L4 W3, W4, S2: the blob delete helper written twice, the family names written several times,
+    `file_limit` beside `kit_wiring._body_limits`; todos.
+  - L4 S1, S3: a cancelled upload after `put` leaves the blob to the sweep (RISK-7); an
+    unstarted dump response leaves its buffer to the garbage collector.
+  - L4 S4 to S6: a keyword dict to leave out `store`, four sessions for a replacement, the
+    `DocumentApi` private members (stage 4's L3 S4 todo).
 
 **Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
 suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):

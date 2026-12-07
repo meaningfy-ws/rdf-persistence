@@ -127,6 +127,18 @@ ROUTES = [
     *aggregate_routes("pamphlets"),
     *aggregate_routes("reviews"),
     *aggregate_routes("scans", written=False),
+    # the file routes of a StoredFile class (split-the-api-kit D-7): an upload, its content and its delete
+    (f"{TENANT}/scans", "post", {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}),
+    (f"{TENANT}/scans/{{aggregate_id}}", "delete", {204, 401, 403, 404, 409, 428, 503}),
+    (f"{TENANT}/scans/{{aggregate_id}}/content", "get", {200, 401, 403, 404, 503}),
+    (
+        f"{TENANT}/scans/{{aggregate_id}}/content",
+        "put",
+        {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503},
+    ),
+    # the tenant dump and the restore (D-8)
+    (f"{TENANT}/dump", "get", {200, 401, 403, 404, 409, 503}),
+    ("/libraries/restore", "post", {201, 401, 403, 413, 422, 503}),
     *aggregate_routes("shelves", collects=True),
     *aggregate_routes("study-shelves", collects=True),
     *aggregate_routes("terms"),

@@ -35,10 +35,40 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - `AccessPolicy.defines(role)` (#894).
 - `AccessRules.prohibited_targets(caller, access, action, *, implied)`: the one place a Prohibition
   is matched (#896).
+- **File content, tenant dump and restore over REST** (`split-the-api-kit`, stage 5; how-to
+  `howto/serve-collaboration-routes.adoc`):
+  - On a served class with the `StoredFile` mixin, unless `files` is declined: `POST {collection}`
+    (`multipart/form-data`, parts `file` and `document`; the service computes `byte_size`,
+    `sha256`, `uploaded`, `uploaded_by`, `media_type`, `file_name`, `file_key`, which a client may
+    not send), `GET` and `PUT {member}/content` (`nosniff`, an RFC 6266 `Content-Disposition`),
+    and `DELETE {member}` (the aggregate and the blobs only it names).
+  - Unless `tenant-dump` is declined: `GET /{tenant_segment}/{t}/dump` (administer; a gzip
+    archive) and `POST /{tenant_segment}/restore` (`?store=`; the body bounded by
+    `max_restore_bytes` while it is copied).
+  - `ServiceSettings.max_file_bytes` (32 MiB; an upload holds about 8.5 times the file in memory
+    while it is parsed) and `tenant_restorer_roles`: restore is closed
+    until a deployment names the global roles that may restore (`*` for any verified caller).
+  - `TenantCreate.store`: a tenant created over HTTP may name a wired store; an unwired name is
+    422 "not a wired store", naming no store.
+  - `ServiceKit.upload`, `content`, `require_tenant_restorer` and `Gate.tenant_restore()`.
+  - The served OpenAPI document gains the six operations and `TenantCreate.store`.
+- **`ServiceKit.write_all(checked, writes)`** (#759): the in-process write of `PlannedWrite` items
+  in one transaction, running the write transformers, the aggregate validators and the caller's
+  access check as the routes do. A write to a class the service writes itself (a file class) is
+  refused with `InvalidBody` before anything is written. It checks no permission per write
+  beforehand: the session's guard decides access.
+- **A fixed sub-path wins over a class's `{id}` route** (#788): a consumer route added after
+  `install_service` with a literal segment where a toolkit route of the same method has a
+  parameter (`GET /{t}/books/workflow`) is moved ahead of the toolkit's routes at start-up.
 
 ### Changed
 - Whether a caller holds the assignee relation is decided in one place,
   `access.domain.relations.relations_for` (#892).
+- `ServiceKit.aggregates_with` is typed `AsyncGenerator[M, None]`: a caller that stops early
+  closes it with `contextlib.aclosing`, which closes the read session at once (#888).
+- `KitFiles` (`api/entrypoints/kit_files.py`) takes the kit's logger; new modules
+  `kit_writes.py`, `file_routes.py`, `file_openapi.py`, `tenant_dump_routes.py`,
+  `api/services/file_upload.py` and `api/services/multipart_upload.py`.
 
 ### Removed
 - **`ServiceKit.rules`** (getter and setter, #894). It handed out the role table, which decides
@@ -53,6 +83,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `kit.rules = rules` → `kit.policy = kit.policy.with_rules(rules)`.
   - Wiring that needs the table itself reads `kit.policy.rules`, documented as deciding without the
     ceiling.
+
+### Fixed
+- `tenant_dump` restore opens the archive for reading whatever mode its stream reports: a restore
+  from a `SpooledTemporaryFile` failed.
 
 ## [0.37.0] - 2026-12-07
 

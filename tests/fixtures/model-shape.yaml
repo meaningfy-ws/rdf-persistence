@@ -2419,6 +2419,10 @@
     required: false
     multivalued: false
     range: integer
+  - name: max_file_bytes
+    required: false
+    multivalued: false
+    range: integer
   - name: max_restore_bytes
     required: false
     multivalued: false
@@ -2436,6 +2440,10 @@
     multivalued: false
     range: string
   - name: tenant_creator_roles
+    required: false
+    multivalued: true
+    range: string
+  - name: tenant_restorer_roles
     required: false
     multivalued: true
     range: string
@@ -2789,6 +2797,10 @@
     required: true
     multivalued: false
     range: Any
+  - name: store
+    required: false
+    multivalued: false
+    range: string
 - class_name: TenantDump
   slots:
   - name: dump_created_at

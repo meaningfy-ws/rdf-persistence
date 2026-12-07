@@ -45,6 +45,7 @@ async def served(
     workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
     iri_policy: IriPolicy | None = None,
     declined_moves: Iterable[str] = (),
+    declined_routes: Iterable[str] = (),
 ) -> AsyncIterator[Scene]:
     """A tenant with a book, ada the librarian and rita the reader, over the toy served with ``schema``."""
     service = ToyService(
@@ -52,6 +53,7 @@ async def served(
         workflows=workflows,
         iri_policy=iri_policy,
         declined_moves=declined_moves,
+        declined_routes=declined_routes,
     )
     async with service.app.router.lifespan_context(service.app), service.client() as http:
         yield await Scene.set_up(service, http)

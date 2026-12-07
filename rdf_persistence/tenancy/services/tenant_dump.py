@@ -260,7 +260,7 @@ def _head(
 
     The tar reads the stream through ``_Counted``, which refuses past ``limit`` decompressed bytes.
     """
-    head.stream = gzip.GzipFile(fileobj=src)
+    head.stream = gzip.GzipFile(fileobj=src, mode="rb")  # named: a spooled file reports ``w+b``
     with _readable("it is not a gzipped tar"):
         # a stream: members are read in order, never back; closed by ``_close_reader``
         head.tar = tarfile.open(fileobj=_Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115

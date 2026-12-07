@@ -1,7 +1,7 @@
 = List summaries, look up by text and stream a listing
 :description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text; and how a service reads aggregates by slot value with kit.aggregates_with.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _How do I fill a picker or a table without reading whole aggregates? How do I read 25 aggregates I
 know the IRIs of in one call? How do I read every match of a listing? How do I find an aggregate by
@@ -181,6 +181,19 @@ async for book in kit.aggregates_with(checked, Book, written_by=author_iri):
 * The class's subclasses are read too, each as its most specific stored class, in IRI order. Each
   aggregate is decoded from its whole graph.
 * Aggregates a `read` Prohibition hides from the caller are left out, and nothing counts them.
+* `aggregates_with` is an async generator. To stop early, close it with `contextlib.aclosing`, which
+  closes the read session before the `async with` exits; a plain `break` leaves the closing to the
+  event loop's finaliser, later and in another task:
++
+[source,python]
+----
+from contextlib import aclosing
+
+async with aclosing(kit.aggregates_with(checked, Book, written_by=author_iri)) as books:
+    async for book in books:
+        if book.label == "Dune":
+            break
+----
 * A name that is not a slot the class's listing can filter on raises `BadQuery`; a class with no
   `rp_path` raises `ValueError`; a caller who may not read the tenant gets `NotFound` or
   `Forbidden`.
