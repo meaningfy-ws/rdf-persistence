@@ -17,7 +17,17 @@ pytestmark = pytest.mark.spec(
 )
 
 MAPPER_FACE = {
-    "__init__": ("method", (SELF, ("view", P, REQ), ("models", P, REQ), ("limits", K, "None"))),
+    "__init__": (
+        "method",
+        (
+            SELF,
+            ("view", P, REQ),
+            ("models", P, REQ),
+            ("limits", K, "None"),
+            ("expand_iri", K, "None"),
+        ),
+    ),
+    "expanded": ("method", (SELF, ("obj", P, REQ))),
     "max_roots": ("property", ()),
     "is_root": ("method", (SELF, ("cls", P, REQ))),
     "to_triples": ("method", (SELF, ("obj", P, REQ))),
@@ -38,7 +48,7 @@ UNIT_OF_WORK_FACE = {
     "remove": ("method", (SELF, ("obj", P, REQ))),
     "discard": ("method", (SELF, ("iri", P, REQ))),
     "version": ("method", (SELF, ("iri", P, REQ))),
-    "commit": ("async method", (SELF, ("batches", K, "False"))),
+    "commit": ("async method", (SELF, ("batches", K, "False"), ("also", K, "None"))),
 }
 
 LISTINGS_FACE = {

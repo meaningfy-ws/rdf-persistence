@@ -159,6 +159,20 @@
     alias: version
 - class_name: AggregateRoot
   slots: []
+- class_name: Anchor
+  slots:
+  - name: anchored_property
+    required: false
+    multivalued: false
+    range: uri
+  - name: has_selector
+    required: false
+    multivalued: false
+    range: Selector
+  - name: has_source
+    required: true
+    multivalued: false
+    range: uri
 - class_name: ApproveBook
   slots:
   - name: body_value
@@ -710,6 +724,10 @@
     range: string
 - class_name: Comment
   slots:
+  - name: anchor
+    required: false
+    multivalued: false
+    range: Anchor
   - name: body_value
     required: true
     multivalued: false
@@ -764,6 +782,10 @@
     range: uri
 - class_name: CommentRequest
   slots:
+  - name: anchor
+    required: false
+    multivalued: false
+    range: Anchor
   - name: body_value
     required: true
     multivalued: false
@@ -2667,6 +2689,8 @@
     required: true
     multivalued: true
     range: string
+- class_name: Selector
+  slots: []
 - class_name: ServedWorkflowClass
   slots:
   - name: class_name
@@ -3236,6 +3260,30 @@
     required: false
     multivalued: true
     range: lang_string
+- class_name: TextPositionSelector
+  slots:
+  - name: end_position
+    required: true
+    multivalued: false
+    range: integer
+  - name: start_position
+    required: true
+    multivalued: false
+    range: integer
+- class_name: TextQuoteSelector
+  slots:
+  - name: exact_text
+    required: true
+    multivalued: false
+    range: string
+  - name: prefix_text
+    required: false
+    multivalued: false
+    range: string
+  - name: suffix_text
+    required: false
+    multivalued: false
+    range: string
 - class_name: ThreadPage
   slots:
   - name: comments

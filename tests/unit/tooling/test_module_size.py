@@ -29,8 +29,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
-    "rdf_persistence/collaboration/services/collaboration.py": 337,
-    "rdf_persistence/collaboration/services/discussion.py": 304,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4
+    "rdf_persistence/collaboration/services/collaboration.py": 353,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14)
+    "rdf_persistence/collaboration/services/discussion.py": 444,  # was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
     "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
     "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read
@@ -40,7 +40,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/listing.py": 334,  # was 579; split by concern (#862); was 353, typed_values moved out, any_of added: listing-queries D-5
-    "rdf_persistence/persistence/services/mapper.py": 444,  # was 677; UnitOfWork to unit_of_work (#862)
+    "rdf_persistence/persistence/services/mapper.py": 490,  # was 677; UnitOfWork to unit_of_work (#862); +46 model-extension stage 1: expanded, expand_iri (D-5, D-17)
+    "rdf_persistence/persistence/services/transaction.py": 320,  # was 297; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
     "rdf_persistence/persistence/services/session.py": 652,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,

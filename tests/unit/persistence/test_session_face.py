@@ -215,8 +215,10 @@ TRANSACTION_FACE = {
         "async method",
         (SELF, ("iri", P, REQ), ("triples", P, REQ), ("loaded_graphs", P, "()")),
     ),
+    "collected_triples": ("method", (SELF, ("iri", P, REQ))),
     "commit": ("async method", (SELF,)),
     "remove": ("async method", (SELF, ("iri", P, REQ), ("if_version", P, REQ))),
+    "removes": ("method", (SELF, ("iri", P, REQ))),
     "replace_graph": (
         "async method",
         (
