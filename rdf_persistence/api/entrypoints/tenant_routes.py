@@ -14,7 +14,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     GrantSet,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
@@ -23,6 +22,14 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TenantCreate,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import (
+    ADMINISTER_TENANT,
+    CREATE_TENANT,
+    MODIFY_TENANT,
+    READ_TENANT,
+    TOKEN,
+    Need,
+)
 from rdf_persistence.api.entrypoints.negotiation import (
     IF_MATCH,
     RECORD_ETAG,
@@ -43,6 +50,9 @@ from rdf_persistence.core.domain.media import ACCEPT
 from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE
+
+# the gate is the token alone: the listing holds only the tenants the caller may read (DD-7)
+LISTING = Need(TOKEN.scope, extra="; the page holds only the tenants the caller may read")
 
 
 def require_wired_store(kit: ServiceKit, store: str) -> None:
@@ -168,15 +178,16 @@ def add_tenant_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
     segment = kit.settings.tenant_segment
     collection, member = f"/{segment}", f"/{segment}/{{t}}"
     as_caller = Depends(gate.caller)
-    may_create = Depends(gate.tenant_creation())
-    may_read = Depends(gate.tenant(Action.READ))
-    may_modify = Depends(gate.tenant(Action.MODIFY))
-    may_administer = Depends(gate.tenant(Action.ADMINISTER))
+    may_create = Depends(gate.need(CREATE_TENANT))
+    may_list = Depends(gate.need(LISTING))
+    may_read = Depends(gate.need(READ_TENANT))
+    may_modify = Depends(gate.need(MODIFY_TENANT))
+    may_administer = Depends(gate.need(ADMINISTER_TENANT))
 
     async def create(request: Request, caller: VerifiedCaller = may_create) -> Response:
         return await api.create(request, caller)
 
-    async def listing(request: Request, caller: VerifiedCaller = as_caller) -> Response:
+    async def listing(request: Request, caller: VerifiedCaller = may_list) -> Response:
         return await api.listing(request, caller)
 
     async def read_root(
@@ -207,14 +218,14 @@ def add_tenant_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
 
     docs = TenantOpenApi(kit.documents.tenant_root, kit.view)
     routes = (
-        (collection, HTTPMethod.GET, listing, docs.listing()),
-        (collection, HTTPMethod.POST, create, docs.create()),
-        (member, HTTPMethod.GET, read_root, docs.read_root()),
-        (member, HTTPMethod.PUT, replace_root, docs.replace_root()),
-        (member, HTTPMethod.DELETE, delete, docs.delete()),
-        (f"{member}/grants", HTTPMethod.GET, grants, docs.grants()),
-        (f"{member}/grants", HTTPMethod.PUT, set_grants, docs.set_grants()),
-        (f"{member}/label", HTTPMethod.PUT, set_label, docs.set_label()),
+        (collection, HTTPMethod.GET, listing, docs.listing(LISTING)),
+        (collection, HTTPMethod.POST, create, docs.create(CREATE_TENANT)),
+        (member, HTTPMethod.GET, read_root, docs.read_root(READ_TENANT)),
+        (member, HTTPMethod.PUT, replace_root, docs.replace_root(MODIFY_TENANT)),
+        (member, HTTPMethod.DELETE, delete, docs.delete(ADMINISTER_TENANT)),
+        (f"{member}/grants", HTTPMethod.GET, grants, docs.grants(ADMINISTER_TENANT)),
+        (f"{member}/grants", HTTPMethod.PUT, set_grants, docs.set_grants(ADMINISTER_TENANT)),
+        (f"{member}/label", HTTPMethod.PUT, set_label, docs.set_label(MODIFY_TENANT)),
     )
     for path, method, endpoint, doc in routes:
         doc.add_to(router, path, method, endpoint)

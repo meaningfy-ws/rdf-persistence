@@ -19,7 +19,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.assignee_routes import add_assignee_routes
 from rdf_persistence.api.entrypoints.auth import Gate
@@ -27,6 +26,13 @@ from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.file_routes import add_file_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import (
+    DELETE_IT,
+    MODIFY_IT,
+    MODIFY_TENANT,
+    READ_IT,
+    READ_TENANT,
+)
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.schema.services.schema_structure import is_service_written
@@ -49,7 +55,7 @@ def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's 
     if not has_collections:
         return
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+    may_read = Depends(gate.need(READ_IT, rp_path))
 
     async def collections(
         request: Request,
@@ -58,7 +64,7 @@ def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's 
     ) -> Response:
         return await api.collections(request, caller, checked)
 
-    docs.collections().add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
+    docs.collections(READ_IT).add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
 
 
 def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
@@ -86,11 +92,11 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{aggregate_id}}"
     as_caller = Depends(gate.caller)
-    may_create = Depends(gate.tenant(Action.MODIFY))
-    may_list = Depends(gate.tenant(Action.READ))
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
-    may_modify = Depends(gate.aggregate(rp_path, Action.MODIFY))
-    may_delete = Depends(gate.aggregate(rp_path, Action.DELETE))
+    may_create = Depends(gate.need(MODIFY_TENANT))
+    may_list = Depends(gate.need(READ_TENANT))
+    may_read = Depends(gate.need(READ_IT, rp_path))
+    may_modify = Depends(gate.need(MODIFY_IT, rp_path))
+    may_delete = Depends(gate.need(DELETE_IT, rp_path))
 
     async def listing(
         request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_list
@@ -145,12 +151,12 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
         wholes=kit.wholes,
         write_set=kit.write_set,
     )
-    docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
-    docs.read().add_to(router, member, HTTPMethod.GET, read)
+    docs.listing(READ_TENANT).add_to(router, collection, HTTPMethod.GET, listing)
+    docs.read(READ_IT).add_to(router, member, HTTPMethod.GET, read)
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
     if is_collection:
-        docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
-    docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+        docs.members(READ_IT).add_to(router, f"{member}/members", HTTPMethod.GET, members)
+    docs.referrers(READ_IT).add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
     # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
     add_collections_route(router, gate, api, docs, member, rp_path, has_collections=has_collections)
     # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)
@@ -174,6 +180,6 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return
-    docs.create().add_to(router, collection, HTTPMethod.POST, create)
-    docs.replace().add_to(router, member, HTTPMethod.PUT, replace)
-    docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)
+    docs.create(MODIFY_TENANT).add_to(router, collection, HTTPMethod.POST, create)
+    docs.replace(MODIFY_IT).add_to(router, member, HTTPMethod.PUT, replace)
+    docs.remove(DELETE_IT).add_to(router, member, HTTPMethod.DELETE, remove)

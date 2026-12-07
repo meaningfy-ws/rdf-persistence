@@ -2891,6 +2891,15 @@ tests/unit/api/test_members_slice_attack.py::test_a_member_of_a_class_the_servic
 tests/unit/api/test_members_slice_attack.py::test_a_slice_every_member_of_which_is_hidden_is_an_empty_page,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/api/test_members_slice_attack.py::test_the_plan_carries_the_callers_hidden_graphs_and_only_the_slice,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/api/test_most_specific_callers.py::test_two_unrelated_types_answer_the_first_by_name,none,,,,none,design decision DD-16; marker
+tests/unit/api/test_needs.py::test_a_listing_keeps_its_filter_text_after_the_need,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,a listing keeps its filter text,high,marker
+tests/unit/api/test_needs.py::test_a_need_makes_its_sentence,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_a_need_with_an_extra_reads_on_in_the_transactions_operation,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_a_public_route_needs_nothing,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_a_scope_on_a_target_needs_an_action,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_each_operation_states_the_need_its_gate_was_built_from,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
+tests/unit/api/test_needs.py::test_every_operation_opens_with_a_needs_sentence,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,reading one aggregate,high,marker
+tests/unit/api/test_needs.py::test_the_members_route_says_where_it_is_served,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,a route on some roots only,high,marker
+tests/unit/api/test_needs.py::test_the_transition_operation_says_the_edge_decides,scenario,rp-service-api,Each operation of the OpenAPI document states what the caller needs,the stated need is the checked need,high,marker
 tests/unit/api/test_negotiation.py::test_a_client_that_refuses_every_representation_by_name_gets_nothing,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_negotiation.py::test_a_comma_inside_a_quoted_tag_does_not_split_it,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
 tests/unit/api/test_negotiation.py::test_a_header_with_no_usable_member_is_not_acceptable,requirement,rp-service-api,"Plain JSON by default, RDF serialisations on request",,high,marker
@@ -2959,7 +2968,6 @@ tests/unit/api/test_openapi.py::test_a_problem_response_is_an_rfc_9457_problem_w
 tests/unit/api/test_openapi.py::test_a_read_answers_every_representation_and_the_version,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_read_documents_the_allowed_actions_header,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
 tests/unit/api/test_openapi.py::test_a_registered_refusal_problem_is_a_component,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
-tests/unit/api/test_openapi.py::test_a_route_that_checks_each_change_says_who_it_admits,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_route_without_subclasses_names_its_class_alone,scenario,rp-service-api,A route serves its class's subclasses as themselves,the OpenAPI lists the family,high,marker
 tests/unit/api/test_openapi.py::test_a_write_that_a_unique_key_can_refuse_lists_the_key_conflict,requirement,rp-service-api,A key clash is a problem of its own type,,high,marker
 tests/unit/api/test_openapi.py::test_an_aggregate_listing_describes_its_path_filters_and_no_other_operation_does,requirement,rp-service-api,A listing filters through references,,high,marker

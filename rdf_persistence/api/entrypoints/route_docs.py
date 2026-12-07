@@ -37,6 +37,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Problem,
     ProblemKind,
 )
+from rdf_persistence.api.entrypoints.need import Need, described
 from rdf_persistence.api.entrypoints.negotiation import (
     ALLOWED_ACTIONS,
     ETAG,
@@ -222,6 +223,7 @@ def route_options(
     success: tuple[HTTPStatus, Response],
     kinds: Iterable[ProblemKind],
     *,
+    need: Need,
     parameters: Iterable[Parameter | Reference] = (),
     request: RequestBody | None = None,
     description: str | None = None,
@@ -230,9 +232,10 @@ def route_options(
     """The documentation of one operation, to register its route with.
 
     ``success`` is the status of the answer and what it says; ``kinds`` are the problems the route
-    can answer with (the error matrix), each with its fixed title and status; ``description`` is
-    the operation's longer text, left out when ``None``; ``indexed`` declares the ``Operation-Index``
-    header on its problems.
+    can answer with (the error matrix), each with its fixed title and status; ``need`` is what the
+    route's gate asks, and its sentence opens the description; ``description`` is the operation's
+    longer text, which follows it; ``indexed`` declares the ``Operation-Index`` header on its
+    problems.
     """
     status, response = success
     responses: dict[str, Response | object] = {str(status.value): response}
@@ -249,7 +252,7 @@ def route_options(
     return RouteDocs(
         status_code=status,
         summary=summary,
-        description=description,
+        description=described(need, description),
         tags=[tag],
         responses=responses,
         parameters=list(parameters) or None,

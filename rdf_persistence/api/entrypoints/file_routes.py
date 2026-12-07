@@ -20,11 +20,16 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.file_openapi import DISPOSITION, NOSNIFF, FileOpenApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import (
+    DELETE_IT,
+    MODIFY_IT,
+    MODIFY_TENANT,
+    READ_IT,
+)
 from rdf_persistence.api.entrypoints.negotiation import (
     ETAG,
     IF_MATCH,
@@ -203,10 +208,10 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     docs = FileOpenApi(kit.view, cls, rp_path, kit.write_set)
     member = f"{collection}/{{aggregate_id}}"
     as_caller = Depends(gate.caller)
-    may_create = Depends(gate.tenant(Action.MODIFY))
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
-    may_modify = Depends(gate.aggregate(rp_path, Action.MODIFY))
-    may_delete = Depends(gate.aggregate(rp_path, Action.DELETE))
+    may_create = Depends(gate.need(MODIFY_TENANT))
+    may_read = Depends(gate.need(READ_IT, rp_path))
+    may_modify = Depends(gate.need(MODIFY_IT, rp_path))
+    may_delete = Depends(gate.need(DELETE_IT, rp_path))
 
     async def upload(
         request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_create
@@ -228,7 +233,7 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     ) -> Response:
         return await files.remove(request, caller, checked)
 
-    docs.upload().add_to(router, collection, HTTPMethod.POST, upload)
-    docs.content().add_to(router, f"{member}/content", HTTPMethod.GET, content)
-    docs.replace().add_to(router, f"{member}/content", HTTPMethod.PUT, replace)
-    docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)
+    docs.upload(MODIFY_TENANT).add_to(router, collection, HTTPMethod.POST, upload)
+    docs.content(READ_IT).add_to(router, f"{member}/content", HTTPMethod.GET, content)
+    docs.replace(MODIFY_IT).add_to(router, f"{member}/content", HTTPMethod.PUT, replace)
+    docs.remove(DELETE_IT).add_to(router, member, HTTPMethod.DELETE, remove)

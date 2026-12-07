@@ -4,7 +4,7 @@ The token is verified first, then the caller's grants in the tenant are loaded i
 route's action is checked on its target. A refusal is raised before the route's own code runs.
 """
 
-from typing import TYPE_CHECKING, Annotated, Final
+from typing import TYPE_CHECKING, Annotated, Any, Final
 
 from fastapi import Depends, Header
 
@@ -15,6 +15,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.access import load_caller_access
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
+from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.core.domain.exceptions import InvalidToken
 
 if TYPE_CHECKING:  # the kit builds its gate, so it cannot be imported here at run time
@@ -80,6 +81,42 @@ class Gate:
             checked_target=target,
             global_roles=caller.global_roles,
         )
+
+    def need(self, need: Need, rp_path: str | None = None) -> Any:
+        """The dependency that checks ``need``, marked with it; ``None`` when nothing is needed.
+
+        The route's documentation is built from the same ``need``, so the two cannot disagree.
+        ``rp_path`` is the class's path, for a need on the aggregate.
+        """
+        action = need.action  # set with the tenant and aggregate scopes, by ``Need``
+        dependency: Any
+        match need.scope:
+            case Scope.NOTHING:
+                return None
+            case Scope.TOKEN:
+                dependency = self.token()
+            case Scope.TENANT_CREATION:
+                dependency = self.tenant_creation()
+            case Scope.TENANT_RESTORE:
+                dependency = self.tenant_restore()
+            case Scope.TENANT if action:
+                dependency = self.tenant(action)
+            case Scope.AGGREGATE if action and rp_path is not None:
+                dependency = self.aggregate(rp_path, action)
+            case _:
+                raise ValueError("a need on the aggregate names the class's rp_path")
+        dependency.need = need
+        return dependency
+
+    def token(self):
+        """A dependency: the verified caller, and nothing more."""
+
+        as_caller = Depends(self.caller)
+
+        async def permitted(caller: VerifiedCaller = as_caller) -> VerifiedCaller:
+            return caller
+
+        return permitted
 
     def tenant_creation(self):
         """A dependency: the verified caller, once the tenant-creation rule allows it (no tenant is read)."""

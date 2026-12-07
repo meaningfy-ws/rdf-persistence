@@ -15,7 +15,6 @@ from fastapi.openapi.models import Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -24,6 +23,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import READ_IT, Need
 from rdf_persistence.api.entrypoints.negotiation import (
     IF_MATCH,
     accepted_media_type,
@@ -59,6 +59,8 @@ FAMILY = "assignees"  # the name ``declined_routes`` takes for these routes
 ASSIGNMENTS_REFUSAL = (
     "the changes of the assignees are listed oldest first; only limit and offset are taken"
 )
+# the gate asks read; ``Collaboration.assign`` then decides who may change the set (D-3)
+ASSIGN = Need(READ_IT.scope, READ_IT.action, extra="; the workflow decides who may change the set")
 LIBRARY_DECIDES = (
     "The route admits a caller who may read; the library then decides who may change the set: "
     "a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role "
@@ -126,7 +128,7 @@ class AssigneeApi:
         return await documents._response(read, iri, media_type)
 
 
-def _assign_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str) -> RouteDocs:
+def _assign_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str, need: Need) -> RouteDocs:
     """``PUT …/{aggregate_id}/assignees``: replace the assignees of the aggregate."""
     kinds = family_kinds(kit.view, cls)
     schema = ref(cls.name) if len(kinds) == 1 else Schema(anyOf=[ref(kind.name) for kind in kinds])
@@ -135,19 +137,21 @@ def _assign_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str) -> RouteDo
         rp_path,
         (HTTPStatus.OK, success(document_media(schema), versioned=True)),
         (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED),
+        need=need,
         parameters=[EXPECTED_VERSION],
         request=body(ref(AssigneesRequest.__name__)),
         description=LIBRARY_DECIDES,
     )
 
 
-def _assignments_docs(cls: ClassDefinition, rp_path: str) -> RouteDocs:
+def _assignments_docs(cls: ClassDefinition, rp_path: str, need: Need) -> RouteDocs:
     """``GET …/{aggregate_id}/assignments``: a page of the changes of the assignees, oldest first."""
     return route_options(
         f"The changes of the assignees of a {cls.name}",
         rp_path,
         (HTTPStatus.OK, success(media(ref(AssignmentPage.__name__), JSON))),
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
+        need=need,
         parameters=PAGING,
     )
 
@@ -172,11 +176,12 @@ def add_assignee_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     if workflow is None or FAMILY in declined:
         return
     assignees = AssigneeApi(api)
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+    may_assign = Depends(gate.need(ASSIGN, rp_path))
+    may_read = Depends(gate.need(READ_IT, rp_path))
     as_caller = Depends(gate.caller)
 
     async def assign(
-        request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_read
+        request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_assign
     ) -> Response:
         return await assignees.assign(request, caller, checked)
 
@@ -184,9 +189,9 @@ def add_assignee_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
         return await assignees.assignments(request, checked)
 
     if workflow.assignable:
-        _assign_docs(kit, cls, rp_path).add_to(
+        _assign_docs(kit, cls, rp_path, ASSIGN).add_to(
             router, f"{member}/assignees", HTTPMethod.PUT, assign
         )
-    _assignments_docs(cls, rp_path).add_to(
+    _assignments_docs(cls, rp_path, READ_IT).add_to(
         router, f"{member}/assignments", HTTPMethod.GET, assignments
     )

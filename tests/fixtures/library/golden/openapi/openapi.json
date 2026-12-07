@@ -8,6 +8,7 @@
     "/context.jsonld": {
       "get": {
         "summary": "Context",
+        "description": "Needs: nothing.",
         "operationId": "context_context_jsonld_get",
         "responses": {
           "200": {
@@ -26,6 +27,7 @@
     "/shapes.ttl": {
       "get": {
         "summary": "Shapes",
+        "description": "Needs: nothing.",
         "operationId": "shapes_shapes_ttl_get",
         "responses": {
           "200": {
@@ -44,6 +46,7 @@
     "/workflows.json": {
       "get": {
         "summary": "Workflows",
+        "description": "Needs: nothing.",
         "operationId": "workflows_workflows_json_get",
         "responses": {
           "200": {
@@ -65,6 +68,7 @@
           "tenants"
         ],
         "summary": "List the tenants the caller may read",
+        "description": "Needs: a token; the page holds only the tenants the caller may read.",
         "operationId": "listing_libraries_get",
         "parameters": [
           {
@@ -198,6 +202,7 @@
           "tenants"
         ],
         "summary": "Create a tenant",
+        "description": "Needs: a global role of the service's tenant_creator_roles.",
         "operationId": "create_libraries_post",
         "parameters": [
           {
@@ -327,6 +332,7 @@
           "tenants"
         ],
         "summary": "Read the root object of a tenant",
+        "description": "Needs: read on the tenant.",
         "operationId": "read_root_libraries__t__get",
         "parameters": [
           {
@@ -500,6 +506,7 @@
           "tenants"
         ],
         "summary": "Replace the root object of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "replace_root_libraries__t__put",
         "parameters": [
           {
@@ -729,6 +736,7 @@
           "tenants"
         ],
         "summary": "Delete a tenant and everything in it",
+        "description": "Needs: administer on the tenant.",
         "operationId": "delete_libraries__t__delete",
         "parameters": [
           {
@@ -861,6 +869,7 @@
           "tenants"
         ],
         "summary": "Read the grants and prohibitions of a tenant",
+        "description": "Needs: administer on the tenant.",
         "operationId": "grants_libraries__t__grants_get",
         "parameters": [
           {
@@ -976,6 +985,7 @@
           "tenants"
         ],
         "summary": "Replace the grants and prohibitions of a tenant",
+        "description": "Needs: administer on the tenant.",
         "operationId": "set_grants_libraries__t__grants_put",
         "parameters": [
           {
@@ -1162,6 +1172,7 @@
           "tenants"
         ],
         "summary": "Rename a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "set_label_libraries__t__label_put",
         "parameters": [
           {
@@ -1348,7 +1359,7 @@
           "tenants"
         ],
         "summary": "Write several aggregates in one transaction",
-        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
+        "description": "Needs: read on the tenant, and each operation's own permission.",
         "operationId": "transactions_libraries__t__rp_transactions_post",
         "parameters": [
           {
@@ -1589,7 +1600,7 @@
           "tenants"
         ],
         "summary": "Dump a tenant into an archive",
-        "description": "Needs the `administer` action. A tenant being deleted is a conflict and nothing is sent.",
+        "description": "Needs: administer on the tenant. A tenant being deleted is a conflict and nothing is sent.",
         "operationId": "dump_libraries__t__dump_get",
         "parameters": [
           {
@@ -1722,7 +1733,7 @@
           "tenants"
         ],
         "summary": "Restore a dump as a new tenant",
-        "description": "Needs a global role of the service's `tenant_restorer_roles`, checked before the body is read. The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes.",
+        "description": "Needs: a global role of the service's tenant_restorer_roles, checked before the body is read. The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes.",
         "operationId": "restore_libraries_restore_post",
         "parameters": [
           {
@@ -1862,6 +1873,7 @@
           "tenants"
         ],
         "summary": "List the prefixes a tenant declares",
+        "description": "Needs: read on the tenant.",
         "operationId": "listing_libraries__t__rp_prefixes_get",
         "parameters": [
           {
@@ -1970,6 +1982,7 @@
           "tenants"
         ],
         "summary": "Declare a prefix of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "declare_libraries__t__rp_prefixes_post",
         "parameters": [
           {
@@ -2157,6 +2170,7 @@
           "tenants"
         ],
         "summary": "Replace a prefix declaration of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "replace_libraries__t__rp_prefixes__prefix_id__put",
         "parameters": [
           {
@@ -2364,6 +2378,7 @@
           "tenants"
         ],
         "summary": "Remove a prefix declaration of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "remove_libraries__t__rp_prefixes__prefix_id__delete",
         "parameters": [
           {
@@ -2505,6 +2520,7 @@
           "tenants"
         ],
         "summary": "Follow the activities of a tenant",
+        "description": "Needs: read on the tenant.",
         "operationId": "rp_events_libraries__t__rp_events_get",
         "parameters": [
           {
@@ -2650,6 +2666,7 @@
           "tenants"
         ],
         "summary": "Look up aggregates across types by text",
+        "description": "Needs: a token, and read on the tenant, which the lookup checks.",
         "operationId": "rp_lookup_libraries__t__rp_lookup_get",
         "parameters": [
           {
@@ -2815,7 +2832,7 @@
           "books"
         ],
         "summary": "List the books",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__books_get",
         "parameters": [
           {
@@ -3298,6 +3315,7 @@
           "books"
         ],
         "summary": "Create a Book",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__books_post",
         "parameters": [
           {
@@ -3516,6 +3534,7 @@
           "books"
         ],
         "summary": "Read a Book",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__books__aggregate_id__get",
         "parameters": [
           {
@@ -3692,6 +3711,7 @@
           "books"
         ],
         "summary": "Replace a Book",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__books__aggregate_id__put",
         "parameters": [
           {
@@ -3930,6 +3950,7 @@
           "books"
         ],
         "summary": "Delete a Book",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__books__aggregate_id__delete",
         "parameters": [
           {
@@ -4071,6 +4092,7 @@
           "books"
         ],
         "summary": "List what refers to a Book",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__books__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -4244,6 +4266,7 @@
           "books"
         ],
         "summary": "List the collections that hold a Book",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__books__aggregate_id__collections_get",
         "parameters": [
           {
@@ -4405,7 +4428,7 @@
           "books"
         ],
         "summary": "Move a Book along its workflow",
-        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
+        "description": "Needs: read on it; the transition's roles decide.",
         "operationId": "transition_libraries__t__books__aggregate_id__transitions_post",
         "parameters": [
           {
@@ -4639,6 +4662,7 @@
           "books"
         ],
         "summary": "The moves of a Book",
+        "description": "Needs: read on it.",
         "operationId": "transitions_libraries__t__books__aggregate_id__transitions_get",
         "parameters": [
           {
@@ -4800,6 +4824,7 @@
           "books"
         ],
         "summary": "The changes of the assignees of a Book",
+        "description": "Needs: read on it.",
         "operationId": "assignments_libraries__t__books__aggregate_id__assignments_get",
         "parameters": [
           {
@@ -4951,6 +4976,7 @@
           "books"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__books__aggregate_id__comments_get",
         "parameters": [
           {
@@ -5100,6 +5126,7 @@
           "books"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__books__aggregate_id__comments_post",
         "parameters": [
           {
@@ -5277,7 +5304,7 @@
           "shelves"
         ],
         "summary": "List the shelves",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__shelves_get",
         "parameters": [
           {
@@ -5623,6 +5650,7 @@
           "shelves"
         ],
         "summary": "Create a Shelf",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__shelves_post",
         "parameters": [
           {
@@ -5858,6 +5886,7 @@
           "shelves"
         ],
         "summary": "Read a Shelf",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__shelves__aggregate_id__get",
         "parameters": [
           {
@@ -6044,6 +6073,7 @@
           "shelves"
         ],
         "summary": "Replace a Shelf",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__shelves__aggregate_id__put",
         "parameters": [
           {
@@ -6302,6 +6332,7 @@
           "shelves"
         ],
         "summary": "Delete a Shelf",
+        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
         "operationId": "remove_libraries__t__shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -6475,6 +6506,7 @@
           "shelves"
         ],
         "summary": "List the members of a Shelf",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__shelves__aggregate_id__members_get",
         "parameters": [
           {
@@ -6670,6 +6702,7 @@
           "shelves"
         ],
         "summary": "List what refers to a Shelf",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__shelves__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -6843,6 +6876,7 @@
           "shelves"
         ],
         "summary": "List the collections that hold a Shelf",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__shelves__aggregate_id__collections_get",
         "parameters": [
           {
@@ -7004,6 +7038,7 @@
           "shelves"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__shelves__aggregate_id__comments_get",
         "parameters": [
           {
@@ -7153,6 +7188,7 @@
           "shelves"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -7330,7 +7366,7 @@
           "study-shelves"
         ],
         "summary": "List the study-shelves",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__study_shelves_get",
         "parameters": [
           {
@@ -7666,6 +7702,7 @@
           "study-shelves"
         ],
         "summary": "Create a StudyShelf",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__study_shelves_post",
         "parameters": [
           {
@@ -7884,6 +7921,7 @@
           "study-shelves"
         ],
         "summary": "Read a StudyShelf",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__study_shelves__aggregate_id__get",
         "parameters": [
           {
@@ -8060,6 +8098,7 @@
           "study-shelves"
         ],
         "summary": "Replace a StudyShelf",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__study_shelves__aggregate_id__put",
         "parameters": [
           {
@@ -8298,6 +8337,7 @@
           "study-shelves"
         ],
         "summary": "Delete a StudyShelf",
+        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
         "operationId": "remove_libraries__t__study_shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -8471,6 +8511,7 @@
           "study-shelves"
         ],
         "summary": "List the members of a StudyShelf",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__study_shelves__aggregate_id__members_get",
         "parameters": [
           {
@@ -8666,6 +8707,7 @@
           "study-shelves"
         ],
         "summary": "List what refers to a StudyShelf",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__study_shelves__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -8839,6 +8881,7 @@
           "study-shelves"
         ],
         "summary": "List the collections that hold a StudyShelf",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__study_shelves__aggregate_id__collections_get",
         "parameters": [
           {
@@ -9000,6 +9043,7 @@
           "study-shelves"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__study_shelves__aggregate_id__comments_get",
         "parameters": [
           {
@@ -9149,6 +9193,7 @@
           "study-shelves"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__study_shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -9326,7 +9371,7 @@
           "book-collections"
         ],
         "summary": "List the book-collections",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__book_collections_get",
         "parameters": [
           {
@@ -9663,6 +9708,7 @@
           "book-collections"
         ],
         "summary": "Create a BookCollection",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__book_collections_post",
         "parameters": [
           {
@@ -9881,6 +9927,7 @@
           "book-collections"
         ],
         "summary": "Read a BookCollection",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__book_collections__aggregate_id__get",
         "parameters": [
           {
@@ -10057,6 +10104,7 @@
           "book-collections"
         ],
         "summary": "Replace a BookCollection",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__book_collections__aggregate_id__put",
         "parameters": [
           {
@@ -10295,6 +10343,7 @@
           "book-collections"
         ],
         "summary": "Delete a BookCollection",
+        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
         "operationId": "remove_libraries__t__book_collections__aggregate_id__delete",
         "parameters": [
           {
@@ -10468,6 +10517,7 @@
           "book-collections"
         ],
         "summary": "List the members of a BookCollection",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__book_collections__aggregate_id__members_get",
         "parameters": [
           {
@@ -10663,6 +10713,7 @@
           "book-collections"
         ],
         "summary": "List what refers to a BookCollection",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__book_collections__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -10836,6 +10887,7 @@
           "book-collections"
         ],
         "summary": "List the collections that hold a BookCollection",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__book_collections__aggregate_id__collections_get",
         "parameters": [
           {
@@ -10997,6 +11049,7 @@
           "book-collections"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__book_collections__aggregate_id__comments_get",
         "parameters": [
           {
@@ -11146,6 +11199,7 @@
           "book-collections"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__book_collections__aggregate_id__comments_post",
         "parameters": [
           {
@@ -11323,7 +11377,7 @@
           "displays"
         ],
         "summary": "List the displays",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__displays_get",
         "parameters": [
           {
@@ -11615,6 +11669,7 @@
           "displays"
         ],
         "summary": "Create a Display",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__displays_post",
         "parameters": [
           {
@@ -11833,6 +11888,7 @@
           "displays"
         ],
         "summary": "Read a Display",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__displays__aggregate_id__get",
         "parameters": [
           {
@@ -12009,6 +12065,7 @@
           "displays"
         ],
         "summary": "Replace a Display",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__displays__aggregate_id__put",
         "parameters": [
           {
@@ -12247,6 +12304,7 @@
           "displays"
         ],
         "summary": "Delete a Display",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__displays__aggregate_id__delete",
         "parameters": [
           {
@@ -12388,6 +12446,7 @@
           "displays"
         ],
         "summary": "List what refers to a Display",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__displays__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -12561,6 +12620,7 @@
           "displays"
         ],
         "summary": "List the collections that hold a Display",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__displays__aggregate_id__collections_get",
         "parameters": [
           {
@@ -12722,6 +12782,7 @@
           "displays"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__displays__aggregate_id__comments_get",
         "parameters": [
           {
@@ -12871,6 +12932,7 @@
           "displays"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__displays__aggregate_id__comments_post",
         "parameters": [
           {
@@ -13048,7 +13110,7 @@
           "authors"
         ],
         "summary": "List the authors",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__authors_get",
         "parameters": [
           {
@@ -13322,6 +13384,7 @@
           "authors"
         ],
         "summary": "Create a Author",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__authors_post",
         "parameters": [
           {
@@ -13540,6 +13603,7 @@
           "authors"
         ],
         "summary": "Read a Author",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__authors__aggregate_id__get",
         "parameters": [
           {
@@ -13716,6 +13780,7 @@
           "authors"
         ],
         "summary": "Replace a Author",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__authors__aggregate_id__put",
         "parameters": [
           {
@@ -13954,6 +14019,7 @@
           "authors"
         ],
         "summary": "Delete a Author",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__authors__aggregate_id__delete",
         "parameters": [
           {
@@ -14095,6 +14161,7 @@
           "authors"
         ],
         "summary": "List what refers to a Author",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__authors__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -14268,6 +14335,7 @@
           "authors"
         ],
         "summary": "List the collections that hold a Author",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__authors__aggregate_id__collections_get",
         "parameters": [
           {
@@ -14429,6 +14497,7 @@
           "authors"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__authors__aggregate_id__comments_get",
         "parameters": [
           {
@@ -14578,6 +14647,7 @@
           "authors"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__authors__aggregate_id__comments_post",
         "parameters": [
           {
@@ -14755,7 +14825,7 @@
           "magazines"
         ],
         "summary": "List the magazines",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__magazines_get",
         "parameters": [
           {
@@ -15063,6 +15133,7 @@
           "magazines"
         ],
         "summary": "Create a Magazine",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__magazines_post",
         "parameters": [
           {
@@ -15295,6 +15366,7 @@
           "magazines"
         ],
         "summary": "Read a Magazine",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__magazines__aggregate_id__get",
         "parameters": [
           {
@@ -15478,6 +15550,7 @@
           "magazines"
         ],
         "summary": "Replace a Magazine",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__magazines__aggregate_id__put",
         "parameters": [
           {
@@ -15730,6 +15803,7 @@
           "magazines"
         ],
         "summary": "Delete a Magazine",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__magazines__aggregate_id__delete",
         "parameters": [
           {
@@ -15871,6 +15945,7 @@
           "magazines"
         ],
         "summary": "List what refers to a Magazine",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__magazines__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -16044,6 +16119,7 @@
           "magazines"
         ],
         "summary": "List the collections that hold a Magazine",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__magazines__aggregate_id__collections_get",
         "parameters": [
           {
@@ -16205,6 +16281,7 @@
           "magazines"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__magazines__aggregate_id__comments_get",
         "parameters": [
           {
@@ -16354,6 +16431,7 @@
           "magazines"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__magazines__aggregate_id__comments_post",
         "parameters": [
           {
@@ -16531,7 +16609,7 @@
           "pamphlets"
         ],
         "summary": "List the pamphlets",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__pamphlets_get",
         "parameters": [
           {
@@ -16805,6 +16883,7 @@
           "pamphlets"
         ],
         "summary": "Create a Pamphlet",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__pamphlets_post",
         "parameters": [
           {
@@ -17023,6 +17102,7 @@
           "pamphlets"
         ],
         "summary": "Read a Pamphlet",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__pamphlets__aggregate_id__get",
         "parameters": [
           {
@@ -17199,6 +17279,7 @@
           "pamphlets"
         ],
         "summary": "Replace a Pamphlet",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__pamphlets__aggregate_id__put",
         "parameters": [
           {
@@ -17437,6 +17518,7 @@
           "pamphlets"
         ],
         "summary": "Delete a Pamphlet",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__pamphlets__aggregate_id__delete",
         "parameters": [
           {
@@ -17578,6 +17660,7 @@
           "pamphlets"
         ],
         "summary": "List what refers to a Pamphlet",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__pamphlets__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -17751,6 +17834,7 @@
           "pamphlets"
         ],
         "summary": "List the collections that hold a Pamphlet",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__pamphlets__aggregate_id__collections_get",
         "parameters": [
           {
@@ -17912,6 +17996,7 @@
           "pamphlets"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__pamphlets__aggregate_id__comments_get",
         "parameters": [
           {
@@ -18061,6 +18146,7 @@
           "pamphlets"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__pamphlets__aggregate_id__comments_post",
         "parameters": [
           {
@@ -18238,7 +18324,7 @@
           "loans"
         ],
         "summary": "List the loans",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__loans_get",
         "parameters": [
           {
@@ -18530,6 +18616,7 @@
           "loans"
         ],
         "summary": "Create a Loan",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__loans_post",
         "parameters": [
           {
@@ -18748,6 +18835,7 @@
           "loans"
         ],
         "summary": "Read a Loan",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__loans__aggregate_id__get",
         "parameters": [
           {
@@ -18924,6 +19012,7 @@
           "loans"
         ],
         "summary": "Replace a Loan",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__loans__aggregate_id__put",
         "parameters": [
           {
@@ -19162,6 +19251,7 @@
           "loans"
         ],
         "summary": "Delete a Loan",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__loans__aggregate_id__delete",
         "parameters": [
           {
@@ -19303,6 +19393,7 @@
           "loans"
         ],
         "summary": "List what refers to a Loan",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__loans__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -19476,6 +19567,7 @@
           "loans"
         ],
         "summary": "List the collections that hold a Loan",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__loans__aggregate_id__collections_get",
         "parameters": [
           {
@@ -19637,6 +19729,7 @@
           "loans"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__loans__aggregate_id__comments_get",
         "parameters": [
           {
@@ -19786,6 +19879,7 @@
           "loans"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__loans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -19963,7 +20057,7 @@
           "terms"
         ],
         "summary": "List the terms",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__terms_get",
         "parameters": [
           {
@@ -20297,6 +20391,7 @@
           "terms"
         ],
         "summary": "Create a Term",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__terms_post",
         "parameters": [
           {
@@ -20515,6 +20610,7 @@
           "terms"
         ],
         "summary": "Read a Term",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__terms__aggregate_id__get",
         "parameters": [
           {
@@ -20691,6 +20787,7 @@
           "terms"
         ],
         "summary": "Replace a Term",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__terms__aggregate_id__put",
         "parameters": [
           {
@@ -20929,6 +21026,7 @@
           "terms"
         ],
         "summary": "Delete a Term",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__terms__aggregate_id__delete",
         "parameters": [
           {
@@ -21070,6 +21168,7 @@
           "terms"
         ],
         "summary": "List what refers to a Term",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__terms__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -21243,6 +21342,7 @@
           "terms"
         ],
         "summary": "List the collections that hold a Term",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__terms__aggregate_id__collections_get",
         "parameters": [
           {
@@ -21404,6 +21504,7 @@
           "terms"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__terms__aggregate_id__comments_get",
         "parameters": [
           {
@@ -21553,6 +21654,7 @@
           "terms"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__terms__aggregate_id__comments_post",
         "parameters": [
           {
@@ -21730,7 +21832,7 @@
           "reviews"
         ],
         "summary": "List the reviews",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__reviews_get",
         "parameters": [
           {
@@ -22058,6 +22160,7 @@
           "reviews"
         ],
         "summary": "Create a Review",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__reviews_post",
         "parameters": [
           {
@@ -22276,6 +22379,7 @@
           "reviews"
         ],
         "summary": "Read a Review",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__reviews__aggregate_id__get",
         "parameters": [
           {
@@ -22452,6 +22556,7 @@
           "reviews"
         ],
         "summary": "Replace a Review",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__reviews__aggregate_id__put",
         "parameters": [
           {
@@ -22690,6 +22795,7 @@
           "reviews"
         ],
         "summary": "Delete a Review",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__reviews__aggregate_id__delete",
         "parameters": [
           {
@@ -22831,6 +22937,7 @@
           "reviews"
         ],
         "summary": "List what refers to a Review",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__reviews__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -23004,6 +23111,7 @@
           "reviews"
         ],
         "summary": "List the collections that hold a Review",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__reviews__aggregate_id__collections_get",
         "parameters": [
           {
@@ -23165,6 +23273,7 @@
           "reviews"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__reviews__aggregate_id__comments_get",
         "parameters": [
           {
@@ -23314,6 +23423,7 @@
           "reviews"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__reviews__aggregate_id__comments_post",
         "parameters": [
           {
@@ -23491,7 +23601,7 @@
           "scans"
         ],
         "summary": "List the scans",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__scans_get",
         "parameters": [
           {
@@ -23918,6 +24028,7 @@
           "scans"
         ],
         "summary": "Upload a Scan",
+        "description": "Needs: modify on the tenant.",
         "operationId": "upload_libraries__t__scans_post",
         "parameters": [
           {
@@ -24153,6 +24264,7 @@
           "scans"
         ],
         "summary": "Read a Scan",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__scans__aggregate_id__get",
         "parameters": [
           {
@@ -24329,6 +24441,7 @@
           "scans"
         ],
         "summary": "Delete a Scan",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__scans__aggregate_id__delete",
         "parameters": [
           {
@@ -24470,6 +24583,7 @@
           "scans"
         ],
         "summary": "List what refers to a Scan",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__scans__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -24643,6 +24757,7 @@
           "scans"
         ],
         "summary": "List the collections that hold a Scan",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__scans__aggregate_id__collections_get",
         "parameters": [
           {
@@ -24804,6 +24919,7 @@
           "scans"
         ],
         "summary": "The content of a Scan",
+        "description": "Needs: read on it.",
         "operationId": "content_libraries__t__scans__aggregate_id__content_get",
         "parameters": [
           {
@@ -24946,6 +25062,7 @@
           "scans"
         ],
         "summary": "Replace the content of a Scan",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__scans__aggregate_id__content_put",
         "parameters": [
           {
@@ -25203,6 +25320,7 @@
           "scans"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__scans__aggregate_id__comments_get",
         "parameters": [
           {
@@ -25352,6 +25470,7 @@
           "scans"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__scans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -25529,7 +25648,7 @@
           "audits"
         ],
         "summary": "List the audits",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audits_get",
         "parameters": [
           {
@@ -25821,6 +25940,7 @@
           "audits"
         ],
         "summary": "Create a Audit",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audits_post",
         "parameters": [
           {
@@ -26039,6 +26159,7 @@
           "audits"
         ],
         "summary": "Read a Audit",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audits__aggregate_id__get",
         "parameters": [
           {
@@ -26215,6 +26336,7 @@
           "audits"
         ],
         "summary": "Replace a Audit",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audits__aggregate_id__put",
         "parameters": [
           {
@@ -26453,6 +26575,7 @@
           "audits"
         ],
         "summary": "Delete a Audit",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audits__aggregate_id__delete",
         "parameters": [
           {
@@ -26604,6 +26727,7 @@
           "audits"
         ],
         "summary": "List what refers to a Audit",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__audits__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -26777,6 +26901,7 @@
           "audits"
         ],
         "summary": "List the collections that hold a Audit",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__audits__aggregate_id__collections_get",
         "parameters": [
           {
@@ -26938,6 +27063,7 @@
           "audits"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__audits__aggregate_id__comments_get",
         "parameters": [
           {
@@ -27087,6 +27213,7 @@
           "audits"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__audits__aggregate_id__comments_post",
         "parameters": [
           {
@@ -27264,7 +27391,7 @@
           "audit-results"
         ],
         "summary": "List the audit-results",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audit_results_get",
         "parameters": [
           {
@@ -27556,6 +27683,7 @@
           "audit-results"
         ],
         "summary": "Create a AuditResult",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audit_results_post",
         "parameters": [
           {
@@ -27774,6 +27902,7 @@
           "audit-results"
         ],
         "summary": "Read a AuditResult",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audit_results__aggregate_id__get",
         "parameters": [
           {
@@ -27950,6 +28079,7 @@
           "audit-results"
         ],
         "summary": "Replace a AuditResult",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audit_results__aggregate_id__put",
         "parameters": [
           {
@@ -28188,6 +28318,7 @@
           "audit-results"
         ],
         "summary": "Delete a AuditResult",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audit_results__aggregate_id__delete",
         "parameters": [
           {
@@ -28339,6 +28470,7 @@
           "audit-results"
         ],
         "summary": "List what refers to a AuditResult",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__audit_results__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -28512,6 +28644,7 @@
           "audit-results"
         ],
         "summary": "List the collections that hold a AuditResult",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__audit_results__aggregate_id__collections_get",
         "parameters": [
           {
@@ -28673,6 +28806,7 @@
           "audit-results"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__audit_results__aggregate_id__comments_get",
         "parameters": [
           {
@@ -28822,6 +28956,7 @@
           "audit-results"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__audit_results__aggregate_id__comments_post",
         "parameters": [
           {
@@ -28999,7 +29134,7 @@
           "audit-findings"
         ],
         "summary": "List the audit-findings",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audit_findings_get",
         "parameters": [
           {
@@ -29291,6 +29426,7 @@
           "audit-findings"
         ],
         "summary": "Create a AuditFinding",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audit_findings_post",
         "parameters": [
           {
@@ -29509,6 +29645,7 @@
           "audit-findings"
         ],
         "summary": "Read a AuditFinding",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audit_findings__aggregate_id__get",
         "parameters": [
           {
@@ -29685,6 +29822,7 @@
           "audit-findings"
         ],
         "summary": "Replace a AuditFinding",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audit_findings__aggregate_id__put",
         "parameters": [
           {
@@ -29923,6 +30061,7 @@
           "audit-findings"
         ],
         "summary": "Delete a AuditFinding",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audit_findings__aggregate_id__delete",
         "parameters": [
           {
@@ -30064,6 +30203,7 @@
           "audit-findings"
         ],
         "summary": "List what refers to a AuditFinding",
+        "description": "Needs: read on it.",
         "operationId": "referrers_libraries__t__audit_findings__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -30237,6 +30377,7 @@
           "audit-findings"
         ],
         "summary": "List the collections that hold a AuditFinding",
+        "description": "Needs: read on it.",
         "operationId": "collections_libraries__t__audit_findings__aggregate_id__collections_get",
         "parameters": [
           {
@@ -30398,6 +30539,7 @@
           "audit-findings"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it.",
         "operationId": "thread_libraries__t__audit_findings__aggregate_id__comments_get",
         "parameters": [
           {
@@ -30547,6 +30689,7 @@
           "audit-findings"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it.",
         "operationId": "comment_libraries__t__audit_findings__aggregate_id__comments_post",
         "parameters": [
           {

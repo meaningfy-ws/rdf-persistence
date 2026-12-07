@@ -273,6 +273,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_writes",  # split-the-api-kit DD-23
             "route_docs",  # split-the-api-kit D-3
             "route_doc_constants",  # split-the-api-kit D-3 (its fallback)
+            "need",  # docs-generated-reference D-5 (route_docs was over 300 with it)
             "tenant_openapi",  # split-the-api-kit D-3
             "aggregate_openapi",  # split-the-api-kit D-3
             "openapi_components",  # split-the-api-kit D-3

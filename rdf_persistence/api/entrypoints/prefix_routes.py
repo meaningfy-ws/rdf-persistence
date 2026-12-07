@@ -16,7 +16,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -26,6 +25,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ProblemKind,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import MODIFY_TENANT, READ_TENANT, Need
 from rdf_persistence.api.entrypoints.negotiation import IF_MATCH, matched_version
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import (
@@ -67,13 +67,14 @@ class PrefixOpenApi:
         summary: str,
         success: tuple[HTTPStatus, ResponseDocs],
         kinds: tuple[ProblemKind, ...],
+        need: Need,
         **options: Any,
     ) -> RouteDocs:
         """The operation, its answers of the prefix kinds' statuses a ``Problem`` or a ``PrefixProblem``.
 
         The status is shared with ``invalid-body`` and ``conflict``, which carry no ``field`` (DD-13).
         """
-        docs = route_options(summary, self.TAG, success, kinds, **options)
+        docs = route_options(summary, self.TAG, success, kinds, need=need, **options)
         responses = docs.responses or {}
         either = Schema(anyOf=[ref(Problem.__name__), ref(PrefixProblem.__name__)])
         for kind in (k for k in self._PREFIX_KINDS if k in kinds):
@@ -84,39 +85,43 @@ class PrefixOpenApi:
         docs.responses = responses
         return docs
 
-    def listing(self) -> RouteDocs:
+    def listing(self, need: Need) -> RouteDocs:
         listed = success(media(ref(PrefixList.__name__), JSON))
         return self._operation(
             "List the prefixes a tenant declares",
             (HTTPStatus.OK, listed),
             (*AUTHENTICATED, *IN_A_TENANT),
+            need,
         )
 
-    def declare(self) -> RouteDocs:
+    def declare(self, need: Need) -> RouteDocs:
         created = success(media(ref(PrefixEntry.__name__), JSON), versioned=True, located=True)
         return self._operation(
             "Declare a prefix of a tenant",
             (HTTPStatus.CREATED, created),
             (*WRITES, *BODY, *self._PREFIX_KINDS),
+            need,
             request=body(ref(PrefixDeclarationBody.__name__)),
         )
 
-    def replace(self) -> RouteDocs:
+    def replace(self, need: Need) -> RouteDocs:
         replaced = success(media(ref(PrefixEntry.__name__), JSON), versioned=True)
         return self._operation(
             "Replace a prefix declaration of a tenant",
             (HTTPStatus.OK, replaced),
             (*WRITES, *BODY, problems.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
+            need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(PrefixDeclarationBody.__name__)),
         )
 
-    def remove(self) -> RouteDocs:
+    def remove(self, need: Need) -> RouteDocs:
         removed = success(description="Removed")
         return self._operation(
             "Remove a prefix declaration of a tenant",
             (HTTPStatus.NO_CONTENT, removed),
             (*WRITES, problems.PRECONDITION_REQUIRED),
+            need,
             parameters=[EXPECTED_VERSION],
         )
 
@@ -132,8 +137,8 @@ def add_prefix_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
     # the path is the class's ``rp_path``, as the service mints and resolves it
     rp_path = annotation_text(declaration, RpAnnotation.RP_PATH)
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.tenant(Action.READ))
-    may_modify = Depends(gate.tenant(Action.MODIFY))
+    may_read = Depends(gate.need(READ_TENANT))
+    may_modify = Depends(gate.need(MODIFY_TENANT))
     collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{prefix_id}}"
 
@@ -191,10 +196,10 @@ def add_prefix_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
 
     docs = PrefixOpenApi()
     routes = (
-        (collection, HTTPMethod.GET, listing, docs.listing()),
-        (collection, HTTPMethod.POST, declare, docs.declare()),
-        (member, HTTPMethod.PUT, replace, docs.replace()),
-        (member, HTTPMethod.DELETE, remove, docs.remove()),
+        (collection, HTTPMethod.GET, listing, docs.listing(READ_TENANT)),
+        (collection, HTTPMethod.POST, declare, docs.declare(MODIFY_TENANT)),
+        (member, HTTPMethod.PUT, replace, docs.replace(MODIFY_TENANT)),
+        (member, HTTPMethod.DELETE, remove, docs.remove(MODIFY_TENANT)),
     )
     for path, method, endpoint, doc in routes:
         doc.add_to(router, path, method, endpoint)

@@ -13,6 +13,7 @@ from pydantic import create_model
 
 from rdf_persistence import Problem
 from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
+from rdf_persistence.api.entrypoints.need import MODIFY_IT, MODIFY_TENANT
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
 from rdf_persistence.api.entrypoints.route_doc_constants import PATH_FILTER_DESCRIPTION
@@ -457,18 +458,19 @@ def test_a_listing_answers_a_summary_page_by_a_schema_of_the_class(document) -> 
 @pytest.mark.parametrize(
     ("path", "method", "expected"),
     [
-        (f"{TENANT}/books", "get", PATH_FILTER_DESCRIPTION),
-        (f"{TENANT}/scans", "get", PATH_FILTER_DESCRIPTION),
-        (f"{TENANT}/shelves", "get", PATH_FILTER_DESCRIPTION),
-        (f"{TENANT}/books", "post", None),
-        (f"{TENANT}/books/{{aggregate_id}}", "get", None),
-        (TENANT, "get", None),
+        (f"{TENANT}/books", "get", True),
+        (f"{TENANT}/scans", "get", True),
+        (f"{TENANT}/shelves", "get", True),
+        (f"{TENANT}/books", "post", False),
+        (f"{TENANT}/books/{{aggregate_id}}", "get", False),
+        (TENANT, "get", False),
     ],
 )
 def test_an_aggregate_listing_describes_its_path_filters_and_no_other_operation_does(
     document, path, method, expected
 ) -> None:  # DEC-7, D-6
-    assert operation(document, path, method).get("description") == expected, (
+    description = operation(document, path, method).get("description", "")
+    assert (PATH_FILTER_DESCRIPTION in description) is expected, (
         "only an aggregate listing carries the description of the path filters"
     )
 
@@ -767,18 +769,6 @@ def test_the_move_operation_takes_a_transition_request_and_answers_the_book(docu
     assert "TransitionRequest" in document["components"]["schemas"], "the body is a component"
 
 
-@pytest.mark.parametrize(
-    "path",
-    [f"{TENANT}/books/{{aggregate_id}}/transitions", f"{TENANT}/rp-transactions"],
-    ids=["move", "transaction"],
-)
-def test_a_route_that_checks_each_change_says_who_it_admits(document, path) -> None:  # F-P1B-011
-    description = operation(document, path, "post").get("description", "")
-    assert description.endswith(
-        "The route admits a caller who may read; each change is then checked as its own route would check it."
-    ), f"the {path} operation says who the route admits"
-
-
 @pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")
 def test_the_history_operation_pages_the_transition_records_of_a_book_only(document) -> None:  # T3
     op = operation(document, f"{TENANT}/books/{{aggregate_id}}/transitions", "get")
@@ -929,7 +919,7 @@ def test_a_kind_outside_the_write_set_keeps_its_class_in_the_bodies(  # T10
         wholes=frozenset(),
         write_set=write_set,
     )
-    for route in (docs.create(), docs.replace()):
+    for route in (docs.create(MODIFY_TENANT), docs.replace(MODIFY_IT)):
         assert route.requestBody is not None, "a write has a body"
         media = route.requestBody.content[JSON]
         assert media.schema_ is not None, "the body has a schema"

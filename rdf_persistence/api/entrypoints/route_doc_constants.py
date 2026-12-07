@@ -68,8 +68,9 @@ CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the ful
 # What FastAPI is given beside the answers and the status of a route: the rest of its operation.
 OPERATION_PARTS = ("parameters", "requestBody", "security")
 
-# What the move and the transaction operations say of who they admit (F-P1B-011).
-READ_THEN_CHECKED_DESCRIPTION = "The route admits a caller who may read; each change is then checked as its own route would check it."
+# What the operations served on the collection classes only say after their ``Needs:`` sentence.
+SERVED_ON_COLLECTIONS = "Served on the classes that mix in ReferenceCollection."
+CASCADE_DESCRIPTION = "With ?cascade=members, removes its members too, all or nothing."
 
 # What an aggregate listing says of its filters beyond the one parameter per slot (no parameter is added).
 PATH_FILTER_DESCRIPTION = (

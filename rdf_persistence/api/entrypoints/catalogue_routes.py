@@ -9,7 +9,7 @@ import json
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from http import HTTPMethod
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
@@ -20,8 +20,10 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.api.entrypoints.negotiation import VARY, accepted_among
 from rdf_persistence.api.entrypoints.responses import page_response
+from rdf_persistence.api.entrypoints.route_docs import RouteDocs
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT
 from rdf_persistence.api.services.summaries import (
     checked_fields,
@@ -44,10 +46,10 @@ from rdf_persistence.persistence.services.list_parameters import CURSOR
 from rdf_persistence.persistence.services.list_request import PAGE
 from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
 
-if TYPE_CHECKING:
-    from rdf_persistence.api.entrypoints.route_docs import RouteDocs
-
 log = logging.getLogger(__name__)
+
+# the gate is the token alone: ``ServiceKit.lookup`` checks read on the tenant, as a listing does
+LOOKUP = Need(Scope.TOKEN, extra=", and read on the tenant, which the lookup checks")
 
 # The lookup route under a tenant, beside the other ``rp-`` routes, and its query parameters (D-14, D-15).
 LOOKUP_ROUTE = "rp-lookup"
@@ -232,14 +234,14 @@ def _lookup_asked(request: Request) -> tuple[str, list[str] | None, int]:
     return texts[0], query.getlist(LOOKUP_TYPE) or None, limit
 
 
-def add_lookup_route(router: APIRouter, kit: ServiceKit, docs: "RouteDocs") -> None:
-    """``GET /{tenant_segment}/{t}/rp-lookup``, documented as ``docs`` says (D-14, D-15)."""
-    as_caller = Depends(kit.gate.caller)
+def add_lookup_route(router: APIRouter, kit: ServiceKit, docs: Callable[[Need], RouteDocs]) -> None:
+    """``GET /{tenant_segment}/{t}/rp-lookup``: gated by ``LOOKUP`` and documented by ``docs(LOOKUP)`` (D-14, D-15)."""
+    as_caller = Depends(kit.gate.need(LOOKUP))
 
     async def lookup(t: str, request: Request, caller: VerifiedCaller = as_caller) -> Response:
         return await lookup_page(request, kit, caller, t)
 
-    docs.add_to(
+    docs(LOOKUP).add_to(
         router,
         f"/{kit.settings.tenant_segment}/{{t}}/{LOOKUP_ROUTE}",
         HTTPMethod.GET,

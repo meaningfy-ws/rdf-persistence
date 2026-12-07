@@ -6,7 +6,7 @@ between the router and the routes cannot return (split-the-api-kit D-3).
 
 import json
 import re
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Response
@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ServedWorkflows,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
@@ -71,6 +72,27 @@ class JsonLdResponse(Response):
     media_type = JSON_LD
 
 
+def add_public_route(  # noqa: PLR0913 - the router, the file, its endpoint and name, its response class, its media and their schema
+    router: APIRouter,
+    file: str,
+    endpoint: Callable[[], Awaitable[Response]],
+    name: str,
+    response_class: type[Response],
+    schemas: Mapping[str, Mapping[str, object]],
+) -> None:
+    """A public ``GET /<file>``: it needs nothing, and its description says so (``schemas`` by media type)."""
+    router.add_api_route(
+        f"/{file}",
+        endpoint,
+        methods=[HTTPMethod.GET],
+        name=name,
+        description=NOTHING.sentence(),
+        response_model=None,
+        response_class=response_class,
+        responses={HTTPStatus.OK: {"content": {m: {"schema": s} for m, s in schemas.items()}}},
+    )
+
+
 def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
     """``GET /context.jsonld``: the generated context, public, so the ``Link`` header leads somewhere."""
 
@@ -78,14 +100,8 @@ def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
         body = {CONTEXT_KEY: kit.documents.context}
         return JsonLdResponse(json.dumps(body, ensure_ascii=False))
 
-    router.add_api_route(
-        f"/{CONTEXT_FILE}",
-        context,
-        methods=[HTTPMethod.GET],
-        name=CONTEXT_ROUTE,
-        response_model=None,
-        response_class=JsonLdResponse,
-        responses={HTTPStatus.OK: {"content": {JSON_LD: {"schema": {"type": "object"}}}}},
+    add_public_route(
+        router, CONTEXT_FILE, context, CONTEXT_ROUTE, JsonLdResponse, {JSON_LD: {"type": "object"}}
     )
 
 
@@ -102,14 +118,8 @@ def add_shapes_route(router: APIRouter, kit: ServiceKit) -> None:
     async def shapes() -> Response:
         return TurtleResponse(body)
 
-    router.add_api_route(
-        f"/{SHAPES_FILE}",
-        shapes,
-        methods=[HTTPMethod.GET],
-        name=SHAPES_ROUTE,
-        response_model=None,
-        response_class=TurtleResponse,
-        responses={HTTPStatus.OK: {"content": {TURTLE: {"schema": {"type": "string"}}}}},
+    add_public_route(
+        router, SHAPES_FILE, shapes, SHAPES_ROUTE, TurtleResponse, {TURTLE: {"type": "string"}}
     )
 
 
@@ -135,20 +145,9 @@ def add_workflows_route(router: APIRouter, kit: ServiceKit, declined_moves: froz
     async def workflows() -> JSONResponse:
         return JSONResponse(body)
 
-    router.add_api_route(
-        f"/{WORKFLOWS_FILE}",
-        workflows,
-        methods=[HTTPMethod.GET],
-        name=WORKFLOWS_ROUTE,
-        response_model=None,
-        response_class=JSONResponse,
-        responses={
-            HTTPStatus.OK: {
-                "content": {
-                    JSON: {"schema": {"$ref": f"{COMPONENT_REFERENCES}{ServedWorkflows.__name__}"}}
-                }
-            }
-        },
+    schema = {"$ref": f"{COMPONENT_REFERENCES}{ServedWorkflows.__name__}"}
+    add_public_route(
+        router, WORKFLOWS_FILE, workflows, WORKFLOWS_ROUTE, JSONResponse, {JSON: schema}
     )
 
 
@@ -187,7 +186,7 @@ def build_router(
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
-    add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup())
+    add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup)
     stored_file = stored_file_class(kit.view)
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())

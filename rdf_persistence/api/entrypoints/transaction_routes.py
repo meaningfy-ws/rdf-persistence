@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteResult,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import READ_TENANT, Need
 from rdf_persistence.api.entrypoints.negotiation import matched_version
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.router import (
@@ -46,6 +47,10 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 
 TRANSACTIONS_ROUTE = "rp-transactions"
+# the gate asks read; each operation of the batch is then checked as its own route would check it
+TRANSACTIONS = Need(
+    READ_TENANT.scope, READ_TENANT.action, extra=", and each operation's own permission"
+)
 
 
 class TransactionApi:
@@ -188,7 +193,7 @@ def add_transactions_route(
 ) -> None:
     """``POST /{tenant_segment}/{t}/rp-transactions``, under the toolkit's reserved prefix so no aggregate shadows it (D-15)."""
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.tenant(Action.READ))
+    may_read = Depends(gate.need(TRANSACTIONS))
 
     async def transactions(
         request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_read
@@ -196,4 +201,4 @@ def add_transactions_route(
         return await api.transactions(request, caller, access)
 
     path = f"/{kit.settings.tenant_segment}/{{t}}/{TRANSACTIONS_ROUTE}"
-    docs.transactions().add_to(router, path, HTTPMethod.POST, transactions)
+    docs.transactions(TRANSACTIONS).add_to(router, path, HTTPMethod.POST, transactions)

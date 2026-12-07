@@ -19,9 +19,9 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import ADMINISTER_TENANT, Need, Scope
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.router import _last_segment
 from rdf_persistence.api.entrypoints.tenant_openapi import CONTENT_DISPOSITION, TenantOpenApi
@@ -32,6 +32,7 @@ from rdf_persistence.core.domain.media import GZIP
 SPOOL_BYTES = 16 * 1024 * 1024
 """What a dump or a restore holds in memory; the rest of an archive goes to a temporary file."""
 CHUNK_BYTES = 64 * 1024
+RESTORE = Need(Scope.TENANT_RESTORE, extra=", checked before the body is read")
 
 
 def _spool() -> BinaryIO:
@@ -109,8 +110,8 @@ def add_tenant_dump_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> No
     """``GET /{tenant_segment}/{t}/dump`` and ``POST /{tenant_segment}/restore`` (family ``tenant-dump``)."""
     api = TenantDumpApi(kit)
     segment = kit.settings.tenant_segment
-    may_administer = Depends(gate.tenant(Action.ADMINISTER))
-    may_restore = Depends(gate.tenant_restore())
+    may_administer = Depends(gate.need(ADMINISTER_TENANT))
+    may_restore = Depends(gate.need(RESTORE))
 
     async def dump(t: str, access: CallerAccess = may_administer) -> Response:
         return await api.dump(t, access)
@@ -120,5 +121,5 @@ def add_tenant_dump_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> No
         return await api.restore(request, caller, request.query_params.get("store"))
 
     docs = TenantOpenApi(kit.documents.tenant_root)
-    docs.dump().add_to(router, f"/{segment}/{{t}}/dump", HTTPMethod.GET, dump)
-    docs.restore().add_to(router, f"/{segment}/restore", HTTPMethod.POST, restore)
+    docs.dump(ADMINISTER_TENANT).add_to(router, f"/{segment}/{{t}}/dump", HTTPMethod.GET, dump)
+    docs.restore(RESTORE).add_to(router, f"/{segment}/restore", HTTPMethod.POST, restore)
