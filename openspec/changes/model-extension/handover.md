@@ -42,7 +42,8 @@ PR is not open yet. Stages 2 and 3 are in the deferred pool (D-12); the EPIC sta
 
 ## Open, for the owner
 
-- Whether TC-1.5-6's collection-guard half needs a toy prefix (D-15 says no).
-- An upgrade note for RISK-2 and RISK-3 at the next release (`reference/upgrade-notes.adoc`).
-- A full check of `howto/store-and-read.adoc`, so its `:page-checked:` can move (a follow-up).
-- The size ceilings D-17 raised; `discussion.py` (444 lines) has an open issue to split.
+- An upgrade note for RISK-2 and RISK-3 at the next release (`reference/upgrade-notes.adoc`):
+  asked again; the lead recommends yes.
+
+Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand; the `store-and-read.adoc`
+check and the `discussion.py` split are open issues in `tasks.md`.

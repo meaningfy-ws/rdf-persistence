@@ -597,3 +597,10 @@ from the rebase; the session-ending run of the build had not reached them.
   their documentation). Both get a ceiling with its reason. Moving the anchor checks and the
   joined-transaction helpers out would still leave `discussion.py` above 340, so reaching 300 is
   a restructuring of `Discussion`, outside this stage: an open issue in `tasks.md`.
+
+### D-18
+
+**The owner's answers on the stage 1 open points** (2026-12-07, "I accept your
+recommendations"): TC-1.5-6 needs no toy prefix (D-15 stands); the size ceilings of D-17 stand,
+and `discussion.py` is split later (the open issue); a full check of `howto/store-and-read.adoc`
+is a follow-up outside this stage (an open issue).

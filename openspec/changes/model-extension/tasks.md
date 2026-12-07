@@ -352,6 +352,8 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 - [ ] Split `collaboration/services/discussion.py` by concern (the anchor checks, the joined
   transaction, the thread reads) back under its size ceiling; it is at 444 lines after stage 1
   (D-17).
+- [ ] Check `howto/store-and-read.adoc` whole against the code and move its `:page-checked:`;
+  stage 1 checked only its own parts (D-18).
 
 - [ ] Other selectors (`oa:FragmentSelector`, XPath, CSS, range, SVG): only when a consumer names
   one (DEC-2).
