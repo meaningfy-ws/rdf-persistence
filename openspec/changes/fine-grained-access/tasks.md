@@ -144,7 +144,7 @@ override the file lists below where they differ.
   `kit.caller_session` directly. Accept: the spec's read scenarios green; for the reader, the body of
   every read path (GET JSON, JSON-LD, Turtle; full listing; summaries; lookup; referrers; members)
   holds no `published` value of b1 (RISK-3).
-- [ ] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
+- [x] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`feat: hide protected slots on every read`), GitNexus `detect_changes` before the last commit.
   Accept: the stage rule holds.
 
@@ -299,7 +299,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 
 ## Roadmap
 
-[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
+[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
 
 ## Verification
 
