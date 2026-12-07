@@ -1,0 +1,103 @@
+> Derives from: EPIC `listing-queries` (proposal.md), issues #771, #879, #881. Decisions: DEC-1 to DEC-10 (proposal.md), D-1 to D-3 and RISK-1 to RISK-4 (design.md).
+
+Every task: the failing test first, in the tier named, seen red for the reason the test names;
+narrow checks `uv run pytest <file>` and `make lint`; task gate `make lint check-quality` in the
+background (P-0049); commit body `Refs: listing-queries <task> <D-n>`. Builders never commit,
+never run `make generate`, `uv sync`, `make test`, `make test-fast`, `make test-changed`,
+`make check-all`, `make test-seed` or `pytest --testmon`, never wait with `tail --pid`,
+`tail -f … | grep -m1` or `timeout`, and stop a process by its PID only. Each builder brief pastes
+the guards of `AGENTS.md` word for word. Two stages, one PR each.
+
+**`rp-manifest.json` inputs.** `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml`
+(an input of the `persistence/services` and `api/entrypoints` manifests) and
+`rdf_persistence/persistence/services/list_parameters.py` (in `library_interface.READING`) stop
+every pytest session until `make generate` runs. The lead edits them alone, in the stage's
+worktree (tasks 1.1 and 2.1), runs `make generate` and the refresh targets, and commits before any
+builder starts. No other task edits a manifest input.
+
+**Scenario map.** Each new test gets its row in `tests/audit/scenario-map.csv` (through its `spec`
+marker); each ADDED or MODIFIED scenario is named by a test. Builders list their test ids; the
+lead checks `make check-map` at each close.
+
+## 0. Before stage 1
+
+- [ ] 0.1 Stage start (lead; DEC-8, RISK-2). Confirm B7 (`typed-ts-client`) stage 2b, task 2.6
+  included, is merged into `develop`. Branch `feat/listing-queries-1` from `develop`; re-read the
+  anchors of design.md § Context and D-1 to D-3 (`DocumentApi.listing`, `list_parameters.py`,
+  `cursor.fingerprint`, the templates of `listing_query.py` and `sparql_catalogue.py`) and amend
+  design.md where 2.6 moved them, before any brief. `make reindex` (after the coordinator grants
+  the slot); GitNexus impact on `list_request`, `Listings.plan`, `condition_patterns`,
+  `plan_terms`, `fingerprint`, `checked_fields`, `items_of` (HIGH or CRITICAL → the owner).
+  Accept: the amended anchors are committed; the impact results are in the stage PR.
+
+## 1. Stage 1: any of several values, and the stamps (#879, #881)
+
+Wave A: 1.1 (lead, alone). Wave B: 1.2. Wave C: 1.3 (it shares `listing.py`, `list_request.py`
+and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
+
+- [ ] 1.1 The models (lead; [D-1](design.md#d-1-any-of-several-values-dec-1-dec-2),
+  [D-2](design.md#d-2-the-stamps-as-sort-keys-and-fields-dec-3-dec-4)). In
+  `rp_persistence_services.yaml`: `filter_any_of` on `Filter`, `condition_any_of` on `Condition`,
+  `plan_sort_on_graph` and `plan_summary_stamps` on `ListPlan`. In `list_request.py`: the
+  constants `MAX_VALUES = 50` and `STAMPS`; in `list_parameters.py`: `MAX_IRIS = MAX_VALUES`
+  (an alias, D-1). `make generate`, the refresh targets. Test first: a `Condition` dumps without
+  `any_of` when none is set; `MAX_IRIS == 50`. Accept: they pass; the regenerated diff adds
+  exactly those four slots.
+- [ ] 1.2 Any of several values (services; D-1, DEC-1, DEC-2). Files: `list_request.py`
+  (`list_request`), `listing.py` (`_filtered`, `condition_patterns`, `_path_patterns`,
+  `condition_pairs`), `cursor.py` (`fingerprint`). Test first: TC-1, TC-2, TC-8 (`any_of`
+  part). Accept: they pass; TC-4 passes unchanged.
+- [ ] 1.3 Stamps as sort keys (services; D-2, DEC-3). Files: `listing.py` (`_sort`),
+  `listing_query.py` (`plan_terms`, `PAGE_BY_SLOT`, `items_of`), `sparql_catalogue.py`
+  (`_KEYED_BY_SLOT`), `list_request.py` (`sort_keys`), `cursor.py`. Test first: TC-5,
+  TC-8 (`sort_on_graph`). Accept: they pass; `checked_sort` unchanged.
+- [ ] 1.4 Stamps in summaries, and the routes (api; D-2, DEC-3, DEC-4). Files:
+  `api/services/summaries.py` (`checked_fields`, `item_of`, `item_keys`),
+  `api/entrypoints/catalogue_routes.py` (`_SummaryRead`: `summary_stamps`),
+  `sparql_catalogue.py` (`_SUMMARY`'s stamp branch), `cursor.py` (`summary_stamps`), the
+  listing's OpenAPI parts (repeatable equality parameters, the four sort keys, two summary
+  properties). Test first: TC-3, TC-6, TC-7, TC-8 (`summary_stamps`). Accept: they pass; the
+  TC-3 row change is the only existing assertion changed.
+- [ ] 1.5 Stage 1 close (lead). `tests/integration/store/test_listing_queries_fuseki.py` (new)
+  with TC-13's any-of and stamp parts; the OpenAPI and TypeScript goldens refreshed; CHANGELOG
+  **BREAKING** entry with RISK-3's migration; the listings how-to (docs) names repeats, the stamp
+  keys and fields, with `:page-checked:` moved; `make check-all`, `make test-containers`,
+  `make check-docs`, `make check-map`; review per the appetite; PR. Accept: all green.
+
+## 2. Stage 2: held by a collection (#771)
+
+Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
+
+- [ ] 2.0 Stage start (lead). Stage 1 merged; branch `feat/listing-queries-2`; `make reindex`;
+  GitNexus impact on `http_list_request`, `DocumentApi.listing`, `plan_terms`.
+- [ ] 2.1 The models and the parameters (lead; [D-3](design.md#d-3-held-by-a-collection-dec-5-to-dec-7),
+  DEC-5, DEC-7). `rp_persistence_services.yaml`: `held_by`, `not_held_by`, `held_deep` on
+  `ListRequest`; `plan_held_by`, `plan_not_held_by`, `plan_held_deep`, `held_iris`,
+  `excluded_iris` on `ListPlan`. `list_parameters.py`: the three reserved names and their
+  refusals. `make generate`, the refresh targets. Test first: TC-9. Accept: TC-9 passes; the
+  regenerated diff adds exactly those eight slots.
+- [ ] 2.2 The plan, the query and the cursor (services; D-3, DEC-7). Files: `listing.py`
+  (`plan` copies the three), `listing_query.py` (`plan_terms`), `cursor.py` (`fingerprint`).
+  Test first: TC-10, TC-8 (membership part). Accept: they pass.
+- [ ] 2.3 The resolution and the route (entrypoints; D-3, DEC-6). Files:
+  `api/entrypoints/listing_membership.py` (new, `held_plan(kit, caller, access, plan)`:
+  `Gate.authorised`, then `kit.authorise` on the collection, then `kit.collaboration`),
+  `document_api.py` (`listing` calls it), the listing's OpenAPI parts (the three parameters when `has_collections`). Test
+  first: TC-11, TC-12. Accept: they pass.
+- [ ] 2.4 Stage 2 close (lead). TC-13's membership part and its timing of about 1,000 members
+  (RISK-1): the time per page in the PR; above one second, a follow-up issue drafted for the
+  owner. Goldens refreshed; the how-to gains the three parameters; CHANGELOG entry; the gates of
+  1.5; review; PR. After merge: comment on #771, #879, #881 with the release that carries them.
+
+## Open issues
+
+- None. Q-5 answered (round 2): 404 / 403 as the members route (DEC-10).
+
+## Roadmap
+
+- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+
+## Verification
+
+Each stage: its TCs green, `make check-all` and `make test-containers` green, `openspec validate
+listing-queries --strict`; the PLAN gated ≥ 9/10 (`evidence/clarity-gate.md`) before 0.1.
