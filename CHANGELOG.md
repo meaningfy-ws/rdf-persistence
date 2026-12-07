@@ -8,22 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 What each version asks of you beyond regenerating is in the upgrade notes,
 `docs/modules/ROOT/pages/reference/upgrade-notes.adoc`.
 
-## [0.37.0] - 2026-12-07
-
-Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.37.0).
+## [Unreleased]
 
 ### Added
-- **Protected slots** (`fine-grained-access`, stage 1). The policy file declares `slots:`
-  (`SlotRule`: a class, a slot, and the roles that may read and modify it), resolved per class and
-  its descendants at kit start; an unknown class or slot, an identifier, a unique-key slot, an
-  `ifabsent` slot or conflicting roles are refused. A caller who may not read a slot does not see
-  it: in an aggregate read, a listing item, referrer rows, lookup values and texts, a collection
-  rule and a members page; a filter, `via` or sort on a hidden slot is refused. A policy that
-  declares slots but is never resolved refuses its first slot question (fail closed). A policy
-  without `slots:` behaves as before. `Session.get_graph` is now the caller's view;
-  `Session.stored_graph` is the toolkit's internal read.
-- `persistence.services.store.result_rows`: the rows of a `SELECT` answer, the one row filter of
-  the services outside the session's parts.
 - **Threads, comments and assignees over REST** (`split-the-api-kit`, stage 4; how-to
   `howto/serve-collaboration-routes.adoc`):
   - `GET` and `POST {member}/comments` on every served root class when the schema imports
@@ -40,6 +27,23 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
     `AssignmentPage`; nothing else in it changes.
   - `api.services.paging` re-exports `page_request` for the route modules, which import no
     library service directly (the `toolkit-route-modules` contract).
+
+## [0.37.0] - 2026-12-07
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.37.0).
+
+### Added
+- **Protected slots** (`fine-grained-access`, stage 1). The policy file declares `slots:`
+  (`SlotRule`: a class, a slot, and the roles that may read and modify it), resolved per class and
+  its descendants at kit start; an unknown class or slot, an identifier, a unique-key slot, an
+  `ifabsent` slot or conflicting roles are refused. A caller who may not read a slot does not see
+  it: in an aggregate read, a listing item, referrer rows, lookup values and texts, a collection
+  rule and a members page; a filter, `via` or sort on a hidden slot is refused. A policy that
+  declares slots but is never resolved refuses its first slot question (fail closed). A policy
+  without `slots:` behaves as before. `Session.get_graph` is now the caller's view;
+  `Session.stored_graph` is the toolkit's internal read.
+- `persistence.services.store.result_rows`: the rows of a `SELECT` answer, the one row filter of
+  the services outside the session's parts.
 
 ### Changed
 - `write_request.HOLDS_TOKEN` and `Ledger.holds` are removed; `at_version` builds the same pattern.
