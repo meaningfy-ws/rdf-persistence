@@ -289,11 +289,11 @@ serves over HTTP, each needing `read` on the tenant:
   the body. A summary listing answers JSON only: JSON-LD answers 406.
 * *Any of several IRIs* (`id=`, repeated, up to 50 distinct, absolute or compact), ANDed with the
   other filters, on full-body and summary listings alike.
-* *The cursor.* A summary page that is not the last carries `next_cursor`; sent back as `cursor`,
-  it gives the page after it by keyset (the sort key, then the IRI), with no `offset`. The cursor
-  carries a fingerprint of the listing, so one of another listing, or from before a schema change
-  that moved a slot of it, answers 400. A full-body page keeps `limit` and `offset` and has no
-  cursor.
+* *The cursor.* A listing page that is not the last, summary or full body, carries `next_cursor`;
+  sent back as `cursor`, it gives the page after it by keyset (the sort key, then the IRI), with no
+  `offset`. The cursor carries a fingerprint of the listing, so one of another listing (a summary
+  listing's given to a full-body one included), or from before a schema change that moved a slot
+  of it, answers 400. A page asked without a cursor still takes `limit` and `offset`.
 * *The stream* (`Accept: application/x-ndjson` on an aggregate listing). Every match, one summary to
   a line, read in keyset pages of 200, each in a session of its own; the first page is read before
   the answer starts, so a failure there is a problem response, and a failure later aborts the
@@ -516,10 +516,12 @@ keyset position; one page, framed once.
 |400
 
 |5c
-|Otherwise one `CONSTRUCT` counts the matches and reads the page's graphs; each item is framed in
-the negotiated type.
-|`Session.page`, which calls `Catalogue.construct` (a `SparqlCatalogue` unless the session was given another); `items_of`, `total_of`
-|—
+|Otherwise the plan in body projection, a `cursor` turned into its keyset position; one SELECT
+counts the matches and reads the page's keyed roots, a second reads their graphs; each item is
+framed in the negotiated type.
+|`document_api.py`, `DocumentApi.listing`; `Session.catalogue.page` (a `SparqlCatalogue` unless
+the session was given another); `persistence/services/cursor.py`
+|400
 |===
 
 `GET /{tenant_segment}/{t}/rp-lookup?text=…` checks only the token at the route

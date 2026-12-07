@@ -1,13 +1,14 @@
 = Call the service from TypeScript
-:description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse and page through aggregates.
+:description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 _How do I call the service from TypeScript with typed calls?_
 
 The service's routes come from its model, and so does its OpenAPI document. This page turns that
 document into a typed client in three steps, then shows the calls a front end makes: create a
-tenant, then create, read and replace a book in it, handle a refusal, and walk a listing. What
+tenant, then create, read and replace a book in it, handle a refusal, walk a listing, upload a
+file, and copy a tenant through its dump. What
 `rp_client.ts` exports, one by one, is in xref:reference/typescript.adoc[The generated TypeScript].
 
 The examples use the toy library's model, so the routes read `/libraries/{t}/books`. Yours read as
@@ -87,6 +88,29 @@ npm install openapi-fetch@0.17.0
 The generated files use ES modules: set `"type": "module"` in `web/package.json`, and write the
 `.js` suffix on a relative import (`./rp_client.js`, even though the file is `rp_client.ts`), as the
 imports below do.
+
+The client needs these compiler options in `web/tsconfig.json`; merge them into yours:
+
+[source,json]
+----
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/**/*.ts"]
+}
+----
+
+* `include` names your own files and the generated ones: `src/**/*.ts` takes in
+  `src/domain/generated/` (step 1) and `src/api/paths.ts` (step 3) with the rest of `src/`.
+* `strict` makes the compiler refuse a missing parameter or a body of the wrong type.
+* `moduleResolution` is `Bundler`: the generated files import each other without a suffix
+  (`./rp_service`), which `NodeNext` refuses.
+* `lib` holds `DOM` for `fetch`, `Response`, `Blob` and `FormData`, which the client uses.
 
 === Step 2: dump the OpenAPI document
 
@@ -173,10 +197,12 @@ come first. The imports are written for a file in `web/src/`, with the generated
 ----
 import {
   ApiError,
+  bytesBody,
   createRpClient,
   memberIdOf,
   orThrow,
   pages,
+  upload,
   versionOf,
 } from "./domain/generated/rp_client.js";
 import type { paths } from "./api/paths.js";
@@ -192,6 +218,11 @@ include::example$client-types/misuse.ts[tag=client,indent=0]
 ----
 
 `baseUrl` is the service's root; `fetch` may be given to replace the global one in a test.
+
+`token` is called before each request, and may return a promise, so it can hand back a token your
+front end refreshes. The token itself comes from your identity provider, by the flows that
+xref:reference/http-api.adoc#token[The token] lists; the client neither obtains nor refreshes it.
+When `token` gives nothing, the request goes without `Authorization`, and the service answers 401.
 
 [#create-tenant]
 == Create a tenant
@@ -246,9 +277,8 @@ failed network call for one, is no `ApiError` and is thrown again.
 == Walk a listing
 
 `pages` calls a listing with no cursor, yields each page's items as an array and follows
-`next_cursor` until there is none. The items are typed by the page the call answers. A listing
-that is given `fields` (the names of the members to return, here only `label`) is a _summary
-listing_: it returns short items instead of whole aggregates.
+`next_cursor` until there is none. The items are typed by the page the call answers: whole books
+here, or short items when the call also gives `fields`.
 
 [source,typescript]
 ----
@@ -257,7 +287,45 @@ include::example$client-types/misuse.ts[tag=pages,indent=0]
 
 An error on page _n_ throws as `orThrow` does; the pages before it were already yielded.
 
-`pages` walks a summary listing, which is the listing the service pages by cursor today. On a
-listing without `fields` it reads only the first page, without an error. A listing whose page has
-no `items`, or that is paged by `offset`, is refused at compile time instead of stopping after the
-first page; read it call by call with `limit` and `offset`.
+Only an absent `next_cursor` ends the walk. A page may hold fewer items than `limit` and still
+carry a `next_cursor`, such as when an aggregate was deleted while the page was read; `pages`
+follows it. A loop of your own must stop on the cursor too, never on a short page.
+
+`pages` walks any aggregate or tenant listing. A listing whose page has no `items`, or that is
+paged by `offset` (a comment thread, an assignment history), is refused at compile time instead of
+stopping after the first page; read it call by call with `limit` and `offset`.
+
+[#upload]
+== Upload a file
+
+A class that keeps a file, such as the toy's `Scan`, is created with a `multipart/form-data` body
+of two parts, both required: `file`, the bytes, and `document`, the JSON of the class's other slots.
+The service sets the file's name, media type, size and digest itself, and refuses a `document` that
+names one of them. `upload` builds that body; spread it into the call's options. The content
+replace (`PUT …/content`, with `If-Match`) takes the same two parts:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=upload,indent=0]
+----
+
+* The `Blob`'s type, such as `new Blob([bytes], { type: "application/pdf" })`, is the media type the
+  service stores and serves the content with.
+* `scan_of` is the IRI of the book, the `id` of its read, not the id `memberIdOf` gives.
+* `parseAs: "blob"` reads the content as bytes; without it, openapi-fetch parses the answer as JSON.
+
+The routes are in xref:reference/http-api.adoc#routes[The routes].
+
+[#dump-restore]
+== Copy a tenant
+
+A dump answers a gzipped archive (`application/gzip`). Read as a blob, it keeps that type, and
+`bytesBody` sends the blob with it as `Content-Type` to the restore, which makes a new tenant:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=dump-restore,indent=0]
+----
+
+The dump needs the `administer` action on the tenant; the restore needs a global role of the
+service's `tenant_restorer_roles`. See xref:howto/dump-restore.adoc[Back up or copy a tenant].

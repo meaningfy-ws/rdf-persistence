@@ -1,29 +1,14 @@
-// A cursor-paged listing is read page by page (typed-ts-client D-3, D-6, DD-8).
-// The toy gives `next_cursor` only to a summary listing, one that sends `fields`.
+// A cursor-paged listing is read page by page (typed-ts-client D-3, D-6, DD-8, DD-11).
+// Any aggregate listing gives `next_cursor`, a full-body one (no `fields`) as a summary one.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { paths } from "../paths.js";
-import {
-  ApiError,
-  createRpClient,
-  memberIdOf,
-  orThrow,
-  pages,
-} from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-
-const baseUrl = process.env.RP_BASE_URL as string;
-const tokens = JSON.parse(process.env.RP_TOKENS as string) as Record<string, string>;
-
-const owner = createRpClient<paths>({ baseUrl, token: () => tokens.owner });
+import { memberIdOf, orThrow, pages } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { newTenant, owner, refusedWith } from "./toy.js";
 
 /** A tenant of its own with five books, two of them fiction; gives the tenant and the book ids. */
 async function tenantWithFiveBooks() {
-  const made = await owner.POST("/libraries", {
-    body: { label: "Ghent", root: { description: "Books for all.", city: "Ghent" } },
-  });
-  orThrow(made);
-  const t = memberIdOf(made.response);
+  const t = await newTenant();
   const ids: string[] = [];
   for (const [label, genre] of [
     ["One", "fiction"],
@@ -48,7 +33,7 @@ test("five books are read in pages of two, two and one", async () => {
   const seen: string[] = [];
   for await (const items of pages((cursor) =>
     owner.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { limit: 2, cursor, fields: ["label"] } },
+      params: { path: { t }, query: { limit: 2, cursor } },
     }),
   )) {
     sizes.push(items.length);
@@ -68,7 +53,7 @@ test("a filtered listing is one page of the matches", async () => {
   const sizes: number[] = [];
   for await (const items of pages((cursor) =>
     owner.GET("/libraries/{t}/books", {
-      params: { path: { t }, query: { limit: 10, cursor, fields: ["label"], genre: "fiction" } },
+      params: { path: { t }, query: { limit: 10, cursor, genre: "fiction" } },
     }),
   )) {
     sizes.push(items.length);
@@ -83,13 +68,13 @@ test("a refused page ends the loop with an ApiError and its problem", async () =
       for await (const _items of pages((cursor) =>
         owner.GET("/libraries/{t}/books", {
           // a cursor the service never gave
-          params: { path: { t }, query: { limit: 2, cursor: cursor ?? "forged", fields: ["label"] } },
+          params: { path: { t }, query: { limit: 2, cursor: cursor ?? "forged" } },
         }),
       )) {
         // the first page is refused: nothing to read
       }
     },
-    (error: unknown) => error instanceof ApiError && error.status === 400 && error.problem !== undefined,
-    "a forged cursor is a 400 ApiError carrying a problem",
+    refusedWith(400, "bad-query"),
+    "a forged cursor is a 400 ApiError carrying a bad-query problem",
   );
 });

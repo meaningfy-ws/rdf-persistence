@@ -35092,7 +35092,7 @@
         "in": "query"
       },
       "cursor": {
-        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`, and the NDJSON answer refuses it.",
+        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. It cannot go with `offset`, and the NDJSON answer refuses it.",
         "required": false,
         "schema": {
           "type": "string"

@@ -69,6 +69,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - `KitFiles` (`api/entrypoints/kit_files.py`) takes the kit's logger; new modules
   `kit_writes.py`, `file_routes.py`, `file_openapi.py`, `tenant_dump_routes.py`,
   `api/services/file_upload.py` and `api/services/multipart_upload.py`.
+- **A full-body listing pages by cursor** (`typed-ts-client` DD-11): a page that is not the last
+  carries `next_cursor`, and `cursor=<it>` answers the next page with `total` and `offset`, in JSON
+  or JSON-LD, as a summary listing does. `cursor` without `fields` no longer answers 400; a summary
+  listing's cursor given to a full-body listing, or the reverse, does. `SparqlCatalogue.page` reads
+  the body projection as a keyset page (`next_after`), its graphs by a second SELECT.
+  A full listing sorted descending now orders ties by ascending IRI, as the summary listing does.
 
 ### Removed
 - **`ServiceKit.rules`** (getter and setter, #894). It handed out the role table, which decides
@@ -87,6 +93,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ### Fixed
 - `tenant_dump` restore opens the archive for reading whatever mode its stream reports: a restore
   from a `SpooledTemporaryFile` failed.
+- **A keyset walk no longer ends early on a root held by two aggregate graphs of the listed type**
+  (`typed-ts-client` A-1): the page counted (root, graph) rows, not roots, so such a root made a
+  short page that carried no `next_cursor`, with no error and `total` still right. It hit summary
+  listings since their cursor came, and full-body listings once they page by cursor. A summary item
+  now reads its types and summary predicates from every visible aggregate graph of its root.
 
 ## [0.37.0] - 2026-12-07
 

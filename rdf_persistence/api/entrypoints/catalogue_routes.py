@@ -29,13 +29,12 @@ from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import ACCEPT, JSON, JSON_LD, NDJSON
 from rdf_persistence.persistence.services.catalogue import CataloguePage
-from rdf_persistence.persistence.services.cursor import next_cursor, position_after
+from rdf_persistence.persistence.services.cursor import cursor_page
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     KeysetPosition,
     ListPlan,
     ListProjection,
     ListRequest,
-    Page,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR
 from rdf_persistence.persistence.services.list_request import PAGE
@@ -93,14 +92,16 @@ class _SummaryRead:
             summary_predicates=kit.documents.summary_predicates(cls, self.shown, self.readable),
         )
 
-    async def page(self, plan: ListPlan) -> tuple[CataloguePage, list[dict[str, Any]]]:
-        """The page ``plan`` asks for, read in a session of its own, and its items as summaries."""
+    async def page(self, plan: ListPlan) -> CataloguePage:
+        """The page ``plan`` asks for, read in a session of its own."""
         async with self.kit.checked_session(self.caller, self.access) as session:
-            answer = await session.catalogue.page(plan)
-        items = await self.kit.documents.summaries(
+            return await session.catalogue.page(plan)
+
+    async def items(self, answer: CataloguePage) -> list[dict[str, Any]]:
+        """The items of ``answer`` as summaries."""
+        return await self.kit.documents.summaries(
             answer.items, self.cls, fields=self.shown, readable=self.readable
         )
-        return answer, items
 
 
 async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and its access, what was asked, the plan
@@ -121,17 +122,7 @@ async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and
             sort is a slot the caller may not read; or the cursor is not one this listing gave.
     """
     read = _SummaryRead(kit, cls, caller, access, asked, plan)
-    summary = read.plan
-    after = None if asked.cursor is None else position_after(asked.cursor, summary)
-    answer, items = await read.page(summary.replaced(after=after))
-    assert answer.total is not None, "a summary page counts the whole listing"
-    page = Page(
-        items=items,
-        total=answer.total,
-        limit=plan.limit,
-        offset=answer.offset,
-        next_cursor=None if answer.next_after is None else next_cursor(summary, answer.next_after),
-    )
+    page = await cursor_page(read.plan, asked.cursor, read.page, read.items)
     return page_response(kit.context_url, page, JSON)
 
 
@@ -205,8 +196,8 @@ async def stream_listing(  # noqa: PLR0913 - the request, the kit, the class, th
     stream = read.plan.replaced(limit=PAGE, offset=0)
 
     async def batch(after: KeysetPosition | None) -> Batch:
-        answer, items = await read.page(stream.replaced(after=after))
-        return items, answer.next_after
+        answer = await read.page(stream.replaced(after=after))
+        return await read.items(answer), answer.next_after
 
     return StreamingResponse(
         ndjson_lines(await batch(None), batch, request.is_disconnected),

@@ -5,8 +5,10 @@ import json
 
 import pytest
 
-from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.exceptions import BadQuery, StoreUnavailable
+from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.cursor import (
+    cursor_page,
     decode,
     encode,
     fingerprint,
@@ -193,3 +195,16 @@ def test_a_cursor_of_another_listing_is_refused_naming_it() -> None:
     text = next_cursor(plan_of(), KeysetPosition(after_root=ROOT))
     with pytest.raises(BadQuery, match="belongs to another listing"):
         position_after(text, plan_of(conditions=[POETRY]))
+
+
+async def test_a_page_answered_without_its_count_is_a_store_failure() -> None:
+    """Stage 2b R2b-2: a named error, not an assertion, when the store gives no count."""
+
+    async def read(plan: ListPlan) -> CataloguePage:
+        return CataloguePage([], 0)
+
+    async def items(answer: CataloguePage) -> list[object]:
+        return []
+
+    with pytest.raises(StoreUnavailable, match="without its count"):
+        await cursor_page(plan_of(), None, read, items)

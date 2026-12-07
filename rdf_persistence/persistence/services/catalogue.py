@@ -24,12 +24,13 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 
 @dataclass(frozen=True)
 class CataloguePage:
-    """One page of a read: the items in order, as ``items_of`` gives them, and where the page sits.
+    """One page of a read: the items in order, and where the page sits.
 
     An item is the root IRI of an aggregate and its triples: all of them for the ``body`` and
     ``graph`` projections, none for ``iri``. ``total`` is the size of the whole listing, absent on
     ``walk`` pages and in ``graph`` projection, which count nothing. ``next_after`` is the position
-    the next page starts after, absent on the last page.
+    the next page starts after, absent on the last page; the ``body`` and ``summary`` pages and
+    ``walk`` pages are keyset pages that give it.
     """
 
     items: list[tuple[URIRef, Graph]]
@@ -71,6 +72,10 @@ class Catalogue(Protocol):
 
     async def page(self, plan: ListPlan) -> CataloguePage:
         """The page ``plan`` asks for, in its projection.
+
+        A ``body`` or ``summary`` page is a keyset page: past ``plan.after`` it starts after that
+        position, its ``offset`` the number of matches up to it, and it gives ``next_after`` when
+        more follow.
 
         Raises:
             DatabaseGone: The tenant database does not exist.

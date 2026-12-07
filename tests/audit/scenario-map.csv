@@ -1752,6 +1752,10 @@ tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,requirement,rp-typescript-client,The client keeps the service's version rules,,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a comment through the client,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a dump restored,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a file round trip,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",assignees set through the client,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Listings are read page by page,five books in pages of two,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Refusals reach the caller as typed errors,Outline of the toy's refusals,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,The client keeps the service's version rules,a stale write through the client,high,marker
@@ -1780,6 +1784,7 @@ tests/integration/store/test_activity_cost.py::test_a_commit_that_records_its_ac
 tests/integration/store/test_activity_iri_policy.py::test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_writes_nothing,requirement,rp-messages,A command goes to the nearest handler,,high,marker
 tests/integration/store/test_activity_iri_policy.py::test_a_served_commit_records_its_activity_at_the_placed_iri,scenario,rp-iri-policy,Activities follow the activity template,a commit under an activity template,high,marker; part
 tests/integration/store/test_activity_iri_policy.py::test_relayed_since_the_placed_iri_returns_the_later_activity,scenario,rp-iri-policy,Activities follow the activity template,resuming a stream under the template,medium,marker; part
+tests/integration/store/test_catalogue.py::test_a_body_keyset_walk_on_fuseki_gives_each_book_once_with_its_graph,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
 tests/integration/store/test_catalogue.py::test_a_graph_page_narrowed_by_iris_holds_each_whole_graph_and_no_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/integration/store/test_catalogue.py::test_a_keyset_walk_on_fuseki_gives_each_book_once_in_the_total_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,equal sort values,high,marker
 tests/integration/store/test_catalogue.py::test_a_summary_page_holds_the_roots_their_summary_statements_and_the_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
@@ -2763,10 +2768,14 @@ tests/unit/api/test_library_app.py::test_a_reader_cannot_post_a_scan,requirement
 tests/unit/api/test_library_app.py::test_a_reader_cannot_write_the_file_and_an_outsider_cannot_see_it,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/api/test_library_app.py::test_the_apps_post_writes_the_record_through_a_session_and_the_bytes_to_the_bucket,scenario,rp-service-api,Some roots are written only through a session,the consumer's route writes it,medium,marker
 tests/unit/api/test_library_app.py::test_the_bytes_are_kept_under_the_id_of_the_scan_and_read_back,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",round trip,medium,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_of_the_other_kind_of_listing_is_a_bad_query,scenario,rp-service-api,A listing pages by cursor,a cursor of the other kind of listing,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_the_listing_cannot_take_is_a_bad_query,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_cursor_walk_sorted_by_a_slot_holds_every_book_once_in_the_pages_order,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,medium,marker
-tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_listing_carries_no_cursor,scenario,rp-service-api,A listing pages by cursor,a full-body listing has no cursor,high,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_cursor_serves_the_json_ld_page_too,scenario,rp-service-api,A listing pages by cursor,a cursor on a full-body listing,high,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_a_full_body_walk_sorted_by_a_slot_holds_every_book_once_in_the_pages_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_last_page_of_a_full_body_listing_carries_no_cursor,scenario,rp-service-api,A listing pages by cursor,a full-body listing has no cursor,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_the_same_listing_with_its_parameters_in_another_order_takes_the_cursor,scenario,rp-service-api,A listing pages by cursor,the same query in another order,high,marker
+tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_full_body_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,a cursor on a full-body listing,high,marker
 tests/unit/api/test_listing_cursor.py::TestListingCursor::test_two_pages_by_cursor_hold_every_book_once_and_say_where_they_sit,scenario,rp-service-api,A listing pages by cursor,two pages by cursor,high,marker
 tests/unit/api/test_listing_page_schema.py::test_each_listing_page_declares_its_own_items,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
 tests/unit/api/test_listing_page_schema.py::test_each_listing_page_refers_to_page_position,scenario,rp-service-api,The contract is published,a listing page holds only its own items,medium,marker
@@ -5332,9 +5341,13 @@ tests/unit/persistence/test_cascade.py::test_named,requirement,rp-aggregate-stor
 tests/unit/persistence/test_cascade.py::test_note_part,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,medium,marker
 tests/unit/persistence/test_cascade.py::test_note_part_without_pointer_is_refused,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,high,marker
 tests/unit/persistence/test_cascade.py::test_veiled,requirement,rp-aggregate-store,Deleting a whole deletes its dependent parts,,high,marker
+tests/unit/persistence/test_catalogue.py::test_a_body_page_asked_with_an_offset_resumes_by_its_position,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
+tests/unit/persistence/test_catalogue.py::test_a_body_page_is_a_keyset_page_of_whole_graphs,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,medium,marker
+tests/unit/persistence/test_catalogue.py::test_a_body_walk_of_one_item_pages_crosses_every_key_boundary_in_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,a full-body walk sorted by a slot,high,marker
 tests/unit/persistence/test_catalogue.py::test_a_graph_page_holds_each_aggregates_whole_graph_and_no_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_graph_walk_holds_each_aggregates_whole_graph,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_item,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,high,marker
+tests/unit/persistence/test_catalogue.py::test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
 tests/unit/persistence/test_catalogue.py::test_a_walk_pages_by_iri_keyset_and_leaves_no_aggregate_out,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_a_walk_refuses_a_plan_it_cannot_page_by_iri,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue.py::test_an_iri_page_carries_no_triples,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
@@ -5367,6 +5380,7 @@ tests/unit/persistence/test_commit_slots.py::test_a_part_keeps_its_whole_though_
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker
+tests/unit/persistence/test_cursor.py::test_a_page_answered_without_its_count_is_a_store_failure,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_text_that_is_no_cursor_the_service_gave_is_refused,scenario,rp-service-api,A listing pages by cursor,a made-up cursor,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_changes_with_each_part_of_the_listing,scenario,rp-service-api,A listing pages by cursor,a cursor after the schema changed,high,marker
 tests/unit/persistence/test_cursor.py::test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
@@ -5459,7 +5473,7 @@ tests/unit/persistence/test_jsonld_terms.py::test_the_term_map_answers_as_pyld_d
 tests/unit/persistence/test_jsonld_threads.py::test_each_entry_runs_its_pyld_call_locked,requirement,rp-service-api,Concurrent requests never fail on the JSON-LD processor,,high,marker
 tests/unit/persistence/test_jsonld_threads.py::test_the_request_path_makes_no_pyld_call,requirement,rp-service-api,Concurrent requests never fail on the JSON-LD processor,,high,marker
 tests/unit/persistence/test_jsonld_threads.py::test_triples_of_makes_locked_calls_only,requirement,rp-service-api,Concurrent requests never fail on the JSON-LD processor,,high,marker
-tests/unit/persistence/test_list_parameters.py::test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_body_one,requirement,rp-service-api,A listing pages by cursor,,high,marker
+tests/unit/persistence/test_list_parameters.py::test_a_cursor_is_read_on_any_listing,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_a_slot_named_cursor_is_still_filtered_by_a_find,scenario,rp-service-api,Reserved listing parameters bind HTTP listings only,a slot named cursor,high,marker
 tests/unit/persistence/test_list_parameters.py::test_fields_is_read_as_the_slots_asked_for,requirement,rp-service-api,A listing answers summaries on request,,high,marker
 tests/unit/persistence/test_list_parameters.py::test_id_and_the_reserved_names_are_not_filters,requirement,rp-service-api,A listing takes any of several IRIs,,medium,marker

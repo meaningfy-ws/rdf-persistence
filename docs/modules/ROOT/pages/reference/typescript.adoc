@@ -1,7 +1,7 @@
 = The generated TypeScript
 :description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, and the typescript-client key.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-07
 
 _What does the generated TypeScript hold?_
 
@@ -58,8 +58,8 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 |An openapi-fetch client over the `paths` type of the served document. When `token()` gives a value and the request has no `Authorization` header, it sets `Authorization: Bearer <token>`. A `token()` that throws or rejects stops the request, and the error propagates.
 
 |`ApiError`
-|`class extends Error { status: number; problem?: Problem }`
-|What `orThrow` throws. `problem` is set when the body has `type`, `title` and `status`.
+|`class extends Error { readonly status: number; readonly problem?: Problem; constructor(status: number, body: unknown, message?: string) }`
+|What `orThrow` throws. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
 
 |`orThrow`
 |`<T>(result: { data?: T; error?: unknown; response: Response }) => T`
@@ -75,15 +75,15 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 
 |`pages`
 |`<P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never }>(call: (cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<NonNullable<P["items"]>>`
-|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent; the service sends `next_cursor` only to a summary listing (one given `fields`), so any other listing yields its first page only. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
+|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent, so it walks any aggregate or tenant listing, with or without `fields`. Only an absent `next_cursor` ends the walk: a page shorter than `limit` that carries one is followed. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
 
 |`upload`
 |`(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }`
-|The init fragment of a multipart call, spread into the call's options. The serializer builds a `FormData` with a `file` part (named `fileName`) and, when `document` is given, a `document` part holding the JSON as `application/json`. It leaves `Content-Type` to `fetch`, which sets the boundary. It is the one cast of `format: binary`.
+|The init fragment of a multipart call, spread into the call's options. The serializer builds a `FormData` with a `file` part (named `fileName`) and, when `document` is given, a `document` part holding the JSON as `application/json`. The `file` part carries the blob's type, which the service stores as the file's media type. It leaves `Content-Type` to `fetch`, which sets the boundary. It is the one cast of `format: binary`. The create of a file class and its content replace (`PUT …/content`) both require the two parts, so pass `document` to both.
 
 |`bytesBody`
 |`(bytes: Blob) => { body: never; bodySerializer: (body: unknown) => Blob; headers: { "Content-Type": string } }`
-|The init fragment of a raw byte body: the blob itself, with the blob's type as `Content-Type`, or `application/octet-stream`.
+|The init fragment of a raw byte body, such as a restore: the blob itself, with the blob's type as `Content-Type`, or `application/octet-stream` when it has none. A dump read with `parseAs: "blob"` keeps its `application/gzip`, the type the restore takes.
 |===
 
 [#key]

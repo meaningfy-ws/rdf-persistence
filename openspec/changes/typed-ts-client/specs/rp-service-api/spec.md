@@ -21,3 +21,88 @@ every status, media type and JSON body documented.
 - **GIVEN** the toy's served document
 - **WHEN** a listing's page schemas are read
 - **THEN** each builds on `PagePosition`, not on `Page`, and declares its own `items`
+
+### Requirement: A listing pages by cursor
+
+A listing page that is not the last SHALL carry `next_cursor`, absent on the last page, whether the
+listing is a summary listing (one given `fields`) or a full-body one. A listing SHALL accept
+`cursor=<next_cursor>` and SHALL then answer the page after the one that gave it, as "A cursor
+walks a listing without repeating or skipping" (capability `rp-catalogue`) states; a page reached
+by cursor SHALL still answer `total` and `offset`, `total` counted as for any page. A `cursor`
+given with `offset`, a cursor the service did not give, and a cursor given with other filters,
+another sort, another `fields` or another class than the listing that gave it, a summary
+listing's cursor given to a full-body listing or a full-body listing's cursor given to a summary
+listing, or after the service's schema changed, SHALL answer `400 bad-query`. The same listing
+with its parameters in another order SHALL accept the cursor. `cursor` SHALL be a reserved
+parameter name.
+
+#### Scenario: two pages by cursor
+- **GIVEN** books b1 to b5 in IRI order
+- **WHEN** books are listed with `fields=&limit=3`, then with
+  `fields=&limit=3&cursor=<its next_cursor>`
+- **THEN** the first page holds b1 to b3 and a `next_cursor`, and the second holds b4 and b5, no
+  `next_cursor`, and `total` 5 and an `offset`
+
+#### Scenario: a full-body listing has no cursor
+- **GIVEN** books b1 to b5
+- **WHEN** books are listed with `limit=5` and no `fields`
+- **THEN** the page holds b1 to b5 as full bodies, with no `next_cursor`, as the last page
+
+#### Scenario: a cursor on a full-body listing
+- **GIVEN** books b1 to b5 in IRI order
+- **WHEN** books are listed with `limit=3` and no `fields`, then with
+  `limit=3&cursor=<its next_cursor>`
+- **THEN** the first page holds b1 to b3 as full bodies and a `next_cursor`, and the second holds
+  b4 and b5 as full bodies, no `next_cursor`, and `total` 5 and `offset` 3
+
+#### Scenario: a cursor of the other kind of listing
+- **GIVEN** a `next_cursor` from the books listed with `fields=&limit=2`, and one from the books
+  listed with `limit=2`
+- **WHEN** books are listed with `limit=2&cursor=<the summary listing's cursor>`, and with
+  `fields=&limit=2&cursor=<the full-body listing's cursor>`
+- **THEN** each answer is 400 `bad-query`
+
+#### Scenario: a cursor with an offset
+- **WHEN** books are listed with `fields=&cursor=<a next_cursor>&offset=2`
+- **THEN** the answer is 400 `bad-query`
+
+#### Scenario: a cursor from another query
+- **GIVEN** a `next_cursor` from the books listed with `fields=&genre=fiction`
+- **WHEN** books are listed with `cursor=<that cursor>` and `<query>`
+- **THEN** the answer is 400 `bad-query`, for each of `fields=&genre=poetry`,
+  `fields=isbn&genre=fiction` and `fields=&genre=fiction&sort=label`
+
+#### Scenario: a cursor after the schema changed
+- **GIVEN** a `next_cursor` from the books listed with `fields=`, and the service restarted with a
+  changed schema
+- **WHEN** books are listed with `fields=&cursor=<that cursor>`
+- **THEN** the answer is 400 `bad-query`
+
+#### Scenario: the same query in another order
+- **GIVEN** a `next_cursor` from the books listed with `fields=isbn&genre=fiction&limit=2`
+- **WHEN** books are listed with `limit=2&genre=fiction&cursor=<that cursor>&fields=isbn`
+- **THEN** the answer is 200 with the next page
+
+#### Scenario: a made-up cursor
+- **WHEN** books are listed with `fields=&cursor=abc`
+- **THEN** the answer is 400 `bad-query`
+
+### Requirement: The contract shows summaries, cursors, the stream and the lookup
+
+The OpenAPI document SHALL show, on every listing, the parameters `fields`, `id` (repeatable) and
+`cursor`, the summary page with its summary item schema and `next_cursor`, and the
+`application/x-ndjson` answer; the full-body page schema SHALL be unchanged, `PagePosition` plus
+its own `items`, and SHALL carry `next_cursor` through `PagePosition`. It SHALL show the
+`rp-lookup` route with `text`, `type` and `limit` and its answer. The contract test SHALL cover
+them.
+
+#### Scenario: the books listing in the document
+- **WHEN** the OpenAPI document of the toy service is read
+- **THEN** the books listing has `fields`, `id` and `cursor` parameters, its summary page schema
+  has `next_cursor`, its full-body page schema has it through `PagePosition`, and it documents an
+  `application/x-ndjson` answer
+
+#### Scenario: the lookup in the document
+- **WHEN** the OpenAPI document of the toy service is read
+- **THEN** it has the lookup operation with `text`, `type` and `limit`, answering items with `iri`,
+  `type`, `rp_path`, `id` and `label`

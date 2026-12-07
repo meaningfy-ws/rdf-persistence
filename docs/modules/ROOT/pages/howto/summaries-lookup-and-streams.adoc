@@ -20,7 +20,7 @@ aggregates].
 |You want |Call
 |a short form of each item of a listing |`GET …/books?fields=` (<<summaries>>)
 |the aggregates at some IRIs you hold |`GET …/books?id=…&id=…` (<<by-iri>>)
-|page after page of summaries, without `offset` |`GET …/books?fields=&cursor=…` (<<cursor>>)
+|page after page, of summaries or full bodies, without `offset` |`GET …/books?fields=&cursor=…` or `GET …/books?cursor=…` (<<cursor>>)
 |every match in one answer |`GET …/books` with `Accept: application/x-ndjson` (<<stream>>)
 |aggregates of any type whose label holds a text |`GET …/rp-lookup?text=…` (<<lookup>>)
 |aggregates of a class by slot value, in your service's code |`kit.aggregates_with` (<<by-slot>>)
@@ -75,22 +75,23 @@ GET /libraries/{t}/books?id=https://…/books/3f2a…&id=https://…/books/9c01�
 * `id~=` and `absent=id` answer 400: the identifier takes IRIs only.
 
 [#cursor]
-== Page a summary listing by cursor
+== Page a listing by cursor
 
-A summary page that is not the last carries `next_cursor`. Send it back as `cursor`, with the same
-filters, `sort` and `fields`, to get the next page:
+A listing page that is not the last, summary or full body, carries `next_cursor`. Send it back as
+`cursor`, with the same filters, `sort` and `fields`, to get the next page:
 
 [source,http]
 ----
 GET /libraries/{t}/books?fields=&genre=fiction&sort=label&cursor=eyJ2…
 ----
 
-* Start with an ordinary summary page; the last page has no `next_cursor`.
+* Start with an ordinary page; the last page has no `next_cursor`.
 * The page answers `total`, and `offset` as the number of matches before it. `limit` may change
   from page to page; `offset` cannot go with `cursor` (400).
 * A cursor belongs to its listing: other filters, another sort, other `fields`, another class, or a
-  schema change that moved one of its slots answers 400 ("start again without it"). A full-body listing
-  (no `fields`) takes no cursor (400) and pages by `offset`.
+  schema change that moved one of its slots answers 400 ("start again without it").
+* A full-body listing (no `fields`) pages by cursor the same way, in JSON or JSON-LD alike; a
+  summary listing's cursor given to it, or its cursor given to a summary listing, answers 400.
 * The order is the sort slot, then the IRI. An aggregate added or deleted between two pages is
   listed or not by its place in that order, and never twice. One whose sort value changes between
   two pages may be repeated or missed.

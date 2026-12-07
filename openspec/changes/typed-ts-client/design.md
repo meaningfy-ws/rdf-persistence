@@ -97,7 +97,7 @@ public surface:
 | `JsonMedia` | `"application/json" \| "application/problem+json"` | the media filter: answers and refusals typed as JSON only (spike) |
 | `RpClientOptions` | `{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }` | |
 | `createRpClient` | `<Paths extends {}>(options) => Client<Paths, JsonMedia>` | `createClient<Paths, JsonMedia>({ baseUrl, fetch })`, plus one middleware: `onRequest` sets `Authorization: Bearer <token>` when `token()` gives one and the request has none |
-| `ApiError` | `class extends Error { status: number; problem?: Problem }` | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
+| `ApiError` | `class extends Error { readonly status: number; readonly problem?: Problem }`, `constructor(status: number, body: unknown, message?: string)` (as shipped; amended at task 2.4b) | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
 | `orThrow` | `<T>(result: { data?: T; error?: unknown; response: Response }) => T` | returns `data`; on `error`, throws `ApiError(response.status, error)`; a 204 returns `undefined as T` |
 | `versionOf` | `(response: Response) => string` | the `ETag` header as sent (quoted); throws `ApiError(status, undefined)` with message `no ETag on <url>` when absent |
 | `memberIdOf` | `(response: Response) => string` | the last path segment of `Location`, URI-decoded; throws when absent |
@@ -646,6 +646,246 @@ for 2b when four more run files arrive); L5 S10 (`ApiError`'s constructor in the
   on the three, checked by the lead, no third cold read**; the minor gaps (a `tsconfig`, getting a
   token) go to task 2.4b. The imports are shown in the reader's layout as a plain block: a path
   of the reader's own cannot be compiled here.
+
+### Stage 2b start (task 2.0, lead, 2026-12-07)
+
+`develop` at `b613ccd0f` (#941). B6 stage 5 was not yet merged; its golden was read from
+`refactor/split-the-api-kit-5` at `d437cf074`, and is read again at the rebase (task 2.5).
+
+- **D-3 holds (RISK-4):** the create (`POST /libraries/{t}/scans`) and the content replace
+  (`PUT {member}/content`, `If-Match`, 200) are both multipart with `file` and `document` (the
+  `Scan`) required, so TC-2.3-6 sends `document`; `upload` keeps `document` optional. The restore
+  (`POST /libraries/restore`, query `store`, 201) takes an `application/gzip` body; the dump
+  (`GET /libraries/{t}/dump`) answers `application/gzip`, so a dump read as a blob carries its type
+  into `bytesBody`. The content read answers `*/*`, read with `parseAs: "blob"`. Read again on the
+  merged golden (`ea2337740`, task 2.3b): the same, but that the dump and the content read also
+  list `application/json` (a refusal's media, as every route does), `store` on the restore is
+  optional, and `Scan` requires `label`.
+- **After 2.4b (lead):** the generated modules import one another without a suffix
+  (`./rp_service`), so a reader's `tsconfig` needs `moduleResolution` `Bundler`; `NodeNext`
+  refuses them (TS2835). The how-to says so; writing `.js` suffixes is a follow-up (tasks.md).
+- **D-6 holds**, but for one route: the golden is served from the toy's default workflow, which is
+  not assignable, so it has `GET …/assignments` and no `PUT …/assignees` (DD-14).
+- **DD-3, the restorer:** neither `develop` nor B6 stage 5 gives `ToyService` a
+  `tenant_restorer_roles` keyword. B6's own tests set `kit.settings.tenant_restorer_roles` after
+  construction (`tests/unit/api/test_tenant_dump_routes.py:29`); the fixture does the same. So
+  `ToyService` (CRITICAL) is not edited and nothing goes to the owner.
+- **DD-2, search:** not on `develop` (the `search` change is open; no search route in the golden).
+  No `search.test.ts`; TC-2.3-7 is struck.
+- **DD-14 (lead; amends D-6's `assignees.test.ts` row):** the test widens `paths` by the one
+  `PUT …/assignees` operation, its body and answer typed from the golden's components
+  (`AssigneesRequest`), since the served golden has no assignable workflow. Rejected: an untyped
+  call (`as never`), which proves nothing of the types; making the toy's workflow assignable, which
+  changes the golden and every toy test for one client test (DD-3's reason).
+- **DD-15 (lead; as DD-12):** the session's Serena reads the main checkout, so builders read and
+  edit by absolute worktree path. Stage 2b runs ahead of B6 stage 5 (the coordinator,
+  2026-12-07): wave B builds 2.3's comments and assignees and task 2.6 now; `files.test.ts` and
+  `tenant-dump.test.ts` follow the merge.
+
+### Task 2.6: full listings paged by cursor
+
+Planned 2026-12-07 for DD-11 (epic-planning, PLAN part). Anchors are those of B6 stage 5
+(`refactor/split-the-api-kit-5` at `d437cf074`); `git diff origin/develop` on `document_api.py`,
+`catalogue_routes.py`, `cursor.py`, `list_parameters.py`, `sparql_catalogue.py`, `scope_guard.py`
+and `catalogue_openapi.py` is empty, so the anchors hold on `develop` (`b613ccd0f`) and after the
+rebase onto stage 5. They supersede DD-11's `router.py` `listing` `:360-364`: B6 stage 3 moved
+`DocumentApi` to `document_api.py`.
+
+**Done, and how it is checked (R-0003).** Done: a full listing (no `fields`) page that is not the
+last carries `next_cursor`; `cursor=<it>` answers the next page, with `total` and `offset`; every
+refusal of "A listing pages by cursor" holds for both kinds of listing, and a cursor of one kind
+is refused by the other. Checked by TC-2.6-0 to -8 and -1b (tests first, red for the reason named), the
+served golden refreshed, then the lead's `make check-all`. It fails if a full page skips or repeats
+an aggregate across cursors, if its order or `total` differs from today's offset page, or if a
+summary cursor resumes a full listing.
+
+**How the full listing gets its position: the summary listing's keyset, in the body projection.**
+Today the full branch of `DocumentApi.listing` (`document_api.py:118-122`) reads one `CONSTRUCT`
+through `Session.page` → `AggregateReads.page` → `Catalogue.construct` (`aggregate_reads.py:124-126`,
+`sparql_catalogue.py:98-101`) and rebuilds the order in Python (`listing_query.py` `items_of`,
+`:128-146`); a `CONSTRUCT` answers triples, so it has no row order and no "one more than the page"
+to tell the last page. The summary listing's keyset page already has both:
+`SparqlCatalogue._summaries` and `_summary_query` (`sparql_catalogue.py:192-239`) read one root
+more than `limit`, past `plan.after` through `_keyset_filter` (`:271-291`), count the matches before
+the position (`_BEFORE`, `:52`) for `offset`, and give `next_after` from `_position` (`:264-268`).
+
+1. *Services* (`sparql_catalogue.py`). `SparqlCatalogue.page`'s `BODY` branch (`:106-108`) becomes a
+   keyset page: the keyed roots, `total` and `before` by one new private template `_BODY_PAGE`,
+   `_SUMMARY` (`:47-50`) without its summary branch: `SELECT DISTINCT ?total ?before ?root ?key
+   ?root_key WHERE { { COUNT } <_BEFORE past a position> UNION { <_KEYSET_PAGE over
+   _KEYED_BY_IRI or _KEYED_BY_SLOT> } } ORDER BY $order`, filled with the same terms as
+   `_summary_query` (`_keyset_filter`, `limit + 1`, offset 0 past a position), so it selects the
+   count row, the before-count row and one row per root of the page plus one with its key; then
+   each root's whole graph by `_graphs` (`:244-261`, the
+   `GRAPH` projection's read, which leaves out the hidden graphs), and `next_after` as `_summaries`
+   sets it. The builder factors what the two share (the terms and order of `_summary_query`,
+   `:220-233`; the limit-plus-one split of `_summaries`, `:210-216`) into private helpers; no new
+   public name. No caller reads the `BODY` branch today (text search: `catalogue_routes.py:99`
+   asks `SUMMARY`, `reach_api.py:79` `GRAPH`, `lookup.py:174` `SUMMARY`), so only the listing sees
+   the change. `construct`, `listing_query`, `items_of`, `total_of` and `Session.page` stay (the
+   `Catalogue` protocol and `Session` are public); they lose their one library caller, a
+   follow-up (tasks.md open issues).
+2. *Entrypoints* (`document_api.py`). The full branch reads as the summary branch does
+   (`catalogue_routes.py:123-135`): `body = plan.replaced(projection=ListProjection.BODY)`;
+   `after = None if asked.cursor is None else position_after(asked.cursor, body)`
+   (`cursor.py:142-151`); `answer = await session.catalogue.page(body.replaced(after=after))` in the
+   checked session; items rendered by `_item` as now; `Page(..., offset=answer.offset,
+   total=answer.total, next_cursor=None if answer.next_after is None else next_cursor(body,
+   answer.next_after))` (`cursor.py:137-139`). The `items_of`/`total_of` import goes. Access is
+   unchanged: `GuardedCatalogue.page` (`scope_guard.py:167-169`) adds the hidden graphs and shows
+   each item as `construct` did (`:159-165`), and `_refuse_protected` (`:138-150`) already refuses
+   a sort by a slot the caller may not read, so a cursor's `after_key` never carries an unreadable
+   value (`protected_slots_read.feature`, "A filter or a sort on a protected slot is refused", REST
+   row, proves the refusal today).
+3. *Services* (`list_parameters.py`). `_cursor` (`:90-105`) drops the rule "a cursor pages a summary
+   listing: give fields with it" (`:101-102`) and keeps "given once" and "not with `offset`"; its
+   `fields` argument goes, and the module docstring (`:1-6`) says `cursor` pages any aggregate
+   listing.
+4. *Entrypoints* (`catalogue_openapi.py`). The `cursor` parameter's description (`:86-90`) drops
+   "Only a summary listing (`fields` given) takes it". No schema changes: the full page is already
+   `allOf: [PagePosition]` plus `items` (DD-8, G-1), and `PagePosition` declares `next_cursor`.
+5. *Services* (`cursor.py`, `catalogue.py`): docstrings only ("the list cursor of a listing";
+   `Catalogue.page` and `CataloguePage` say the body page is a keyset page with `next_after`).
+
+**The fingerprint tells the two kinds apart without a change.** `fingerprint` (`cursor.py:110-134`)
+already holds `projection` and `summary_predicates`. The full listing fingerprints its plan with
+`projection` `BODY` and no summary predicates; the summary listing fingerprints `SUMMARY` and its
+predicates (`catalogue_routes.py:91-94`). A summary cursor given to a full listing, or a full one
+to a summary listing, fails `position_after`'s check: `400 bad-query` "the cursor belongs to
+another listing or an older schema; start again without it" (`cursor.py:30`). The full listing's
+JSON and JSON-LD pages share one plan, so one cursor serves both (TC-2.6-1b). `tests/unit/persistence/test_cursor.py`
+already proves that a change of projection changes the fingerprint (its `body` case, `:121`).
+
+**The 400 rules for `cursor`, after the task.** In `_cursor`: given twice; given with `offset`
+(either kind of listing). In `position_after`: not base64url JSON of a `ListCursor`, another
+version, a root that is no absolute IRI or a key that is no N-Triples literal (`decode`); another
+fingerprint: other filters, another sort, other `fields`, another class, the other kind of listing,
+or a schema change that moved a listed predicate. The stream still refuses `cursor`
+(`catalogue_routes.py:55,201-203`). Removed: `cursor` without `fields`.
+
+**`total` and `offset` on a cursor page:** as on a summary cursor page. `total` counts the whole
+listing (`COUNT`); `offset` is the number of matches before the position (`_BEFORE`), so it stays
+true when aggregates were created or deleted since the page before. A page without a cursor keeps
+its `offset` as sent.
+
+**Order and page boundaries.** The keyset orders by the sort key, then the root's text, the key of
+an IRI or language string being its text (catalogue-port D-10); today's `PAGE_BY_SLOT` picks the
+page by `MIN(?value)` over raw terms (`listing_query.py:41-47`) and `items_of` then orders the
+page in Python by the same text order (`_order_key`, `:112-115`; ties by IRI, none first
+ascending). Within a page the order is unchanged; which aggregates fall on a page can change only
+for a sort by an IRI- or language-string-valued slot whose raw and text order differ, which is the
+summary listing's order already (RISK-11).
+
+**Files and layers.** Services: `rdf_persistence/persistence/services/sparql_catalogue.py`,
+`list_parameters.py`, `cursor.py` and `catalogue.py` (docstrings). Entrypoints:
+`rdf_persistence/api/entrypoints/document_api.py`, `catalogue_openapi.py`. Tests: see tasks.md
+2.6. Golden: `tests/fixtures/library/golden/openapi/openapi.json` by `make refresh-served-golden`
+(the `cursor` description; `tests/client/paths.ts` is git-ignored and regenerated). Docs: the
+service pages that say a full listing takes no cursor. **Manifest input:**
+`rdf_persistence/persistence/services/list_parameters.py` is in `library_interface.py` `READING`
+(`:28`) and in `inputs` of 28 `rp-manifest.json` files; none of the other edited files is. The
+task's builder works in its own worktree and runs `make generate` there (AGENTS.md guards); every
+pytest session elsewhere is stale until it does.
+
+**Impact (GitNexus, upstream, 2026-12-07).** The index was 163 commits behind `develop` while the
+re-index ran (it still holds `DocumentApi` in `router.py`), so counts are of that index;
+`next_cursor`, `position_after` and `fingerprint` are only called by the edit, not changed.
+
+| Symbol | Rating | Callers (direct / total) |
+|---|---|---|
+| `DocumentApi.listing` (indexed at `router.py:342`) | LOW | 1 / 1 |
+| `SparqlCatalogue.page` | UNKNOWN: 0 resolved, 12 call sites dropped (receiver typing); by text search 4 callers, none on `BODY` | 4 / - |
+| `SparqlCatalogue._summaries` | LOW | 1 / 1 |
+| `SparqlCatalogue._summary_query` | LOW | 1 / 2 |
+| `_cursor` (`list_parameters.py`) | LOW | 1 / 3 |
+| `shared_parameters` (`catalogue_openapi.py`) | LOW | 1 / 1 |
+| `next_cursor` (called) | LOW | 1 / 3 |
+| `position_after` (called) | LOW | 1 / 3 |
+| `fingerprint` (unchanged) | LOW | 2 / 4 |
+| `summary_listing` (read, not edited) | LOW | 1 / 2 |
+
+None HIGH or CRITICAL. No Python signature other code imports changes (`_cursor` is private); no
+settings field; the route's change is the listing's query rule and its page, as the spec delta
+says.
+
+- **RISK-11 (likelihood low, impact low):** a full listing sorted by an IRI- or
+  language-string-valued slot may put an aggregate on a different page than before (see Order).
+  Mitigation: the existing full-listing sort tests run in `make check-all`; a difference is a
+  stale expectation only if it follows the text order, otherwise a defect.
+- **RISK-12 (likelihood medium, impact low):** a full page now costs two queries (keyed roots with
+  the count, then the graphs) instead of one `CONSTRUCT`. Accepted: the `GRAPH` projection and
+  the members route already read this way; no time target covers the full listing (`rp-catalogue`
+  "The reads meet their targets" names the summary page and the stream).
+- **RISK-13 (spec coherence), closed:** `rp-catalogue` "A cursor walks a listing without
+  repeating or skipping" said "a full-body listing SHALL keep its `limit` and `offset` paging
+  only". Closed by the lead's D1 (a) below.
+- **Lead's decisions on task 2.6 (2026-12-07).** **D1 (a):** this change carries the
+  `rp-catalogue` delta (rejected: a follow-up change; the contradiction until archive).
+  **D2 (a):** the 2.6 builder edits `tests/client/run/listing.test.ts` only on top of task 2.3a's
+  commit `b7cf74885`, which changed it, never alongside another builder. Per D1 (a):
+  `specs/rp-catalogue/spec.md` MODIFIES it (full listings keyset-paged too, `limit` and `offset`
+  kept on a page without a cursor) and adds the scenario "a full-body walk sorted by a slot"
+  (TC-2.6-2).
+
+### Task 2.6 adversarial pass (lead's decisions, 2026-12-07)
+
+Run right after task 2.6, the stage's riskiest task (`develop/agents.adoc#challenge`). Five new
+classes hold (one-item pages over ties, absent, IRI, language and escaped keys; an offset page
+resumed by cursor; a body walk on Fuseki, container tier).
+
+- **A-1 (defect, accepted, fixed in this stage):** a root that two typed aggregate graphs hold ends
+  a keyset walk early, with no error and `total` still right: `_KEYSET_PAGE` limits (root, graph)
+  rows, not roots, so `_keyset_split` takes a short page for the last. It sits in the keyset code
+  the summary listing has used since its D-10; task 2.6 carries it into the full listing. Fixed
+  now: the spec's "each once" would otherwise be false without an error. The red tests are the
+  `xfail(strict=True)` pair `test_a_root_with_two_typed_aggregate_graphs_does_not_end_the_walk`.
+- **A-2 (behaviour change, accepted):** a full listing sorted descending ordered ties by
+  descending IRI (`items_of`, `reverse=True`); the keyset page orders them by ascending IRI, as
+  the summary listing does. A line in the CHANGELOG.
+- **A-3 (from A-1's fix, accepted):** a summary item now reads its types and summary predicates
+  from every visible aggregate graph of its root, not only the graphs that matched the listing's
+  type and filters: the same graphs the body projection reads (fix `e1d6ea3ea`). Hidden graphs stay
+  out.
+
+### Stage 2b review (L1, L2, L3 and L4+L5, on 2.3a and 2.6; lead's decisions, 2026-12-07)
+
+Run while B6 stage 5 was not yet merged, on `b613ccd0f..f221f5b4a`; 2.3b and 2.4b get one L2+L3
+pass after it. 25 findings, none Critical. Into the one fix pass, those that leave a proof thin,
+a contract in two places, or a failure without its evidence:
+
+- **R2b-1** (L3 W2): the cursor protocol (`position_after`, the plan after it, `next_cursor`) is
+  written twice, in `document_api.listing` and `catalogue_routes.summary_listing`; one services
+  helper in `cursor.py`, both call it.
+- **R2b-2** (L3 S3, L4 W1): `assert answer.total is not None` in `document_api.py` and a bare
+  `next(...)` in `_keyset_split` become a named error.
+- **R2b-3** (L3 S4, L4 S7, L4 S4): the keyset templates take named placeholders, not `%s` in a
+  fixed order; one `_keys_of(rows)` for the two key loops.
+- **R2b-4** (L2 W1): the JSON-LD cursor test asserts `total`, `offset` and `next_cursor`.
+- **R2b-5** (L2 W3): a hidden graph is proved out of a summary page too (`_SUMMARY`'s new filter).
+- **R2b-6** (L2 S6): one full-body row in the cursor refusal table.
+- **R2b-7** (L2 W2): the CHANGELOG gains a `### Fixed` line for A-1.
+- **R2b-8** (L1 S1, L4 W3; documents RISK-12): a root gone between the page's two queries gives a
+  short page that still carries `next_cursor`; the walk resumes correctly. Said in `_bodies`'s
+  docstring and the how-to's page loop (2.4b): only an absent `next_cursor` ends a walk.
+- **R2b-9** (L1 S2, L2 S8): a line in `cursor.py`'s docstring (the fingerprint leaves out the
+  hidden graphs on purpose); a line in `assignees.test.ts` (drop the widening when the golden
+  gains the operation).
+
+Under the floor: L3 W1 and L5 S5 (the dead `Session.page` chain, `items_of`, `total_of`: removing
+public API is outside the spec delta; the open issue in tasks.md stands); L4 W2 (a slot of mixed
+datatypes: a LinkML slot has one range and SHACL refuses another, so valid data cannot reach it);
+L4 S6 (the counts per page, accepted by RISK-12); L4 S8, S9, L3 S5, L2 S7 (names, test splits, a
+shared registry constant, a duplicate marker); L2 W4 (task 2.6 is ticked at the close, with the
+gates); L2 W5 (2.4b's docs, known).
+
+L2+L3 on 2.3b and 2.4b (`0883d8e81..d7ca0aab3`, after B6 stage 5 merged): 9 findings, none
+Critical. Fixed: **R2b-10** (W1: the dump's blob type `application/gzip` asserted before the
+restore), **R2b-11** (W3: the first replace takes the create's `ETag`, the path the how-to shows),
+**R2b-12** (S4: the stale replace leaves the new bytes), **R2b-13** (W2: a comment saying why the
+restorer may list the tenant it restored), **R2b-14** (S6: the how-to's `tsconfig` says what to
+`include`), and S7 (D-3's `ApiError` row says `readonly`, the lead). Under the floor: S5 (an
+aggregate read after the delete: the content read's 404 is the TC), L3 8 (the setting is read:
+TC-2.3-5's restore passes), L3 9 (helpers local to their one user).
 
 ## Open Questions
 

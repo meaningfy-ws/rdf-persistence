@@ -272,17 +272,69 @@ Wave A: 2.0a. Wave B: 2.1. Wave C: 2.2 and 2.4a in parallel (separate files). Wa
 
 Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 
-- [ ] 2.6 Full listings paged by cursor ([DD-11](design.md#stage-2-split-2026-12-06), owner,
-  2026-12-06). Why: `pages` yields only the first page of a full listing, without an error,
-  since only a summary listing sends `next_cursor`. Not yet planned: at task 2.0, after B6 stage 3
-  has merged the router split, a planner (epic-planning) writes the task's design (the cursor of a
-  full listing, `rp-service-api` "A listing pages by cursor" MODIFIED as a spec delta of this
-  change, the router and cursor code, the 400 rules for `cursor` with `offset`), its TC table and
-  its impact; the clarity gate scores it before any brief. Then `listing.test.ts` drops `fields`
-  and proves "five books in pages of two" on the full listing, and the how-to's loop drops it too
-  (2.4b). Accept: as the gated task says.
+- [x] 2.6 Full listings paged by cursor ([DD-11](design.md#stage-2-split-2026-12-06), owner,
+  2026-12-06; design: [Task 2.6](design.md#task-26-full-listings-paged-by-cursor)). Why: `pages`
+  yields only the first page of a full listing, without an error, since only a summary listing
+  sends `next_cursor`. Layer: services (`sparql_catalogue.py`, `list_parameters.py`; docstrings of
+  `cursor.py`, `catalogue.py`), entrypoints (`document_api.py`, `catalogue_openapi.py`), tests,
+  docs. **Manifest input:** `list_parameters.py` (`READING`): the builder works in its own
+  worktree and runs `make generate` there; the brief says so. Files:
+  - `rdf_persistence/persistence/services/sparql_catalogue.py`: the `BODY` page is a keyset page
+    (keyed roots, `total`, `before`, then `_graphs`; `next_after`), sharing private helpers with
+    `_summaries`/`_summary_query`.
+  - `rdf_persistence/api/entrypoints/document_api.py`: the full branch of `listing` reads
+    `session.catalogue.page` on the `BODY` plan, with `position_after` and `next_cursor` as
+    `summary_listing` does.
+  - `rdf_persistence/persistence/services/list_parameters.py`: `_cursor` drops the `fields` rule.
+  - `rdf_persistence/api/entrypoints/catalogue_openapi.py`: the `cursor` description.
+  - Tests: `tests/unit/persistence/test_catalogue.py` (TC-2.6-6),
+    `tests/unit/persistence/test_list_parameters.py` (TC-2.6-5, and
+    `test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_body_one` becomes
+    "a cursor is read on any listing"), `tests/unit/api/test_listing_cursor.py` (TC-2.6-0 to -4:
+    `test_a_full_body_listing_carries_no_cursor` becomes TC-2.6-0, TC-2.6-1 is new; the `full-body-listing`
+    row of `test_a_cursor_the_listing_cannot_take_is_a_bad_query` becomes TC-2.6-3, re-marked to
+    "a cursor of the other kind of listing"), `tests/unit/api/test_openapi.py` (TC-2.6-7;
+    `test_a_listing_answers_a_page_of_the_type`'s message "which the full-body page does not"
+    is wrong after the task and goes), `tests/client/run/listing.test.ts` (TC-2.6-8; edited only
+    on top of 2.3a's change to it, commit `b7cf74885`, never at the same time; lead's D2 (a),
+    [design](design.md#task-26-full-listings-paged-by-cursor)).
+  - Golden: `make refresh-served-golden` after the description changes, its diff that description
+    only.
+  - Docs (`:page-checked:` moves): `architecture/api.adoc` (the cursor, `:285`),
+    `howto/summaries-lookup-and-streams.adoc` (`:92-93`), `reference/http-api.adoc` (`:248`),
+    `architecture/access-control.adoc` (`:344`, the summary row: a full listing's cursor page
+    too); CHANGELOG `Unreleased` › Changed.
+  - Hand-off to 2.4b, not this task: `tests/client/types/misuse.ts` region `pages`
+    (`bookLabels` drops `fields`), `howto/typescript-client.adoc` (`:260-263`, the paragraph on
+    `pages` and summary listings) and `reference/typescript.adoc` (`:78`, the `pages` row) say
+    `pages` walks any aggregate listing.
 
-- [ ] 2.0 Stage 2b start (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-2.6-0 | toy books b1 to b5; `GET …/books?limit=5` | b1 to b5 as full bodies, no `next_cursor` ("a full-body listing has no cursor", now the last page: the existing test moves from `limit=3` to `limit=5`) |
+  | TC-2.6-1 | toy books b1 to b5; `GET …/books?limit=3`, then `limit=3&cursor=<its next_cursor>` | page 1: b1 to b3 as full bodies, a `next_cursor`; page 2: b4 and b5 as full bodies, no `next_cursor`, `total` 5, `offset` 3 ("a cursor on a full-body listing") |
+  | TC-2.6-1b | after TC-2.6-1's first page (JSON), `GET …/books?limit=3&cursor=<its next_cursor>` with `Accept: application/ld+json` | 200, b4 and b5 (one cursor serves both media types: one plan) |
+  | TC-2.6-2 | the same five books; walk `limit=2&sort=-label` by cursor | every book once, in the order of the one page `limit=5&sort=-label` (full bodies) (`rp-catalogue` "a full-body walk sorted by a slot") |
+  | TC-2.6-3 | a `next_cursor` of `fields=&limit=2`; `GET …/books?limit=2&cursor=<it>` | 400 `bad-query` ("a cursor of the other kind of listing") |
+  | TC-2.6-4 | a `next_cursor` of `limit=2`; `GET …/books?fields=&limit=2&cursor=<it>` | 400 `bad-query` (same scenario) |
+  | TC-2.6-5 | `http_list_request`: `[cursor=abc]`; `[cursor=abc, offset=2]`; `[cursor=x, cursor=y]`, each without `fields` | `cursor == "abc"`; `BadQuery` naming `offset`; `BadQuery` "given once" (the rows with `fields` stay as they are) |
+  | TC-2.6-6 | `SparqlCatalogue.page`, `BODY`, the `books` fixture of `test_catalogue.py` (books 1 to 5; by `label` ascending 5, 4, 1, 2, 3), `limit=2`, each next page asked with `after=` the page before's `next_after`: (a) by IRI; (b) `sort_by` `label`, `descending`; (c) by IRI with book 2's graph hidden | (a) pages [1, 2], [3, 4], [5]; (b) pages [3, 2], [1, 4], [5]; each item its whole graph, `total` 5, `offset` 0, 2, 4, a `next_after` on the first two pages only; (c) pages [1, 3], [4, 5], `total` 4 |
+  | TC-2.6-7 | the served OpenAPI document | the `cursor` parameter's description no longer limits it to a summary listing; the full page is `allOf: [PagePosition]` plus `items` (unchanged) and `PagePosition` has `next_cursor`; the golden equals the served document |
+  | TC-2.6-8 | `listing.test.ts` without `fields`: five books through `pages` with `limit` 2; the fiction filter with `limit` 10; a forged cursor | pages of 2, 2 and 1, each book once ("five books in pages of two", now on the full listing); one page of 2; `ApiError` 400 with a problem |
+
+  Not repeated here, proved below: a cursor from another filter, sort or `fields`, a made-up one
+  and one after a schema change go through the same `position_after` (`test_cursor.py`,
+  `test_listing_cursor.py`'s other rows); a sort by a protected slot is refused before any page
+  (`protected_slots_read.feature`); a stream refuses `cursor` (`test_catalogue_stream.py`).
+  The spec delta keeps the scenario names "a full-body listing has no cursor" and "a cursor on a
+  full-body listing" with new bodies: `openspec validate` refuses a MODIFIED block that drops a
+  scenario name. Accept: TC-2.6-0 to -8 and -1b green; `make lint check-quality`; `openspec
+  validate typed-ts-client --strict`; `make check-map CHANGE=typed-ts-client` lists no scenario of
+  the `rp-service-api` or `rp-catalogue` delta without a test; TC-2.6-2 is marked to
+  `rp-catalogue` "a full-body walk sorted by a slot".
+
+- [x] 2.0 Stage 2b start (lead, 2026-12-07; done ahead of B6 stage 5 on its branch's golden, read
+  again at the rebase; results in design.md "Stage 2b start", DD-14, DD-15) (lead; [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7),
   DD-2, DD-3): confirm B6 stage 5 is on `develop`; read the merged golden
   document's upload (`POST` on a file class), content read, content replace (`PUT {member}/content`:
   which parts its body names; B6's design routes it through the create's upload, so `document` is
@@ -294,7 +346,7 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   `search.test.ts` joins 2.3); refresh the golden-driven `paths.ts` (`make typecheck-client`).
   Accept: D-3, D-6, D-7 match `develop`.
 
-- [ ] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
+- [x] 2.3 B6's families ([D-6](design.md#d-6), DEC-9; split-the-api-kit D-7). Layer: tests.
   Files: `tests/client/run/{discussion, assignees, files, tenant-dump}.test.ts`, and
   `search.test.ts` when search is on `develop` (DD-2); `tests/integration/client/conftest.py`
   gains DD-3's test-only `rules=` (`commenter`), `workflows=` (the assignable review),
@@ -306,22 +358,32 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
   |---|---|---|
   | TC-2.3-1 | `owner` grants `other` the fixture's `commenter` (`annotate`, DD-3); `other` posts a comment on a book; `owner` reads the thread | 201 with the comment in the body; the thread holds it |
   | TC-2.3-2 | on a book, under the fixture's assignable review workflow (DD-3), set assignees with `If-Match`, read the assignments | a new `ETag`; the principal listed |
-  | TC-2.3-3 | `upload` 256 bytes as `scan.pdf` with `{scan_of}`, read the content as blob | 201; the bytes equal; `Content-Type` `application/pdf` |
+  | TC-2.3-3 | `upload` 256 bytes as `scan.pdf` with `{label, scan_of}` (`Scan` requires `label`, read at 2.3b), read the content as blob | 201; the bytes equal; `Content-Type` `application/pdf` |
   | TC-2.3-4 | delete the scan with its `ETag` | 204; a content read is `ApiError` 404 |
   | TC-2.3-5 | dump a tenant with two books as blob; restore it through `bytesBody` as `restorer` (`tenant_restorer_roles=["restorer"]`, DD-3) | 201; the new tenant lists the two books |
   | TC-2.3-6 | replace a scan's content through `upload` (with `document`, unless task 2.0 reads otherwise) with `If-Match` from the last read; then once more with the old `ETag` | 200 and a new `ETag`, the content read gives the new bytes; the stale replace is `ApiError` 409 |
-  | TC-2.3-7 | only when search is on `develop` (DD-2): three matching books, search with `limit=2`, then with `offset` the first page's `next_offset` | pages of 2 and 1; no `next_offset` on the last |
+  | ~~TC-2.3-7~~ | struck at task 2.0: search is not on `develop` (DD-2); it goes to the `search` change | |
 
-- [ ] 2.4b Docs of B6's families ([D-8](design.md#d-8), DD-10). Layer: docs. Files:
+  Built in two parts: 2.3a (TC-2.3-1, -2, the `restorer` caller, the three under-the-floor
+  refactors: `loopback.py`, `run/toy.ts`, one subprocess helper), now; 2.3b (TC-2.3-3 to -6, the
+  `tenant_restorer_roles` setting) after B6 stage 5 merges, since `ServiceSettings` has no such
+  field before it. 2.3a is committed as `b7cf74885` (it changed `tests/client/run/listing.test.ts`,
+  which task 2.6 then edits on top of it).
+
+- [x] 2.4b Docs of B6's families ([D-8](design.md#d-8), DD-10). Layer: docs. Files:
   `howto/typescript-client.adoc` gains the upload (D-8) as task 2.0 read the bodies;
   `reference/typescript.adoc`'s `upload` and `bytesBody` rows follow any amendment of D-3 at task
   2.0; CHANGELOG if either changed. Edited pages move `:page-checked:`. Accept: `make check-docs`
   green; the upload snippet's calls exist in the toy's `paths.ts`.
 
-- [ ] 2.5 Stage 2b close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
+- [x] 2.5 Stage 2b close (lead; [D-7](design.md#d-7), [D-8](design.md#d-8)): `make check-all`;
   `openspec validate typed-ts-client --strict`; `make scenario-map` and `make check-map
   CHANGE=typed-ts-client` (every ADDED scenario); the consumer trace (D-12): one
   line in the PR body for the first consumer's change to name `typed-ts-client`; PR.
+  Done 2026-12-07 on `39742f786`, rebased on `develop` `3582178be`: `make check-all` green (unit
+  12379, feature 460, generator 2910, client 6); `make test-containers` 448 passed. The first
+  two runs failed on the module ceiling (`sparql_catalogue.py` 360 lines after 2.6), fixed by
+  moving the keyset query to `keyset_query.py` with its layout row.
 
 ## Open issues (R-0012)
 
@@ -339,10 +401,27 @@ Wave A: 2.0. Wave B: 2.3 and 2.6 (separate files). Wave C: 2.4b. Wave D: 2.5.
 - [ ] React hooks over this client (openapi-react-query): B11's decision (DEC-6).
 - [ ] A `rp-openapi` mode that also runs openapi-typescript: only if the two-command pipeline proves
   a burden. Why: it would put Node inside a Python command.
+- [x] Task 2.6: an `rp-catalogue` delta (MODIFIED "A cursor walks a listing without repeating or
+  skipping": a full listing pages by cursor too). Why: its text said a full-body listing keeps
+  `limit` and `offset` paging only (RISK-13). Carried by this change (lead, D1 (a), 2026-12-07).
+- [x] 2.3b: once B6 stage 5 is on the branch, the fixture sets
+  `toy.kit.settings.tenant_restorer_roles = ["restorer"]` (B6's own tests do so) before
+  `files.test.ts` and `tenant-dump.test.ts`. Why: `ServiceSettings` forbids the unknown field
+  until stage 5 adds it. Done in `loopback.py` `client_toy` (task 2.3b).
+- [ ] The generated TypeScript imports its sibling modules without a suffix (`./rp_service`), so a
+  consumer on `moduleResolution` `NodeNext` cannot compile it (TS2835); the how-to names
+  `Bundler`. Why: a NodeNext project is common; writing `./rp_service.js` in the generator is a
+  follow-up outside B7.
+- [ ] `sparql_catalogue._counted_roots` still reads its count with a bare `next(...)`. Why: the
+  fix pass of R2b-2 named the two failures in its scope (`StoreUnavailable`); this third one
+  raises an opaque `RuntimeError` inside a coroutine if a store answers no count row. Follow-up.
+- [ ] After task 2.6: `Catalogue.construct`, `listing_query`, `items_of`, `total_of` and
+  `Session.page` have no library caller. Why: dead paths to remove or keep as public API; a
+  follow-up outside B7, not this change.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [x] 2.5a · 2b: [ ] 2.0 · [ ] 2.3 · [ ] 2.6 · [ ] 2.4b · [ ] 2.5
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.4c · [x] 1.4d · [x] 1.5 · [x] 1.6 · 2a: [x] 2.0a · [x] 2.1 · [x] 2.2 · [x] 2.4a · [x] 2.5a · 2b: [x] 2.0 · [x] 2.3 · [x] 2.6 · [x] 2.4b · [x] 2.5
 
 ## Verification
 

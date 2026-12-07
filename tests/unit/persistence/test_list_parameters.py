@@ -51,33 +51,44 @@ def test_id_and_the_reserved_names_are_not_filters() -> None:
 
 
 @pytest.mark.parametrize(
-    "params",
+    ("params", "reason"),
     [
-        pytest.param(ids("dune"), id="not-an-iri"),
-        pytest.param(ids(""), id="empty"),
-        pytest.param(ids(*(f"{BASE}{n}" for n in range(MAX_IRIS + 1))), id="fifty-one-distinct"),
-        pytest.param([("id~", BASE)], id="contains"),
-        pytest.param([("absent", "id")], id="absent"),
-        pytest.param([("fields", "isbn"), ("fields", "genre")], id="fields-twice"),
-        pytest.param([("fields", ""), ("cursor", "x"), ("cursor", "y")], id="cursor-twice"),
-        pytest.param([("fields", ""), ("cursor", "x"), ("offset", "2")], id="cursor-with-offset"),
+        pytest.param(ids("dune"), "is not one", id="not-an-iri"),
+        pytest.param(ids(""), "is not one", id="empty"),
+        pytest.param(
+            ids(*(f"{BASE}{n}" for n in range(MAX_IRIS + 1))), "at most", id="fifty-one-distinct"
+        ),
+        pytest.param([("id~", BASE)], "is the identifier", id="contains"),
+        pytest.param([("absent", "id")], "is the identifier", id="absent"),
+        pytest.param([("fields", "isbn"), ("fields", "genre")], "give it once", id="fields-twice"),
+        pytest.param(
+            [("fields", ""), ("cursor", "x"), ("cursor", "y")], "given once", id="cursor-twice"
+        ),
+        pytest.param(
+            [("fields", ""), ("cursor", "x"), ("offset", "2")], "offset", id="cursor-with-offset"
+        ),
+        pytest.param([("cursor", "x"), ("cursor", "y")], "given once", id="full-body-cursor-twice"),
+        pytest.param(
+            [("cursor", "abc"), ("offset", "2")], "offset", id="full-body-cursor-with-offset"
+        ),
     ],
 )
 def test_what_id_cannot_mean_fields_twice_and_a_cursor_given_twice_or_with_an_offset_are_bad_queries(
-    params,
+    params, reason
 ) -> None:
-    with pytest.raises(BadQuery):
+    with pytest.raises(BadQuery, match=reason):
         http_list_request(params, expand)
 
 
 @pytest.mark.spec("rp-service-api", "A listing pages by cursor")
-def test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_body_one() -> None:
+def test_a_cursor_is_read_on_any_listing() -> None:
     assert http_list_request([("fields", ""), ("cursor", "abc")], expand).cursor == "abc", (
         "a summary listing keeps the cursor as sent"
     )
+    assert http_list_request([("cursor", "abc")], expand).cursor == "abc", (
+        "a full-body listing keeps it too"
+    )
     assert http_list_request([("fields", "")], expand).cursor is None, "none sent, none read"
-    with pytest.raises(BadQuery, match="a cursor pages a summary listing"):
-        http_list_request([("cursor", "abc")], expand)
 
 
 @pytest.mark.spec("rp-service-api", "A listing answers summaries on request")

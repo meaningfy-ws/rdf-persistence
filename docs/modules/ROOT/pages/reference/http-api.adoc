@@ -251,8 +251,8 @@ default is stored.
 distinct. An IRI the caller may not read, or that names nothing, is not listed.
 |`fields=<slot>,…` |Each item as a summary of these slots; empty (`fields=`) is the class's
 default summary. JSON or NDJSON only.
-|`cursor` |The `next_cursor` of the page before, on a summary listing with the same filters,
-`sort` and `fields`; not with `offset`.
+|`cursor` |The `next_cursor` of the page before, on the same listing: the same filters, `sort`
+and `fields` (or none, for a full-body listing); not with `offset`.
 |===
 
 Every value that reaches a SPARQL query or update, a filter value included, passes through one escaping or binding function, and the store reads a literal back as exactly the string it was given, whatever characters it holds.
