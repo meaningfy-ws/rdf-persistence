@@ -268,3 +268,44 @@ Under the floor (not fixed in this stage; minor or not caused by it):
 - Cold reader 4: `[tool.rp-generate]` names the entries, written `[[tool.rp-generate]]`.
 - Cold reader 8, 15, 16, 17, 18: the themes, "metamodel", `make docs-reference`, the `generate`
   extra are not explained on these pages; `SCHEMA_FILE` metavar.
+
+**DD-7: the stage 2 re-check (task 0.2), on develop `b552fd2cf`** (2026-12-07). B15 archived; B6
+and B5 delivered. What changed against tasks 2.1 and 2.2 as written:
+- **Where the routes are.** `router.py` is 110 lines and registers no route. `RouteDocs` and
+  `route_options` are in `route_docs.py` (l.65, l.219). The operation builders are
+  `tenant_openapi.py`, `aggregate_openapi.py`, `file_openapi.py`, `prefix_routes.py`,
+  `assignee_routes.py`, `thread_routes.py`; the gate dependencies are built in `aggregate_routes.py`,
+  `tenant_routes.py`, `tenant_dump_routes.py`, `file_routes.py`, `prefix_routes.py`, `sse.py`,
+  `catalogue_routes.py`, `transaction_routes.py`, `workflow_routes.py`, `thread_routes.py`,
+  `assignee_routes.py`. The untagged public routes are three, in `route_assembly.py`:
+  `/context.jsonld`, `/shapes.ttl`, `/workflows.json` (B11 stage 1); each gets `Needs: nothing.`
+  through `description=`. `gate.need` does not exist: 2.1 adds it to `auth.py`.
+- **Two more scopes.** The gate has `tenant_restore()` beside `tenant_creation()` (B15's dump
+  routes). `Need`'s scopes are `nothing`, `token`, `tenant_creation`, `tenant_restore`, `tenant`,
+  `aggregate`; `gate.need` dispatches to no dependency, `caller`, `tenant_creation`,
+  `tenant_restore`, `tenant`, `aggregate`. Sentences of the two new scopes: `Needs: a global role of
+  the service's tenant_creator_roles.` and `… tenant_restorer_roles.`
+- **`extra` carries its own separator**: `sentence()` is `"Needs: " + <scope words> + (extra or "")
+  + "."`, so TC-2.1g's `extra` is `", and each operation's own permission"` and TC-2.1h's is
+  `"; the transition's roles decide"`.
+- **Routes whose gate is the token and whose code checks more** take `token` with an `extra` saying
+  what the code checks: `GET /{tenant_segment}` (lists the tenants the caller may read) and
+  `GET …/rp-lookup` (`ServiceKit.lookup` checks read on the tenant). `PUT …/assignees` is gated by
+  read on the aggregate and `Collaboration.assign` decides who may change the set: its `extra` says
+  so. The builder words each `extra` from the code's docstring and reports it.
+- **Descriptions that already state the need** lose that clause, the rest following unchanged:
+  `READ_THEN_CHECKED_DESCRIPTION` on the transaction and transition operations (replaced by their
+  `extra`; on transitions it was wrong: the edge's roles decide, `workflow_routes.py:115`), the
+  dump's "Needs the `administer` action.", the restore's "Needs a global role of the service's
+  `tenant_restorer_roles`" (", checked before the body is read" becomes the restore's `extra`).
+- **No OpenAPI snapshot** (`tests/unit/api/data/openapi-toy.json` does not exist): only
+  `make refresh-served-golden`. The golden has 162 operations.
+- **Task 2.2**: the three untagged operations keep document order and go after the tagged rows,
+  before the fixed `/openapi.json` row. `http-api.adoc`'s routes table is l.44-85 (prose l.36-43
+  and l.86-99 stay).
+- **Queue.** B8 stage 1, B13 stage 2, B12 stage 1 and listing-queries stage 2 merge ahead and add
+  operations: at the rebase, each new route gets its `Need`, then `make refresh-served-golden` and
+  `make docs-reference`.
+- **Impact** (GitNexus, after `make reindex-graph`): `route_options` CRITICAL, 32 direct callers,
+  all operation builders in `api/entrypoints` that 2.1 rewires (in the plan, P-0064); `Gate` and
+  `RouteDocs` MEDIUM.

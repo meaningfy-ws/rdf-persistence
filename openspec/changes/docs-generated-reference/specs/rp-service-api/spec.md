@@ -3,10 +3,13 @@
 ### Requirement: Each operation of the OpenAPI document states what the caller needs
 
 Every operation of the service's OpenAPI document SHALL have a `description` that starts with one
-sentence `Needs: <what>.`, naming what the caller must hold (`nothing`, `a token`, or an action on
-the tenant or on the aggregate). The sentence SHALL be built from the same value that builds the
-route's access check, so the two cannot disagree. An operation served on some roots only SHALL add one sentence
-`Served on <which roots>.` Text the description held before SHALL follow these sentences unchanged.
+sentence `Needs: <what>.`, naming what the caller must hold (`nothing`, `a token`, a global role of
+the service's tenant creator or restorer roles, or an action on the tenant or on the aggregate),
+followed, where the route's code checks more than its gate, by what that code checks. The sentence
+SHALL be built from the same value that builds the route's access check, so the two cannot
+disagree. An operation served on some roots only SHALL add one sentence `Served on <which roots>.`
+Text the description held before SHALL follow these sentences unchanged, but for a clause that
+stated the need, which the `Needs:` sentence replaces.
 No path, parameter, schema or status SHALL change for this.
 
 #### Scenario: reading one aggregate
