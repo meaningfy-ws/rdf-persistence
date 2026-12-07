@@ -1,79 +1,63 @@
-# Hand-over: listing-queries, after stage 1
+# Hand-over: listing-queries, stage 2 built, close pending
 
-## Done
+Stage 1 is merged (#962). Stage 2 (#771) is built, reviewed and checked on
+`feat/listing-queries-2` (pushed, worktree `.worktrees/listing-queries-2`, based on `develop`
+`b552fd2cf`). Only task 2.4's close remains: it waits for its turn in the merge queue.
 
-Stage 1 is the PR of `feat/listing-queries-1`, merged after this note. It covers tasks 0.1 and
-1.1 to 1.5 (#879, #881).
+## Done in stage 2
 
-- **What stage 1 ships:**
-  - a repeated equality filter on an HTTP listing matches any of its values, at most 50 distinct
-    values per parameter (DEC-1, DEC-2). The repeats are grouped in `http_list_request` (D-6), held
-    in their own plan slot `ListPlan.any_of`, rendered by `any_of_patterns.py` and joined in
-    `plan_terms` by addition only (D-7). `Session.find` with a list still needs every value;
-  - every listing (full, summary, stream, by cursor) sorts by `created`, `-created`, `modified`
-    and `-modified`, read on the graph's stamps; `modified` falls back to `created` (DEC-3, D-4);
-  - a summary listing shows the stamps when `fields` names them (DEC-4);
-  - the OpenAPI declares equality filters repeatable, the four sort keys and the two date-time
-    summary properties; the typed TypeScript client takes filters as arrays (BREAKING);
-  - keyset cursors given before the upgrade stay valid: each new plan key enters the fingerprint
-    only when set;
-  - `typed_value` moved from `listing.py` to `typed_values.py` (size ceiling, D-5).
-- **Gate:** `make check-all` on `b663415fe`, rebased onto `develop` `985a5ef98`: quality,
-  check-map, examples, client 8, generator 2949, feature 460 passed; unit 12507 passed, 3 failed.
-  Two were older `test_openapi.py` tests still expecting a single-valued filter and no stamps in a
-  summary schema, fixed in `ce47cd34e` and re-run green alone. The third,
-  `test_lanes.py::test_check_all_stops_a_lane_after_five_failures…`, passes run alone (fails only
-  under load; this branch touches neither it nor the Makefile). `make test-containers` 462 passed
-  in 575 s. `openspec validate listing-queries --strict` valid. `make check-map
-  CHANGE=listing-queries` fails only on the 8 stage-2 held-by scenarios.
-- **GitNexus:** the impact at 0.1 found `list_request` CRITICAL and `condition_patterns`,
-  `plan_terms` HIGH; it went to the owner, who chose a re-plan (D-6, D-7). Neither CRITICAL nor
-  HIGH symbol was edited except `plan_terms`, by addition (the query-text golden
-  `term_models_sparql.json` is unchanged). `detect_changes` against `develop` `985a5ef98` rated
-  the stage CRITICAL: 158 symbols, 28 affected flows, all of them the listing and OpenAPI flows
-  this stage changes on purpose.
-- **Review:** one L2+L3 pass (MEDIUM, P-0005): 9 findings, 7 accepted and fixed, among them F1
-  (Critical: the scope guard did not read `any_of`, so a protected slot could be filtered by a
-  repeat). F8 is under the floor.
-- **Checker:** 4 items, all met (briefs, decisions and findings, stage-1 scenarios, docs);
-  `make check-docs` passed.
+- **2.0:** anchors re-read, design.md § "Anchors re-read at 2.0" (D-8, D-9); impact at stage
+  start, no HIGH or CRITICAL outside the plan.
+- **2.1:** `held_by`, `not_held_by`, `held_deep` on `ListRequest`; `plan_held_by`,
+  `plan_not_held_by`, `plan_held_deep`, `held_iris`, `excluded_iris` on `ListPlan`; the three
+  reserved names and their refusals in `list_parameters.py` (TC-9).
+- **2.2:** `Listings.plan` copies the three; `plan_terms` adds `VALUES ?root` / `NOT IN` by addition
+  (`term_models_sparql.json` unchanged); the fingerprint takes the three only when set, never the
+  resolved IRIs (TC-8, TC-10). D-8: the hop loop moved to `any_of_patterns.nested_hops`;
+  `listing.py`'s ceiling lowered 334 → 331.
+- **2.3:** `api/entrypoints/listing_membership.held_plan` (Gate, `kit.authorise` read,
+  `Collaboration.members`), called in `DocumentApi.listing` after the plan; OpenAPI parameters when
+  a served class is a collection; served goldens refreshed (TC-11, TC-12).
+- **2.4 so far:** TC-13's membership part on Fuseki, 27 tests green. RISK-1 timing, 1,000 books, 50
+  per page: `held_iris` median 0.076 s per page (max 0.169 s), `excluded_iris` median 0.137 s
+  (max 0.221 s); the query alone, not the membership walk. Docs (`http-api.adoc`,
+  `howto/reference-collections.adoc`) and the CHANGELOG `### Added` entry committed.
+- **Review:** L1+L2 and L3+L4+L5, no Critical; S2-1 to S2-8 under the floor (design.md § Stage 2
+  review). **Checker:** 7 of 7 met; `make check-docs` passed. `openspec validate --strict` valid;
+  `make check-map CHANGE=listing-queries` clean.
+- **Owner, 2026-12-07:** D-9 confirmed (the scope guard reads no membership slot); the member cap
+  is a follow-up, #963.
 
-## Decided in stage 1
+## Not yet run on this stage
 
-- D-4: `ListingTerms.p_sort` became `sort_value`, built by `plan_terms` for a slot or a stamp.
-- D-5, D-7: `typed_value` moved out of `listing.py`; any-of in its own plan slot.
-- D-6: repeats grouped in `http_list_request`, not `list_request`.
-- The lead's delivery decisions and the accepted findings F1 to F9.
+`make check-all`, `make test-containers`, `detect_changes`. Nothing in stage 2 has failed them;
+they have not run (P-0050: after the rebase).
 
-All are in design.md: "Anchors re-read at 0.1", D-4 to D-7, "Delivery decisions (stage 1)",
-"Stage 1 review (L2+L3, one pass), accepted findings".
+## Next: task 2.4's close
 
-## What stage 2 needs to know
+The coordinator ("Session coordinator for parallel epics") placed the stage 5th in the merge
+queue (after B8, B13, B12, the #933/#938 fixes PR) and sends "you are next" with the `develop`
+commit to rebase onto. Then:
 
-- `listing.py` sits at its size ceiling, 334 lines in `CEILINGS`, and may not grow; task 2.2 adds
-  to `Listings.plan`. Make room first (the F8 follow-up moves `split_any_of` and the hop loop;
-  tasks.md "Open issues").
-- `plan_terms` now joins `_condition_parts` and `any_of_patterns`; the held-by patterns join the
-  same way, by addition, so the query-text golden stays unchanged.
-- The fingerprint rule: `held_iris`, `excluded_iris` and `held_deep` enter `cursor.fingerprint`
-  only when set, as `any_of`, `sort_on_graph` and `summary_stamps` do.
-- The scope guard (`scope_guard._asked_predicates`) reads `conditions` and `any_of`; a new plan
-  slot that names predicates must be read there too (F1).
-- `make check-map CHANGE=listing-queries` fails until stage 2 names its 8 held-by scenarios
-  ("A listing filters by the collections that hold its aggregates").
-- The 1.4 route tests order by the real clock (no clock seam on the routes); a follow-up if one
-  ever flakes.
-- 2.0 says `make reindex`; `make reindex-graph` suffices unless the session wants search by
-  meaning. In a worktree, GitNexus indexes under the worktree's path: pass it as `repo`.
-- TC-13's membership part and RISK-1's timing (about 1,000 members, the time per page in the PR)
-  belong to 2.4.
-
-## Next
-
-Stage 2 (#771): tasks 2.0 to 2.4, branch `feat/listing-queries-2` from `develop` after this
-PR merges.
+1. Rebase onto that commit. A conflicted `rp-manifest.json`: delete it and `make generate`
+   (P-0003), never `git checkout --ours`. CHANGELOG under `## [Unreleased]`: keep both sides.
+   `make scenario-map`. B13 and B16 touch the listing route and the golden OpenAPI:
+   `make refresh-served-golden` and check its diff adds only `held_by`, `not_held_by`, `deep` on
+   top of develop.
+2. Ask the coordinator for the reindex slot; `make reindex-graph`; GitNexus `detect_changes`
+   (`repo` = the worktree path); release the slot.
+3. `export TMPDIR=/tmp`; `make check-all` once, in the background (7200000 ms); then
+   `make test-containers`; `openspec validate listing-queries --strict`;
+   `make check-map CHANGE=listing-queries`.
+4. Tick 2.4 (tasks.md and the Roadmap). Every task then is ticked: archive with spec-stewardship.
+5. Force-push with lease; PR `feat: filter a listing by the collections that hold it`: Why, What,
+   how tested (the timing table and the gate results), `Closes #771`,
+   `Refs: listing-queries stage 2`. PR number to the coordinator (it merges; never
+   `--delete-branch`); the PR text to the owner.
+6. After the merge: comment on #771, #879, #881 with the release that carries them.
 
 ## Prompt
 
-Deliver listing-queries stage 2 (held by a collection, #771) with epic-delivery: start from
-openspec/changes/listing-queries/handover.md and tasks.md § 2; stage 1 is merged.
+Close listing-queries stage 2 (#771) with epic-delivery: start from
+openspec/changes/listing-queries/handover.md § Next, in `.worktrees/listing-queries-2`; wait for
+the coordinator's "you are next".
