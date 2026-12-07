@@ -24,6 +24,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ClassArguments,
     ClassDescription,
     ListArguments,
+    LookupArguments,
+    LookupPage,
     ReadArguments,
     TenantPageArguments,
 )
@@ -32,6 +34,7 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
     DESCRIBE_CLASS,
     LIST_AGGREGATES,
     LIST_TENANTS,
+    LOOKUP,
     READ_AGGREGATE,
     Call,
     described_classes,
@@ -179,6 +182,27 @@ async def list_aggregates(
     return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
 
 
+async def lookup(kit: ServiceKit, caller: VerifiedCaller, arguments: LookupArguments) -> LookupPage:
+    """The aggregates ``kit.lookup`` finds for ``arguments.text``, in the classes named (all when none).
+
+    ``limit`` absent is ``settings.mcp.max_page`` and over it is capped there, not refused (D-5).
+
+    Raises:
+        BadQuery: A class name is not served, or ``kit.lookup`` refuses the text.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller, or its agent, may not read the tenant.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    types = None
+    if arguments.class_names is not None:
+        paths = {cls.name: path for path, cls in kit.documents.aggregates.items()}
+        if unknown := [name for name in arguments.class_names if name not in paths]:
+            raise BadQuery(f"no served class {', '.join(unknown)}; it is one of {', '.join(paths)}")
+        types = [paths[name] for name in arguments.class_names]
+    limit = max_page if arguments.limit is None else min(arguments.limit, max_page)
+    return await kit.lookup(arguments.tenant, caller, arguments.text, types, limit)
+
+
 def _query_params(kit: ServiceKit, arguments: ListArguments) -> list[tuple[str, str]]:
     """The query string ``arguments`` stand for: ``query`` and the page's ``limit`` and ``offset``.
 
@@ -210,6 +234,7 @@ CALLS: Mapping[str, Call] = {
     DESCRIBE_CLASS: cast(Call, describe_class),
     LIST_AGGREGATES: cast(Call, list_aggregates),
     READ_AGGREGATE: cast(Call, read_aggregate),
+    LOOKUP: cast(Call, lookup),
 }
 
 

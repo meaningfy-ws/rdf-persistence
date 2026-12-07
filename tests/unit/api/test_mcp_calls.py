@@ -18,17 +18,25 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ClassArguments,
+    LookupArguments,
+    LookupPage,
     ReadArguments,
     TenantPageArguments,
 )
 from rdf_persistence.api.entrypoints.mcp_calls import (
     describe_class,
     list_tenants,
+    lookup,
     read_aggregate,
     tool_error,
 )
 from rdf_persistence.api.entrypoints.negotiation import etag_of
-from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError, StoredDataInvalid
+from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
+    NotFound,
+    PersistenceError,
+    StoredDataInvalid,
+)
 from tests.scene import Scene
 from tests.toy_mcp import MCP_AGENT, READ_ONLY, mcp_scene, mcp_session
 from tests.toy_service import ADA, RITA, TENANT_BODY, principal_of
@@ -241,3 +249,54 @@ async def test_a_listing_the_tool_does_not_take_is_a_bad_query_tool_error(
         assert result.is_error is True, "a tool error, not a protocol error"
         assert result.structured_content is not None, "the error carries the problem"
         assert result.structured_content["type"].endswith("problems/bad-query")
+
+
+# --- stage 2.3: lookup ----------------------------------------------------------------------------
+
+
+def lookup_arguments(scene: Scene, **extra: object) -> dict[str, object]:
+    return {"tenant": scene.tenant_iri.rsplit("/", 1)[-1], "text": "Dune", **extra}
+
+
+@READ_TOOLS
+@pytest.mark.parametrize(
+    "extra",
+    [{"class_names": ["Book"]}, {}, {"limit": 50}, {"limit": 100}],
+    ids=["one class", "all classes", "at max_page", "over max_page, capped"],
+)
+async def test_a_lookup_finds_the_book_and_caps_its_limit(extra: dict[str, object]) -> None:
+    """TC-2.3-1: ``limit`` absent is ``max_page``, over it is ``max_page``, never a refusal."""
+    async with mcp_scene(CEILINGS) as scene:
+        result = await call_tool(scene, "lookup", lookup_arguments(scene, **extra))
+        assert result.is_error is False, "an answer, not a tool error"
+        page = LookupPage.model_validate(result.structured_content)
+        assert [item.iri for item in page.items] == [scene.book_iri], "b1, found by its label"
+
+
+@READ_TOOLS
+@pytest.mark.parametrize(
+    "extra",
+    [{"text": "x" * 201}, {"text": "x" * 200, "class_names": ["Nope"]}],
+    ids=["text of 201 characters", "unserved class"],
+)
+async def test_a_lookup_the_service_refuses_is_a_bad_query_tool_error(
+    extra: dict[str, object],
+) -> None:  # TC-2.3-2
+    async with mcp_scene(CEILINGS) as scene:
+        result = await call_tool(scene, "lookup", lookup_arguments(scene, **extra))
+        assert result.is_error is True, "a tool error, not a protocol error"
+        assert result.structured_content is not None, "the error carries the problem"
+        assert result.structured_content["type"].endswith("problems/bad-query")
+
+
+@READ_TOOLS
+async def test_an_agent_the_policy_does_not_name_may_not_look_up() -> None:  # TC-2.3-3
+    async with mcp_scene(CEILINGS) as scene:
+        kit = scene.service.kit
+        arguments = LookupArguments.model_validate(lookup_arguments(scene))
+        with pytest.raises(Forbidden) as raised:
+            await lookup(kit, caller(ADA, STRANGER), arguments)
+        answer = tool_error(kit, raised.value)
+        assert answer.is_error is True, "a tool error"
+        assert answer.structured_content is not None, "the error carries the problem"
+        assert answer.structured_content["type"].endswith("problems/forbidden")

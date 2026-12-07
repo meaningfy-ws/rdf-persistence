@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ClassDescription,
     ListArguments,
     LookupArguments,
+    LookupPage,
     ReadArguments,
     TenantPageArguments,
 )
@@ -101,7 +102,7 @@ TOOLS: tuple[ToolRow, ...] = (
         LOOKUP,
         READ,
         LookupArguments,
-        Page,
+        LookupPage,
         "Find aggregates in a tenant by text in their labels, optionally limited to some classes.",
     ),
 )
