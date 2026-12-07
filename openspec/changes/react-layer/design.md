@@ -88,7 +88,8 @@ checked against B7's `paths` at compile time), the path parameters and the rende
 `useBehaviour`, `useResourceList`, `useResource` (body, version, allowed actions, held roles), and
 mutations that invalidate the class's queries. Path templates are filled from `params` and the id;
 an item's id is the last segment of its `id` IRI. The layer sends no HTTP of its own but the three
-public reads and the event stream.
+public reads and the event stream. A listing filter is sent once per key (DD-5: the service reads a
+repeated filter as any of its values; the layer does not repeat one).
 
 ### D-5
 
@@ -117,13 +118,15 @@ exported).
 
 **The detail and the delete** (task 2.5). Fields by group, viewers honoured; Edit and Delete shown by
 `Allowed-Actions`; a delete refused as in use lists the referrers (each opening its detail) and
-counts the more and hidden ones.
+counts the more and hidden ones. A referrer the service could not locate has no `referrer_id`: it
+shows its IRI as text, with no button (DD-5).
 
 ### D-9
 
 **The panels** (task 2.6). `Transitions`: moves out of the current state whose roles meet
 `Held-Roles`, a comment where required, the move history; no buttons when `moves_served` is false.
-`Discussion`: the thread, post and reply. `useLiveRefresh`: the tenant's event stream read with
+`Discussion`: the thread, post and reply; a comment shows its text, not its author or time, which
+the service does not serve (DD-5). `useLiveRefresh`: the tenant's event stream read with
 `fetch` (the token header `EventSource` cannot send) and `eventsource-parser`, invalidating the
 layer's queries; one retry, then offline.
 
@@ -379,3 +382,34 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
     (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
     no seam for its templates folder (no speculative parameter).
+- **DD-5 Stage 2's drift, read at task 2.0** (RISK-2; lead, 2026-12-07; `develop` at
+  `b552fd2cf`, listing-queries stage 1 merged). B7 stage 2, B6 stage 5 and B5 are on `develop`.
+  Read in the toy's golden OpenAPI document and the code; folded into D-4, D-8 and D-9:
+  - **Paths:** the tenant parameter is `{t}` (`/libraries/{t}/books`); `params` gives `t`. The
+    event stream is `GET /libraries/{t}/rp-events` with `Last-Event-ID`.
+  - **Listing item `id`:** without `fields` a page holds full bodies (`items`, `next_cursor`,
+    `total`, `limit`, `offset`) whose `id` is the IRI; with `fields=` a summary whose `id` is
+    already the address id, beside `iri` and `rp_path`. "The last segment of `id`, URI-decoded"
+    gives the address id for both. The layer sends no `fields`.
+  - **Filters:** every slot filter is repeatable and read as any of its values (`76dccf3c1`), and a
+    string slot has its `~` form; `sort` and `id` filters exist. The layer's one value per key
+    stays valid; no repeat, no sort control (out of this change).
+  - **`workflow_status`:** the state's IRI, `<workflow id>/<state>` (`workflows.py:87`
+    `state_iri`); the state name is its last segment, as D-9 says.
+  - **Transitions:** `POST …/transitions` with `If-Match` and `{target_state, comment?}` answers
+    200 with the body and `ETag`; `GET …/transitions?limit&offset` answers `TransitionPage`
+    (`transitions`, oldest first), each with `from_state_iri`, `to_state` (`to_state_iri` on a
+    stored record), `ended_at_time` and `body_value`.
+  - **Comments:** `POST …/comments` with `{body_value, replies_to?}` answers 201 and `Location`;
+    `GET …/comments?limit&offset` answers `ThreadPage` (`comments`, oldest first), each with `id`,
+    `body_value`, `replies_to`, `motivated_by`. **No author and no time are served**, so D-9's
+    "text, author, time" becomes "text" (the lead's choice; the developer may overrule). Serving
+    them is an open issue in tasks.md.
+  - **`Held-Roles`** (B5, DEC-6): the roles held on the aggregate, sorted, comma separated, empty
+    when none (`negotiation.py:26`); nothing else is needed from B5.
+  - **In use:** the 409's `referrers` carry `referrer`, `referrer_class`, `referrer_slot`, and
+    `referrer_id` with `referrer_rp_path` only when located; `in_use_problem` sets no
+    `referrer_label`. D-8's fallback "<referrer_class> <referrer_id>" is the toy's case; without an
+    id the IRI shows as text.
+  - **Impact:** the templates are globbed by `react_files()` (LOW, one caller), so stage 2 edits no
+    Python symbol but adds `tests/generator/unit/test_react_hint_tables.py`.

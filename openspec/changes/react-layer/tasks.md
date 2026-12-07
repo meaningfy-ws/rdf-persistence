@@ -240,7 +240,7 @@ One task at a time (each edits a template, RISK-3): 2.0, 2.1, 2.2, 2.3, 2.4, 2.5
 builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` with a fake `fetch`
 (D-10); `make react-copy` in the loop; `make generate` at the end.
 
-- [ ] 2.0 Stage start (lead): confirm B7 stage 2, B6 stage 5 and B5 are on `develop`; read the
+- [x] 2.0 Stage start (lead): confirm B7 stage 2, B6 stage 5 and B5 are on `develop`; read the
   toy's listing item `id` form, the `workflow_status` key and value form, the comment and
   transition bodies, `Held-Roles` for an assignee; fold drift into D-4 to D-9. Accept: D-4 to D-9
   match `develop`.
@@ -386,7 +386,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   `{target_state, comment}`; refusals as the form; no button → "No move is open to you."; the history
   `GET {transitions}?limit=20`, oldest first, "<from> → <to>, <when>" and the comment.
   `<Discussion className id />` when the class's routes name `comments`: the thread (`limit=50`,
-  "Show more" adds `offset`), each comment's text, author, time and Reply (sets `replies_to`); Post
+  "Show more" adds `offset`), each comment's text (no author or time: not served, DD-5) and Reply (sets `replies_to`); Post
   sends `body_value`, `replies_to`; 403 → "You may not comment here." `useLiveRefresh()` when
   `events` is set: `fetch` with the token and `Accept: text/event-stream`, the body through
   `eventsource-parser`, each event invalidates `["rp"]` (debounced 250 ms); on error or end one retry
@@ -545,6 +545,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a
   component test only (D-12).
 - [ ] Comment audience and references in the Discussion panel. Why: left out (D-9).
+- [ ] A comment's author and time in the thread page. Why: `ThreadPage` serves neither (DD-5), so
+  the Discussion panel shows the text only; serve them in the collaboration API (B6's thread),
+  then show them in the panel.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
@@ -554,7 +557,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
