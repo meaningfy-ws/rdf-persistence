@@ -106,6 +106,40 @@ B7 2.6 gave the full listing a keyset page and moved the keyset templates out of
   `Listings.plan` LOW (lower bound: 3 untyped call sites); `fingerprint` LOW; `checked_fields` LOW;
   `items_of` no production caller.
 
+## Anchors re-read at 2.0 (develop b552fd2cf)
+
+Stage 1 merged (#962). What stage 2 rests on, and the lead's decisions (the owner may overrule):
+
+- **Paths.** `http_list_request` (`list_parameters.py` l.150; `ID, FIELDS, CURSOR` l.21, `_absolute`
+  l.27, `_split` l.76) takes the three new reserved names. `DocumentApi.listing` (l.104) builds the
+  plan at l.123; `held_plan` goes right after it, before the stream, summary and full branches, so
+  all three answer the resolved plan. `has_collections` is computed once in
+  `route_assembly.py` l.194 and passed to `add_aggregate_routes`; the listing's query parameters
+  are declared through `catalogue_openapi.py` / `filter_openapi.py`. `fingerprint` (`cursor.py`
+  l.125) adds a key only when set (stage 1's rule): `held_by`, `not_held_by` when given,
+  `held_deep` only when true, `held_iris` and `excluded_iris` never.
+- **Impact at 2.0** (worktree index): `plan_terms` HIGH (2 direct: catalogue `page`, `walk`; as at
+  0.1, edited by addition only, inside the plan); `Listings.plan` LOW (lower bound: 3 untyped call
+  sites); `fingerprint`, `http_list_request`, `DocumentApi.listing`, `_asked_predicates`,
+  `_path_patterns` LOW.
+- **D-8 (new) Room in `listing.py`** (334, at its ceiling): the hop-nesting loop of F8 is lifted
+  into one helper, `nested_hops`, the public form of `any_of_patterns._nested` taking the hop
+  variables' prefix; `listing._path_patterns` calls it (prefix `{variable}_p{n}`), `any_of_patterns`
+  too (`{variable}_a{n}`). The query text does not move (`term_models_sparql.json`,
+  `test_listing.py` and `test_any_of_patterns.py` unchanged). Then 2.2 adds the three plan slots;
+  `listing.py` ends at or under 334 and its `CEILINGS` entry is set to its final count, never
+  raised. Not beside `core.domain.sparql.hop_patterns` as F8 proposed: that module is a manifest
+  input (`library_interface.READING`) and over the limit itself. `split_any_of` stays in
+  `any_of_patterns.py` (moving it back costs `listing.py` lines); F8's second half stays a
+  follow-up.
+- **D-9 (new) The scope guard reads no membership slot.** F1's rule is for a plan slot that names
+  predicates; `held_by`, `not_held_by`, `held_iris` and `excluded_iris` name aggregates, and the
+  members are already those the caller may read (`Collaboration.members`). A held listing still
+  enumerates the tenant (`require_listing`) and still gets the hidden graphs (`_hiding`), which
+  2.2 asserts in `test_guarded_catalogue_slots.py`; `_asked_predicates` is unchanged.
+- **2.1 is built by a builder**, alone in the stage worktree (P-0063, as 1.1 was); it runs
+  `make generate` there. The stage starts with `make reindex-graph`, not `make reindex`.
+
 ## D-1 Any of several values (DEC-1, DEC-2)
 
 (Where it happens is superseded by D-6 and D-7 in § Anchors: `http_list_request` groups, the plan
