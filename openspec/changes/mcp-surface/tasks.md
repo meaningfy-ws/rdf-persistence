@@ -171,7 +171,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-1.7-1 | the four `mcp_*` modules | no `kit.session(`, `.tenant_session(`, `require_principal(`, `aggregates.read(` |
   | TC-1.7-2 | `make check-architecture` | both contracts kept |
 
-- [ ] 1.8 Close stage 1 (lead): the stage's end of the preamble.
+- [x] 1.8 (2026-12-07; four fix commits after the rebase, see the PR) Close stage 1 (lead): the stage's end of the preamble.
 
 ## 2. Stage 2: the read tools
 
@@ -310,7 +310,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 ∥ [ ] 1.4 ∥ [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
