@@ -1,7 +1,8 @@
 # Design: listing-queries
 
-Derives from: EPIC `listing-queries` (proposal.md), DEC-1 to DEC-9. Anchors are `develop` at
-833c95d93; B7 (`typed-ts-client`) stage 2b lands first (DEC-8), so task 0.1 re-reads every anchor.
+Derives from: EPIC `listing-queries` (proposal.md), DEC-1 to DEC-10. Anchors were `develop` at
+833c95d93; task 0.1 re-read them at 05e3f4503 (B7 stage 2b merged, task 2.6 included):
+§ Anchors re-read at 0.1 below wins where it differs from the text before it.
 
 ## Context
 
@@ -32,6 +33,50 @@ Facts the design rests on:
 - `Collaboration.members(iri, deep)` decides `read` on the collection (`NotFound`, `Forbidden`),
   raises `BadQuery` for a non-collection and `LookupError` when the schema has no collections, and
   returns the readable members (named, by rule, deep).
+
+## Anchors re-read at 0.1 (develop 05e3f4503)
+
+B7 2.6 gave the full listing a keyset page and moved the keyset templates out of the catalogue
+(39742f786). What changed for this design, and the lead's decisions on it (the owner may overrule):
+
+- **Full page path.** `DocumentApi.listing` (l.104) is unchanged in shape: plan, then stream,
+  summary or full page. The full page is now `SparqlCatalogue._bodies` → `_BODY_PAGE`, a keyset
+  page like the summary (`_summaries` → `_SUMMARY`) and the stream. All three order through
+  `KEYED_BY_SLOT` (`keyset_query.py`, not `sparql_catalogue._KEYED_BY_SLOT`). `PAGE_BY_SLOT`
+  (`listing_query.py`) now serves only the IRI and graph projections and `construct`.
+- **`items_of` has no production caller** (tests and `construct` readers only). D-2's
+  `_order_key` change stays (it keeps `construct` + `items_of` consistent), at its size.
+- **D-4 (new) The sort value is one listing term.** Both `KEYED_BY_SLOT` and `PAGE_BY_SLOT` hold
+  `OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }`, and `$p_sort` has no other use. A stamp sort
+  needs another subject (`?graph`) and, for `modified`, the `COALESCE`. So `ListingTerms.p_sort`
+  is replaced by `sort_value` (a `SparqlTerm`, the pattern that binds `?value`), built by
+  `plan_terms`: for a slot `OPTIONAL { GRAPH ?graph { ?root <p> ?value } }`, for `created`
+  `OPTIONAL { GRAPH ?graph { ?graph <created> ?value } }`, for `modified`
+  `OPTIONAL { GRAPH ?graph { ?graph <modified> ?m } } OPTIONAL { GRAPH ?graph { ?graph <created> ?c } } BIND (COALESCE(?m, ?c) AS ?value)`.
+  The two templates read `$sort_value`; no `sort_subject` term. `rp_schema_templates.yaml` is a
+  manifest input (the `schema/services/generated/templates` manifest), so task 1.1 edits it with
+  the four slots: 1.1's regenerated diff is the four slots plus `p_sort` → `sort_value`.
+  `vocabulary.listing_terms` takes `sort_value` in place of `sort`. Rejected: keep `p_sort` and add
+  `sort_subject` (two terms for one pattern, and no place for the `COALESCE`).
+- **D-5 (new) `listing.py` is split before it grows.** It is at 352 of its ceiling 353
+  (`test_module_size.CEILINGS`, "a listed module may not grow"), and D-1 and D-2 add code to it.
+  Task 1.2 first moves the condition functions (`_refuse_lang_string`, `typed_value`, `_condition`,
+  `_term`, `condition_pairs`, `_path_patterns`, `condition_patterns`, `_root_patterns`, l.51 to
+  l.161) to a new `persistence/services/listing_conditions.py`, bodies unchanged, its importers
+  (`listing_query`, `aggregate_reads`, `commit_state`, the tests) updated, a `layout_table.py` row
+  added, and `listing.py` removed from `CEILINGS` (about 240 lines); then the behaviour. Rejected:
+  raising the ceiling (the guard forbids it).
+- **`cursor._condition_order`** sorts conditions without `any_of`; two conditions equal but for
+  `any_of` would keep the query's order. Task 1.2 adds `any_of` to the order key; `fingerprint`
+  already dumps it (`model_dump`, `exclude_none`).
+- **`_SUMMARY`** is in `sparql_catalogue.py` (l.53, 274 lines: the stamp branch fits under 300);
+  `_SummaryRead` sets `summary_predicates` at `catalogue_routes.py` l.92; `MAX_IRIS` is
+  `list_parameters.py` l.21. Unchanged otherwise.
+- **Impact at 0.1** (worktree index): `list_request` CRITICAL (2 direct, 7 flows: every listing,
+  members, referrers, transitions, threads); `condition_patterns` HIGH (3 direct: `plan_terms`,
+  `aggregate_reads`, `commit_state`); `plan_terms` HIGH (2 direct: catalogue `page`, `walk`);
+  `Listings.plan` LOW (lower bound: 3 untyped call sites); `fingerprint` LOW; `checked_fields` LOW;
+  `items_of` no production caller.
 
 ## D-1 Any of several values (DEC-1, DEC-2)
 
