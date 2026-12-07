@@ -500,3 +500,16 @@ Rejected: a comment write on `Session` (the audience, reference and anchor check
 `Discussion`'s; a second path would split them); a `UnitOfWork.comment` (persistence would import
 collaboration, against the layers); exempting the joined comment from `require_commit` (a new trusted root kind in the ledger, for a
 need that `CREATE` already meets in the issue's case, an import that creates what it comments).
+
+### D-15
+
+**Lead's choices during the build** (each can be overruled by the developer):
+
+- TC-1.1-4 reads "an abstract selector is refused **in `has_selector`**": the generated `Selector`
+  is a plain model that builds on its own; `class-hierarchy-parts` DEC-1 types the slot as the
+  union of the concrete selectors, so the slot is where the refusal is (task 1.1's builder).
+- The four anchor classes are exported from the `rdf_persistence` facade, since the generated
+  modules import them from there; the public-surface baseline gains those four names only.
+- Builders do not use Serena in this stage: the session's Serena project is the main checkout,
+  so builders read and edit with absolute paths in their worktrees (`develop/agents.adoc`
+  #serena-worktree).

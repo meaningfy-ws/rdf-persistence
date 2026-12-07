@@ -63,7 +63,7 @@ Wave A: 1.1, 1.5 (no shared file). Wave B: 1.2, 1.4. Wave C: 1.3, 1.7 (disjoint 
 Task 1.7 (#762, [D-13](design.md#d-13), [D-14](design.md#d-14)) joined the stage after the PLAN
 gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
 
-- [ ] 1.1 The anchor model ([D-1](design.md#d-1), DEC-1, DEC-2). Layer: model (domain, generated).
+- [x] 1.1 The anchor model ([D-1](design.md#d-1), DEC-1, DEC-2). Layer: model (domain, generated).
   Files: `rdf_persistence/model/rp_discussion.yaml`; the regenerated toolkit outputs. Own worktree,
   `make generate`. Tests: new `tests/unit/collaboration/test_anchor_model.py` (unit). Test first:
   TC-1.1-1 red (no `Anchor`). Accept: table green; `rp-generate --check` clean; the schema lock
@@ -74,7 +74,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.1-1 | `Anchor(has_source="https://ex.org/b1")` | builds; `has_selector` is `None` |
   | TC-1.1-2 | `Anchor(has_source=…, has_selector={"type": "TextQuoteSelector", "exact_text": "a"})` validated | `has_selector` is a `TextQuoteSelector` |
   | TC-1.1-3 | `TextPositionSelector(start_position=-1, end_position=2)` | `ValidationError` |
-  | TC-1.1-4 | `Selector()` | refused (abstract), as `class-hierarchy-parts` DEC-1 types it |
+  | TC-1.1-4 | `Anchor(has_selector=Selector())`; `{"type": "Selector"}` in `has_selector` (D-15) | refused (abstract), as `class-hierarchy-parts` DEC-1 types the slot |
   | TC-1.1-5 | a `Comment` with an anchor, `mapper.to_triples` then `from_graph` | equal model; the graph types the anchor `oa:SpecificResource` and the selector `oa:TextQuoteSelector` |
   | TC-1.1-6 | that graph (worked example 1) validated with pyshacl against the toolkit's generated `shapes.ttl` | conforms (the closed `Comment` shape admits `rp:anchor`; the selector's single type passes the `oa:Selector` range as the shapes check a subclass today) |
 
