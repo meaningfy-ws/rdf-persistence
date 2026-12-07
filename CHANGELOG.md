@@ -31,6 +31,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `StoredFile` and its slots to `ldp`, `dcat`, `spdx` and `prov` terms, and the model reference
   shows a "W3C mappings" row for every class and slot that has one (the existing `Principal` and
   `rp_core` mappings included). No stored predicate changes.
+- **The React layer renders lists, details and forms from the shapes** (react-layer stage 2).
+  `rp_react/` now also holds `RpLayerProvider` and the data hooks (`useResourceList`,
+  `useResource`, the create, replace, remove, move and comment mutations), `FieldInput` with the
+  application's renderer overrides by key, editor or viewer hint, and the components
+  `ResourceForm`, `ResourceList`, `ResourceDetail`, `Transitions` and `Discussion`, with
+  `useLiveRefresh` over the tenant's event stream. A form checks the shape's constraints before
+  it sends; edits and deletes send `If-Match`; a comment shows its text only (the service serves
+  no author or time).
 
 ### Changed
 - **Compact IRIs are expanded on write** (`model-extension`, stage 1; how-to
