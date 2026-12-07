@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { ApiError, memberIdOf, orThrow, versionOf } from "../rp_client";
 import type { JsonMedia } from "../rp_client";
 import type { Problem } from "../rp_service";
+import type { Renderers } from "./fields";
 import { readShapes } from "./shapes";
 import type { ClassForm } from "./shapes";
 
@@ -74,8 +75,8 @@ export interface RpLayerProps<P extends object = object> {
   token: () => string | undefined;
   /** The live-refresh options (task 2.6 gives them their type). */
   events?: unknown;
-  /** The renderer registry (task 2.2 gives it its type). */
-  renderers?: unknown;
+  /** The application's own renderers: by field key, by editor name, and by viewer name. */
+  renderers?: Renderers;
   /** The key of a property whose IRI two context terms share: `{ "<class>.<path IRI>": "<term>" }`. */
   keys?: Record<string, string>;
   onUnauthorised?: () => void;
@@ -89,7 +90,7 @@ interface Layer {
   baseUrl: string;
   token: () => string | undefined;
   events?: unknown;
-  renderers?: unknown;
+  renderers?: Renderers;
   keys: Record<string, string>;
   /** Runs a call; a 401 from it calls `onUnauthorised`, once until a call succeeds. */
   guard: <T>(run: () => Promise<T>) => Promise<T>;
@@ -108,6 +109,19 @@ function useLayer(): Layer {
   const layer = useContext(LayerContext);
   if (layer === undefined) throw new Error("RpLayerProvider is missing above this hook");
   return layer;
+}
+
+const NO_RENDERERS: Renderers = {};
+
+/** The application's own renderers, none when it gave none. */
+export function useRenderers(): Renderers {
+  return useLayer().renderers ?? NO_RENDERERS;
+}
+
+/** Whether the application registered the class, so that its items can be listed. */
+export function useRegistered(className: string | undefined): boolean {
+  const { resources } = useLayer();
+  return className !== undefined && resources[className] !== undefined;
 }
 
 /** A path template with `{aggregate_id}` given the id and any other `{name}` its value in `params`. */
