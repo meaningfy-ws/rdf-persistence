@@ -20,6 +20,7 @@ from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS, Triple
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import iri_type_of
+from rdf_persistence.schema.services.specificity import most_specific
 
 
 class PartSettler:
@@ -66,7 +67,8 @@ class PartSettler:
         _refuse_bad_iris(settled)
         minted = set(names.values())
         claimed = self._named_subjects(settled, iri, minted)
-        self._refuse_strays(settled, iri, cls)
+        reached = self._refuse_strays(settled, iri, cls)
+        self._refuse_foreign_slots(settled, reached)
         return settled, claimed, minted
 
     def _refuse_wrong_class(
@@ -97,28 +99,61 @@ class PartSettler:
             raise InvalidBody(f"{outside[0]} is not inside the aggregate {iri}")
         return set()
 
-    def _refuse_strays(self, graph: Graph, root: URIRef, cls: ClassDefinition) -> None:
-        """Only the root and the parts reached from it through owned-part slots, each of the slot's class, may be described."""
+    def _refuse_strays(
+        self, graph: Graph, root: URIRef, cls: ClassDefinition
+    ) -> dict[Node, frozenset[Node]]:
+        """Only the root and the parts reached from it through owned-part slots, each of the slot's
+        class, may be described; answers the reached nodes with their types."""
         reached = self._reached(graph, root, cls)
         stray = next((s for s in graph.subjects() if s not in reached), None)
         if stray is not None:
             raise InvalidBody(f"{stray} is not part of the aggregate {root}")
+        return reached
 
-    def _reached(self, graph: Graph, root: URIRef, cls: ClassDefinition) -> set[Node]:
-        reached: set[Node] = {root}
+    def _reached(
+        self, graph: Graph, root: URIRef, cls: ClassDefinition
+    ) -> dict[Node, frozenset[Node]]:
+        seen: set[Node] = {root}
+        reached: dict[Node, frozenset[Node]] = {}
         pending: list[tuple[Node, set[URIRef]]] = [(root, self._scope.family[cls.name])]
         while pending:
             node, classes = pending.pop()
-            types = set(graph.objects(node, RDF.type))
+            types = frozenset(graph.objects(node, RDF.type))
             if not types or not types <= classes:
                 raise InvalidBody(
                     f"{node} is not part of the aggregate {root}: it has the wrong type"
                 )
+            reached[node] = types
             for part, part_classes in self._owned_parts(graph, node):
-                if part not in reached:
-                    reached.add(part)
+                if part not in seen:
+                    seen.add(part)
                     pending.append((part, part_classes))
         return reached
+
+    def _refuse_foreign_slots(self, graph: Graph, reached: dict[Node, frozenset[Node]]) -> None:
+        """Raise when a reached node carries a predicate that is no induced slot of its own class (#785).
+
+        A closed shape ignores the properties of the class's ``is_a`` children and the mapper reads a
+        node through its class's slots only, so such a predicate would be stored and lost on read.
+        Every type is a class of the schema: ``_reached`` refused any other. A plain JSON body met the
+        same rule in its walk already; a JSON-LD body meets it here.
+        """
+        for node, types in reached.items():
+            name = self._own_class(types)
+            foreign = set(graph.predicates(node)) - self._scope.slot_iris[name] - {RDF.type}
+            if foreign:
+                predicate = min(foreign, key=str)
+                key = self._scope.slot_keys.get(predicate, str(predicate)[:100])
+                raise InvalidBody(f"a {name} has no field {key!r}")
+
+    def _own_class(self, types: frozenset[Node]) -> str:
+        """The name of the class a node of ``types`` is read as: the most specific of them."""
+        names = [self._scope.class_of[t].name for t in types]  # type: ignore[index]
+        if len(names) == 1:
+            return str(names[0])
+        return str(
+            most_specific(self._scope.view, names, family_iris=self._scope.family.__getitem__)
+        )
 
     def _owned_parts(self, graph: Graph, node: Node) -> Iterator[tuple[Node, set[URIRef]]]:
         """The nodes ``node`` holds through owned-part slots, with the classes each slot takes."""

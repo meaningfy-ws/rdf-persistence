@@ -54,6 +54,11 @@ def class_iri(view: SchemaView, cls: ClassDefinition) -> URIRef:
     return URIRef(view.get_uri(cls, expand=True))
 
 
+def slot_iri(view: SchemaView, slot: SlotDefinition) -> URIRef:
+    """The expanded IRI of ``slot``: the predicate its values are stored under."""
+    return URIRef(view.get_uri(slot, expand=True))
+
+
 def part_predicates(
     view: SchemaView,
     slots: dict[str, dict[str, SlotDefinition]],
@@ -64,7 +69,7 @@ def part_predicates(
     for class_slots in slots.values():
         for slot in class_slots.values():
             if not is_internal(slot) and holds_owned_part(view, slot):
-                predicate = URIRef(view.get_uri(slot, expand=True))
+                predicate = slot_iri(view, slot)
                 parts.setdefault(predicate, set()).update(family_iris[str(slot.range)])
     return parts
 
@@ -139,6 +144,8 @@ class DocumentScope:
     internal: dict[Node, str]
     parts: dict[Node, set[URIRef]]
     references: dict[Node, dict[Node, str]]
+    slot_iris: dict[str, frozenset[Node]]  # by class name, its induced slots' predicates (#785)
+    slot_keys: dict[Node, str]  # by predicate, the JSON name of a slot stored under it
     terms: TermMap
     stored: StoredParts
 
@@ -177,6 +184,13 @@ class DocumentScope:
             internal=internal_predicates(view),
             parts=part_predicates(view, slots, family_iris),
             references=reference_predicates(view, slots),
+            slot_iris={
+                name: frozenset(slot_iri(view, slot) for slot in named.values())
+                for name, named in slots.items()
+            },
+            slot_keys={
+                slot_iri(view, slot): key for named in slots.values() for key, slot in named.items()
+            },
             terms=jsonld.term_map(context),
             stored=StoredParts(view),
         )
