@@ -22,6 +22,7 @@ TOY = Path(__file__).parents[2] / "fixtures" / "library"
 DOMAIN_TYPESCRIPT = 'typescript = "web/src/domain/generated"\n'
 DOMAIN_OWNER = "toolkit-typescript = true\n"
 DOMAIN_CLIENT = "typescript-client = true\n"
+DOMAIN_REACT = "react-layer = true\n"
 TECHNICAL_TYPESCRIPT = 'typescript = "web/src/services/generated"\n'
 COPY = Path("web/src/domain/generated/values/rp_core.ts")
 OWNED = Path("web/src/domain/generated/values/loan_checks.ts")
@@ -42,7 +43,14 @@ def test_the_old_toolkit_copy_is_removed_once_the_toolkit_has_an_owner(tmp_path:
 
     earlier = original
     # typed-ts-client G-9: a project from before the owner had no `typescript-client` key either
-    for line in (DOMAIN_TYPESCRIPT, DOMAIN_OWNER, TECHNICAL_TYPESCRIPT, DOMAIN_CLIENT):
+    # react-layer DD-3: the React layer needs the client key, so it goes with it
+    for line in (
+        DOMAIN_TYPESCRIPT,
+        DOMAIN_OWNER,
+        TECHNICAL_TYPESCRIPT,
+        DOMAIN_CLIENT,
+        DOMAIN_REACT,
+    ):
         earlier = earlier.replace(line, "", 1)
     pyproject.write_text(earlier, encoding="utf-8")
     assert main(["--project", str(pyproject)]) == 0, "the earlier run must generate"
