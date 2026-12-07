@@ -349,6 +349,9 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   library path, if a consumer needs one; the route is bounded by `max_body_bytes` (D-16).
 - [ ] Public names for `Transaction._require_open_of` and `_require_present`, which
   `collaboration/` calls (D-15, D-16).
+- [ ] Split `collaboration/services/discussion.py` by concern (the anchor checks, the joined
+  transaction, the thread reads) back under its size ceiling; it is at 444 lines after stage 1
+  (D-17).
 
 - [ ] Other selectors (`oa:FragmentSelector`, XPath, CSS, range, SVG): only when a consumer names
   one (DEC-2).

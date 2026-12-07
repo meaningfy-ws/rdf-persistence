@@ -575,3 +575,25 @@ refactors outside the stage's scope); a comment draft value object and a shared 
 constant (L5: at the next change that needs them); a refused commit in the feature's failure
 scenario (L2 m3: all-or-nothing is proven); the doubled TC-1.7-9 (L2 m5: each tests its layer);
 TC-1.7-4's strength (L1: the `NotFound` is today's behaviour, unchanged by 1.7).
+
+### D-17
+
+**The full gate's findings after the rebase** (2026-12-07, `make check-all` on `develop`
+`b613ccd0f`: 5 failed of 12 309; the lead's choices, the developer may overrule them). None comes
+from the rebase; the session-ending run of the build had not reached them.
+
+- The reviewed shape snapshot gains the four anchor classes and `Comment.anchor`,
+  `CommentRequest.anchor` (D-1): `make refresh-snapshot`, its diff read against D-1.
+- The recorded faces gain what D-5 and D-14 add on purpose: `Transaction.collected_triples` and
+  `removes`, `UnitOfWork.commit(also=)`, `Mapper.expanded` and `Mapper(expand_iri=)`.
+- The size guard: `collaboration/services/collaboration.py` grows 337 → 353 (the `anchor=` and
+  `transaction=` keywords and their documentation, D-2, D-14) and `persistence/services/
+  transaction.py` 297 → 320 (D-14's two reads and one check): both get a ceiling with its reason,
+  as `session.py` and `access.py` did. A split by concern of one class for 20 lines of
+  delegation costs more than it reads; a split is the next change's when either grows again.
+  The guard then named two more (the first run's list was cut): `persistence/services/mapper.py`
+  444 → 490 (`expanded` and `expand_iri`, D-5) and `collaboration/services/discussion.py`
+  304 → 444 (the anchor checks, D-2, about 55 lines; the joined transaction, D-14, about 40;
+  their documentation). Both get a ceiling with its reason. Moving the anchor checks and the
+  joined-transaction helpers out would still leave `discussion.py` above 340, so reaching 300 is
+  a restructuring of `Discussion`, outside this stage: an open issue in `tasks.md`.
