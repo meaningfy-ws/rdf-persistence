@@ -362,95 +362,103 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
 
 ## 6. After merge
 
-- [ ] 6.1 Consumer trace (lead, through the developer; nothing sent without consent): the moved
+- [x] 6.1 Consumer trace (lead, through the developer; nothing sent without consent): the moved
   deep paths, the new families and `declined_routes`, the routes of `inputs/consumer-routes.md`
-  (task 3.6), this change id to name (D-12 of the repository).
+  (task 3.6), this change id to name (D-12 of the repository). Done in the close (2026-12-07):
+  nothing sent. The consumer note is drafted (`temp/b6-consumer-note.md`), filed by the
+  coordinator on the owner's yes.
 
 ## Open issues
 
-- [ ] `install_service`'s 23 keywords (F-P1B-003, DEC-10): group the hooks and ports after B10
-  decides what is configured. Why: every composition root changes once, not twice.
-- [ ] The root package's three name lists (F-P7-012, DEC-10): derive `INDEXED_NAMES` and the lazy
-  map from one declaration, in the reference EPIC. Why: 228 parametrised cases guard a hand list.
-- [ ] The entrypoints' deep imports (F-P1B-008, DEC-11): route the existing handlers through
-  `api/services` and test the router on that port. Why: B6 only stops new debt.
-- [ ] The dump off the event loop (RISK-11): `tenant_dump` takes an async stream, then the dump
-  route writes in a thread. Why: a large dump spills to disk on the loop.
-- [ ] A streaming `FileStore` port (RISK-5): `put` and `get` over streams, then the file routes
-  stream. Why: memory per upload is bounded only by `max_file_bytes`.
-- [ ] Anchored comments (`oa:Selector`, F-P5-007): the comment route takes a selector once the
-  library does. Why: S3's anchoring stays missing.
-- [ ] Routes for the sweep and application data, if a story asks (DEC-6). Why: R-0021.
-- [ ] Fold `tests/unit/persistence/test_session_face.py`'s own copy of the face helper into
-  `tests/face_helpers.py` (found in task 1.1). Why: two copies of one comparison drift apart.
-- [ ] Parameter objects for `Documents.parse` and `BodyParser.parse`, `_parsed` (found in task
+Todos for what this change leaves (R-0012); each names what is to be done and why. Each is
+handed over: drafted in the close, filed by the coordinator on the owner's yes (P-0057). They are
+grouped into five draft issues: d1 the kit and router API debt, d2 memory and streaming of files
+and dumps, d3 stage 5's hardening, d4 test and tooling hygiene, d5 features deferred to a story.
+
+- [x] `install_service`'s 23 keywords (F-P1B-003, DEC-10): group the hooks and ports after B10
+  decides what is configured. Why: every composition root changes once, not twice. Handed over: draft issue d1.
+- [x] The root package's three name lists (F-P7-012, DEC-10): derive `INDEXED_NAMES` and the lazy
+  map from one declaration, in the reference EPIC. Why: 228 parametrised cases guard a hand list. Handed over: draft issue d1.
+- [x] The entrypoints' deep imports (F-P1B-008, DEC-11): route the existing handlers through
+  `api/services` and test the router on that port. Why: B6 only stops new debt. Handed over: draft issue d1.
+- [x] The dump off the event loop (RISK-11): `tenant_dump` takes an async stream, then the dump
+  route writes in a thread. Why: a large dump spills to disk on the loop. Handed over: draft issue d2.
+- [x] A streaming `FileStore` port (RISK-5): `put` and `get` over streams, then the file routes
+  stream. Why: memory per upload is bounded only by `max_file_bytes`. Handed over: draft issue d2.
+- [x] Anchored comments (`oa:Selector`, F-P5-007): the comment route takes a selector once the
+  library does. Why: S3's anchoring stays missing. Handed over: draft issue d5.
+- [x] Routes for the sweep and application data, if a story asks (DEC-6). Why: R-0021. Handed over: draft issue d5.
+- [x] Fold `tests/unit/persistence/test_session_face.py`'s own copy of the face helper into
+  `tests/face_helpers.py` (found in task 1.1). Why: two copies of one comparison drift apart. Handed over: draft issue d4.
+- [x] Parameter objects for `Documents.parse` and `BodyParser.parse`, `_parsed` (found in task
   1.4): their six or seven parameters keep `documents.py` and `body_parsing.py` on `ruff.toml`'s
-  PLR0913 debt list. Why: a move may not change a signature (DEC-3), so the debt moved with them.
-- [ ] The parts of `Documents` talk through public names (stage 1 review, L3): make the members
+  PLR0913 debt list. Why: a move may not change a signature (DEC-3), so the debt moved with them. Handed over: draft issue d1.
+- [x] The parts of `Documents` talk through public names (stage 1 review, L3): make the members
   one part calls on another public, move `_tagged`, `_bound`, `_type_of`, `_part_class` to a
   module named for them, drop the uncalled `DocumentClasses._part_predicates`, give
   `DocumentScope` `eq=False` and a note that its frame caches are mutable. Why: DEC-3 forbade it
-  in the move.
-- [ ] A positive control in `test_router_hardening.py` (stage 1 review, L2): a plain body records
-  `["typed", "expanded"]`. Why: a patch that misses its call site passes today.
-- [ ] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
+  in the move. Handed over: draft issue d1.
+- [x] A positive control in `test_router_hardening.py` (stage 1 review, L2): a plain body records
+  `["typed", "expanded"]`. Why: a patch that misses its call site passes today. Handed over: draft issue d4.
+- [x] Stale pointers (stage 1 review): `rdf_persistence_generation/components.py:76` names
   `services.documents.TYPE_KEYS`; `tests/perf/test_write_costs.py:125,134` patch
-  `documents.validate_warm`, which no longer exists. Why: both mislead the next reader.
-- [ ] The parts test misses a cached kit attribute in a part's `__init__` and a private read
+  `documents.validate_warm`, which no longer exists. Why: both mislead the next reader. Handed over: draft issue d4.
+- [x] The parts test misses a cached kit attribute in a part's `__init__` and a private read
   through an alias of the kit (stage 2 review, L3): flag both, a planted case each. Why: D-2's
-  "read the kit at call time" is checked by reading only.
-- [ ] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
-  2 review, L3). Why: it misleads the next reader.
-- [ ] The router face's shared helpers public (stage 3 review, L3 S3; DD-17): `_read`,
+  "read the kit at call time" is checked by reading only. Handed over: draft issue d4.
+- [x] The comment above `kit-parts` in `.importlinter` says two ignored edges; it lists six (stage
+  2 review, L3). Why: it misleads the next reader. Handed over: draft issue d4.
+- [x] The router face's shared helpers public (stage 3 review, L3 S3; DD-17): `_read`,
   `_version_reader`, `_operation_marker`, `_media_type_of`, `_last_segment` are imported by
   `document_api`, `workflow_routes`, `transaction_routes`; name `openapi.py`'s two missing parts
   (`filter_openapi`, `route_doc_constants`) in its docstring (L2 S1). Why: the parts' interface
-  is private names, and the face's docstring misleads.
-- [ ] `predicate(LABEL)` once per `DocumentApi` again (stage 3 review, L3 S2), if a profile shows
+  is private names, and the face's docstring misleads. Handed over: draft issue d1.
+- [x] `predicate(LABEL)` once per `DocumentApi` again (stage 3 review, L3 S2), if a profile shows
   it: each reach request builds a `ReachApi` and looks it up. Why: start-up work moved into
-  requests.
-- [ ] An upgrade note for this change's moved deep paths (stage 3 review, L2 S4), in
+  requests. Handed over: draft issue d4.
+- [x] An upgrade note for this change's moved deep paths (stage 3 review, L2 S4), in
   `reference/upgrade-notes.adoc` at the release that ships stages 1 to 3. Why: the page requires a
-  note whenever the changelog asks for an import change.
-- [ ] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
-  B8 needs it. Why: the activity names the user only.
+  note whenever the changelog asks for an import change. Done: the upgrade notes of 0.36.0 and
+  0.37.0 point to the CHANGELOG's lists.
+- [x] The service agent's provenance on a comment or upload (`enforcement-in-the-core` open issue):
+  B8 needs it. Why: the activity names the user only. Handed over: draft issue d5.
 - [x] Who may read the assignment history (stage 4 review, L1 W2): today `read` on the aggregate
   shows every change, its agent and the principals, and the history outlives a delete. The owner
   confirmed D-7 as written (2026-12-07, "I accept your recommendations"): no change.
-- [ ] One mount site for the member route modules (stage 4 review, L3 S3, S4): mount
+- [x] One mount site for the member route modules (stage 4 review, L3 S3, S4): mount
   `thread_routes` from `aggregate_routes` beside `assignee_routes` with the same `DocumentApi`,
   and make the `DocumentApi` members the route modules call public. Why: two mount sites, a
-  second `DocumentApi` per class, and private names as the modules' interface.
-- [ ] Small guards on stage 4's routes (stage 4 review, L2 S5, L1 S3): a bad-query case for
+  second `DocumentApi` per class, and private names as the modules' interface. Handed over: draft issue d1.
+- [x] Small guards on stage 4's routes (stage 4 review, L2 S5, L1 S3): a bad-query case for
   `GET …/comments`; a type guard so `declined_routes="comments"` names the mistake. Why: the
-  shared shape is proven on the assignments route only, and a bare string fails naming `c`.
-- [ ] `component_roots` per mounted family (stage 4 review): leave out a declined family's
+  shared shape is proven on the assignments route only, and a bare string fails naming `c`. Handed over: draft issue d4.
+- [x] `component_roots` per mounted family (stage 4 review): leave out a declined family's
   components, and the assignment bodies for a schema with no assignable workflow. Why: the
-  document keeps components no operation references.
-- [ ] Shared response helpers for the file and dump routes (stage 5 review, L1 S1, L4 W5, L4 W3,
+  document keeps components no operation references. Handed over: draft issue d1.
+- [x] Shared response helpers for the file and dump routes (stage 5 review, L1 S1, L4 W5, L4 W3,
   W4, S2): one `Content-Disposition` helper and header constant, one blob-delete helper taking
   the face's `log`, the family names declared once, `max_file_bytes` from the kit's limits. Why:
-  each is written two to four times and already drifts.
-- [ ] `lift_fixed_routes` finds the toolkit's routes by identity, as `refuse_shadowed` does, and
+  each is written two to four times and already drifts. Handed over: draft issue d3.
+- [x] `lift_fixed_routes` finds the toolkit's routes by identity, as `refuse_shadowed` does, and
   the how-to says a lifted route is the consumer's, outside the toolkit's gate, moved at start-up
-  only (stage 5 review, L1 S2, S3, L3 S2). Why: an equal route would move the splice point.
-- [ ] The restorer's agent ceiling in the docs and a `[]` case (stage 5 review, L2 W4). Why: the
-  check applies `modify` on the agent too, which no page says.
-- [ ] Stage 5's untested branches (stage 5 review, L2 S1 to S4): the 409 of a dump that a deletion
+  only (stage 5 review, L1 S2, S3, L3 S2). Why: an equal route would move the splice point. Handed over: draft issue d3.
+- [x] The restorer's agent ceiling in the docs and a `[]` case (stage 5 review, L2 W4). Why: the
+  check applies `modify` on the agent too, which no page says. Handed over: draft issue d3.
+- [x] Stage 5's untested branches (stage 5 review, L2 S1 to S4): the 409 of a dump that a deletion
   overtakes, a base64 part, TC-5.8c's `NotFound`; TC-5.7a's test lives in
-  `test_kit_aggregates_with.py`. Why: each is documented behaviour with no test.
-- [ ] One call of `Aggregates.write_all` for the transaction route and `KitWrites` (stage 5 review,
-  L3 S1). Why: two copies of the guard wiring drift.
-- [ ] A cancelled upload deletes its blob, and the dump's buffer closes when the response is never
-  sent (stage 5 review, L4 S1, S3). Why: both now wait for the sweep or the garbage collector.
-- [ ] One session for a file replacement (stage 5 review, L4 S5) and no keyword dict for `store`
-  (L4 S4). Why: four sessions check the class three times.
-- [ ] A stable blank-node order in the generated `shapes.ttl` (stage 4): each `make generate`
-  rewrites thousands of lines for a few added shapes. Why: the diff hides what changed.
+  `test_kit_aggregates_with.py`. Why: each is documented behaviour with no test. Handed over: draft issue d3.
+- [x] One call of `Aggregates.write_all` for the transaction route and `KitWrites` (stage 5 review,
+  L3 S1). Why: two copies of the guard wiring drift. Handed over: draft issue d3.
+- [x] A cancelled upload deletes its blob, and the dump's buffer closes when the response is never
+  sent (stage 5 review, L4 S1, S3). Why: both now wait for the sweep or the garbage collector. Handed over: draft issue d2.
+- [x] One session for a file replacement (stage 5 review, L4 S5) and no keyword dict for `store`
+  (L4 S4). Why: four sessions check the class three times. Handed over: draft issue d2.
+- [x] A stable blank-node order in the generated `shapes.ttl` (stage 4): each `make generate`
+  rewrites thousands of lines for a few added shapes. Why: the diff hides what changed. Handed over: draft issue d4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [ ] 6.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [x] 5.7 · [x] 5.8 · [x] 5.9 · [x] 6.1
 
 ## Verification
 
