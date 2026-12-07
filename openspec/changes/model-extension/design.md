@@ -538,3 +538,40 @@ need that `CREATE` already meets in the issue's case, an import that creates wha
 - Builders do not use Serena in this stage: the session's Serena project is the main checkout,
   so builders read and edit with absolute paths in their worktrees (`develop/agents.adoc`
   #serena-worktree).
+
+### D-16
+
+**The stage 1 review floor** (2026-12-07; L1 alone, L2+L3, L4+L5 on `d6f2f7461`; no blocker).
+Accepted, fixed in one pass:
+
+- F-1 (L2 M1, L1): TC-1.7-3 asserts the comment's activity is the transaction's served command
+  (`POST`), that nothing is stored before the block ends, and that the stored graph holds one
+  `PostComment`; as written it passed with `transaction=` ignored.
+- F-2 (L2 M2, L1): two tests on the joined path: a stored target another session removes before
+  the caller's block ends is a `Conflict` and nothing is stored (the `_require_present` guard); a
+  target the same transaction replaces takes the comment.
+- F-3 (L2 m1): TC-1.7-5 matches each case's own message.
+- F-4 (L2 m2): one negative case on a collected target: an anchor whose source is absent from the
+  collected triples is refused.
+- F-5 (L2 m4): the docstrings of `Discussion.comment` and `Collaboration.comment` say the commit
+  judges the comment as `MODIFY` on the tenant (`guard.py` `_ACTIONS`), not `CREATE`; the user
+  manual too where it says so.
+- F-6 (L2 m6): `Discussion.comment`'s `Raises` names `NotFound` once.
+- F-7 (L4 W1): `UnitOfWork.commit`'s docstring says that after a `Conflict` the unit of work holds
+  the expanded copy, so a retry edits the root it gets back from `get`, not a reference held from
+  before (D-5's replacement stands).
+- F-8 (L4 S5, L1 m3): `_require_anchor` says that with a transaction it reads the triples the
+  caller collected, not the caller's view.
+- F-9 (L1 unexpected): the user manual says `anchored_property` takes a full IRI: compact IRIs are
+  expanded only in a unit of work's commit (D-5's scope).
+- F-10 (L2): task 1.7's table gains the TC-1.7-4b row (the lead).
+
+Not accepted: a length cap on selector text (L1 m1: the library trusts its caller's size, as for a
+comment's text; the route is bounded by `max_body_bytes`; an open issue); re-validating
+`Mapper.expanded`'s copy (L1 m2: the kit's `expand_iri` only expands declared prefixes); public
+names for `Transaction._require_open_of` and `_require_present` (L4 W2, L3-a: D-15's precedent; an
+open issue); the flag argument, the graph built twice and the type-checker guard (L4 S3, S4, S6:
+refactors outside the stage's scope); a comment draft value object and a shared mapping-kinds
+constant (L5: at the next change that needs them); a refused commit in the feature's failure
+scenario (L2 m3: all-or-nothing is proven); the doubled TC-1.7-9 (L2 m5: each tests its layer);
+TC-1.7-4's strength (L1: the `NotFound` is today's behaviour, unchanged by 1.7).

@@ -159,6 +159,7 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
   | TC-1.7-2 | the same, the block raises after the comment | neither `b9` nor a comment stored |
   | TC-1.7-3 | a stored `b1`, `comment(b1, "x", transaction=tx)` | stored with the caller's commit; its activity is the transaction's command |
   | TC-1.7-4 | a target neither stored nor collected | `NotFound`; nothing collected |
+  | TC-1.7-4b | a target the same transaction removes | `NotFound` (D-15) |
   | TC-1.7-5 | a transaction of another session; `command=` with `transaction=` | `ValueError` each |
   | TC-1.7-6 | a guarded caller with `ANNOTATE` on a stored `b1`, no `CREATE` | `Forbidden` at commit; no comment stored |
   | TC-1.7-7 | a guarded caller with both, a new `b9` and its comment | both stored |
@@ -340,6 +341,11 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   change to `spec-stewardship` for the archive when stage 3 merges.
 
 ## Open issues
+
+- [ ] A length cap on a selector's texts (`exact_text`, `prefix_text`, `suffix_text`) for the
+  library path, if a consumer needs one; the route is bounded by `max_body_bytes` (D-16).
+- [ ] Public names for `Transaction._require_open_of` and `_require_present`, which
+  `collaboration/` calls (D-15, D-16).
 
 - [ ] Other selectors (`oa:FragmentSelector`, XPath, CSS, range, SVG): only when a consumer names
   one (DEC-2).
