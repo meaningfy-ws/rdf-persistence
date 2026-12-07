@@ -321,6 +321,34 @@ the CHANGELOG *Unreleased* entry extended (moved paths, new routes); scenario-ma
   | TC-5.3e | restore with `?store=nowhere` | 422, nothing read |
   | TC-5.3f | dump of a tenant being deleted | 409 |
 
+- [ ] 5.7 `aggregates_with` closable early (#888, DD-23). Files: `kit.py` (the face's return type
+  and docstring), `tests/unit/api/test_aggregates_with_close.py` (new). Test first: TC-5.7a red
+  under `make lint check-quality`'s mypy.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.7a | `async with aclosing(kit.aggregates_with(checked, Book)) as it: async for b in it: break` | type-checks under mypy strict; the checked session closed before the `async with` exits |
+
+- [ ] 5.8 The public in-process write (#759, DD-23). Files: new `kit_writes.py`, `kit.py` (one
+  delegate; the face test gains it), `.importlinter` (`kit-parts`), `tests/unit/layout_table.py`,
+  `tests/unit/api/test_kit_write_all.py` (new). Test first: TC-5.8a red (`AttributeError`).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.8a | a toy class with a registered write transformer; `kit.write_all(checked, [create])` | the stored aggregate carries the transformed slot, as a `POST` of the same body gives |
+  | TC-5.8b | an aggregate validator refuses one of two writes | its refusal raised; nothing stored |
+  | TC-5.8c | a caller whose rights do not cover the write | `Forbidden` or `NotFound` as the route answers; nothing stored |
+
+- [ ] 5.9 A fixed sub-path ahead of a class's `{id}` route (#788, DD-23). Files:
+  `route_assembly.py` (`lift_fixed_routes`), `service.py` (one call in the lifespan),
+  `tests/unit/api/test_fixed_sub_paths.py` (new). Test first: TC-5.9a red (404).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.9a | after `install_service`, the consumer adds `GET /{tenant_segment}/{t}/books/workflow` | its handler answers; `GET …/books/{id}` still reads a book |
+  | TC-5.9b | the consumer's route repeats a toolkit route's method and path | start-up still stops (`refuse_shadowed`) |
+  | TC-5.9c | a consumer `POST …/books/workflow` (no toolkit `POST` with that shape) or a route of another length | left where it is |
+
 - [ ] 5.4 Through B5's point, after 5.2, 5.3: `test_route_modules_reach.py` extended to
   `file_routes.py`, `tenant_dump_routes.py`; `toolkit-route-modules` gains them. Accept:
   TC-4.4a and TC-4.4b on the four modules.

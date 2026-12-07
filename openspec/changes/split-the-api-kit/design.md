@@ -676,6 +676,38 @@ accept.
   is required (`slot_usage`). A `PUT …/assignees` with `{}` cleared every assignee; now clearing
   takes an explicit `"assigned_to": []`, which D-8's "may be empty" still allows, and `{}` is 422.
 
+- **DD-23 (stage 5 start, the lead, 2026-12-07; the owner's decision of 2026-12-06, "I agree with
+  your recommendations", relayed under P-0061):** three consumer issues join stage 5, each its own
+  task (5.7 to 5.9), each a public change the CHANGELOG names.
+  - **#888** (task 5.7): the face's `ServiceKit.aggregates_with` is typed `AsyncGenerator[M, None]`
+    (the part's already is), and its docstring says a caller who stops early closes it with
+    `contextlib.aclosing`, which closes the read session before the `async with` exits (DD-11
+    already closes the part's generator inside `aclose()`). Rejected: documenting a plain `break` as
+    safe; the loop's finaliser closes it later, in another task.
+  - **#759** (task 5.8): `ServiceKit.write_all(checked, writes)`, the public in-process write: the
+    generated `PlannedWrite` list the transaction route builds (JSON bodies), applied in one
+    transaction through `Aggregates.write_all` with `guard=kit.guard(caller, access)` and the
+    collaboration's `readable_referrers`, so the write transformers, validators and B5's check run
+    as on the routes. Its body sits in a new part `kit_writes.py` (`KitWrites`; `kit-parts` and
+    `layout_table.py` gain it); the face keeps a one-line delegate pointing to it (DD-12). Rejected:
+    a `Session` write that runs transformers (the session sits below the kit and knows no
+    transformer), and a model-taking `create(obj)` (a second body path beside the routes').
+  - **#788** (task 5.9): a consumer route added after `install_service` whose path differs from a
+    toolkit route of the same method only where the toolkit's has a path parameter and the
+    consumer's a literal segment (`GET /{t}/books/workflow` against `GET /{t}/books/{aggregate_id}`)
+    is moved ahead of the toolkit's routes at start-up, in the lifespan, after `refuse_shadowed`
+    (`route_assembly.lift_fixed_routes`), so the more specific path wins. Rejected: a new
+    `install_service` keyword (23 already, DEC-10; `service.py` is at 293 of 300 lines).
+  - The face grows by `write_all` beside D-5's three members, so `test_api_faces.py` gains it; the
+    face's ceiling (561) moves to the measured face, at most 600 (D-2's fallback bound).
+  - How stage 5 is built: 5.1, 5.7 + 5.8 and 5.9 start at once, each in its own worktree; 5.2 and
+    5.3 start after 5.1's commit, each in its own worktree, and 5.3 rebases onto 5.2 before its
+    commit. 5.4 is folded into 5.2 and 5.3: each adds its module to `toolkit-route-modules` and
+    `route-parts` (DD-19). Tester: no; the TC tables of 5.2 and 5.3 already enumerate the error
+    matrix's rows, and the security lens (L1) reads every new route at the epic review.
+  - Review: this is the last stage, so the full review set runs once here (DD-4, P-0005): L1, L2
+    and L3 single, L4+L5 one pass, then the checker.
+
 **Stage 4 review** (`L2+L3: critical=0 warning=2 suggestion=3`; `L1: critical=0 warning=2
 suggestion=3`; the first `make check-all` stopped at `check-map` on one marker):
 
