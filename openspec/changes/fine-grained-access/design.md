@@ -592,3 +592,35 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
     same reader role on `published`. Summaries prove no leak by refusing `fields=published`.
   - The tester left two cases unprobed: an untyped subject is not filtered (slot rules bind
     classes), and a `Dataset` input.
+
+Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's choices, overrulable.
+
+- **DD-16 (D-5) Where `completed` sits.** `Session.completed(iri, body)` keeps the step order and
+  the stored read only; the graph work of steps 3 to 5 is a pure module beside
+  `hidden_statements.py`, reached through a `ScopeGuard` method that `CallerGuard` implements, as
+  `visible` is. `session.py`'s ceiling is raised by the lines `completed` adds, with that reason;
+  splitting `Session` stays the follow-up in tasks.md. `guard.py` stays under 300 lines.
+- **DD-17 (D-5) Step 1 reuses the commit's aggregate decision.** `completed` asks
+  `require_read(iri)` (an outsider gets `NotFound`), reads the stored graph, then
+  `require_commit` with one `CommitChange` without `triples` (`REPLACED`, or `CREATED` when
+  nothing is stored). So a relation role counts as it does at the commit (B5 D-5), and the 404
+  still comes before any 403.
+- **DD-18 (D-5) `completed` runs after the write transformers.** They work on the JSON body before
+  it is parsed; `completed` works on the parsed graph. Running it first would parse twice. A
+  protected slot a transformer sets is refused at step 4 rather than at the commit: the same
+  anti-pattern (RISK-10), the same 403.
+- **DD-19 (DD-15 Security N2) A hidden part's IRI in a body.** A body subject that is stored but
+  outside the caller's view (`visible`) is refused with the same `InvalidBody` a part the
+  aggregate does not store gets, so both answer 422 alike: no existence oracle. TC-2.1-9.
+- **DD-20 (DD-15) The `refuses_predicate` fold waits.** Its tests are in `tests/unit/access/`,
+  whose assertions the stage rule keeps unchanged; the fold is a todo in tasks.md.
+- **DD-21 (D-6, DD-8) Where the commit's slot check sits.** The comparison of stored and new
+  triples per frozen predicate is a pure module in `access/services/`; `require_commit` calls it
+  only for a `CREATED` or `REPLACED` change whose `triples` is set and holds a class with rules.
+  `CommitChange.triples` follows the schema's existing `range: Any` slot. The kit wires
+  `stored(root)` beside `assignees` in `caller_sessions.py`.
+- **DD-22 (stage 2) Tester.** Stage 2 is the write half of a security boundary; the tester runs
+  once, at Challenge, on the stage's diff (riskiest: 2.1, `completed`).
+- **DD-23 (stage 2) No Serena for the builders.** 2.1 and 2.2 run in two worktrees at once and the
+  session's Serena points at one project, so builders read and edit with Read and Edit on absolute
+  worktree paths (`develop/agents.adoc#serena-worktree`).
