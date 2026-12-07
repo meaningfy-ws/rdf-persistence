@@ -43,7 +43,10 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   [evidence/clarity-gate.md](evidence/clarity-gate.md) at or above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-B8-1 to Q-B8-7 folded in: option (a) each, RISK-11
   accepted, no re-plan needed (planner, 2026-12-04).
-- [ ] 0.3 With B4, B5 and B6's stage 2 on `develop` (lead), re-read by symbol: the kit's `AccessPolicy` attribute (written `kit.policy` here),
+- [x] 0.3 (lead, 2026-12-07: drift recorded in [design.md DD-1](design.md#delivery-decisions):
+  `require_ceiling` exists as B5's `within_ceiling`, already called by `Transitions.transition`;
+  `visible_tenants` already takes the policy; the REST filter check moves to stage 2's start)
+  With B4, B5 and B6's stage 2 on `develop` (lead), re-read by symbol: the kit's `AccessPolicy` attribute (written `kit.policy` here),
   the module that calls `provenance.completed`, `AccessPolicy.allowed_actions`,
   `ScopeGuard`, `CallerGuard`, `kit.checked_session`, `kit.guard`, `Gate.authorised` (copies
   `agent`), what `DocumentApi.listing` passes as `hidden`, the guarded `Aggregates.create`,

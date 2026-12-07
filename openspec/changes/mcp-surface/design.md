@@ -555,4 +555,42 @@ routes, per-class tools, scopes, cascade delete, and the line B5's how-to needs 
 
 ## Delivery decisions
 
-None yet.
+### DD-1 Task 0.3: what B4, B5, B6 and #941 delivered (lead, 2026-12-07, `develop` at `2c28efdee`)
+
+Re-read by symbol; where it differs from the PLAN, the delivered code wins and the PLAN reads so:
+
+- **`kit.policy`** is B5's `AccessPolicy` (`api/entrypoints/kit.py:199`); `kit.rules` is gone (#941).
+  `decide`, `allowed_actions` (the ceiling applied), `roles`, `visible_graphs` as D-5 uses them.
+- **Moves and the ceiling are already in the core.** `Transitions.transition`
+  (`collaboration/services/transitions.py:114-116`) calls `policy.decide_verb(…, MODIFY)` and, with a
+  non-blank comment, `decide_verb(…, ANNOTATE)`; `decide_verb` runs the user's `read`, then
+  `within_ceiling(caller, action)` (B5 DD-18; `access/services/policy.py:258`), then the
+  Prohibition. So D-5's "Moves and the ceiling" holds as delivered by B5: **no
+  `AccessPolicy.require_ceiling` is added**; the public name is `within_ceiling`. Task 3.2 drops the
+  `policy.py` and `transitions.py` edits; TC-3.2-12 to TC-3.2-15 stay as tests proving the existing
+  behaviour over MCP and REST (TC-3.2-15 reads `within_ceiling`). The proposal's no-go list naming
+  `require_ceiling` is read as `within_ceiling` (existing, not new).
+- **`Tenancy.visible_tenants`** already takes `policy: AccessPolicy`
+  (`tenancy/services/tenancy.py:911`): stage 2 does not widen it; TC-2.1-4 and TC-2.1-5 stay.
+- **`provenance.completed`** is called in `persistence/services/commit_request.py:216`, and
+  `activity_triples` at `:245` (B4's commit module): D-9's `session.py:1906` and `:1949` read so.
+- **`ScopeGuard`** (`persistence/services/scope_guard.py:28`) has no `agent`, and `CallerGuard`
+  (`access/services/guard.py:44`) no `agent` property: D-9 stands (stage 3).
+- **`DocumentApi`** now lives in `api/entrypoints/document_api.py`; its listing passes
+  `hidden = kit.policy.visible_graphs(caller, access).hidden or []` (`:119`), which D-5's
+  `list_aggregates` copies.
+- **`Gate.authorised`** copies `caller.agent` (`api/entrypoints/auth.py:74-81`). `Gate.check` and
+  `Gate.tenant_access` as D-5 uses them.
+- **`Aggregates.create`, `replace`, `remove`** take a keyword-only `guard: ScopeGuard | None` and
+  `represented_as` (`api/services/aggregates.py`), as D-5 uses them.
+- **`kit.lookup(tenant, caller, text, types, limit)`** as D-5 uses it (`kit.py:445`).
+- **`declined_moves`** reach `build_router` through `route_assembly.py:79` (B11 in flight there);
+  the kit still lacks them. Stage 3 re-reads it after B11 merges.
+- Stage 1's own symbols moved lines only: `refusal_response` `problems.py:287`, `mapped_error`
+  `:342`, `problem_response` `:251`; `located` passed at `service.py:242`, `_require_same_principals`
+  `:253`, `_run_at_startup` `:264`; `JwksTokenVerifier._audience` `access/adapters/jwks.py:112`;
+  `MISSING_EXTRA` `environment.py:15`.
+- Impact at stage start (GitNexus, worktree index): `refusal_response` LOW (1 direct),
+  `install_problem_handlers` LOW (1 direct), `JwksTokenVerifier` LOW (3 direct; the property is
+  additive).
+- The REST filters of 0.3 (`assigned_to`, `workflow_status`) are checked before stage 2, not here.
