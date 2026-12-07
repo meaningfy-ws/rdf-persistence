@@ -309,3 +309,11 @@ and B5 delivered. What changed against tasks 2.1 and 2.2 as written:
 - **Impact** (GitNexus, after `make reindex-graph`): `route_options` CRITICAL, 32 direct callers,
   all operation builders in `api/entrypoints` that 2.1 rewires (in the plan, P-0064); `Gate` and
   `RouteDocs` MEDIUM.
+
+**DD-8: the routes table and `llms.txt` get their own modules** (lead, 2026-12-07). DD-6 (L3-3)
+split `reference.py` (536 lines, three concerns) "when a fourth comes"; 2.2 and 2.4 are the fourth
+and fifth. `llms_index()` goes in `docs/tools/llms_index.py`, `routes_table()` in
+`docs/tools/routes_table.py`, each with its own test file; `reference.py` gains one import and one
+`render()` entry each. Besides keeping the modules apart, it lets 2.4 run beside 2.1 in its own
+worktree (it needs 2.3 only) and 2.2 follow without editing the lines 2.4 edited. Order: 2.3, then
+2.4 ∥ 2.1, then 2.2.
