@@ -22,12 +22,15 @@ def not_a_part_message(part: object, root: str) -> str:
 def _require_whole(root: str, body: Graph, stored: Graph, seen: Graph, hidden: Hidden) -> None:
     """Refuse a body that names a part outside the caller's view, or drops one that holds a hidden statement.
 
+    A part is named as a subject or as the object of a slot: an open slot pointed at a hidden part
+    would otherwise re-attach it, and every later read would show it.
+
     A part of the view with a hidden statement stored and no subject in the body was dropped, or sent
     without its id and so re-minted: its hidden values would be lost.
     """
     unseen = set(stored.subjects()) - set(seen.subjects())
     present = set(body.subjects())
-    named = sorted(s for s in present & unseen if isinstance(s, URIRef))
+    named = sorted(s for s in (present | set(body.objects())) & unseen if isinstance(s, URIRef))
     if named:
         raise InvalidBody(not_a_part_message(named[0], root))
     holding = {s for s, p in stored.subject_predicates() if (s, p) in hidden}

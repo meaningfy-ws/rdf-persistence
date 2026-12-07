@@ -8,7 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from rdflib import RDF, Graph, Literal, URIRef
+from rdflib import DCTERMS, RDF, Graph, Literal, URIRef
 from rdflib.compare import isomorphic
 
 from rdf_persistence.access.services.body_completion import not_a_part_message
@@ -152,6 +152,19 @@ async def test_a_body_naming_a_hidden_part_is_refused_as_a_foreign_part_is(
     (note,) = stored.subjects(RDF.type, NOTE)
     with pytest.raises(InvalidBody) as raised:
         await completed(store, EDITOR, naming_hidden_part(stored))
+    assert str(raised.value) == not_a_part_message(note, B1), "the message of a foreign part"
+
+
+@pytest.mark.parametrize("host", ["root", "chapter"])
+async def test_an_open_slot_pointed_at_a_hidden_part_is_refused_as_a_foreign_part_is(
+    store: FakeStore, stored: Graph, host: str
+) -> None:
+    """TC-2.1-10: a body object naming a hidden part is refused as TC-2.1-9, or the part would be re-attached and read."""
+    (note,) = stored.subjects(RDF.type, NOTE)
+    body = seen_by_editor(stored)
+    body.add((URIRef(B1) if host == "root" else chapter_of(stored), DCTERMS.references, note))
+    with pytest.raises(InvalidBody) as raised:
+        await completed(store, EDITOR, body)
     assert str(raised.value) == not_a_part_message(note, B1), "the message of a foreign part"
 
 

@@ -11,11 +11,12 @@ Feature: Writes keep hidden slots and refuse changes to frozen ones
     And Rita is the editor of the book "b1"
     And Cora is a cataloguer of the library
 
-  # spec scenario: a replace without the hidden slot keeps it (rp-access)
+  # spec scenario: a replace without the hidden slot keeps it (rp-access); Rita may modify the book
+  # but may not read published
   Scenario Outline: A replace without a hidden slot keeps it
     When Rita replaces the book "b1" without published through <surface>
     Then the write is accepted
-    And the stored book still holds published "2020-01-01" and its notes
+    And the stored published and notes are unchanged
 
     Examples:
       | surface           |
@@ -26,7 +27,7 @@ Feature: Writes keep hidden slots and refuse changes to frozen ones
   Scenario Outline: A caller without access changes a protected slot
     When <who> replaces the book "b1" with published "2021-01-01" through <surface>
     Then the write is refused
-    And the stored book still holds published "2020-01-01" and its notes
+    And the stored book is unchanged
 
     # Rita names a slot she cannot read; Cora changes one she may not modify (refused at the commit)
     Examples:
@@ -40,4 +41,4 @@ Feature: Writes keep hidden slots and refuse changes to frozen ones
   Scenario: A handler drops a hidden slot
     When a handler for Rita replaces the book "b1" through a unit of work without completing it
     Then the write is refused
-    And the stored book still holds published "2020-01-01" and its notes
+    And the stored book is unchanged

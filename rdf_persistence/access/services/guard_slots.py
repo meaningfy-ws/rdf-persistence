@@ -15,7 +15,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
 from rdf_persistence.access.services.body_completion import completed_body
-from rdf_persistence.access.services.commit_slots import CommitSlots
+from rdf_persistence.access.services.commit_slots import CommitSlots, has_class_with_rules
 from rdf_persistence.access.services.hidden_statements import without_hidden
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -136,6 +136,8 @@ class GuardSlots:
         """A created or replaced root may not write or change a slot frozen for the caller (D-6, DD-21)."""
         if self._slots is None or change.kind not in _WRITES or change.triples is None:
             return  # an application has no roles; a change without triples is not checked
+        if not has_class_with_rules(change.triples, self._policy.classes_with_rules):
+            return  # nothing protected is written: no assignee and no stored read (DD-28)
         try:
             if not await self._slots.breaks(change, await self._relations(change.root)):
                 return

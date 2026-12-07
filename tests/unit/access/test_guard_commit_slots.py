@@ -1,8 +1,14 @@
 """The commit check on protected slots (fine-grained-access D-6, DD-21): ``CallerGuard.require_commit`` on triples."""
 
 import pytest
-from rdflib import RDF, Graph, Literal, URIRef
+from rdflib import DCTERMS, RDF, Graph, Literal, URIRef
 
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    RelationCondition,
+    RoleDefinition,
+    RoleLevel,
+)
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.exceptions import Forbidden
@@ -10,7 +16,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ChangeKind,
     CommitChange,
 )
-from tests.toy import BIBO, book_iri, caller, dune, held, role, toy_mapper
+from tests.toy import BIBO, book_iri, caller, dune, graph_of, held, role, toy_mapper
 from tests.unit.access.slot_fixtures import DOCUMENT, NOTES, PUBLISHED, VIEW
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
@@ -18,9 +24,24 @@ pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from call
 B1 = book_iri(1)
 CHAPTER = URIRef(BIBO + "Chapter")
 POLICY = AccessPolicy.from_document(DOCUMENT).with_slot_rules(VIEW)
+RELATION_POLICY = AccessPolicy.from_document(
+    DOCUMENT.model_copy(
+        update={
+            "roles": [
+                *DOCUMENT.roles,
+                RoleDefinition(
+                    role="reviewer",
+                    level=RoleLevel.TENANT,
+                    actions=[Action.READ, Action.MODIFY],
+                    relation=RelationCondition.ASSIGNEE,
+                ),
+            ]
+        }
+    )
+).with_slot_rules(VIEW)
 CATALOGUER = held(role("cataloguer"))
 LIBRARIAN = held(role("librarian"))
-EDITOR_OF_B1 = held(role("reader"), role("editor", B1))
+EDITOR_OF_B1 = held(role("reader"), role("editor", graph_of(B1)))
 STORED = toy_mapper().to_graph(dune(B1, published="2020-01-01"))  # parts get random IRIs: one copy
 
 
@@ -63,14 +84,32 @@ def with_chapters_reminted() -> Graph:
     return renamed
 
 
+def with_an_open_slot_changed() -> Graph:
+    """The stored book with one more statement on an open slot: no frozen slot moves."""
+    graph = Graph() + STORED
+    graph.add((URIRef(B1), DCTERMS.references, Literal("another work")))
+    return graph
+
+
 def elsewhere() -> Graph:
     graph = Graph()
     graph.add((URIRef(B1), RDF.type, URIRef("https://example.org/ns/library#Elsewhere")))
     return graph
 
 
-def guard(access, stored: CountingReader | None) -> CallerGuard:
-    return CallerGuard(POLICY, caller(), access, stored=stored)
+class CountingAssignees:
+    """A fake of the assignees reader: nobody is assigned, and the reads are counted."""
+
+    def __init__(self) -> None:
+        self.reads = 0
+
+    async def __call__(self, root: str) -> frozenset[str]:
+        self.reads += 1
+        return frozenset()
+
+
+def guard(access, stored: CountingReader | None, assignees=None, policy=POLICY) -> CallerGuard:
+    return CallerGuard(policy, caller(), access, assignees=assignees, stored=stored)
 
 
 def change(kind: ChangeKind, triples: Graph | None) -> CommitChange:
@@ -84,6 +123,7 @@ CASES = [
     ("TC-2.2-4", EDITOR_OF_B1, ChangeKind.REPLACED, without_notes, False),
     ("TC-2.2-7", EDITOR_OF_B1, ChangeKind.REPLACED, with_chapters_reminted, False),
     ("TC-2.2-8", LIBRARIAN, ChangeKind.REPLACED, without_notes, True),
+    ("TC-2.2-9", EDITOR_OF_B1, ChangeKind.REPLACED, with_an_open_slot_changed, True),
 ]
 
 
@@ -116,9 +156,15 @@ async def test_a_removal_needs_no_slot_check() -> None:
 )
 async def test_a_change_the_slot_check_does_not_cover_reads_nothing_stored(triples) -> None:
     """TC-2.2-6, DD-21: without a class with rules, or without triples, the stored graph is not read."""
-    stored = CountingReader()
-    await guard(CATALOGUER, stored).require_commit([change(ChangeKind.REPLACED, triples())])
+    stored, assignees = CountingReader(), CountingAssignees()
+    reviewer = held(
+        role("cataloguer"), role("reviewer")
+    )  # modifies on its own, and holds a relation role
+    await guard(reviewer, stored, assignees, RELATION_POLICY).require_commit(
+        [change(ChangeKind.REPLACED, triples())]
+    )
     assert stored.reads == 0, "zero stored reads"
+    assert assignees.reads == 0, "zero assignee reads"
 
 
 @pytest.mark.parametrize(

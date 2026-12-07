@@ -25,7 +25,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 469,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896
     "rdf_persistence/api/entrypoints/kit.py": 603,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9
     "rdf_persistence/api/entrypoints/problems.py": 410,
-    "rdf_persistence/api/services/aggregates.py": 529,  # +59fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
+    "rdf_persistence/api/services/aggregates.py": 529,  # +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,

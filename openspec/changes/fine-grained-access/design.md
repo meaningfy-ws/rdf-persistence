@@ -659,7 +659,8 @@ Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's cho
 - **DD-29 (stage 2) Under the floor.** Each is recorded, not fixed:
   - Tester UNTYPED-CREATE and UNTYPED-BODY-PART: an untyped subject is not judged by `completed` or
     the commit check, the limit accepted in stage 1 (slot rules bind classes). A retyped stored part
-    is still caught at the commit, which types each subject over stored and new. The parser types
+    is still caught at the commit, which types each subject over stored and new (security lens N6,
+    by reading; the tester's probes of it were dropped in the sort as outside the matrix). The parser types
     every part it reads; only a handler can write an untyped one. Todo in tasks.md.
   - Tester STALE-FORBIDDEN: with a stale version and a frozen value changed meanwhile, the commit's
     slot check answers 403 before the store's version check answers 409. The Error matrix row

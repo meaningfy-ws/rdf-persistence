@@ -6,9 +6,12 @@ over REST, and through ``kit.caller_session`` (read the caller's view, ``complet
 The handler case works through a unit of work on a caller's session, which never calls ``completed``.
 """
 
+from collections.abc import Awaitable
+
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 from rdflib import DCTERMS, RDF, XSD, Graph, Literal, URIRef
+from rdflib.compare import isomorphic
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
@@ -41,6 +44,7 @@ globals().update({name: obj for name, obj in vars(read).items() if name.startswi
 worlds = read.worlds
 
 PUBLISHED = DCTERMS.issued  # Book.published
+NOTES = URIRef("https://example.org/ns/library#note")  # Chapter.notes
 CORA = "cora"
 WHO = {**read.WHO, "Cora": CORA}
 FORBIDDEN = 403
@@ -52,11 +56,33 @@ class Written:
 
     def __init__(self) -> None:
         self.status = 0
+        self.before: Graph | None = None  # the stored book before the write
 
 
 @pytest.fixture
 def written() -> Written:
     return Written()
+
+
+def stored_book(world: World) -> Graph:
+    """The stored book as Ada reads it: the whole graph, hidden slots and tracking statements."""
+    return Graph().parse(data=world.run(world.rest("Ada", "the book as Turtle")), format="turtle")
+
+
+def hidden_slots_of(book: Graph) -> Graph:
+    """The ``published`` statements, the chapter links to notes and the notes themselves."""
+    notes = set(book.subjects(RDF.type, NOTE_TYPE))
+    slots = Graph()
+    for s, p, o in book:
+        if p in (PUBLISHED, NOTES) or s in notes:
+            slots.add((s, p, o))
+    return slots
+
+
+def write(world: World, written: Written, replace: Awaitable[int]) -> None:
+    """Record the stored book, then run the write and keep its status."""
+    written.before = stored_book(world)
+    written.status = world.run(replace)
 
 
 def caller_of(who: str) -> VerifiedCaller:
@@ -146,7 +172,7 @@ SURFACE = r"(?P<surface>REST|a checked session)"
 )
 def _replaces_without(world: World, written: Written, who: str, surface: str) -> None:
     replace = rest_replace if surface == "REST" else session_replace
-    written.status = world.run(replace(world, who, None))
+    write(world, written, replace(world, who, None))
 
 
 @when(
@@ -156,7 +182,7 @@ def _replaces_without(world: World, written: Written, who: str, surface: str) ->
 )
 def _replaces_with(world: World, written: Written, who: str, day: str, surface: str) -> None:
     replace = rest_replace if surface == "REST" else session_replace
-    written.status = world.run(replace(world, who, day))
+    write(world, written, replace(world, who, day))
 
 
 @when(
@@ -165,7 +191,7 @@ def _replaces_with(world: World, written: Written, who: str, day: str, surface: 
     )
 )
 def _handler(world: World, written: Written, who: str) -> None:
-    written.status = world.run(handler_replace(world, who))
+    write(world, written, handler_replace(world, who))
 
 
 # --- then ----------------------------------------------------------------------------------------
@@ -177,9 +203,19 @@ def _outcome(written: Written, outcome: str) -> None:
     assert written.status in expected, f"the write was {outcome}: its status is {written.status}"
 
 
-@then(parsers.re(r'the stored book still holds published "(?P<day>[^"]+)" and its notes$'))
-def _stored(world: World, day: str) -> None:
-    stored = world.run(world.rest("Ada", "the book as Turtle"))
-    assert day in stored, f"the stored book lost published: {stored[:300]}"
-    notes = set(Graph().parse(data=stored, format="turtle").subjects(RDF.type, NOTE_TYPE))
-    assert notes, "the stored book lost its notes"
+@then(parsers.re(r"the stored book is unchanged$"))
+def _unchanged(world: World, written: Written) -> None:
+    after = stored_book(world)
+    assert written.before is not None, "the book was recorded"
+    assert len(written.before) > 0, "the recorded book holds statements"
+    assert isomorphic(after, written.before), (
+        "the stored book differs from the book before the write"
+    )
+
+
+@then(parsers.re(r"the stored published and notes are unchanged$"))
+def _slots_unchanged(world: World, written: Written) -> None:
+    assert written.before is not None, "the book was recorded"
+    before, after = hidden_slots_of(written.before), hidden_slots_of(stored_book(world))
+    assert len(before) > 0, "the book holds published and notes to compare"
+    assert isomorphic(after, before), "the stored published or notes differ from before the write"
