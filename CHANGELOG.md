@@ -28,6 +28,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   service account's name; `FakeIdentity(names=...)`; `Iris.account_of(principal)`, the inverse
   of `Iris.principal`; `named_principals(identity, iris, principals)` answers no names, with one
   warning, when the provider is down, not wired, or lacks the method.
+- **A listing filters by the collections that hold its aggregates** (#771, `listing-queries`
+  DEC-5 to DEC-7, DEC-10). When the service has reference collections, every class listing (full,
+  summary, NDJSON stream and by cursor) takes `held_by=<collection>` and
+  `not_held_by=<collection>`, each an IRI given once, and `deep=true|false` to include the
+  sub-collections' members. The members are those the members route lists for the caller; a
+  collection that names nothing or that the caller cannot see answers 404, one they may not read
+  403, and an IRI that is not a reference collection 400. A cursor stays valid when the members
+  change between pages. The three names are now reserved over HTTP: a slot named `held_by`,
+  `not_held_by` or `deep` can no longer be filtered on by an HTTP listing (`Session.find` still
+  can). The OpenAPI document declares the three parameters when a served class is a collection.
 
 ### Changed
 - **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves

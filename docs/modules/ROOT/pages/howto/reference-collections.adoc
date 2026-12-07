@@ -1,7 +1,7 @@
 = Group resources you do not own
 :description: How to make an aggregate a reference collection, save it with named members and a membership rule, read its members and the collections of a resource, delete it with or without its members, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-07
 
 _How do I group resources I do not own? Can a shelf list its books without holding them? Can
 membership follow a rule? Which collections is this book in? How do I delete a shelf together with
@@ -349,6 +349,30 @@ in one tree is slower than one of tens to hundreds.
 
 *A consumer route at the same path is shadowed.* The generic router is built when the service kit
 is installed, before the consumer's routes, so the route above answers first.
+
+[#listing-filter]
+== Filter a listing by a collection
+
+The members route answers in the collection's own order, with no filter. To list the books a shelf
+holds, or does not hold, with the listing's filters, sort, summaries, stream and cursor, send the
+collection to the class listing:
+
+----
+GET /libraries/t/books?held_by=shelves:s1&sort=-label
+GET /libraries/t/books?not_held_by=shelves:s1&deep=true&fields=
+----
+
+`held_by` keeps the aggregates the collection holds and `not_held_by` those it does not; both may be
+given, and `deep=true` widens both to the sub-collections, as in <<deep,Deep reads>>. The members are
+those `collab.members` returns for the caller, so a member the caller may not read is under neither.
+The access answers are the members route's: 404 for a collection that names nothing or that the
+caller can see nothing of, 403 for one they may see but not read, 400 for an IRI that is not a
+reference collection. A `next_cursor` is bound to the collection as sent, not to its members of the
+moment, so a member added between two pages does not void it. The parameters are in
+xref:reference/http-api.adoc#listings[Listings and paging].
+
+*The cost of a page.* Every page resolves the membership again (the walk above) and hands the
+member IRIs to the listing query, with no cap on their number.
 
 == Find the collections of a resource
 
