@@ -4,8 +4,12 @@ import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
 
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Condition,
+    ListPlan,
+)
 from rdf_persistence.persistence.services.list_parameters import MAX_IRIS, http_list_request
-from rdf_persistence.persistence.services.list_request import list_request
+from rdf_persistence.persistence.services.list_request import MAX_VALUES, list_request
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA
@@ -19,6 +23,40 @@ PREFIX = "ex:"
 def expand(text: str) -> str:
     """A stand-in for ``Documents.expand_iri``: one prefix, anything else as it is."""
     return BASE + text.removeprefix(PREFIX) if text.startswith(PREFIX) else text
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_the_bound_of_distinct_values_is_one_for_ids_and_for_a_parameter():
+    assert MAX_IRIS == MAX_VALUES == 50, "the id bound is the alias of the values bound"
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+@pytest.mark.parametrize(
+    ("any_of", "dumped"),
+    [
+        pytest.param(None, False, id="without-any-of-no-key"),
+        pytest.param(["a", "b"], True, id="with-any-of-held"),
+    ],
+)
+def test_a_condition_dumps_any_of_only_when_set(any_of, dumped):
+    condition = Condition(predicate="https://example.org/p", value="a", any_of=any_of)
+
+    dump = condition.model_dump(mode="json", exclude_none=True)
+
+    assert ("any_of" in dump) is dumped, "any_of is dumped only when set"
+    assert dump.get("any_of") == any_of or not dumped, "the values are held in order"
+
+
+@pytest.mark.spec("rp-service-api", "A listing filter takes any of several values of one slot")
+def test_a_plan_dumps_any_of_only_when_set():
+    condition = Condition(predicate="https://example.org/p", value="a", any_of=["a", "b"])
+    plan = {"target": "https://example.org/T", "limit": 10, "offset": 0}
+
+    without = ListPlan(**plan).model_dump(mode="json", exclude_none=True)
+    held = ListPlan(**plan, any_of=[condition]).model_dump(mode="json", exclude_none=True)
+
+    assert "any_of" not in without, "a plan without any_of dumps without the key"
+    assert held["any_of"][0]["any_of"] == ["a", "b"], "a plan holds its any-of conditions"
 
 
 def ids(*values: str) -> list[tuple[str, str]]:

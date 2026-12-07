@@ -91,9 +91,9 @@ slots:
     title: Total predicate
     description: The predicate that states the size of the whole listing.
     required: true
-  p_sort:
-    title: Sort predicate
-    description: The predicate a listing is ordered by; absent, the listing is ordered by IRI.
+  sort_value:
+    title: Sort value
+    description: The pattern that binds the sort value of an aggregate; absent, the listing is ordered by IRI.
   order:
     title: Order
     description: The ordering clause of a listing.
@@ -175,7 +175,7 @@ classes:
       - hidden
       - p_listed_in
       - p_total
-      - p_sort
+      - sort_value
       - order
       - limit
       - offset

@@ -193,6 +193,11 @@
          "@id": "rp:comments"
       },
       "id": "@id",
+      "any_of": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:planAnyOf"
+      },
       "datatype": {
          "@type": "@id",
          "@id": "rp:conditionDatatype"
@@ -582,10 +587,18 @@
          "@type": "@id",
          "@id": "rp:planSort"
       },
+      "sort_on_graph": {
+         "@id": "rp:planSortOnGraph"
+      },
       "summary_predicates": {
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:planSummary"
+      },
+      "summary_stamps": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:planSummaryStamps"
       },
       "planned_body": {
          "@id": "rp:plannedBody"

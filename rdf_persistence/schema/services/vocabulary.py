@@ -275,9 +275,9 @@ def listing_terms(  # noqa: PLR0913 - one keyword per varying field of the listi
     order: SparqlTerm,
     limit: SparqlTerm,
     offset: SparqlTerm,
-    sort: URIRef | None = None,
+    sort_value: SparqlTerm | None = None,
 ) -> ListingTerms:
-    """The terms of the listing query; ``sort`` is the predicate it is ordered by, none for the IRI."""
+    """The terms of the listing query; ``sort_value`` is the pattern that binds the sort value, none for the IRI."""
     return ListingTerms(
         registry=term(registry),
         p_kind=term(REGISTRY_KIND),
@@ -288,7 +288,7 @@ def listing_terms(  # noqa: PLR0913 - one keyword per varying field of the listi
         hidden=hidden,
         p_listed_in=term(LISTED_IN),
         p_total=term(TOTAL),
-        p_sort=term(sort) if sort is not None else None,
+        sort_value=sort_value,
         order=order,
         limit=limit,
         offset=offset,

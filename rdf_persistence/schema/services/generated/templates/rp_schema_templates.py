@@ -83,7 +83,7 @@ class ListingTerms(RegistryTerms):
     hidden: SparqlTerm = _Field(default=..., title="Hidden graphs", description="The list of graphs a listing leaves out.")
     p_listed_in: SparqlTerm = _Field(default=..., title="Listed-in predicate", description="The predicate that states the graph a listed subject was found in.")
     p_total: SparqlTerm = _Field(default=..., title="Total predicate", description="The predicate that states the size of the whole listing.")
-    p_sort: _Optional[SparqlTerm] = _Field(default=None, title="Sort predicate", description="The predicate a listing is ordered by; absent, the listing is ordered by IRI.")
+    sort_value: _Optional[SparqlTerm] = _Field(default=None, title="Sort value", description="The pattern that binds the sort value of an aggregate; absent, the listing is ordered by IRI.")
     order: SparqlTerm = _Field(default=..., title="Order", description="The ordering clause of a listing.")
     limit: SparqlTerm = _Field(default=..., title="Limit", description="The most aggregates the page can hold.")
     offset: SparqlTerm = _Field(default=..., title="Offset", description="The position of the page\u0027s first aggregate in the whole listing.")

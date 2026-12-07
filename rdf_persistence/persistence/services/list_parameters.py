@@ -12,13 +12,13 @@ from collections.abc import Callable, Iterable
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.list_request import CONTAINS, list_request
+from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_VALUES, list_request
 from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
 PARAMETERS = frozenset({ID, FIELDS, CURSOR})
 # The most distinct IRIs one listing asks for: 50 percent-encoded IRIs stay under h11's request line.
-MAX_IRIS = 50
+MAX_IRIS = MAX_VALUES
 
 
 def _absolute(value: str, expand_iri: Callable[[str], str]) -> str:

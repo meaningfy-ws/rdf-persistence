@@ -15,11 +15,11 @@
     },
     {
       "path": "rdf_persistence/model/technical/persistence/rp_persistence_services.yaml",
-      "sha256": "b06d4622a231200658a9f9f3002e25e57ab88230299b2d8b00e4fbb7de7ab832"
+      "sha256": "c9028a28f5d013b68e84d664aedccbb2dfa5b41b0403b6e3e60271299432270f"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
-      "sha256": "e71e2d5338fa79848e0878aa9dbd3f1ccecb1187e5fb1da7c316bea0d1ced55c"
+      "sha256": "00f9d3d51ce39056cb22932783f935c0e68cc8011ba820a14bd9290eb03c6634"
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
-      "sha256": "0be25071110ee96070798e425d9fc6e59b0a3d5a1309c2c80639c012caa7ff55"
+      "sha256": "8549ff139d4f7e2e58f347845ba8b2c1c3917371b80d4c9bb0b88754e079b670"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -549,19 +549,19 @@
     },
     {
       "path": "rdf_persistence/persistence/services/generated/context.jsonld",
-      "sha256": "24f66fc2effc183c6c4e1e1cec5724b4834e07770e7473db3cce6bd926d82db4"
+      "sha256": "d964caedaeced69e7e7cd02b81b2feff843cce1580c331f191cccec165807b60"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/openapi-components.json",
-      "sha256": "2b5259a542fb410a905006576aa0bf838dd80aa8af7ca7a5c3b39891dee110e2"
+      "sha256": "a1e7eff29dce6bab24d5822ffd7b93fbf12b6f8de5d8c72969e4853bc49d798e"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/rp_persistence_services.py",
-      "sha256": "9dc439415dc4f8e2766b9e5efc8e0074ba6ff9748520b1376a54ecd9bed8ebf7"
+      "sha256": "9b1956e3ec0a55fd598f22b6067fda759eb8d8e136aa8743cd8b1c57e9a41c27"
     },
     {
       "path": "rdf_persistence/persistence/services/generated/shapes.ttl",
-      "sha256": "2f62127bbb6202fb13e77e9933dfc6e2aaa6da3dd0b670e761a8d970cb092976"
+      "sha256": "87b4e020e9288ce6e7ffb6ffb7834d3014848300eb52f6712222256872d9acea"
     }
   ]
 }

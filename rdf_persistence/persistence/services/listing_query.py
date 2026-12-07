@@ -41,7 +41,7 @@ PAGE_BY_IRI = (
 PAGE_BY_SLOT = (
     "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
     + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    + " $sort_value }"
     # With no match the engine still answers one group with no root, which would join every graph.
     + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
 )
@@ -64,6 +64,13 @@ def _asked_roots(iris: list[str]) -> SparqlTerm:
     if not iris:
         return SparqlTerm("FILTER (?root != ?root)")
     return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
+
+
+def _slot_sort_value(predicate: str) -> SparqlTerm:
+    """The pattern that binds ``?value`` to the values of the slot ``predicate`` in the aggregate's graph."""
+    return fragment(
+        "OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }", p_sort=term(URIRef(predicate))
+    )
 
 
 def plan_terms(
@@ -89,7 +96,7 @@ def plan_terms(
         order=order_by(*keys),
         limit=count(plan.limit if limit is None else limit),
         offset=count(plan.offset if offset is None else offset),
-        sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
+        sort_value=_slot_sort_value(plan.sort_by) if plan.sort_by is not None else None,
     )
 
 
