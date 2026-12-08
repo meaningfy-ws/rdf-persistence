@@ -29,7 +29,7 @@ def test_the_built_page_answers_at_the_app_root_and_at_any_deep_path(
     answer = httpx.get(f"{ui_app.base_url}{path}")
 
     assert answer.status_code == 200, f"{path} answered {answer.status_code}"
-    assert "<h1" in answer.text, f"{path} did not answer the built page"
+    assert 'id="root"' in answer.text, f"{path} did not answer the built page"
 
 
 @pytest.mark.spec(none="tooling")

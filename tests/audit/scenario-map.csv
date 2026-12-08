@@ -2041,6 +2041,12 @@ tests/integration/ui/test_lane.py::test_an_image_without_alt_fails_the_accessibi
 tests/integration/ui/test_lane.py::test_the_built_page_answers_at_the_app_root_and_at_any_deep_path,none,,,,none,tooling; marker
 tests/integration/ui/test_lane.py::test_the_container_lane_selection_collects_nothing_of_this_folder,none,,,,none,tooling; marker
 tests/integration/ui/test_lane.py::test_the_toys_routes_answer_beside_the_page,none,,,,none,tooling; marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_created_with_a_sequel_picked_by_typing,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_edited_and_deleted,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_an_author_two_books_name_is_not_deleted,scenario,rp-react-layer,Screens show only what the caller may do,a referenced author is deleted,high,marker
+tests/integration/ui/test_s1_screens.py::test_each_registered_class_has_a_list,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_the_generic_pages_name_no_class_of_the_toy,none,,,,none,tooling; marker
+tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registered_classes,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
 tests/perf/store/test_batch_class_reads_cost.py::test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound,capability,rp-service-api,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_lookup_across_every_class_keeps_its_first_median,capability,rp-catalogue,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_search_across_every_class_keeps_its_first_median,scenario,rp-catalogue,Search meets its budget,a two-word search on the fixture,high,marker
