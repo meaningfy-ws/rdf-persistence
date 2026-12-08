@@ -70,6 +70,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **`ServiceKit.authorise_related(checked, iri, action)`**, async, beside `authorise`: it decides
   with the caller's relations to `iri`, so a role that holds only for an aggregate's assignees
   counts for an assignee. `authorise` stays synchronous and does not count such a role.
+- **A first React page, typed against the generated client** (`docs-client-side`, stage 2;
+  tutorial `tutorials/first-react-app.adoc`). The first-api example gains `web/`, a Vite and React
+  project that lists and adds books through `rp_client.ts`; `make check-example` gains the step
+  `web` (`npm ci`, `npm run gen`, `npm run typecheck`) for an example that holds `web/package.json`,
+  and the example jobs, at the PR and nightly at the pinned release, set up Node 22. The
+  typecheck catches a body field of the wrong type or a missing required one, not an unknown one.
+- **Which generated artefacts are code and which are data** (`docs-client-side`, stage 2;
+  explanation `architecture/generate-and-configure.adoc`): one row per file `rp-generate` or
+  `rp-openapi` writes, with its side, form, reader and the page that says how to change it.
 
 ### Changed
 - **Compact IRIs are expanded on write** (`model-extension`, stage 1; how-to

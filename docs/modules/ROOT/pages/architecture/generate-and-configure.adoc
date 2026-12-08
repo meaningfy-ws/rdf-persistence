@@ -29,7 +29,8 @@ nor in a W3C form.
 == Every artefact, with its side
 
 The side is `contract (code)` for what a compiler or type checker reads, and `behaviour (data)` for
-what generic code reads at start-up. A file that is neither, a record or documentation, says so.
+what generic code reads at start-up. A file that is neither says why: a record or documentation the
+toolkit keeps, or a draft you finish by hand.
 
 [cols="2,1,1,2,2,3",options="header"]
 |===
@@ -52,9 +53,9 @@ what generic code reads at start-up. A file that is neither, a record or documen
 |`rp_service.ts`
 |contract (code)
 |TypeScript types
-|`typescript` step, on the entry with `toolkit-typescript`
+|`typescript` step, on the entry with `toolkit-typescript`, or on the only entry that writes TypeScript
 |the TypeScript compiler
-|the entry key `toolkit-typescript`, not the schema; its classes come from the toolkit: xref:reference/typescript.adoc#rp-service[rp_service.ts]
+|which entry writes it, by the entry key `toolkit-typescript` (with one TypeScript entry, that entry); its classes come from the toolkit, not from your schema: xref:reference/typescript.adoc#rp-service[rp_service.ts]
 
 |`rp_client.ts`
 |contract (code)
@@ -68,7 +69,7 @@ what generic code reads at start-up. A file that is neither, a record or documen
 |TypeScript and TSX
 |`typescript` step, when the entry sets `react-layer`
 |the TypeScript compiler
-|the entry key `react-layer`, which needs `typescript-client`; the files do not vary with the schema: xref:reference/rp-generate.adoc[The rp-generate command]
+|the entry key `react-layer`, which needs `typescript-client`; the files do not vary with the schema: xref:reference/rp-generate.adoc#keys[The keys of a `[tool.rp-generate]` entry]
 
 |The OpenAPI document, for example `openapi.json`
 |contract (code), through the path types
@@ -125,6 +126,13 @@ what generic code reads at start-up. A file that is neither, a record or documen
 |`lock` step (`LOCK_STEP`)
 |the `lock check` step (`lock_problems`) of the next run
 |the schema `version:`, then a run; never by hand: xref:howto/migrate.adoc[Change a schema that has stored data]
+
+|`<from>+++__+++<to>.yaml`, a migration draft in the `migrations` folder, written when the schema `version:` changes and no file for that change exists
+|neither: a draft you finish by hand
+|YAML
+|`lock` step (`LOCK_STEP`, `_write_draft`)
+|the migration runner (`migrate_database`, `migrate_shared` and `migrate_tenants`), which loads it with `load_migration`
+|editing the draft, then committing it with the schema: xref:howto/migrate.adoc#change[What you do when the schema changes]
 
 |`rp-manifest.json`
 |neither: the hashes of the inputs and outputs

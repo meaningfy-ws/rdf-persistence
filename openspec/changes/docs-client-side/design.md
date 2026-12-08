@@ -144,8 +144,11 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
 - **DD-5 (stage 2, task 2.0, the lead, RISK-3).** Re-read against B7's archived D-2 to D-4
   (`archive/2026-12-07-typed-ts-client`), its shipped `howto/typescript-client.adoc`, and B10's
   "What B7 and B11 receive" table. One drift: `rp_client.ts` imports `Problem` from `./rp_service`,
-  which only `toolkit-typescript = true` writes, so D-4's `tag::typescript` region holds three keys:
-  `typescript`, `toolkit-typescript = true`, `typescript-client = true`. Consequences B7 ships and
+  so D-4's `tag::typescript` region holds three keys: `typescript`, `toolkit-typescript = true`,
+  `typescript-client = true`, as B7's how-to shows the entry. (Amended after M2: with one entry
+  that writes TypeScript, `rp_service.ts` is written without `toolkit-typescript` too,
+  `steps.py:262`, `extensions/typescript.py:549`; the key is redundant there and kept to match the
+  how-to.) Consequences B7 ships and
   D-4 did not spell out: `rp_client.ts` is imported by path (`index.ts` does not export it);
   `createRpClient`'s `token` is a function (`() => import.meta.env.VITE_RP_TOKEN`); relative imports
   carry the `.js` suffix and `tsconfig.json` uses `moduleResolution` `Bundler` (plus `jsx`
