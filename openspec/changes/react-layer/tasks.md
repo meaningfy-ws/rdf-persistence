@@ -536,18 +536,19 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
   in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
   freshness check; a fix belongs to the generator's check, outside this change.
-- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
+- [x] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
   done in 2.1; `sh:pattern` safety in 2.3; the `react-layer` and `rp_react` docs in task 3.7. Why:
   kept out of stage 1's fix pass.
-- [ ] Stage 2's review items under the floor (DD-7): the generated types instead of hand-written
+- [x] Stage 2's review items under the floor (DD-7): the generated types instead of hand-written
   ones and casts (L3 W6), `resources.tsx` split (L3 W4), shared helpers out of the components
-  (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6). Why:
-  kept out of stage 2's fix pass; the epic's full review or stage 3 takes them.
-- [ ] `make check-map CHANGE=react-layer`: 13 ADDED `rp-react-layer` scenarios no test names yet
+  (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6): all
+  paid in stage 3 (`ee2c3fa3e`, DD-11). Why: kept out of stage 2's fix pass.
+- [x] `make check-map CHANGE=react-layer`: 13 ADDED `rp-react-layer` scenarios no test names yet
   (at stage 2's close; the same before it, since stage 2 changed no spec). Name them at 3.8: the
   journeys by their pytest-bdd scenarios (D-12), and "a field added to the model" through
   `test_the_component_tests_pass` (TC-2.3-7). Why: the change's ADDED scenarios must each be named
-  before the archive.
+  before the archive. Done at 3.8: seven named by 3.2 to 3.5, five by marks on the component and
+  opt-in tests, "the ledger is complete" by `tests/unit/tooling/test_story_ledger.py`.
 - [ ] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
   (DD-8). Why: `test_replace_keeps_read_only.py` is traced to the nearest requirement only; the
   behaviour the layer relies on has no scenario of its own.

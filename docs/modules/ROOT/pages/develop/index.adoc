@@ -136,6 +136,9 @@ comes later.
 |`make test-generator` |951 (1 xfailed) |58 s (pytest 55.9 s), coverage 95.41 % |2026-11-18, generator-package stage 4
 |906 unit, 5 feature and 40 integration tests of `tests/generator/`, in parallel, slow tests and the `tsc` run included, no container started.
 
+|`make test-ui` |26 |60 s (pytest), after `build-web` |2026-12-08, react-layer stage 3
+|The six browser journeys and the lane's own tests of `tests/integration/ui/`, two workers, each with its own server and Chromium; an axe check on each page.
+
 |`make test-changed` (selection data) |3720 |6 min 38 s to 7 min 32 s on 4 workers, unqueued |2026-11-25, agent-test-control stage 1
 |A change to one function of `core` (`_string` of `core/domain/sparql.py`, which every SPARQL write uses) selected 36 % of the 10,235 seeded tests, the same on two runs; a leaf module selects far fewer. Without selection data the same change runs the whole fast lane.
 

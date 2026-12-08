@@ -540,6 +540,11 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     update, D-6, worked example 2) or drops the user's edits silently. Fix: an open edit form keeps
     the body and version it read until Reload, whatever the refresh brings; a component test that
     refetches the resource mid-edit, failing first.
+    A second path to C, found by the stage's full gate (2026-12-08, the C test red 2 of 6 runs):
+    the live refresh invalidates every `["rp"]` query, the behaviour files too; their reread built
+    new parsed forms, so the form's baseline changed and it reset. Fix: the behaviour query keeps
+    its parsed objects while the served files are the same (structural sharing on their text);
+    the C test waits for every refetch, so it fails every time without the fix.
   - **A file's content** is not offered by `ResourceDetail` (TC-3.3-1): the app adds a bespoke
     page (counted in the ledger); the layer's gap is an open issue in tasks.md.
   - **B's root cause and the owner's decision** (2026-12-08): the route gate
