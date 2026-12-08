@@ -119,6 +119,16 @@ Test-first: every code task names its red test and the reason; 1.5 and 2.3 are d
 | Makefile `test-client` (`:300`, `tests/integration/client -m client`), `typecheck-client` (`:270`), `test-containers` (`:342`, integration not client/ui, so `tests/integration/network/`) | held |
 | toy routes `/libraries/{t}/books/{aggregate_id}`, `/referrers`, `/libraries/{t}/scans`, `/libraries/restore` | held (golden `openapi.json`) |
 
+## Findings folded in (checked 2026-12-08)
+
+| Finding | Where it is now |
+|---|---|
+| 1 bare `tsc` and the fake | `design.md:99` (left out of the ES5 check), TC-2.1h |
+| 2 `""` as a folder | `design.md:47-50` (`_refuse_client_folder` first), error-matrix row `:181` |
+| 3 the `pkill -f` guard | `tasks.md:12` |
+| 4 `Content-Length` on a stream | error-matrix row `design.md:188`, TC-1.3e |
+| 5 byte budget | trimmed to 15 168 bytes; still 1.23 times MEDIUM's 12 288, not recorded as accepted |
+
 ## Owner's answers (2026-12-08)
 
 | Q | Answer | Re-score |
