@@ -39,7 +39,7 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from tests.scene import Scene
 from tests.toy_mcp import MCP_AGENT, READ_ONLY, mcp_scene, mcp_session
-from tests.toy_service import ADA, RITA, TENANT_BODY, principal_of
+from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of
 
 pytestmark = pytest.mark.spec(
     "rp-mcp-surface", "A refused MCP call carries REST's problem", confidence="medium"
@@ -259,18 +259,34 @@ def lookup_arguments(scene: Scene, **extra: object) -> dict[str, object]:
 
 
 @READ_TOOLS
-@pytest.mark.parametrize(
-    "extra",
-    [{"class_names": ["Book"]}, {}, {"limit": 50}, {"limit": 100}],
-    ids=["one class", "all classes", "at max_page", "over max_page, capped"],
-)
-async def test_a_lookup_finds_the_book_and_caps_its_limit(extra: dict[str, object]) -> None:
-    """TC-2.3-1: ``limit`` absent is ``max_page``, over it is ``max_page``, never a refusal."""
+async def test_a_lookup_finds_the_book_in_the_class_named() -> None:  # TC-2.3-1
     async with mcp_scene(CEILINGS) as scene:
+        extra = {"class_names": ["Book"]}
         result = await call_tool(scene, "lookup", lookup_arguments(scene, **extra))
         assert result.is_error is False, "an answer, not a tool error"
         page = LookupPage.model_validate(result.structured_content)
         assert [item.iri for item in page.items] == [scene.book_iri], "b1, found by its label"
+
+
+@READ_TOOLS
+@pytest.mark.parametrize(
+    "extra", [{}, {"limit": 100}], ids=["limit absent", "over max_page, capped"]
+)
+async def test_a_lookup_page_holds_at_most_max_page(extra: dict[str, object]) -> None:  # TC-2.3-1
+    """``limit`` absent is ``max_page``, over it is ``max_page``, never a refusal (D-5)."""
+    async with mcp_scene(CEILINGS) as scene:
+        kit = scene.service.kit
+        kit.toolkit.mcp.max_page = 2
+        for label in ("Dune II", "Dune III"):  # with the scene's "Dune": three matches, two fit
+            made = await scene.http.post(
+                f"{scene.tenant}/books",
+                json={**DUNE_BODY, "label": label},
+                headers=scene.headers(ADA),
+            )
+            assert made.status_code == 201, made.text
+        arguments = LookupArguments.model_validate(lookup_arguments(scene, **extra))
+        page = await lookup(kit, caller(ADA), arguments)
+        assert len(page.items) == 2, "max_page items of the three that match"
 
 
 @READ_TOOLS

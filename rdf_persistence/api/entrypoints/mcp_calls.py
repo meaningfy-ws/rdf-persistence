@@ -14,10 +14,10 @@ from typing import Protocol, cast
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
-from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
@@ -54,13 +54,8 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
 )
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.catalogue import CataloguePage
-from rdf_persistence.persistence.services.cursor import cursor_page
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
-    ListPlan,
-    ListProjection,
     Page,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
@@ -171,14 +166,7 @@ async def list_aggregates(
     hidden = kit.policy.visible_graphs(caller, access).hidden or []
     plan = kit.listings.plan(cls, asked, hidden, expand_iri=kit.documents.expand_iri)
 
-    async def read(body: ListPlan) -> CataloguePage:
-        async with kit.checked_session(caller, access) as session:
-            return await session.catalogue.page(body)
-
-    async def items(answer: CataloguePage) -> list[object]:
-        return [await _rendered(kit, cls, *item) for item in answer.items]
-
-    page = await cursor_page(plan.replaced(projection=ListProjection.BODY), None, read, items)
+    page = await DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)
     return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
 
 
@@ -218,13 +206,6 @@ def _query_params(kit: ServiceKit, arguments: ListArguments) -> list[tuple[str, 
     if refused := sorted({name for name, _ in params} & _NOT_IN_QUERY):
         raise BadQuery(f"query does not take {', '.join(refused)}")
     return [*params, (LIMIT, str(limit)), (OFFSET, str(arguments.offset or 0))]
-
-
-async def _rendered(kit: ServiceKit, cls: ClassDefinition, root: URIRef, graph: Graph) -> object:
-    """The JSON document of one item of a page, in the class its own types name (``DocumentApi._item``)."""
-    documents = kit.documents
-    served = documents.rendered_class(map(str, graph.objects(root, RDF.type)), cls)
-    return json.loads(await documents.render(graph, graph_iri(root), served, JSON))
 
 
 # ``Call`` takes any arguments model; each call here takes its own, which the server builds from the

@@ -103,7 +103,7 @@ TOOLS: tuple[ToolRow, ...] = (
         READ,
         LookupArguments,
         LookupPage,
-        "Find aggregates in a tenant by text in their labels, optionally limited to some classes.",
+        "Find aggregates in a tenant by text: an exact IRI, or text contained in their labels and the slots marked for lookup, optionally limited to some classes.",
     ),
 )
 
