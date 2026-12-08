@@ -79,6 +79,7 @@ minor findings in without a re-run (R-0005).
    async; moves `tests/loopback.py`, the shared server, rather than
    `tests/integration/client/loopback.py`). Both are stated decidably with options and a
    recommendation; the owner must confirm before stage 1 (Q-2) and stage 2 (Q-3) start.
+   **Answered** (owner, 2026-12-08): (a) for both; the EPIC's DEC-2 and DEC-5 record it.
 
 No consumer names in design, tasks or deltas ("Next.js" appears only in the EPIC's Why). Scope stays
 inside the EPIC; Q-2 (a) and Q-3 (a) cut, not add (R-0021). Manifest guard is marked on 1.1 to 1.4
@@ -117,3 +118,17 @@ Test-first: every code task names its red test and the reason; 1.5 and 2.3 are d
 | RISK-2: openapi-fetch 0.17.0 passes unknown init keys to `Request` | held (`dist/index.mjs:70-76`, `...init`); an `onRequest` throw propagates (`:99-119`, outside the `try`) |
 | Makefile `test-client` (`:300`, `tests/integration/client -m client`), `typecheck-client` (`:270`), `test-containers` (`:342`, integration not client/ui, so `tests/integration/network/`) | held |
 | toy routes `/libraries/{t}/books/{aggregate_id}`, `/referrers`, `/libraries/{t}/scans`, `/libraries/restore` | held (golden `openapi.json`) |
+
+## Owner's answers (2026-12-08)
+
+| Q | Answer | Re-score |
+|---|---|---|
+| Q-1 The folder | answered: (a), as planned | none: no task changes |
+| Q-2 What streams | answered: (a), as planned; DEC-2 narrowed in the EPIC | none: no task changes |
+| Q-3 The launcher | answered: (a), as planned; DEC-5 overruled in the EPIC | none: no task changes |
+| Q-4 Non-throwing `versionOf` | answered: (a), as planned | none: no task changes |
+| Q-5 `fetch` | answered: (a), as planned | none: no task changes |
+| Q-6 `requireToken`'s refusal | answered: (a), as planned | none: no task changes |
+| Q-7 A call without an answer | answered: (a), as planned | none: no task changes |
+
+Every answer is the recommendation the PLAN was scored on, so the Run 1 score stands.

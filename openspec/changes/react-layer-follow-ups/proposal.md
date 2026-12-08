@@ -5,8 +5,9 @@
 # EPIC: The React layer's follow-ups, so app pages stop working around it
 
 > Shaped 2026-12-08 by the shaping lead from #1008, #1009, #1011, #1012, #1015, #1017, #1018 and
-> #1022 (`README.md` W10-5). Every DEC is the lead's choice, open to the owner's overrule at the
-> PLAN's sign-off. Not planned: the PLAN is derived in its own session.
+> #1022 (`README.md` W10-5). Every DEC was the lead's choice, open to the owner's overrule; the
+> owner confirmed all nine and answered Q-1 to Q-6 on their recommendations (2026-12-08). Not
+> planned: the PLAN is derived in its own session.
 
 **Golden-thread parent:** `rp-react-layer` (the layer at v0.40.0, from the archived `react-layer`
 change), reading the routes of `rp-service-api`, `rp-discussion` and `rp-workflow`.
@@ -64,6 +65,7 @@ tests that pin the templates, and `reference/react-layer.adoc` and `howto/react-
   CHANGELOG says so. The fixture app's second clients and copied key move to the hook and helper.
   - Reason: one client and one token; the key shape becomes the layer's to change.
   - Rejected: keys public beside the helper (two ways to refresh, and the shape frozen).
+  - Owner, 2026-12-08, Q-1 (a).
 - **DEC-3 (#1015): each write refreshes what it can change,** built on DEC-2's helper.
   - Comment: the member and its thread. Move: the member, its history and the class's lists (lists
     filter by state). Create and replace: the class's lists and the member.
@@ -75,10 +77,12 @@ tests that pin the templates, and `reference/react-layer.adoc` and `howto/react-
   - Where it holds: for the write itself, and on pages without live refresh. On a page that runs
     `useLiveRefresh`, the write's own event still refetches every read but the behaviour files
     (`live.ts:42-48`); live refresh is unchanged here (Q-6).
+  - Owner, 2026-12-08, Q-5 (a) and Q-6 (a): narrowing live refresh is a later EPIC.
 - **DEC-4 (#1017): reconnect with a growing delay.** Start 2 s, doubling, ceiling 60 s, no attempt
   cap while the page is open; status `connecting` between tries; a 401 still ends it. The reads are
   refreshed once only after a reconnect that followed a failure, never after the routine close at
-  `max_lifetime_seconds` (300 s), which already resumes by `Last-Event-ID`.
+  `max_lifetime_seconds` (300 s), which already resumes by `Last-Event-ID`. Owner, 2026-12-08,
+  Q-3 (a).
 - **DEC-5 (#1018): one `Refusal` component** (the refusal, an optional `onReload`). Each caller
   keeps its own reload: the form keeps its `epoch` reset. The Discussion composer's refusal joins
   it without Reload. The existing conflict tests pass unchanged.
@@ -87,11 +91,12 @@ tests that pin the templates, and `reference/react-layer.adoc` and `howto/react-
   slot `workflow_status` (`ADMS:status`), a toolkit slot, not a consumer term.
   - Considered: the classes that have a workflow in the behaviour files. It needs no slot name, but
     a class with a workflow may still show other IRI fields, and the field is still to be found.
+  - Owner, 2026-12-08, Q-4 (a).
 - **DEC-7 (#1009): labels from reads that exist.** After an in-use refusal the delete dialog reads
   `GET …/referrers?with=label` (served and tested), falling back to class and id; `ResourceRoutes`
   gains an optional `referrers` template. The 409 stays as it is. The detail's reference button
   shows the target's label by reading the target through the layer's member hook (cache shared),
-  falling back to the id.
+  falling back to the id. Owner, 2026-12-08, Q-2 (a).
 - **DEC-8 (#1011): download a file through the provider's client.** `ResourceRoutes` gains an
   optional `content` template; the app, which writes `ResourceRoutes` through `defineResources`,
   leaves `content` out for a class whose file routes the deployment declines
@@ -135,6 +140,9 @@ tests that pin the templates, and `reference/react-layer.adoc` and `howto/react-
 - The layer's bugs (#1019, #1023, #1016), the tutorial (#1020) and #1006 are placed elsewhere.
 
 ## Open questions (for the owner, one round)
+
+All answered by the owner, 2026-12-08: (a) for each, as recommended. DEC-5, DEC-8 and DEC-9 were
+confirmed with them.
 
 - **Q-1: the query keys' status (DEC-2).** (a) internal behind the helper; (b) public beside it.
   Recommended (a): one supported way to refresh, and the layer stays free to change the shape.

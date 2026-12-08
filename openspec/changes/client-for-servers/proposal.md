@@ -42,6 +42,8 @@ route handlers) and tests it with hand-written fakes. So it:
   folder, as other entries' modules do. `react-layer` follows the client's folder.
 - **DEC-2 (#983): streamed uploads.** `upload` and `bytesBody` also accept a `ReadableStream` with
   its media type and length, sent with `duplex: "half"`. A `Blob` keeps working.
+  - Narrowed (owner, 2026-12-08, design Q-2): only `bytesBody` streams; `upload` keeps `Blob`, and
+    a multipart body passes through `bytesBody` as a raw stream.
 - **DEC-3 (#984): server options on `createRpClient`.**
   - `fetch` is injectable (for `cache: "no-store"`).
   - `networkErrorsAs: "api-error"` maps a network failure to an `ApiError` with status 503.
@@ -59,6 +61,8 @@ route handlers) and tests it with hand-written fakes. So it:
 - **DEC-5 (#986): a loopback launcher in the testkit.** `rdf_persistence.testkit.serve_on_loopback(app)`
   is an async context manager. It moves `tests/integration/client/loopback.py` into the testkit, and
   uvicorn comes from the `testkit` extra.
+  - Overruled (owner, 2026-12-08, design Q-3): a sync context manager over a `build` factory,
+    moving the shared `tests/loopback.py`; both callers are sync fixtures.
 
 ## Rabbit-holes
 

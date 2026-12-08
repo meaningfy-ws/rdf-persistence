@@ -225,8 +225,8 @@ R-0002's questions from this change's context.
 
 ## Open questions
 
-Each planned on its recommendation ("assumed, owner to confirm"); todos in
-[tasks.md#open-issues](tasks.md#open-issues).
+All answered by the owner, 2026-12-08: (a) for each, the recommendation the PLAN was built on, so
+no task changes. Q-2 narrows DEC-2 and Q-3 overrules DEC-5's async launcher; the EPIC records both.
 
 - **Q-1 (DEC-1) The folder.** (a) Relative to the `pyproject.toml` folder like `typescript`;
   `rp_react/` follows the client; `rp_service` path from the entry's own folder. (b) A separate key
@@ -240,7 +240,7 @@ Each planned on its recommendation ("assumed, owner to confirm"); todos in
 - **Q-4 (DEC-3) Non-throwing `versionOf`.** (a) `maybeVersionOf`. (b) `versionOf(r, { optional:
   true })`. **Rec (a)**: one name, one return type. D-5.
 - **Q-5 (DEC-3) `fetch`.** Already injectable (template `:12`, `:20`). (a) Document only. (b) A
-  `cache` option. **Rec (a)**. D-5, D-8.
+  `cache` option. **Rec (a)**: an injected `fetch` already sets it. D-5, D-8.
 - **Q-6 (DEC-3) `requireToken`'s refusal.** (a) `ApiError` 401. (b) A plain `Error`. **Rec (a)**:
   one `catch`. D-5.
 - **Q-7 (DEC-4) A call without an answer.** (a) Throw, call recorded. (b) Answer 501. **Rec (a)**:
