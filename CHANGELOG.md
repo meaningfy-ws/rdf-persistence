@@ -116,6 +116,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   aggregate level is accepted as before. `AccessRules` and `AccessPolicy` gain `grantable(role)`.
   **Behaviour change:** a caller that posted with a system-level role as audience is now refused;
   comments stored earlier keep their audience.
+- **The dump-restore how-to points at the routes** (#981; `howto/dump-restore.adoc#routing`). § 2
+  said the toolkit has no HTTP route for a dump or a restore; it now names the `tenant-dump`
+  routes and keeps the Python calls for a consumer that declines the family.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
