@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _How does a front end or another system call the service?_
 
@@ -193,7 +193,7 @@ derives (`rp_derived`, xref:howto/model.adoc#derived-slots[Slots a write transfo
 are optional, and the slots the toolkit fills (`toolkit_filled`) are left out; a class outside the schema folder of the service keeps its own component. The answers
 of create, replace and read stay the class.
 
-*Bodies are strict.* A key that is not a slot of its class, an `internal` slot, or a subject that is
+*Bodies are strict.* A key that is not a slot of its class, an `internal` slot, a slot the toolkit fills, or a subject that is
 not the root or one of its owned parts answers 422. A body over `max_body_bytes` (1 MiB by default)
 or holding more than `max_document_nodes` objects and list values (10 000 by default) answers 413.
 The full list is in xref:architecture/api.adoc#serving[Bodies are strict].
@@ -353,7 +353,8 @@ Every error answers `application/problem+json` (RFC 9457):
 
 The `type` is `{base}problems/<slug>`, and its title is fixed. Only 400, 406, 413, 415, 422 and
 428 carry a `detail`, which says what to fix; a refusal (401, 403, 404, 409) or an outage or fault
-(5xx) carries none. A path or a method the service does not have is a problem too (404
+(5xx) carries none, but for the 409s `refused` and `prefix-taken`, whose `detail` is the rule's
+message or names what the caller sent. A path or a method the service does not have is a problem too (404
 `not-found`, 405 `method-not-allowed` with `Allow`).
 
 include::partial$reference/problem-types.adoc[]

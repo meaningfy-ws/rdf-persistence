@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 

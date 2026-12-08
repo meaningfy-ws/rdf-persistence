@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
