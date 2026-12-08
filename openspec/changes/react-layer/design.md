@@ -573,3 +573,12 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     only on a `comment_required` edge (DD-6), so TC-3.5-1's "accepts with the comment `fine`" has
     no screen. Fix: every move offers a comment box, required only on a `comment_required` edge;
     DD-6's "a move asks a comment only on a `comment_required` edge" is narrowed to "requires".
+- **DD-13 The stage close's full gate** (lead, 2026-12-08). Task 3.0's toy change (DD-9) left 34
+  tests with the old roles and edges (two generator, 32 unit), unseen since builders run only their
+  own files (P-0049); updated to DD-9's model. One case was a defect, not a stale test: the 201 of
+  `POST …/comments` answers the comment with `created` and `creator`, which the generated
+  `Comment` schema hides as bookkeeping (`components.py` `_hidden_properties`) and closes with
+  `additionalProperties: false`; no toy role could comment before DD-9, so no contract test
+  reached it. The owner chose (2026-12-08) to list them in the schema: the served answer stays,
+  and the contract says what it carries (read-only, not required). GitNexus rates
+  `_hidden_properties` LOW.
