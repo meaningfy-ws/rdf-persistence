@@ -141,6 +141,20 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   to what D-2 already set and the code does: a failure names its row or page, and a failure about a
   change names the change. Rule 0 names the row (`page <n>`), rule 3 the page and both sections;
   rules 1 and 2 name page and change. The four scenarios, signed off in 0.2, are unchanged.
+- **DD-5 (stage 2, task 2.0, the lead, RISK-3).** Re-read against B7's archived D-2 to D-4
+  (`archive/2026-12-07-typed-ts-client`), its shipped `howto/typescript-client.adoc`, and B10's
+  "What B7 and B11 receive" table. One drift: `rp_client.ts` imports `Problem` from `./rp_service`,
+  which only `toolkit-typescript = true` writes, so D-4's `tag::typescript` region holds three keys:
+  `typescript`, `toolkit-typescript = true`, `typescript-client = true`. Consequences B7 ships and
+  D-4 did not spell out: `rp_client.ts` is imported by path (`index.ts` does not export it);
+  `createRpClient`'s `token` is a function (`() => import.meta.env.VITE_RP_TOKEN`); relative imports
+  carry the `.js` suffix and `tsconfig.json` uses `moduleResolution` `Bundler` (plus `jsx`
+  `react-jsx` and `src/**/*.tsx` for the React files). No drift: `createRpClient`, `pages`,
+  `orThrow` as D-4 names them; pins `openapi-fetch` 0.17.0, `openapi-typescript` 7.13.0,
+  `typescript` 5.9.3 (`tests/client/package.json`); `rp-openapi <module>:<attribute> --out <file>`,
+  and `app.py` builds over fakes, so `app:app` imports without stores. D-6's rows match B10's table
+  (shapes with form hints, `<root>.roles.yaml`, `workflows/<name>.workflow.yaml`, context and
+  frames, TypeScript types) plus B7's `rp_client.ts` and the OpenAPI document.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
