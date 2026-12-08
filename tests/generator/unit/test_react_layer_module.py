@@ -81,9 +81,11 @@ def test_the_layer_folder_holds_one_headed_file_per_template(tmp_path: Path) -> 
     assert sorted(layer) == templates, "one file per template file, by plain name"
     for name, text in layer.items():
         lines = text.splitlines()
-        at = 1 if name.endswith(".tsx") and lines[0] == '"use client";' else 0
+        at = 1 if lines[0] == '"use client";' else 0
         assert lines[at] == HEADER, f"{name} starts with the header line (after use client)"
-    assert 'export * from "./shapes";' in layer["index.ts"], "the layer's index exports the reader"
+    assert 'export { ShapeError, readShapes } from "./shapes";' in layer["index.ts"], (
+        "the layer's index exports the reader"
+    )
 
 
 def test_the_pins_name_the_five_packages_with_a_version() -> None:  # TC-1.2-1 (pins)
