@@ -2047,6 +2047,13 @@ tests/integration/ui/test_s1_screens.py::test_an_author_two_books_name_is_not_de
 tests/integration/ui/test_s1_screens.py::test_each_registered_class_has_a_list,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
 tests/integration/ui/test_s1_screens.py::test_the_generic_pages_name_no_class_of_the_toy,none,,,,none,tooling; marker
 tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registered_classes,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s2_submit.py::test_a_book_with_no_label_is_refused,scenario,rp-react-layer,Forms keep the service's rules,a required value is missing,high,marker
+tests/integration/ui/test_s2_submit.py::test_a_scan_of_a_new_book_is_uploaded,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s2_submit.py::test_two_pages_edit_one_book,scenario,rp-react-layer,Forms keep the service's rules,Outline of the answers a save may get,high,marker
+tests/integration/ui/test_s5_live.py::test_the_reviewer_accepts_a_book_the_librarian_has_open,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s6_history.py::test_an_administrator_exports_the_library,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s6_history.py::test_books_are_found_by_a_word_of_their_label,scenario,rp-react-layer,"Lists page, filter and open through the service",a filtered second page,high,marker
+tests/integration/ui/test_s6_history.py::test_the_history_lists_both_moves_oldest_first,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/perf/store/test_batch_class_reads_cost.py::test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound,capability,rp-service-api,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_lookup_across_every_class_keeps_its_first_median,capability,rp-catalogue,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_search_across_every_class_keeps_its_first_median,scenario,rp-catalogue,Search meets its budget,a two-word search on the fixture,high,marker
@@ -2367,6 +2374,9 @@ tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_deleting_tenant_is_left_alone,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_leaves_the_grants_and_the_kit_answers_their_version,scenario,rp-workflow,Losing read access releases an assignment,the store goes away during the release,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_still_answers_200_with_the_new_grants,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
