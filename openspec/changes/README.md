@@ -353,12 +353,29 @@ PLAN's sign-off.
 | W9-3 | `collaboration-for-clients` | MEDIUM (2 stages) | #976, #978, #979; #950 split (DEC-5: item 1 done by #972, item 3 to `mcp-surface` s3, item 2 stays) | after `fine-grained-access` s2 | planned 2026-12-08, gated 8.2 → 9.1, pass (fresh reviewers); Q-1 to Q-4 answered (a), scenarios signed off; waits for #994 |
 | W9-4 | `client-for-servers` | MEDIUM (2 stages) | #982, #983, #984, #985, #986 | after W9-1 (same template) | shaped |
 | W9-5 | `file-routes-per-class` | LARGE (3 stages) | #980, #753, #947, #948 | independent; rebases on `split-the-themes` if that goes first | shaped |
-| W9-6 | `search-in-list-screens` | SMALL (1 stage) | #992, #880 | after `listing-queries` s2 | shaped |
+| W9-6 | `search-in-list-screens` | SMALL (1 stage) | #992, #880 | after `listing-queries` s2 | planned 2026-12-08, gated 8.6 → 9.33, pass (fresh reviewer); Q-1 answered by the owner (2026-12-08): an unusable `q` is `400 bad-query`, like every listing filter (was 422) |
 | W9-7 | `delete-with-referenced` | SMALL (1 stage) | #967 | after the #932 fix session | shaped |
 
 Already placed and unchanged: #932 with the hidden count (fix session after #933/#938), #963
 (after `listing-queries` s2), #966 and #945 (draft PR #975), #969 and #971 (the test and perf
 pool), and #771 (`listing-queries` s2).
+
+### The tenth wave (placed 2026-12-08)
+
+The issues filed against the React layer and the tooling while the ninth wave was planned. The
+owner placed them on 2026-12-08: the bugs go to fix sessions, outside any EPIC; the layer's
+features are shaped now into one change and delivered after `collaboration-for-clients`. Each DEC
+of that change is the lead's choice, open to the owner's overrule at its PLAN's sign-off.
+
+| # | Home | Appetite | Issues | Position | State |
+|---|---|---|---|---|---|
+| W10-1 | fix session "React layer fixes" | outside an EPIC | #1019, #1023, #1016 | now | running |
+| W10-2 | fix session "tooling fixes" | outside an EPIC | #1007, #1013 | now | running |
+| W10-3 | the #933/#938/#991 fixes PR (W9-2) | outside an EPIC | #1024 | with that PR | joined |
+| W10-4 | fix session "relations reader" | outside an EPIC | #1021, #1014, #1010 | after `collaboration-for-clients` s1: they touch `CallerGuard` and the relations code it edits first | not started |
+| W10-5 | `react-layer-follow-ups` | MEDIUM (2 stages) | #1008, #1009, #1011, #1012, #1015, #1017, #1018, #1022 | after `collaboration-for-clients` (its s2 after that change's s2: #1008 needs the thread's authors and roles) | shaped 2026-12-08, read cold by a fresh reviewer, its findings folded in; Q-1 to Q-6 open for the owner |
+| W10-6 | the first React tutorial ends on the layer | outside an EPIC | #1020 | after `docs-client-side` s2 | not started |
+| W10-7 | deferred pool | – | #1006 (a structured list of refused fields in a 422) | an API contract change, shaped when a consumer asks | deferred |
 
 ### Why this order
 
