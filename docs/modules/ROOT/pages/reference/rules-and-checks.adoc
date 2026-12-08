@@ -56,11 +56,19 @@ aggregate template mints for its own tenant
 |An IRI of another tenant, or not an aggregate IRI (`InvalidIri`)
 |422
 
-|*IRI policy: what a body refers to.* On create and replace, every value of a slot whose range is an
-aggregate class of the tenant databases (or the tenant root) is an aggregate IRI of the same tenant; a
-reference to an application aggregate is not checked (xref:howto/application-data.adoc#references[references])
-|Create, replace and the transaction routes (`Documents.parse`)
-|A value naming another tenant's aggregate, or no aggregate (`InvalidBody`, naming the slot)
+|*IRI policy: what a body refers to.* On create, replace and the transaction routes, every value of a
+slot whose range is an aggregate class of the tenant databases is an aggregate IRI of the same tenant,
+stored as an aggregate of the slot's class or a derived one, or written by the same commit (in any
+order; one the commit removes does not count). One batched read serves all the distinct values of a
+body or a batch, inside the transaction. A slot ranging over the tenant root takes the tenant root's
+IRI only (no read). A reference to an application aggregate is not checked
+(xref:howto/application-data.adoc#references[references])
+|Create, replace and the transaction routes (`Documents.parse`; `api/services/reference_check.py`;
+the classes as the commit leaves them, `persistence/services/commit_types.py`)
+|A value naming another tenant's aggregate, no stored aggregate, an aggregate of another class, one
+the caller may not read, or the access record's IRI in a tenant-root slot (`InvalidBody`, naming the
+slot, the same detail for the first four so that no answer tells whether the aggregate exists); a
+dependent part whose whole is missing is one of these
 |422
 
 |*IRI policy: what the service mints.* New tenants, aggregates, parts and loaded graphs get IRIs

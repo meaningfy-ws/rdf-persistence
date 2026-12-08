@@ -603,7 +603,8 @@ What to expect:
 * *The guarantee has a limit.* The check and the delete are one atomic update request, so no
   referrer can commit between them: if no aggregate refers to the author then, it is deleted.
   What is not blocked is a referrer written after the delete, which names an author that is
-  gone. The toolkit checks nowhere that a referenced aggregate exists, so that reference dangles.
+  gone, so that reference dangles. A session does not check that a referenced aggregate exists; a
+write body over HTTP does, at the write (reference/rules-and-checks.adoc).
 
 [#transaction-batches]
 === Save more than 500 aggregates
@@ -724,8 +725,10 @@ slip through.
 
 * *The whole must exist.* A part whose pointer names an `Audit` that is not stored, is not of a
   class that can be the whole, or is not an aggregate IRI of the tenant, is refused with
-  `NotFound` naming the whole (404 over HTTP), and nothing is sent. This also holds when the whole
-  is deleted between your read and your write: the answer is the same `NotFound`, and retrying
+  `NotFound` naming the whole, and nothing is sent. Over HTTP the whole is a value of the body, so
+  the same fault answers 422 `invalid-body` naming the pointer slot (the same detail whether the
+  whole is missing, of another class or unreadable), not 404. This also holds when the whole
+  is deleted between your read and your write: the answer is the same, and retrying
   cannot succeed.
 * *The whole may come in the same commit.* A unit of work that adds an `Audit` and its
   `AuditResult` together is accepted, in either order of `add`.
