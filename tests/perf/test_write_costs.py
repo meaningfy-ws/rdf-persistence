@@ -14,9 +14,9 @@ from dataclasses import dataclass, field
 import httpx
 import pytest
 
-from rdf_persistence.api.services import documents
 from rdf_persistence.core.domain import sparql_parsing
 from rdf_persistence.persistence.services import jsonld
+from rdf_persistence.schema.services import shacl
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService
 
 pytestmark = pytest.mark.spec(none="design decision D-6")
@@ -44,11 +44,17 @@ class Spy:
     """The summed time of the SHACL validation calls (they may run in worker threads)."""
 
     seconds: float = 0.0
+    calls: int = 0
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
     def add(self, seconds: float) -> None:
         with self._guard:
             self.seconds += seconds
+            self.calls += 1
+
+    def reset(self) -> None:
+        with self._guard:
+            self.seconds, self.calls = 0.0, 0
 
 
 @dataclass
@@ -122,7 +128,7 @@ def timing_locks(monkeypatch: pytest.MonkeyPatch) -> dict[str, TimingLock]:
 @pytest.fixture
 def validate_spy(monkeypatch: pytest.MonkeyPatch) -> Spy:
     spy = Spy()
-    real = documents.validate_warm
+    real = shacl.validate_warm
 
     def timed(*args, **kwargs):
         started = time.perf_counter()
@@ -131,7 +137,8 @@ def validate_spy(monkeypatch: pytest.MonkeyPatch) -> Spy:
         finally:
             spy.add(time.perf_counter() - started)
 
-    monkeypatch.setattr(documents, "validate_warm", timed)
+    # _validate_on_a_copy looks validate_warm up in shacl's globals on each call (#838 moved it there)
+    monkeypatch.setattr(shacl, "validate_warm", timed)
     return spy
 
 
@@ -162,7 +169,7 @@ async def test_the_shacl_share_of_a_book_write(toy: ToyService, validate_spy: Sp
             validated, requests = [], []
             status = 201
             for _ in range(RUNS if size <= RULE_SIZE else 1):  # 1,000 chapters take minutes
-                validate_spy.seconds = 0.0
+                validate_spy.reset()
                 started = time.perf_counter()
                 answer = await client.post(f"{path}/books", json=body, headers=headers)
                 requests.append(time.perf_counter() - started)
@@ -170,6 +177,7 @@ async def test_the_shacl_share_of_a_book_write(toy: ToyService, validate_spy: Sp
                 status = answer.status_code
                 if status != 201:
                     break
+                assert validate_spy.calls >= 1, f"size={size}: the spy timed no validation"
             if status != 201:
                 print(f"size={size} refused status={status}")
                 shares[size] = None

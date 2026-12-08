@@ -67,9 +67,7 @@ def test_the_old_name_warns_and_re_exports_the_new_module(
 @pytest.mark.parametrize(
     ("name", "args"),
     [
-        # Quarantined: the worker count follows machine load, so two runs can print
-        # different numbers. https://github.com/meaningfy-ws/rdf-persistence/issues/945
-        pytest.param("run_queue", ["--workers"], marks=pytest.mark.quarantine),
+        ("run_queue", ["--workers"]),
         ("selection_data", ["check"]),
         ("changed_tests", []),
     ],
@@ -90,7 +88,12 @@ def test_the_old_name_run_by_name_behaves_as_the_new_one(
     old, new = run(f"{OLD}.{name}"), run(f"{NEW}.{name}")
 
     assert old.returncode == new.returncode, f"the same exit code: {old.stderr}"
-    assert old.stdout == new.stdout, "the same output"
+    if name == "run_queue":
+        # the count follows the memory free at each run (/proc/meminfo), so two runs may differ (#945)
+        assert old.stdout.strip().isdigit(), f"the old name prints a count: {old.stdout!r}"
+        assert new.stdout.strip().isdigit(), f"the new name prints a count: {new.stdout!r}"
+    else:
+        assert old.stdout == new.stdout, "the same output"
     assert "FutureWarning" in old.stderr, f"the warning is on stderr: {old.stderr!r}"
     assert "FutureWarning" not in new.stderr, "the new path does not warn"
 
