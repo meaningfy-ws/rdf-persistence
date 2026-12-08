@@ -270,6 +270,17 @@ DOCUMENT_API_FACE = {
         "async method",
         (*_REQUEST_CALLER, ("access", P, REQ), ("rp_path", P, REQ)),
     ),
+    "json_page": (
+        "async method",
+        (
+            SELF,
+            ("caller", P, REQ),
+            ("access", P, REQ),
+            ("plan", P, REQ),
+            ("cursor", P, REQ),
+            ("media_type", P, REQ),
+        ),
+    ),
     "listing": ("async method", (*_REQUEST_CALLER, ("access", P, REQ))),
     "members": ("async method", (*_REQUEST_CALLER, ("checked", P, REQ))),
     "read": ("async method", (*_REQUEST_CALLER, ("access", P, REQ), ("iri", P, REQ))),
