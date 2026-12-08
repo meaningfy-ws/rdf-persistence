@@ -88,7 +88,8 @@ checked against B7's `paths` at compile time), the path parameters and the rende
 `useBehaviour`, `useResourceList`, `useResource` (body, version, allowed actions, held roles), and
 mutations that invalidate the class's queries. Path templates are filled from `params` and the id;
 an item's id is the last segment of its `id` IRI. The layer sends no HTTP of its own but the three
-public reads and the event stream.
+public reads and the event stream. A listing filter is sent once per key (DD-5: the service reads a
+repeated filter as any of its values; the layer does not repeat one).
 
 ### D-5
 
@@ -117,13 +118,15 @@ exported).
 
 **The detail and the delete** (task 2.5). Fields by group, viewers honoured; Edit and Delete shown by
 `Allowed-Actions`; a delete refused as in use lists the referrers (each opening its detail) and
-counts the more and hidden ones.
+counts the more and hidden ones. A referrer the service could not locate has no `referrer_id`: it
+shows its IRI as text, with no button (DD-5).
 
 ### D-9
 
 **The panels** (task 2.6). `Transitions`: moves out of the current state whose roles meet
 `Held-Roles`, a comment where required, the move history; no buttons when `moves_served` is false.
-`Discussion`: the thread, post and reply. `useLiveRefresh`: the tenant's event stream read with
+`Discussion`: the thread, post and reply; a comment shows its text, not its author or time, which
+the service does not serve (DD-5). `useLiveRefresh`: the tenant's event stream read with
 `fetch` (the token header `EventSource` cannot send) and `eventsource-parser`, invalidating the
 layer's queries; one retry, then offline.
 
@@ -241,7 +244,7 @@ accepted" and "Move to draft" (with a required comment) show; an unassigned revi
 | 21 | no `Allowed-Actions` | detail | no Edit, no Delete |
 | 22 | `moves_served` false | Transitions | history only |
 | 23 | a reference target not registered | form, detail, list | an IRI input; the IRI as text |
-| 24 | the stream fails twice | `useLiveRefresh` | offline; "Live updates are off" |
+| 24 | the stream fails twice | `useLiveRefresh` | status `offline`; the application shows "Live updates are off" (DD-7) |
 | 25 | no browser installed | `ui` lane | "run make ui-browsers" |
 | 26 | no Node on `PATH` | component runner, `ui` lane | "install Node 20 or later" |
 | 27 | an unaccepted axe critical or serious finding | a journey step | fails listing rules and targets |
@@ -379,3 +382,100 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   - Before the review: `rp-generate --check` ignores a stray file added to a generated folder
     (pre-existing; a strict xfail in `test_react_layer_config_adversarial.py`); `react_files()` has
     no seam for its templates folder (no speculative parameter).
+- **DD-5 Stage 2's drift, read at task 2.0** (RISK-2; lead, 2026-12-07; `develop` at
+  `b552fd2cf`, listing-queries stage 1 merged). B7 stage 2, B6 stage 5 and B5 are on `develop`.
+  Read in the toy's golden OpenAPI document and the code; folded into D-4, D-8 and D-9:
+  - **Paths:** the tenant parameter is `{t}` (`/libraries/{t}/books`); `params` gives `t`. The
+    event stream is `GET /libraries/{t}/rp-events` with `Last-Event-ID`.
+  - **Listing item `id`:** without `fields` a page holds full bodies (`items`, `next_cursor`,
+    `total`, `limit`, `offset`) whose `id` is the IRI; with `fields=` a summary whose `id` is
+    already the address id, beside `iri` and `rp_path`. "The last segment of `id`, URI-decoded"
+    gives the address id for both. The layer sends no `fields`.
+  - **Filters:** every slot filter is repeatable and read as any of its values (`76dccf3c1`), and a
+    string slot has its `~` form; `sort` and `id` filters exist. The layer's one value per key
+    stays valid; no repeat, no sort control (out of this change).
+  - **`workflow_status`:** the state's IRI, `<workflow id>/<state>` (`workflows.py:87`
+    `state_iri`); the state name is its last segment, as D-9 says.
+  - **Transitions:** `POST …/transitions` with `If-Match` and `{target_state, comment?}` answers
+    200 with the body and `ETag`; `GET …/transitions?limit&offset` answers `TransitionPage`
+    (`transitions`, oldest first), each with `from_state_iri`, `to_state` (`to_state_iri` on a
+    stored record), `ended_at_time` and `body_value`.
+  - **Comments:** `POST …/comments` with `{body_value, replies_to?}` answers 201 and `Location`;
+    `GET …/comments?limit&offset` answers `ThreadPage` (`comments`, oldest first), each with `id`,
+    `body_value`, `replies_to`, `motivated_by`. **No author and no time are served**, so D-9's
+    "text, author, time" becomes "text" (the lead's choice; the developer may overrule). Serving
+    them is an open issue in tasks.md.
+  - **`Held-Roles`** (B5, DEC-6): the roles held on the aggregate, sorted, comma separated, empty
+    when none (`negotiation.py:26`); nothing else is needed from B5.
+  - **In use:** the 409's `referrers` carry `referrer`, `referrer_class`, `referrer_slot`, and
+    `referrer_id` with `referrer_rp_path` only when located; `in_use_problem` sets no
+    `referrer_label`. D-8's fallback "<referrer_class> <referrer_id>" is the toy's case; without an
+    id the IRI shows as text.
+  - **Impact:** the templates are globbed by `react_files()` (LOW, one caller), so stage 2 edits no
+    Python symbol but adds `tests/generator/unit/test_react_hint_tables.py`.
+- **DD-6 Stage 2's choices the PLAN left open** (lead, 2026-12-07; the developer may overrule any):
+  - **401:** the hooks return the `problem` and call `onUnauthorised` once; each component shows
+    the alert, the provider renders nothing of its own.
+  - **Hint tables** (`fields.tsx`): editors `numberField` → `decimal`; `subClass`, `autoComplete`,
+    `instancesSelect` → `reference`; `blankNode`, `details` → `part`. Viewers `valueTable` →
+    `other`; `html` → `multiline`. TC-2.2-6's negative case is proven by parametrized rows, not by a
+    temporary edit.
+  - **Datetime:** a value with `Z` or an offset is shown in the local `datetime-local` input and
+    sent back unchanged when not edited; an edited value is sent as the input gives it, with no
+    zone (valid `xsd:dateTime`). A reference chip shows the id until a pick.
+  - **Hook returns:** `useResource` reads nothing without an `id` (a create form); `useReplace`
+    gives the new version from `ETag`; `submit` resolves to `{created}` or `{saved}`.
+  - **List state in the URL:** `listStateToSearch` writes `f.<name>=<value>` per filter and `c` once
+    per cursor, oldest first (the last is the page shown); a filter with no matching field is a
+    text input; an unchecked boolean filter is not sent.
+  - **Detail:** a `part` shows "<count>: <labels>", each label its `label` else the last segment of
+    its `@id`; the delete dialog's buttons are "Confirm" and "Cancel"; the detail reuses the form's
+    `refusalOf` and the list's `asText` and `referenceId`.
+  - **Panels and live:** a move asks a comment only on a `comment_required` edge; comments are a
+    flat list (no nesting by `replies_to`); `useLiveRefresh` gives `live`, `connecting` or
+    `offline` (offline, no request, without `events`), its one retry reset when a stream opens;
+    `events` is a path template filled with `params`. The application mounts `useLiveRefresh`.
+- **DD-7 Stage 2's review: L2 and L3 in one pass, seven raised, the rest under the floor** (lead,
+  2026-12-07). The reviewer rated none Critical; the lead raised those where a spec line had no
+  test or a test could not fail, and one public-API risk that would cost a breaking change later:
+  - L2 W1, W3, W7, W8: no test for a cleared value removing its key on edit; `aria-invalid` and
+    `aria-describedby` on an error; submit disabled while a request runs, create omitting
+    read-only fields without an editor, Cancel; a row opened by click. Tests added.
+  - L2 W2: TC-2.1-8's "once" passed without the latch; two consumers answered 401 now.
+  - L2 W4: a panels test asserted `length > -1` after a fixed sleep; it now waits on the read.
+  - L3 W1: `index.ts` re-exported every module whole; it now names the public API, the helpers
+    stay inside the layer. L3 W3: the duplicated `asText` is one.
+
+  Decided, no code: error-matrix row 24's "Live updates are off" is the application's text
+  (`useLiveRefresh` gives the status only, DD-6); the history is shown in the service's order
+  (oldest first, DD-5); `live.ts` retries once per opened stream (DD-6), kept. The Vitest files
+  run under `test_the_component_tests_pass`, whose scenario-map row stands.
+
+  Under the floor (one line each, owed to the epic's full review or stage 3):
+  - L2 W5: "oldest first" relies on the service's order, as decided above.
+  - L2 W6: several-value inputs per kind, the reference chips, `part`/`other` giving no input.
+  - L2 W9: see row 24 above. L2 S10: the mutation table checks method and `If-Match`, not body
+    and result. L2 S11: the HTML `pattern` attribute is anchored, the form's check is not.
+  - L3 W2: components import helpers from each other (`refusalOf`, `referenceId`).
+  - L3 W3 (rest): `SILENT` thrice, `Json` five times, `noForm` repeating `kindFor`.
+  - L3 W4: `resources.tsx` (454 lines) holds six concerns; split by routes, behaviour, hooks.
+  - L3 W5: the context rebuilds when the app passes inline `params` or `renderers`; document or
+    memoise by value.
+  - L3 W6: `panels.tsx`, `detail.tsx` and `Behaviour.workflows` hand-write types that
+    `rp_service.ts` generates (`ServedWorkflows`, `TransitionPage`, `ThreadPage`,
+    `InUseProblem`), then cast (principle 2).
+  - L3 S7 to S9: narrowing instead of casts; `form.tsx` and `panels.tsx` splits; one
+    `ReferenceButton`.
+- **DD-8 An edit leaves the read-only keys out of its body** (lead, 2026-12-07, after the
+  coordinator's note on #933). Since #741 a body that gives a `toolkit_filled` slot a value is
+  answered 422, and one that names an `internal` slot is refused; D-6's edit body was "the body
+  read, edited keys replaced", so it echoed every read-only key. A feature test
+  (`tests/feature/test_replace_keeps_read_only.py`) proves that a replace keeps the stored values of
+  the read-only keys a body leaves out (`Book`'s `workflow_status` and `assigned_to`; `Review`'s
+  toolkit-filled slots; `Library`'s internal ones). Probed, not kept: an unchanged echo is accepted,
+  a changed state or assignee is answered 403, a toolkit-filled value 422. On the toy no GET body
+  holds a toolkit-filled or internal value, so the old body was refused on no served class: the
+  change is a safeguard, not a fix of a failure seen. D-6's edit body now reads "the body read
+  without its read-only keys, edited keys replaced".
+  - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
+    worktree; they read and edit by absolute worktree paths.

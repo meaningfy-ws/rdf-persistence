@@ -240,12 +240,12 @@ One task at a time (each edits a template, RISK-3): 2.0, 2.1, 2.2, 2.3, 2.4, 2.5
 builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` with a fake `fetch`
 (D-10); `make react-copy` in the loop; `make generate` at the end.
 
-- [ ] 2.0 Stage start (lead): confirm B7 stage 2, B6 stage 5 and B5 are on `develop`; read the
+- [x] 2.0 Stage start (lead): confirm B7 stage 2, B6 stage 5 and B5 are on `develop`; read the
   toy's listing item `id` form, the `workflow_status` key and value form, the comment and
   transition bodies, `Held-Roles` for an assignee; fold drift into D-4 to D-9. Accept: D-4 to D-9
   match `develop`.
 
-- [ ] 2.1 Data and the provider ([D-4](design.md#d-4)). Files: `templates/typescript/rp_react/
+- [x] 2.1 Data and the provider ([D-4](design.md#d-4)). Files: `templates/typescript/rp_react/
   resources.ts`, `index.ts`; `layer-tests/resources.test.tsx`. Test first: TC-2.1-1 red.
 
   Spec. `ResourceRoutes` `{ collection; member; comments?; transitions? }` (path templates);
@@ -274,7 +274,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.1-7 | `defineResources<paths>` with a path not in `paths` (`types/misuse` file, `@ts-expect-error`) | `make typecheck-web` passes; removing the directive fails it (edit undone) |
   | TC-2.1-8 | a read answered 401, with `onUnauthorised` given | the problem's title in `role="alert"`; `onUnauthorised` called once |
 
-- [ ] 2.2 Fields ([D-5](design.md#d-5), DEC-4, DEC-7). Files: `rp_react/fields.tsx`;
+- [x] 2.2 Fields ([D-5](design.md#d-5), DEC-4, DEC-7). Files: `rp_react/fields.tsx`;
   `layer-tests/fields.test.tsx`; `tests/generator/unit/test_react_hint_tables.py` (new). Test
   first: TC-2.2-1 red.
 
@@ -302,7 +302,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.2-5 | an unknown editor name | the datatype's default; one warning |
   | TC-2.2-6 | `FORM_TERMS` against `EDITOR_KINDS`, `VIEWER_KINDS` and `HINT_IRIS` (pytest reads the TypeScript tables by pattern) | passes; a name added to `FORM_TERMS` alone fails naming it (edit undone) |
 
-- [ ] 2.3 The form ([D-6](design.md#d-6)). Files: `rp_react/form.tsx`; `layer-tests/form.test.tsx`.
+- [x] 2.3 The form ([D-6](design.md#d-6)). Files: `rp_react/form.tsx`; `layer-tests/form.test.tsx`.
   Test first: TC-2.3-1 red.
 
   Spec. `useResourceForm(className, id?)` → `{ form, fields, submit, problem, conflict, status }`;
@@ -312,7 +312,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   most <n> values"; "<title> holds at most <n> characters"; "<title> needs at least <n>
   characters"; "<title> does not have the expected form"; "<title> must be at least <n>" / "at most
   <n>"; checked on submit, then on change. Create body: keys with a value (empty strings and lists
-  dropped); 201 → `onCreated(memberIdOf(response))`. Edit body: the body read, edited keys replaced,
+  dropped); 201 → `onCreated(memberIdOf(response))`. Edit body: the body read without its read-only keys (DD-8), edited keys replaced,
   a cleared value or emptied list removes the key; `If-Match` the version read; 200 →
   `onSaved(versionOf(response))`. Refusals: 409 `…/problems/conflict` or 412 → `conflict`, "This was
   changed since you opened it. Reloading discards your edits." and Reload (re-read, reset); 422, 400
@@ -331,7 +331,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.3-7 | (S8) the same `<ResourceForm className="Book">` over shapes with one added optional text property `edition` (and its context term) | an "Edition" input shows; a create sends `edition` |
   | TC-2.3-8 | a read-only field on edit | shown as text, not sent changed |
 
-- [ ] 2.4 The list ([D-7](design.md#d-7)). Files: `rp_react/list.tsx`; `layer-tests/list.test.tsx`.
+- [x] 2.4 The list ([D-7](design.md#d-7)). Files: `rp_react/list.tsx`; `layer-tests/list.test.tsx`.
   Test first: TC-2.4-1 red.
 
   Spec. `<ResourceList className state onState onOpen filters? columns? limit? />`, `state = {
@@ -353,7 +353,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.4-5 | an empty page; a 403 | "Nothing here yet."; the problem's title in `role="alert"` |
   | TC-2.4-6 | `listStateToSearch` then `listStateFromSearch` | the same state |
 
-- [ ] 2.5 The detail and the delete ([D-8](design.md#d-8)). Files: `rp_react/detail.tsx`;
+- [x] 2.5 The detail and the delete ([D-8](design.md#d-8)). Files: `rp_react/detail.tsx`;
   `layer-tests/detail.test.tsx`. Test first: TC-2.5-1 red.
 
   Spec. `<ResourceDetail className id onOpen onEdit onDeleted />`. Ungrouped fields first, then each
@@ -376,7 +376,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.5-5 | a viewer hint with `renderers.byViewer` | that renderer shows the value |
   | TC-2.5-6 | a `langText` value and a `part` | "Dune (en)"; the parts' count and labels |
 
-- [ ] 2.6 The panels and live refresh ([D-9](design.md#d-9)). Files: `rp_react/panels.tsx`,
+- [x] 2.6 The panels and live refresh ([D-9](design.md#d-9)). Files: `rp_react/panels.tsx`,
   `live.ts`; `layer-tests/panels.test.tsx`, `live.test.ts`. Test first: TC-2.6-1 red.
 
   Spec. `<Transitions className id />` when `followed_by` names the class: state = the last segment
@@ -386,7 +386,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   `{target_state, comment}`; refusals as the form; no button → "No move is open to you."; the history
   `GET {transitions}?limit=20`, oldest first, "<from> → <to>, <when>" and the comment.
   `<Discussion className id />` when the class's routes name `comments`: the thread (`limit=50`,
-  "Show more" adds `offset`), each comment's text, author, time and Reply (sets `replies_to`); Post
+  "Show more" adds `offset`), each comment's text (no author or time: not served, DD-5) and Reply (sets `replies_to`); Post
   sends `body_value`, `replies_to`; 403 → "You may not comment here." `useLiveRefresh()` when
   `events` is set: `fetch` with the token and `Accept: text/event-stream`, the body through
   `eventsource-parser`, each event invalidates `["rp"]` (debounced 250 ms); on error or end one retry
@@ -403,7 +403,7 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
   | TC-2.6-7 | unmount during the stream | the request aborted |
   | TC-2.6-8 | `Book` with `moves_served: false`; the stream answered 401 | the history and no move button; the stream `offline` with no retry |
 
-- [ ] 2.7 Stage close (lead): `make check-all`; scenario-map rows; PR.
+- [x] 2.7 Stage close (lead): `make check-all`; scenario-map rows; PR.
 
 ## 3. Stage 3: the real attempt
 
@@ -536,8 +536,23 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
   in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
   freshness check; a fix belongs to the generator's check, outside this change.
-- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and `sh:pattern` safety
-  in stage 2; the `react-layer` and `rp_react` docs in task 3.7. Why: kept out of stage 1's fix pass.
+- [ ] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
+  done in 2.1; `sh:pattern` safety in 2.3; the `react-layer` and `rp_react` docs in task 3.7. Why:
+  kept out of stage 1's fix pass.
+- [ ] Stage 2's review items under the floor (DD-7): the generated types instead of hand-written
+  ones and casts (L3 W6), `resources.tsx` split (L3 W4), shared helpers out of the components
+  (L3 W2, W3), context stability (L3 W5), the missing several-value and chip tests (L2 W6). Why:
+  kept out of stage 2's fix pass; the epic's full review or stage 3 takes them.
+- [ ] `make check-map CHANGE=react-layer`: 13 ADDED `rp-react-layer` scenarios no test names yet
+  (at stage 2's close; the same before it, since stage 2 changed no spec). Name them at 3.8: the
+  journeys by their pytest-bdd scenarios (D-12), and "a field added to the model" through
+  `test_the_component_tests_pass` (TC-2.3-7). Why: the change's ADDED scenarios must each be named
+  before the archive.
+- [ ] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
+  (DD-8). Why: `test_replace_keeps_read_only.py` is traced to the nearest requirement only; the
+  behaviour the layer relies on has no scenario of its own.
+- [ ] `readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).
+  Why: no served context has one yet; handle it when a consumer's context does.
 - [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
   and TC-1.1-2 asserting every served class under `review` (DD-4, checker): fixed in stage 1.
 - [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
@@ -545,6 +560,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a
   component test only (D-12).
 - [ ] Comment audience and references in the Discussion panel. Why: left out (D-9).
+- [ ] A comment's author and time in the thread page. Why: `ThreadPage` serves neither (DD-5), so
+  the Discussion panel shows the text only; serve them in the collaboration API (B6's thread),
+  then show them in the panel.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
@@ -554,7 +572,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
