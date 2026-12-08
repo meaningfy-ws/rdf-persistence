@@ -581,4 +581,7 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   `additionalProperties: false`; no toy role could comment before DD-9, so no contract test
   reached it. The owner chose (2026-12-08) to list them in the schema: the served answer stays,
   and the contract says what it carries (read-only, not required). GitNexus rates
-  `_hidden_properties` LOW.
+  `_hidden_properties` LOW. Delivered from the model, no class named: a class marked
+  `rp_writes: toolkit` shows every optional bookkeeping slot its answer may carry (`created`,
+  `modified`, `creator`, `contributor`), since the toolkit answers it as its model; a document's
+  answer is framed without them and still hides them. `components.py`'s ceiling rose to 342.
