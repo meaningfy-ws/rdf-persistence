@@ -59,6 +59,11 @@ def run(library: Library, open_app: Callable[..., Page]) -> Run:
     return Run(library, open_app)
 
 
+def state(name: str) -> re.Pattern[str]:
+    """The detail shows the workflow state as a CURIE (``review:in_review``); the prefix is optional."""
+    return re.compile(f"^([a-z_]+:)?{name}$", re.IGNORECASE)
+
+
 def moves(page: Page):
     return page.get_by_role("button", name=re.compile("^Move to "))
 
@@ -95,7 +100,7 @@ def _move_to_in_review(run: Run) -> None:
     else:
         page.goto(f"{run.library.app.base_url}/app/{run.library.path.lstrip('/')}/books/{run.book}")
     page.get_by_role("button", name="Move to in_review", exact=True).click()
-    expect(page.get_by_text(re.compile("^in_review$", re.IGNORECASE))).to_be_visible()
+    expect(page.get_by_text(state("in_review"))).to_be_visible()
 
 
 @when(parsers.parse("reviewer {name} opens the book"))
@@ -112,7 +117,7 @@ def _accept(run: Run) -> None:
 @then("the detail shows in_review")
 def _shows_in_review(run: Run) -> None:
     page = run.page(LIBRARIAN)
-    expect(page.get_by_text(re.compile("^in_review$", re.IGNORECASE))).to_be_visible()
+    expect(page.get_by_text(state("in_review"))).to_be_visible()
 
 
 @then(parsers.parse('reviewer A has the moves "{first}" and "{second}"'))
@@ -130,7 +135,7 @@ def _no_move(run: Run) -> None:
 @then("the detail shows accepted and no move")
 def _accepted(run: Run) -> None:
     page = run.page(REVIEWER_A)
-    expect(page.get_by_text(re.compile("^accepted$", re.IGNORECASE))).to_be_visible()
+    expect(page.get_by_text(state("accepted"))).to_be_visible()
     expect(page.get_by_text(NO_MOVE)).to_be_visible()
     expect(moves(page)).to_have_count(0)
 
