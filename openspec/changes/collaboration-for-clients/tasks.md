@@ -75,7 +75,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   an `AssignablePrincipal` without `display_name` validates; one with an `email` key is refused
   (`RpModel` forbids extras); a Zitadel user answer with `human.profile.displayName` decodes it.
   Accept: `make generate` clean; the OpenAPI golden gains the three components only.
-- [ ] 1.2 Display names through the port ([D-4](design.md#d-4-display-names-one-batch-read-of-the-port)).
+- [x] 1.2 Display names through the port ([D-4](design.md#d-4-display-names-one-batch-read-of-the-port)).
   Layer: access services and adapters, iris, testkit. Files: `access/services/identity.py`
   (`Identity.display_names`, `NoIdentity.display_names`, `named_principals`),
   `access/adapters/zitadel.py` (`display_names`), `iris/services/iris.py` (`account_of`),

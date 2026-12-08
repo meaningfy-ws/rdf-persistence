@@ -223,3 +223,13 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   `openapi-components.json` and the TypeScript golden only; `AssignablePage` and its parts enter
   the OpenAPI golden in task 1.4, with `rp-assignable`. Task 1.1's generated `shapes.ttl` diff is
   ordering plus the three new shapes (graph diff: 0 triples removed, 142 added).
+- **DD-5 `iris.py`'s size ceiling rises by 15 lines for `account_of`.** D-4 puts the inverse of
+  `Iris.principal` on `Iris`; it needs named `issuer` and `sub` groups in the principal pattern.
+  `iris.py` was at its ceiling (785), so the ceiling moves to 800 with its reason, as the guard's
+  other entries do. Rejected: a sibling module for one inverse of a method that stays on `Iris`.
+- **DD-6 The person name is proved against Zitadel by a unit test.** The testkit can create only
+  machine users in the Zitadel container, whose name equals the username; so the integration
+  conformance case proves a machine's name and an unknown id left out, and
+  `tests/unit/access/test_zitadel.py` proves `human.profile.displayName` over a mock transport and
+  that the username is never used. A testkit helper that creates a person is a follow-up, not this
+  stage.
