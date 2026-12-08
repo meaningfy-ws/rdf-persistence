@@ -126,6 +126,9 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   a change on `develop` own a row.
 - [ ] B11 (`react-layer`) registers its pages and plans the update of `tutorials/first-react-app.adoc`,
   because DEC-5 hands that update to it.
+- [ ] AGENTS.md principle 2 still says roles and workflows are "not yet derived from the model";
+  B10 generates them from the schema's annotations (DD-11). The owner decides the wording; AGENTS.md
+  is outside this change's plan.
 - [ ] Rows 1 to 5 move with their pages if their changes rename them in delivery ([D-3](design.md#d-3)).
 - [ ] The leads of `typed-ts-client` (2.4), `mcp-surface` (2.4, 3.4), `generator-boundary` (3.4)
   and `split-the-api-kit` (4.5, 5.5) are told the nav section of their row (page-list.md rows 1 to

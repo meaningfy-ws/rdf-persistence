@@ -5,7 +5,8 @@
 
 _Which artefacts are generated code, and which are model-derived data read at start-up?_
 
-Everything `rp-generate` writes comes from the LinkML schema, and none of it is edited by hand. The
+Everything `rp-generate` writes comes from the LinkML schema or, for the client and the React
+layer, from the toolkit's templates, and none of it is edited by hand. The
 files still differ in what reads them. This page sorts them (<<split>>), lists every file the
 generator writes or the toolkit dumps with the side it is on (<<table>>), and says what a new
 artefact must state (<<new>>). How the toolchain runs is in
@@ -16,14 +17,14 @@ xref:howto/generate.adoc#outputs[What it writes].
 == Why the split
 
 The split is about code. Generated code is only what a compiler or a type checker reads: the Python
-classes, the TypeScript types and, once built, a typed client. Everything that says what the server
+classes, the TypeScript types, the typed client `rp_client.ts` and the React layer `rp_react/`. Everything that says what the server
 or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is
 model-derived data, which generic code reads at start-up, in a W3C form where one fits: SHACL (and
 its UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from
 the schema and never written by hand, so a change to behaviour is a change to the schema followed by
-a new run, not a change to generated code. Today routes and validation follow the split. Roles and
-workflows are the one known exception: they are configured data, but not yet derived from the model
-nor in a W3C form.
+a new run, not a change to generated code. Today routes, validation and the React layer's forms
+follow the split. Roles and workflows are the one known exception: they are generated from
+annotations of the schema (`rp_policy`, `rp_workflows`), but are not yet in a W3C form.
 
 [#table]
 == Every artefact, with its side
@@ -64,17 +65,17 @@ toolkit keeps, or a draft you finish by hand.
 |the TypeScript compiler
 |the entry key `typescript-client`: xref:howto/typescript-client.adoc[Call the service from TypeScript], xref:reference/typescript.adoc#client[rp_client.ts]
 
-|`rp_react/` (`index.ts` and the `.tsx` files)
+|`rp_react/` (`index.ts` and the layer's other `.ts` and `.tsx` files)
 |contract (code)
 |TypeScript and TSX
 |`typescript` step, when the entry sets `react-layer`
 |the TypeScript compiler
-|the entry key `react-layer`, which needs `typescript-client`; the files do not vary with the schema: xref:reference/rp-generate.adoc#keys[The keys of a `[tool.rp-generate]` entry]
+|the entry key `react-layer`, which needs `typescript-client`; the files do not vary with the schema: xref:reference/typescript.adoc#react[rp_react/ and the `react-layer` key]
 
 |The OpenAPI document, for example `openapi.json`
 |contract (code), through the path types
 |OpenAPI (JSON)
-|`rp-openapi`, from the running application's `openapi()`
+|`rp-openapi`, which imports the application and writes what its `openapi()` returns, without serving it
 |`openapi-typescript`, which turns it into `paths.ts`, which the TypeScript compiler reads (at build time)
 |the schema (it holds the component schemas) and the routes `install_service` mounts: xref:howto/typescript-client.adoc#pipeline[Generate the client in three steps]
 
@@ -89,14 +90,14 @@ toolkit keeps, or a draft you finish by hand.
 |behaviour (data)
 |SHACL, with SHACL UI hints
 |`shapes` step (`SHAPES_STEP`)
-|`DocumentScope.of`, through `load_warm_shapes`, when the service starts
+|`DocumentScope.of`, through `load_warm_shapes`, when the service starts; and the React layer (`rp_react`), from the service's `GET /shapes.ttl`
 |a constraint of the schema, or an annotation such as `rp_editor` or `rp_viewer`: xref:reference/form-hints.adoc#write[Ask for a hint in the schema]
 
 |`context.jsonld`
 |behaviour (data)
 |JSON-LD context
 |`context` step (`CONTEXT_STEP`)
-|`DocumentScope.of`, when the service starts
+|`DocumentScope.of`, when the service starts; and the React layer (`rp_react`), from the service's `GET /context.jsonld`
 |a class URI, slot URI or prefix of the schema: xref:howto/model.adoc[Write the model]
 
 |`<Class>.frame.jsonld`, one per aggregate root and per activity class
@@ -117,7 +118,7 @@ toolkit keeps, or a draft you finish by hand.
 |behaviour (data), the stated exception
 |YAML (not yet a W3C form)
 |`policy` step (`POLICY_STEP`, `write_behaviour`)
-|`Workflows.from_files`, when the service starts
+|`Workflows.from_files`, when the service starts; and the React layer (`rp_react`), from the service's `GET /workflows.json`
 |the `rp_workflows` annotation: xref:howto/workflow.adoc[Give a resource a workflow]
 
 |`schema.lock.json`, in the `migrations` folder
@@ -131,14 +132,14 @@ toolkit keeps, or a draft you finish by hand.
 |neither: a draft you finish by hand
 |YAML
 |`lock` step (`LOCK_STEP`, `_write_draft`)
-|the migration runner (`migrate_database`, `migrate_shared` and `migrate_tenants`), which loads it with `load_migration`
+|`load_chain`, which loads it with `load_migration` and hands the chain to the migration runner (`migrate_database`, `migrate_shared` and `migrate_tenants`); and the `lock check` step of the next run
 |editing the draft, then committing it with the schema: xref:howto/migrate.adoc#change[What you do when the schema changes]
 
 |`rp-manifest.json`
 |neither: the hashes of the inputs and outputs
 |JSON
 |the pipeline, after the steps have moved their files into place (not a step)
-|the freshness check of `rp-generate --check` (`freshness_problems`)
+|the freshness check of `rp-generate --check` (`freshness_problems`), the next run (to delete what it no longer writes) and the `hard check` step
 |a new run; never by hand: xref:howto/generate.adoc#check[Check without writing]
 
 |`<module>.mmd` and `workflows/<workflow name>.mmd`

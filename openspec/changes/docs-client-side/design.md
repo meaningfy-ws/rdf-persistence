@@ -136,7 +136,12 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   all of them; the stage checker reads T1 against D-2.
 - **DD-3 (stage 1, the lead, task 1.5).** The scenario map holds one row per test id, and T1 is
   one parametrised test serving the requirement's four scenarios, so T1 has one `requirement` row
-  whose evidence names the four scenarios, not four rows (`make check-map` green).
+  whose evidence names the four scenarios, not four rows (`make check-map` green). *Amended in
+  stage 2 (task 2.6):* the map holds several rows per test id (T2 has two), and
+  `make check-map CHANGE=docs-client-side` needs a `scenario` row per ADDED scenario, which the plain
+  `make check-map` of `check-all` does not ask; it failed on T1's four scenarios. The map is
+  generated from the tests' `spec` markers, so T1 now carries one scenario marker per scenario
+  beside its requirement marker, and `make scenario-map` writes the four rows.
 - **DD-4 (stage 1 reconciliation, the lead, P-0004).** The requirement's last sentence is narrowed
   to what D-2 already set and the code does: a failure names its row or page, and a failure about a
   change names the change. Rule 0 names the row (`page <n>`), rule 3 the page and both sections;
@@ -191,6 +196,17 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   rebase, reading the builders' task-gate results and `evidence/cold-read.md` as the gate report;
   `make check-all` runs once after the rebase, its report goes into the PR body, and the checker
   reads it.
+- **DD-11 (stage 2, task 2.6, the lead).** After the rebase onto `develop` (React layer stage 3
+  #1003, B8 #993, FGA #994, the MCP read tools), each page claim was re-checked against the code.
+  G2 held (46 claims); G8 had nine stale claims, fixed in this stage: the typed client and the React
+  layer are shipped, the layer's forms read the shapes, context and workflows through the service's
+  routes, roles and workflows are generated from the schema's `rp_policy` and `rp_workflows`
+  annotations (still not in a W3C form), and four reader cells named the wrong function. G2's
+  "Where next" links the React layer's how-to; the page's rewrite stays with B11 (DEC-5). The
+  post-rebase L2+L3 pass found `develop/testing.adoc` and `develop/index.adoc` silent on the `web`
+  step (two Warnings, fixed). The typed-client fix (W9-1) makes no claim of either page false.
+- **Stage 2 review after the rebase (L2+L3, one pass): `critical=0 warning=3 suggestion=1`**: the
+  T1 map gap (DD-3's amendment) and the two develop pages, fixed; the Suggestion is W1 below.
 - **Stage 2 review (L2+L3, one pass, before the rebase per DD-10): no Critical; one Warning and
   six Suggestions under the floor**, not fixed in this stage:
   - W1: two T2 tests (the missing npm, the copy without `node_modules`) are `scenario` rows of "the
