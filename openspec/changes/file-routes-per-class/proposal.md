@@ -56,8 +56,9 @@ class, and `max_file_bytes` is one setting.
   referenced stored file through a read-only accessor on the reader, bounded by the class limit.
   - Rejected: putting the tenant in the validator's context. It hands over more than the check
     needs.
-- **DEC-5 (#980.6): a document-only change.** `PATCH {member}` on a file class replaces the
+- **DEC-5 (#980.6): a document-only change.** `PUT {member}` on a file class replaces the
   document and keeps the bytes and their digest. It is under `If-Match`, like every write.
+  `PUT {member}`: the owner, 2026-12-08, Q-2; was `PATCH`.
 - **DEC-6: stage 3 keeps stage 2's validator contract.** The validator receives bytes up to the
   class limit. A streaming port reads at most that much for it.
 
@@ -83,7 +84,7 @@ class, and `max_file_bytes` is one setting.
 
 - The kit gains `declined_file_classes`, `file_validators` and `after_commit`.
 - Three class annotations: `rp_max_file_bytes`, `rp_media_type_from_extension`, `rp_load_as_graph`.
-- `PATCH {member}` for file classes.
+- `PUT {member}` for file classes (DEC-5).
 - The validator's file accessor.
 - A streaming `FileStore` port; the dump off the event loop.
 - The docs: the how-to's "Files" section and the reference rows.
@@ -99,6 +100,7 @@ None.
 - `rp-file-store`: per-class limits, checks, the graph load and the streaming port.
 - `rp-service-api`: the per-class decline and the document-only change.
 - `rp-metamodel`: the three annotations.
+- `rp-catalogue`: a read stopped early (#948, folded into stage 3 by the owner, 2026-12-08, Q-3).
 
 ## Impact
 

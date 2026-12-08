@@ -26,7 +26,8 @@ and stay green (the 404 now comes from `FileUpload`). Nothing else moves.
 **Each stage starts** (lead): branch `feat/file-routes-per-class-<n>` from `develop`; re-read D-15
 (did `split-the-themes` or `robustness-at-run-time` land?) and re-anchor; `make reindex-graph`;
 GitNexus `impact` on the stage's edited public symbols (`install_service`, `build_router`,
-`add_file_routes`, `FileUpload.upload`, `ServiceKit.upload`, `FileStore`, `AggregateReader`). A HIGH
+`add_file_routes`, `FileUpload.upload`, `ServiceKit.upload`, `FileStore`, `AggregateReader`; stage 3
+also `KitWrites.write_all`, `TransactionApi.transactions`). A HIGH
 or CRITICAL goes to the owner. **Each stage ends** (lead): CHANGELOG *Unreleased*; `make
 reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers` in stage 3);
 `make check-map CHANGE=file-routes-per-class` before the last stage's PR; review set; checker; PR into
@@ -99,8 +100,9 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.4f | `GET …/scans/{id}` with `Scan` declined | 200 (read stays) |
 
   Spec: `rp-service-api` "A consumer may decline the file routes of named classes".
-- [ ] 1.5 `PATCH {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session), after
-  1.3. Tier unit and feature. Files: `api/services/file_upload.py` (`change_document`; `replace`
+- [ ] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
+  owner amended it, Q-2), after 1.4 (it shares `file_routes.py`, `route_assembly.py`). Tier unit
+  and feature. Files: `api/services/file_upload.py` (`change_document`; `replace`
   in one session); `api/entrypoints/kit_files.py` (`change_document`); `kit.py` delegate
   (D-13); `file_routes.py` (`FileApi.change`, the route; `replace` drops `_require_stored`);
   `file_openapi.py` (`change()`); served goldens refreshed by the lead. Tests:
@@ -109,20 +111,22 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-1.5a | `PATCH` a scan's document with its `ETag` | 200, new `ETag`; `sha256`, `byte_size`, `file_key`, `media_type`, `file_name`, `uploaded*` unchanged; content the same bytes |
+  | TC-1.5a | `PUT {member}` with a scan's document and its `ETag` | 200, new `ETag`; `sha256`, `byte_size`, `file_key`, `media_type`, `file_name`, `uploaded*` unchanged; content the same bytes |
   | TC-1.5b | stale `If-Match`; none | 409; 428 |
   | TC-1.5c | a document naming `sha256` | 422 naming `sha256` |
   | TC-1.5d | `Content-Type: text/plain` | 415 |
-  | TC-1.5e | `PATCH` on `scans` with a book's id | 404, nothing changed |
+  | TC-1.5e | `PUT {member}` on `scans` with a book's id | 404, nothing changed |
   | TC-1.5f | an aggregate validator refusing the new title | 422, nothing changed |
-  | TC-1.5g | a bytes replace; a `PATCH`; each with one strong tag in `If-Match` | one `tenant_session` each in `FileUpload` (today two); the route's `If-Match` lookup is not counted (it reads only for `*` or a list) |
-  | TC-1.5h | `PATCH` on a class with a loaded graph | the loaded graph still registered |
-  | TC-1.5i | `declined_file_classes={"Scan"}` | no `PATCH` route nor operation on `scans`; `catalogue-files` has it (D-3's fifth route) |
+  | TC-1.5g | a bytes replace; a `PUT {member}`; each with one strong tag in `If-Match` | one `tenant_session` each in `FileUpload` (today two); the route's `If-Match` lookup is not counted (it reads only for `*` or a list) |
+  | TC-1.5h | `PUT {member}` on a class with a loaded graph | the loaded graph still registered |
+  | TC-1.5i | `declined_file_classes={"Scan"}` | a declined class gets no `PUT {member}`: no route nor operation on `scans`; `catalogue-files` has it (D-3's fifth route); `Action.MODIFY` gates it |
+  | TC-1.5j | a consumer `PUT …/scans/{id}` added after `install_service`, `Scan` not declined; then declined | start-up `ValueError` naming `declined_file_classes` and `declined_routes`; then served by the consumer route |
+  | TC-1.5k | the OpenAPI of `scans` and of `books` | `scans` has one `PUT` on `{member}` (the document change) and one on `{member}/content`; `books` keeps the generic replace |
 
-  Spec: `rp-service-api` "A file's document is changed without its bytes" (all scenarios);
-  `rp-file-store` "A file replacement takes one session" (TC-1.5g); `rp-service-api` "A consumer
-  may decline the file routes of named classes", scenario "one class declined, the others served"
-  (TC-1.5i, its `PATCH` half).
+  Spec: `rp-service-api` "A file's document is changed without its bytes" (all scenarios;
+  TC-1.5i is "a declined class has no document change"); `rp-file-store` "A file replacement
+  takes one session" (TC-1.5g); `rp-service-api` "A consumer may decline the file routes of named
+  classes", scenario "the consumer serves the declined class" (TC-1.5j).
 - [ ] 1.6 `lift_fixed_routes` by identity ([D-12](design.md#d-12)). Tier unit. Files:
   `route_assembly.py:lift_fixed_routes`; `howto/serve-collaboration-routes.adoc` (a lifted route is
   the consumer's, outside the toolkit's gate, moved at start-up only). Tests:
@@ -135,8 +139,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   Spec: `rp-service-api` "The toolkit finds its own routes by identity".
 - [ ] 1.7 Docs, after 1.3 to 1.6. Files: `howto/serve-collaboration-routes.adoc` § Files (decline
-  per class, per-class limit, `PATCH`) and § Decline a family; `howto/files.adoc`;
-  `reference/http-api.adoc` (`PATCH` row); `reference/settings.adoc` (`max_file_bytes` is the cap);
+  per class, per-class limit, `PUT {member}`) and § Decline a family; `howto/files.adoc`;
+  `reference/http-api.adoc` (the `PUT {member}` row of a file class); `reference/settings.adoc` (`max_file_bytes` is the cap);
   `howto/model.adoc` and `reference/uml-conventions.adoc` (the tag); `:page-checked:` moved.
   Accept: `make check-docs` green.
 - [ ] 1.8 Close stage 1 (lead): as "Each stage ends"; PR `feat: adopt the file routes class by class`.
@@ -183,7 +187,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.3c | a validator returning `1` | `TypeError` naming it |
   | TC-2.3d | rules on `StoredFile` and on `CatalogueFile` | both run, the `StoredFile` one first, with `(name, media_type, bytes)` as stored |
   | TC-2.3e | key `Book`; key `Nope`; a non-callable | `ValueError` naming it; `ValueError`; `TypeError` |
-  | TC-2.3f | a bytes replace | the validators run; a `PATCH` runs none |
+  | TC-2.3f | a bytes replace | the validators run; a `PUT {member}` runs none |
 
   Spec: `rp-file-store` "A file validator sees the bytes before they are stored".
 - [ ] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
@@ -206,7 +210,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-2.5a | upload, bytes replace, `PATCH` | one call each, `change` `upload`, `replace`, `document`, `version` the answer's `ETag` |
+  | TC-2.5a | upload, bytes replace, `PUT {member}` | one call each, `change` `upload`, `replace`, `document`, `version` the answer's `ETag` |
   | TC-2.5b | a refused upload | no call |
   | TC-2.5c | the first hook raises | the answer 201 as without it; a `warning` with `step="after-commit-failed"`; the second hook runs |
   | TC-2.5d | `DELETE` | no call |
@@ -238,7 +242,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `make check-docs` green.
 - [ ] 2.8 Close stage 2 (lead): as "Each stage ends"; PR `feat: check, load and follow a file per class`.
 
-## 3. Stage 3: bounded and hardened (#947, #948)
+## 3. Stage 3: bounded and hardened (#947, #948 with its in-process write items, Q-3)
 
 - [ ] 3.1 The streaming port ([D-10](design.md#d-10)). Tier unit and integration. Files:
   `files/services/files.py` (`write_from`, `read_into`); `files/adapters/s3.py`;
@@ -252,8 +256,12 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-3.1c | `read_into` of a missing key | `NotFound` |
 
   Spec: `rp-file-store` "The file store streams a blob".
-- [ ] 3.2 The streaming parse ([D-10](design.md#d-10)), after 3.1; waits Q-1. Tier unit. Files:
-  `pyproject.toml` (lead: the dependency, `uv lock`, `uv sync`); `api/services/multipart_stream.py`
+- [ ] 3.2 The streaming parse ([D-10](design.md#d-10)), after 3.1. Tier unit. First, the lead (only
+  the lead runs `uv sync` in a shared worktree), before the builder starts: `pyproject.toml`
+  `[project] dependencies` gains `python-multipart==0.0.34` (today only a transitive dependency,
+  locked at 0.0.34 in `uv.lock`; owner, Q-1), then `uv lock` (the lock's version unchanged, the
+  package now a direct requirement) and `uv sync`, in the task's commit. Then the builder. Files:
+  `api/services/multipart_stream.py`
   (new); `file_upload.py`, `kit_files.py`, `file_routes.py` (the route passes `request.stream()`);
   `multipart_upload.py` keeps `checked_file_name`, `refuse_service_slots`, `SERVICE_SLOTS`.
   Tests: `test_upload_parsing.py` rewritten (see the top), `tests/unit/api/test_upload_memory.py`
@@ -307,29 +315,58 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   "The router dumps and restores a tenant", scenario "restore is closed by default" (TC-3.5c, the
   empty list beside the absent setting). TC-3.5b is a structure check: `spec(none="tooling")`.
 
-- [ ] 3.6 Docs, after 3.1 to 3.5. Files: `howto/files.adoc` (the memory per upload, the port's two
+- [ ] 3.6 #948's in-process write items ([D-12](design.md#d-12); owner, Q-3). Tier unit. Files:
+  `api/entrypoints/kit_writes.py` (new module function `write_planned(kit, authorised, caller,
+  planned, *, at)`: the `kit.collaboration(authorised)` block and the one
+  `kit.aggregates.write_all` call, with `kit.guard(caller, authorised.caller_access)` and
+  `readable=c.readable_referrers`; `KitWrites.write_all` calls it with `at=lambda _: None`);
+  `api/entrypoints/transaction_routes.py:TransactionApi.transactions` (calls it with `at=mark`;
+  `.importlinter` unchanged, `make check-architecture` green); `tests/unit/api/test_kit_write_all.py`;
+  `tests/unit/api/test_kit_aggregates_with.py` (TC-5.7a's test gains its scenario marker; it stays
+  in this file). Test first: TC-3.6b red (two matches today). TC-3.6a covers an untested branch of
+  today's code and is expected green before the refactor and after it; if it fails with
+  `Forbidden` instead of `NotFound`, the kit's answer differs from the route's: the builder stops
+  and reports (the PLAN assumes both go through `kit.guard`, so both raise `NotFound`).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-3.6a | `kit.write_all` with a `PUT` of a book the caller may not read; the same operation on `POST …/rp-transactions` | `NotFound`; the route 404; the book unchanged |
+  | TC-3.6b | `ast-grep run -p '$K.aggregates.write_all($$$)' --lang python rdf_persistence/api/entrypoints/` | one match, in `write_planned` |
+  | TC-3.6c | today's `test_kit_write_all.py` and `test_transactions_route.py` cases | unchanged and green |
+  | TC-3.6d | TC-5.7a's test (`aclosing`, break after the first book) | its scenario marker; green |
+
+  Spec: `rp-service-api` "The kit's in-process write is the transaction route's write" (TC-3.6a);
+  `rp-catalogue` "Aggregates are read by slot value", scenario "a read stopped early" (TC-3.6d).
+  TC-3.6b is a structure check: `spec(none="tooling")`. Accept: the table green, #948's last two
+  items closable.
+- [ ] 3.7 Docs, after 3.1 to 3.6. Files: `howto/files.adoc` (the memory per upload, the port's two
   methods); `howto/dump-restore.adoc` and `howto/access.adoc` (the restorer's agent ceiling,
   #948); `reference/upgrade-notes.adoc` (`FileStore` gains two methods, RISK-2); CHANGELOG
   `feat!`. Accept: `make check-docs` green.
-- [ ] 3.7 Close stage 3 (lead): as "Each stage ends", `make test-containers`; PR
+- [ ] 3.8 Close stage 3 (lead): as "Each stage ends", `make test-containers`; PR
   `feat!: stream file uploads and harden the file routes`.
 
 ## Open issues
 
-- [ ] **Q-1, the streaming parser.** Task 3.2 waits for the owner: `python-multipart` as a direct
-  dependency (recommended) or a hand-written parser. Why: D-10, RISK-1.
-- [ ] **Q-2, `PATCH` or `PUT {member}`.** DEC-5 says `PATCH` with a whole document; `PUT {member}`
-  is free on a file class and is what the generic replace uses. Why: the owner may overrule DEC-5
-  at sign-off; the switch is the method in task 1.5.
-- [ ] **Q-3, #948's in-process write items** (TC-5.8c's `NotFound`, TC-5.7a's test file, one
-  `Aggregates.write_all` for the transaction route and `KitWrites`): carve out to a follow-up issue
-  (recommended) or fold into stage 3. Why: not file code (R-0022); #948 stays open until then.
+All answered by the owner, 2026-12-08.
+
+- [x] **Q-1, the streaming parser.** Answer: `python-multipart` as a direct dependency pinned to
+  the locked 0.0.34 (the recommended option). Task 3.2 opens with the lead's dependency step.
+- [x] **Q-2, `PATCH` or `PUT {member}`.** Answer: `PUT {member}`; DEC-5 amended in place
+  (proposal.md, "was `PATCH`"). Checked on 42ae138eb: no route takes `PUT {member}` on a file
+  class (the generic replace skips a service-written class, `aggregate_routes.py:175-178`;
+  `file_routes.py:233` puts `{member}/content`), so no collision; task 1.5, TC-1.5j and TC-1.5k
+  carry it.
+- [x] **Q-3, #948's in-process write items.** Answer: fold into stage 3 (not the follow-up the
+  planner recommended). Task 3.6 carries them; stage 3 grows by one unit task in two entrypoint
+  modules and two test files, within the LARGE appetite.
 
 ## Roadmap
 
 stage 1: 1.1 · 1.2 · (1.3 ∥ 1.6) · 1.4 · 1.5 · 1.7 · 1.8 —
 stage 2: 2.1 · 2.2 · 2.3 · (2.5 ∥ 2.6) · 2.4 · 2.7 · 2.8 —
-stage 3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7.
+stage 3: 3.1 · 3.2 · 3.3 · 3.4 · (3.5 ∥ 3.6) · 3.7 · 3.8.
 
 Tasks in parallel (∥) edit disjoint files; every other pair shares a file (`file_upload.py`,
-`service.py`, `file_routes.py`, `tenant_dump_routes.py`) and runs in the order given.
+`service.py`, `file_routes.py`, `tenant_dump_routes.py`) and runs in the order given. Task 3.6
+touches none of stage 3's other files.

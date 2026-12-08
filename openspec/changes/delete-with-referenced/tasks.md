@@ -26,15 +26,13 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
 
 ## 0. Before the stage starts
 
-- [ ] 0.1 The owner answers Q1 before 1.2, Q2 before 1.4, Q3 before the stage branch.
-  - [ ] Todo (Q1): D-2 narrows DEC-3 to marks on the class naming `rp_dependent_on`. Why: the owner
-    confirms, or asks for per-class marks (1.2 and 1.3 change).
-  - [ ] Todo (Q2): D-4 asks a delete grant on each swept record, unlike DD-31. Why: the owner
-    confirms, or chooses DD-31 (1.4's `_kind` and TC-1.4d change).
-  - [ ] Todo (Q3): the proposal waits for #932; this PLAN shares no code with it. Why: the owner
-    lifts the wait or keeps it.
+- [x] 0.1 The owner answered Q1 to Q3, 2026-12-08.
+  - [x] Q1: the mark sits only on the class naming `rp_dependent_on`, as [D-2](design.md#d-2) plans;
+    DEC-3 amended.
+  - [x] Q2: a delete grant on each swept record, as [D-4](design.md#d-4) plans.
+  - [x] Q3: the wait for #932 stays; the stage branch starts after the #932 fix merges.
 
-## 1. Stage 1 (the only stage). Waits: the #932 fix merged (proposal.md; Q3 may lift it).
+## 1. Stage 1 (the only stage). Waits: the #932 fix merged (proposal.md; the owner kept it, Q3).
 
 - [ ] 1.1 The tag, the fields and the toy ([D-1](design.md#d-1), [D-6](design.md#d-6), [D-7](design.md#d-7), [D-8](design.md#d-8)). Lead (schema and `make generate`).
   Files: `rdf_persistence/model/rp_core.yaml` (`RpAnnotation.rp_delete_with_referenced` with a

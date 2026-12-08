@@ -53,3 +53,19 @@ can ship.
 Owner questions carried outside the score: Q-1 (a streaming multipart parser: `python-multipart`
 as a direct dependency or our own), Q-2 (`PATCH` or `PUT` for the document-only change), Q-3
 (#948's in-process write items: a follow-up or stage 3).
+
+## Owner answers, 2026-12-08
+
+No new gate run: the planner attacked the changed parts with the 13-item checklist.
+
+| Answer | What changed |
+|---|---|
+| Q-1: `python-multipart` direct, pinned to the locked 0.0.34 | task 3.2 opens with the lead's step (`pyproject.toml`, `uv lock`, `uv sync`); D-10, RISK-1 |
+| Q-2: `PUT {member}`, not `PATCH` | proposal DEC-5 amended in place ("was `PATCH`"); D-3, D-4, D-11, the algorithm; task 1.5 and its TCs, TC-2.3f, TC-2.5a, task 1.7; `rp-service-api` requirement and scenarios, a new scenario "a declined class has no document change" (TC-1.5i); new TC-1.5j (a consumer `PUT {member}` and the decline hint) and TC-1.5k (one `PUT {member}` per file class in the OpenAPI). Checked: no route takes `PUT {member}` on a file class today (design.md anchor row) |
+| Q-3: fold #948's in-process write items into stage 3 | new task 3.6 (`write_planned`, TC-3.6a to d); docs and close renumbered 3.7, 3.8; D-12 and anchor rows; a new `rp-service-api` requirement and a new `rp-catalogue` delta (scenario "a read stopped early") |
+
+Self-attack findings, folded in: D-3's `_decline_hint` read only the last path segment, so it could
+not name `declined_file_classes` on a collection `POST` (TC-1.4e) nor on `PUT {member}`: D-3 now
+has `build_router` give it the file route paths; TC-3.6a is a branch already present in the code,
+so it is expected green and TC-3.6b is the red test; `design.md` kept at 16,380 bytes by tightening
+wording (the error matrix's fallback column became one line above it).

@@ -31,9 +31,10 @@ SHALL be served; one on a file path the toolkit serves SHALL stop the start-up n
 
 ### Requirement: A file's document is changed without its bytes
 
-For every served file class whose file routes are not declined, the router SHALL serve `PATCH
+For every served file class whose file routes are not declined, the router SHALL serve `PUT
 /{tenant_segment}/{t}/{rp_path}/{id}` to a caller who may `modify` the aggregate, a JSON body holding the document as the `document` part of an
-upload does, with a required `If-Match` (DEC-5). It SHALL replace the aggregate's document, keep the
+upload does, with a required `If-Match` (DEC-5); no other route SHALL take that method and path,
+the generic replace being never served on a file class. It SHALL replace the aggregate's document, keep the
 stored bytes and the values the service set (`file_name`, `media_type`, `byte_size`, `sha256`,
 `uploaded`, `uploaded_by`, `file_key`) and the loaded graphs, run the aggregate validators, and answer
 `200` with the document and its new `ETag`. A body that is not JSON SHALL be `415`; a document naming
@@ -42,17 +43,22 @@ class `404`, changing nothing.
 
 #### Scenario: the title of a scan is changed
 - **GIVEN** a stored scan and its `ETag`
-- **WHEN** a caller who may modify it patches its document with a new title
+- **WHEN** a caller who may modify it puts its document with a new title
 - **THEN** the answer is 200 with a new `ETag`, and its content and `sha256` are unchanged
 
-#### Scenario: the digest may not be patched
-- **WHEN** a caller patches a scan with a document holding `sha256`
+#### Scenario: the digest may not be replaced
+- **WHEN** a caller puts a scan's document holding `sha256`
 - **THEN** the answer is 422 naming `sha256`, and nothing changed
 
-#### Scenario: a stale patch
+#### Scenario: a stale document change
 - **GIVEN** a scan changed since the caller read it
-- **WHEN** the caller patches it with the old `ETag`
+- **WHEN** the caller puts its document with the old `ETag`
 - **THEN** the answer is 409 and nothing changed
+
+#### Scenario: a declined class has no document change
+- **GIVEN** a service that declines the file routes of the first of two file classes
+- **WHEN** the service starts
+- **THEN** it serves no `PUT` on a member of the first class, and serves it on the second
 
 ### Requirement: The toolkit finds its own routes by identity
 
@@ -63,6 +69,18 @@ identity, never by equality, when it checks and lifts the consumer's routes.
 - **GIVEN** a consumer route equal to the toolkit's first route, added before `install_service`
 - **WHEN** the service starts
 - **THEN** the consumer route keeps its place and the routes lifted go before the toolkit's own first route
+
+### Requirement: The kit's in-process write is the transaction route's write
+
+`ServiceKit.write_all` and the transaction route SHALL apply their planned writes through one
+shared call of the aggregates' `write_all`, with the same guard and readable referrers. A
+replace or delete in `write_all` of an aggregate the caller may not see SHALL raise `NotFound`, as
+the transaction route answers `404` for it, and SHALL change nothing.
+
+#### Scenario: a replace of an aggregate the caller cannot see
+- **GIVEN** a book the caller may not read
+- **WHEN** a consumer's code replaces it through `write_all` for that caller
+- **THEN** it raises `NotFound`, as the transaction route answers 404 for the same operation, and the book is unchanged
 
 ### Requirement: The dump names its file as a download does
 

@@ -48,4 +48,6 @@ other readers of `whole_classes` read the field directly. The combined `MIN(CONC
 
 Owner questions carried outside the score: Q1 (where the mark may sit), Q2 (the right a swept
 record needs; D-4 differs on purpose from the `dependent_records` drop, judged as cascaded), Q3
-(lift the wait for #932).
+(lift the wait for #932). Answered by the owner, 2026-12-08: Q1 the class naming the pointer
+(D-2, DEC-3 amended), Q2 a delete grant on each swept record (D-4), Q3 the wait for #932 stays.
+The PLAN already followed Q1 and Q2; no design change.

@@ -44,7 +44,9 @@ scenarios.
   - If another referrer that is not marked remains, the delete is refused naming only that
     referrer, and nothing is removed.
 - **DEC-3: the generator checks the annotation.** It is allowed only on a single- or multi-valued
-  reference slot of a class that has `rp_dependent_on`. Anything else fails generation.
+  reference slot of a class that has `rp_dependent_on`. Anything else fails generation. The mark
+  is read from the class that names `rp_dependent_on`; a subclass that marks differently fails
+  generation (the owner, 2026-12-08, Q1).
 
 ## Rabbit-holes
 
