@@ -507,6 +507,11 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     the first.
   - **The web project:** `package.json` gains `"build": "vite build"`; `index.html` holds a stub
     page until task 3.2 adds the app's script.
+  - **The journeys open `/app/libraries/{t}/`**, not `/app/` (TC-3.2-0): the app has no tenant
+    picker and no sign-in (non-goals), so the tenant comes with the address.
+  - **A reference shows its id, not its label**, in the detail's button and the delete dialog's
+    referrers: the service serves no label for either (DD-5), and the layer does not read the
+    target to find one. Kept; an open issue in tasks.md.
 - **DD-11 What the app's builders read, and DD-7's floor as its own task** (lead, 2026-12-08).
   DEC-11 gives the app's builders "the layer's reference page", which task 3.7 writes after the
   app. Until then the reference is the generated `rp_react/` files (generated files are allowed by

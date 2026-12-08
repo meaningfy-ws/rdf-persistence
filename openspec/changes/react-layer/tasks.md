@@ -452,7 +452,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   | TC-3.1-5 | the lane without the browser installed | fails "run make ui-browsers" |
   | TC-3.1-6 | B7's client run tests after the move | pass unchanged |
 
-- [ ] 3.2 The app and S1 ([D-11](design.md#d-11), [D-12](design.md#d-12), DEC-11). Layer: the app
+- [x] 3.2 The app and S1 ([D-11](design.md#d-11), [D-12](design.md#d-12), DEC-11). Layer: the app
   (toy fixture) and tests. Brief: DEC-11 (public docs, generated files, the layer's reference draft
   only; `evidence/friction.md`). Files: `web/src/app/{main.tsx, resources.ts, pages.tsx, filters.ts,
   Layout.tsx}`; `tests/integration/ui/s1_screens.feature` and `test_s1_screens.py`. Test first: the
@@ -563,6 +563,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] A comment's author and time in the thread page. Why: `ThreadPage` serves neither (DD-5), so
   the Discussion panel shows the text only; serve them in the collaboration API (B6's thread),
   then show them in the panel.
+- [ ] A reference's label in the detail and a referrer's label in the delete dialog (DD-10). Why:
+  both show the id, since the service serves no label (DD-5); serve `referrer_label`, or let the
+  layer read the target's label.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
@@ -572,7 +575,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
