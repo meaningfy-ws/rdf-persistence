@@ -8,12 +8,7 @@ he is among the book's assignees.
 import pytest
 from rdflib import URIRef
 
-from rdf_persistence import Action, generated_models
-from rdf_persistence.access.domain.generated.rp_access import (
-    RelationCondition,
-    RoleDefinition,
-    RoleLevel,
-)
+from rdf_persistence import generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
@@ -43,17 +38,10 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
-REVIEWER = RoleDefinition(
-    role="reviewer",
-    level=RoleLevel.TENANT,
-    actions=[Action.ANNOTATE],
-    relation=RelationCondition.ASSIGNEE,
-)
-
 
 @pytest.fixture
 def rules() -> AccessRules:
-    return AccessRules([*load_role_definitions(ROLES), REVIEWER])
+    return AccessRules(load_role_definitions(ROLES))  # the toy's reviewer holds for assignees only
 
 
 @pytest.fixture

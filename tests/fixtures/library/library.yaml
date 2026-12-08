@@ -15,8 +15,9 @@ annotations:
     value:
       roles:
         - {role: admin, level: system, actions: [read]}
-        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer, annotate]}
         - {role: reader, level: tenant, actions: [read]}
+        - {role: reviewer, level: tenant, relation: assignee, actions: [annotate]}
         - {role: app-editor, level: system, actions: [read, modify]}
   rp_workflows:
     tag: rp_workflows
@@ -25,10 +26,11 @@ annotations:
         workflow_name: review
         workflow_states: [draft, in_review, accepted]
         initial_state: draft
+        assignable: true
         workflow_transitions:
           - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
-          - {from_state: in_review, to_state: accepted, transition_roles: [librarian]}
-          - {from_state: in_review, to_state: draft, transition_roles: [librarian], comment_required: true}
+          - {from_state: in_review, to_state: accepted, transition_roles: [librarian, reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [librarian, reviewer], comment_required: true}
 imports:
   - linkml:types
   - library_tenant

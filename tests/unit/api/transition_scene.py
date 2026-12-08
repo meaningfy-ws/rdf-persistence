@@ -12,7 +12,7 @@ from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
 from tests.toy_service import ToyService
 
-# design.md Context: the toy's roles file has no ``reviewer``; ``reader`` (tenant level, read only) stands for it
+# a variant of the toy's review edges that names ``reader`` (tenant level, read only) where the toy names the assignee-bound ``reviewer``
 REVIEW_FOR_REVIEWERS = """\
 id: https://example.org/ns/library/workflows/review
 workflow_name: review

@@ -2059,9 +2059,9 @@ tests/perf/test_write_costs.py::test_a_nested_acquire_adds_no_wait,none,,,,none,
 tests/perf/test_write_costs.py::test_the_shacl_share_of_a_book_write,none,,,,none,design decision D-6; marker
 tests/perf/test_write_costs.py::test_the_timing_locks_are_taken_out_afterwards,none,,,,none,design decision D-6; marker
 tests/perf/test_write_costs.py::test_the_wait_on_the_two_locks,none,,,,none,design decision D-6; marker
+tests/unit/access/test_access_annotate.py::test_a_commenter_may_annotate_but_not_modify,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_direct_annotate_permission_implies_read,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_direct_grant_has_no_role_and_a_tenant_target_sees_tenant_grants_only,requirement,rp-access,Access is decided per tenant and per aggregate,,medium,marker
-tests/unit/access/test_access_annotate.py::test_a_reviewer_may_annotate_but_not_modify,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_role_is_defined_at_any_level,requirement,rp-discussion,A thread shows only what the caller's roles may see,,medium,marker
 tests/unit/access/test_access_annotate.py::test_a_role_that_does_not_name_annotate_does_not_allow_it,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_token_role_counts_only_where_the_roles_file_defines_it_at_system_level,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -4518,8 +4518,9 @@ tests/unit/collaboration/test_workflows.py::test_from_files_gives_the_same_workf
 tests/unit/collaboration/test_workflows.py::test_state_name_is_the_inverse_of_state_iri,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,the inverse of state_iri,high,marker
 tests/unit/collaboration/test_workflows.py::test_state_name_refuses_an_iri_that_is_not_a_state_of_the_workflow,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,an IRI that is not a state,high,marker
 tests/unit/collaboration/test_workflows.py::test_the_kit_keeps_its_workflows,requirement,rp-workflow,A workflow is defined in a file and validated,,medium,marker
+tests/unit/collaboration/test_workflows.py::test_the_review_edges_out_of_in_review_name_the_assignee_bound_reviewer,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
+tests/unit/collaboration/test_workflows.py::test_the_review_file_is_assignable_and_clears_nothing,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_workflows.py::test_the_review_file_is_loaded_and_book_maps_to_it,scenario,rp-workflow,A workflow is defined in a file and validated,a review workflow,high,marker
-tests/unit/collaboration/test_workflows.py::test_the_review_file_is_not_assignable_and_clears_nothing,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_classes_with_one_class_iri_naming_different_workflows_are_refused,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_classes_with_one_class_iri_naming_one_workflow_are_accepted,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_workflows_with_one_id_are_refused_naming_both_files,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker

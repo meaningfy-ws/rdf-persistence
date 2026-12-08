@@ -15,7 +15,7 @@
     },
     {
       "path": "library.yaml",
-      "sha256": "1499d9d154019c0add80c1f143b3cb15c79ae8b2a3e0bb7c80829638967dae70"
+      "sha256": "a01f7475329c6272cd620c9facdde7a2f8280679f226cd5bccb8ad67c17697fb"
     },
     {
       "path": "library_access.yaml",
@@ -849,7 +849,7 @@
     },
     {
       "path": "domain/generated/diagrams/workflows/review.mmd",
-      "sha256": "37615710fa7a881b01697bb10d8dac8bdc8bb0ffa4e6a59972cf200062b0ef79"
+      "sha256": "f366e877ee2554280590fc2c07682ac5c0ef42dabd38d6d6ba1510c9788bbadf"
     },
     {
       "path": "domain/generated/docs/audits.adoc",
@@ -857,7 +857,7 @@
     },
     {
       "path": "domain/generated/docs/books.adoc",
-      "sha256": "e7de3c946d23c159739af15ef1343bcb4c7e3c4bc981840fb381542fc9aec7ef"
+      "sha256": "b6ee5850409e882a9da5abd3f33da81097e69dc55154b78eb644ed8ff222514e"
     },
     {
       "path": "domain/generated/docs/books_activities.adoc",
@@ -865,7 +865,7 @@
     },
     {
       "path": "domain/generated/docs/library_access.adoc",
-      "sha256": "766ac0c680d8b74a2188d100e9cfdbd7b22ec8309d563bfa86b7836f2837a668"
+      "sha256": "1c88801df3fdb862a0c79931da70440e7aed268c1d1fb60be9874175d1e51d27"
     },
     {
       "path": "domain/generated/docs/library_tenant.adoc",
@@ -885,7 +885,7 @@
     },
     {
       "path": "domain/generated/library.roles.yaml",
-      "sha256": "3d4a2a26a327ce1585c80139fa62aeb73519b2deb248d72ede5b4a307788024f"
+      "sha256": "20994a8021209b5771acf3c9a1decc99db16817b4f2e72ee69c2d44ce7c5555e"
     },
     {
       "path": "domain/generated/library_access.py",
@@ -913,7 +913,7 @@
     },
     {
       "path": "domain/generated/workflows/review.workflow.yaml",
-      "sha256": "2e72c837111e343c3707ba2a4c17c97d27a70655898a1e8d1595d6eed844cc0d"
+      "sha256": "bea92c1448d4c2724d813850bf8b27140fddfa546863e17ce2daa28a9378e711"
     },
     {
       "path": "migrations/schema.lock.json",

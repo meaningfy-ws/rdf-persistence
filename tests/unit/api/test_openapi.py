@@ -120,7 +120,8 @@ ROUTES = [
         REPLACE,
     ),  # the one class under a workflow
     (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
-    # under a workflow that is not assignable: the history, no put (split-the-api-kit D-7)
+    # under an assignable workflow (the toy's review since react-layer DD-9): the assignees and their history
+    (f"{TENANT}/books/{{aggregate_id}}/assignees", "put", REPLACE),
     (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
@@ -1319,8 +1320,8 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
         if method in methods
         and methods[method].get("tags") == [tag]
         and not path.endswith(
-            ("/transitions", "/comments")
-        )  # a move and a comment are no generic write
+            ("/transitions", "/comments", "/assignees")
+        )  # a move, a comment and an assignment are no generic write
     ]
     assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
     return found[0], method

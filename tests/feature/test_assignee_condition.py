@@ -10,12 +10,18 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import AccessRules, GrantSet, load_role_definitions
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    Grant,
+    RelationCondition,
+    RoleDefinition,
+    RoleLevel,
+)
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from tests.fixtures.library.domain.generated.books import Book
-from tests.toy import ASSIGNED_REVIEWER, REVIEW_WORKFLOW, ROLES
+from tests.toy import REVIEW_WORKFLOW, ROLES
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
 THEME = "rp-access", "A role may hold only for the aggregate's assignees"
@@ -31,6 +37,14 @@ SPEC_SCENARIOS = {
 
 scenarios("assignee_condition.feature")
 
+# The toy's assignee-bound reviewer only annotates; these scenarios change the book, so they swap in one that modifies.
+MODIFYING_REVIEWER = RoleDefinition(
+    role="reviewer",
+    level=RoleLevel.TENANT,
+    actions=[Action.MODIFY],
+    relation=RelationCondition.ASSIGNEE,
+)
+
 NAME = r'"(?P<{}>[^"]+)"'
 
 
@@ -40,11 +54,12 @@ class Run:
     def __init__(self, folder: Path) -> None:
         self.loop = asyncio.new_event_loop()
         edited = yaml.safe_load(REVIEW_WORKFLOW.read_text(encoding="utf-8"))
-        edited["assignable"] = True
         edited["workflow_transitions"][0]["transition_roles"] = ["reviewer"]
         path = folder / "assignee.workflow.yaml"
         path.write_text(yaml.safe_dump(edited), encoding="utf-8")
-        rules = AccessRules([*load_role_definitions(ROLES), ASSIGNED_REVIEWER])
+        rules = AccessRules(
+            [*(r for r in load_role_definitions(ROLES) if r.role != "reviewer"), MODIFYING_REVIEWER]
+        )
         self.toy = ToyService(workflows=[path], rules=rules)
         self.lifespan = self.toy.app.router.lifespan_context(self.toy.app)
         self.http = self.toy.client()

@@ -488,8 +488,11 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   variant (`tests.toy` `ASSIGNED_REVIEWER`, `transition_scene.py` `REVIEW_FOR_REVIEWERS`,
   `test_relation_roles.py` `REVIEWER`). The lead recommended configuring only the `ui` lane's
   server; the owner chose to change the toy itself: the policy gains `reviewer` (tenant level,
-  `relation: assignee`, `read` and `annotate`), the two `in_review` edges name `reviewer` beside
-  `librarian`, and the review workflow is `assignable: true`; then `make generate`. The toy's
+  `relation: assignee`, `annotate` only: the toolkit refuses `read` on a relation role, since it
+  would reveal an object the caller cannot see), the librarian gains `annotate` (S3's reply), the
+  two `in_review` edges name `reviewer` beside `librarian`, and the review workflow is
+  `assignable: true`; then `make generate`. A journey's reviewer is granted `reader` beside
+  `reviewer`, so that it can open the book. The toy's
   OpenAPI document gains `PUT …/assignees`, so the app's Assignees page goes through the typed
   client. The tests that built their own variant are reconciled (no role defined twice); GitNexus
   rates `ToyService` CRITICAL (185 direct users), accepted by the owner with this choice. The

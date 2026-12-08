@@ -468,7 +468,8 @@ async def test_a_workflow_that_is_not_assignable_refuses_a_set_and_takes_the_emp
 ):  # T8
     session = open_session
     await add(session, a_book())
-    lib = assigner(world, session, LIBRARIAN, workflow=Workflows([REVIEW], VIEW, world.rules))
+    fixed = REVIEW.model_copy(update={"assignable": False})  # the toy's review is assignable (DD-9)
+    lib = assigner(world, session, LIBRARIAN, workflow=Workflows([fixed], VIEW, world.rules))
     version_ = await version_of(session, B)
     if error is not None:
         with pytest.raises(error):

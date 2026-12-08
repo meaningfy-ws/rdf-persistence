@@ -19,7 +19,8 @@ Aggregate role:: root
 |===
 |Role |Level |Actions |Transitions
 |`admin` |system |`read` |none
-|`librarian` |tenant |`read`, `modify`, `delete`, `administer` |`draft` to `in_review` (`review`), `in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
+|`librarian` |tenant |`read`, `modify`, `delete`, `administer`, `annotate` |`draft` to `in_review` (`review`), `in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
 |`reader` |tenant |`read` |none
+|`reviewer` |tenant |`annotate` |`in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
 |`app-editor` |system |`read`, `modify` |none
 |===

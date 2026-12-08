@@ -12,29 +12,29 @@ pytestmark = pytest.mark.spec("rp-access", "Commenting is its own action")
 
 B1 = book_iri(1)
 B2 = book_iri(2)
-REVIEWER = "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+COMMENTER = "- {role: commenter, level: tenant, actions: [read, annotate]}\n"  # the toy's reviewer is assignee-bound
 OWNER = "- {role: owner, level: aggregate, actions: [read, modify]}\n"
 
 
 @pytest.fixture
 def rules(tmp_path: Path) -> AccessRules:
-    """The toy library's roles, a tenant ``reviewer`` that may read and annotate, and an aggregate ``owner``."""
+    """The toy library's roles, a tenant ``commenter`` that may read and annotate, and an aggregate ``owner``."""
     path = tmp_path / "roles.yaml"
-    path.write_text(ROLES.read_text() + REVIEWER + OWNER)
+    path.write_text(ROLES.read_text() + COMMENTER + OWNER)
     return AccessRules(load_role_definitions(path))
 
 
-def test_a_reviewer_may_annotate_but_not_modify(rules: AccessRules) -> None:
+def test_a_commenter_may_annotate_but_not_modify(rules: AccessRules) -> None:
     """TC-41"""
-    who, access = caller(), held(role("reviewer"))
-    assert rules.may(who, access, B1, Action.ANNOTATE), "reviewer names annotate"
-    assert not rules.may(who, access, B1, Action.MODIFY), "reviewer does not name modify"
+    who, access = caller(), held(role("commenter"))
+    assert rules.may(who, access, B1, Action.ANNOTATE), "commenter names annotate"
+    assert not rules.may(who, access, B1, Action.MODIFY), "commenter does not name modify"
 
 
 def test_a_role_that_does_not_name_annotate_does_not_allow_it(rules: AccessRules) -> None:
     """TC-42"""
-    assert not rules.may(caller(), held(role("librarian")), B1, Action.ANNOTATE), (
-        "the librarian names read, modify, delete and administer, not annotate"
+    assert not rules.may(caller(), held(role("reader")), B1, Action.ANNOTATE), (
+        "the reader names read only, not annotate"
     )
 
 

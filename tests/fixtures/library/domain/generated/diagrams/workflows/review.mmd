@@ -1,5 +1,5 @@
 stateDiagram-v2
     [*] --> draft
     draft --> in_review : librarian
-    in_review --> accepted : librarian
-    in_review --> draft : librarian (comment)
+    in_review --> accepted : librarian, reviewer
+    in_review --> draft : librarian, reviewer (comment)

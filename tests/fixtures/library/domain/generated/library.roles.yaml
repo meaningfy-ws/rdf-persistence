@@ -10,10 +10,16 @@ roles:
   - modify
   - delete
   - administer
+  - annotate
 - role: reader
   level: tenant
   actions:
   - read
+- role: reviewer
+  level: tenant
+  actions:
+  - annotate
+  relation: assignee
 - role: app-editor
   level: system
   actions:
