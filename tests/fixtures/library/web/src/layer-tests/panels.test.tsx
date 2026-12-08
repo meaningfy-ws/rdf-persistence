@@ -153,6 +153,16 @@ describe("the moves", () => {
     expect((screen.getByRole("button", { name: "Move to accepted" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  // DD-12 A: the service serves the state as an IRI, a fragment IRI or a CURIE
+  it.each([
+    ["an IRI", `${WORKFLOW}/in_review`],
+    ["a fragment IRI", "https://x.test/workflows/review#in_review"],
+    ["a CURIE", "review:in_review"],
+  ])("reads the state of the book served as %s", async (_form, status) => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer", { label: "Dune", workflow_status: status }), ...quiet });
+    expect(await screen.findByRole("button", { name: "Move to accepted" })).toBeTruthy();
+  });
+
   // TC-2.6-2
   it("offers no move to a caller holding no role, and says so", async () => {
     mount({ [`GET ${BOOK_PATH}`]: read(""), ...quiet });

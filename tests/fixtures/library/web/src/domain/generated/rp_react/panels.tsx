@@ -20,6 +20,10 @@ const THREAD_LIMIT = 50;
 const lastSegment = (iri: unknown): string =>
   typeof iri === "string" ? (iri.split(/[/#]/).filter((part) => part.length > 0).pop() ?? "") : "";
 
+/** The name of a workflow state as served: an IRI, a fragment IRI or a CURIE (`review:draft`) all give `draft`. */
+const stateName = (served: unknown): string =>
+  typeof served === "string" ? (served.split(/[/#:]/).filter((part) => part.length > 0).pop() ?? "") : "";
+
 type Edge = NonNullable<NonNullable<ServedWorkflows["workflows"]>[number]["workflow_transitions"]>[number];
 
 interface Followed {
@@ -69,7 +73,7 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
   const queries = useQueryClient();
   const [comments, setComments] = useState<Record<string, string>>({});
   const [refused, setRefused] = useState<Refused | undefined>();
-  const state = lastSegment(resource.body?.workflow_status);
+  const state = stateName(resource.body?.workflow_status);
   const open = followed.movesServed
     ? followed.edges.filter(
         (edge) => edge.from_state === state && edge.transition_roles.some((role) => resource.heldRoles.includes(role)),
