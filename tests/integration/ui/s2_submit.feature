@@ -3,7 +3,7 @@ Feature: Submit with a file
   I want to upload a scan of a book and to be told when a form cannot be saved
   So that the library holds the file and nobody overwrites a change unknowingly
 
-  # spec: rp-react-layer / The layer is proved story by story on a real app / a librarian puts a book through review
+  # spec: rp-react-layer / The layer is proved story by story on a real app
   Scenario: A scan of a new book is uploaded
     When the librarian creates the book "Dune" and uploads "scan.pdf" of 256 bytes as a scan of it
     Then the detail of the scan names the book and offers its content

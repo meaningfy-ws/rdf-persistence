@@ -4,22 +4,18 @@ Two browser contexts, the librarian's and the assigned reviewer's (UI-2). The li
 reloaded: the assertion retries until the layer's refetch on the event stream shows the new state.
 """
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import pytest
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import Page, expect
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from tests.integration.ui.a11y import assert_accessible
 from tests.integration.ui.conftest import LIBRARIAN, REVIEWER_A, Library
+from tests.integration.ui.steps import move, status
 
-pytestmark = pytest.mark.spec(
-    "rp-react-layer",
-    "The layer is proved story by story on a real app",
-    "a librarian puts a book through review",
-)
+pytestmark = pytest.mark.spec("rp-react-layer", "The layer is proved story by story on a real app")
 
 scenarios("s5_live.feature")
 
@@ -40,19 +36,8 @@ def run(library: Library, open_app: Callable[..., Page]) -> Run:
     return Run(library, open_app)
 
 
-def status(page: Page, state: str) -> Locator:
-    """The detail's workflow status, shown as `<workflow>:<state>` (friction.md)."""
-    return page.get_by_role("definition").get_by_text(re.compile(f":{state}$"))
-
-
 def path(run: Run) -> str:
     return f"{run.library.path.lstrip('/')}/books/{run.book}"
-
-
-def move(page: Page, state: str, comment: str) -> None:
-    """One move of the book on the detail's moves panel."""
-    page.get_by_role("textbox", name=f"Comment for {state}", exact=True).fill(comment)
-    page.get_by_role("button", name=f"Move to {state}", exact=True).click()
 
 
 @given(parsers.parse('a book "{label}" assigned to the reviewer'))

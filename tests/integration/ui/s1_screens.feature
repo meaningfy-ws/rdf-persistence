@@ -3,26 +3,26 @@ Feature: One model gives the library its screens
   I want lists, forms and details of every class the app registers
   So that I work on the library without a page written for each class
 
-  # spec: rp-react-layer / The layer reads the model from the service / the toy's book
+  # spec: rp-react-layer / The layer reads the model from the service
   Scenario: The navigation lists the registered classes
     When the librarian opens the app
     Then the navigation lists the registered classes
     And the page is accessible
 
-  # spec: rp-react-layer / The layer reads the model from the service / the toy's book
+  # spec: rp-react-layer / The layer reads the model from the service
   Scenario: Each registered class has a list
     When the librarian opens each class from the navigation
     Then each list shows its heading and "Nothing here yet."
     And the page is accessible
 
-  # spec: rp-react-layer / The layer reads the model from the service / the toy's book
+  # spec: rp-react-layer / The layer reads the model from the service
   Scenario: A book is created with a sequel picked by typing
     Given a book "Dune Messiah"
     When the librarian creates the book "Dune" of genre fiction with the sequel picked by typing "Dun"
     Then the detail of "Dune" shows fiction and the sequel as a button
     And the page is accessible
 
-  # spec: rp-react-layer / The layer reads the model from the service / the toy's book
+  # spec: rp-react-layer / The layer reads the model from the service
   Scenario: A book is edited and deleted
     Given a book "Dune"
     When the librarian edits the genre of "Dune" to poetry

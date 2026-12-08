@@ -17,9 +17,7 @@ from tests.integration.ui.a11y import assert_accessible
 from tests.integration.ui.conftest import ADMINISTRATOR, LIBRARIAN, REVIEWER_A, Library
 
 REQUIREMENT = "The layer is proved story by story on a real app"
-pytestmark = pytest.mark.spec(
-    "rp-react-layer", REQUIREMENT, "a librarian puts a book through review"
-)
+pytestmark = pytest.mark.spec("rp-react-layer", REQUIREMENT)
 SPEC_SCENARIOS = {
     "Books are found by a word of their label": pytest.mark.spec(
         "rp-react-layer",
