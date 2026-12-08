@@ -157,3 +157,26 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   `authors` and offer `audience_roles ∩ caller_roles` (proposal, Rabbit-holes); note there that
   `creator` is already served on each comment, against `react-layer` design.md's "no author is
   served" (R-0012: the follow-up must not vanish).
+
+## Follow-ups found in delivery (not this change)
+
+Each is open until it is a task of another change or an issue, named here when it is (R-0012).
+
+- [ ] F-U1 A testkit helper that creates a person in the Zitadel container, so the identity
+  conformance case proves a person's display name against a real provider, not only a mock
+  transport ([DD-6](design.md#delivery-decisions)). Why: a machine user's name equals its
+  username, so the real-provider case cannot yet tell the two apart.
+- [ ] F-U2 `change_self` retries only a lost race, not `KeyConflict`, `Refused` or `InUse`, as
+  `_release_root` does (DD-9). Why: each is retried once today, for no gain.
+- [ ] F-U3 `assignable_principals` and `_require_readers` honour an agent's ceiling (DD-9). Why: an
+  agent principal whose ceiling lacks `read` is listed and may be assigned.
+- [ ] F-U4 Ids that are not the provider's ids are dropped by the adapter, not by `ACCOUNT_ID` in
+  the generic service, with a warning (DD-9 W4, S6). Why: a consumer identity with other ids gets
+  no names, silently.
+- [ ] F-U5 One stored read per take or drop: `change_self` and `assign` share the decided body
+  (DD-9 W5). Why: up to four reads, and a rival write between two of them spends the one retry.
+  Belongs with #1014.
+- [ ] F-U6 Structure (DD-9 S1 to S5): `has_assignable_workflow` beside `Workflows`; the families
+  export their segments; the `PUT` and take/drop handlers share their lines; `Assignable` as a
+  generated model; `IdentityNotWired` logged once, not per page. Why: each was raised by the
+  stage 1 review below the floor.

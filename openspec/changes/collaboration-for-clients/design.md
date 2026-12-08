@@ -280,3 +280,11 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
     the route literals; S3 the shared lines of the `PUT` and take/drop handlers; S4 the
     `Assignable` `NamedTuple` crosses to the kit; S5 a kit with `NoIdentity` logs a WARNING per
     page.
+- **DD-10 The fix pass as done.** F-1, F-2, F-3 and F-5 fixed, each with its failing case first.
+  F-4 in part: `assignable_routes.py` holds the `rp-assignable` route (80 lines) and
+  `assignee_routes.py` (250) left the ceilings; `route_assembly.py` keeps an entry at 303 (+3 the
+  mount), since 10 changed lines reach 301 at best and the cut that frees the lines is F-U6 (the
+  families export their segments). Not a second fix pass. `FAMILY = "assignees"` stands in both
+  route modules, as the `route-parts` contract forbids sibling imports. F-3's regenerated shapes:
+  18 triples changed, all `rp:personPrincipal` to `rp:principal` on `PersonName` and
+  `AssignablePrincipal`; the OpenAPI golden gains `"format": "uri"` on both.
