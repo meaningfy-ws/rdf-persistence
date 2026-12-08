@@ -603,10 +603,11 @@ The generic delete of an aggregate SHALL remove its dependent parts (capability
 `rp-aggregate-store`) with the caller's delete right on that aggregate only, whatever the caller's
 rights on the parts. A cascade above `max_roots` SHALL answer 413 `payload-too-large`; a refusing
 part referred to from outside SHALL answer 409 `in-use`, naming no aggregate the caller may not
-read. A create or replace of a dependent part whose whole does not exist SHALL answer 404
-`not-found` without a `detail`; a replace that changes the
-pointer SHALL answer 409 `conflict`. Any refusal SHALL name a part only when the caller may read
-it, and otherwise the whole. The OpenAPI document SHALL list the 404 on the create and replace
+read. A create or replace of a dependent part whose whole does not exist SHALL answer 422
+`invalid-body` naming the pointer slot and store nothing (the whole is a value of the body, not the
+target of the URL: requirement "A reference in a write body names a stored aggregate of its class");
+a replace that changes the pointer SHALL answer 409 `conflict`. Any refusal SHALL name a part only when the caller may read
+it, and otherwise the whole. The OpenAPI document SHALL list the 422 on the create and replace
 routes of a dependent class and the 413 on the delete route of a whole's class. A whole's parts
 are listed through the existing listing filter on the pointer slot; no new route is added.
 
@@ -618,7 +619,7 @@ are listed through the existing listing filter on the pointer slot; no new route
 #### Scenario: a part posted for a deleted whole
 - **GIVEN** audit A1 deleted
 - **WHEN** a client posts a result with `of_audit` A1
-- **THEN** the answer is 404 with the problem type ending `problems/not-found` and no `detail`
+- **THEN** the answer is 422 with the problem type ending `problems/invalid-body`, naming `of_audit`, and no result is stored
 
 #### Scenario: a part moved to another whole
 - **WHEN** a client replaces result R1 with `of_audit` changed
@@ -1751,6 +1752,66 @@ toolkit-filled slots, an internal slot) SHALL be accepted and SHALL keep that sl
   toolkit-filled slots, or its internal slots, and a changed description
 - **THEN** the replace is accepted, the description changes, and the left-out slots keep their
   stored values
+
+### Requirement: A reference in a write body names a stored aggregate of its class
+
+A missing thing named in the URL path SHALL answer 404 `not-found`; a value in a write body that
+names a missing, wrong-class or unreadable aggregate SHALL answer 422 `invalid-body` naming the
+slot, and nothing SHALL be stored. This SHALL hold for every reference slot whose range is a tenant
+aggregate class, including a dependent part's pointer to its whole, on the create and replace
+routes and on the transaction routes. A value SHALL be valid when it is an aggregate IRI of the
+writing tenant that is stored as an aggregate of the slot's range class or of a class derived from
+it. The check SHALL run at the write, inside the transaction, as one batched read of all distinct
+reference values of the body. A target written by the same commit SHALL count as stored, in any
+order within the commit, and SHALL be checked the same way (class, tenant, nesting); a target the
+same commit removes SHALL NOT count. A slot whose range is the tenant root SHALL accept the tenant
+root's IRI only, never the tenant's access-record IRI. A value that names no stored aggregate, one
+of another class and one the caller may not read SHALL answer the same 422 with the same `detail`
+text, so that the answer reveals no existence.
+
+#### Scenario: a reference to a stored aggregate of the slot's class
+- **GIVEN** a stored author and a slot `written_by` ranging over the author class
+- **WHEN** a client creates a book whose `written_by` is that author's IRI
+- **THEN** the answer is 201 and the book is stored with that reference
+
+#### Scenario: a reference to a stored aggregate of a derived class
+- **GIVEN** a stored aggregate of a class derived from a slot's range class
+- **WHEN** a client creates an aggregate whose slot names it
+- **THEN** the answer is 201 and the reference is stored
+
+#### Scenario: a reference to no stored aggregate
+- **GIVEN** a well-formed aggregate IRI of the tenant that no aggregate holds
+- **WHEN** a client creates a book whose `written_by` is that IRI
+- **THEN** the answer is 422 `invalid-body` naming `written_by`, and no book is stored
+
+#### Scenario: a reference to an aggregate of another class
+- **GIVEN** a stored book, and the slot `written_by` ranging over the author class
+- **WHEN** a client creates a book whose `written_by` is that book's IRI
+- **THEN** the answer is 422 `invalid-body` naming `written_by` with the same `detail` as for a missing aggregate, and nothing is stored
+
+#### Scenario: a reference to an aggregate the caller may not read
+- **GIVEN** a stored author on which the caller holds no `read`
+- **WHEN** the caller creates a book whose `written_by` is that author's IRI
+- **THEN** the answer is 422 `invalid-body` naming `written_by` with the same `detail` as for a missing aggregate or one of another class, and nothing is stored
+
+#### Scenario: the access record's IRI in a slot over the tenant root
+- **GIVEN** a slot whose range is the tenant root
+- **WHEN** a client writes an aggregate whose slot is the tenant's access-record IRI
+- **THEN** the answer is 422 `invalid-body` naming the slot, and the tenant root's own IRI in that slot is accepted
+
+#### Scenario: a commit names an aggregate it writes
+- **WHEN** one commit writes an author and a book whose `written_by` names that author, in either order
+- **THEN** the commit succeeds and both are stored
+
+#### Scenario: a transaction names an aggregate it removes
+- **GIVEN** a stored author
+- **WHEN** one transaction deletes that author and creates a book whose `written_by` names it
+- **THEN** the answer is 422 `invalid-body` naming `written_by`, and nothing is written
+
+#### Scenario: the check on every write route
+- **GIVEN** a reference to no stored aggregate
+- **WHEN** it is sent on a create, on a replace and in a transaction operation
+- **THEN** each answers 422 `invalid-body` naming the slot, and nothing is stored
 
 ### Requirement: Concurrent requests never fail on the JSON-LD processor
 
