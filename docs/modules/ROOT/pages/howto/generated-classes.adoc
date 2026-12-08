@@ -160,7 +160,8 @@ At the start of every test run the plugin reads the `[tool.rp-generate]` entries
 `pyproject.toml` in pytest's rootdir. For other files, list them one per line, relative to the
 rootdir, in the pytest option `rp_generate_projects`. It compares the files with the hashes in each
 `rp-manifest.json`; it regenerates nothing and needs no `generate` extra. When something is stale,
-edited or missing, pytest stops before any test, with exit code 1:
+edited or missing, pytest stops before any test, with exit code 1 (a stray file, one the generator did not write, does
+not stop it; `rp-generate --check` reports it):
 
 [source,text]
 ----

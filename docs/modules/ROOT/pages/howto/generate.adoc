@@ -302,7 +302,9 @@ The freshness check is `uv run rp-generate --check`. It writes nothing. It runs 
 checks as a generation, then compares the generated files with the hashes in each
 `rp-manifest.json`: a changed input (the schema, or the toolkit's generator after an upgrade) or a
 different `linkml` version is reported as stale, a changed output as edited by hand. Without the
-`generate` extra it compares the hashes only.
+`generate` extra it compares the hashes only. It also reports a stray file, one the generator did
+not write, in a generated folder, and fails; xref:architecture/generation.adoc#guarding[Guarding the
+generated code] says which folders and files it looks at.
 
 On success it prints `rp-generate: checked 1 target(s), no problems` and exits 0. Before the first
 generation it exits 1 with `no readable manifest: library/domain/generated/rp-manifest.json`.

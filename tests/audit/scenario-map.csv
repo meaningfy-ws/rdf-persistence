@@ -1283,6 +1283,7 @@ tests/generator/unit/test_react_layer_config_adversarial.py::test_a_session_star
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_deleted_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_file_added_to_the_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_an_edited_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_only_content_as_stray,scenario,rp-generation,Stale or edited generated output is detected,a file added by hand to a generated folder,high,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_the_key_is_judged_per_entry,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_two_projects_write_the_same_layer_bytes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
@@ -1334,6 +1335,7 @@ tests/generator/unit/test_served_module_not_input.py::test_the_served_module_is_
 tests/generator/unit/test_shapes.py::test_the_metamodel_shapes_judge_the_access_record,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_shapes.py::test_the_toy_shapes_judge_the_instance,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_shapes.py::test_the_toy_shapes_judge_the_library_access_record,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
+tests/generator/unit/test_strays.py::test_stray_files_names_only_what_the_generator_may_not_leave,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_domain_class_pointing_at_a_technical_class_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_domain_module_importing_a_technical_one_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_misspelt_kind_does_not_exempt_the_class,capability,rp-generation,,,medium,marker
