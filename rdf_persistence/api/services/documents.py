@@ -22,7 +22,7 @@ from rdflib import Graph, URIRef
 from rdf_persistence.api.services.body_parsing import BodyParser
 from rdf_persistence.api.services.document_classes import DocumentClasses
 from rdf_persistence.api.services.document_render import Renderer
-from rdf_persistence.api.services.document_scope import DocumentScope
+from rdf_persistence.api.services.document_scope import DocumentScope, Reference
 from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.sparql import Triple
@@ -162,6 +162,10 @@ class Documents:
         return await self._parser.parse(
             data, media_type, cls, iri, creating=creating, tenant=tenant
         )
+
+    def references_in(self, graph: Graph) -> list[Reference]:
+        """The distinct values of the slots of ``graph`` that refer to a tenant aggregate, with their slot (#932)."""
+        return self._parser.references_in(graph)
 
     async def framed_body(
         self,

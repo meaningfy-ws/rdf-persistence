@@ -12,10 +12,12 @@ import pytest
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.logs import records_of
 from tests.scene import Scene
-from tests.toy import TOY_SCHEMA
+from tests.toy import TOY_SCHEMA, toy_mapper
 from tests.toy_service import always_held, assert_problem, principal_of
 from tests.unit.api.file_scene import (
     BOUNDARY,
@@ -313,13 +315,13 @@ async def test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers(
     async with served(schema=refusing_schema) as scene:
         created = await uploaded(scene)
         scan_iri = created.json()["id"]
-        book = (await scene.http.get(scene.book, headers=scene.headers("ada"))).json()
-        refer = await scene.http.put(
-            scene.book,
-            json={**book, "sequel_of": scan_iri},
-            headers=scene.headers("ada", **{"If-Match": scene.book_etag}),
-        )
-        assert refer.status_code == 200, refer.text
+        # no slot ranges over a scan, and a body may name only what its slot's class holds (#932):
+        # the book names the scan through a session, as data a consumer's code wrote
+        async with scene.service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
+            work = UnitOfWork(session, toy_mapper())
+            book = await work.get(Book, scene.book_iri)
+            work.add(book.model_copy(update={"sequel_of": scan_iri}))
+            await work.commit()
         refused = await scene.http.delete(
             created.headers["location"],
             headers=scene.headers("ada", **{"If-Match": created.headers["etag"]}),

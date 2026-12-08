@@ -248,6 +248,7 @@ LAYOUT: tuple[Move, ...] = (
             "double_values",  # split-the-api-kit D-1
             "part_settling",  # split-the-api-kit D-1
             "plain_bodies",  # split-the-api-kit D-1
+            "reference_check",  # #932
             "paging",  # split-the-api-kit DD-20
             "file_upload",  # split-the-api-kit D-9
             "file_write",  # file-routes-per-class D-13

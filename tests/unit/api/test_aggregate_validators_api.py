@@ -260,7 +260,11 @@ async def test_a_shelf_the_caller_may_not_read_is_none_to_the_rule_not_a_refusal
         bad = (await post(scene, "shelves", {**SHELF_BODY, "label": "forbidden"})).json()["id"]
         await ban_reading(scene, bad)
         response = await post(scene, "books", {**DUNE_BODY, "shelf": bad})
-        assert response.status_code == 201, "the hidden shelf reads as a missing one"
+        # the rule got None: it did not refuse the shelf as forbidden. The reference itself is
+        # refused as a missing one would be (#932): a body names no aggregate its caller cannot read
+        assert response.status_code == 422, "the hidden shelf reads as a missing one"
+        assert "forbidden" not in response.json()["detail"], "the rule did not see the shelf"
+        assert "shelf" in response.json()["detail"], "the reference is what is refused"
 
 
 @pytest.mark.spec(

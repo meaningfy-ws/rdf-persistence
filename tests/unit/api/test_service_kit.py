@@ -585,6 +585,14 @@ async def test_the_kit_removes_an_aggregate_with_its_blobs(service, client) -> N
             await session.get_graph(scan)
 
 
+async def a_shelf(client, path: str, headers: dict[str, str]) -> str:
+    """The IRI of a stored shelf: a book's body may name only what is stored (#932)."""
+    body = {"label": "Shelf", "description": "A shelf.", "member_class": "Book"}
+    made = await client.post(f"{path}/shelves", json=body, headers=headers)
+    assert made.status_code == 201, made.text
+    return str(made.json()["id"])
+
+
 @pytest.mark.spec("rp-discussion", confidence="medium")
 async def test_a_collaboration_opens_for_the_authorised_caller_with_its_global_roles(
     service, client
@@ -593,7 +601,7 @@ async def test_a_collaboration_opens_for_the_authorised_caller_with_its_global_r
     tenant = await client.post("/libraries", json=TENANT_BODY, headers=headers)
     path = tenant.headers["location"]
     tenant_id = path.rsplit("/", 1)[1]
-    shelf = f"{service.kit.tenant_iri(tenant_id)}/shelves/{A_UUID}"
+    shelf = await a_shelf(client, path, headers)
     book = await client.post(f"{path}/books", json={**DUNE_BODY, "shelf": shelf}, headers=headers)
     authorised = await service.kit.require(headers["Authorization"], tenant_id, Action.READ)
     async with service.kit.collaboration(authorised) as collaboration:
@@ -629,10 +637,10 @@ async def test_a_collaboration_opens_on_the_answer_of_require_aggregate(service,
     headers = service.bearer("ada")
     path = (await client.post("/libraries", json=TENANT_BODY, headers=headers)).headers["location"]
     tenant_id = path.rsplit("/", 1)[1]
-    shelf = f"{service.kit.tenant_iri(tenant_id)}/shelves/{A_UUID}"
+    shelf = await a_shelf(client, path, headers)
     book = await client.post(f"{path}/books", json={**DUNE_BODY, "shelf": shelf}, headers=headers)
     checked = await service.kit.require_aggregate(
-        headers["Authorization"], tenant_id, "shelves", A_UUID, Action.READ
+        headers["Authorization"], tenant_id, "shelves", shelf.rsplit("/", 1)[1], Action.READ
     )
     async with service.kit.collaboration(checked) as collaboration:
         found = await collaboration.referrers(checked.checked_target)

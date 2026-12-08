@@ -72,16 +72,14 @@ async def audits(service: ToyService, client: httpx.AsyncClient) -> Audits:
     "A whole's delete removes its dependent parts",
     "a part posted for a deleted whole",
 )
-async def test_a_result_posted_for_a_missing_audit_is_404_naming_nothing_but_the_kind(
-    service, client
-):
+async def test_a_result_posted_for_a_missing_audit_is_422_naming_the_pointer(service, client):
     lib = await audits(service, client)
 
     refused = await lib.post("audit-results", of_audit=lib.missing("audits"))
 
-    assert refused.status_code == 404, refused.text
-    assert refused.json()["type"] == f"{PROBLEMS}not-found", "the problem is a not-found"
-    assert "detail" not in refused.json(), "the 404 names nothing but the kind: no detail"
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["type"] == f"{PROBLEMS}invalid-body", "the problem is an invalid body"
+    assert "of_audit" in refused.json()["detail"], "the detail names the pointer slot"
 
 
 async def test_a_result_posted_for_an_existing_audit_is_created(service, client):
@@ -93,14 +91,14 @@ async def test_a_result_posted_for_an_existing_audit_is_created(service, client)
     assert made.status_code == 201, made.text
 
 
-async def test_a_result_posted_for_a_result_instead_of_an_audit_is_404(service, client):
+async def test_a_result_posted_for_a_result_instead_of_an_audit_is_422(service, client):
     lib = await audits(service, client)
     a1 = await lib.created("audits")
     r1 = await lib.created("audit-results", of_audit=a1)
 
     refused = await lib.post("audit-results", of_audit=r1)
 
-    assert refused.status_code == 404, "the pointer must name an audit, not any aggregate"
+    assert refused.status_code == 422, "the pointer must name an audit, not any aggregate"
 
 
 @pytest.mark.spec(
@@ -145,7 +143,7 @@ async def test_listing_on_the_pointer_returns_that_audits_results_only(service, 
 
 @pytest.mark.spec("rp-service-api", "A whole's delete removes its dependent parts")
 @pytest.mark.parametrize("collection", ["audit-results", "audit-findings"])
-async def test_a_dependent_class_posted_with_a_missing_whole_is_404(service, client, collection):
+async def test_a_dependent_class_posted_with_a_missing_whole_is_422(service, client, collection):
     lib = await audits(service, client)
     slot, whole = {
         "audit-results": ("of_audit", "audits"),
@@ -154,4 +152,5 @@ async def test_a_dependent_class_posted_with_a_missing_whole_is_404(service, cli
 
     refused = await lib.post(collection, **{slot: lib.missing(whole)})
 
-    assert refused.status_code == 404, f"{collection}: {refused.text}"
+    assert refused.status_code == 422, f"{collection}: {refused.text}"
+    assert slot in refused.json()["detail"], f"{collection}: the detail names the pointer slot"

@@ -14,6 +14,7 @@ from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.commit_state import refuse_foreign
+from rdf_persistence.persistence.services.commit_types import types_as_left
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.referrers import Readable
@@ -58,7 +59,7 @@ class Transaction:
         self._parts, self._readable = parts, readable
         self._scope, self._rules, self._reads = parts.scope, rules, parts.reads
         self._loaded = parts.loaded
-        self._session = session  # only passed on: to the write guards and to the commit request
+        self._session = session  # passed on to the write guards and the commit request; reads heads
         self._ledger = parts.ledger(served)  # reads the clock
         self._cascade = parts.cascade()
 
@@ -251,6 +252,17 @@ class Transaction:
     def removes(self, iri: str) -> bool:
         """Whether this transaction collected the removal of the root ``iri`` (read-only)."""
         return str(iri) in self._ledger.removed
+
+    async def types_as_left(self, iris: Sequence[str]) -> dict[str, frozenset[str]]:
+        """``iri -> classes`` of each of ``iris`` as this transaction would leave it (#932).
+
+        A root this transaction adds or replaces has the classes it writes, one it removes is absent,
+        the rest are read in one batched read as the session reads heads (a caller's guard hides
+        what it may not read); an IRI no aggregate holds is absent. Read-only, for a verb that
+        checks a target the caller may write in the same commit.
+        """
+        ledger = self._ledger
+        return await types_as_left(iris, ledger.collected, ledger.removed, self._session.heads)
 
     def _require_open_of(self, session: "Session") -> None:
         """Refuse a transaction that is not of ``session`` or has ended: a caller's mistake.

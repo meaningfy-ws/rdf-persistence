@@ -25,8 +25,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 476,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896; +7 grantable, #977
     "rdf_persistence/api/entrypoints/kit.py": 658,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2; +24 change_document, file-routes-per-class D-13
     "rdf_persistence/api/entrypoints/problems.py": 410,
-    "rdf_persistence/api/services/aggregates.py": 539,  # +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
-    "rdf_persistence/api/services/documents.py": 310,
+    "rdf_persistence/api/services/aggregates.py": 572,  # +33 the references of a body checked inside the write's transaction, #932; +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
+    "rdf_persistence/api/services/documents.py": 314,  # +4 references_in, #932
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2
     "rdf_persistence/collaboration/services/collaboration.py": 367,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14); +14 take and drop, collaboration-for-clients D-1
@@ -40,6 +40,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
+    "rdf_persistence/persistence/services/transaction.py": 312,  # +12 types_as_left, #932
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

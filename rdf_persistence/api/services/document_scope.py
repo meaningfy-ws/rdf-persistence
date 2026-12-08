@@ -8,6 +8,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -86,16 +87,48 @@ def _holds_tenant_reference(view: SchemaView, slot: SlotDefinition) -> bool:
     return is_root and database_of(view, target) == DatabaseKind.TENANT
 
 
+@dataclass(frozen=True)
+class ReferenceSlot:
+    """A slot that refers to a tenant aggregate: its JSON name and what its values may be (#884, #932).
+
+    ``accepted`` holds the IRIs of the range class and of the classes derived from it (``family``);
+    ``tenant_root`` says the range is the tenant root, whose one value is the tenant's own IRI.
+    """
+
+    key: str
+    range_name: str
+    accepted: frozenset[str]
+    tenant_root: bool
+
+
+class Reference(NamedTuple):
+    """One value of a reference slot in a body: the slot's JSON name, the IRI named, and the slot."""
+
+    key: str
+    value: str
+    slot: ReferenceSlot
+
+
+def _reference_slot(view: SchemaView, key: str, slot: SlotDefinition) -> ReferenceSlot:
+    target = view.get_class(str(slot.range))
+    return ReferenceSlot(
+        key=key,
+        range_name=str(slot.range),
+        accepted=frozenset(str(class_iri(view, kind)) for kind in family(view, str(slot.range))),
+        tenant_root=is_tenant_root(target),
+    )
+
+
 def reference_predicates(
     view: SchemaView, slots: dict[str, dict[str, SlotDefinition]]
-) -> dict[Node, dict[Node, str]]:
-    """By class IRI, the predicates of its slots that refer to a tenant aggregate, and their JSON names (#884).
+) -> dict[Node, dict[Node, ReferenceSlot]]:
+    """By class IRI, the predicates of its slots that refer to a tenant aggregate, with their range (#884, #932).
 
     A reference to an application aggregate is not here: tenant data may refer to one (application-data §6).
     """
     return {
         class_iri(view, cls): {
-            URIRef(view.get_uri(slot, expand=True)): key
+            URIRef(view.get_uri(slot, expand=True)): _reference_slot(view, key, slot)
             for key, slot in slots[str(name)].items()
             if not is_internal(slot) and _holds_tenant_reference(view, slot)
         }
@@ -143,7 +176,7 @@ class DocumentScope:
     family: dict[str, set[URIRef]]
     internal: dict[Node, str]
     parts: dict[Node, set[URIRef]]
-    references: dict[Node, dict[Node, str]]
+    references: dict[Node, dict[Node, ReferenceSlot]]
     slot_iris: dict[str, frozenset[Node]]  # by class name, its induced slots' predicates (#785)
     slot_keys: dict[Node, str]  # by predicate, the JSON name of a slot stored under it
     terms: TermMap
