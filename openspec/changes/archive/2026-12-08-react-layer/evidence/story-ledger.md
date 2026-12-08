@@ -102,11 +102,12 @@ Bespoke: `Export.tsx` 42, plus 3 wiring lines in `main.tsx` (an import, a link, 
 
 | Step | Status | Test or EPIC | Bespoke lines |
 |---|---|---|---|
-| The assistant connects as me | waits | B8 (DD-1; open issue "S7 ... proved by B8's MCP tests") | - |
-| It calls a tool that lists my assigned, open reviews | waits | B8 (DD-1) | - |
-| It sees only what I may see | waits | B8 (DD-1) | - |
+| The assistant connects as me | elsewhere (B8, `mcp-surface`) | `tests/feature/mcp_surface.feature::the configured agent` | 0 |
+| It calls a tool that lists my assigned, open reviews | elsewhere (B8, `mcp-surface`) | `tests/feature/mcp_surface.feature::what is pending for me` | 0 |
+| It sees only what I may see | elsewhere (B8, `mcp-surface`) | `tests/feature/mcp_surface.feature::hidden from the user in a listing` | 0 |
 
-Bespoke: 0 (no screen).
+Bespoke: 0 (no screen). Moved from "waits" to "elsewhere" at the archive (2026-12-08), once B8's
+stage 2 landed on develop (DD-1).
 
 ## S8 Developer: adds a field without breaking stored data or the running app
 
@@ -117,14 +118,14 @@ Bespoke: 0 (no screen).
 | The same, a failing tenant set aside | elsewhere (`rp-schema-migrations`) | `tests/unit/api/test_service_migrations.py::test_a_tenant_set_aside_is_freed_by_a_later_start_that_succeeds` | 0 |
 | The React app picks up the new field | elsewhere | TC-2.3-7 (`form.test.tsx`, "shows what the served model holds, with a property the model added"), run by `tests/integration/client/test_react_layer.py::test_the_component_tests_pass` | 0 |
 | The shapes are read at run time, not bundled (DEC-6) | in the app | loaded by every S1 journey; first: `s1_screens.feature::The navigation lists the registered classes` | 0 |
-| A journey over a second model version | waits | open issue "An end-to-end S8 run over a second model version" (todo) | - |
 
-Bespoke: 0.
+Bespoke: 0. A journey over a second model version was dropped by the owner (2026-12-08): S8 is
+proved elsewhere, and a second toy model version was rejected by DEC-8.
 
 ## Summary
 
 - In the app, every served step proved: S1, S2, S4. In the app with steps waiting: S3 (B12), S5 (B13), S6 (B9, B12).
-- Proved elsewhere: S8 (its in-app step by component test TC-2.3-7; a journey over a second model version is a todo). Waiting: S7 (B8, DD-1).
+- Proved elsewhere: S8 (its in-app step by component test TC-2.3-7; the journey over a second model version dropped), S7 (B8's `mcp_surface.feature`, DD-1).
 - Every served step is proved: no served step lacks a test.
 - Bespoke page lines: 188 (S2 `ScanUpload.tsx` 86, S4 `Assignees.tsx` 60, S6 `Export.tsx` 42), plus 11 wiring lines in `main.tsx`; S1, S3, S5, S7 and S8 needed none.
 - Findings the journeys made upstream, all fixed (DD-12): A, the CURIE state hid every move; B, an assignee's comment and write refused at the gate; C, an edit form took a refetched version; D, the history showed no move comment; E, an optional move comment had no box.

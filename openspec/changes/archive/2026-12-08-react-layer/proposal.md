@@ -207,28 +207,46 @@ ledger marks as waiting.
 ## What Changes
 
 - New public routes `GET /shapes.ttl` and `GET /workflows.json` in
-  `rdf_persistence/api/entrypoints/route_assembly.py` (after B6); new generated classes
-  `ServedWorkflows` and `ServedWorkflowClass` in
-  `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`.
+  `rdf_persistence/api/entrypoints/route_assembly.py`, mounted by `build_router` and
+  `install_service(publish_behaviour=True)` (`service.py`) and described by `openapi.py` and
+  `openapi_components.py`; new generated classes `ServedWorkflows` and `ServedWorkflowClass` in
+  `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`; `Workflows.definitions` and
+  `Workflows.followed` in `rdf_persistence/collaboration/services/workflows.py`.
 - `rdf_persistence_generation/model/rp_generation.yaml`: the per-entry key `react-layer`;
   `config.py`: its refusals; `extensions/typescript.py`: `REACT_MODULE`, the pins; `steps.py`: the
-  TypeScript step writes `rp_react/` for an entry with the key; `extensions/shacl.py`: the
-  `rp:references` hint, a new `FORM_TERMS` row (DEC-13), so every consumer's shapes change once.
+  TypeScript step writes `rp_react/` for an entry with the key; `form_terms.py` (`REFERENCES`) and
+  `extensions/form_hints.py`: the `rp:references` hint and the wider read-only hint (DEC-13,
+  DEC-14, DD-2), so every consumer's shapes change once; `components.py`: a toolkit-written
+  class's component lists its optional bookkeeping slots, read-only (DD-13).
 - New `rdf_persistence_generation/templates/typescript/rp_react/` (the layer's TypeScript sources:
-  `shapes.ts`, `resources.ts`, `fields.tsx`, `list.tsx`, `detail.tsx`, `form.tsx`, `panels.tsx`,
-  `live.ts`, `index.ts`).
-- The test toy: its domain entry sets `react-layer = true`; `web/src/domain/generated/rp_react/`
-  (generated); a new app in `tests/fixtures/library/web/` (`package.json`, `package-lock.json`,
-  `vite.config.ts`, `tsconfig.json`, `index.html`, `src/app/`, `src/layer-tests/`).
-- New `tests/integration/ui/` (the journeys, one feature per story), `tests/loopback.py` (the
-  loopback server, moved from B7's client conftest), `tests/integration/client/test_react_layer.py`
-  (runs the component tests); `pytest-playwright` in the development group.
-- `Makefile`: `web-deps`, `typecheck-web` (in `check-types`), `build-web`, `test-ui` (in
-  `check-all`); CI: a job `ui`. `AGENTS.md`: the `UI tests:` line.
-- Docs: new `reference/react-layer.adoc` and `howto/react-layer.adoc`; `questions.adoc`;
-  `architecture/api.adoc` (the two routes, the path table's UI row); `develop/testing.adoc` (the
-  `ui` lane); `howto/generate.adoc` (the key); CHANGELOG.
+  `shapes.ts`, `provider.tsx`, `hooks.ts`, `routes.ts`, `behaviour.ts`, `layer.ts`, `common.ts`,
+  `fields.tsx`, `list.tsx`, `detail.tsx`, `form.tsx`, `panels.tsx`, `live.ts`, `index.ts`).
+- Access, found by the attempt (DD-12 B): the route gate (`api/entrypoints/auth.py`), the comment
+  (`collaboration/services/discussion.py`) and the transaction routes (`kit_access.py`,
+  `transaction_routes.py`) decide with the caller's relations to the aggregate, through
+  `CallerGuard.decide` (`access/services/guard.py`); `ServiceKit.authorise_related` (`kit.py`), an
+  async variant of `authorise`.
+- The test toy: its domain entry sets `react-layer = true` (`tests/fixtures/library/pyproject.toml`);
+  `library.yaml` gains the `reviewer` relation role and an assignable review workflow (DD-9);
+  `web/src/domain/generated/rp_react/` (generated); a new app in `tests/fixtures/library/web/`
+  (`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `index.html`,
+  `src/app/`, `src/layer-tests/`, `src/types/misuse.ts`).
+- New `tests/integration/ui/` (the journeys, one feature per story S1 to S6, the axe check),
+  `tests/loopback.py` (the loopback server, which B7's client conftest now wraps),
+  `tests/integration/client/test_react_layer.py` (runs the component tests),
+  `tests/feature/test_replace_keeps_read_only.py` (DD-8), `tests/unit/api/test_behaviour_routes.py`,
+  `tests/unit/api/test_assignee_comments.py`, `tests/unit/tooling/test_story_ledger.py`;
+  `pytest-playwright` in the development group, the `ui` marker in `pytest.ini`.
+- `Makefile`: `web-deps`, `typecheck-web` (in `check-types`), `react-copy`, `build-web`,
+  `ui-browsers`, `test-ui` (in `check-all`); CI: a job `ui`. `AGENTS.md`: the `UI tests:` line.
+- Docs: new `reference/react-layer.adoc` and `howto/react-layer.adoc` (code by tag from the app,
+  through `examples/react-app`); `questions.adoc`; `nav.adoc`; `architecture/api.adoc` (the two
+  routes); `architecture/generation.adoc`; `develop/testing.adoc` (the `ui` lane);
+  `howto/generate.adoc` (the key); `reference/form-hints.adoc` (the two hint rows, the contract
+  row); `reference/http-api.adoc` (the public routes); `reference/typescript.adoc` (`rp_react/`);
+  CHANGELOG.
 - Evidence: `evidence/story-ledger.md`, `evidence/friction.md`, `evidence/app-share.md`.
+
 
 ## Capabilities
 
@@ -239,19 +257,71 @@ ledger marks as waiting.
 
 ### Modified Capabilities
 
-- `rp-service-api`: ADDED "The behaviour data is published" (the shapes and the workflows).
+- `rp-service-api`: ADDED "The behaviour data is published" (the shapes and the workflows);
+  MODIFIED "A write body is a bounded JSON object that sets no internal slot" (a replace that
+  leaves out the slots a client does not write keeps their stored values, DD-8; owner, at the
+  archive).
 - `rp-generation`: ADDED "A TypeScript target may hold the React layer" and "A reference names its
-  target class in the shapes".
+  target class in the shapes"; MODIFIED "The components follow the LinkML types" (a
+  toolkit-written class's bookkeeping slots are shown read-only and not required, DD-13).
+
 
 ## Impact
 
-`rdf_persistence/api/entrypoints/route_assembly.py`, `openapi.py`;
-`rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and what `make generate` writes from
-it; `rdf_persistence_generation/{model/rp_generation.yaml, config.py, steps.py,
-extensions/typescript.py, templates/typescript/rp_react/}` and every `rp-manifest.json` (the
-templates are inputs); `tests/fixtures/library/{pyproject.toml, web/}`; `tests/integration/ui/`,
-`tests/integration/client/`, `tests/loopback.py`, `tests/conftest.py`, `tests/unit/api/`,
-`tests/generator/unit/`, `tests/unit/tooling/`; `pyproject.toml`, `uv.lock` (pytest-playwright,
-dev only); `Makefile`; `.github/workflows/ci.yaml`; `AGENTS.md`; `tests/audit/scenario-map.csv`;
-the docs above. A consumer is unchanged unless it sets the key; the two routes are added to every
-service and to its OpenAPI document (one regeneration of a consumer's committed `paths.ts`).
+`rdf_persistence/api/entrypoints/{route_assembly.py, service.py, openapi.py,
+openapi_components.py, auth.py, kit.py, kit_access.py, transaction_routes.py}`;
+`rdf_persistence/access/services/guard.py`; `rdf_persistence/collaboration/services/{workflows.py,
+discussion.py}`; `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and what
+`make generate` writes from it; `rdf_persistence_generation/{model/rp_generation.yaml, config.py,
+steps.py, form_terms.py, components.py, extensions/typescript.py, extensions/form_hints.py,
+templates/typescript/rp_react/}` and every `rp-manifest.json` (the templates are inputs);
+`tests/fixtures/library/{pyproject.toml, library.yaml, web/}` and the toy's generated roles and
+workflow; `tests/integration/ui/`, `tests/integration/client/`, `tests/loopback.py`,
+`tests/conftest.py`, `tests/feature/`, `tests/unit/api/`, `tests/unit/access/`,
+`tests/unit/collaboration/`, `tests/generator/unit/`, `tests/unit/tooling/`, `tests/client/tsconfig.json`;
+`pyproject.toml`, `pytest.ini`, `uv.lock` (pytest-playwright, dev only); `Makefile`;
+`.github/workflows/ci.yaml`; `AGENTS.md`; `tests/audit/scenario-map.csv`; the docs above;
+CHANGELOG. A consumer is unchanged unless it sets the key, with three exceptions every consumer
+sees: the two routes are added to every service and to its OpenAPI document (one regeneration of a
+consumer's committed `paths.ts`); its shapes gain the `rp:references` and read-only hints (no
+change to validation); and a toolkit-written class's component, such as `Comment`, lists its
+bookkeeping slots read-only (DD-13). A role that carries a relation now holds at the route gate,
+the comment and the transaction routes for the aggregate's assignees, as `rp-access` "A role may
+hold only for the aggregate's assignees" already said (DD-12 B): access widens only that far.
+
+## Reconciliation (final)
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| Two public routes `shapes.ttl` and `workflows.json`, the generated `ServedWorkflows`, `publish_behaviour` (DEC-5, D-1) | as shaped; with `publish_behaviour=False` the OpenAPI document describes neither (DD-4 F1) | #959 |
+| Read at run time, never bundled (DEC-6) | as shaped | #959, #974 |
+| The key `react-layer`, refused without `typescript-client`, `rp_react` reserved, opt-in (DEC-2, DEC-12, D-2) | as shaped, with an adversarial tester on the TOML entries (DD-3) | #959 |
+| Two shape hints as `FORM_TERMS` rows in the SHACL step: `rp:references` and the wider read-only hint (DEC-13, DEC-14, D-3) | as shaped in behaviour; written in `form_terms.py` (`REFERENCES`) and `extensions/form_hints.py`, since B10 delivered no `FORM_TERMS` table (DD-2); B10's contract row corrected on `reference/form-hints.adoc` (RISK-13) | #959 |
+| The shape reader `shapes.ts` over `n3` (DEC-1, D-3) | as shaped; `readField` split and the parse error wrapped in `ShapeError` in stage 2 (DD-4) | #959, #974 |
+| Data hooks and the provider over TanStack Query and B7's client (DEC-1, DEC-4, D-4) | as shaped in behaviour; built as `resources.tsx`, then split into `provider.tsx`, `hooks.ts`, `routes.ts`, `behaviour.ts`, `layer.ts` and `common.ts` (DD-7 L3 W4, DD-11); `index.ts` names the public API only (DD-7 L3 W1); 401 handling (DD-6); query keys carry the path parameters, and the behaviour files sit outside the live refresh's invalidation (DD-14 C1, C2) | #974, #1003 |
+| Fields, overridable by key or editor; a named editor beats read-only (DEC-4, DEC-7, D-5) | as shaped; the editor and viewer tables of DD-6 | #974 |
+| The form: the whole body read sent back, with the version read (D-6) | changed: the edit body leaves out the read-only keys (DD-8), proved by `test_replace_keeps_read_only.py` and, at the archive, a MODIFIED `rp-service-api` requirement; an open form keeps the body and version it read through a refetch (DD-12 C) | #974, #1003 |
+| The server-paged, filtered list, its state where the app puts it (DEC-3, D-7) | as shaped; one value per filter, no sort control (DD-5); URL helpers per DD-6 | #974 |
+| The detail and the delete that names the referrers (DEC-3, D-8) | as shaped but for labels: a reference and a referrer show their id, since the service serves no label (DD-5, DD-10); a referrer the service cannot locate shows its IRI, with no button (DD-5); a file's content is not offered (DD-12, page code in the app) | #974 |
+| Three panels: moves and history, the discussion, live refresh (DEC-3, D-9) | as shaped but for the discussion: a comment shows its text only, since the service serves no author or time (DD-5); fixed in stage 3 from the attempt: a state served as a CURIE (DD-12 A), a move's comment read from the thread (DD-12 D), an optional comment box on every move (DD-12 E) | #974, #1003 |
+| Browser tests from pytest, component tests in the `client` lane (DEC-10, D-10) | as shaped: Vitest from stage 1, the `ui` lane (pytest-playwright, pytest-bdd, Chromium 1280 by 720, axe, retries 0) in stage 3; `test-ui` is a parallel lane with two workers (DD-10) | #959, #974, #1003 |
+| The real attempt on the test toy (DEC-8, D-11) | as shaped; the toy itself gains a `reviewer` relation role and an assignable review workflow (owner, DD-9), and 34 tests were updated to it (DD-13) | #1003, #1005 |
+| Builders who read only the public docs, the generated files and the layer's reference page (DEC-11) | changed: the reference page came after the app, so the builders read the generated `rp_react/` through `index.ts`'s exports, and logged their friction (DD-11) | #1003 |
+| The story ledger: each step proved in the app, elsewhere, or waiting (DEC-9, D-12) | as shaped for S1 to S6 and S8; S7 moved to "waits" for B8 (DD-1), then to "proved elsewhere" by B8's `mcp_surface.feature` at the archive | #1003, the archive |
+| Docs: reference and how-to, the routes, the key, the lane, the hint rows (D-13) | as shaped; `reference/http-api.adoc` names the public routes (DD-4 F3); `publish_behaviour` corrected in the reference (DD-14 C4) | #959, #1003 |
+| Not shaped: an assignee's comment and write refused at the route gate (DD-12 B) | the gate, the comment and the transaction routes decide with the caller's relations through `CallerGuard.decide`; an async `authorise_related` beside the synchronous `ServiceKit.authorise` | #1003 |
+| Not shaped: the 201 of a comment carries `created` and `creator`, which the `Comment` schema closed out (DD-13) | a toolkit-written class's component lists its optional bookkeeping slots, read-only and not required: a MODIFIED `rp-generation` requirement, with a CHANGELOG entry (DD-14 C5) | #1003 |
+| Not shaped: the toy's Assignees page lost its version (DD-14 C3) | the page sends the version read with the assignees (#1003); Save no longer stays disabled when the user types before the reads land (#1005, recorded in no DD) | #1003, #1005 |
+
+Shaped and not delivered: a comment's author and time in the discussion panel (D-9; the service
+serves neither, DD-5; #978 for the service, #1008 for the panel); a reference's and a referrer's
+label (D-8; DD-5, DD-10; #1009); a journey over a second model version for S8 (D-12's todo;
+dropped by the owner, 2026-12-08: S8 is proved elsewhere and DEC-8 rejected a second toy model);
+the layer's reference page as the app builders' source (DEC-11; written after the app, DD-11).
+Left as follow-ups, outside B11, in [`tasks.md`](tasks.md) § Open issues: #1006 to #1023 and #978
+(structured problems, the stray-file check, comment audience and references, labels, the
+synchronous `authorise`, a file's content in the detail, a typed-client hook and the query keys,
+per-test scenario names, the gate's relation read for `read`, invalidation breadth, the picker's
+debounce, the live retry, the copied refusal and Reload, small robustness items, the stand-alone
+how-to and the tutorial, one reader of relations, a state's label, the viewer warning and the
+no-move panel text).

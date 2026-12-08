@@ -28,8 +28,8 @@ SHALL be refused, naming both, unless the application names the key.
 ### Requirement: Forms keep the service's rules
 
 A form SHALL check each value against its shape's constraints before sending, SHALL replace an
-aggregate by sending back the whole body it read with only the edited values changed and the
-version it read, and SHALL show a stale write, a refusal and a forbidden write each with its own
+aggregate by sending back the body it read, without the keys its shape marks read-only, with only
+the edited values changed and the version it read, and SHALL show a stale write, a refusal and a forbidden write each with its own
 message.
 
 #### Scenario: a required value is missing
@@ -39,8 +39,8 @@ message.
 #### Scenario: an edit keeps what the form does not show
 - **GIVEN** a book with chapters, read at version `v3`
 - **WHEN** a person changes its genre and saves
-- **THEN** the service receives the book as read, with the new genre and its chapters, conditional
-  on `v3`
+- **THEN** the service receives the book as read less its read-only keys, with the new genre and
+  its chapters, conditional on `v3`
 
 #### Scenario: Outline of the answers a save may get
 - **GIVEN** a person editing a book

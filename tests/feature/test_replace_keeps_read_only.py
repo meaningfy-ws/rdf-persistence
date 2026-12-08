@@ -16,7 +16,9 @@ from tests.toy_service import principal_of
 from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, move, served, written
 
 pytestmark = pytest.mark.spec(
-    "rp-service-api", "A write body is a bounded JSON object that sets no internal slot"
+    "rp-service-api",
+    "A write body is a bounded JSON object that sets no internal slot",
+    "a replace without the read-only keys keeps their values",
 )
 
 STATE = ("workflow_status", "assigned_to")
