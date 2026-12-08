@@ -45,8 +45,9 @@ Both stages answer through the families that exist today, so `declined_routes` s
   and they answer like the `PUT`.
   - Reason: the race is the toolkit's to settle, inside one transaction.
   - Rejected: a `PATCH` with add and remove operations. It is wider than the story.
-- **DEC-2 (#976.2): an "assignable" read.** A tenant route in the `assignees` family lists the
-  principals who hold a tenant grant there.
+- **DEC-2 (#976.2): an "assignable" read.** A tenant route in the `assignees` family,
+  `GET {t}/rp-assignable`, open to any reader of the tenant, lists the principals who hold a
+  tenant grant there (re-shaped 2026-12-08, owner Q-1 a and Q-2 a).
   - Each principal carries the display name from the identity port and the tenant roles it holds,
     never an email.
   - When the identity port is unwired or unavailable, the names are empty. The read does not fail.
@@ -55,18 +56,23 @@ Both stages answer through the families that exist today, so `declined_routes` s
 - **DEC-3 (#978): enrich the thread page.** `ThreadPage` gains three fields:
   - `authors`: principal and display name, for the page's comments only. It is empty when the
     provider is unavailable.
-  - `audience_roles`: the tenant-level roles a comment may address.
+  - `audience_roles`: the roles a comment may address, defined at tenant or aggregate level
+    (re-shaped 2026-12-08, owner Q-4 a; was "tenant-level").
   - `caller_roles`: from `Collaboration.roles_held`.
 
   The fields are additive, so this is not breaking.
   - Reason: one request per render.
   - Rejected: a sibling read. It costs two requests and a second gate.
 - **DEC-4 (#979): thread routes by IRI.** Two tenant-level routes are added in the `comments` family:
-  `GET {t}/comments?target=<iri>` and `POST {t}/comments` with the target in the body.
+  `GET {t}/rp-comments?target=<iri>` and `POST {t}/rp-comments?target=<iri>`.
   - They resolve the IRI to its aggregate and its class, then apply the same gates and answers as
     the member routes.
-  - A target that is missing, outside the tenant or unreadable answers the same 404 (no existence
-    oracle, as #932's decision 3).
+  - A target that is missing, outside the tenant or that the caller can see nothing of answers
+    the same 404 (no existence oracle). A caller who sees it but may not read it gets 403, as on
+    the member route.
+  - Re-shaped 2026-12-08 (owner Q-1 a, Q-3 a): was `{t}/comments` with the target in the body of
+    the `POST`, and 404 for every unreadable target. The `rp-` prefix keeps a consumer class at
+    `comments` from clashing; the query keeps the `annotate` check before the body is read.
   - Rejected: a general IRI-to-path lookup route. It is useful, but it is a new family with its own
     gate, and no story asks for it beyond comments.
 - **DEC-5: #950 is split, not absorbed whole.**
