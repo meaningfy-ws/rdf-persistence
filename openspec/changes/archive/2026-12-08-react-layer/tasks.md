@@ -529,11 +529,11 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [x] Q-B11-1 to Q-B11-6: answered (a) each by the developer, 2026-12-05 (`inputs/qa.md`).
 - [x] The scenario sign-off (task 0.2): signed off by the developer, 2026-12-06
   (`evidence/clarity-gate.md`).
-- [ ] Structured per-field problems (a `violations` list on a 422). Why: the form shows the
+- [x] Moved to #1006 (owner, 2026-12-08): structured per-field problems (a `violations` list on a 422). Why: the form shows the
   server's refusal as one string (proposal Rabbit-holes, error-matrix row 14).
 - [x] B10's contract row promises `sh:class` (RISK-13): corrected by task 1.3 on
   `reference/form-hints.adoc` (`#contract`), since `generator-boundary` is archived.
-- [ ] `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
+- [x] Moved to #1007 (owner, 2026-12-08): `rp-generate --check` ignores a stray file added to a generated folder (DD-4; a strict xfail
   in `test_react_layer_config_adversarial.py`). Why: a hand-added file in `rp_react/` survives the
   freshness check; a fix belongs to the generator's check, outside this change.
 - [x] Stage 1's review items under the floor (DD-4): `readField`'s split and the n3 parse error
@@ -549,70 +549,78 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   `test_the_component_tests_pass` (TC-2.3-7). Why: the change's ADDED scenarios must each be named
   before the archive. Done at 3.8: seven named by 3.2 to 3.5, five by marks on the component and
   opt-in tests, "the ledger is complete" by `tests/unit/tooling/test_story_ledger.py`.
-- [ ] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
+- [x] A scenario "a replace without the read-only keys keeps their values" in `rp-service-api`
   (DD-8). Why: `test_replace_keeps_read_only.py` is traced to the nearest requirement only; the
-  behaviour the layer relies on has no scenario of its own.
-- [ ] `readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).
-  Why: no served context has one yet; handle it when a consumer's context does.
+  behaviour the layer relies on has no scenario of its own. Done at the archive (owner,
+  2026-12-08): a MODIFIED requirement in `specs/rp-service-api/spec.md`; the test is marked with
+  the scenario.
+- [x] ~~`readShapes` reads an expanded `@prefix: true` context term as a plain term (DD-4, L2 S6).~~
+  Dropped (owner, 2026-12-08): the layer reads only the context the toolkit's generator writes,
+  which never emits `@prefix: true`; reopen when a generated context gains one.
 - [x] Scenario markers for this change's rp-generation scenarios on the stage 1 generator tests,
   and TC-1.1-2 asserting every served class under `review` (DD-4, checker): fixed in stage 1.
-- [ ] Editing owned parts in the form. Why: shown read-only now; not seen in the first consumer's
-  forms (inputs/generic-share.md).
-- [ ] An end-to-end S8 run over a second model version. Why: S8's in-app step is proved by a
-  component test only (D-12).
-- [ ] Comment audience and references in the Discussion panel. Why: left out (D-9).
-- [ ] A comment's author and time in the thread page. Why: `ThreadPage` serves neither (DD-5), so
+- [x] ~~Editing owned parts in the form.~~ Dropped (owner, 2026-12-08): a no-go of this EPIC
+  (DEC-3), with no measured demand (inputs/generic-share.md).
+- [x] ~~An end-to-end S8 run over a second model version.~~ Dropped (owner, 2026-12-08): S8 is
+  proved elsewhere (DEC-9), and a journey needs a second toy model version, which DEC-8 rejected.
+- [x] Moved to #1008 (owner, 2026-12-08): comment audience and references in the Discussion panel.
+  Why: left out (D-9).
+- [x] Moved to #978 for the service (the time asked there too) and #1008 for the panel (owner,
+  2026-12-08): a comment's author and time in the thread page. Why: `ThreadPage` serves neither (DD-5), so
   the Discussion panel shows the text only; serve them in the collaboration API (B6's thread),
   then show them in the panel.
-- [ ] A reference's label in the detail and a referrer's label in the delete dialog (DD-10). Why:
+- [x] Moved to #1009 (owner, 2026-12-08): a reference's label in the detail and a referrer's label in the delete dialog (DD-10). Why:
   both show the id, since the service serves no label (DD-5); serve `referrer_label`, or let the
   layer read the target's label.
-- [ ] Deprecate the synchronous `ServiceKit.authorise`, which does not count a relation role, in
+- [x] Moved to #1010 (owner, 2026-12-08): deprecate the synchronous `ServiceKit.authorise`, which does not count a relation role, in
   favour of its async variant (DD-12 B). Why: fixing it in place breaks its signature for every
   caller; the owner chose the variant now and the deprecation later.
-- [ ] A file's content in `ResourceDetail` (DD-12). Why: the app needed a bespoke page to offer a
+- [x] Moved to #1011 (owner, 2026-12-08): a file's content in `ResourceDetail` (DD-12). Why: the app needed a bespoke page to offer a
   scan's content (TC-3.3-1).
-- [ ] A hook that gives the provider's typed client (friction, 3.3 to 3.5). Why: three bespoke pages
+- [x] Moved to #1012 (owner, 2026-12-08): a hook that gives the provider's typed client (friction, 3.3 to 3.5). Why: three bespoke pages
   built a second `createRpClient` with their own token reader; `Assignees.tsx` also copies the
   layer's internal query key to refresh the book (DD-14, L3 W4): give an invalidate helper too.
-- [ ] Name each Vitest-proved scenario on a test that runs that Vitest test alone (DD-14, L2 W1 to
+- [x] Moved to #1013 (owner, 2026-12-08): name each Vitest-proved scenario on a test that runs that Vitest test alone (DD-14, L2 W1 to
   W3). Why: five scenarios are named on the whole component run, "the toy's book" on every S1
   journey and the save outline on its 409 row only; deleting the proving test keeps the map green.
-- [ ] The gate reads an aggregate's relations for `read` too (DD-14, L1 W3). Why: a relation never
+- [x] Moved to #1014 (owner, 2026-12-08): the gate reads an aggregate's relations for `read` too (DD-14, L1 W3). Why: a relation never
   decides a read, so each GET by a relation-role holder costs a store round trip, and a store
   error can replace the policy's `NotFound` (it still fails closed).
-- [ ] A write invalidates the whole class (DD-14, L5 W3). Why: a comment or a move refetches every
+- [x] Moved to #1015 (owner, 2026-12-08): a write invalidates the whole class (DD-14, L5 W3). Why: a comment or a move refetches every
   list and member of the class, while a delete may leave another class's referrers stale.
-- [ ] The reference picker sends one request per keystroke (DD-14, L5 W4). Why: no debounce and no
+- [x] Moved to #1016 (owner, 2026-12-08): the reference picker sends one request per keystroke (DD-14, L5 W4). Why: no debounce and no
   previous data in `Suggestions`; the list empties on each key.
-- [ ] The live refresh gives up after one retry (DD-14, L5 W5). Why: a restart or a blip of more
+- [x] Moved to #1017 (owner, 2026-12-08): the live refresh gives up after one retry (DD-14, L5 W5). Why: a restart or a blip of more
   than 2 s ends live updates until a reload, and a reconnect does not reread what was missed.
-- [ ] The refusal and Reload are written three times (DD-14, L5 W9; L4 W1, W2). Why: a change to
+- [x] Moved to #1018 (owner, 2026-12-08): the refusal and Reload are written three times (DD-14, L5 W9; L4 W1, W2). Why: a change to
   conflict handling must be made in the form, the moves panel and the detail.
-- [ ] Small layer and app robustness (DD-14, L1 S2, S3): `ScanUpload.tsx` never revokes its object
+- [x] Moved to #1019 (owner, 2026-12-08): small layer and app robustness (DD-14, L1 S2, S3): `ScanUpload.tsx` never revokes its object
   URL; `itemId`'s `decodeURIComponent` throws on a malformed id and unmounts the list.
-- [ ] The how-to on its own, for a project started from nothing (checker's cold read, stage 3).
+- [x] Moved to #1020 (owner, 2026-12-08): the how-to on its own, for a project started from nothing (checker's cold read, stage 3).
   Why: it names neither the router nor the bundler packages, `index.html` and the render, nor how a
   first token is obtained; it relies on the example app beside it.
-- [ ] One reader of an aggregate's relations (DD-14, L3 W1). Why: `CallerGuard._relations`,
+- [x] Moved to #1021 (owner, 2026-12-08): one reader of an aggregate's relations (DD-14, L3 W1). Why: `CallerGuard._relations`,
   `Discussion._relations` and `transitions.roles_held` read the assignees three ways; the next
   relation must be added in three places.
-- [ ] A workflow state's label in the detail (friction, 3.4). Why: the "Workflow status" field
+- [x] Moved to #1022 (owner, 2026-12-08): a workflow state's label in the detail (friction, 3.4). Why: the "Workflow status" field
   shows the served CURIE (`review:in_review`), not the state's name; the journeys match it with an
   optional prefix.
-- [ ] Whether the layer's query keys (`["rp", <class>, …]`) are public API (task 3.7). Why: the
+- [x] Moved to #1012 (owner, 2026-12-08): whether the layer's query keys (`["rp", <class>, …]`) are public API (task 3.7). Why: the
   reference documents the prefix, since an app's own page must refresh the layer's reads after a
   write; a hook that invalidates would hide them.
-- [ ] One warning for an unknown viewer name (error-matrix row 10; task 3.7). Why: only an unknown
+- [x] Moved to #1023 (owner, 2026-12-08): one warning for an unknown viewer name (error-matrix row 10; task 3.7). Why: only an unknown
   editor warns, and `VIEWER_KINDS` maps no viewer name; the detail falls back to the field's kind.
-- [ ] The moves panel when no move is served (error-matrix row 22; task 3.7). Why: the matrix says
+- [x] Moved to #1023 (owner, 2026-12-08): the moves panel when no move is served (error-matrix row 22; task 3.7). Why: the matrix says
   "history only", the panel also says "No move is open to you."; the docs describe the code.
-- [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
-- [ ] A consumer on React 18.3. Why: untested (RISK-8).
-- [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
+- [x] ~~Bulk actions and column sorting in the list.~~ Dropped (owner, 2026-12-08): a no-go of
+  this EPIC (DEC-3); two places and none in the measurement.
+- [x] ~~A consumer on React 18.3.~~ Dropped (owner, 2026-12-08): the layer pins React 19 and says
+  so (RISK-8).
+- [x] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
   "proved elsewhere" (DD-1). Why: the owner put B8 after this change (2026-12-06), so the story
-  is owed to B8 and checked when B8 lands.
-- [ ] The tutorial on the layer (B17, G2). Why: the tutorial example is not the attempt (DEC-8).
+  is owed to B8 and checked when B8 lands. Done at the archive (owner, 2026-12-08): B8's stage 2
+  is on develop; `evidence/story-ledger.md` names its three `mcp_surface.feature` scenarios.
+- [x] Moved to #1020 (owner, 2026-12-08): the tutorial on the layer (B17, G2). Why: the tutorial example is not the attempt (DEC-8).
 
 ## Roadmap
 
