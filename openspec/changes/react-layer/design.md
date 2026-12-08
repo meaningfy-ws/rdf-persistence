@@ -522,3 +522,23 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   the `resources.tsx` split, shared helpers, a stable context, the several-value and chip tests)
   edits the templates, so it is a builder task of its own in its own worktree, beside 3.2, merged
   before wave D; the public API does not change, so the app is not affected.
+- **DD-12 Two defects the attempt found in our own code** (lead, 2026-12-08; task 3.4's journeys,
+  red on both; DEC-9: the attempt is there to find them). No workaround in the app:
+  - **A, the layer:** the service serves `workflow_status` compacted by the context, as the CURIE
+    `review:draft`, not the IRI DD-5 read in the OpenAPI document; `Transitions` takes the state
+    after the last `/` or `#`, so it matches no edge and offers no move to anyone. Fix: the state
+    name is the part after the last `/`, `#` or `:`; a component test with the CURIE form, failing
+    first. Stage 2's tests fed the IRI form only.
+  - **B, the service:** an assigned reviewer whose read answers `Allowed-Actions: read, annotate`
+    and `Held-Roles: reader,reviewer` is answered 403 on `POST …/comments`; the librarian gets 201.
+    The relation role (B5, DD-9) reaches the read's actions but not the comment's check. Root cause
+    first (a debugger, stopping at a failing test), then impact before any library edit.
+  - **C, the layer (suspected):** TC-3.3-3 ("two pages edit one book") failed once in four runs:
+    the second page saved with no conflict shown. Suspected cause: the live refresh refetches
+    the open book, and the edit form takes the new version (or resets) instead of keeping the
+    version it was opened with; then a stale save either overwrites the first save unseen (a lost
+    update, D-6, worked example 2) or drops the user's edits silently. Fix: an open edit form keeps
+    the body and version it read until Reload, whatever the refresh brings; a component test that
+    refetches the resource mid-edit, failing first.
+  - **A file's content** is not offered by `ResourceDetail` (TC-3.3-1): the app adds a bespoke
+    page (counted in the ledger); the layer's gap is an open issue in tasks.md.
