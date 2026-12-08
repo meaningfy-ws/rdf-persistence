@@ -66,8 +66,8 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Wave C: 1.4, 1.5 (lead).
 - [x] 1.3 The written rule (docs; [D-3](design.md#d-3)). Files: `develop/agents.adoc` (`[#pages-owed]`
   and the link in "Where the work lands"), `questions.adoc` ("Which pages must a change ship?").
   Accept: `make check-docs` green.
-- [ ] 1.4 Lead: checker and L2+L3 pass against [D-1](design.md#d-1) to [D-3](design.md#d-3);
-  `make check-all`; `CHANGELOG.md` *Unreleased*; PR 1.
+- [x] 1.4 Lead: checker and L2+L3 pass against [D-1](design.md#d-1) to [D-3](design.md#d-3);
+  `make check-all`; `CHANGELOG.md` *Unreleased*; PR 1. Done: #836 (handover.md, stage 1).
 - [x] 1.5 Lead: scenario-map row for T1 ([design.md#tests](design.md#tests)). One row, DD-3.
 
 ## 2. Stage 2: the two unclaimed pages (PR 2)
@@ -116,23 +116,29 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
 - [x] 2.5 Lead: M1 and M2 of the `@manual` feature ([D-5](design.md#d-5), [D-6](design.md#d-6))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs` (main
   checkout or a clone under `temp/`).
-- [ ] 2.6 Lead: scenario-map row for T2; checker and L2+L3 pass against [D-4](design.md#d-4) to
+- [x] 2.6 Lead: scenario-map row for T2; checker and L2+L3 pass against [D-4](design.md#d-4) to
   [D-6](design.md#d-6); `make check-all`; CHANGELOG; PR 2; then archive (rows 6 and 7 hold at once).
+  Done: PR 2 is #1036 (DD-11; `make check-all` green, in its body); the archive is its own PR.
 
 ## Open issues (R-0012)
 
 - [x] B17-Q1 to B17-Q5: the owner's answers (0.1). Answered 2026-12-05, (a) each.
-- [ ] B9 (`gated-sparql-graphql`) registers its SPARQL and GraphQL how-tos, because DEC-6 lets only
-  a change on `develop` own a row.
-- [ ] B11 (`react-layer`) registers its pages and plans the update of `tutorials/first-react-app.adoc`,
-  because DEC-5 hands that update to it.
-- [ ] AGENTS.md principle 2 still says roles and workflows are "not yet derived from the model";
+- [x] ~~B9 (`gated-sparql-graphql`) registers its SPARQL and GraphQL how-tos, because DEC-6 lets only
+  a change on `develop` own a row.~~ Moved at archive to `gated-sparql-graphql/tasks.md` § Open
+  issues.
+- [x] ~~B11 (`react-layer`) registers its pages and plans the update of `tutorials/first-react-app.adoc`,
+  because DEC-5 hands that update to it.~~ `react-layer` is archived; the tutorial's update is W10-6
+  (#1020) in `openspec/changes/README.md`.
+- [x] ~~AGENTS.md principle 2 still says roles and workflows are "not yet derived from the model";
   B10 generates them from the schema's annotations (DD-11). The owner decides the wording; AGENTS.md
-  is outside this change's plan.
-- [ ] Rows 1 to 5 move with their pages if their changes rename them in delivery ([D-3](design.md#d-3)).
-- [ ] The leads of `typed-ts-client` (2.4), `mcp-surface` (2.4, 3.4), `generator-boundary` (3.4)
+  is outside this change's plan.~~ Moved at archive to B17's row in `openspec/changes/README.md`,
+  for the owner's decision.
+- [x] ~~Rows 1 to 5 move with their pages if their changes rename them in delivery ([D-3](design.md#d-3)).~~
+  Held by rules 2 and 3 of `check_pages_owed` on every PR; nothing is left to this change.
+- [x] ~~The leads of `typed-ts-client` (2.4), `mcp-surface` (2.4, 3.4), `generator-boundary` (3.4)
   and `split-the-api-kit` (4.5, 5.5) are told the nav section of their row (page-list.md rows 1 to
-  5), because their plans say only "the nav" and rule 3 holds them to the row.
+  5), because their plans say only "the nav" and rule 3 holds them to the row.~~ Moot: all five
+  pages are on `develop` under their rows' sections, and `make check-docs` passes.
 
 ## Roadmap
 

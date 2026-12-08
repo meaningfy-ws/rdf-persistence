@@ -125,10 +125,11 @@ None.
 | Success row 4: no page planned twice | delivered | #836 | rule 0 fails a path twice; page-list.md cites each owner's task |
 | Spec delta, first requirement | delivered, narrowed | #836 | its last sentence matches D-2's messages (DD-4); scenarios unchanged |
 | What Changes, not listed but changed | delivered | #836 | `CHANGELOG.md`, `tests/audit/scenario-map.csv` (one row for T1, DD-3) |
-| `nav.adoc` | delivered | stage 2 | G2 under `Start here`, G8 under `Explanation`; `How-to: clients and surfaces` already added by `typed-ts-client` |
-| Stage 2: `check_example.py` step `web`, T2 | delivered | stage 2 | as D-4; the `node_modules` skip of `code_files()` was already on `develop` (DD-6), so 2.1 added only its test rows |
-| Stage 2: example `web/`, CI Node | delivered, differs | stage 2 | as D-4 plus `toolkit-typescript` (DD-5, redundant with one entry, kept to match the how-to); the typecheck catches a wrong-typed or missing field, not an unknown one (DD-8) |
-| Stage 2: G2 tutorial | delivered, differs | stage 2 | as D-5 with three departures from the outline: the library's bare id, `npm install`, the whole `vite.config.ts` (DD-9) |
-| Stage 2: G8 explanation page | delivered, differs | stage 2 | as D-6 plus the rows D-6 did not list and a "neither" side for records, documentation and the migration draft (DD-7) |
-| Success rows 2 and 3 (M1, M2) | delivered | stage 2 | `evidence/cold-read.md`: M2 pass in round 2, M1 pass end to end with a headless browser, wording fixed in round 2 |
-| Under the floor | open | #836 | S2 to S5 (design.md), S2 and S5 proposed for task 2.1 |
+| `nav.adoc` | delivered | #1036 | G2 under `Start here`, G8 under `Explanation`; `How-to: clients and surfaces` already added by `typed-ts-client` |
+| Stage 2: `check_example.py` step `web`, T2 | delivered | #1036 | as D-4; the `node_modules` skip of `code_files()` was already on `develop` (DD-6), so 2.1 added only its test rows |
+| Stage 2: example `web/`, CI Node | delivered, differs | #1036 | as D-4 plus `toolkit-typescript` (DD-5, redundant with one entry, kept to match the how-to); the typecheck catches a wrong-typed or missing field, not an unknown one (DD-8) |
+| Stage 2: G2 tutorial | delivered, differs | #1036 | as D-5 with three departures from the outline: the library's bare id, `npm install`, the whole `vite.config.ts` (DD-9) |
+| Stage 2: G8 explanation page | delivered, differs | #1036 | as D-6 plus the rows D-6 did not list and a "neither" side for records, documentation and the migration draft (DD-7) |
+| Success rows 2 and 3 (M1, M2) | delivered | #1036 | `evidence/cold-read.md`: M2 pass in round 2, M1 pass end to end with a headless browser, wording fixed in round 2 |
+| Under the floor | not fixed | #836, #1036 | stage 1 S1 to S5 and stage 2 W1, S6 to S11 stay listed in design.md; none was taken into a task |
+| Not on the plan, added by stage 2 | delivered | #1036 | the `\[[tool.rp-generate]]` escape on five pages (develop's `make build-docs` failed on a duplicate anchor); the S4 assignees row of the scenario map, left out by #1005; the first-api snapshot in `test_generate_config.py` |

@@ -311,3 +311,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
 - [ ] B5's how-to gains a pointer to `howto/gated-sparql.adoc` (D-11), with B5's owner.
 - [ ] `openspec/changes/README.md`: the `graphql-read-api` row points to this change, and the
   folder is archived as superseded (DEC-1, D-11): the lead does it at merge, keeping its intent.
+- [ ] Register this change's SPARQL and GraphQL how-tos in `docs/pages-owed.toml` (one row each:
+  path, gap `-`, nav section, `change = "gated-sparql-graphql"`), so `make check-docs` holds the
+  archive to them; `docs-client-side` DEC-6 lets only a change on `develop` own a row (moved here
+  when `docs-client-side` was archived).
