@@ -182,6 +182,12 @@ async def test_display_names_when_zitadel_is_down_is_identity_unavailable():
         await client.display_names(["u1"])
 
 
+async def test_display_names_when_the_search_answers_404_is_identity_unavailable():
+    client, _ = identity_answering({USERS: answer(status=404)})
+    with pytest.raises(IdentityUnavailable):
+        await client.display_names(["u1"])
+
+
 async def test_find_by_email_with_no_match_is_not_found():
     client, _ = identity_answering({USERS: users()})
     with pytest.raises(NotFound):

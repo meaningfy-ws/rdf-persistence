@@ -735,6 +735,7 @@ TAKES = [
 ]
 
 
+@pytest.mark.spec(*TAKE_SPEC, "take work without reading the set")
 @pytest.mark.spec(*TAKE_SPEC, "taking twice writes once")
 @pytest.mark.spec(*TAKE_SPEC, "drop work without reading the set")
 @pytest.mark.parametrize(

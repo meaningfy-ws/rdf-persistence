@@ -5,7 +5,7 @@ import logging
 import pytest
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
-from rdf_persistence.access.services.identity import NoIdentity, named_principals
+from rdf_persistence.access.services.identity import Identity, NoIdentity, named_principals
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit.fake_ports import FakeIdentity
@@ -61,14 +61,24 @@ class WithoutTheMethod:
     """A consumer's older identity: no display_names."""
 
 
-@pytest.mark.parametrize("kind", ["unwired", "unavailable", "no-method"])
-@pytest.mark.spec("rp-workflow", "the identity provider is down", confidence="medium")
+class SubclassWithoutTheMethod(Identity):
+    """An older adapter that explicitly subclasses the port and inherits its empty display_names."""
+
+
+@pytest.mark.parametrize("kind", ["unwired", "unavailable", "no-method", "inherited-stub"])
+@pytest.mark.spec(
+    "rp-workflow",
+    "A tenant lists the principals who may be assigned",
+    "the identity provider is down",
+)
 async def test_a_port_that_cannot_answer_gives_nothing_and_one_warning(kind, caplog):
     if kind == "unwired":
         port = NoIdentity()
     elif kind == "unavailable":
         port = identity(a1="Ann")
         port.on("display_names", IdentityUnavailable("down"))
+    elif kind == "inherited-stub":
+        port = SubclassWithoutTheMethod()
     else:
         port = WithoutTheMethod()
     with caplog.at_level(logging.WARNING):

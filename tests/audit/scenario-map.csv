@@ -2227,7 +2227,7 @@ tests/unit/access/test_jwks_agent.py::test_a_malformed_act_is_an_invalid_token,r
 tests/unit/access/test_jwks_agent.py::test_a_token_without_act_has_no_agent,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_an_act_subject_is_the_agent_and_the_user_stays_the_principal,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_the_gate_carries_the_agent_into_authorised,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
-tests/unit/access/test_named_principals.py::test_a_port_that_cannot_answer_gives_nothing_and_one_warning,requirement,rp-workflow,the identity provider is down,,medium,marker
+tests/unit/access/test_named_principals.py::test_a_port_that_cannot_answer_gives_nothing_and_one_warning,scenario,rp-workflow,A tenant lists the principals who may be assigned,the identity provider is down,high,marker
 tests/unit/access/test_named_principals.py::test_a_sub_that_is_not_an_account_id_is_not_named_and_alone_makes_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/access/test_named_principals.py::test_no_id_means_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/access/test_named_principals.py::test_the_names_come_back_by_principal_in_one_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
@@ -2341,6 +2341,7 @@ tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_account_already
 tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_unknown_account_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_display_names_is_one_search_by_ids_and_answers_the_profile_or_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/access/test_zitadel.py::test_display_names_of_no_ids_sends_nothing,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_when_the_search_answers_404_is_identity_unavailable,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_display_names_when_zitadel_is_down_is_identity_unavailable,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_asks_for_the_exact_email_in_the_organisation_with_the_service_token,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_returns_the_account_with_its_roles_in_the_project,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
@@ -3916,6 +3917,7 @@ tests/unit/collaboration/test_collaboration_assignees.py::test_an_assignment_is_
 tests/unit/collaboration/test_collaboration_assignees.py::test_an_outsider_is_named_when_refused,scenario,rp-workflow,An assignee may read the aggregate,an outsider,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_are_refused_as_assign_refuses,scenario,rp-workflow,A caller takes or drops an aggregate in one request,a caller who may not be assigned,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,drop work without reading the set,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,take work without reading the set,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,taking twice writes once,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_the_history_of_assignments_is_oldest_first_and_kept_after_a_delete,scenario,rp-workflow,Every assignment change is recorded as provenance,the history of an assignment,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_the_same_set_returns_the_version_held_and_records_nothing,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker

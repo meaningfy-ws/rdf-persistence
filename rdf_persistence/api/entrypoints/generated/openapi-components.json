@@ -277,6 +277,7 @@
         },
         "principal": {
           "description": "The principal's IRI.",
+          "format": "uri",
           "type": "string"
         },
         "tenant_roles": {
@@ -1268,6 +1269,7 @@
         },
         "principal": {
           "description": "The principal's IRI.",
+          "format": "uri",
           "type": "string"
         },
         "type": {

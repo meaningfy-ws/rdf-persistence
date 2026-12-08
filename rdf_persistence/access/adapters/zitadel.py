@@ -197,7 +197,10 @@ class ZitadelIdentity(HttpAdapter):
         if not account_ids:
             return {}
         by_ids = ZitadelQuery(inUserIdsQuery=ZitadelInUserIdsQuery(userIds=list(account_ids)))
-        users = await self._search_all(USERS, self._in_organisation(by_ids), _users_in)
+        try:
+            users = await self._search_all(USERS, self._in_organisation(by_ids), _users_in)
+        except NotFound as error:
+            raise IdentityUnavailable("Zitadel answered 404 for the user search") from error
         names = {user.userId: _display_name(user) for user in users}
         return {account: name for account, name in names.items() if name}
 

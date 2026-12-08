@@ -15,7 +15,7 @@ from fastapi.routing import iter_route_contexts
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
-from rdf_persistence.api.entrypoints.assignee_routes import add_assignable_route
+from rdf_persistence.api.entrypoints.assignable_routes import add_assignable_route
 from rdf_persistence.api.entrypoints.catalogue_assembly import add_catalogue_routes
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (

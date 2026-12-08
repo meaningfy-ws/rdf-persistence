@@ -7,7 +7,7 @@ result.
 
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Protocol
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
@@ -117,6 +117,27 @@ class NoIdentity:
         raise self._not_wired("remove_global_role")
 
 
+def _warn_without_names(error: str) -> None:
+    log.warning(
+        "display names are not available; answering without them",
+        extra=log_extra(LogContext(step="display-names", error_type=error)),
+    )
+
+
+async def _names_of(identity: Identity, accounts: list[str]) -> Mapping[str, str]:
+    """The identity's names for ``accounts``; ``{}``, with one warning, when it cannot answer a mapping."""
+    lookup = getattr(identity, Identity.display_names.__name__, None)
+    try:
+        names = await lookup(accounts) if lookup is not None else None
+    except (IdentityUnavailable, IdentityNotWired) as error:
+        _warn_without_names(error_type(error))
+        return {}
+    if not isinstance(names, Mapping):
+        _warn_without_names("MissingDisplayNames")
+        return {}
+    return names
+
+
 async def named_principals(
     identity: Identity, iris: Iris, principals: Sequence[str]
 ) -> dict[str, str]:
@@ -134,16 +155,7 @@ async def named_principals(
             by_account.setdefault(account, []).append(principal)
     if not by_account:
         return {}
-    try:
-        if not hasattr(identity, "display_names"):
-            raise IdentityUnavailable("the identity has no display_names")
-        names = await identity.display_names(list(by_account))
-    except (IdentityUnavailable, IdentityNotWired) as error:
-        log.warning(
-            "display names are not available; answering without them",
-            extra=log_extra(LogContext(step="display-names", error_type=error_type(error))),
-        )
-        return {}
+    names = await _names_of(identity, list(by_account))
     return {
         principal: names[account]
         for account, held in by_account.items()

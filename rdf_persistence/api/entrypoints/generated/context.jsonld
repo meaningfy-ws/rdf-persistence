@@ -606,10 +606,6 @@
          "@container": "@set",
          "@id": "partClass"
       },
-      "principal": {
-         "@type": "@id",
-         "@id": "principal"
-      },
       "after": {
          "@type": "@id",
          "@id": "planAfter"
@@ -690,6 +686,10 @@
       },
       "prefix_text": {
          "@id": "oa:prefix"
+      },
+      "principal": {
+         "@type": "@id",
+         "@id": "principal"
       },
       "principals": {
          "@type": "@id",

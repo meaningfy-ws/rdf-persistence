@@ -379,11 +379,12 @@ classes:
       no email and no username.
     class_uri: rp:PersonName
     slots:
-      - person_principal
+      - principal
       - display_name
     slot_usage:
-      person_principal:
+      principal:
         required: true
+        description: The principal's IRI.
 
   AssignablePrincipal:
     title: Assignable principal
@@ -1031,11 +1032,6 @@ slots:
     slot_uri: rp:assignments
     range: Assignment
     multivalued: true
-  person_principal:
-    title: Person principal
-    description: The principal's IRI.
-    slot_uri: rp:personPrincipal
-    alias: principal
   display_name:
     title: Display name
     description: The name the identity provider shows for the principal; absent when unknown.

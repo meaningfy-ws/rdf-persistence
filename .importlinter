@@ -561,7 +561,7 @@ layers =
     aggregate_routes | tenant_dump_routes
     tenant_routes
     document_api | transaction_routes
-    reach_api | workflow_routes | thread_routes | assignee_routes | file_routes
+    reach_api | workflow_routes | thread_routes | assignee_routes | assignable_routes | file_routes
     reach_queries
     router
 ignore_imports =
@@ -614,6 +614,7 @@ type = forbidden
 source_modules =
     rdf_persistence.api.entrypoints.thread_routes
     rdf_persistence.api.entrypoints.assignee_routes
+    rdf_persistence.api.entrypoints.assignable_routes
     rdf_persistence.api.entrypoints.file_routes
     rdf_persistence.api.entrypoints.tenant_dump_routes
 forbidden_modules =

@@ -31739,6 +31739,7 @@
           },
           "principal": {
             "type": "string",
+            "format": "uri",
             "description": "The principal's IRI."
           },
           "tenant_roles": {
@@ -34797,6 +34798,7 @@
           },
           "principal": {
             "type": "string",
+            "format": "uri",
             "description": "The principal's IRI."
           },
           "type": {
