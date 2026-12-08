@@ -8011,6 +8011,8 @@ tests/unit/tooling/test_spec_markers.py::test_own_marker_replaces_the_module_def
 tests/unit/tooling/test_spec_markers.py::test_scenario_table_marks_generated_tests_and_unknown_title_is_reported,scenario,rp-developer-checks,Every test is mapped to what it serves,a generated feature test,high,marker
 tests/unit/tooling/test_spec_markers.py::test_several_markers_and_disagreeing_cases,scenario,rp-developer-checks,Every test is mapped to what it serves,a test that serves several scenarios,high,marker
 tests/unit/tooling/test_spec_markers.py::test_strict_markers_accepts_spec,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
+tests/unit/tooling/test_story_ledger.py::test_a_bad_row_is_named,scenario,rp-react-layer,The layer is proved story by story on a real app,the ledger is complete,high,marker
+tests/unit/tooling/test_story_ledger.py::test_every_step_of_the_ledger_has_a_status_and_a_proof_that_exists,scenario,rp-react-layer,The layer is proved story by story on a real app,the ledger is complete,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_every_allowed_site_still_opens_a_session,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_the_entrypoints_open_system_reach_sessions_only_at_the_named_sites,requirement,rp-access,Access is checked below every surface,,high,marker
