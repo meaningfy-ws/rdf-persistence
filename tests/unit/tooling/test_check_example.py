@@ -90,12 +90,15 @@ def _green():
     }
 
 
-def _run(tmp_path, monkeypatch, capsys, answers, *flags, pyproject=None):
+def _run(
+    tmp_path, monkeypatch, capsys, answers, *flags, pyproject=None, npm="/usr/bin/npm", fake=None
+):
     (tmp_path / "try_it.expected").write_text(_EXPECTED)
     if pyproject is not None:
         (tmp_path / "pyproject.toml").write_text(pyproject)
-    fake = FakeRun(answers)
+    fake = fake or FakeRun(answers)
     monkeypatch.setattr(check_example.subprocess, "run", fake)
+    monkeypatch.setattr(check_example.shutil, "which", lambda _name: npm)
     code = check_example.main(["check_example.py", str(tmp_path), *flags])
     return code, capsys.readouterr().out, fake
 
@@ -268,3 +271,103 @@ def test_a_failing_step_is_named_and_exits_1(
     assert code == 1, "the first failing step exits 1"
     assert out.startswith("check-example: "), "the failure line names the runner"
     assert expected_text in out.splitlines()[0], "the reason says what to do or what came back"
+
+
+_WEB_REQUIREMENT = "The client tutorial's example typechecks against its generated client"
+_NPM_STEPS = [("npm", "ci"), ("npm", "run", "gen"), ("npm", "run", "typecheck")]
+
+
+def _with_web(folder):
+    (folder / "web").mkdir()
+    (folder / "web" / "package.json").write_text("{}")
+
+
+@pytest.mark.spec("rp-developer-checks", _WEB_REQUIREMENT, "the client changes under the tutorial")
+@pytest.mark.spec("rp-developer-checks", _WEB_REQUIREMENT, "an example without a web project")
+@pytest.mark.parametrize(
+    ("has_web", "pyproject", "flags", "expected"),
+    [
+        (True, None, (), _NPM_STEPS),
+        (True, _GIT_PYPROJECT, ("--against=tree",), _NPM_STEPS),
+        (True, _GIT_PYPROJECT, ("--against=release",), _NPM_STEPS),
+        (False, None, (), []),
+        (False, _GIT_PYPROJECT, ("--against=release",), []),
+    ],
+)
+def test_the_web_step_runs_in_web_after_generate_only_for_an_example_with_a_web_project(
+    tmp_path, monkeypatch, capsys, has_web, pyproject, flags, expected
+):
+    if has_web:
+        _with_web(tmp_path)
+
+    code, out, fake = _run(tmp_path, monkeypatch, capsys, _green(), *flags, pyproject=pyproject)
+
+    assert code == 0, out
+    npm = [(i, cmd, kw["cwd"]) for i, (cmd, kw) in enumerate(fake.calls) if cmd[0] == "npm"]
+    assert [cmd for _, cmd, _ in npm] == expected, "npm ci, gen and typecheck, in order, if any"
+    assert all(cwd.name == "web" for _, _, cwd in npm), "each npm call runs in web/"
+    check = max(
+        i for i, (cmd, _) in enumerate(fake.calls) if cmd[-2:] == ("rp-generate", "--check")
+    )
+    assert all(i > check for i, _, _ in npm), "the web step follows generate and check"
+
+
+@pytest.mark.spec("rp-developer-checks", _WEB_REQUIREMENT, "the client changes under the tutorial")
+@pytest.mark.parametrize(("has_web", "code"), [(True, 1), (False, 0)])
+def test_a_missing_npm_fails_before_any_uv_call_only_for_an_example_with_a_web_project(
+    tmp_path, monkeypatch, capsys, has_web, code
+):
+    if has_web:
+        _with_web(tmp_path)
+
+    got, out, fake = _run(tmp_path, monkeypatch, capsys, _green(), npm=None)
+
+    assert got == code, out
+    if has_web:
+        assert out.splitlines()[0] == "check-example: web: npm not found", "the reason is stated"
+        assert not fake.calls, "nothing ran, not even uv"
+
+
+@pytest.mark.spec("rp-developer-checks", _WEB_REQUIREMENT, "the client changes under the tutorial")
+@pytest.mark.parametrize(
+    ("failing", "answer", "shown"),
+    [
+        (("run", "typecheck"), (2, "src/Books.tsx(3,9): error TS2339: no items", ""), "TS2339"),
+        (("ci",), (1, "", "npm ERR! lock out of date"), "lock out of date"),
+        (("run", "gen"), (1, "", "openapi dump failed"), "openapi dump failed"),
+    ],
+)
+def test_a_failing_web_command_exits_1_and_shows_its_output(
+    tmp_path, monkeypatch, capsys, failing, answer, shown
+):
+    _with_web(tmp_path)
+    answers = _green()
+    answers[failing] = answer
+
+    code, out, _ = _run(tmp_path, monkeypatch, capsys, answers)
+
+    assert code == 1, "a failing web command exits 1"
+    assert out.startswith("check-example: web: "), "the failure names step web"
+    assert shown in out, "its stdout or stderr tail is shown"
+
+
+@pytest.mark.spec("rp-developer-checks", _WEB_REQUIREMENT, "the client changes under the tutorial")
+def test_the_copy_of_a_git_example_leaves_node_modules_behind(tmp_path, monkeypatch, capsys):
+    _with_web(tmp_path)
+    (tmp_path / "web" / "node_modules" / "p").mkdir(parents=True)
+    (tmp_path / "web" / "node_modules" / "p" / "a.js").write_text("")
+
+    class Spy(FakeRun):
+        def __call__(self, cmd, **kwargs):
+            if tuple(cmd) == ("npm", "ci"):
+                self.copied_node_modules = (Path(kwargs["cwd"]) / "node_modules").exists()
+            return super().__call__(cmd, **kwargs)
+
+    spy = Spy(_green())
+    code, out, _ = _run(
+        tmp_path, monkeypatch, capsys, None, "--against=release", pyproject=_GIT_PYPROJECT, fake=spy
+    )
+
+    assert code == 0, out
+    assert spy.copied_node_modules is False, "the copy has no node_modules"
+    assert (tmp_path / "web" / "node_modules" / "p" / "a.js").exists(), "the original keeps its"

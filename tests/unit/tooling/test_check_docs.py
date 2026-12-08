@@ -89,6 +89,8 @@ def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
         ("tests/fixtures/library/web/node_modules/x.py", False),
         ("tests/fixtures/library/web/node_modules/pkg/index.ts", False),
         ("tests/fixtures/library/web/node_modules/pkg/package.json", False),
+        ("examples/x/web/src/b.ts", True),
+        ("examples/x/web/node_modules/p/a.ts", False),
     ],
 )
 def test_code_files_scans_the_examples_but_not_their_virtualenv(

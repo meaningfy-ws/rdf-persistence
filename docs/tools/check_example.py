@@ -7,6 +7,9 @@ sync, generate and check, the story compared with `try_it.expected` (UUIDs maske
 in one process, and the token accepted by the service in another. The first failing step prints
 `check-example: <step>: <reason>` and the last lines of its stderr, and the run exits 1.
 
+An example holding `web/package.json` gets a seventh step, `web`, after generate and check:
+`npm ci`, `npm run gen` and `npm run typecheck` in `web/`; `npm` must be on the PATH.
+
 Two modes, by the example's `rdf-persistence` source in `[tool.uv.sources]`:
 
 - a path source (toy-library) runs in place with `--locked`; `--against=release` refuses it;
@@ -38,6 +41,10 @@ TREE = "tree"
 RELEASE = "release"
 MODES = (TREE, RELEASE)
 GIT = "git"
+NPM = "npm"
+WEB_DIR = "web"
+PACKAGE_JSON = "package.json"
+WEB_COMMANDS = (("ci",), ("run", "gen"), ("run", "typecheck"))
 USAGE = "usage: check_example.py <example folder> [--against=tree|release]"
 AGAINST = "--against="
 TOY_BODY = {"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}}
@@ -120,9 +127,10 @@ def execute(workdir: Path, *cmd: str, stdin: str | None = None):
     )
 
 
-def require(step: str, result, reason: str) -> None:
+def require(step: str, result, reason: str, *, with_stdout: bool = False) -> None:
     if result.returncode != 0:
-        raise StepError(step, reason, result.stderr)
+        output = result.stdout + "\n" + result.stderr if with_stdout else result.stderr
+        raise StepError(step, reason, output)
 
 
 def load_example(folder: Path) -> Example:
@@ -167,6 +175,12 @@ def run_steps(workdir: Path, example: Example) -> None:
         result = execute(workdir, *uv, "rp-generate", *args)
         require("rp-generate " + " ".join(args), result, f"exit {result.returncode}")
 
+    if (workdir / WEB_DIR / PACKAGE_JSON).exists():
+        for npm_args in WEB_COMMANDS:
+            result = execute(workdir / WEB_DIR, NPM, *npm_args)
+            reason = f"npm {' '.join(npm_args)}: exit {result.returncode}"
+            require("web", result, reason, with_stdout=True)
+
     result = execute(workdir, *uv, "python", "try_it.py")
     difference = first_difference((workdir / EXPECTED_FILE).read_text(), result.stdout)
     if difference:
@@ -193,6 +207,8 @@ def run_steps(workdir: Path, example: Example) -> None:
 
 def run_example(folder: Path, mode: str) -> None:
     example = load_example(folder)
+    if (folder / WEB_DIR / PACKAGE_JSON).exists() and shutil.which(NPM) is None:
+        raise StepError("web", "npm not found")
     if not example.git_source:
         if mode == RELEASE:
             raise StepError(AGAINST + mode, "release mode needs a git-tag source")
@@ -200,7 +216,7 @@ def run_example(folder: Path, mode: str) -> None:
         return
     with tempfile.TemporaryDirectory() as temporary:
         workdir = Path(temporary) / folder.resolve().name
-        shutil.copytree(folder, workdir, ignore=shutil.ignore_patterns(".venv"))
+        shutil.copytree(folder, workdir, ignore=shutil.ignore_patterns(".venv", "node_modules"))
         if mode == TREE:
             point_source_at_checkout(workdir)
         run_steps(workdir, example)
