@@ -1,12 +1,13 @@
 = The generated TypeScript
-:description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, and the typescript-client key.
+:description: What rp-generate writes as TypeScript: the model's types, rp_service.ts, the typed client rp_client.ts export by export, the typescript-client key, and the React layer's rp_react/ folder with its react-layer key.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _What does the generated TypeScript hold?_
 
 This page lists the TypeScript files `rp-generate` writes for an entry that sets `typescript`: the
-types of the model, the types of the served API and, on request, the runtime of the typed client.
+types of the model, the types of the served API and, on request, the runtime of the typed client
+and the React layer (<<react>>).
 How to use the client is in xref:howto/typescript-client.adoc[Call the service from TypeScript];
 how the generator builds the files is in xref:architecture/generation.adoc[Model to code].
 
@@ -100,3 +101,22 @@ configuration reader refuses, before any step runs:
 
 The `rp-openapi` command, which writes the document the client is typed against, is in
 xref:howto/typescript-client.adoc#pipeline[the how-to].
+
+[#react]
+== rp_react/ and the `react-layer` key
+
+`react-layer` is a boolean on a `[[tool.rp-generate]]` entry; absent is false, and it has no
+command-line flag. When true, the TypeScript step also writes the folder `rp_react/` into the
+entry's `typescript` folder: the React layer, copied from the generator's templates
+(`rdf_persistence_generation/templates/typescript/rp_react/`) with one header line added to each
+file, naming the versions it was tested with. The files are the same on every run and for every
+model: they hold no class name, key or role, and read the model from the service at run time.
+The configuration reader refuses the key, before any step runs, on an entry without
+`typescript-client = true`, since the layer calls the service through `rp_client.ts`.
+
+The folder is generated output like the rest: `rp-generate --check` reports an edited or missing
+file in it, so do not edit it. The module name `rp_react` is reserved, as `rp_service` and
+`rp_client` are: a schema module of that name is refused. The entry's `index.ts` does not export the
+folder; import it by path (`./rp_react`). Its public API, the named exports of `rp_react/index.ts`,
+is in xref:reference/react-layer.adoc[The React layer]; how to build an app on it is in
+xref:howto/react-layer.adoc[Build a React application on the layer].

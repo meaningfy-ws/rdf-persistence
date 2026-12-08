@@ -1,3 +1,4 @@
+// tag::client[]
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -7,7 +8,9 @@ import { useResource } from "../domain/generated/rp_react";
 import { ApiError, createRpClient, orThrow } from "../domain/generated/rp_client";
 
 const client = createRpClient<paths>({ baseUrl: location.origin, token: () => sessionStorage.getItem("rp-token") ?? undefined });
+// end::client[]
 
+// tag::save[]
 // S4: the assignees of a book under an assignable workflow, one principal per line.
 export function Assignees() {
   const { t = "", id = "" } = useParams();
@@ -42,6 +45,7 @@ export function Assignees() {
       setMessage(error instanceof ApiError ? (error.problem?.title ?? error.message) : "The assignees were not saved.");
     }
   };
+  // end::save[]
 
   return (
     <>

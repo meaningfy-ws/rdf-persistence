@@ -1,3 +1,4 @@
+// tag::resources[]
 import type { paths } from "../api/paths";
 import { defineResources } from "../domain/generated/rp_react";
 
@@ -25,3 +26,4 @@ export const resources = defineResources<paths>({
     comments: "/libraries/{t}/shelves/{aggregate_id}/comments",
   },
 });
+// end::resources[]

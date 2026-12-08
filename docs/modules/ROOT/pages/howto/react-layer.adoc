@@ -1,0 +1,248 @@
+= Build a React application on the layer
+:description: Generate the React layer, register the served classes, mount the provider, write the layout and the list, detail and form pages around its components, add a page of your own, and build and serve the app.
+:page-quadrant: how-to
+:page-checked: 2026-12-08
+
+_How do I build a React application on the generated React layer?_
+
+The React layer, `rp_react/`, renders the list, the detail, the form and the workflow and
+discussion panels of any class the service serves, from the shapes, context and workflows the
+service publishes. Your application gives it a typed client and a registry of classes, then writes
+what the layer leaves out: the routes of the pages, their headings and links, the navigation, and
+any page the generic ones do not cover. This page builds such an application step by step; every
+export it uses is described in xref:reference/react-layer.adoc[The React layer].
+
+The code is the toolkit's own example app, `tests/fixtures/library/web/src/app/`, built on the toy
+library's model, so its classes are `Book`, `Author`, `Scan` and `Shelf` and its routes read
+`/libraries/{t}/books`. Yours read as your model names them. The toolkit's browser tests drive this
+app, so the code shown here runs. The app's files are `main.tsx` (the entry point), `resources.ts`,
+`filters.ts`, `Layout.tsx`, `pages.tsx` (the generic pages) and one file per page of its own.
+
+*Before you start:*
+
+. The typed client set up as in xref:howto/typescript-client.adoc#pipeline[Generate the client in
+three steps]: `typescript-client = true` on the TypeScript entry, the served document written with
+`rp-openapi`, and the `paths` type written with `openapi-typescript` (here `src/api/paths.ts`).
+Step 1 below adds one key to that same entry.
+. A service that publishes its behaviour files, `/shapes.ttl`, `/context.jsonld` and
+`/workflows.json` (the default of `install_service`; xref:reference/http-api.adoc#routes[The
+routes]).
+. Node 20 or later, and a web project built with a bundler such as Vite.
+
+[#generate]
+== 1. Generate the layer
+
+Add `react-layer = true` to the entry that sets `typescript-client`:
+
+[source,toml]
+----
+# pyproject.toml
+[[tool.rp-generate]]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+typescript = "web/src/domain/generated"
+toolkit-typescript = true
+typescript-client = true
+react-layer = true
+----
+
+Run `uv run rp-generate`. It writes the folder `rp_react/` into the entry's `typescript` folder,
+here `web/src/domain/generated/rp_react/`, beside `rp_client.ts`. Import the layer from that folder.
+The first line of each of its files names the versions it was tested with; install those. For this
+release they are:
+
+[source,shell]
+----
+npm install react@19.3.1 react-dom@19.3.1 react-hook-form@7.93.0 \
+  @tanstack/react-query@5.108.6 n3@2.13.12 eventsource-parser@4.1.3 openapi-fetch@0.17.0
+----
+
+The example also uses `react-router` for its pages; the layer itself needs no router.
+
+[#register]
+== 2. Register the classes
+
+List each served class the app shows, by its class name, with its path templates from the served
+document. `{aggregate_id}` is the member's id in every member path; any other `{name}`, here `{t}`,
+is filled from the provider's `params`. `defineResources<paths>` checks each path against `paths`,
+so write them as literal strings. Name `comments` and `transitions` only for a class whose routes
+have them: without `comments` the class has no discussion, without `transitions` no workflow panel.
+
+[source,typescript]
+----
+// src/app/resources.ts
+include::example$react-app/resources.ts[tag=resources,indent=0]
+----
+
+Which filters each list offers is the app's choice: a field's key, or a key ending `~` for
+"contains". The pages in step 5 read them by class.
+
+[source,typescript]
+----
+// src/app/filters.ts
+include::example$react-app/filters.ts[tag=filters,indent=0]
+----
+
+[#config]
+== 3. Describe the app to its pages
+
+The generic pages of step 5 know no class. The example gives them one object, `AppConfig`: the
+registry, the filters, and the links to the app's own pages, where `to` is a path below
+`/libraries/{t}/` and `{id}` stands for the member on show. It also holds the helpers that turn a
+class name into its URL segment and back, since the layer knows class names and the address uses
+segments:
+
+[source,typescript]
+----
+// src/app/pages.tsx
+include::example$react-app/pages.tsx[tag=imports,indent=0]
+
+include::example$react-app/pages.tsx[tag=config,indent=0]
+
+include::example$react-app/pages.tsx[tag=segment,indent=0]
+----
+
+`useCurrent` reads the class and the member from the address, and its `onOpen` turns the layer's
+`onOpen(className, id)` into a navigation. `LinkList` draws the configured links. The app's own
+object:
+
+[source,typescript]
+----
+// src/app/main.tsx
+include::example$react-app/main.tsx[tag=config,indent=0]
+----
+
+[#mount]
+== 4. Mount the provider
+
+In the entry point, make one client and one `QueryClient` for the whole app. The token here comes
+from `sessionStorage`; take yours from your sign-in.
+
+[source,typescript]
+----
+// src/app/main.tsx
+include::example$react-app/main.tsx[tag=imports,indent=0]
+
+include::example$react-app/main.tsx[tag=client,indent=0]
+----
+
+Then put `RpLayerProvider` around the pages of one tenant. `params` fills `{t}` in every path,
+`baseUrl` is where the service's three public files are read, and `events` turns on the live
+refresh. In the example the client's `baseUrl` and the provider's are the same origin, the
+service's. The client, the registry and the token function are defined once, above, so they keep
+their identity. The example memoises `params` and `renderers`; inline objects would work too, since
+the provider compares their entries.
+
+[source,typescript]
+----
+include::example$react-app/main.tsx[tag=provider,indent=0]
+----
+
+The provider sits inside the `QueryClientProvider`. The router's `basename` matches the path the
+app is served at, `/app`, and the tenant comes with the address (`/app/libraries/<t>/`). The app's
+own pages sit beside the four generic ones, which take the class from the address:
+
+[source,typescript]
+----
+include::example$react-app/main.tsx[tag=routes,indent=0]
+----
+
+[#layout]
+== 5. Write the layout and the live status
+
+The layer draws no navigation and no status line. The layout lists the registered classes, the
+app's own tools, and the live status. `useLiveRefresh()` is called once, here, inside the provider:
+it keeps every list and detail fresh from the tenant's events and gives the stream's state,
+`"connecting"`, `"live"` or `"offline"`. The app chooses what to show for each; the example says
+"Live updates are off" when the stream is gone.
+
+[source,typescript]
+----
+// src/app/Layout.tsx
+include::example$react-app/Layout.tsx[tag=layout,indent=0]
+----
+
+[#pages]
+== 6. Write the generic pages
+
+All four go in `pages.tsx`, below the helpers of step 3.
+
+*The list.* The page writes its heading and the "New" link, and keeps the list's filters and
+cursors in the URL with `listStateToSearch` and `listStateFromSearch`, so a reload or a shared link
+opens the same page of the same filter. `onOpen` opens a row's detail.
+
+[source,typescript]
+----
+include::example$react-app/pages.tsx[tag=list,indent=0]
+----
+
+*The detail.* `ResourceDetail` shows the fields and Edit and Delete where the caller may; its
+`onEdit` and `onDeleted` say where to go after. `Transitions` and `Discussion` render nothing for a
+class without their routes. The heading reads the member's label with `useResource`, which shares
+the detail's request.
+
+[source,typescript]
+----
+include::example$react-app/pages.tsx[tag=detail,indent=0]
+----
+
+*The forms.* One `ResourceForm` creates without an `id` and edits with one; `onCreated`,
+`onSaved` and `onCancel` say where to go after.
+
+[source,typescript]
+----
+include::example$react-app/pages.tsx[tags=new;edit,indent=0]
+----
+
+These four pages name no class: one set serves every class in the registry.
+
+[#own-page]
+== 7. Add a page of your own
+
+A route the registry does not hold, such as a book's assignees, a file's content or a tenant's
+dump, gets a page of the app's own. It calls the route through the typed client and reads the
+member through the layer's hooks. The assignees page reads the book with `useResource`, for the
+version it sends as `If-Match`, and the assignment history with a query of its own:
+
+[source,typescript]
+----
+// src/app/Assignees.tsx
+include::example$react-app/Assignees.tsx[tag=client,indent=0]
+
+include::example$react-app/Assignees.tsx[tag=save,indent=0]
+----
+
+After its own write the page refreshes its own query and the layer's read of the book, the key
+`["rp", "Book", "member", id]`: every query of the layer has a key that starts with `"rp"` and the
+class name, so `["rp", "Book"]` would refresh every read of books. The example makes a second
+client because the provider does not hand its own out; in your app, move the client of step 4 into
+a module of its own and import it in both places.
+
+The detail of a `Book` links to this page through the `links.detail` entry of step 3.
+
+[#build]
+== 8. Build and serve it
+
+Set the bundler's base to the path the app is served at, here `base: "/app/"` in
+`vite.config.ts`, and build (`npm run build`, which runs `vite build` into `dist/`). Serve the built
+`index.html` for every path under `/app/`, so the router decides what a deep path shows, and the
+built assets under `/app/assets`, from the same origin as the service, so that `location.origin`
+reaches both. With FastAPI, on the app `install_service` built, mount
+`StaticFiles(directory="dist/assets")` at `/app/assets` and add a `GET /app/{rest:path}` route that
+answers `FileResponse("dist/index.html")`; the toolkit's browser tests serve the example this way
+(`tests/integration/ui/app.py`).
+
+A service started with `install_service(publish_behaviour=False)` does not serve `shapes.ttl` and
+`workflows.json`: the provider then shows "The service's model could not be read." and no page
+renders.
+
+[#adopt]
+== Adopt it page by page
+
+The layer is not all or nothing. Each component works on its own under the provider, so an app can
+keep its own page for one class and use `ResourceList` for the others, or lay a form out itself
+with `useResourceForm` and `FieldInput`, or give one field its own input through the provider's
+`renderers`. Those are described in xref:reference/react-layer.adoc#form[ResourceForm and
+useResourceForm] and xref:reference/react-layer.adoc#fields[FieldInput and the renderers]; what the
+layer leaves to the app, in full, is in xref:reference/react-layer.adoc#app-owns[What the
+application owns].

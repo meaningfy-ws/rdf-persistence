@@ -1,7 +1,7 @@
 = Generate the code
 :description: The rp-generate manual: the [tool.rp-generate] entries, what it writes where, --check, exit codes, several targets and the command-line options.
 :page-quadrant: how-to
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 :page-aliases: user-manual/generate.adoc
 
 _How do I turn the model into code?_
@@ -120,6 +120,9 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |`typescript`, when the entry sets `typescript-client = true`
 |`rp_client.ts`
 |the typed client's runtime over openapi-fetch (xref:reference/typescript.adoc[The generated TypeScript]); the key needs `typescript` on the entry and, with several TypeScript entries, goes on the one with `toolkit-typescript`; how to use it is in xref:howto/typescript-client.adoc[Call the service from TypeScript]
+|`typescript`, when the entry sets `react-layer = true`
+|the folder `rp_react/`
+|the React layer, the same files for every model (xref:reference/typescript.adoc#react[rp_react/ and the `react-layer` key]); the key needs `typescript-client` on the same entry; how to build an app on it is in xref:howto/react-layer.adoc[Build a React application on the layer]
 |`python`
 |`<root name>.roles.yaml`, and one `workflows/<workflow_name>.workflow.yaml` per workflow; only when the root schema carries `rp_policy` or `rp_workflows` (<<behaviour>>)
 |the roles and the workflows `install_service` reads
@@ -137,8 +140,8 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 `rp_tenancy_services.yaml` of `tenancy`, `rp_events_adapters.yaml` of `events`,
 `rp_collaboration_services.yaml` of `collaboration` and `rp_api_entrypoints.yaml` of `api`), among
 them the API's wire types (`TenantCreate`, `TenantSummary`, `LabelUpdate`, `GrantSet`, `Page`,
-`Migration`, `MigrationStep`, `EventEnvelope`, `Referrer` and `Problem`). The module name
-`rp_service` and the names of the classes and enums of the served schemas are reserved
+`Migration`, `MigrationStep`, `EventEnvelope`, `Referrer` and `Problem`). The module names
+`rp_service`, `rp_client` and `rp_react` and the names of the classes and enums of the served schemas are reserved
 when a target renders TypeScript: a schema that uses one is refused, naming the clash. What each
 file holds, and the extension that renders it, is in
 xref:architecture/generation.adoc#extensions[Generated artefacts, extensions and where they go].

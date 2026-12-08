@@ -515,7 +515,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   steps carry a status and a test id or an EPIC; every served step is proved; the bespoke lines per
   story counted.
 
-- [ ] 3.7 Docs ([D-13](design.md#d-13)). Files: new `reference/react-layer.adoc`,
+- [x] 3.7 Docs ([D-13](design.md#d-13)). Files: new `reference/react-layer.adoc`,
   `howto/react-layer.adoc` (its code taken by tag from the app); `questions.adoc`; the nav;
   `architecture/api.adoc`; `howto/generate.adoc`; CHANGELOG. Accept: `make check-docs` green; no
   consumer term.
@@ -576,6 +576,13 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] A workflow state's label in the detail (friction, 3.4). Why: the "Workflow status" field
   shows the served CURIE (`review:in_review`), not the state's name; the journeys match it with an
   optional prefix.
+- [ ] Whether the layer's query keys (`["rp", <class>, …]`) are public API (task 3.7). Why: the
+  reference documents the prefix, since an app's own page must refresh the layer's reads after a
+  write; a hook that invalidates would hide them.
+- [ ] One warning for an unknown viewer name (error-matrix row 10; task 3.7). Why: only an unknown
+  editor warns, and `VIEWER_KINDS` maps no viewer name; the detail falls back to the field's kind.
+- [ ] The moves panel when no move is served (error-matrix row 22; task 3.7). Why: the matrix says
+  "history only", the panel also says "No move is open to you."; the docs describe the code.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
@@ -585,7 +592,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 3.8
 
 ## Verification
 

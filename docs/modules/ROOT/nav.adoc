@@ -45,6 +45,7 @@
 .How-to: clients and surfaces
 * xref:howto/typescript-client.adoc[Call the service from TypeScript]
 * xref:howto/mcp.adoc[Let an assistant use the service over MCP]
+* xref:howto/react-layer.adoc[Build a React application on the layer]
 
 .How-to: operate
 * xref:howto/dump-restore.adoc[Back up or copy a tenant]
@@ -59,6 +60,7 @@
 * xref:reference/upgrade-notes.adoc[Upgrade notes]
 * xref:reference/rp-generate.adoc[The rp-generate command]
 * xref:reference/typescript.adoc[The generated TypeScript]
+* xref:reference/react-layer.adoc[The React layer]
 * xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
 * xref:reference/uml-conventions.adoc[UML conventions]
 * xref:reference/schema-rules.adoc[The rules a schema follows]

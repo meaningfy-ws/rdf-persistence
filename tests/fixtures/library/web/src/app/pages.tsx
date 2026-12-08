@@ -1,3 +1,4 @@
+// tag::imports[]
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import {
@@ -11,7 +12,9 @@ import {
   useResource,
 } from "../domain/generated/rp_react";
 import type { ListState, Resources } from "../domain/generated/rp_react";
+// end::imports[]
 
+// tag::config[]
 /** A link to a page of the library: `to` is below `/libraries/{t}/`, and `{id}` stands for the open member's id. */
 export interface PageLink {
   label: string;
@@ -31,7 +34,9 @@ export interface AppConfig {
   filters: Record<string, string[]>;
   links: Links;
 }
+// end::config[]
 
+// tag::segment[]
 /** The URL segment of a class: the last segment of its collection path. */
 export function segmentOf(resources: Resources, className: string): string {
   return resources[className]?.collection.split("/").pop() ?? "";
@@ -70,7 +75,9 @@ export function Home() {
 function Unknown() {
   return <p role="alert">There is no such page.</p>;
 }
+// end::segment[]
 
+// tag::list[]
 export function ListPage({ app }: { app: AppConfig }) {
   const { className, base, onOpen } = useCurrent(app);
   const [search, setSearch] = useSearchParams();
@@ -93,7 +100,9 @@ export function ListPage({ app }: { app: AppConfig }) {
     </>
   );
 }
+// end::list[]
 
+// tag::new[]
 export function NewPage({ app }: { app: AppConfig }) {
   const { className, base, open } = useCurrent(app);
   if (className === undefined) return <Unknown />;
@@ -104,7 +113,9 @@ export function NewPage({ app }: { app: AppConfig }) {
     </>
   );
 }
+// end::new[]
 
+// tag::detail[]
 function Heading({ className, id, prefix = "" }: { className: string; id: string; prefix?: string }) {
   const label = useResource(className, id).body?.label;
   return <h1>{`${prefix}${typeof label === "string" ? label : id}`}</h1>;
@@ -125,7 +136,9 @@ export function DetailPage({ app }: { app: AppConfig }) {
     </>
   );
 }
+// end::detail[]
 
+// tag::edit[]
 export function EditPage({ app }: { app: AppConfig }) {
   const { className, base, id, open } = useCurrent(app);
   if (className === undefined || id === undefined) return <Unknown />;
@@ -136,3 +149,4 @@ export function EditPage({ app }: { app: AppConfig }) {
     </>
   );
 }
+// end::edit[]

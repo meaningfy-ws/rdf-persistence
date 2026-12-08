@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -130,6 +130,24 @@ in `tenant_dump_routes.py`. The file upload is `api/services/file_upload.py`, it
 `api/entrypoints/kit_writes.py`. A route module that pages a list takes its paging from
 `api/services/paging.py`. The comment, assignee, file and dump routes, and how a consumer declines
 them with `declined_routes`, are in xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].
+
+[#react-layer-routes]
+*The routes the React layer reads.* The generated React layer
+(xref:reference/react-layer.adoc[The React layer]) knows no class, so it learns the model from the
+service at run time and calls only routes the model already defines. At start-up it reads three
+public files, built by `route_assembly.py` and needing no token: `GET /context.jsonld`
+(`add_context_route`), `GET /shapes.ttl` (`add_shapes_route`), the SHACL shapes the service
+validates with, form hints included, and `GET /workflows.json` (`add_workflows_route`), a `ServedWorkflows` body: the
+workflows, and in `followed_by` each served class that follows one, with `moves_served`.
+`install_service(publish_behaviour=False)` mounts neither of the last two, and the OpenAPI document
+then describes neither; the layer then shows that the model could not be read. For each class the
+application registers, the layer calls the collection (`GET` with the listing's filters, `cursor`
+and `limit`; `POST`), the member (`GET`, `PUT` and `DELETE` with `If-Match`, reading `ETag`,
+`Allowed-Actions` and `Held-Roles`), and, when registered, `GET` and `POST …/{aggregate_id}/comments`
+(`thread_routes.py`) and `GET` and `POST …/{aggregate_id}/transitions` (`workflow_routes.py`; the move with `If-Match`
+and `{target_state, comment?}`). The live refresh reads `GET /{tenant_segment}/{t}/rp-events` with the
+token and `Last-Event-ID`. Every other route, such as the assignees, the file content and the dump,
+is the application's to call through the typed client.
 
 *Service-written roots.* A root annotated `rp_writes: service`, and every root that includes
 `StoredFile`, gets the listing and the read but not the generic `POST`, `PUT` and `DELETE`: the

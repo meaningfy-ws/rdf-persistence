@@ -1,3 +1,4 @@
+// tag::layout[]
 import { Link, NavLink, Outlet, useParams } from "react-router";
 
 import { useLiveRefresh } from "../domain/generated/rp_react";
@@ -37,3 +38,4 @@ export function Layout({ app }: { app: AppConfig }) {
     </>
   );
 }
+// end::layout[]

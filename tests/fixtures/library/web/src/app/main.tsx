@@ -1,3 +1,4 @@
+// tag::imports[]
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -15,11 +16,15 @@ import { filters } from "./filters";
 import { DetailPage, EditPage, Home, ListPage, NewPage } from "./pages";
 import type { AppConfig } from "./pages";
 import { resources } from "./resources";
+// end::imports[]
 
+// tag::client[]
 const token = () => sessionStorage.getItem("rp-token") ?? undefined;
 const client = createRpClient<paths>({ baseUrl: location.origin, token });
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+// end::client[]
 
+// tag::config[]
 // The bespoke pages the generic ones link to: below `/libraries/{t}/`, `{id}` the open member.
 const app: AppConfig = {
   resources,
@@ -33,7 +38,9 @@ const app: AppConfig = {
     },
   },
 };
+// end::config[]
 
+// tag::provider[]
 /** One library: the layer for its tenant, then the layout and the page. */
 function Library() {
   const { t = "" } = useParams();
@@ -53,7 +60,9 @@ function Library() {
     </RpLayerProvider>
   );
 }
+// end::provider[]
 
+// tag::routes[]
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <QueryClientProvider client={queries}>
@@ -75,3 +84,4 @@ createRoot(document.getElementById("root") as HTMLElement).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+// end::routes[]
