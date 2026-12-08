@@ -1,4 +1,4 @@
-> Derives from: EPIC `collaboration-for-clients` (proposal.md), issues #976, #978, #979 and #950's split. Decisions: DEC-1 to DEC-6 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-7 ([design.md#decisions](design.md#decisions)). Open questions Q-1 to Q-4: [inputs/qa.md](inputs/qa.md). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+> Derives from: EPIC `collaboration-for-clients` (proposal.md), issues #976, #978, #979 and #950's split. Decisions: DEC-1 to DEC-6 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-7 ([design.md#decisions](design.md#decisions)). Q-1 to Q-4 answered (a) each by the owner, 2026-12-08: [inputs/qa.md](inputs/qa.md#answers). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (each edited test file only) and `make lint`; task gate
@@ -43,9 +43,9 @@ integration tests); the review set and the checker; PR into `develop`.
 
 - [x] 0.1 PLAN derived (planner, 2026-12-08) and gated, 9.1/10 on run 2:
   [evidence/clarity-gate.md](evidence/clarity-gate.md).
-- [ ] 0.2 The owner answers Q-1 to Q-4 ([inputs/qa.md](inputs/qa.md)) and signs off the scenarios
-  of `specs/`. An answer other than the recommendation is folded into `design.md` (for Q-1 and
-  Q-4 also into the proposal's DEC-4 or DEC-3, as a logged re-shape) before stage 1.
+- [x] 0.2 The owner answered Q-1 to Q-4 with (a) each and signed off the scenarios of `specs/`,
+  2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)); the proposal's DEC-2, DEC-3 and DEC-4
+  re-shaped to match, logged there.
 - [ ] 0.3 `fine-grained-access` stage 2 (PR #994) merged. Then (lead): `git log` since
   `0245365a0` on `assignee_routes.py`, `thread_routes.py`, `route_assembly.py`, `auth.py`,
   `mcp_calls.py`, `collaboration.py`, `assignments.py`, `discussion.py`, `access.py`,

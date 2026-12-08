@@ -116,7 +116,7 @@ it after #994).
 
 `{t}/rp-comments` and `{t}/rp-assignable`, not `{t}/comments`: a consumer class at `rp_path`
 `comments` would clash. The `POST` takes `?target=` so `annotate` is checked before the body is
-read (B5 DEC-3). The EPIC text changes only after the owner's answer.
+read (B5 DEC-3). The owner chose this (Q-1 a); DEC-2 and DEC-4 now say it.
 
 ## Algorithm / approach
 
@@ -181,7 +181,7 @@ Roles: `librarian`, `reviewer` at tenant level, `owner` at aggregate level:
 - **RISK-3 A display name typed as an email.** Low; the toolkit never sends the email field.
   Accepted, noted in the how-to.
 - **RISK-4 `rp-assignable` shows the tenant's members to its readers.** It is what an assigning
-  screen needs, without email. Gate: Q-2.
+  screen needs, without email. Gate `read`, the owner's Q-2 (a).
 - **RISK-5 `fine-grained-access` s2 (#994) moves symbols or makes `decide` read stored data.**
   High likelihood of moves. Task 0.3 re-reads the symbols and re-checks that the by-IRI 403 still
   depends on grants alone; if not, E18 becomes 404 (a delivery decision recorded here).
@@ -195,5 +195,4 @@ the `assignments` read and the member thread routes; the goldens change by addit
 
 ## Open Questions
 
-Q-1 to Q-4, one round, in [inputs/qa.md](inputs/qa.md); the PLAN applies each recommendation until
-answered.
+None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)).

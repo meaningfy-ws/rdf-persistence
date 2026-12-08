@@ -350,7 +350,7 @@ PLAN's sign-off.
 |---|---|---|---|---|---|
 | W9-1 | fix session "typed client and comment fixes" | outside an EPIC | #987, #988, #989, #990, #977, #981 | after `fine-grained-access` s2 (#994); before 0.41.0 | not started |
 | W9-2 | the #933/#938 fixes PR | outside an EPIC | #991 (the 0.40.0 upgrade-note heading; the release-step check goes to the release how-to) | in the merge queue now | branch rebased, gates next |
-| W9-3 | `collaboration-for-clients` | MEDIUM (2 stages) | #976, #978, #979; #950 split (DEC-5: item 1 done by #972, item 3 to `mcp-surface` s3, item 2 stays) | after `fine-grained-access` s2 | planned 2026-12-08, gated 8.2 → 9.1, pass (fresh reviewers); Q-1 to Q-4 to the owner |
+| W9-3 | `collaboration-for-clients` | MEDIUM (2 stages) | #976, #978, #979; #950 split (DEC-5: item 1 done by #972, item 3 to `mcp-surface` s3, item 2 stays) | after `fine-grained-access` s2 | planned 2026-12-08, gated 8.2 → 9.1, pass (fresh reviewers); Q-1 to Q-4 answered (a), scenarios signed off; waits for #994 |
 | W9-4 | `client-for-servers` | MEDIUM (2 stages) | #982, #983, #984, #985, #986 | after W9-1 (same template) | shaped |
 | W9-5 | `file-routes-per-class` | LARGE (3 stages) | #980, #753, #947, #948 | independent; rebases on `split-the-themes` if that goes first | shaped |
 | W9-6 | `search-in-list-screens` | SMALL (1 stage) | #992, #880 | after `listing-queries` s2 | shaped |

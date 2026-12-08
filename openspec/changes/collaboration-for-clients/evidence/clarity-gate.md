@@ -54,4 +54,5 @@ No gap was accepted below the bar; no `DEC-` was added for one.
 
 ## Scenario sign-off
 
-Pending: the owner signs off the scenarios of `specs/` with the answers to Q-1 to Q-4 (task 0.2).
+Signed off by the owner, 2026-12-08, with (a) for Q-1 to Q-4 (task 0.2). The answers are the
+PLAN's recommendations, so the gated PLAN needs no re-gate.

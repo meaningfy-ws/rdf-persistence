@@ -60,3 +60,9 @@ offers `audience_roles ∩ caller_roles` hides `owner` from its holder, though t
 
 The scenarios in `specs/` (rp-workflow, rp-discussion, rp-identity, rp-service-api) are what
 delivery will prove. The owner signs them off with the answers.
+
+## Answers
+
+2026-12-08, the owner, as written: "a for all four, scenarios signed off". Q-1 (a), Q-2 (a),
+Q-3 (a), Q-4 (a): each the PLAN's recommendation, so the PLAN stands as gated. DEC-2, DEC-3 and
+DEC-4 of the proposal are re-shaped to match, each marked with the date and the question.
