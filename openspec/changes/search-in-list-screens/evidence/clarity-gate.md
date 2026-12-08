@@ -32,5 +32,6 @@ Checklist gaps in run 1: item 9 (anti-patterns placed), item 12 (deep links). Ru
 | 5 | tasks cite D-n without `design.md#` anchors | anchors `d-1` to `d-9`; tasks link `[D-n](design.md#d-n)` |
 | 6 | `design.md` 12,963 bytes against the 8,192 budget for SMALL | trimmed to 7,768 bytes |
 
-Owner question carried outside the score: Q-1, the status for an unusable `q` (DEC-2 says 422;
-every listing filter refuses with `400 bad-query`; the PLAN plans 400).
+Owner question carried outside the score: Q-1, the status for an unusable `q` (DEC-2 said 422;
+every listing filter refuses with `400 bad-query`; the PLAN plans 400). Answered by the owner,
+2026-12-08: 400 `bad-query`; DEC-2 amended.

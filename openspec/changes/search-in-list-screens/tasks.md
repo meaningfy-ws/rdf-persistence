@@ -1,4 +1,4 @@
-> Derives from: EPIC `search-in-list-screens` (proposal.md), DEC-1 to DEC-3; issues #992, #880. Decisions: D-1 to D-9 ([design.md#decisions](design.md#decisions)). Open questions: Q-1 (below).
+> Derives from: EPIC `search-in-list-screens` (proposal.md), DEC-1 to DEC-3; issues #992, #880. Decisions: D-1 to D-9 ([design.md#decisions](design.md#decisions)). Owner questions: Q-1 (below, answered).
 
 Appetite SMALL: one stage, review set and checker per `epic-delivery` for SMALL.
 
@@ -133,6 +133,5 @@ goes back to the planner. Expected, and not drift (additive, from
 
 ## Todos for the owner (R-0012)
 
-- [ ] Q-1 (DEC-2): the refusal status. DEC-2 says 422; every listing filter refusal answers
-  `400 bad-query` today. The PLAN and the spec delta use 400 (recommended). If the owner keeps 422,
-  [D-4](design.md#d-4), the spec scenarios and 1.4's test change before 1.2 starts.
+- [x] Q-1 (DEC-2): the refusal status. Answered by the owner, 2026-12-08: `400 bad-query`, like
+  every listing filter; DEC-2 amended. The PLAN and the spec delta already use 400.
