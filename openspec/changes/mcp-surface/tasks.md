@@ -211,7 +211,9 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 - [x] 2.4 (2026-12-07; built beside 2.1, written from D-5 for the tools not yet in `CALLS`) The how-to, read part ([D-11](design.md#d-11)), after 2.3. Files: `howto/mcp.adoc`
   (new), `questions.adoc`, `howto/settings.adoc`, `howto/access.adoc`. Accept: `make check-docs`
   green (the checker); generic terms only.
-- [ ] 2.5 Close stage 2 (lead).
+- [x] 2.5 (2026-12-08) Close stage 2 (lead). `make check-all` green at `54245646a` after two
+  fixes it found (the scenario map, `json_page` in the recorded API face); the checker 10 of 11
+  met, the unmet one (the how-to's `:page-checked:`) fixed by checking the whole page.
 
 ## 3. Stage 3: writes, deletes and the audit
 
@@ -313,7 +315,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 ∥ [x] 1.4 ∥ [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
