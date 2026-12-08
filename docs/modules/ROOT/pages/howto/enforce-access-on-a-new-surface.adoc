@@ -82,18 +82,31 @@ order matters: validated first, a required slot the caller may not read would fa
 
 [source,python]
 ----
+# parsed: the rdflib Graph your surface parsed from the caller's body
+# version: the version token the caller read the aggregate at
 async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
     body = await session.completed(book_iri, parsed)  # keeps the hidden slots
-    await kit.documents.validate(body)  # InvalidBody names the slots that break a shape
+    try:
+        await kit.documents.validate(body)
+    except InvalidBody:
+        if body is not parsed:  # completed added statements: the message could quote a hidden value
+            raise InvalidBody("the body does not conform") from None
+        raise  # nothing was added: the message names only what the caller sent
     await session.replace_graph(book_iri, body, version)  # the commit checks the slots again
 ----
+
+`completed` hands back the very graph it was given when it kept nothing, so `body is not parsed`
+tells whether it added statements. This is the rule of the kit's own replace
+(`Aggregates._validated`): a failure on a completed body is never passed on with its detail.
 
 `completed` decides access to the aggregate first, so a caller who may not see it gets `NotFound`,
 never a `Forbidden` from a slot. It then refuses (`Forbidden`) a body that names a slot the caller
 may not read or drops a stored part that holds one, and it answers `InvalidBody` for a body that
 names a part the caller cannot see, as it does for a part that is not stored. A session without a
-guard, and a policy without slot rules, give the body back unchanged. When the completed body fails
-the shapes, the `InvalidBody` carries no slot detail, so it quotes no hidden value.
+guard, and a policy without slot rules, give the body back unchanged. `Documents.validate` raises
+`InvalidBody` with the SHACL message, which can quote a hidden value once `completed` has added
+statements; the snippet therefore answers the generic message in that case, and the kit's own
+replace does the same.
 
 The commit is the backstop for a surface that skips `completed`: it is refused (`Forbidden`, nothing
 written) when it adds, changes or removes a slot the caller may not modify, so a handler that drops a
