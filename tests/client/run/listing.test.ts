@@ -61,6 +61,19 @@ test("a filtered listing is one page of the matches", async () => {
   assert.deepEqual(sizes, [2], "the two fiction books are one page");
 });
 
+test("a walk with fields yields summaries, which name their path", async () => {
+  const { t } = await tenantWithFiveBooks();
+  const paths: string[] = [];
+  for await (const items of pages(
+    (cursor, fields) =>
+      owner.GET("/libraries/{t}/books", { params: { path: { t }, query: { limit: 2, cursor, fields } } }),
+    ["label"],
+  )) {
+    paths.push(...items.map((summary) => summary.rp_path));
+  }
+  assert.deepEqual(paths, Array(5).fill("books"), "five summaries, each served at books");
+});
+
 test("a refused page ends the loop with an ApiError and its problem", async () => {
   const { t } = await tenantWithFiveBooks();
   await assert.rejects(

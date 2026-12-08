@@ -278,13 +278,24 @@ failed network call for one, is no `ApiError` and is thrown again.
 == Walk a listing
 
 `pages` calls a listing with no cursor, yields each page's items as an array and follows
-`next_cursor` until there is none. The items are typed by the page the call answers: whole books
-here, or short items when the call also gives `fields`.
+`next_cursor` until there is none. The items are whole books here:
 
 [source,typescript]
 ----
 include::example$client-types/misuse.ts[tag=pages,indent=0]
 ----
+
+To read short items, the summaries a listing answers with `fields`, give the fields to `pages` as
+its second argument and pass them on as the query's `fields`. The items are then typed as
+summaries, so neither walk needs a check of each item at run time:
+
+[source,typescript]
+----
+include::example$client-types/misuse.ts[tag=fields,indent=0]
+----
+
+A `fields` written into the query of a one-argument walk is not seen by `pages`, which types the
+items as whole ones; pass it through the second argument.
 
 An error on page _n_ throws as `orThrow` does; the pages before it were already yielded.
 

@@ -303,7 +303,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "f3a4305a653fa34949f5c7c7d163174676fbe114168db101f9de1a1b111cc9cc"
+      "sha256": "d239a2e3d7f32e70b72a11672fff0f73057920ebf5d1c232c4899b615a3844e7"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",

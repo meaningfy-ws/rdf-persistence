@@ -98,6 +98,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   refuses at compile time a page whose type has no `next_cursor`; the new `offsetPages` of
   `rp_client.ts` walks an offset-paged page of `items` until `total`. A Python `isinstance(page,
   Page)` on a member page is now false.
+- **A walk is typed by whether it asks for `fields`** (#988; how-to
+  `howto/typescript-client.adoc#paging`). A listing answers whole items or, with `fields`,
+  summaries, and `pages` yielded `Item[] | ItemSummary[]` for either walk. `pages` now has two
+  overloads: `pages(call)` yields the whole items, and `pages(call, fields)`, whose call passes
+  `fields` on as its query's `fields`, yields the summaries. A walk that wrote `fields` into the
+  query of a one-argument call now gets whole-item types: pass the fields as the second argument.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
