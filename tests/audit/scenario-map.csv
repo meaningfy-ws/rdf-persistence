@@ -2050,6 +2050,10 @@ tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registere
 tests/integration/ui/test_s2_submit.py::test_a_book_with_no_label_is_refused,scenario,rp-react-layer,Forms keep the service's rules,a required value is missing,high,marker
 tests/integration/ui/test_s2_submit.py::test_a_scan_of_a_new_book_is_uploaded,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/integration/ui/test_s2_submit.py::test_two_pages_edit_one_book,scenario,rp-react-layer,Forms keep the service's rules,Outline of the answers a save may get,high,marker
+tests/integration/ui/test_s3_discuss.py::test_a_reviewer_comments_and_the_librarian_replies,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s4_decide.py::test_only_the_assigned_reviewer_has_a_move,scenario,rp-react-layer,Screens show only what the caller may do,an assigned and an unassigned reviewer,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_assigned_reviewer_accepts_the_book,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_librarian_assigns_a_reviewer_and_moves_the_book_to_review,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/integration/ui/test_s5_live.py::test_the_reviewer_accepts_a_book_the_librarian_has_open,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/integration/ui/test_s6_history.py::test_an_administrator_exports_the_library,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/integration/ui/test_s6_history.py::test_books_are_found_by_a_word_of_their_label,scenario,rp-react-layer,"Lists page, filter and open through the service",a filtered second page,high,marker
@@ -2805,6 +2809,7 @@ tests/unit/api/test_kit_application.py::test_tc47_the_lifespan_creates_the_appli
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_but_may_not_take_the_action_is_forbidden,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_nothing_of_the_target_gets_a_not_found,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_prohibition_on_the_target_forbids_it,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,a prohibited member is refused,high,marker
+tests/unit/api/test_kit_authorise.py::test_a_relation_role_counts_for_the_assignee_in_the_variant_only,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_tenant_authorised_gets_the_other_aggregate_as_the_target,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_an_aggregate_authorised_gets_the_other_aggregate_as_the_target,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,authorise a member of a batch,high,marker
 tests/unit/api/test_kit_authorise.py::test_an_aggregate_of_another_tenant_is_a_not_found,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,an aggregate of another tenant,high,marker

@@ -478,7 +478,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   | TC-3.2-4 | delete an author two books name as written by | the dialog lists both books |
   | TC-3.2-5 | `pages.tsx` and `Layout.tsx` | name no class of the toy (a pytest check over the source, against the toy's class names) |
 
-- [ ] 3.3 S2 ([D-12](design.md#d-12)). Files: `web/src/app/ScanUpload.tsx`;
+- [x] 3.3 S2 ([D-12](design.md#d-12)). Files: `web/src/app/ScanUpload.tsx`;
   `tests/integration/ui/s2_submit.feature`, `test_s2_submit.py`. Test first: TC-3.3-1 red. Accept:
   as 3.2.
 
@@ -488,7 +488,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   | TC-3.3-2 | create a book with no label | "Label is required"; still on the form |
   | TC-3.3-3 | two pages edit one book; the second saves after the first | the second shows "This was changed since you opened it." |
 
-- [ ] 3.4 S3 and S4 ([D-12](design.md#d-12)). Files: `web/src/app/Assignees.tsx`;
+- [x] 3.4 S3 and S4 ([D-12](design.md#d-12)). Files: `web/src/app/Assignees.tsx`;
   `tests/integration/ui/{s3_discuss.feature, s4_decide.feature}` and their test modules. Test
   first: TC-3.4-1 red. Accept: as 3.2.
 
@@ -499,7 +499,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   | TC-3.4-3 | reviewer A opens it; reviewer B (not assigned) opens it | A sees "Move to accepted" and "Move to draft"; B sees "No move is open to you." |
   | TC-3.4-4 | A moves it to accepted | the detail shows `accepted` and no move |
 
-- [ ] 3.5 S5 and S6 ([D-12](design.md#d-12)). Files: `web/src/app/Export.tsx`;
+- [x] 3.5 S5 and S6 ([D-12](design.md#d-12)). Files: `web/src/app/Export.tsx`;
   `tests/integration/ui/{s5_live.feature, s6_history.feature}` and their test modules. S5 opens two
   browser contexts (author and reviewer). Test first: TC-3.5-1 red. Accept: as 3.2.
 
@@ -573,6 +573,9 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   scan's content (TC-3.3-1).
 - [ ] A hook that gives the provider's typed client (friction, 3.3 to 3.5). Why: three bespoke pages
   built a second `createRpClient` with their own token reader.
+- [ ] A workflow state's label in the detail (friction, 3.4). Why: the "Workflow status" field
+  shows the served CURIE (`review:in_review`), not the state's name; the journeys match it with an
+  optional prefix.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to
@@ -582,7 +585,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 
