@@ -32,3 +32,14 @@ One line each: page or step, what, where it was found (or that it could not be).
 - Scan detail: `scan_of` is a button named by the book's id, not its label (as in 3.2); the test counts the button.
 - Test: the accessible name of a `<select>` inside a `<label>` includes its options once loaded, so `get_by_label("Scan of", exact=True)` found nothing; matched by regex prefix (found by failing).
 - Test: `expect(page).to_have_url` takes a string or regex only, not a callable.
+
+## 3.5 (S5, S6)
+
+- Export.tsx: how to download the archive: found `GET /libraries/{t}/dump` in the golden OpenAPI (summary and `Content-Disposition` header); no how-to for a browser, so `parseAs: "blob"` and an `<a download>` were guessed.
+- Export.tsx: the layer exports no hook for the typed client, so the page builds a second `createRpClient` with its own copy of the token reader (same code as `main.tsx`); could not find a way to reach the provider's client.
+- Export.tsx: the file name is built as `<t>.tar.gz` by the page; the `Content-Disposition` header is not readable through the typed client without more code, so it was not used.
+- Moves panel: the detail shows the state as `review:in_review` and the panel compares `lastSegment` (split on `/` and `#`) with the edge's `in_review`, so NO move is offered to anyone (librarian, assigned reviewer); found by an aria snapshot of the page. Worked around by making the moves through the API; upstream finding.
+- Moves panel: an optional comment cannot be sent from the UI: the textarea shows only on an edge with `comment_required`, so "accepts with `fine`" is made through the API (`POST .../transitions`).
+- History panel: it shows `body_value`, but the served move carries `transition_comment` (a comment IRI) and no text, so "please review" and "fine" never show; found by reading the served answer. The test xfails at that point.
+- Live refresh: worked with no work in the app (`Layout` calls `useLiveRefresh`); the retrying `expect` sufficed.
+- Filter: the list's "Label contains" input and its Apply button were found from the aria names in `list.tsx`'s tests, not a doc.
