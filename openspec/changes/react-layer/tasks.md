@@ -566,6 +566,13 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] A reference's label in the detail and a referrer's label in the delete dialog (DD-10). Why:
   both show the id, since the service serves no label (DD-5); serve `referrer_label`, or let the
   layer read the target's label.
+- [ ] Deprecate the synchronous `ServiceKit.authorise`, which does not count a relation role, in
+  favour of its async variant (DD-12 B). Why: fixing it in place breaks its signature for every
+  caller; the owner chose the variant now and the deprecation later.
+- [ ] A file's content in `ResourceDetail` (DD-12). Why: the app needed a bespoke page to offer a
+  scan's content (TC-3.3-1).
+- [ ] A hook that gives the provider's typed client (friction, 3.3 to 3.5). Why: three bespoke pages
+  built a second `createRpClient` with their own token reader.
 - [ ] Bulk actions and column sorting in the list. Why: two places and none in the measurement.
 - [ ] A consumer on React 18.3. Why: untested (RISK-8).
 - [ ] S7 (the assistant over MCP) proved by B8's MCP tests, its ledger row moved from "waits" to

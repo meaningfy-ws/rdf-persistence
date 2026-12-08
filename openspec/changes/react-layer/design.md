@@ -552,7 +552,13 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     aggregate, as `rp-access` "A role may hold only for the aggregate's assignees" already says
     ("for every action it permits"); each with a test failing first (an assignee let through, a
     non-assignee refused). It widens access only for a role that carries a relation, and only as
-    far as the spec says; the epic's full review (L1) reads it.
+    far as the spec says; the epic's full review (L1) reads it. Delivered at the gate, the comment
+    and the transaction routes through a new `CallerGuard.decide`; the create check is on the
+    tenant (no assignees) and stays. `ServiceKit.authorise` is synchronous and public, and the
+    relation needs an async read: the owner chose (2026-12-08) an async variant beside it that
+    decides with the relations, the synchronous one documented as not counting a relation role,
+    and an open issue to deprecate it later. Task 3.0 missed two discussion test files whose own
+    `reviewer` now clashes with the toy's (DD-9): fixed with this pass.
   - **D, the layer:** the History shows `body_value`, but a stored move carries
     `transition_comment`, the IRI of the comment posted with it, and no text (DD-5 read the
     command's payload, not the record). Fix: the History shows a move's comment by finding
