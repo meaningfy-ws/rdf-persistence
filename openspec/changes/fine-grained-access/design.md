@@ -678,5 +678,9 @@ Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's cho
   - L2+L3 N1: the completion tests' module-wide spec marker credits refusal tests to the "keeps it"
     scenario. N2: `aggregates.py` imports `not_a_part_message` from `access`; the message could sit
     beside `InvalidBody`.
+- **DD-30 (stage 2, checker) The how-to's step 4 fixed** (owner, 2026-12-08: "Fix now"). It told
+  a new surface to validate the completed body and pass the `InvalidBody` on, whose SHACL detail
+  can quote a hidden value; only the kit's own replace strips it. The step now says to answer a
+  generic message after `completed` added statements. Docs only.
 - **DD-26 (2.1) A guard port question.** `ScopeGuard.has_slot_rules` was added so `completed`
   costs nothing under a policy without slot rules.
