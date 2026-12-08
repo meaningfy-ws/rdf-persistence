@@ -10,7 +10,7 @@ import { createRpClient } from "../domain/generated/rp_client";
 import { Assignees } from "./Assignees";
 import { Export } from "./Export";
 import { Layout } from "./Layout";
-import { ScanUpload } from "./ScanUpload";
+import { ScanContent, ScanUpload } from "./ScanUpload";
 import { filters } from "./filters";
 import { DetailPage, EditPage, Home, ListPage, NewPage } from "./pages";
 import type { AppConfig } from "./pages";
@@ -27,7 +27,10 @@ const app: AppConfig = {
   links: {
     app: [{ label: "Export", to: "export" }],
     list: { Scan: [{ label: "Upload a scan", to: "scans/upload" }] },
-    detail: { Book: [{ label: "Assignees", to: "books/{id}/assignees" }] },
+    detail: {
+      Book: [{ label: "Assignees", to: "books/{id}/assignees" }],
+      Scan: [{ label: "Content", to: "scans/{id}/content" }],
+    },
   },
 };
 
@@ -59,6 +62,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
           <Route path="libraries/:t" element={<Library />}>
             <Route index element={<Home />} />
             <Route path="scans/upload" element={<ScanUpload />} />
+            <Route path="scans/:id/content" element={<ScanContent />} />
             <Route path="books/:id/assignees" element={<Assignees />} />
             <Route path="export" element={<Export />} />
             <Route path=":className" element={<ListPage app={app} />} />

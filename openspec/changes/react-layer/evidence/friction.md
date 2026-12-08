@@ -19,3 +19,16 @@ One line each: page or step, what, where it was found (or that it could not be).
 - ResourceForm: the sequel field's accessible name is its title ("Sequel of"), from the `<label>`; guessed `Search Sequel of` first (aria-label in the multi-valued case only), found by dumping the form's HTML.
 - `/app/`: the app has no way to know the tenant, so the journeys open `/app/libraries/{t}/`; the spec's "open `/app/`" is read as the library's root (open question for the lead).
 - index.html: the 3.1 stub held an `<h1>`; test_lane.py asserted it, so it now asserts `id="root"`.
+
+## 3.3 (S2)
+
+- ScanUpload.tsx: how to upload a file: `howto/typescript-client.adoc#upload` and `upload()` in `rp_client.ts`; the layer has no upload hook, so the page makes its own `createRpClient` (main.tsx's `client` is not exported; no layer hook gives the provider's client).
+- ScanUpload.tsx: `scan_of` takes the book's `id` (IRI), not the route id: the doc says so; `useResourceList("Book")` items carry `id`.
+- ScanUpload.tsx: no layer component picks a reference outside a `ResourceForm`; wrote a plain `<select>` of books (workaround, a vibe-coder would too).
+- ScanUpload.tsx: `ApiError.problem?.detail` for a refusal message: read `rp_client.ts`; `libraryPath` imported from `pages.tsx` (app file).
+- Scan detail: the layer's detail offers no file content (`ResourceDetail` shows name and size, no link to `GET .../content`); worked around with a "Content" detail link in main.tsx and a bespoke `ScanContent` page (blob URL download, ~25 lines). Upstream finding, ours.
+- ScanContent: `parseAs: "blob"` and the token middleware are in the docs; an `<a href>` to the content route cannot carry the bearer token, hence the blob fetch.
+- Probes (CHK-148): editing `src/domain/generated/**` stops pytest at once ("generated code is not fresh"), so the element-removal probe for the layer's messages was done by rewriting the served bundle in a Playwright route instead.
+- Scan detail: `scan_of` is a button named by the book's id, not its label (as in 3.2); the test counts the button.
+- Test: the accessible name of a `<select>` inside a `<label>` includes its options once loaded, so `get_by_label("Scan of", exact=True)` found nothing; matched by regex prefix (found by failing).
+- Test: `expect(page).to_have_url` takes a string or regex only, not a callable.
