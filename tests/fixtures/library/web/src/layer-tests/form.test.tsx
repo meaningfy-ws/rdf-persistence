@@ -260,6 +260,7 @@ describe("edit", () => {
     await genre("poetry");
     await service.queries.invalidateQueries({ queryKey: ["rp"] });
     await waitFor(() => expect(service.reads(), "read again").toHaveLength(2));
+    await waitFor(() => expect(service.queries.isFetching(), "every refetch landed, the behaviour files too").toBe(0));
     expect((screen.getByLabelText("Genre") as HTMLSelectElement).value, "the edit is kept").toBe("poetry");
     expect((screen.getByLabelText("Label") as HTMLInputElement).value, "the body it read").toBe("Dune");
     await submit();

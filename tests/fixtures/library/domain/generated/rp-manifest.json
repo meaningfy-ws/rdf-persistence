@@ -363,7 +363,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",
-      "sha256": "3d6fb2b3f26a739b1723d8337f23333628820b49f1c7819967e2b7d85035e7a7"
+      "sha256": "382a1cd19f5dd4757b1102544ddc630ad79aedde086151d07b0ba924a8c65605"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
@@ -997,7 +997,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/behaviour.ts",
-      "sha256": "38456fc243210d05566dfa9bcac58cf6d69fa95933d2f35d6d74916abe701a02"
+      "sha256": "f0b7c6efad5b7adf25d57fbc05ab714253f09ba261e564fc3198e0cd5c75f6ed"
     },
     {
       "path": "web/src/domain/generated/rp_react/common.ts",

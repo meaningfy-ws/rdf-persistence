@@ -26,7 +26,21 @@ async function loadBehaviour(baseUrl: string, keys: Record<string, string>) {
     fetchText(`${root}/context.jsonld`),
     fetchText(`${root}/workflows.json`),
   ]);
-  return { forms: readShapes(turtle, JSON.parse(context), keys), workflows: JSON.parse(workflows) as ServedWorkflows };
+  return {
+    source: [turtle, context, workflows].join("\u0000"),
+    forms: readShapes(turtle, JSON.parse(context), keys),
+    workflows: JSON.parse(workflows) as ServedWorkflows,
+  };
+}
+
+type Loaded = Awaited<ReturnType<typeof loadBehaviour>>;
+
+// A read again (the live refresh invalidates every ["rp"] query) that finds the same files keeps the parsed objects:
+// an open form's fields hang on them, and new ones would reset what the user typed.
+function keepWhenSame(old: unknown, next: unknown): unknown {
+  const before = old as Loaded | undefined;
+  const after = next as Loaded;
+  return before !== undefined && before.source === after.source ? before : after;
 }
 
 export interface Behaviour {
@@ -43,6 +57,7 @@ export function useBehaviour(): Behaviour {
     queryKey: ["rp", "behaviour"],
     queryFn: () => loadBehaviour(baseUrl, keys),
     staleTime: Infinity,
+    structuralSharing: keepWhenSame,
   });
   const behaviour: Behaviour = {
     status: toStatus(query.status),
