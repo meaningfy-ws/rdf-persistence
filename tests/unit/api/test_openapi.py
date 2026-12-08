@@ -1513,3 +1513,28 @@ def test_a_clashing_refusal_problem_stops_the_service(registered, match: str) ->
     """TC-3d: a differing definition, a clash with a component, a twin class or a FastAPI name."""
     with pytest.raises(ValueError, match=match):
         ToyService(refusal_problems=registered)
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
+def test_an_optional_field_is_absent_not_null_and_a_required_one_keeps_its_null() -> None:
+    """#987: the wire leaves out a None (``exclude_none``), so the document says absent, not null."""
+    noted = create_model(
+        "NotedProblem", __base__=Problem, note=(str | None, None), held=(str | None, ...)
+    )
+    schemas = ToyService(refusal_problems=[noted]).app.openapi()["components"]["schemas"]
+    properties = schemas["NotedProblem"]["properties"]
+    assert properties["note"]["type"] == "string", "an optional field is its plain type"
+    assert "anyOf" not in properties["note"], "an optional field is left out, never null"
+    assert {"type": "null"} in properties["held"]["anyOf"], "a required field keeps its null"
+    nullable = [
+        f"{component}.{name}"
+        for component, schema in schemas.items()
+        for name, prop in schema.get("properties", {}).items()
+        if name not in schema.get("required", []) and {"type": "null"} in prop.get("anyOf", [])
+    ]
+    assert not nullable, f"no optional property of a component is nullable: {nullable}"

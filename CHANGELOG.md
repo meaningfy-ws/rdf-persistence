@@ -84,6 +84,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   For a class with `rp_writes: toolkit`, the generated `Comment` schema now declares its optional
   slots `created`, `modified`, `creator` and `contributor` read-only, matching what
   `POST …/comments` answers.
+- **An optional field is absent, not null, in the served OpenAPI** (#987). The routes dump with
+  `exclude_none`, so the wire never sends `null` for an optional field; the document now says so.
+  A component's property that is not required and was `anyOf [X, null]` (a registered refusal
+  problem, or another Pydantic-built component) is described as `X`, like the LinkML TypeScript
+  writes it. **Typed-client users** see `T` instead of `T | null` for such a field; a required
+  property keeps its `null`.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that

@@ -139,6 +139,36 @@ def without_item_schemas(document: dict[str, object]) -> dict[str, object]:
     return document
 
 
+NULL = {"type": "null"}
+
+
+def absent_not_null(schemas: dict[str, JsonSchema]) -> None:
+    """Describe each optional property of ``schemas`` as absent, not null, in place (#987).
+
+    The routes dump with ``exclude_none``, so the wire never sends a ``null`` for an optional
+    field: a Pydantic ``X | None = None`` is written ``X``, like the LinkML TypeScript writes
+    it. A required property keeps its ``null``, since the wire may send it.
+    """
+    for schema in schemas.values():
+        required = set(schema.get("required", []))
+        for name, prop in schema.get("properties", {}).items():
+            if name not in required:
+                _without_null(prop)
+
+
+def _without_null(prop: JsonSchema) -> None:
+    """Drop ``null`` from an ``anyOf`` property, and its ``None`` default with it."""
+    if NULL not in prop.get("anyOf", ()):
+        return
+    rest = [member for member in prop.pop("anyOf") if member != NULL]
+    if prop.get("default", ...) is None:
+        del prop["default"]
+    if len(rest) == 1:
+        prop.update(rest[0])
+    else:
+        prop["anyOf"] = rest
+
+
 def listed_refusals(registered: Iterable[type[BaseModel]]) -> list[type[BaseModel]]:
     """The registered refusal problems the document lists: each class once, ``Problem`` itself left out."""
     return list(dict.fromkeys(c for c in registered if c is not Problem))

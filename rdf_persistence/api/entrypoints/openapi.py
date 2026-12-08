@@ -19,6 +19,7 @@ from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import shared_parameters, summary_schemas
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi_components import (
+    absent_not_null,
     accepting_refusals,
     component_roots,
     inline_property_refs,
@@ -69,6 +70,7 @@ def install_openapi(app: FastAPI, kit: ServiceKit, publish_behaviour: bool = Tru
             document.components = components
             inline_property_refs(document, raw)
             app.openapi_schema = document.model_dump(by_alias=True, exclude_none=True, mode="json")
+            absent_not_null(app.openapi_schema["components"]["schemas"])
             if refs:
                 accepting_refusals(app.openapi_schema, set(kit.documents.aggregates), refs)
         return app.openapi_schema
