@@ -373,7 +373,7 @@ of that change is the lead's choice, open to the owner's overrule at its PLAN's 
 | W10-2 | fix session "tooling fixes" | outside an EPIC | #1007, #1013 | now | running |
 | W10-3 | the #933/#938/#991 fixes PR (W9-2) | outside an EPIC | #1024 | with that PR | joined |
 | W10-4 | fix session "relations reader" | outside an EPIC | #1021, #1014, #1010 | after `collaboration-for-clients` s1: they touch `CallerGuard` and the relations code it edits first | not started |
-| W10-5 | `react-layer-follow-ups` | MEDIUM (2 stages) | #1008, #1009, #1011, #1012, #1015, #1017, #1018, #1022 | after `collaboration-for-clients` (its s2 after that change's s2: #1008 needs the thread's authors and roles) | shaped 2026-12-08, read cold by a fresh reviewer, its findings folded in; Q-1 to Q-6 open for the owner |
+| W10-5 | `react-layer-follow-ups` | MEDIUM (2 stages) | #1008, #1009, #1011, #1012, #1015, #1017, #1018, #1022 | after `collaboration-for-clients` (its s2 after that change's s2: #1008 needs the thread's authors and roles) | shaped 2026-12-08, read cold by a fresh reviewer, its findings folded in; Q-1 to Q-6 answered (a) and DEC-1 to DEC-9 confirmed by the owner 2026-12-08 |
 | W10-6 | the first React tutorial ends on the layer | outside an EPIC | #1020 | after `docs-client-side` s2 | not started |
 | W10-7 | deferred pool | – | #1006 (a structured list of refused fields in a 422) | an API contract change, shaped when a consumer asks | deferred |
 

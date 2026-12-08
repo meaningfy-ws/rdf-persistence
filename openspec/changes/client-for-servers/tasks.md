@@ -36,7 +36,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## 1. Stage 1: a server can host the client (#982, #983, #984)
 
-- [ ] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 assumed) *(manifest
+- [ ] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 answered) *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence_generation/model/rp_generation.yaml`
   (`typescript_client`: `any_of` boolean or string, description names the folder form);
   `rdf_persistence_generation/config.py` (`_refuse_client_folder`, checking every string, `""`
@@ -83,7 +83,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   TypeScript folder"; "A TypeScript target may hold the React layer", scenario "the layer follows
   the client's folder"; `rp-typescript-client` "The client is written to the folder its entry
   names" (both scenarios; the fake joins TC-1.2g in 2.1).
-- [ ] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 assumed) *(manifest input: the
+- [ ] 1.3 A streamed raw body ([D-4](design.md#d-4); Q-2 answered) *(manifest input: the
   template)*. Tier client lane. Files: the template (`bytesBody` overloads). Tests:
   `tests/client/types/misuse.ts`, `tests/client/run/tenant-dump.test.ts`,
   `tests/client/run/files.test.ts`; markers on the Python test that runs them. Test first: TC-1.3c
@@ -98,7 +98,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   | TC-1.3e | a stream of 3 chunks with length 300, sent through the client to a `node:http` loopback server the run test starts, which records the request headers | `content-length: 300` received and no `transfer-encoding: chunked`; if not, the task stops (design error matrix) |
 
   Spec: `rp-typescript-client` "A raw body may be streamed" (all three scenarios).
-- [ ] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 assumed), after
+- [ ] 1.4 Server options and `maybeVersionOf` ([D-5](design.md#d-5); Q-4 to Q-6 answered), after
   1.3 (same template) *(manifest input: the template)*. Tier client lane and generator unit. Files:
   the template (`RpClientOptions`, `createRpClient`, `ApiError` constructor, `maybeVersionOf`);
   `tests/generator/unit/test_typescript_client_module.py` (`EXPORTS` gains `maybeVersionOf`).
@@ -130,7 +130,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## 2. Stage 2: a consumer tests against the API's own types (#985, #986)
 
-- [ ] 2.1 The generated fake ([D-6](design.md#d-6); Q-7 assumed) *(manifest input)*. Tier client
+- [ ] 2.1 The generated fake ([D-6](design.md#d-6); Q-7 answered) *(manifest input)*. Tier client
   lane and generator unit. Files: `templates/typescript/rp_client_fake.ts.jinja` (new);
   `extensions/typescript.py` (`FAKE_MODULE`, reserved at `:377`, `fake_file()`); `steps.py`
   (`_write_typescript` stages it with the client); `Makefile:240` (`TOY_TS` also leaves out
@@ -154,7 +154,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   Spec: `rp-typescript-client` "A consumer fakes the service with a fake typed by its paths" (all
   scenarios); `rp-generation` "A TypeScript target may hold the client runtime", scenario "the toy
   asks for the runtime".
-- [ ] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 assumed). Tier integration (network
+- [ ] 2.2 The loopback launcher ([D-7](design.md#d-7); Q-3 answered). Tier integration (network
   folder) and unit. Files: `rdf_persistence/testkit/loopback.py` (new); `testkit/exceptions.py`
   (`LoopbackError`); `testkit/__init__.py` (lazy names, `__all__`); `pyproject.toml` `testkit`
   extra gains `uvicorn==0.55.0` (lead: `uv lock`, `uv sync`); the public-surface record if its
@@ -181,10 +181,9 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## Open issues
 
-- [ ] **Q-1 to Q-7** ([design.md#open-questions](design.md#open-questions)): each planned on its
-  recommendation; the owner confirms or overrules at sign-off. An overrule changes the task named
-  in the question (Q-1: 1.1, 1.2; Q-2: 1.3; Q-3: 2.2; Q-4 to Q-6: 1.4; Q-7: 2.1).
-- [ ] **#983's multipart half.** If Q-2 stays (a), the how-to's pass-through is the answer to "the
+- [x] **Q-1 to Q-7** ([design.md#open-questions](design.md#open-questions)): answered by the
+  owner 2026-12-08, (a) for each, the recommendation planned; no task changes.
+- [ ] **#983's multipart half.** Q-2 is (a), so the how-to's pass-through is the answer to "the
   `file` part of the multipart shape"; tell the consumer in #983 when stage 1 merges, so it drops
   its patch. Why: the issue asked for both shapes.
 - [ ] **`openspec/changes/README.md` ninth wave.** W9-1 reads "not started" though PR #1026 merged
