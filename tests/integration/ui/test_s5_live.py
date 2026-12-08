@@ -45,47 +45,45 @@ def status(page: Page, state: str) -> Locator:
     return page.get_by_role("definition").get_by_text(re.compile(f":{state}$"))
 
 
-def move(library: Library, who: str, book: str, state: str, comment: str) -> None:
-    """One move of the book through the API as ``who``."""
-    path = f"{library.path}/books/{book}"
-    etag = library.call("GET", path, who=who).headers["etag"]
-    library.call(
-        "POST",
-        f"{path}/transitions",
-        who=who,
-        json={"target_state": state, "comment": comment},
-        headers={"If-Match": etag},
-    )
+def path(run: Run) -> str:
+    return f"{run.library.path.lstrip('/')}/books/{run.book}"
 
 
-@given(
-    parsers.parse(
-        'a book "{label}" sent to review by the librarian with "{comment}" and assigned to the reviewer'
-    )
-)
-def _in_review(run: Run, label: str, comment: str) -> None:
+def move(page: Page, state: str, comment: str) -> None:
+    """One move of the book on the detail's moves panel."""
+    page.get_by_role("textbox", name=f"Comment for {state}", exact=True).fill(comment)
+    page.get_by_role("button", name=f"Move to {state}", exact=True).click()
+
+
+@given(parsers.parse('a book "{label}" assigned to the reviewer'))
+def _assigned(run: Run, label: str) -> None:
     run.book = run.library.create_book(label)
     run.library.assign(run.book, REVIEWER_A)
-    move(run.library, LIBRARIAN, run.book, "in_review", comment)
 
 
 @given("the librarian has the book open")
 def _librarian_open(run: Run) -> None:
-    run.librarian = run.open_app(LIBRARIAN, f"{run.library.path.lstrip('/')}/books/{run.book}")
+    run.librarian = run.open_app(LIBRARIAN, path(run))
+    expect(status(run.librarian, "draft")).to_be_visible()
+
+
+@given(parsers.parse('the librarian moves the book to review with "{comment}"'))
+def _send(run: Run, comment: str) -> None:
+    assert run.librarian is not None
+    move(run.librarian, "in_review", comment)
     expect(status(run.librarian, "in_review")).to_be_visible()
 
 
 @given("the reviewer has the book open")
 def _reviewer_open(run: Run) -> None:
-    run.reviewer = run.open_app(REVIEWER_A, f"{run.library.path.lstrip('/')}/books/{run.book}")
-    # the panel offers no move: it reads the state `review:in_review` as one name (upstream finding, friction.md)
+    run.reviewer = run.open_app(REVIEWER_A, path(run))
     expect(status(run.reviewer, "in_review")).to_be_visible()
 
 
 @when(parsers.parse('the reviewer accepts the book with "{comment}"'))
 def _accept(run: Run, comment: str) -> None:
-    # the moves panel asks for a comment only on an edge that requires one (friction.md)
-    move(run.library, REVIEWER_A, run.book, "accepted", comment)
+    assert run.reviewer is not None
+    move(run.reviewer, "accepted", comment)
 
 
 @then("the librarian's page shows the book accepted without a reload")

@@ -48,37 +48,32 @@ def run(library: Library, open_app: Callable[..., Page]) -> Run:
     return Run(library, open_app)
 
 
-def move(library: Library, who: str, book: str, state: str, comment: str) -> None:
-    """One move of the book through the API as ``who``."""
-    path = f"{library.path}/books/{book}"
-    etag = library.call("GET", path, who=who).headers["etag"]
-    library.call(
-        "POST",
-        f"{path}/transitions",
-        who=who,
-        json={"target_state": state, "comment": comment},
-        headers={"If-Match": etag},
-    )
-
-
 def below(run: Run, path: str = "") -> str:
     return f"{run.library.path.lstrip('/')}/{path}".rstrip("/")
 
 
-@given(
-    parsers.parse(
-        'a book "{label}" sent to review by the librarian with "{comment}" and assigned to the reviewer'
-    )
-)
-def _in_review(run: Run, label: str, comment: str) -> None:
+def moved(run: Run, who: str, state: str, comment: str) -> None:
+    """One move of the book on its detail page, through the screens, as ``who``."""
+    page = run.open_app(who, below(run, f"books/{run.book}"))
+    page.get_by_role("textbox", name=f"Comment for {state}", exact=True).fill(comment)
+    page.get_by_role("button", name=f"Move to {state}", exact=True).click()
+    expect(page.get_by_role("definition").get_by_text(re.compile(f":{state}$"))).to_be_visible()
+
+
+@given(parsers.parse('a book "{label}" assigned to the reviewer'))
+def _assigned(run: Run, label: str) -> None:
     run.book = run.library.create_book(label)
     run.library.assign(run.book, REVIEWER_A)
-    move(run.library, LIBRARIAN, run.book, "in_review", comment)
+
+
+@given(parsers.parse('the librarian moved the book to review with "{comment}"'))
+def _in_review(run: Run, comment: str) -> None:
+    moved(run, LIBRARIAN, "in_review", comment)
 
 
 @given(parsers.parse('the reviewer accepted the book with "{comment}"'))
 def _accepted(run: Run, comment: str) -> None:
-    move(run.library, REVIEWER_A, run.book, "accepted", comment)
+    moved(run, REVIEWER_A, "accepted", comment)
 
 
 @given(parsers.parse('a book "{label}"'))
@@ -122,10 +117,6 @@ def _history(run: Run, first: str, second: str) -> None:
     expect(moves).to_have_count(2)
     expect(moves.first).to_contain_text("draft → in_review")
     expect(moves.last).to_contain_text("in_review → accepted")
-    if not moves.first.get_by_text(first).count():
-        # the service serves a move's comment as `transition_comment` (an IRI), not `body_value`, so the
-        # layer's history cannot show it: an upstream finding, see friction.md
-        pytest.xfail(f"the history does not show the move comments {first!r} and {second!r}")
     expect(moves.first).to_contain_text(first)
     expect(moves.last).to_contain_text(second)
 

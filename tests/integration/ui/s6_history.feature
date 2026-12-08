@@ -5,7 +5,8 @@ Feature: The history and the export of a library
 
   # spec: rp-react-layer / The layer is proved story by story on a real app / a librarian puts a book through review
   Scenario: The history lists both moves, oldest first
-    Given a book "Dune" sent to review by the librarian with "please review" and assigned to the reviewer
+    Given a book "Dune" assigned to the reviewer
+    And the librarian moved the book to review with "please review"
     And the reviewer accepted the book with "fine"
     When the librarian opens the book
     Then the history lists "please review" and then "fine"
