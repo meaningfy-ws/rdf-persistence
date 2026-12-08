@@ -573,7 +573,14 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] A file's content in `ResourceDetail` (DD-12). Why: the app needed a bespoke page to offer a
   scan's content (TC-3.3-1).
 - [ ] A hook that gives the provider's typed client (friction, 3.3 to 3.5). Why: three bespoke pages
-  built a second `createRpClient` with their own token reader.
+  built a second `createRpClient` with their own token reader; `Assignees.tsx` also copies the
+  layer's internal query key to refresh the book (DD-14, L3 W4): give an invalidate helper too.
+- [ ] Name each Vitest-proved scenario on a test that runs that Vitest test alone (DD-14, L2 W1 to
+  W3). Why: five scenarios are named on the whole component run, "the toy's book" on every S1
+  journey and the save outline on its 409 row only; deleting the proving test keeps the map green.
+- [ ] One reader of an aggregate's relations (DD-14, L3 W1). Why: `CallerGuard._relations`,
+  `Discussion._relations` and `transitions.roles_held` read the assignees three ways; the next
+  relation must be added in three places.
 - [ ] A workflow state's label in the detail (friction, 3.4). Why: the "Workflow status" field
   shows the served CURIE (`review:in_review`), not the state's name; the journeys match it with an
   optional prefix.

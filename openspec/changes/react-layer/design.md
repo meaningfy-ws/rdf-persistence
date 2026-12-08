@@ -585,3 +585,40 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   `rp_writes: toolkit` shows every optional bookkeeping slot its answer may carry (`created`,
   `modified`, `creator`, `contributor`), since the toolkit answers it as its model; a document's
   answer is framed without them and still hides them. `components.py`'s ceiling rose to 342.
+- **DD-14 The epic's full review: L1, L2, L3 single, L4 with L5; five raised, the rest under the
+  floor** (lead, 2026-12-08; PR #1003). No lens rated a finding Critical; the lead raised five, each
+  with its reason:
+  - **C1** (L5 W1): the layer's query keys carry no path parameters, so an app that moves from one
+    library to another in one `QueryClient` (the toy's does) shows the first library's list and
+    member under the second's address until the refetch lands. Fix: every key carries the filled
+    path parameters; a test that switches tenants in one client.
+  - **C2** (L1 W2, L5 W2, one defect): the live refresh invalidates every `["rp"]` query, the
+    behaviour files too, so each event refetches three static files, and a transient failure turns
+    an open form into "model could not be read" mid-edit (matrix row 6). Fix: the behaviour query
+    sits outside the live refresh's invalidation; DD-13's structural sharing stays as the guard.
+  - **C3** (L1 W1): the toy's `Assignees.tsx`, a how-to sample, saves with the book's refetched
+    version over assignees it read earlier: a lost update, and a refetch resets the typed text.
+    Fix: send the version read with the assignees; keep the typed text while editing.
+  - **C4** (L2 W4): `reference/react-layer.adoc` says `publish_behaviour=False` drops
+    `context.jsonld`; it drops `shapes.ttl` and `workflows.json`.
+  - **C5** (L2 W5): DD-13 changes the published `Comment` schema with no CHANGELOG entry.
+
+  Under the floor (one line each; open issues in tasks.md where named):
+  - L1 W3: the gate reads relations for `read`, which they never decide (a store round trip, a
+    changed error type; fails closed). L1 S1 relation read before a trusted write (one comment);
+    S2 object URL not revoked in `ScanUpload.tsx`; S3 `itemId`'s `decodeURIComponent` may throw.
+  - L2 W1, W2, W3: scenarios named on the aggregate Vitest run or a module-wide mark, not on the
+    test that proves each (open issue). L2 S1 the ledger test does not resolve Vitest titles; S2
+    no test for matrix rows 11 and 19; S3 a magic index in the DD-13 test.
+  - L3 W1: three readers of an aggregate's relations (`CallerGuard`, `Discussion`, `transitions`;
+    open issue). W2 the tenant branch in `Gate.check`. W3 `authorise` not marked deprecated (open
+    issue exists). W4 the app copies an internal query key (added to the typed-client issue).
+    L3 S1 to S4.
+  - L4 W1 `useResourceForm` size; W2 `Moves` size; S1 to S3 (one `lastSegment`, casts, problem
+    types).
+  - L5 W3 a write invalidates the whole class; W4 no debounce in `Suggestions`; W5 live refresh
+    gives up after one retry; W9 the refusal and reload copied in three components; S1 to S6.
+
+  Result lines: `lens=L1 critical=0 warning=3 suggestion=3`, `lens=L2 critical=0 warning=5
+  suggestion=3`, `lens=L3 critical=0 warning=4 suggestion=4`, `lens=L4 critical=0 warning=2
+  suggestion=3`, `lens=L5 critical=0 warning=6 suggestion=6`; `accepted=5` (raised by the lead).
