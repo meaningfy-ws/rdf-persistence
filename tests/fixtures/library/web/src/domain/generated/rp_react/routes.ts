@@ -26,10 +26,15 @@ export function fillPath(template: string, params: Record<string, string>, id?: 
   });
 }
 
-/** An item's id: the last segment of its `id`, URI-decoded. */
+/** An item's id: the last segment of its `id`, URI-decoded; a malformed escape keeps the raw segment. */
 export function itemId(item: { id: string }): string {
   const path = item.id.split(/[?#]/, 1)[0] ?? "";
-  return decodeURIComponent(path.split("/").filter((segment) => segment.length > 0).pop() ?? "");
+  const segment = path.split("/").filter((part) => part.length > 0).pop() ?? "";
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 /** The template of a class's sub-resource route; a class that names none is refused. */

@@ -153,7 +153,7 @@ of the application, never refusals of the service.
 |Hook |What it gives
 
 |`useResourceList(className, options?: ListOptions): ListResult`
-|A page of the class's listing. `ListOptions` is `{ filters?: Record<string, string>; cursor?: string; limit?: number }`: each filter is sent as a query parameter as named (`genre`, or `label~` for "contains"). `ListResult` is `{ items: Item[]; nextCursor?: string; status: Status; problem?: Problem }`. An `Item` is `{ id: string }` plus the body's keys; its address id is the last segment of `id`, URI-decoded.
+|A page of the class's listing. `ListOptions` is `{ filters?: Record<string, string>; cursor?: string; limit?: number }`: each filter is sent as a query parameter as named (`genre`, or `label~` for "contains"). `ListResult` is `{ items: Item[]; nextCursor?: string; status: Status; problem?: Problem }`. An `Item` is `{ id: string }` plus the body's keys; its address id is the last segment of `id`, URI-decoded (a malformed escape keeps the raw segment).
 
 |`useResource(className, id: string \| undefined): ResourceResult`
 |One member: `body`, `version` (the `ETag`, to send as `If-Match`), `allowed` (a `Set` of the `Allowed-Actions`), `heldRoles` (the `Held-Roles`, a list), `status` and `problem`. Without an `id` it reads nothing. Two calls for the same member share one request.

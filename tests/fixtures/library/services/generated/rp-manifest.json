@@ -379,7 +379,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/routes.ts",
-      "sha256": "63bedcfe9104467adf327bb0e42ba8dba3984c38d24bfd8df237db3551382ae1"
+      "sha256": "67641d13d1da4799d060263072e80f090232d503886a8002bf3f18a4c540f13f"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",

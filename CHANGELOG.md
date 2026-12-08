@@ -210,6 +210,9 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   routes and keeps the Python calls for a consumer that declines the family.
 
 ### Fixed
+- **A malformed item id no longer breaks a list** (#1019). `itemId` threw on a malformed
+  percent-escape and unmounted the whole list; it now keeps the raw segment. The toy web app
+  revokes the object URL of a scan's content when the page leaves it.
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
   moved from one tenant to another in one `QueryClient` showed the first tenant's list, member and
   comments under the second's address until the refetch landed. Each key now ends with the

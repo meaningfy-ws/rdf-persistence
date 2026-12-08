@@ -16,10 +16,23 @@ export function ScanContent() {
   const [url, setUrl] = useState<string>();
   const [error, setError] = useState<string>();
   useEffect(() => {
+    let made: string | undefined;
+    let gone = false;
     client
       .GET("/libraries/{t}/scans/{aggregate_id}/content", { params: { path: { t, aggregate_id: id } }, parseAs: "blob" })
-      .then((result) => setUrl(URL.createObjectURL(orThrow(result))))
-      .catch(() => setError("The content could not be read."));
+      .then((result) => {
+        if (gone) return;
+        made = URL.createObjectURL(orThrow(result));
+        setUrl(made);
+      })
+      .catch(() => {
+        if (!gone) setError("The content could not be read.");
+      });
+    return () => {
+      gone = true;
+      setUrl(undefined);
+      if (made !== undefined) URL.revokeObjectURL(made);
+    };
   }, [t, id]);
   return (
     <>

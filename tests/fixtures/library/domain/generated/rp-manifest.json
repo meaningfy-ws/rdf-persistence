@@ -415,7 +415,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/routes.ts",
-      "sha256": "63bedcfe9104467adf327bb0e42ba8dba3984c38d24bfd8df237db3551382ae1"
+      "sha256": "67641d13d1da4799d060263072e80f090232d503886a8002bf3f18a4c540f13f"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",
@@ -1049,7 +1049,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/routes.ts",
-      "sha256": "8fe1e82ad4a671a8eb5451f2155af37e6cb557c0cbb3366a8de50c487548767b"
+      "sha256": "60f40b0e4c55eee740d82faa117f50f3e5b1521906ecb3ef50c3434b8f28d682"
     },
     {
       "path": "web/src/domain/generated/rp_react/shapes.ts",
