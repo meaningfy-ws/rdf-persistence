@@ -17,7 +17,8 @@ errors are imported from `rdf_persistence`, except `LookupError`, which is Pytho
 
 A *workflow* is a set of *states*, one of them the *initial state*, and the *transitions* between
 them. Each transition names the roles that may make it and whether it needs a comment. A workflow
-is configuration: a YAML file the service reads when it starts, never data of a tenant. The
+is configuration: written in the schema's `rp_workflows` annotation, generated into a YAML file the
+service reads when it starts, never data of a tenant. The
 toolkit owns the current state of an aggregate: a new aggregate gets the initial state, only a
 transition changes it, and every transition leaves a record. The toolkit gives no meaning to a
 state's name or to the order of the states. A service may hold several workflows, each one bound
