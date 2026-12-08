@@ -33,6 +33,14 @@ tests/feature/test_application_data.py::test_a_tenant_owner_is_not_an_applicatio
 tests/feature/test_application_data.py::test_an_application_aggregate_is_not_in_any_tenant,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,an application aggregate is not in any tenant,high,marker
 tests/feature/test_application_data.py::test_application_writes_are_versioned,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,application writes are versioned,high,marker
 tests/feature/test_application_data.py::test_the_sweep_leaves_the_application_database_alone,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,the sweep leaves the application database alone,high,marker
+tests/feature/test_assignable_route.py::test_a_bad_or_extra_query_key_is_400,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_a_kit_without_an_identity,scenario,rp-service-api,The router serves the principals a tenant may assign,a kit without an identity,high,marker
+tests/feature/test_assignable_route.py::test_a_prohibited_reader_is_not_listed,scenario,rp-workflow,A tenant lists the principals who may be assigned,a prohibited reader is not listed,high,marker
+tests/feature/test_assignable_route.py::test_a_screen_lists_who_it_may_assign,scenario,rp-service-api,The router serves the principals a tenant may assign,a screen lists who it may assign,high,marker
+tests/feature/test_assignable_route.py::test_a_service_that_declines_the_family_or_has_no_assignable_workflow_has_no_route,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_an_outsider_may_not_list_them,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_the_identity_provider_is_down,scenario,rp-workflow,A tenant lists the principals who may be assigned,the identity provider is down,high,marker
+tests/feature/test_assignable_route.py::test_the_list_is_sorted_and_paged_and_a_page_costs_one_call_of_the_port,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_a_callers_session,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_the_rest_route,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_roles_held_name_the_condition,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
@@ -3862,6 +3870,10 @@ tests/unit/collaboration/test_anchor_model.py::test_a_selector_is_refused_when_n
 tests/unit/collaboration/test_anchor_model.py::test_an_anchor_with_a_source_only_has_no_selector,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
 tests/unit/collaboration/test_anchor_model.py::test_an_anchored_comment_round_trips_and_its_triples_are_typed,scenario,rp-metamodel,The metamodel holds the Web Annotation anchor,an anchored comment round-trips,high,marker
 tests/unit/collaboration/test_anchor_model.py::test_the_anchored_graph_conforms_to_the_generated_shapes,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_assignable_principals.py::test_a_direct_action_grant_lists_the_principal_with_no_role,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_a_read_prohibition_removes_the_principal,scenario,rp-workflow,A tenant lists the principals who may be assigned,a prohibited reader is not listed,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_an_aggregate_level_grant_does_not_list_the_principal,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_tenant_grants_are_listed_by_principal_with_sorted_roles,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_clean_release_leaves_a_span_with_no_error,scenario,rp-observability,The toolkit's own work is traced,a release that leaves nothing,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root,scenario,rp-workflow,Losing read access releases an assignment,a root that keeps conflicting,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_key_conflict_leaves_the_root_without_a_retry,requirement,rp-workflow,Losing read access releases an assignment,,high,marker

@@ -2644,6 +2644,149 @@
         ]
       }
     },
+    "/libraries/{t}/rp-assignable": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "The principals of a tenant who may be assigned",
+        "description": "Lists the principals granted a role or action on the tenant itself who may read it, sorted by principal, with their roles on the tenant and the name the identity provider gives them, when it is wired and knows them. It lists candidates: assigning one still checks it.",
+        "operationId": "assignable_principals_libraries__t__rp_assignable_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignablePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/rp-lookup": {
       "get": {
         "tags": [
@@ -31546,6 +31689,78 @@
         "title": "Any",
         "description": "Any value; the slots that range over it hold data the toolkit does not model."
       },
+      "AssignablePage": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "description": "The most objects the page can hold."
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "description": "The position of the page's first object in the whole listing."
+          },
+          "principals": {
+            "items": {
+              "$ref": "#/components/schemas/AssignablePrincipal"
+            },
+            "type": "array",
+            "description": "The assignable principals on this page, sorted by principal."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "description": "The number of objects in the whole listing."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "principals",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "AssignablePage",
+        "description": "One page of the principals of a tenant who may be assigned, sorted by principal."
+      },
+      "AssignablePrincipal": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "description": "The name the identity provider shows for the principal; absent when unknown."
+          },
+          "principal": {
+            "type": "string",
+            "description": "The principal's IRI."
+          },
+          "tenant_roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The sorted names of the roles the principal holds on the tenant."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "principal"
+        ],
+        "title": "AssignablePrincipal",
+        "description": "A principal of the tenant who may be assigned, with the roles it holds on the tenant."
+      },
       "AssigneesRequest": {
         "properties": {
           "assigned_to": {
@@ -34573,6 +34788,29 @@
         ],
         "title": "Pamphlet (write)",
         "description": "A pamphlet the library lends; a concrete kind of item."
+      },
+      "PersonName": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "description": "The name the identity provider shows for the principal; absent when unknown."
+          },
+          "principal": {
+            "type": "string",
+            "description": "The principal's IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "principal"
+        ],
+        "title": "PersonName",
+        "description": "A principal and the name it is shown with, when the identity provider names it. It carries no email and no username."
       },
       "PrefixDeclarationBody": {
         "properties": {

@@ -99,7 +99,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   feature `tests/feature/assignee_routes.feature` with `test_assignee_routes.py` (extend: E1 to
   E10; the answer equals the `PUT`'s body and `ETag`; declined `assignees` has no `self` route and
   no `assignees/self` operation in the OpenAPI document). Accept: the `PUT`'s tests unchanged.
-- [ ] 1.4 The assignable read ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
+- [x] 1.4 The assignable read ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
   [D-6](design.md#d-6-declined-with-their-families), DEC-2). Layer: collaboration services,
   entrypoints. Files: `assignments.py` (`assignable_principals`), `kit_collaboration.py`
   (`assignable`), `kit.py` (the delegate), `assignee_routes.py` (`add_assignable_route`, its docs),

@@ -9,7 +9,7 @@ aggregate and the record of the change (an ``Assignment``) are written in one tr
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import cast
+from typing import NamedTuple, cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from opentelemetry.trace import Status, StatusCode
@@ -337,6 +337,34 @@ class Assignments:
         async with opened as transaction:
             transaction._allow_assignees(iri, frozenset(wanted))
             return await transaction.replace_graph(iri, _assigned(iri, graph, wanted), version)
+
+
+class Assignable(NamedTuple):
+    """A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant."""
+
+    principal: str
+    roles: list[str]
+
+
+def assignable_principals(
+    access: CallerAccess, policy: AccessPolicy, tenant: str
+) -> list[Assignable]:
+    """The principals sorted by IRI that hold a grant on ``tenant`` itself and may read it by the whole ``access`` record.
+
+    A grant on an aggregate lists nobody; a read prohibition removes the principal; a direct-action
+    grant names no role (``roles`` is empty for a principal that holds none by role).
+    """
+    held: dict[str, set[str]] = {}
+    for grant in access.grants or []:
+        if grant.target == tenant:
+            held.setdefault(grant.assignee, set()).update([grant.role] if grant.role else [])
+    return [
+        Assignable(principal, sorted(roles))
+        for principal, roles in sorted(held.items())
+        if policy.may(
+            VerifiedCaller(principal=principal, global_roles=[]), access, tenant, Action.READ
+        )
+    ]
 
 
 def _assigned(iri: str, graph: Graph, wanted: set[str]) -> list[Triple]:

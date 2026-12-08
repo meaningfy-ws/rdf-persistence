@@ -15,12 +15,15 @@ from fastapi.openapi.models import OpenAPI
 from pydantic import BaseModel
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
+    AssignablePrincipal,
     AssigneesRequest,
     AssignmentPage,
     CollectionPage,
     CommentRequest,
     InUseProblem,
     MemberPage,
+    PersonName,
     Problem,
     ReferrerPage,
     ServedWorkflows,
@@ -60,6 +63,14 @@ def _has_workflow(kit: ServiceKit) -> bool:
     )
 
 
+def has_assignable_workflow(kit: ServiceKit) -> bool:
+    """Whether a served aggregate type follows an assignable workflow: the assignees may be put and listed."""
+    return any(
+        (workflow := kit.workflows.for_class(cls.name)) is not None and workflow.assignable
+        for cls in kit.documents.aggregates.values()
+    )
+
+
 def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str]:
     """The classes the routes mention: the aggregate types, the tenant root and the toolkit's bodies.
 
@@ -71,6 +82,11 @@ def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str
     )
     moving = [TransitionRequest.__name__, TransitionPage.__name__] if _has_workflow(kit) else []
     assigning = [AssigneesRequest.__name__, AssignmentPage.__name__] if _has_workflow(kit) else []
+    listing = (
+        [AssignablePage.__name__, AssignablePrincipal.__name__, PersonName.__name__]
+        if has_assignable_workflow(kit)
+        else []
+    )
     prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
     discussing = (
         [CommentRequest.__name__, ThreadPage.__name__] if kit.view.get_class(COMMENT) else []
@@ -85,6 +101,7 @@ def component_roots(kit: ServiceKit, publish_behaviour: bool = True) -> list[str
         *moving,
         *discussing,
         *assigning,
+        *listing,
         ReferrerPage.__name__,
         *([ServedWorkflows.__name__] if publish_behaviour else []),
     ]

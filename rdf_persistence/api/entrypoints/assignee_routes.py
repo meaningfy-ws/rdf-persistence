@@ -14,11 +14,15 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.openapi.models import Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
-from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+)
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
     AssigneesRequest,
     AssignmentPage,
     Authorised,
@@ -29,6 +33,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     accepted_media_type,
     matched_version,
 )
+from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
@@ -48,6 +53,7 @@ from rdf_persistence.api.entrypoints.route_docs import (
     success,
 )
 from rdf_persistence.api.entrypoints.router import _read, read_model
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.services.paging import page_request
 from rdf_persistence.core.domain.media import ACCEPT, JSON
 from rdf_persistence.schema.services.schema_structure import family_kinds
@@ -58,6 +64,17 @@ if TYPE_CHECKING:
 FAMILY = "assignees"  # the name ``declined_routes`` takes for these routes
 ASSIGNMENTS_REFUSAL = (
     "the changes of the assignees are listed oldest first; only limit and offset are taken"
+)
+ASSIGNABLE_ROUTE = (
+    "rp-assignable"  # under the reserved prefix, so no class's rp_path can clash (D-7)
+)
+ASSIGNABLE_REFUSAL = (
+    "the assignable principals are sorted by principal; only limit and offset are taken"
+)
+ASSIGNABLE_DECIDES = (
+    "Lists the principals granted a role or action on the tenant itself who may read it, sorted by "
+    "principal, with their roles on the tenant and the name the identity provider gives them, "
+    "when it is wired and knows them. It lists candidates: assigning one still checks it."
 )
 LIBRARY_DECIDES = (
     "The route admits a caller who may read; the library then decides who may change the set: "
@@ -190,6 +207,43 @@ def _assignments_docs(cls: ClassDefinition, rp_path: str) -> RouteDocs:
         (HTTPStatus.OK, success(media(ref(AssignmentPage.__name__), JSON))),
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
         parameters=PAGING,
+    )
+
+
+def _assignable_docs() -> RouteDocs:
+    """``GET …/{t}/rp-assignable``: a page of the principals of the tenant who may be assigned."""
+    return route_options(
+        "The principals of a tenant who may be assigned",
+        TenantOpenApi.TAG,
+        (HTTPStatus.OK, success(media(ref(AssignablePage.__name__), JSON))),
+        (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
+        parameters=PAGING,
+        description=ASSIGNABLE_DECIDES,
+    )
+
+
+def add_assignable_route(
+    router: APIRouter, kit: ServiceKit, gate: Gate, *, declined: frozenset[str] = frozenset()
+) -> None:
+    """``GET …/{t}/rp-assignable`` when a served class follows an assignable workflow, for a caller who may read the tenant.
+
+    Not mounted when ``declined`` (the consumer's ``declined_routes``) holds ``FAMILY`` (D-6), or when
+    no served class follows an assignable workflow, so the assignees are never put.
+    """
+    if FAMILY in declined or not has_assignable_workflow(kit):
+        return
+
+    may_read = Depends(gate.tenant(Action.READ))
+
+    async def assignable_principals(request: Request, access: CallerAccess = may_read) -> Response:
+        paging = page_request(request.query_params.multi_items(), ASSIGNABLE_REFUSAL)
+        return model_response(await kit.assignable(access, paging.limit, paging.offset))
+
+    _assignable_docs().add_to(
+        router,
+        f"/{kit.settings.tenant_segment}/{{t}}/{ASSIGNABLE_ROUTE}",
+        HTTPMethod.GET,
+        assignable_principals,
     )
 
 

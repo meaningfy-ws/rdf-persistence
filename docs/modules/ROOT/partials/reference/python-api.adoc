@@ -1141,6 +1141,8 @@ write_all(checked: Authorised, writes: Sequence[PlannedWrite]) -> list[PlannedWr
 collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
 # Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``.
 release_assignees(tenant: str, caller: VerifiedCaller) -> None
+# One page of the principals of the tenant of ``access`` who may be assigned, named when the identity knows them; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.assignable``.
+assignable(access: CallerAccess, limit: int, offset: int) -> AssignablePage
 # Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``.
 set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
 # Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``.

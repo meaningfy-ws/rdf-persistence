@@ -15,6 +15,7 @@ from fastapi.routing import iter_route_contexts
 from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
+from rdf_persistence.api.entrypoints.assignee_routes import add_assignable_route
 from rdf_persistence.api.entrypoints.catalogue_assembly import add_catalogue_routes
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -186,6 +187,7 @@ def build_router(
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
+    add_assignable_route(router, kit, gate, declined=declined_routes)
     add_catalogue_routes(router, kit)
     stored_file = stored_file_class(kit.view)
     # a served class is a collection; the mixin itself, which the map also holds, never is
@@ -218,6 +220,7 @@ _FAMILY_SEGMENTS = {
     "assignees": "assignees",
     "assignments": "assignees",
     "self": "assignees",
+    "rp-assignable": "assignees",
     "content": "files",
     "dump": "tenant-dump",
     "restore": "tenant-dump",
