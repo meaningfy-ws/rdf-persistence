@@ -182,3 +182,6 @@ Each is open until it is a task of another change or an issue, named here when i
   stage 1 review below the floor.
 - [ ] F-U7 Drop the DD-14 widening at the top of `tests/client/run/assignees.test.ts`: the
   regenerated `paths` already holds `PUT …/assignees`. Why: a stale workaround reads as a live one.
+- [ ] F-U8 `reference/http-api.adoc` lists the 400 a filter or sort on a slot an access rule
+  protects answers (`GuardedCatalogue._refuse_protected`). Why: found by stage 1's full check of
+  the page; an omission, not a wrong claim.

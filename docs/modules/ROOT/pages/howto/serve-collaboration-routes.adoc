@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
