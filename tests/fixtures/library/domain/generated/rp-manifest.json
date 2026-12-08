@@ -123,7 +123,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "4fa2a5a1a8d1b6162d4425f1b9cc8e9036797b4591ba50be7f96d6d828dbc37f"
+      "sha256": "23e4e5acf419734b9b244b62edb086a7a1807cc27a0d015783d3a37c7ed436bb"
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
@@ -199,7 +199,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "07aa851c28c62d07f1d2e4b884e9593fe146be90d1b457ec16621f4096026447"
+      "sha256": "45873f9107836e2d2e28803088b426f952b75d13d49da20752639efbbffc3c34"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -247,7 +247,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "37dfcaf5ca8f9c105b4fa18a5995980eb7e488f323d9c72ab5198e4d2db0c100"
+      "sha256": "8e7ea5a70da7a569f61bda328a9a925d37e47799363e83bfbb95221d96f61bbe"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -917,7 +917,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "bb38733db2206bad32b453baf8c38799c5469b599a5d5d293a1a98068320da56"
+      "sha256": "d4b7ade297fd4b4147e61f01cd85a63bee679abeee570b1330553fea99a83417"
     },
     {
       "path": "domain/generated/scans.py",
@@ -949,7 +949,7 @@
     },
     {
       "path": "web/src/domain/generated/books_activities.ts",
-      "sha256": "8daab32f9fc6b414ccb6f1f54656092f15a2b7b2190d85ab2402486451743a5f"
+      "sha256": "9c7dc1645c95e8d27fa7cf57c630a3fe19faafd6172a4e9a928f22c8a1301549"
     },
     {
       "path": "web/src/domain/generated/index.ts",

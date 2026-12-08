@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,15 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*What to do.*
+
+* A write form (`<Class>Write`) no longer lists the slots the toolkit fills, such as
+  `invalidations` on a root that is an activity; the service already refused them. Regenerate a
+  client you built from the OpenAPI document.
+
+[#v0-40-0]
+== 0.40.0
 
 *What breaks.*
 

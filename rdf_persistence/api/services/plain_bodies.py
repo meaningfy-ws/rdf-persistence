@@ -43,6 +43,7 @@ from rdf_persistence.persistence.services.jsonld import (
 from rdf_persistence.schema.services.schema_structure import (
     holds_lang_string,
     holds_owned_part,
+    is_client_written,
     is_internal,
     json_name,
 )
@@ -68,9 +69,9 @@ class PlainBodies:
         return self._scope.class_of[URIRef(self._doubles._type_of(named, cls.name))]
 
     def field_names(self, cls: ClassDefinition) -> frozenset[str]:
-        """The JSON names of the slots of ``cls`` a client writes: every one but the ``internal`` slots."""
+        """The JSON names of the slots of ``cls`` a client writes: all but the ``internal`` and ``toolkit_filled`` ones."""
         return frozenset(
-            name for name, slot in self._scope.slots[cls.name].items() if not is_internal(slot)
+            name for name, slot in self._scope.slots[cls.name].items() if is_client_written(slot)
         )
 
     def plain_body(self, data: bytes) -> dict:

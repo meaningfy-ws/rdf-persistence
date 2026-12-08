@@ -33,6 +33,7 @@ from rdf_persistence.schema.services.schema_structure import (
     derived_slots,
     held_members,
     is_bookkeeping,
+    is_client_written,
     is_internal,
     is_lang_range,
     is_toolkit_written,
@@ -255,16 +256,21 @@ def _write_form(
 ) -> JsonSchema:
     """The component of the class's write form (D-6): what a client sends on a create or replace.
 
-    A copy of the class's component, its ``required`` less the identifier and the slots a write
-    transformer derives, and its references to a class that has a write form pointing at that form.
+    A copy of the class's component less the ``toolkit_filled`` slots (#933), its ``required`` less
+    the identifier and the slots a write transformer derives, and its references to a class that has
+    a write form pointing at that form.
     """
-    left_out = _identifier_properties(view, name) | {
-        json_name(slot)
-        for slot in view.class_induced_slots(name)
-        if slot.name in derived_slots(view, name)
-    }
+    slots, derived = view.class_induced_slots(name), derived_slots(view, name)
+    refused = {json_name(slot) for slot in slots if not is_client_written(slot)}
+    left_out = (
+        refused
+        | _identifier_properties(view, name)
+        | {json_name(slot) for slot in slots if slot.name in derived}
+    )
     form: JsonSchema = _pointed_at_write_forms(copy.deepcopy(component), written)
     form["title"] = f"{component.get('title', name)} (write)"
+    for prop in refused:
+        form.get(PROPERTIES_KEY, {}).pop(prop, None)
     required = [prop for prop in component.get("required", []) if prop not in left_out]
     if required:
         form["required"] = required

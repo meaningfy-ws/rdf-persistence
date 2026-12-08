@@ -34720,51 +34720,19 @@
             "type": "string",
             "description": "A free-text description of the object."
           },
-          "ended_at_time": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The time the activity ended."
-          },
-          "generations": {
-            "items": {
-              "$ref": "#/components/schemas/Generation"
-            },
-            "type": "array",
-            "description": "The versions of entities the activity generated."
-          },
           "id": {
             "type": "string",
             "format": "uri",
             "description": "The IRI that identifies the object.",
             "readOnly": true
           },
-          "invalidations": {
-            "items": {
-              "$ref": "#/components/schemas/Invalidation"
-            },
-            "type": "array",
-            "description": "The versions of entities the activity invalidated."
-          },
           "label": {
             "type": "string",
             "description": "The preferred label of the object."
           },
-          "started_at_time": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The time the activity started."
-          },
           "type": {
             "type": "string",
             "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
-          },
-          "was_associated_with": {
-            "items": {
-              "type": "string",
-              "format": "uri"
-            },
-            "type": "array",
-            "description": "A principal that carried out the activity."
           }
         },
         "additionalProperties": false,

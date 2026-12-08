@@ -144,6 +144,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   move carries only the comment's IRI.
 - **A move can carry an optional comment** (DD-12 E): every move offers a comment box, required
   only on an edge that says so.
+- **A request schema no longer offers the slots the toolkit fills** (#933). The write form of a
+  class, in the OpenAPI document and in the typed TypeScript client, leaves out the
+  `toolkit_filled` slots (`was_associated_with`, `started_at_time`, `ended_at_time`,
+  `generations`, `invalidations` on a root that is an activity) as it leaves out the `internal`
+  ones; the read form keeps them. Not breaking: the service already refused a value in these
+  slots with 422, so no working client sent one. A consumer that commits a client generated from
+  the OpenAPI document regenerates it once.
 
 ## [0.40.0] - 2026-12-08
 

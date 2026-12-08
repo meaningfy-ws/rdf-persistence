@@ -74,3 +74,14 @@ async def test_a_route_repeating_a_toolkit_route_still_stops_the_start() -> None
     with pytest.raises(ValueError, match="repeats"):
         async with toy.app.router.lifespan_context(toy.app):
             pass
+
+
+async def test_a_literal_sibling_of_a_root_activity_read_answers() -> None:
+    """Issue 938: ``GET …/reviews/latest`` added after ``install_service`` reaches its own handler, not the generic read."""
+    toy = ToyService()
+    toy.app.add_api_route("/libraries/{t}/reviews/latest", own, methods=["GET"])
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        headers = toy.bearer("ada")
+        _, book, _ = await made(http, headers)
+        latest = await http.get(f"{book.rsplit('/books/', 1)[0]}/reviews/latest", headers=headers)
+    assert latest.json() == {"mine": True}, "the consumer's handler answers, no 404 from the read"
