@@ -196,3 +196,25 @@ the `assignments` read and the member thread routes; the goldens change by addit
 ## Open Questions
 
 None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)).
+
+## Delivery decisions
+
+### Stage 1
+
+- **DD-1 Re-read of task 0.3** (lead, 2026-12-08, on `develop` `42ae138eb`). Since `0245365a0`
+  the files of D-1 to D-6 changed in `access.py` and `policy.py` (`grantable`, #1026), `auth.py`,
+  `kit.py` (`authorise_related`), `discussion.py` (audience refused unless `grantable`; relations
+  read for `annotate`) and `mcp_calls.py` (MCP listings). No symbol of D-1 to D-6 moved:
+  `served_class_of` is still in `mcp_calls.py`, `Assignments.assign`, `Collaboration`, the
+  assignee routes, `Identity`, `ZitadelIdentity`, `FakeIdentity` and `Iris` are unchanged. #977's
+  condition for stage 2 is met: `Discussion._require_valid` refuses a role that is not
+  `grantable`, so D-3's `audience_roles` reads `roles_at` at tenant and aggregate level, as planned.
+- **DD-2 RISK-5 re-checked: E18 stays 403.** `Gate.check` on an aggregate now decides through
+  `CallerGuard.decide`, which reads the root's assignees when a grant of the caller names a
+  relation role. A root that is not stored, or one the caller is not assigned to, gives the same
+  empty relations, so the decision still depends on the grants and on the caller's own assignment
+  only, not on what else is stored: no oracle. D-5 and E18 stand.
+- **DD-3 Builders work without Serena.** Serena is pinned to the main checkout and each builder
+  has its own worktree off the stage branch (`.worktrees/cfc1-<task>`), so builders read with Read
+  and Grep and edit with Edit on absolute worktree paths (`develop/agents.adoc#serena-worktree`).
+  The lead commits each builder's diff in its worktree and merges it into the stage branch.

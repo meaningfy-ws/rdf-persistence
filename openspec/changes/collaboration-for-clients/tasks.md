@@ -46,7 +46,8 @@ integration tests); the review set and the checker; PR into `develop`.
 - [x] 0.2 The owner answered Q-1 to Q-4 with (a) each and signed off the scenarios of `specs/`,
   2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)); the proposal's DEC-2, DEC-3 and DEC-4
   re-shaped to match, logged there.
-- [ ] 0.3 `fine-grained-access` stage 2 (PR #994) merged. Then (lead): `git log` since
+- [x] 0.3 Done 2026-12-08 (lead): #994 and #1026 merged; the re-read and RISK-5 are
+  [DD-1 and DD-2](design.md#delivery-decisions). Was: `fine-grained-access` stage 2 (PR #994) merged. Then (lead): `git log` since
   `0245365a0` on `assignee_routes.py`, `thread_routes.py`, `route_assembly.py`, `auth.py`,
   `mcp_calls.py`, `collaboration.py`, `assignments.py`, `discussion.py`, `access.py`,
   `policy.py`, `identity.py`, `zitadel.py`, `iris.py`. A symbol of D-1 to D-6 that moved: its new
