@@ -78,6 +78,7 @@
 * xref:architecture/data-flows.adoc[Where data lives]
 * xref:architecture/commits.adoc[Commits and conflicts]
 * xref:architecture/generation.adoc[Model to code]
+* xref:architecture/generate-and-configure.adoc[Generate contracts, configure behaviour]
 * xref:architecture/api.adoc[A lightweight API]
 * xref:architecture/access-control.adoc[Access control and identity]
 * xref:requirements/use-cases.adoc[Use cases]

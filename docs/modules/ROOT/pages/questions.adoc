@@ -578,6 +578,13 @@ xref:architecture/index.adoc#decisions-taken[architecture overview] lists the re
 change's own are in its `design.md` under `openspec/changes/`. The ADR index explains the three
 places.
 
+*Which artefacts are generated code, and which are model-derived data read at start-up?*::
+The Python classes, the TypeScript types and the typed client are code that a compiler reads.
+Shapes, the JSON-LD context and frames, and the component schemas are data that the service reads
+at start-up, and roles and workflows are configured data not yet in a W3C form. See
+xref:architecture/generate-and-configure.adoc[Generate contracts, configure behaviour], which lists
+every file with its side and how to change it.
+
 == What to expect, and the choices you make
 
 === Guarantees

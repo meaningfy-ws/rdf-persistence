@@ -155,6 +155,19 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   and `app.py` builds over fakes, so `app:app` imports without stores. D-6's rows match B10's table
   (shapes with form hints, `<root>.roles.yaml`, `workflows/<name>.workflow.yaml`, context and
   frames, TypeScript types) plus B7's `rp_client.ts` and the OpenAPI document.
+- **DD-6 (stage 2, the lead).** D-4's `node_modules` skip in `check_docs.py` `code_files()` is
+  already on `develop` (`NODE_DIR`, commit `d3ba1c931`, which skips it for the test fixtures).
+  Task 2.1 changes no code there; it adds TC-2.1-6's `examples/x/web/` rows to the existing table of
+  `test_check_docs.py`. Task 2.4 (docs only, no symbol) starts before the stage's reindex slot,
+  since it reads no impact line and shares no file with 2.1 (P-0024).
+- **DD-7 (stage 2, task 2.4, the lead).** D-6's table has one row per file a step of `steps.py`
+  or `rp-openapi` writes, and some are on neither side of AGENTS.md principle 2, which sorts the
+  model's contracts and behaviour: `schema.lock.json` and `rp-manifest.json` (records),
+  `*.mmd` and the generated `.adoc` (documentation). Their Side reads "neither: a record" or
+  "neither: documentation", which the page defines. The OpenAPI document is `contract (code)`:
+  nothing reads it at start-up, and its one reader, `openapi-typescript`, turns it into the path
+  types the compiler reads. The page also has rows D-6 did not list: `openapi-components.json`,
+  `rp_react/` (B11 on `develop`) and the four records and documentation files.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only

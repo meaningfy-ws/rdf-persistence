@@ -1,0 +1,160 @@
+= Generate contracts, configure behaviour
+:description: Which artefacts the generator writes are code a compiler reads and which are model-derived data the service reads at start-up, one row for each file, and how to change each.
+:page-quadrant: explanation
+:page-checked: 2026-12-08
+
+_Which artefacts are generated code, and which are model-derived data read at start-up?_
+
+Everything `rp-generate` writes comes from the LinkML schema, and none of it is edited by hand. The
+files still differ in what reads them. This page sorts them (<<split>>), lists every file the
+generator writes or the toolkit dumps with the side it is on (<<table>>), and says what a new
+artefact must state (<<new>>). How the toolchain runs is in
+xref:architecture/generation.adoc[Model to code: the generation workflow]; the files by folder are in
+xref:howto/generate.adoc#outputs[What it writes].
+
+[#split]
+== Why the split
+
+The split is about code. Generated code is only what a compiler or a type checker reads: the Python
+classes, the TypeScript types and, once built, a typed client. Everything that says what the server
+or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is
+model-derived data, which generic code reads at start-up, in a W3C form where one fits: SHACL (and
+its UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from
+the schema and never written by hand, so a change to behaviour is a change to the schema followed by
+a new run, not a change to generated code. Today routes and validation follow the split. Roles and
+workflows are the one known exception: they are configured data, but not yet derived from the model
+nor in a W3C form.
+
+[#table]
+== Every artefact, with its side
+
+The side is `contract (code)` for what a compiler or type checker reads, and `behaviour (data)` for
+what generic code reads at start-up. A file that is neither, a record or documentation, says so.
+
+[cols="2,1,1,2,2,3",options="header"]
+|===
+|Artefact |Side |Form |Written by |Read by |You change it by
+
+|`<module>.py`, one per schema module, and `+__init__.py+`
+|contract (code)
+|Python (Pydantic classes)
+|`python` step (`PYTHON_STEP`, `steps.py`)
+|the type checker and the importing code
+|a class, slot or enum of the schema: xref:howto/generated-classes.adoc[Use the generated classes], xref:howto/model.adoc[Write the model]
+
+|`<module>.ts`, one per module, and `index.ts`
+|contract (code)
+|TypeScript types
+|`typescript` step (`_write_typescript`)
+|the TypeScript compiler
+|a class, slot or enum of the schema: xref:reference/typescript.adoc#types[The types of the model]
+
+|`rp_service.ts`
+|contract (code)
+|TypeScript types
+|`typescript` step, on the entry with `toolkit-typescript`
+|the TypeScript compiler
+|the entry key `toolkit-typescript`, not the schema; its classes come from the toolkit: xref:reference/typescript.adoc#rp-service[rp_service.ts]
+
+|`rp_client.ts`
+|contract (code)
+|TypeScript (typed client over `openapi-fetch`)
+|`typescript` step, when the entry sets `typescript-client`
+|the TypeScript compiler
+|the entry key `typescript-client`: xref:howto/typescript-client.adoc[Call the service from TypeScript], xref:reference/typescript.adoc#client[rp_client.ts]
+
+|`rp_react/` (`index.ts` and the `.tsx` files)
+|contract (code)
+|TypeScript and TSX
+|`typescript` step, when the entry sets `react-layer`
+|the TypeScript compiler
+|the entry key `react-layer`, which needs `typescript-client`; the files do not vary with the schema: xref:reference/rp-generate.adoc[The rp-generate command]
+
+|The OpenAPI document, for example `openapi.json`
+|contract (code), through the path types
+|OpenAPI (JSON)
+|`rp-openapi`, from the running application's `openapi()`
+|`openapi-typescript`, which turns it into `paths.ts`, which the TypeScript compiler reads (at build time)
+|the schema (it holds the component schemas) and the routes `install_service` mounts: xref:howto/typescript-client.adoc#pipeline[Generate the client in three steps]
+
+|`openapi-components.json`
+|behaviour (data)
+|JSON Schema
+|`openapi components` step (`COMPONENTS_STEP`), unless `openapi = false`
+|`read_components` and `merge_components`, when the service starts
+|a class or slot of the schema, then a new run: xref:howto/generate.adoc#outputs[What it writes]
+
+|`shapes.ttl`, with the form hints
+|behaviour (data)
+|SHACL, with SHACL UI hints
+|`shapes` step (`SHAPES_STEP`)
+|`DocumentScope.of`, through `load_warm_shapes`, when the service starts
+|a constraint of the schema, or an annotation such as `rp_editor` or `rp_viewer`: xref:reference/form-hints.adoc#write[Ask for a hint in the schema]
+
+|`context.jsonld`
+|behaviour (data)
+|JSON-LD context
+|`context` step (`CONTEXT_STEP`)
+|`DocumentScope.of`, when the service starts
+|a class URI, slot URI or prefix of the schema: xref:howto/model.adoc[Write the model]
+
+|`<Class>.frame.jsonld`, one per aggregate root and per activity class
+|behaviour (data)
+|JSON-LD frame
+|`context` step (`CONTEXT_STEP`)
+|`DocumentClasses.require_frames`, when the service starts
+|the ownership and references of the class in the schema: xref:howto/model.adoc[Write the model]
+
+|`<root name>.roles.yaml`, only when the root schema carries `rp_policy`
+|behaviour (data), the stated exception
+|YAML (not yet ODRL)
+|`policy` step (`POLICY_STEP`, `write_behaviour`)
+|`install_service`, through `load_policy`, when the service starts
+|the `rp_policy` annotation: xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema], xref:howto/access.adoc#policy-file[The policy file]
+
+|`workflows/<workflow name>.workflow.yaml`, only when the root schema carries `rp_workflows`
+|behaviour (data), the stated exception
+|YAML (not yet a W3C form)
+|`policy` step (`POLICY_STEP`, `write_behaviour`)
+|`Workflows.from_files`, when the service starts
+|the `rp_workflows` annotation: xref:howto/workflow.adoc[Give a resource a workflow]
+
+|`schema.lock.json`, in the `migrations` folder
+|neither: a record of the stored schema
+|JSON
+|`lock` step (`LOCK_STEP`)
+|the `lock check` step (`lock_problems`) of the next run
+|the schema `version:`, then a run; never by hand: xref:howto/migrate.adoc[Change a schema that has stored data]
+
+|`rp-manifest.json`
+|neither: the hashes of the inputs and outputs
+|JSON
+|the pipeline, after the steps have moved their files into place (not a step)
+|the freshness check of `rp-generate --check` (`freshness_problems`)
+|a new run; never by hand: xref:howto/generate.adoc#check[Check without writing]
+
+|`<module>.mmd` and `workflows/<workflow name>.mmd`
+|neither: documentation
+|Mermaid
+|`diagrams` step (`DIAGRAMS_STEP`)
+|a reader, or a Mermaid renderer
+|the schema, then a run: xref:howto/generate.adoc#outputs[What it writes]
+
+|`<module>.adoc`
+|neither: documentation
+|AsciiDoc
+|`docs` step (`DOCS_STEP`)
+|a documentation build
+|the schema, then a run: xref:howto/generate.adoc#reference[Include the reference]
+|===
+
+The five check steps (`lint`, `boundary check`, `hard check`, `rules check`, `lock check`) write
+nothing and have no row.
+
+[#new]
+== What a new artefact must state
+
+A new artefact names its side before it is added: code that a compiler or type checker reads, or
+data that generic code reads at start-up. Data takes a W3C form where one fits, and a reader
+named in this table. An artefact that restates the model is generated from the schema on either
+side. The rule is principle 2 of `AGENTS.md`; this table gains the row in the same change.
