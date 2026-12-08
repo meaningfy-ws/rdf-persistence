@@ -233,6 +233,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.1-6 | two activities of agent `a`, for users `u1` and `u2` | each delegation node names its own activity and user |
   | TC-3.1-7 | `activity_triples` of an activity with `service_agent` and no `principal`; with a `principal` not in `was_associated_with` | `ValueError` naming the activity, each |
   | TC-3.1-8 | `test_activity_shape.py`, `test_activity_cost.py` as they are | green, unchanged |
+  | TC-3.1-9 | a caller with agent `a` posts a comment through `Collaboration.comment`, and uploads a file through the kit's file write | the stored `PostComment` and the upload's activity each decode with `service_agent == a` (#950 item 3, moved here by `collaboration-for-clients` DEC-5) |
 
 - [ ] 3.2 The write group ([D-5](design.md#d-5), [D-6](design.md#d-6)), after 3.1. Files:
   `mcp_calls.py`, `mcp_catalogue.py`, `api/entrypoints/service.py` and the kit's constructor
