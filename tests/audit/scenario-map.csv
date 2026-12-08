@@ -2228,7 +2228,7 @@ tests/unit/access/test_session_find.py::test_find_returns_an_aggregate_the_princ
 tests/unit/access/test_session_find.py::test_find_returns_exactly_the_aggregate_with_the_value,scenario,rp-aggregate-store,A session finds aggregates by slot values,one match,high,marker
 tests/unit/access/test_session_find.py::test_find_without_listings_says_how_to_get_them,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_slot_rules.py::test_a_rule_reaches_the_class_and_its_descendants,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
-tests/unit/access/test_slot_rules.py::test_a_rule_that_cannot_hold_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
+tests/unit/access/test_slot_rules.py::test_a_rule_that_cannot_hold_is_refused,scenario,rp-access,Protected slots are declared in the policy file,a rule on a unique-key slot,high,marker
 tests/unit/access/test_slot_rules.py::test_a_slot_with_a_default_is_refused,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_slot_rules.py::test_no_rule_is_no_table,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
 tests/unit/access/test_slot_rules.py::test_two_rules_on_one_predicate_agree,requirement,rp-access,Protected slots are declared in the policy file,,high,marker
@@ -4431,7 +4431,7 @@ tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answe
 tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answer_is_false_and_the_slot_is_still_checked,scenario,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,no caller still refuses an unknown slot,high,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_a_hidden_book_of_another_tenant_does_not_count,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_the_call_changes_nothing_and_asks_the_store_once,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
-tests/unit/collaboration/test_membership_rule_slots.py::test_a_rule_naming_a_protected_slot_is_refused_for_every_writer,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_membership_rule_slots.py::test_a_rule_naming_a_protected_slot_is_refused_for_every_writer,scenario,rp-access,Protected slots are hidden from callers without access,a membership rule on a protected slot,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
@@ -6342,7 +6342,7 @@ tests/unit/persistence/test_session_updates.py::test_without_bookkeeping_drops_o
 tests/unit/persistence/test_session_visible.py::test_a_reader_is_not_shown_a_protected_slot_and_a_librarian_is,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_session_visible.py::test_an_unguarded_session_and_a_trusted_block_read_everything,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_session_visible.py::test_stored_graph_is_unfiltered_but_checks_the_aggregate,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
-tests/unit/persistence/test_session_visible.py::test_the_version_and_graph_iri_are_the_same_for_every_reader,requirement,rp-access,Accepted disclosures are stated,,high,marker
+tests/unit/persistence/test_session_visible.py::test_the_version_and_graph_iri_are_the_same_for_every_reader,scenario,rp-access,Accepted disclosures are stated,the same version for every reader,high,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_graph_is_put_to_the_subclass_path_as_turtle_under_a_graph_parameter,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_query_goes_to_the_subclass_path_as_sparql_query_text,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_sparql_protocol_store.py::test_a_refused_query_says_so_in_the_name_of_the_service,capability,rp-aggregate-store,,,medium,marker
