@@ -153,6 +153,31 @@ class Assignments:
             iri, graph, if_version, assignment_record(iri, command, added, removed)
         )
 
+    async def change_self(self, iri: str, *, take: bool) -> str:
+        """Add the caller to the assignees of ``iri`` (``take``) or remove it, and return the new version.
+
+        The set is computed here from the stored one, so the caller needs no version: ``assign``
+        decides, with the version just read. After a lost race it reads again and tries once more;
+        a second loss propagates. A set that is already as wanted stores nothing and returns the
+        version held.
+
+        Raises:
+            The ``Raises`` of ``assign``; ``Conflict`` when the version changed twice running.
+        """
+        self._require_module()
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
+        me = self._caller.principal
+        for attempt in range(2):  # one retry after a lost race
+            graph, _, held = await self._session.stored_graph(iri)
+            stored = assignees_of(graph, iri)
+            wanted = stored | {me} if take else stored - {me}
+            try:
+                return await self.assign(iri, sorted(wanted), if_version=held)
+            except Conflict:
+                if attempt:
+                    raise
+        raise AssertionError("unreachable")  # pragma: no cover
+
     async def assignments(self, iri: str) -> list[Assignment]:
         """The changes of the assignees of the aggregate ``iri``, oldest first, ties by IRI.
 

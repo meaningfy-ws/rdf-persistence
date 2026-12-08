@@ -1434,6 +1434,10 @@ transition(iri: str, to: str, *, if_version: str, comment: str | None = None, co
 transitions(iri: str) -> list[Transition]
 # Make ``principals`` the assignees of the aggregate ``iri`` and return its new version.
 assign(iri: str, principals: Sequence[str], *, if_version: str, command: Assignment | None = None) -> str
+# Add the caller to the assignees of ``iri``, with no version to give; returns the new version.
+take(iri: str) -> str
+# Remove the caller from the assignees of ``iri``, with no version to give; returns the new version.
+drop(iri: str) -> str
 # The changes of the assignees of ``iri``, oldest first.
 assignments(iri: str) -> list[Assignment]
 # The names of the roles the caller holds on ``iri``: the roles that decide who sees a comment (its audience) and who may make a move.

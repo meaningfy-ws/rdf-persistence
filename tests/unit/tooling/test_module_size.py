@@ -28,8 +28,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/services/aggregates.py": 529,  # +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
-    "rdf_persistence/collaboration/services/assignments.py": 325,
-    "rdf_persistence/collaboration/services/collaboration.py": 353,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14)
+    "rdf_persistence/collaboration/services/assignments.py": 350,  # +25 change_self, collaboration-for-clients D-1
+    "rdf_persistence/collaboration/services/collaboration.py": 367,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14); +14 take and drop, collaboration-for-clients D-1
     "rdf_persistence/collaboration/services/discussion.py": 462,  # +1 the audience refusal's docstring, #977; +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
     "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
