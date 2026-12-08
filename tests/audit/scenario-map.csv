@@ -1269,6 +1269,7 @@ tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_pac
 tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,scenario,rp-generation,A TypeScript target may hold the React layer,the layer without the client,high,marker
 tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,scenario,rp-react-layer,Adoption is opt-in,a consumer that does not ask,high,marker
 tests/generator/unit/test_react_pins.py::test_the_web_lock_and_the_client_lock_agree,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_pins.py::test_the_web_lock_holds_the_pinned_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_through_a_module_attribute_without_roots_is_named,capability,rp-generation,,,medium,marker
@@ -1812,6 +1813,10 @@ tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_no
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
 tests/integration/client/test_toy_server.py::test_a_server_that_never_starts_fails_naming_the_port,none,,,,none,tooling; marker
 tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_once_naming_the_error,none,,,,none,tooling; marker
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker

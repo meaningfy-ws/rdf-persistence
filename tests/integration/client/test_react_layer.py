@@ -36,6 +36,14 @@ def run_vitest(path: str | None = None) -> str:
 
 
 @pytest.mark.spec(*SPEC)
+@pytest.mark.spec(*SPEC, "a field added to the model")  # form.test.tsx, TC-2.3-7
+@pytest.mark.spec(*SPEC, "two terms for one property")  # shapes.test.ts, TC-1.4-4
+@pytest.mark.spec(
+    "rp-react-layer", "Forms keep the service's rules", "an edit keeps what the form does not show"
+)
+@pytest.mark.spec(
+    "rp-react-layer", "Screens show only what the caller may do", "a reader opens a book"
+)
 @pytest.mark.slow
 @pytest.mark.timeout(300)
 def test_the_component_tests_pass() -> None:
