@@ -30,14 +30,14 @@ const BOOKS_ONLY = defineResources<paths>({
 });
 
 /** The toy's model with two groups, Details then Admin, and a property of each; Edition names the `label` viewer. */
-function grouped() {
+function grouped(viewer = "LabelViewer") {
   const property = (term: string, title: string, group: string, extra = "") =>
     `[ sh:path <${LIB}${term}> ; sh:name "${title}" ; sh:order 1 ; sh:datatype <${XSD_STRING}> ; sh:maxCount 1 ; sh:group lib:${group} ; ${extra} ]`;
   const shapes = [
     SHAPES,
     `lib:Admin rdfs:label "Admin" ; sh:order 2 .`,
     `lib:Details rdfs:label "Details" ; sh:order 1 .`,
-    `lib:Book sh:property ${property("shelfmark", "Shelfmark", "Admin")} , ${property("edition", "Edition", "Details", `<${SHUI}viewer> <${SHUI}LabelViewer>`)} .`,
+    `lib:Book sh:property ${property("shelfmark", "Shelfmark", "Admin")} , ${property("edition", "Edition", "Details", `<${SHUI}viewer> <${SHUI}${viewer}>`)} .`,
   ].join("\n");
   const context = JSON.parse(CONTEXT) as { "@context": Record<string, unknown> };
   for (const term of ["shelfmark", "edition"]) context["@context"][term] = { "@id": `${LIB}${term}` };
@@ -149,6 +149,13 @@ describe("the fields", () => {
       { model: grouped(), renderers: { byViewer: { label: ({ value }) => <em data-testid="viewed">{String(value).toUpperCase()}</em> } } },
     );
     expect((await screen.findByTestId("viewed")).textContent).toBe("SECOND");
+  });
+
+  it("warns once of a viewer name the layer does not know and shows the value by its kind", async () => {
+    mount({ [`GET ${BOOK_PATH}`]: read(BOOK) }, { model: grouped("MysteryViewer") });
+    expect((await screen.findByText("Second")).tagName, "the value by its kind").toBe("DD");
+    const warned = vi.mocked(console.warn).mock.calls.filter(([text]) => String(text).includes("viewer"));
+    expect(warned, "one warning, naming the field and the viewer").toEqual([["edition: the viewer mystery is not one of the layer's; using the default"]]);
   });
 
   // TC-2.5-6

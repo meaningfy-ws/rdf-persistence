@@ -125,7 +125,7 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
   if (resource.status === "loading") return null;
   return (
     <div>
-      {open.length === 0 && <p>No move is open to you.</p>}
+      {followed.movesServed && open.length === 0 && <p>No move is open to you.</p>}
       {open.map((edge) => {
         const text = comments[edge.to_state] ?? "";
         const required = edge.comment_required === true;

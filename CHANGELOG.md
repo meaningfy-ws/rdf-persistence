@@ -213,6 +213,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **A malformed item id no longer breaks a list** (#1019). `itemId` threw on a malformed
   percent-escape and unmounted the whole list; it now keeps the raw segment. The toy web app
   revokes the object URL of a scan's content when the page leaves it.
+- **An unknown viewer name warns, and unserved moves are not called closed** (#1023). A viewer name
+  that is neither registered nor one of the layer's now draws one console warning, as an unknown
+  editor does. When the service serves no moves, the workflow panel shows the history only,
+  without "No move is open to you."
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
   moved from one tenant to another in one `QueryClient` showed the first tenant's list, member and
   comments under the second's address until the refetch landed. Each key now ends with the
