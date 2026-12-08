@@ -225,6 +225,78 @@
       "title": "Anchor",
       "type": "object"
     },
+    "AssignablePage": {
+      "additionalProperties": false,
+      "description": "One page of the principals of a tenant who may be assigned, sorted by principal.",
+      "properties": {
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "principals": {
+          "description": "The assignable principals on this page, sorted by principal.",
+          "items": {
+            "$ref": "#/components/schemas/AssignablePrincipal"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "The number of objects in the whole listing.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "principals",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "title": "AssignablePage",
+      "type": "object"
+    },
+    "AssignablePrincipal": {
+      "additionalProperties": false,
+      "description": "A principal of the tenant who may be assigned, with the roles it holds on the tenant.",
+      "properties": {
+        "display_name": {
+          "description": "The name the identity provider shows for the principal; absent when unknown.",
+          "type": "string"
+        },
+        "principal": {
+          "description": "The principal's IRI.",
+          "type": "string"
+        },
+        "tenant_roles": {
+          "description": "The sorted names of the roles the principal holds on the tenant.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "principal"
+      ],
+      "title": "AssignablePrincipal",
+      "type": "object"
+    },
     "AssigneesRequest": {
       "additionalProperties": false,
       "description": "The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused.",
@@ -1184,6 +1256,29 @@
         "target_state"
       ],
       "title": "MoveArguments",
+      "type": "object"
+    },
+    "PersonName": {
+      "additionalProperties": false,
+      "description": "A principal and the name it is shown with, when the identity provider names it. It carries no email and no username.",
+      "properties": {
+        "display_name": {
+          "description": "The name the identity provider shows for the principal; absent when unknown.",
+          "type": "string"
+        },
+        "principal": {
+          "description": "The principal's IRI.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "principal"
+      ],
+      "title": "PersonName",
       "type": "object"
     },
     "PostComment": {

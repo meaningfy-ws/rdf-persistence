@@ -389,6 +389,27 @@ class AssignmentPage(ConfiguredBaseModel):
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
 
 
+class PersonName(ConfiguredBaseModel):
+    "A principal and the name it is shown with, when the identity provider names it. It carries no email and no username."
+    principal: str = _Field(default=..., title="Person principal", description="The principal\u0027s IRI.")
+    display_name: _Optional[str] = _Field(default=None, title="Display name", description="The name the identity provider shows for the principal; absent when unknown.")
+
+
+class AssignablePrincipal(PersonName):
+    "A principal of the tenant who may be assigned, with the roles it holds on the tenant."
+    tenant_roles: _Optional[list[str]] = _Field(default=None, title="Tenant roles", description="The sorted names of the roles the principal holds on the tenant.")
+    principal: str = _Field(default=..., title="Person principal", description="The principal\u0027s IRI.")
+    display_name: _Optional[str] = _Field(default=None, title="Display name", description="The name the identity provider shows for the principal; absent when unknown.")
+
+
+class AssignablePage(ConfiguredBaseModel):
+    "One page of the principals of a tenant who may be assigned, sorted by principal."
+    principals: list[AssignablePrincipal] = _Field(default=..., title="Principals", description="The assignable principals on this page, sorted by principal.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
 class WriteOperation(ConfiguredBaseModel):
     "One write of a transaction a client asks for: the method, the path of the aggregate\u0027s class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
     method: WriteMethod = _Field(default=..., title="Operation method", description="`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate.")
@@ -621,6 +642,9 @@ CommentRequest.model_rebuild()
 ThreadPage.model_rebuild()
 AssigneesRequest.model_rebuild()
 AssignmentPage.model_rebuild()
+PersonName.model_rebuild()
+AssignablePrincipal.model_rebuild()
+AssignablePage.model_rebuild()
 WriteOperation.model_rebuild()
 WriteBatch.model_rebuild()
 WriteResult.model_rebuild()

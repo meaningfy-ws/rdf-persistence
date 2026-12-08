@@ -2387,6 +2387,10 @@ tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_assignable_models.py::test_assignable_principal_needs_no_display_name,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/api/test_assignable_models.py::test_assignable_principal_refuses_an_email,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/api/test_assignable_models.py::test_in_user_ids_query_keeps_the_user_id_pattern,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/api/test_assignable_models.py::test_zitadel_user_decodes_the_display_name_and_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker

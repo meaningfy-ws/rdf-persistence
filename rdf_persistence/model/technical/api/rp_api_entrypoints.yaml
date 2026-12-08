@@ -372,6 +372,48 @@ classes:
       offset:
         required: true
 
+  PersonName:
+    title: Person name
+    description: >-
+      A principal and the name it is shown with, when the identity provider names it. It carries
+      no email and no username.
+    class_uri: rp:PersonName
+    slots:
+      - person_principal
+      - display_name
+    slot_usage:
+      person_principal:
+        required: true
+
+  AssignablePrincipal:
+    title: Assignable principal
+    description: >-
+      A principal of the tenant who may be assigned, with the roles it holds on the tenant.
+    is_a: PersonName
+    class_uri: rp:AssignablePrincipal
+    slots:
+      - tenant_roles
+
+  AssignablePage:
+    title: Assignable page
+    description: One page of the principals of a tenant who may be assigned, sorted by principal.
+    class_uri: rp:AssignablePage
+    slots:
+      - principals
+      - total
+      - limit
+      - offset
+    slot_usage:
+      principals:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+
   WriteOperation:
     title: Write operation
     description: >-
@@ -988,6 +1030,26 @@ slots:
     description: The changes of the aggregate's assignees on this page, oldest first.
     slot_uri: rp:assignments
     range: Assignment
+    multivalued: true
+  person_principal:
+    title: Person principal
+    description: The principal's IRI.
+    slot_uri: rp:personPrincipal
+    alias: principal
+  display_name:
+    title: Display name
+    description: The name the identity provider shows for the principal; absent when unknown.
+    slot_uri: rp:displayName
+  tenant_roles:
+    title: Tenant roles
+    description: The sorted names of the roles the principal holds on the tenant.
+    slot_uri: rp:tenantRoles
+    multivalued: true
+  principals:
+    title: Principals
+    description: The assignable principals on this page, sorted by principal.
+    slot_uri: rp:principals
+    range: AssignablePrincipal
     multivalued: true
   collections:
     title: Collections

@@ -296,6 +296,9 @@
       "descending": {
          "@id": "rp:descending"
       },
+      "display_name": {
+         "@id": "rp:displayName"
+      },
       "document": {
          "@type": "@id",
          "@id": "rp:document"
@@ -635,6 +638,10 @@
          "@container": "@set",
          "@id": "rp:partClass"
       },
+      "principal": {
+         "@type": "@id",
+         "@id": "rp:principal"
+      },
       "after": {
          "@type": "@id",
          "@id": "rp:planAfter"
@@ -716,9 +723,10 @@
       "prefix_text": {
          "@id": "oa:prefix"
       },
-      "principal": {
+      "principals": {
          "@type": "@id",
-         "@id": "rp:principal"
+         "@container": "@set",
+         "@id": "rp:principals"
       },
       "detail": {
          "@id": "rp:problemDetail"
@@ -896,6 +904,10 @@
       "tenant_readable": {
          "@id": "rp:tenantReadable"
       },
+      "tenant_roles": {
+         "@container": "@set",
+         "@id": "rp:tenantRoles"
+      },
       "to_state": {
          "@id": "rp:toStateName"
       },
@@ -1009,6 +1021,12 @@
       },
       "Any": {
          "@id": "linkml:Any"
+      },
+      "AssignablePage": {
+         "@id": "rp:AssignablePage"
+      },
+      "AssignablePrincipal": {
+         "@id": "rp:AssignablePrincipal"
       },
       "AssigneesRequest": {
          "@id": "rp:AssigneesRequest"
@@ -1159,6 +1177,9 @@
       },
       "PendingLoad": {
          "@id": "rp:PendingLoad"
+      },
+      "PersonName": {
+         "@id": "rp:PersonName"
       },
       "PlannedWrite": {
          "@id": "rp:PlannedWrite"
