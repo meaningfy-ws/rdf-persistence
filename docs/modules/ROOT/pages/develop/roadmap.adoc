@@ -1,0 +1,104 @@
+= How the roadmap is shown
+:description: The layout, contents and upkeep of the roadmap page the coordinating session keeps.
+:page-quadrant: reference
+:page-checked: 2026-12-08
+
+The roadmap page shows the owner and the leads what has merged, what waits to merge and what comes
+next, in one view. The coordinating session keeps it and republishes it at the same address after
+each merge, each new session and each triage. The coordinator's hand-over note names that address.
+This page says what the roadmap holds and how it looks, so any coordinator keeps it the same way.
+
+_What does the roadmap page show, and how is it kept?_
+
+[#layout]
+== Layout
+
+The page shows these parts, from top to bottom:
+
+. *Title and a one-paragraph lede.* The lede says what the backlog is and from when it is counted.
+. *Key figures:*
+** overall progress, as the share of counted stages merged;
+** stages merged, with the number of past rounds;
+** stages built and waiting to merge;
+** the share done after the merge queue and round 1;
+** the latest release, with what it carried.
+. *A progress bar* in four segments: merged, being built, waiting now or in round 1, and the
+deferred pool.
+. *The grid:* one row per epic, and one column per round (<<columns>>).
+. *A key to the chip states,* and how to read the columns.
+. *Notes:*
+** "State now": the repository, the sessions, the merge queue and the open PRs;
+** a dated list per day of what merged, what was decided and which issues were filed;
+** the standing decisions;
+** what is not planned and not counted.
+
+The grid fits the page width. It never needs a horizontal scroll bar. At phone width, each epic's
+description and each chip's detail line are hidden.
+
+[#columns]
+== Columns: past, now and planned rounds
+
+* *Past rounds* are half-days of real merges, in UTC (for example "7 Dec pm"). A merged stage sits
+in the half-day its PR merged.
+* *Now* holds what is being built or waits to merge.
+* *Planned rounds* (round 1 onwards) give the order, not dates. Everything in one planned round can
+run at the same time in separate sessions. A stage sits in a later round only because it waits for
+something earlier. Rounds after round 1 are indicative (the pool).
+* The *top row* gives the share of counted stages done by the end of each round. For a past round
+it counts the stages merged; for a planned round, the stages planned.
+
+By default the past rounds fold into one *Past* column. That column shows how many stages each
+epic merged before now. A *Show past rounds* button opens every past column, and *Hide past rounds*
+folds them again.
+
+[#groups]
+== Groups, in priority order
+
+Epics sit in groups. The groups run top to bottom in priority order:
+
+. Critical path (marked in the critical-path colour).
+. Core, raised priority.
+. Finishing what has started.
+. New epics from the consumer's issues.
+. Fixes, consumer issues and planning (outside the counted stages).
+. Consumer extensions, above the deferred pool: changes shaped from the consumer's asks.
+. The deferred pool, after the critical path.
+. Foundations, merged and archived.
+
+Clicking a group's heading folds or opens the group. With the keyboard, Enter or Space on a
+focused heading does the same. A folded group keeps its heading row, with "n epics, x/y merged".
+Buttons expand or collapse every group at once. The foundations group starts folded. Each viewer's
+folded groups and the past-rounds choice are kept in that browser only. If the browser keeps
+nothing, the page still renders with the defaults.
+
+[#chips]
+== Epic rows and chips
+
+* An epic's row shows its id, its title, one line on what it delivers, and the share of its stages
+merged (a number and a small bar).
+* Each stage is a chip in its round's column. The chip names the stage and, in a detail line, its
+PR, or what it waits for ("after ...") and its place in the merge queue.
+* A chip has one of four states:
+** *merged:* filled;
+** *being built:* blue;
+** *ready to start or waiting to merge:* dashed green;
+** *waiting:* dashed amber.
+* A critical-path stage also carries a green bar on its left edge.
+* Fixes, refactors and consumer extensions are marked as not counted. They show on the grid but stay
+out of the progress figures. The count is stated in the top row's caption.
+
+[#upkeep]
+== Upkeep
+
+* *After a merge:* move the chip to the half-day column of its real merge, set it to merged, put
+the PR number in its detail line, and update the merge-queue line in "State now".
+* *After a new session or a triage:* update the chips' states and the details of what they wait
+for. Add the day's line to the dated notes.
+* *After a release:* update the release figure.
+* *When the past grows long:* add a column for the new half-day, and keep "Now" and the planned
+rounds after it.
+* The page is published from the coordinator's own source file and republished to the same
+address, so the link never changes. A coordinator that did not write it reads the published page
+first and builds on that.
+* The repository is public, but the page is the owner's. It may hold session names and queue
+details. It never holds anything that leaves the owner's hands without consent.
