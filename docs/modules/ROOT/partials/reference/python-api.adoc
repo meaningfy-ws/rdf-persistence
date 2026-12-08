@@ -953,16 +953,15 @@ Raises:
 
 class
 
+* `items`: `list[Any]`, required
 * `total`: `int`, required
 * `limit`: `int`, required
 * `offset`: `int`, required
-* `next_cursor`: `str | None`, none
-* `items`: `list[Any]`, required
 * `hidden_count`: `int`, required
 
 
 ....
-One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor.
 ....
 
 [#api-Problem]

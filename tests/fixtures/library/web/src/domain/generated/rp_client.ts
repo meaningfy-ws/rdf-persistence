@@ -89,17 +89,19 @@ export function memberIdOf(response: Response): string {
 
 /**
  * The pages of a cursor-paged listing, one array of items per call. `P` is the page the call
- * answers, so the yielded array is typed by its `items`; a page without `items`, or an offset
- * page (`next_offset`), is refused. A page answered without `items` yields an empty array.
+ * answers, so the yielded array is typed by its `items`; a page without `items` or without
+ * `next_cursor` in its type, or an offset page (`next_offset`), is refused: walk a page that
+ * carries only `offset` with `offsetPages`. A page answered without `items` yields an empty array.
  */
 export async function* pages<
   P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never },
 >(
-  call: (cursor: string | undefined) => Promise<{
+  call: ((cursor: string | undefined) => Promise<{
     data?: P;
     error?: unknown;
     response: Response;
-  }>,
+  }>) &
+    ("next_cursor" extends keyof P ? unknown : never),
 ): AsyncGenerator<NonNullable<P["items"]>> {
   let cursor: string | undefined;
   do {
@@ -107,6 +109,31 @@ export async function* pages<
     yield (page.items ?? []) as NonNullable<P["items"]>;
     cursor = page.next_cursor;
   } while (cursor);
+}
+
+/**
+ * The pages of an offset-paged listing (a collection's members), one array of items per call,
+ * the next asked at `offset + limit` until `total` is reached. A cursor-paged page
+ * (`next_cursor`) is refused: walk it with `pages`.
+ */
+export async function* offsetPages<
+  P extends { items: readonly unknown[]; offset: number; limit: number; total: number },
+>(
+  call: ((offset: number) => Promise<{
+    data?: P;
+    error?: unknown;
+    response: Response;
+  }>) &
+    ("next_cursor" extends keyof P ? never : unknown),
+): AsyncGenerator<P["items"]> {
+  let offset = 0;
+  let total: number;
+  do {
+    const page = orThrow(await call(offset));
+    yield page.items;
+    offset = page.offset + page.limit;
+    total = page.total;
+  } while (offset < total);
 }
 
 /** The init fragment of a multipart call: a `file` part and, when given, a JSON `document` part. */

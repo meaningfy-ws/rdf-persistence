@@ -90,6 +90,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   problem, or another Pydantic-built component) is described as `X`, like the LinkML TypeScript
   writes it. **Typed-client users** see `T` instead of `T | null` for such a field; a required
   property keeps its `null`.
+- **A member page carries no cursor; `offsetPages` walks it** (#989; how-to
+  `howto/typescript-client.adoc#paging`). The members route pages by offset and never set the
+  `next_cursor` that `MemberPage` inherited from `Page`, so `pages` stopped after the first page.
+  `MemberPage` is no longer a `Page`: it holds `items`, `total`, `limit`, `offset` and
+  `hidden_count`, and no `next_cursor`, in Python, the served OpenAPI and TypeScript. `pages` now
+  refuses at compile time a page whose type has no `next_cursor`; the new `offsetPages` of
+  `rp_client.ts` walks an offset-paged page of `items` until `total`. A Python `isinstance(page,
+  Page)` on a member page is now false.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that

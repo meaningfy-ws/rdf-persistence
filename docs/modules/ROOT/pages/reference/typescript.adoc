@@ -75,8 +75,12 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 |The last path segment of `Location`, URI-decoded: the id of the member a create made. Throws an `ApiError` when `Location` is absent.
 
 |`pages`
-|`<P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never }>(call: (cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) => AsyncGenerator<NonNullable<P["items"]>>`
-|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent, so it walks any aggregate or tenant listing, with or without `fields`. Only an absent `next_cursor` ends the walk: a page shorter than `limit` that carries one is followed. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page of `items` plus `next_cursor`: a page without `items`, or with `next_offset`, is a compile error.
+|`<P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never }>(call: ((cursor: string \| undefined) => Promise<{ data?: P; error?: unknown; response: Response }>) & ("next_cursor" extends keyof P ? unknown : never)) => AsyncGenerator<NonNullable<P["items"]>>`
+|Calls with `undefined`, yields the page's `items` and follows `next_cursor` until it is absent, so it walks any aggregate or tenant listing, with or without `fields`. Only an absent `next_cursor` ends the walk: a page shorter than `limit` that carries one is followed. An error throws as `orThrow` does, after the earlier pages were yielded. Only for a page whose type has `items` and `next_cursor`: a page without either, or with `next_offset`, is a compile error.
+
+|`offsetPages`
+|`<P extends { items: readonly unknown[]; offset: number; limit: number; total: number }>(call: ((offset: number) => Promise<{ data?: P; error?: unknown; response: Response }>) & ("next_cursor" extends keyof P ? never : unknown)) => AsyncGenerator<P["items"]>`
+|Calls with `0`, yields the page's `items` and calls again at `offset + limit` until that reaches `total`, so it walks a collection's members (`MemberPage`). A page shorter than `limit` (a member deleted while the page was read) does not end the walk. An error throws as `orThrow` does, after the earlier pages were yielded. A page whose type has `next_cursor` is a compile error: walk it with `pages`.
 
 |`upload`
 |`(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }`

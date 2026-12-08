@@ -679,10 +679,8 @@ export interface PrefixProblem {
   instance?: string;
 }
 
-/** One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
+/** One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor. */
 export interface MemberPage {
-  /** The number of referrers or members the caller may not read, so are not listed. */
-  hidden_count: number;
   /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
   items: unknown[];
   /** The number of objects in the whole listing. */
@@ -691,8 +689,8 @@ export interface MemberPage {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
-  /** The cursor of the page that follows; absent when no item follows. */
-  next_cursor?: string;
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
 }
 
 /** One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them. */

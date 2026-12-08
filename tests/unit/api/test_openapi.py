@@ -739,6 +739,17 @@ def test_the_members_operation_takes_deep_and_the_paging_and_answers_a_member_pa
     assert op["tags"] == [path.split("/")[3]], "tagged with the path of the class"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "the contract shows the route for each collection class",
+)
+def test_a_member_page_pages_by_offset_and_carries_no_cursor(document) -> None:  # #989
+    member_page = document["components"]["schemas"]["MemberPage"]
+    assert "next_cursor" not in member_page["properties"], "the members route never sets one"
+    assert {"items", "offset", "limit", "total", "hidden_count"} <= set(member_page["properties"])
+
+
 @pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
 @pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])
 def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(

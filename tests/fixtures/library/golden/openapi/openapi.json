@@ -33868,10 +33868,6 @@
             "minimum": 1.0,
             "description": "The most objects the page can hold."
           },
-          "next_cursor": {
-            "type": "string",
-            "description": "The cursor of the page that follows; absent when no item follows."
-          },
           "offset": {
             "type": "integer",
             "maximum": 9007199254740991.0,
@@ -33891,14 +33887,14 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "hidden_count",
           "items",
           "total",
           "limit",
-          "offset"
+          "offset",
+          "hidden_count"
         ],
         "title": "MemberPage",
-        "description": "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them."
+        "description": "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor."
       },
       "MembershipRule": {
         "properties": {

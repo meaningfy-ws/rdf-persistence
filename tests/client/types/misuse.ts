@@ -6,6 +6,7 @@ import {
   bytesBody,
   createRpClient,
   memberIdOf,
+  offsetPages,
   orThrow,
   pages,
   upload,
@@ -177,6 +178,24 @@ export async function refusedCalls(): Promise<void> {
     api.GET("/libraries/{t}/books/{aggregate_id}/collections", {
       params: { path: { ...path, aggregate_id: "b1" } },
     }),
+  )) {
+    void items;
+  }
+
+  // #989: a member page pages by offset and carries no `next_cursor`, so `pages` refuses it
+  // @ts-expect-error
+  for await (const items of pages((_cursor) =>
+    api.GET("/libraries/{t}/shelves/{aggregate_id}/members", {
+      params: { path: { ...path, aggregate_id: "s1" } },
+    }),
+  )) {
+    void items;
+  }
+
+  // #989: `offsetPages` refuses a cursor-paged listing
+  for await (const items of offsetPages((_offset) =>
+    // @ts-expect-error
+    api.GET("/libraries/{t}/books", { params: { path } }),
   )) {
     void items;
   }

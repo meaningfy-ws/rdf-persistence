@@ -7,6 +7,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
 from rdflib import RDF, URIRef
 
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from rdf_persistence.api.entrypoints.negotiation import ETAG, LINK, LOCATION, VARY, etag_of
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import ACCEPT, JSON
@@ -68,7 +69,7 @@ async def document_response(
     return Response(body, status_code=status, media_type=media_type, headers=headers)
 
 
-def page_response(context_url: str, page: Page, media_type: str) -> Response:
+def page_response(context_url: str, page: Page | MemberPage, media_type: str) -> Response:
     """A page of aggregates as ``media_type``; plain JSON points at the generated context by a ``Link`` header."""
     headers = {VARY: ACCEPT}
     if media_type == JSON:

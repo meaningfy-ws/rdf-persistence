@@ -1,7 +1,7 @@
 = Call the service from TypeScript
 :description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _How do I call the service from TypeScript with typed calls?_
 
@@ -200,6 +200,7 @@ import {
   bytesBody,
   createRpClient,
   memberIdOf,
+  offsetPages,
   orThrow,
   pages,
   upload,
@@ -291,9 +292,25 @@ Only an absent `next_cursor` ends the walk. A page may hold fewer items than `li
 carry a `next_cursor`, such as when an aggregate was deleted while the page was read; `pages`
 follows it. A loop of your own must stop on the cursor too, never on a short page.
 
-`pages` walks any aggregate or tenant listing. A listing whose page has no `items`, or that is
-paged by `offset` (a comment thread, an assignment history), is refused at compile time instead of
-stopping after the first page; read it call by call with `limit` and `offset`.
+`pages` walks any aggregate or tenant listing. A listing whose page has no `next_cursor` is
+refused at compile time instead of stopping after the first page. A collection's members page by
+`offset` and carry no cursor: walk them with `offsetPages`, which asks for the next page at
+`offset + limit` until it reaches `total`:
+
+[source,typescript]
+----
+for await (const members of offsetPages((offset) =>
+  api.GET("/libraries/{t}/shelves/{aggregate_id}/members", {
+    params: { path: { t, aggregate_id }, query: { offset } },
+  }),
+)) {
+  // ...
+}
+----
+
+`offsetPages` refuses a cursor-paged listing at compile time. A page whose items have another name
+(a comment thread, an assignment history, the referrers) is read call by call with `limit` and
+`offset`.
 
 [#upload]
 == Upload a file
