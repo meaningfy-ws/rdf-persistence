@@ -113,7 +113,7 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   `:page-checked:`, `:description:`, as in 2.3. Accept: one row per artefact written by a step of
   `rdf_persistence_generation/steps.py` and by `rp-openapi`; each row's last column an xref;
   `make check-docs` green.
-- [ ] 2.5 Lead: M1 and M2 of the `@manual` feature ([D-5](design.md#d-5), [D-6](design.md#d-6))
+- [x] 2.5 Lead: M1 and M2 of the `@manual` feature ([D-5](design.md#d-5), [D-6](design.md#d-6))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs` (main
   checkout or a clone under `temp/`).
 - [ ] 2.6 Lead: scenario-map row for T2; checker and L2+L3 pass against [D-4](design.md#d-4) to

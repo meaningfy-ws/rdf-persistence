@@ -186,6 +186,11 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   (2) the reader runs `npm install`, not `npm ci`, having no lock file (the example's check keeps
   `npm ci`); (3) `vite.config.ts` is included whole (`tags=**`), since `[tag=proxy]` alone leaves
   out the React plugin lines the reader needs.
+- **DD-10 (stage 2, the lead, P-0024).** The coordinator's merge queue puts this stage sixth, and
+  P-0050 holds the full gates until the rebase. The L2+L3 review runs on the built stage before the
+  rebase, reading the builders' task-gate results and `evidence/cold-read.md` as the gate report;
+  `make check-all` runs once after the rebase, its report goes into the PR body, and the checker
+  reads it.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
