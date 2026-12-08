@@ -39,6 +39,7 @@ LANES = [
     "profile-tests",
     "test-containers",
     "test-client",
+    "test-ui",
     "test-e2e",
     "test-perf",
 ]
@@ -54,6 +55,7 @@ PARALLEL_LANES = [
     "test-fast",
     "test-seed",
     "profile-tests",
+    "test-ui",  # two workers, each its own server and browser (react-layer D-10)
 ]
 WORKERS = re.compile(r"-n \S+")
 VARIABLE = re.compile(r"^(\w+)\s*\??=\s*(.*)$", re.MULTILINE)
@@ -585,7 +587,7 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
     assert "needs:" not in job, "the job waits for no other job"
 
 
-QUEUED_LANES = [*PARALLEL_LANES, "test-containers", "test-client"]
+QUEUED_LANES = [*PARALLEL_LANES, "test-containers", "test-client"]  # PARALLEL_LANES holds test-ui
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
 # The knobs a child make must not inherit: the three pytest ones, the parent make's own, and the
 # lane variables a parent make exports from its command line (`make test-unit-ci GROUP=1
@@ -631,6 +633,49 @@ def test_every_queued_recipe_line_runs_pytest_through_the_queue(lane: str) -> No
         queued = QUEUE_PREFIX in line or QUEUE_PREFIX.replace("$(PYTEST)", "$(SEED_RUN)") in line
         assert queued, f"{lane} does not run through the queue: {line.strip()}"
         assert "uv run pytest" not in line, f"{lane} still spells uv run pytest: {line.strip()}"
+
+
+def keeps_the_quarantine_out(recipe: str) -> bool:
+    selections = SELECTION.findall(expanded(recipe))
+    return bool(selections) and all(s.endswith(" and not quarantine") for s in selections)
+
+
+def queues_pytest(recipe: str) -> bool:
+    lines = [line for line in recipe.splitlines() if "pytest" in expanded(line)]
+    return bool(lines) and all(QUEUE_PREFIX in line for line in lines)
+
+
+UI_RECIPE = "\n".join(recipe_of("test-ui"))
+UI_RULE_CASES = [
+    pytest.param(UI_RECIPE, True, True, id="the-recipe-as-written"),
+    pytest.param(
+        UI_RECIPE.replace("$(NOT_QUARANTINE)", ""), False, True, id="drops-the-quarantine-filter"
+    ),
+    pytest.param(
+        UI_RECIPE.replace(QUEUE_PREFIX, "$(PYTEST) "), True, False, id="drops-the-queue-prefix"
+    ),
+]
+
+
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
+@pytest.mark.parametrize(("recipe", "quarantine_out", "queued"), UI_RULE_CASES)
+def test_the_ui_lane_keeps_the_quarantine_out_and_queues_and_each_rule_can_fail(
+    recipe: str, quarantine_out: bool, queued: bool
+) -> None:
+    """react-layer TC-3.1-3: the two lane rules hold for test-ui, and each fails when its edit is undone."""
+    assert keeps_the_quarantine_out(recipe) == quarantine_out, "the quarantine rule"
+    assert queues_pytest(recipe) == queued, "the queue rule"
+
+
+@pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
+def test_the_ui_lane_builds_the_web_project_first_and_check_all_runs_it() -> None:
+    check_all = prerequisites_of("check-all")
+
+    assert "build-web" in prerequisites_of("test-ui"), "test-ui does not build the page it serves"
+    assert "test-ui" in check_all, "check-all does not run the ui lane"
+    assert "and not client and not ui" in "\n".join(recipe_of("test-containers")), (
+        "the container lane would run the browser tests"
+    )
 
 
 @pytest.mark.spec("rp-developer-checks", "The heavy lanes run through the testkit's queue")
@@ -921,6 +966,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
         "style",
         "types",
         "client",
+        "ui",
         "architecture",
         "spec-docs-generation",
         "feature-shard",
@@ -954,8 +1000,12 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
 
 @pytest.mark.parametrize(
     ("job", "command"),
-    [("client", "make test-client"), ("types", "make check-types")],
-    ids=["TC-1.5-1-client", "TC-1.5-2-types"],
+    [
+        ("client", "make test-client"),
+        ("types", "make check-types"),
+        ("ui", "make ui-browsers build-web test-ui"),
+    ],
+    ids=["TC-1.5-1-client", "TC-1.5-2-types", "TC-3.1-3-ui"],
 )
 def test_the_jobs_that_run_node_tools_set_up_node_20_first(job: str, command: str) -> None:
     """typed-ts-client D-7: the client job and the types job set up Node 20 before their target."""

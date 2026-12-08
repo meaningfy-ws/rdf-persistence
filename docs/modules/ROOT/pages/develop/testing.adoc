@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -25,6 +25,15 @@ _What makes a test acceptable here?_
   fakes on a loopback socket (uvicorn in a thread of the test), and the test runs the compiled
   Node tests of `tests/client/run/` against it with `node --test`; the type checks of the client
   (`make typecheck-client`) belong to `make check-types`.
+  The browser tests of the toy's React app in `tests/integration/ui/` form the `ui` lane: they
+  carry the `ui` marker, `make test-containers` leaves them out, and `make test-ui` runs them (CI's
+  `ui` job) on two workers after `make build-web` has built the page into `web/dist/`. Run
+  `make ui-browsers` once to install Chromium; without it the lane fails saying so. Each worker
+  serves the toy with `tests/loopback.py` `serve_on_loopback` (the client lane's server, shared),
+  plus the built page at `/app/` and `/app/assets`, and drives Chromium (headless, 1280 by 720, no
+  retries: a flaky test is quarantined). `assert_accessible(page)` runs axe-core and fails on each
+  `critical` or `serious` violation not listed in `a11y-accepted.json` (`[{rule, selector, issue,
+  date}]`, empty at the start).
 
 *Two pyramids.* There is one for each package. The library's is `tests/unit/`, `tests/feature/`,
 `tests/integration/` and `tests/e2e/`. The generator's is the same four tiers under
