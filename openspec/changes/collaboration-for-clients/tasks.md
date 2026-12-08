@@ -64,7 +64,7 @@ integration tests); the review set and the checker; PR into `develop`.
 
 Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The models ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
+- [x] 1.1 The models ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
   [D-4](design.md#d-4-display-names-one-batch-read-of-the-port)). Layer: model. Own worktree,
   `make generate`. `rp_api_entrypoints.yaml`: `PersonName` (`principal` required, `display_name`
   optional), `AssignablePrincipal` (`is_a: PersonName`, `tenant_roles` multivalued),

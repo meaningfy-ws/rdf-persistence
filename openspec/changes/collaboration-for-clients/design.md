@@ -218,3 +218,8 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   has its own worktree off the stage branch (`.worktrees/cfc1-<task>`), so builders read with Read
   and Grep and edit with Edit on absolute worktree paths (`develop/agents.adoc#serena-worktree`).
   The lead commits each builder's diff in its worktree and merges it into the stage branch.
+- **DD-4 The OpenAPI golden gains the new components with the route, not the model.** The served
+  OpenAPI document holds only the components a mounted route references, so task 1.1 changed
+  `openapi-components.json` and the TypeScript golden only; `AssignablePage` and its parts enter
+  the OpenAPI golden in task 1.4, with `rp-assignable`. Task 1.1's generated `shapes.ttl` diff is
+  ordering plus the three new shapes (graph diff: 0 triples removed, 142 added).
