@@ -335,7 +335,9 @@ The default input carries a `label` (its title) or, for several values, a `field
 the field's help, and its error, wired by `aria-describedby`, with `data-testid="rp-field-<key>"`.
 A single reference is a search box labelled with the field's title; a several-valued one is labelled
 "Search <title>". Typing lists the first ten items of the target class whose label contains the
-text, and a pick shows as its label with a Remove button.
+text, and a pick shows as its label with a Remove button. The search box asks the service only
+after a pause in typing (300 ms) and keeps the suggestions it shows until the next answer
+arrives.
 
 [cols="2,5",options="header"]
 |===

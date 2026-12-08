@@ -379,7 +379,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
-      "sha256": "189dd63851d7655395e750d931782d1a526bc41c6c198d7f5b568e2e8ed268f2"
+      "sha256": "6573696092c80ac52e851dc03a0ec877e197707c1e26d73a19ad22ba14d371e1"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
@@ -1013,7 +1013,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/fields.tsx",
-      "sha256": "34e0a6f19003cc2d8d1039cff5c03c0434637e17723720a7b1763accbeae4815"
+      "sha256": "13b4b68ca20465e403f84203091c672edb1f644c8ad08ea5e3b057d7a5459aed"
     },
     {
       "path": "web/src/domain/generated/rp_react/form.tsx",

@@ -279,6 +279,46 @@ describe("a reference with a registered target", () => {
     await waitFor(() => expect(values().f, "the id").toBe("http://svc.test/books/b2"));
   });
 
+  // #1016: one request after a pause in typing; the suggestions stay while the next request is pending
+  it("typing five letters quickly sends one request and the list stays filled meanwhile", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: 20 });
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((done) => {
+        release = done;
+      });
+      const pause = 300 + 50; // the picker's pause (300 ms), a little over
+      const service = mount([field({ kind: "reference", target: "Book", title: "Sequel" })], {
+        handlers: {
+          "/libraries/t1/books": (async (request: Request) => {
+            const term = new URL(request.url).searchParams.get("label~");
+            if (term === "Dunes!") await gate;
+            return Response.json({ items: [{ id: "http://svc.test/books/b2", label: term }] });
+          }) as unknown as Handler,
+        },
+      });
+      const listed = () => service.seen.filter((r) => new URL(r.url).pathname === "/libraries/t1/books");
+      const termOf = (request: Request) => new URL(request.url).searchParams.get("label~");
+      await user.type(screen.getByLabelText("Sequel"), "Dunes");
+      expect(listed(), "no request while typing").toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(pause);
+      await screen.findByRole("button", { name: "Dunes" });
+      expect(listed().map(termOf), "one request, for the full term").toEqual(["Dunes"]);
+      await user.type(screen.getByLabelText("Sequel"), "!");
+      await vi.advanceTimersByTimeAsync(pause);
+      try {
+        await waitFor(() => expect(listed().map(termOf), "the next request is pending").toEqual(["Dunes", "Dunes!"]));
+        expect(screen.getByRole("button", { name: "Dunes" }), "the old suggestions stay while pending").toBeDefined();
+      } finally {
+        release();
+      }
+      await screen.findByRole("button", { name: "Dunes!" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // DD-6: the chip of a value that was not picked here shows its id; a pick shows its label
   it("several: a chip shows the id until a pick, each pick adds a chip with its label, Remove drops it", async () => {
     const user = userEvent.setup();
