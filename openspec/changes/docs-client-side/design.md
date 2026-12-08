@@ -136,11 +136,97 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   all of them; the stage checker reads T1 against D-2.
 - **DD-3 (stage 1, the lead, task 1.5).** The scenario map holds one row per test id, and T1 is
   one parametrised test serving the requirement's four scenarios, so T1 has one `requirement` row
-  whose evidence names the four scenarios, not four rows (`make check-map` green).
+  whose evidence names the four scenarios, not four rows (`make check-map` green). *Amended in
+  stage 2 (task 2.6):* the map holds several rows per test id (T2 has two), and
+  `make check-map CHANGE=docs-client-side` needs a `scenario` row per ADDED scenario, which the plain
+  `make check-map` of `check-all` does not ask; it failed on T1's four scenarios. The map is
+  generated from the tests' `spec` markers, so T1 now carries one scenario marker per scenario
+  beside its requirement marker, and `make scenario-map` writes the four rows.
 - **DD-4 (stage 1 reconciliation, the lead, P-0004).** The requirement's last sentence is narrowed
   to what D-2 already set and the code does: a failure names its row or page, and a failure about a
   change names the change. Rule 0 names the row (`page <n>`), rule 3 the page and both sections;
   rules 1 and 2 name page and change. The four scenarios, signed off in 0.2, are unchanged.
+- **DD-5 (stage 2, task 2.0, the lead, RISK-3).** Re-read against B7's archived D-2 to D-4
+  (`archive/2026-12-07-typed-ts-client`), its shipped `howto/typescript-client.adoc`, and B10's
+  "What B7 and B11 receive" table. One drift: `rp_client.ts` imports `Problem` from `./rp_service`,
+  so D-4's `tag::typescript` region holds three keys: `typescript`, `toolkit-typescript = true`,
+  `typescript-client = true`, as B7's how-to shows the entry. (Amended after M2: with one entry
+  that writes TypeScript, `rp_service.ts` is written without `toolkit-typescript` too,
+  `steps.py:262`, `extensions/typescript.py:549`; the key is redundant there and kept to match the
+  how-to.) Consequences B7 ships and
+  D-4 did not spell out: `rp_client.ts` is imported by path (`index.ts` does not export it);
+  `createRpClient`'s `token` is a function (`() => import.meta.env.VITE_RP_TOKEN`); relative imports
+  carry the `.js` suffix and `tsconfig.json` uses `moduleResolution` `Bundler` (plus `jsx`
+  `react-jsx` and `src/**/*.tsx` for the React files). No drift: `createRpClient`, `pages`,
+  `orThrow` as D-4 names them; pins `openapi-fetch` 0.17.0, `openapi-typescript` 7.13.0,
+  `typescript` 5.9.3 (`tests/client/package.json`); `rp-openapi <module>:<attribute> --out <file>`,
+  and `app.py` builds over fakes, so `app:app` imports without stores. D-6's rows match B10's table
+  (shapes with form hints, `<root>.roles.yaml`, `workflows/<name>.workflow.yaml`, context and
+  frames, TypeScript types) plus B7's `rp_client.ts` and the OpenAPI document.
+- **DD-6 (stage 2, the lead).** D-4's `node_modules` skip in `check_docs.py` `code_files()` is
+  already on `develop` (`NODE_DIR`, commit `d3ba1c931`, which skips it for the test fixtures).
+  Task 2.1 changes no code there; it adds TC-2.1-6's `examples/x/web/` rows to the existing table of
+  `test_check_docs.py`. Task 2.4 (docs only, no symbol) starts before the stage's reindex slot,
+  since it reads no impact line and shares no file with 2.1 (P-0024).
+- **DD-7 (stage 2, task 2.4, the lead).** D-6's table has one row per file a step of `steps.py`
+  or `rp-openapi` writes, and some are on neither side of AGENTS.md principle 2, which sorts the
+  model's contracts and behaviour: `schema.lock.json` and `rp-manifest.json` (records),
+  `*.mmd` and the generated `.adoc` (documentation). Their Side reads "neither: a record" or
+  "neither: documentation", which the page defines. The OpenAPI document is `contract (code)`:
+  nothing reads it at start-up, and its one reader, `openapi-typescript`, turns it into the path
+  types the compiler reads. The page also has rows D-6 did not list: `openapi-components.json`,
+  `rp_react/` (B11 on `develop`) and the four records and documentation files.
+- **DD-8 (stage 2, task 2.2, the lead).** Task 2.2's Accept says a `Books.tsx` edit "that sends a
+  field the model lacks" fails at `typecheck`. It does not: TypeScript applies no excess-property
+  check to the `body` of `api.POST(...)` through openapi-fetch's generic init type (external
+  behaviour, not our client), so `body: { label, isbn: "x" }` passes. A wrong-typed field fails
+  (`body: { label, authors: "x" }` → `TS2322: Type 'string' is not assignable to type 'string[]'`),
+  as does a missing required one; that is the check accepted. The `web` step therefore catches a
+  field whose type changes or that becomes required, not a field the model drops from a body the
+  example still sends: the tutorial (2.3) claims no more. `howto/typescript-client.adoc` claims
+  only "a body of the wrong type", which holds.
+- **DD-9 (stage 2, task 2.3, the lead).** Three departures from page-list.md's G2 outline,
+  accepted: (1) `VITE_RP_LIBRARY` takes the library's bare id (`LIBRARY_ID=${LIBRARY##*/}`), since
+  `$LIBRARY` is `/libraries/<id>` and `Books.tsx` puts the value into the path parameter `{t}`;
+  (2) the reader runs `npm install`, not `npm ci`, having no lock file (the example's check keeps
+  `npm ci`); (3) `vite.config.ts` is included whole (`tags=**`), since `[tag=proxy]` alone leaves
+  out the React plugin lines the reader needs.
+- **DD-10 (stage 2, the lead, P-0024).** The coordinator's merge queue puts this stage sixth, and
+  P-0050 holds the full gates until the rebase. The L2+L3 review runs on the built stage before the
+  rebase, reading the builders' task-gate results and `evidence/cold-read.md` as the gate report;
+  `make check-all` runs once after the rebase, its report goes into the PR body, and the checker
+  reads it.
+- **DD-11 (stage 2, task 2.6, the lead).** After the rebase onto `develop` (React layer stage 3
+  #1003, B8 #993, FGA #994, the MCP read tools), each page claim was re-checked against the code.
+  G2 held (46 claims); G8 had nine stale claims, fixed in this stage: the typed client and the React
+  layer are shipped, the layer's forms read the shapes, context and workflows through the service's
+  routes, roles and workflows are generated from the schema's `rp_policy` and `rp_workflows`
+  annotations (still not in a W3C form), and four reader cells named the wrong function. G2's
+  "Where next" links the React layer's how-to; the page's rewrite stays with B11 (DEC-5). The
+  post-rebase L2+L3 pass found `develop/testing.adoc` and `develop/index.adoc` silent on the `web`
+  step (two Warnings, fixed). The typed-client fix (W9-1) makes no claim of either page false.
+  After the second rebase onto `a35b9ce68` (#1026, the merged W9-1; #1005), a read-only re-check of
+  the tutorial, the example's `web/src` and G8's client rows against #1026 (the `pages` and
+  `fields` overloads, `offsetPages`, `ApiError.body`, `MemberPage`, optional fields as `T`) found
+  no false claim in 14 items; `make check-all`'s web type check confirms the example. That
+  `check-all` stopped at `check-map`: #1005 added an S4 test marker without its map row, so this
+  stage adds the row (`make scenario-map`).
+- **Stage 2 review after the rebase (L2+L3, one pass): `critical=0 warning=3 suggestion=1`**: the
+  T1 map gap (DD-3's amendment) and the two develop pages, fixed; the Suggestion is W1 below.
+- **Stage 2 review (L2+L3, one pass, before the rebase per DD-10): no Critical; one Warning and
+  six Suggestions under the floor**, not fixed in this stage:
+  - W1: two T2 tests (the missing npm, the copy without `node_modules`) are `scenario` rows of "the
+    client changes under the tutorial" but prove requirement clauses; they would be `requirement`
+    rows.
+  - S6: the `ci` and `gen` failure cases repeat the stderr path and do not assert that later npm
+    commands are skipped.
+  - S7: the case "no web, release mode" repeats "no web, path mode" (the skip is in `run_steps`).
+  - S8: `check_example.py`'s module docstring does not say the `web` step also shows stdout; and
+    `StepError.stderr` now carries stdout too (an L4 naming point).
+  - S9: the tutorial says `toolkit-typescript` "also writes the toolkit's own types", which with one
+    entry holds without the key (DD-5's amendment, G8's row).
+  - S10: the tutorial's final tree leaves out `package-lock.json` and `node_modules/`.
+  - S11: `web/tsconfig.json` `include` leaves `vite.config.ts` untypechecked.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only

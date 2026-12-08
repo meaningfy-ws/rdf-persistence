@@ -89,6 +89,8 @@ def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
         ("tests/fixtures/library/web/node_modules/x.py", False),
         ("tests/fixtures/library/web/node_modules/pkg/index.ts", False),
         ("tests/fixtures/library/web/node_modules/pkg/package.json", False),
+        ("examples/x/web/src/b.ts", True),
+        ("examples/x/web/node_modules/p/a.ts", False),
     ],
 )
 def test_code_files_scans_the_examples_but_not_their_virtualenv(
@@ -1107,6 +1109,26 @@ _OWED_CASES = [
 
 
 @pytest.mark.spec("rp-developer-checks", "A change cannot be archived without the pages it owes")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A change cannot be archived without the pages it owes",
+    "a change archived without its page",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A change cannot be archived without the pages it owes",
+    "a row names no change",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A change cannot be archived without the pages it owes",
+    "a page in the wrong navigation section",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A change cannot be archived without the pages it owes",
+    "a change still in delivery",
+)
 @pytest.mark.parametrize(
     ("register", "nav", "page", "folders", "expected"),
     [case[1:] for case in _OWED_CASES],

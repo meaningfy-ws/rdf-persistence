@@ -79,10 +79,10 @@ the lead ships the ready page alone and the other in a stage 3 ([design.md#error
 "a stage-2 prerequisite late").
 Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead).
 
-- [ ] 2.0 Lead: re-read B7's merged D-3 (`createRpClient`, `pages`, `orThrow`), its pins and
+- [x] 2.0 Lead: re-read B7's merged D-3 (`createRpClient`, `pages`, `orThrow`), its pins and
   `rp-openapi` usage, and B10's merged artefact table; fold any drift into D-4 and D-6 as a
   *Delivery decision* ([RISK-3](design.md#risks--trade-offs)).
-- [ ] 2.1 Runner step `web` and the `node_modules` skip (tooling; [D-4](design.md#d-4)). Files:
+- [x] 2.1 Runner step `web` and the `node_modules` skip (tooling; [D-4](design.md#d-4)). Files:
   `docs/tools/check_example.py`, `tests/unit/tooling/test_check_example.py`,
   `docs/tools/check_docs.py` (`code_files`), `tests/unit/tooling/test_check_docs.py`. Test first: T2.
   Accept: TC table green.
@@ -96,24 +96,24 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   | TC-2.1-5 | git-tag example copied with a `web/node_modules/` | the copy has no `node_modules` |
   | TC-2.1-6 | `examples/x/web/node_modules/p/a.ts` and `examples/x/web/src/b.ts` | `code_files()` holds `b.ts`, not `a.ts` |
 
-- [ ] 2.2 The example (example, CI; [D-4](design.md#d-4)), after 2.1. Files:
+- [x] 2.2 The example (example, CI; [D-4](design.md#d-4)), after 2.1. Files:
   `examples/first-api/pyproject.toml`, `examples/first-api/web/*`, `examples/first-api/.gitignore`,
   `.github/workflows/ci.yaml` (job `example`), `.github/workflows/nightly.yaml` (job
   `example-release`). Test first: `make check-example` red at step `web` (no `web/`). Accept: it
   passes; an edit of `Books.tsx` that sends a field the model lacks fails at `typecheck` (edit
   undone); `git status` shows no generated file; `tutorials/first-api.adoc` part 1 unchanged on the
   built page (its includes name tags that exclude `typescript`).
-- [ ] 2.3 G2 page (docs; [D-5](design.md#d-5)), after 2.2. Files: `tutorials/first-react-app.adoc`,
+- [x] 2.3 G2 page (docs; [D-5](design.md#d-5)), after 2.2. Files: `tutorials/first-react-app.adoc`,
   `nav.adoc` (`Start here`), `questions.adoc`, `tutorials/first-api.adoc` ("Where next").
   Header: `:page-quadrant: tutorial`, `:page-checked:` the delivery date (B15 task 4.6's rule),
   `:description:` one sentence (B16's `llms.txt` reads it on every nav page). Accept: every file
   block is an `include::`; `make check-docs` green (rule 3 holds row 6).
-- [ ] 2.4 G8 page (docs; [D-6](design.md#d-6)). Files: `architecture/generate-and-configure.adoc`,
+- [x] 2.4 G8 page (docs; [D-6](design.md#d-6)). Files: `architecture/generate-and-configure.adoc`,
   `nav.adoc` (`Explanation`), `questions.adoc`. Header: `:page-quadrant: explanation`,
   `:page-checked:`, `:description:`, as in 2.3. Accept: one row per artefact written by a step of
   `rdf_persistence_generation/steps.py` and by `rp-openapi`; each row's last column an xref;
   `make check-docs` green.
-- [ ] 2.5 Lead: M1 and M2 of the `@manual` feature ([D-5](design.md#d-5), [D-6](design.md#d-6))
+- [x] 2.5 Lead: M1 and M2 of the `@manual` feature ([D-5](design.md#d-5), [D-6](design.md#d-6))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs` (main
   checkout or a clone under `temp/`).
 - [ ] 2.6 Lead: scenario-map row for T2; checker and L2+L3 pass against [D-4](design.md#d-4) to
@@ -126,6 +126,9 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   a change on `develop` own a row.
 - [ ] B11 (`react-layer`) registers its pages and plans the update of `tutorials/first-react-app.adoc`,
   because DEC-5 hands that update to it.
+- [ ] AGENTS.md principle 2 still says roles and workflows are "not yet derived from the model";
+  B10 generates them from the schema's annotations (DD-11). The owner decides the wording; AGENTS.md
+  is outside this change's plan.
 - [ ] Rows 1 to 5 move with their pages if their changes rename them in delivery ([D-3](design.md#d-3)).
 - [ ] The leads of `typed-ts-client` (2.4), `mcp-surface` (2.4, 3.4), `generator-boundary` (3.4)
   and `split-the-api-kit` (4.5, 5.5) are told the nav section of their row (page-list.md rows 1 to

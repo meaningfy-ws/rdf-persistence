@@ -10,7 +10,7 @@ This page lists the options, the exit codes and the fragment format of `rp-gener
 [#keys]
 == The keys of a `[tool.rp-generate]` entry
 
-An entry is one table of `[[tool.rp-generate]]` in `pyproject.toml`; the table lists its keys, in the order the model declares them, with the command-line flag that overrides each, if any.
+An entry is one table of `\[[tool.rp-generate]]` in `pyproject.toml`; the table lists its keys, in the order the model declares them, with the command-line flag that overrides each, if any.
 
 include::partial$reference/rp-generate-keys.adoc[]
 

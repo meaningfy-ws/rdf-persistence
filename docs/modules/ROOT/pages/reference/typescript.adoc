@@ -94,7 +94,7 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 [#key]
 == The `typescript-client` key
 
-A boolean on a `[[tool.rp-generate]]` entry; absent is false. It has no command-line flag. When
+A boolean on a `\[[tool.rp-generate]]` entry; absent is false. It has no command-line flag. When
 true, the TypeScript step writes `rp_client.ts` into the entry's `typescript` folder. The
 configuration reader refuses, before any step runs:
 
@@ -109,7 +109,7 @@ xref:howto/typescript-client.adoc#pipeline[the how-to].
 [#react]
 == rp_react/ and the `react-layer` key
 
-`react-layer` is a boolean on a `[[tool.rp-generate]]` entry; absent is false, and it has no
+`react-layer` is a boolean on a `\[[tool.rp-generate]]` entry; absent is false, and it has no
 command-line flag. When true, the TypeScript step also writes the folder `rp_react/` into the
 entry's `typescript` folder: the React layer, copied from the generator's templates
 (`rdf_persistence_generation/templates/typescript/rp_react/`) with one header line added to each

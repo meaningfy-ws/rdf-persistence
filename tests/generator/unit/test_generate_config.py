@@ -494,6 +494,9 @@ BEFORE_THE_KEY = {
         {
             "schema_file": "models/library.yaml",
             "package": "library.domain.generated",
+            "typescript": "web/src/generated",
+            "toolkit_typescript": True,
+            "typescript_client": True,  # docs-client-side D-4: the first React page uses the typed client
             "migrations": "migrations",
         },
     ],

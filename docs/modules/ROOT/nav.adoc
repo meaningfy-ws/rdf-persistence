@@ -3,6 +3,7 @@
 
 .Start here
 * xref:tutorials/first-api.adoc[Your first API]
+* xref:tutorials/first-react-app.adoc[Your first React page]
 * xref:tutorials/toy-service.adoc[From a UML model to a running service: the EA-first path]
 
 .How-to: build an application
@@ -78,6 +79,7 @@
 * xref:architecture/data-flows.adoc[Where data lives]
 * xref:architecture/commits.adoc[Commits and conflicts]
 * xref:architecture/generation.adoc[Model to code]
+* xref:architecture/generate-and-configure.adoc[Generate contracts, configure behaviour]
 * xref:architecture/api.adoc[A lightweight API]
 * xref:architecture/access-control.adoc[Access control and identity]
 * xref:requirements/use-cases.adoc[Use cases]

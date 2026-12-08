@@ -166,7 +166,11 @@ xref:tutorials/toy-service.adoc[From a UML model to a running service] as a read
 `examples/toy-library/` from its lock, generates the code, runs `try_it.py` and compares its output
 with `try_it.expected`, then signs a token with `sign_token.py` and has the service accept it. `make
 check-all` runs it, and CI runs it as the job "example" on every pull request. It then runs the
-`examples/first-api/` example the same way, against this checkout. `make check-example-release` runs
+`examples/first-api/` example the same way, against this checkout. For an example that holds
+`web/package.json` (today only `examples/first-api/`), its step `web` then runs `npm ci`,
+`npm run gen` and `npm run typecheck` in `web/`, so `npm` must be on the PATH (without it the check stops
+with `check-example: web: npm not found`); the CI jobs "example" and "example-release" set up
+Node 22. `make check-example-release` runs
 `examples/first-api/` against the release it pins, fetched from GitHub; it needs the network, so only the
 nightly workflow runs it, as the job "example-release".
 

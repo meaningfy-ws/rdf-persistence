@@ -231,6 +231,9 @@ jobs:
         with:
           enable-cache: true
           cache-suffix: example-release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: make check-example-release
 
   # The generator's own pyramid (tests/generator), measured against rdf_persistence_generation

@@ -51,7 +51,7 @@ Each step is rerun when its input changes.
 
 === Step 1: write the types and the client
 
-`rp-generate` reads one or more _entries_ from your `pyproject.toml`: each `[[tool.rp-generate]]`
+`rp-generate` reads one or more _entries_ from your `pyproject.toml`: each `\[[tool.rp-generate]]`
 table is one run over one schema, with the folders it writes. To get the client, the entry that
 writes the TypeScript carries two more keys:
 

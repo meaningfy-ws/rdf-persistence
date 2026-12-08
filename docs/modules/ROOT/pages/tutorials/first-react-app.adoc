@@ -1,0 +1,200 @@
+= Your first React page
+:description: A tutorial: generate the TypeScript client for the first API, type its calls, and build a React page that lists the books of one library and adds one.
+:page-quadrant: tutorial
+:page-checked: 2026-12-08
+
+In this tutorial you put a web page in front of the service of xref:tutorials/first-api.adoc[Your first API]. You generate a typed TypeScript client from the same model, make a React project around it, and open a page in the browser that lists the books of one library and adds a new one. A type check tells you when a call no longer fits the service. It takes about twenty minutes.
+
+The code on this page is the `web/` folder of the example `examples/first-api/` of the toolkit's repository, which runs on every change to the toolkit, including the type check of step 5, so the page and the code move together.
+
+[#before]
+== Before you start
+
+* The `first-api/` project of xref:tutorials/first-api.adoc#generate[Your first API], parts 1 and 2: its model, its generated Python code, `app.py` and `sign_token.py`. The service runs on port 8000.
+* Node 22 or later, and npm. Check with `node --version`.
+
+The project grows a `web/` folder. At the end it holds:
+
+----
+first-api/                      <- the project from the first tutorial; run steps 0 and 1 here
+├── pyproject.toml              <- gains the TypeScript keys (step 1)
+└── web/                        <- the React project; run steps 2 to 6 here
+    ├── package.json            <- (step 2)
+    ├── tsconfig.json           <- (step 2)
+    ├── vite.config.ts          <- (step 2)
+    ├── index.html              <- (step 2)
+    ├── openapi.json            <- written by npm run gen (step 3); never edit it
+    └── src/
+        ├── main.tsx            <- (step 2)
+        ├── api.ts              <- (step 4)
+        ├── Books.tsx           <- (step 5)
+        ├── generated/          <- written by rp-generate (step 1); never edit it
+        └── api/paths.ts        <- written by npm run gen (step 3); never edit it
+----
+
+[#library]
+== 0. A library to show
+
+Start the service as in xref:tutorials/first-api.adoc#run[step 6 of the first tutorial] (`uv run python app.py` in `first-api/`) and leave it running. It keeps its data in memory, so a fresh start is empty. If you still have the service running from the first tutorial, it holds the library and the book you made there; those stay in that library, not in the new one below, so the page's list starts empty either way and you need not restart the service. The page needs a library to show, and you make one now.
+
+Open a second terminal in `first-api/`. Do the token and the library of the first tutorial's xref:tutorials/first-api.adoc#run[step 6], from the line `ADA=$(uv run python sign_token.py ada)` to `echo $LIBRARY`. Ada's token carries only the `founder` role, which the service needs to create a library. As the creator, Ada then holds `librarian` on the new library, which may `read`, `modify`, `delete` and `administer` it: enough to list and add books. Keep the same terminal: you use `$ADA` and `$LIBRARY` again in step 6.
+
+`$LIBRARY` reads `/libraries/` and a UUID. The client takes the UUID alone, so cut it out:
+
+[source,shell]
+----
+LIBRARY_ID=${LIBRARY##*/}
+echo $LIBRARY_ID
+----
+
+If you restart the service, its data is gone: make a new library and a new `$LIBRARY_ID`.
+
+[#generate]
+== 1. Generate the TypeScript and the client
+
+The `[tool.rp-generate]` table of `pyproject.toml` says where the generated code goes. Add three keys to it:
+
+[source,toml]
+----
+include::example$first-api/pyproject.toml[tag=typescript]
+----
+
+* `typescript` is the folder that receives the TypeScript types of the model.
+* `toolkit-typescript` also writes the toolkit's own types, such as `Problem`, which the client imports.
+* `typescript-client` also writes `rp_client.ts`, the typed client, beside the types.
+
+In `first-api/`, run it again:
+
+[source,shell]
+----
+uv run rp-generate
+----
+
+It prints `rp-generate: generated 1 target(s), no problems` and fills `web/src/generated/`, creating the folder. You never edit what it writes: change the model and run it again.
+
+[#project]
+== 2. Create the web project
+
+Make the folder `first-api/web/` and write its files. First `web/package.json`: the dependencies (React, the client's `openapi-fetch`, and Vite and TypeScript to build and check) and three scripts, `gen` (step 3), `typecheck` (step 5) and `dev` (step 6).
+
+[source,json]
+----
+include::example$first-api/web/package.json[]
+----
+
+`web/tsconfig.json` makes the compiler strict, so that it refuses a missing parameter or a body of the wrong type, and lets it read the React syntax and Vite's variables:
+
+[source,json]
+----
+include::example$first-api/web/tsconfig.json[]
+----
+
+`web/vite.config.ts` configures Vite, the development server. Its `proxy` section sends every request the page makes to `/api` on to the service on port 8000, with the `/api` prefix removed, so that the browser talks to one address and needs no cross-origin set-up:
+
+[source,typescript]
+----
+include::example$first-api/web/vite.config.ts[tags=**]
+----
+
+`web/index.html` is the page's only HTML; it loads `src/main.tsx`:
+
+[source,html]
+----
+include::example$first-api/web/index.html[]
+----
+
+Make the folder `web/src/` and write `web/src/main.tsx`, which puts the `Books` component of step 5 on the page:
+
+[source,typescript]
+----
+include::example$first-api/web/src/main.tsx[]
+----
+
+Then install the packages, in `web/`:
+
+[source,shell]
+----
+cd web
+npm install
+----
+
+[#types]
+== 3. Type the API
+
+The client checks every call against the service's OpenAPI document, so the document goes through two tools: the toolkit dumps the one the service serves, and `openapi-typescript` turns it into a `paths` type. The `gen` script of `package.json` runs both: it writes `web/openapi.json` and `web/src/api/paths.ts`. These are steps 2 and 3 of xref:howto/typescript-client.adoc#pipeline[Generate the client in three steps]; that page tells why each is rerun.
+
+In `web/`, run:
+
+[source,shell]
+----
+npm run gen
+----
+
+Run it again whenever the model changes, after `uv run rp-generate`.
+
+[#client]
+== 4. Make the client
+
+`web/src/api.ts` builds the one client the page uses. It is typed by the `paths` of step 3. Its `baseUrl` is the `/api` the proxy of step 2 forwards, and `token` gives the bearer token, which the page reads from the `VITE_RP_TOKEN` variable:
+
+[source,typescript]
+----
+include::example$first-api/web/src/api.ts[]
+----
+
+A real application gets the token from its identity provider; here it is Ada's, which step 6 hands over. What the client does with it is in xref:howto/typescript-client.adoc#client[Make the client].
+
+[#books]
+== 5. List and add books
+
+`web/src/Books.tsx` holds the page. Its first function lists the labels of the library's books. `pages` calls the listing and follows its cursor until the last page, so you never count pages yourself; each call names the route as the service serves it, `/libraries/{t}/books`, and `t` is the library's id from step 0:
+
+[source,typescript]
+----
+include::example$first-api/web/src/Books.tsx[tag=list]
+----
+
+The second adds a book by its label. `orThrow` turns a refusal of the service into an error, which the page does not hide:
+
+[source,typescript]
+----
+include::example$first-api/web/src/Books.tsx[tag=create]
+----
+
+The rest of the file is React: a `Books` component that calls the first function when it appears, shows the labels, and calls the second from a form. The file whole:
+
+[source,typescript]
+----
+include::example$first-api/web/src/Books.tsx[tags=**]
+----
+
+Check it, in `web/`:
+
+[source,shell]
+----
+npm run typecheck
+----
+
+npm prints its `> typecheck` and `> tsc --noEmit` header, then `tsc` reports no error and the command exits 0. The compiler read your calls against the service's own document: a path the service does not serve, a parameter or body field of the wrong type, and a required field left out are compile errors, not failures you meet in the browser. It does not catch a field that the service does not know, sent in addition: that one the service itself refuses or ignores.
+
+[#run]
+== 6. Run it
+
+In the second terminal, in `web/`, start Vite with Ada's token and the library's id. Vite reads the two `VITE_` variables when it starts:
+
+[source,shell]
+----
+VITE_RP_TOKEN=$ADA VITE_RP_LIBRARY=$LIBRARY_ID npm run dev
+----
+
+It prints a local address, usually `http://localhost:5173/`. Open it in a browser. The page shows an empty list, a `Title` box and an `Add` button. Type a title, for example `Dune`, and press `Add`: the title appears in the list. Reload the page: it is still listed, because the service kept it. Stop Vite with Ctrl+C when you are done, and the service in its terminal.
+
+If the list stays empty after you add a book, open the browser's developer tools: a `401` means the token is missing or expired (tokens last an hour: sign a new one), and a `404` means the library id is not one of this run of the service.
+
+[#next]
+== Where next
+
+* xref:howto/react-layer.adoc[Build a React application on the layer] lets the generated React layer draw the lists, details and forms of every served class, instead of writing each page by hand.
+* xref:howto/typescript-client.adoc[Call the service from TypeScript] shows the other calls a front end makes: read and replace a book, handle a refusal, upload a file.
+* xref:reference/typescript.adoc[The generated TypeScript] lists what the generator writes and what the client exports.
+* xref:architecture/generate-and-configure.adoc[Generate contracts, configure behaviour] explains why the types are generated code and the routes and rules are data the service reads at start-up.

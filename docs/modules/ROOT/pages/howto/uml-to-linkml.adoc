@@ -164,7 +164,7 @@ schemas, a value model for example; without it, that target generates a second c
 converted classes. With it, the converter writes a `python_package` annotation on every module and
 on the root, and the other target imports the classes from that package
 (xref:architecture/generation.adoc#value-modules[Value modules]). Copy the value from the
-`package` of the `[[tool.rp-generate]]` entry in `pyproject.toml` that generates these schemas: a
+`package` of the `\[[tool.rp-generate]]` entry in `pyproject.toml` that generates these schemas: a
 different value makes `rp-generate` fail its import check, naming the module that cannot be
 imported. A value that is not a dotted Python name stops the converter with exit 2 (step 2).
 

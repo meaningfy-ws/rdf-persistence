@@ -165,4 +165,7 @@ jobs:
         with:
           enable-cache: true
           cache-suffix: example
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: make check-example
