@@ -1,6 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Control, FieldErrors, FieldValues, Resolver, UseFormReturn } from "react-hook-form";
@@ -174,15 +174,25 @@ export function useResourceForm(className: string, id?: string): ResourceFormSta
   const inputs = useMemo(() => fields.filter(editable), [fields]);
   const patterns = useMemo(() => new Map(inputs.map((field) => [field.key, compilePattern(field)])), [inputs]);
   const resolver = useMemo(() => resolverFor(inputs, patterns), [inputs, patterns]);
-  const baseline = useMemo(() => baselineOf(fields, resource.body), [fields, resource.body]);
+  // The body and version the form opened with (DD-12 C): a refetch, as a live event causes, does not replace them;
+  // only the first read, a Reload or a save does (the epoch moves).
+  const opened = useRef<{ key: string; body: Json; version: string } | undefined>(undefined);
+  const key = `${id ?? ""}:${epoch}`;
+  if (resource.body !== undefined && opened.current?.key !== key) {
+    opened.current = { key, body: resource.body, version: resource.version ?? "" };
+  }
+  const read = opened.current?.key === key ? opened.current : undefined;
+  const baseline = useMemo(() => baselineOf(fields, read?.body), [fields, read?.body]);
   const form = useForm<FieldValues>({ resolver, defaultValues: baseline });
   const { reset } = form;
   useEffect(() => reset(baseline), [reset, baseline, epoch]);
 
   const send = async (values: Json): Promise<Saved> => {
     if (id === undefined) return { created: await create.mutateAsync(createdBody(fields, values)) };
-    const body = editedBody(resource.body ?? {}, fields, values, baseline);
-    return { saved: await replace.mutateAsync({ id, body, version: resource.version ?? "" }) };
+    const body = editedBody(read?.body ?? {}, fields, values, baseline);
+    const version = await replace.mutateAsync({ id, body, version: read?.version ?? "" });
+    setEpoch((n) => n + 1); // the saved member is read again (the write invalidated it): the form opens on it
+    return { saved: version };
   };
   const submit = async (event?: FormEvent): Promise<Saved | undefined> => {
     let saved: Saved | undefined;

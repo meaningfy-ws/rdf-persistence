@@ -1,6 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ApiError } from "../rp_client";
 import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
@@ -51,18 +51,39 @@ const whenOf = (time: string | undefined): string => {
   return Number.isNaN(date.getTime()) ? time : date.toLocaleString();
 };
 
-function History({ className, id }: PanelProps) {
+/** The moves so far; `texts` holds the comments of the thread by IRI (a stored move names its comment, it has no text). */
+function HistoryList({ className, id, texts }: PanelProps & { texts: Map<string, string> }) {
   const history = useSubList(className, "transitions", id, HISTORY_LIMIT);
   if (history.status === "error") return <p role="alert">{history.problem?.title ?? SILENT}</p>;
   return (
     <ol aria-label="History">
-      {history.items.map((move, index) => (
-        <li key={index}>
-          <span>{`${lastSegment(move.from_state_iri)} → ${move.to_state ?? lastSegment(move.to_state_iri)}, ${whenOf(move.ended_at_time)}`}</span>
-          {move.body_value !== undefined && move.body_value !== "" && <p>{move.body_value}</p>}
-        </li>
-      ))}
+      {history.items.map((move, index) => {
+        const text = move.transition_comment === undefined ? undefined : texts.get(move.transition_comment);
+        return (
+          <li key={index}>
+            <span>{`${lastSegment(move.from_state_iri)} → ${move.to_state ?? lastSegment(move.to_state_iri)}, ${whenOf(move.ended_at_time)}`}</span>
+            {text !== undefined && text !== "" && <p>{text}</p>}
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+const NO_TEXTS = new Map<string, string>();
+
+/** The history, with each move's comment read from the aggregate's thread, as that read shares the Discussion's. */
+function HistoryWithThread({ className, id }: PanelProps) {
+  const thread = useSubList(className, "comments", id, THREAD_LIMIT);
+  const texts = useMemo(() => new Map(thread.items.map((comment) => [comment.id, comment.body_value])), [thread.items]);
+  return <HistoryList className={className} id={id} texts={texts} />;
+}
+
+function History({ className, id }: PanelProps) {
+  return useHasRoute(className, "comments") ? (
+    <HistoryWithThread className={className} id={id} />
+  ) : (
+    <HistoryList className={className} id={id} texts={NO_TEXTS} />
   );
 }
 
@@ -109,14 +130,13 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
         const required = edge.comment_required === true;
         return (
           <div key={edge.to_state}>
-            {required && (
-              <textarea
-                aria-label={`Comment for ${edge.to_state}`}
-                required
-                value={text}
-                onChange={(event) => setComments({ ...comments, [edge.to_state]: event.target.value })}
-              />
-            )}
+            <textarea
+              aria-label={`Comment for ${edge.to_state}`}
+              required={required}
+              value={text}
+              onChange={(event) => setComments({ ...comments, [edge.to_state]: event.target.value })}
+            />
+
             <button type="button" disabled={move.isPending || (required && text.trim() === "")} onClick={() => void send(edge)}>
               {`Move to ${edge.to_state}`}
             </button>

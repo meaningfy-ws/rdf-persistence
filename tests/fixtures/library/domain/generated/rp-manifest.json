@@ -379,7 +379,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
-      "sha256": "27c8ae2c1b6c6da8fe7d937bd36efdebf4b48c4febdd91f3dd7729bcc0e4378c"
+      "sha256": "ea2882f1965d7e14ba3e6e2aa101c785be186bae30df1763ff55fa7bfb622e1f"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
@@ -403,7 +403,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "8f3c3a545455f7c455ce1a39659da4c8914fa8c6c5dc6acaf9bc7c9dc07e6bea"
+      "sha256": "892e646a89c37a4fe1c20c173ebdc86777392a44246b6dcaeeaeeb09bf990624"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
@@ -1013,7 +1013,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/form.tsx",
-      "sha256": "b6399b06b1f9a4eebac25f0ce653d4c1dde2fec3d93ce4b40ef5623c17c259b4"
+      "sha256": "eeacd8cb2101343e2eb5574437c0041a87b31259cc7a46d4ec6494a77454e34d"
     },
     {
       "path": "web/src/domain/generated/rp_react/hooks.ts",
@@ -1037,7 +1037,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/panels.tsx",
-      "sha256": "698afa6e0686b2ab37caef51dc44f9dab233fd329291e180df2d4b68e4e834c4"
+      "sha256": "f8fa83183e95208a88997fc57982316574330047087e7a1daf0a0a1d03d97818"
     },
     {
       "path": "web/src/domain/generated/rp_react/provider.tsx",
