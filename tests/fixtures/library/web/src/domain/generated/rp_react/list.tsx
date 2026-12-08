@@ -5,9 +5,13 @@ import type { KeyboardEvent } from "react";
 import { useForm } from "react-hook-form";
 import type { Control, FieldValues } from "react-hook-form";
 
+import { useBehaviour } from "./behaviour";
+import { asText, referenceId } from "./common";
 import { FieldInput } from "./fields";
-import { itemId, useBehaviour, useRegistered, useResourceList } from "./resources";
-import type { Item } from "./resources";
+import { useResourceList } from "./hooks";
+import type { Item } from "./hooks";
+import { useRegistered } from "./layer";
+import { itemId } from "./routes";
 import type { Field, FieldKind } from "./shapes";
 
 // The list (react-layer D-7): a class's items a page at a time, by cursor; filtered by the listing's own
@@ -54,20 +58,6 @@ export function listStateFromSearch(search: string): ListState {
     else if (name === CURSOR) state.cursors.push(value);
   }
   return state;
-}
-
-export const asText = (value: unknown): string => {
-  if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.map(asText).join(", ");
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
-};
-
-/** The id a reference value names: the last segment of its IRI or address; none when it is empty. */
-export function referenceId(value: unknown): string | undefined {
-  const raw = typeof value === "object" && value !== null ? (value as { "@id"?: unknown })["@id"] : value;
-  if (typeof raw !== "string" || raw === "") return undefined;
-  const id = itemId({ id: raw });
-  return id === "" ? undefined : id;
 }
 
 function defaultColumns(fields: Field[]): Field[] {

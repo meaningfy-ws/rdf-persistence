@@ -77,8 +77,8 @@ SPEC_SCENARIOS = {
 scenarios("core_enforcement.feature")
 
 MIA = "mia"
-REVIEWER = RoleDefinition(
-    role="reviewer", level=RoleLevel.TENANT, actions=[Action.READ, Action.ANNOTATE]
+COMMENTER = RoleDefinition(  # not the toy's assignee-bound reviewer: it holds for the whole library
+    role="commenter", level=RoleLevel.TENANT, actions=[Action.READ, Action.ANNOTATE]
 )
 NAME = r'"(?P<{}>[^"]+)"'
 
@@ -226,9 +226,9 @@ def _comment(world: World, comment: str, book: str) -> None:
 
 @given("Mia may read and comment in the library")
 def _mia(world: World) -> None:
-    use_roles(world.scene, [*load_role_definitions(ROLES), REVIEWER])
-    reviewer = Grant(assignee=principal_of(MIA), target=world.scene.tenant_iri, role="reviewer")
-    world.run(world.reshape(reviewer))
+    use_roles(world.scene, [*load_role_definitions(ROLES), COMMENTER])
+    commenter = Grant(assignee=principal_of(MIA), target=world.scene.tenant_iri, role="commenter")
+    world.run(world.reshape(commenter))
 
 
 # --- when ----------------------------------------------------------------------------------------

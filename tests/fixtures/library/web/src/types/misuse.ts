@@ -1,5 +1,5 @@
 import type { paths } from "../api/paths";
-import { defineResources } from "../domain/generated/rp_react/resources";
+import { defineResources } from "../domain/generated/rp_react/index";
 
 // TC-2.1-7: a path the served document does not have is refused at compile time. `make typecheck-web`
 // passes only while the directive below is needed; removing it makes the compiler fail on this line.

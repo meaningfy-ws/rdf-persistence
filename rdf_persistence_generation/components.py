@@ -35,6 +35,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_bookkeeping,
     is_internal,
     is_lang_range,
+    is_toolkit_written,
     json_name,
     write_form,
     write_set,
@@ -62,12 +63,32 @@ def _hidden_properties(view: SchemaView, class_name: str) -> set[str]:
     """The JSON names of the slots of a class that the API never shows.
 
     A bookkeeping slot stays shown when the class's model requires it (``PrefixEntry.version``,
-    which the service answers with); an ``internal`` slot is never shown.
+    which the service answers with), or when the toolkit writes the class (``rp_writes: toolkit``):
+    it answers such a root as the model, tracking included (react-layer DD-13; see
+    ``_shown_tracking``). An ``internal`` slot is never shown.
     """
+    shown_tracking = _shown_tracking(view, class_name)
     return {
         json_name(slot)
         for slot in view.class_induced_slots(class_name)
-        if (is_bookkeeping(slot) and not slot.required) or is_internal(slot)
+        if (is_bookkeeping(slot) and not slot.required and json_name(slot) not in shown_tracking)
+        or is_internal(slot)
+    }
+
+
+def _shown_tracking(view: SchemaView, class_name: str) -> set[str]:
+    """The JSON names of the optional bookkeeping slots a class's answer carries: those of a toolkit-written root.
+
+    A document's answer is framed from the stored triples, which leave the tracking out; a root the
+    toolkit writes is answered as its model, with the tracking it was read with. They are read-only
+    and never required.
+    """
+    if not is_toolkit_written(view.get_class(class_name)):
+        return set()
+    return {
+        json_name(slot)
+        for slot in view.class_induced_slots(class_name)
+        if is_bookkeeping(slot) and not slot.required and not is_internal(slot)
     }
 
 
@@ -149,14 +170,14 @@ def _shown_properties(
     view: SchemaView, name: str, definition: JsonSchema, hidden: set[str]
 ) -> dict[str, JsonSchema]:
     """The properties the API shows, but the ``hidden`` ones: strings where a read gives text, the identifier read-only."""
-    identifiers = _identifier_properties(view, name)
+    read_only = _identifier_properties(view, name) | _shown_tracking(view, name)
     rewrites = _rewrites(view, name)
     shown = {}
     for prop, body in definition["properties"].items():
         if prop in hidden:
             continue
         body = _rewritten(body, rewrites[prop]) if prop in rewrites else body
-        shown[prop] = {**body, "readOnly": True} if prop in identifiers else body
+        shown[prop] = {**body, "readOnly": True} if prop in read_only else body
     return shown
 
 

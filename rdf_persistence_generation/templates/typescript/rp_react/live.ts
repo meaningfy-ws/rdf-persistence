@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createParser } from "eventsource-parser";
 import { useEffect, useRef, useState } from "react";
 
-import { useEventsTarget } from "./resources";
+import { useEventsTarget } from "./hooks";
 
 // The live refresh (react-layer D-9): the tenant's event stream, read with `fetch` because `EventSource` cannot
 // send the token header. Each event invalidates the layer's queries; one retry after a failure, then offline.
@@ -41,7 +41,11 @@ export function useLiveRefresh(): LiveStatus {
 
     const refresh = () => {
       clearTimeout(debounce);
-      debounce = setTimeout(() => void queries.invalidateQueries({ queryKey: ["rp"] }), DEBOUNCE_MS);
+      // The behaviour files are static: an event does not reread them (a failed read would close an open form).
+      debounce = setTimeout(
+        () => void queries.invalidateQueries({ queryKey: ["rp"], predicate: (query) => query.queryKey[1] !== "behaviour" }),
+        DEBOUNCE_MS,
+      );
     };
 
     const failed = () => {

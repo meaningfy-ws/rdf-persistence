@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { Discussion, Transitions } from "../domain/generated/rp_react/panels";
-import { RpLayerProvider, defineResources, useBehaviour } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources, useBehaviour } from "../domain/generated/rp_react/index";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
@@ -117,7 +117,7 @@ function mount(handlers: Record<string, Handler>, options: { served?: boolean; f
 
 const HISTORY = {
   transitions: [
-    { from_state_iri: `${WORKFLOW}/draft`, to_state: "in_review", ended_at_time: "2026-12-01T10:00:00Z", body_value: "Ready for you" },
+    { from_state_iri: `${WORKFLOW}/draft`, to_state: "in_review", ended_at_time: "2026-12-01T10:00:00Z" },
     { from_state_iri: `${WORKFLOW}/in_review`, to_state: "draft", ended_at_time: "2026-12-02T10:00:00Z" },
   ],
 };
@@ -151,6 +151,16 @@ describe("the moves", () => {
     expect(screen.getAllByRole("textbox", { name: "Comment for draft" }), "the comment is asked before the move").toHaveLength(1);
     expect((screen.getByRole("button", { name: "Move to draft" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Move to accepted" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  // DD-12 A: the service serves the state as an IRI, a fragment IRI or a CURIE
+  it.each([
+    ["an IRI", `${WORKFLOW}/in_review`],
+    ["a fragment IRI", "https://x.test/workflows/review#in_review"],
+    ["a CURIE", "review:in_review"],
+  ])("reads the state of the book served as %s", async (_form, status) => {
+    mount({ [`GET ${BOOK_PATH}`]: read("reviewer", { label: "Dune", workflow_status: status }), ...quiet });
+    expect(await screen.findByRole("button", { name: "Move to accepted" })).toBeTruthy();
   });
 
   // TC-2.6-2
@@ -189,6 +199,23 @@ describe("the moves", () => {
     expect(of("POST", `${BOOK_PATH}/transitions`)[0]?.body).toEqual({ target_state: "draft", comment: "Needs work" });
   });
 
+  // DD-12 E: every move offers a comment, required only on a `comment_required` edge
+  it.each([
+    ["typed", "fine", { target_state: "accepted", comment: "fine" }],
+    ["left empty", "", { target_state: "accepted" }],
+  ])("sends the optional comment of a move when it is %s", async (_name, typed, expected) => {
+    const { of } = mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`POST ${BOOK_PATH}/transitions`]: () => Response.json(IN_REVIEW, { headers: { ETag: '"v4"' } }),
+      ...quiet,
+    });
+    const box = await screen.findByRole("textbox", { name: "Comment for accepted" });
+    if (typed !== "") await userEvent.type(box, typed);
+    await userEvent.click(screen.getByRole("button", { name: "Move to accepted" }));
+    await waitFor(() => expect(of("POST", `${BOOK_PATH}/transitions`)).toHaveLength(1));
+    expect(of("POST", `${BOOK_PATH}/transitions`)[0]?.body).toEqual(expected);
+  });
+
   it("tells of a change since the book was read, and Reload reads it again", async () => {
     const { of } = mount({
       [`GET ${BOOK_PATH}`]: read("reviewer"),
@@ -217,12 +244,54 @@ describe("the moves", () => {
 });
 
 describe("the history", () => {
-  it("lists the moves oldest first with their comment, asking for twenty", async () => {
+  it("lists the moves oldest first, asking for twenty", async () => {
     const { of } = mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet, [`GET ${BOOK_PATH}/transitions`]: () => Response.json(HISTORY) });
     const rows = await screen.findAllByText(/→/);
     expect(rows.map((row) => row.textContent)).toEqual([expect.stringMatching(/^draft → in_review, /), expect.stringMatching(/^in_review → draft, /)]);
-    expect(screen.getByText("Ready for you")).toBeTruthy();
     expect(of("GET", `${BOOK_PATH}/transitions`)[0]?.search.get("limit")).toBe("20");
+  });
+
+  // DD-12 D: a stored move names its comment by IRI; the text is in the thread
+  it("shows the comment of a move by finding transition_comment in the thread", async () => {
+    const moves = {
+      transitions: [
+        { ...HISTORY.transitions[0], body_value: undefined, transition_comment: "https://x.test/c/10" },
+        { ...HISTORY.transitions[1], transition_comment: "https://x.test/c/11" },
+      ],
+    };
+    const thread = {
+      comments: [
+        { id: "https://x.test/c/10", body_value: "please review" },
+        { id: "https://x.test/c/11", body_value: "fine" },
+      ],
+    };
+    mount({
+      [`GET ${BOOK_PATH}`]: read("reviewer"),
+      [`GET ${BOOK_PATH}/transitions`]: () => Response.json(moves),
+      [`GET ${BOOK_PATH}/comments`]: () => Response.json(thread),
+    });
+    const history = await screen.findByRole("list", { name: "History" });
+    expect(await within(history).findByText("please review")).toBeTruthy();
+    expect(within(history).getByText("fine")).toBeTruthy();
+  });
+
+  it("shows the moves without text, and asks for no thread, for a class with no comments route", async () => {
+    const withoutComments = defineResources<paths>({
+      Book: {
+        collection: "/libraries/{t}/books",
+        member: "/libraries/{t}/books/{aggregate_id}",
+        transitions: "/libraries/{t}/books/{aggregate_id}/transitions",
+      },
+    });
+    const moves = { transitions: [{ ...HISTORY.transitions[1], transition_comment: "https://x.test/c/11" }] };
+    const { of } = mount(
+      { [`GET ${BOOK_PATH}`]: read("reviewer"), [`GET ${BOOK_PATH}/transitions`]: () => Response.json(moves) },
+      { resources: withoutComments },
+    );
+    const history = await screen.findByRole("list", { name: "History" });
+    expect((await within(history).findAllByText(/→/)).length).toBe(1);
+    expect(history.querySelectorAll("p"), "no text").toHaveLength(0);
+    expect(of("GET", `${BOOK_PATH}/comments`), "no thread request").toHaveLength(0);
   });
 
   // TC-2.6-8, the panel half

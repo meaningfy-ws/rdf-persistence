@@ -104,7 +104,9 @@ async def world(
 ) -> AsyncIterator[World]:
     rules = AccessRules(
         [
-            *load_role_definitions(ROLES),
+            *(
+                r for r in load_role_definitions(ROLES) if r.role != "reviewer"
+            ),  # the toy's is assignee-bound
             RoleDefinition(role="reviewer", level=RoleLevel.TENANT, actions=[Action.ANNOTATE]),
         ]
     )

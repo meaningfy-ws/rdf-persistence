@@ -14,8 +14,11 @@ workflow_transitions:
   to_state: accepted
   transition_roles:
   - librarian
+  - reviewer
 - from_state: in_review
   to_state: draft
   transition_roles:
   - librarian
+  - reviewer
   comment_required: true
+assignable: true

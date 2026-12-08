@@ -132,6 +132,8 @@ def test_the_react_key_needs_the_client_key(
     ) == str(error.value), "the refusal names the entry and the project"
 
 
+@pytest.mark.spec(*LAYER_SPEC, confidence="medium")
+@pytest.mark.spec("rp-react-layer", "Adoption is opt-in", "a consumer that does not ask")
 def test_without_the_key_no_layer_and_no_other_file_changes(tmp_path: Path) -> None:  # TC-1.2-3, -6
     with_key = _staged(tmp_path / "with", react=True)
     without = _staged(tmp_path / "without", react=False)

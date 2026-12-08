@@ -86,6 +86,21 @@ class CallerGuard(GuardSlots):
             return False
         return True
 
+    async def decide(self, action: Action, iri: str) -> None:
+        """Return if the caller may take ``action`` on the aggregate ``iri``, a relation role counting for an assignee only (D-9).
+
+        The root's assignees are read only when a grant of the caller names a relation role.
+
+        Raises:
+            NotFound: The aggregate is outside the caller's grants.
+            Forbidden: The caller may see it but not take ``action``, or the agent's ceiling lacks it.
+        """
+        if self._access is None:
+            self._policy.decide_application(self._caller, action)
+            return
+        relations = await self._relations(iri)
+        self._policy.decide(self._caller, self._access, iri, action, relations=relations)
+
     async def held(self, iri: str) -> tuple[list[Action], set[str]]:
         """What the caller may do on ``iri`` and the roles it holds there, a relation role counting for an assignee only (D-9).
 

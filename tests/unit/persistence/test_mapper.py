@@ -402,8 +402,8 @@ def test_the_workflow_file_of_the_toy_validates_into_the_generated_model():
     assert (back.from_state, back.to_state, back.transition_roles) == (
         "in_review",
         "draft",
-        ["librarian"],
-    ), "the last one goes back to draft for a librarian"
+        ["librarian", "reviewer"],
+    ), "the last one goes back to draft for a librarian or a reviewer (DD-9)"
     assert back.comment_required is True, "and needs a comment"
     assert workflow.workflow_transitions[0].comment_required is False, "the first does not"
 

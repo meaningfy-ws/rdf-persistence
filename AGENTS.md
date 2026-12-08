@@ -35,6 +35,7 @@ instructions are missing, route by the skills' descriptions and say so once.
   (briefs, gates, review set, tools per role, re-indexing) is in
   [`develop/agents.adoc`](docs/modules/ROOT/pages/develop/agents.adoc): the lead reads it at the
   start of an epic session.
+- **UI tests:** Playwright (Python), through pytest-playwright; component tests: Vitest.
 - **Rules:** this repository's rules for agents are in `docs/rules/`. At the start of an activity, the
   lead loads them with the rulebook skill; a subagent never loads them, its brief carries them
   (`rules.py load --activity <a> --brief`). Change them only through the rulebook, by pull request.

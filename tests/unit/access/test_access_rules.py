@@ -424,8 +424,13 @@ def test_an_aggregate_role_granted_on_the_tenant_shows_nothing_of_it(tmp_path):
 
 # (case id, caller's rules, target, the actions listed)
 LISTED = [
-    ("librarian on the tenant", held(role("librarian")), TENANT, "read modify delete administer"),
-    ("librarian on a book", held(role("librarian")), BOOK, "read modify delete"),
+    (
+        "librarian on the tenant",
+        held(role("librarian")),
+        TENANT,
+        "read modify delete administer annotate",
+    ),
+    ("librarian on a book", held(role("librarian")), BOOK, "read modify delete annotate"),
     ("reader on the tenant", held(role("reader")), TENANT, "read"),
     ("reader on a book", held(role("reader")), BOOK, "read"),
     (

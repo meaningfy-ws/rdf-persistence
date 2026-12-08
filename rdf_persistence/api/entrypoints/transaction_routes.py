@@ -120,7 +120,7 @@ class TransactionApi:
         iri = kit.aggregates.iri_of(tenant, rp_path, operation.id)
         if any(iri == write.planned_iri for write in planned):
             raise InvalidBody("an aggregate is written once per transaction")
-        kit.policy.decide(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
+        await kit.guard(caller, access).decide(Action.DELETE if deleting else Action.MODIFY, iri)
         current = _version_reader(kit, cls, caller, access, iri)
         expected = await matched_version(operation.if_match, current)
         return PlannedWrite(

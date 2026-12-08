@@ -1,0 +1,442 @@
+= The React layer
+:description: The public API of the generated React layer rp_react: the provider and its props, the registry, the hooks, the components, the shape reader and its types, and what the application owns.
+:page-quadrant: reference
+:page-checked: 2026-12-08
+
+_What does the React layer export, and what does my application still write?_
+
+The React layer is the folder `rp_react/` that `rp-generate` writes beside `rp_client.ts` for an
+entry that sets `react-layer = true` (xref:reference/typescript.adoc#react[The generated
+TypeScript]). It reads the service's shapes, context and workflows at run time and renders a list,
+a detail, a form and the workflow and discussion panels of any served class, with no class name,
+key or role written in it. How to build an application on it, step by step, is in
+xref:howto/react-layer.adoc[Build a React application on the layer].
+
+The public API is the named exports of `rp_react/index.ts`, listed below. Import them from the
+folder (`import { RpLayerProvider } from "./domain/generated/rp_react"`). Every other name in the
+folder is a helper of the layer and may change without notice. Do not edit the folder:
+`rp-generate --check` reports an edited copy.
+
+[#pins]
+== What it runs on
+
+The first line of each file names the versions it was tested with: React 19.3.1,
+react-hook-form 7.93.0, @tanstack/react-query 5.108.6, n3 2.13.12 and eventsource-parser 4.1.3,
+beside openapi-fetch 0.17.0 for `rp_client.ts`. Install those in the web project. The layer uses
+no router and no component kit: it renders plain HTML elements, named for assistive technology and
+marked with `data-testid` where a test needs a handle.
+
+[#provider]
+== RpLayerProvider
+
+`RpLayerProvider<P>(props: RpLayerProps<P>)` holds what every hook and component below it needs.
+It must sit inside a TanStack `QueryClientProvider`: the layer sets no `retry`, so the
+application's `QueryClient` decides. It renders its children, and above them the alert "The
+service's model could not be read." when the shapes, context or workflows could not be read.
+
+[cols="2,3,5",options="header"]
+|===
+|Prop |Type |What it is
+
+|`client`
+|`Client<P, JsonMedia>`
+|The application's typed client, from `createRpClient<paths>` of `rp_client.ts`. Its token
+middleware sends the bearer token on every call the layer makes.
+
+|`resources`
+|`Resources`
+|The registry of served classes, from `defineResources` (<<registry>>).
+
+|`params`
+|`Record<string, string>`
+|The value of each `{name}` of the path templates but `{aggregate_id}`, such as `{ t: "<tenant id>" }`.
+
+|`baseUrl`
+|`string`
+|Where the service's public files are read: `<baseUrl>/shapes.ttl`, `<baseUrl>/context.jsonld`
+and `<baseUrl>/workflows.json` (a trailing `/` is dropped). The event stream's URL also starts with
+it. For a service mounted at the root of the page's origin, `location.origin`.
+
+|`token`
+|`() => string \| undefined`
+|The bearer token, read on each connection of the event stream (the client's middleware sends it
+on the other calls).
+
+|`events`
+|`string`, optional
+|The path template of the tenant's event stream, such as `"/libraries/{t}/rp-events"`, filled with
+`params`. Without it there is no live refresh.
+
+|`renderers`
+|`Renderers`, optional
+|The application's own inputs and viewers (<<fields>>).
+
+|`keys`
+|`Record<string, string>`, optional
+|The key of a property whose IRI two context terms share: `{ "<class>.<path IRI>": "<term>" }`.
+Without it the reader refuses such a property (<<reader>>).
+
+|`onUnauthorised`
+|`() => void`, optional
+|Called once when a call of the layer is answered 401, and not again until a call succeeds. Each
+component also shows the refusal's title.
+
+|`children`
+|`ReactNode`, optional
+|The application's pages.
+|===
+
+[#stable-props]
+*Which props may be inline.* `params`, `renderers` and `keys` may be written inline: the provider
+keeps the one it had while their entries are the same values (compared one level deep). `client`,
+`resources`, `token` and `onUnauthorised` are compared by identity: define them once, at module
+level or with `useMemo` and `useCallback`. A new one on each render rebuilds the layer's context
+and renders every page below it again.
+
+[#registry]
+== The registry: defineResources
+
+`defineResources<P>(routes: Record<string, ResourceRoutes<keyof P & string>>): Resources` returns
+its argument, typed. `P` is the `paths` type generated from the service's OpenAPI document
+(xref:howto/typescript-client.adoc#pipeline[Call the service from TypeScript]), so the compiler
+refuses a path the document does not have. Each path must be written as a literal string: a
+template literal such as `` `${library}/books` `` is only a `string` and fails the type check.
+
+`ResourceRoutes` holds the path templates of one class, by its class name (the local name of its
+node shape, as `Book`):
+
+[cols="1,5",options="header"]
+|===
+|Key |Path template
+
+|`collection` |The listing and the create, such as `/libraries/{t}/books`.
+|`member` |The read, replace and delete, with `{aggregate_id}`, such as `/libraries/{t}/books/{aggregate_id}`.
+|`comments`, optional |The member's thread, `…/{aggregate_id}/comments`. Without it, `Discussion` renders nothing and the history shows no comment text.
+|`transitions`, optional |The member's moves, `…/{aggregate_id}/transitions`. Without it, `Transitions` renders nothing.
+|===
+
+The served document says which classes have the two optional routes: a class has `comments` when
+the service serves the collaboration routes, and `transitions` when it follows a workflow
+(xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes]). The registry has no
+other key: the assignee, file, referrer and dump routes are called through the typed client
+(<<app-owns>>).
+
+`Resources` is `Record<string, ResourceRoutes>`.
+
+[#behaviour]
+== useBehaviour
+
+`useBehaviour(): Behaviour` gives the service's shapes and workflows, read once for the whole
+application (the query never goes stale).
+
+[cols="1,2,4",options="header"]
+|===
+|Member |Type |What it is
+
+|`status` |`Status` |`"loading"`, `"ready"` or `"error"`.
+|`forms` |`Map<string, ClassForm>` |One form per class, by class name (<<reader>>); empty until ready.
+|`workflows` |`ServedWorkflows` |The body of `workflows.json` (`rp_service.ts`): the workflows and, in `followed_by`, the classes that follow one, with `moves_served`.
+|`error` |`Error`, optional |Why a file could not be read or parsed.
+|===
+
+[#hooks]
+== The hooks
+
+Each hook takes a class name the registry holds. A class the application did not register, or one
+the shapes do not describe, throws `Error("<class> is not a registered class with a shape")`; a
+path parameter missing from `params` throws `Error("no value for {<name>} in <path>")`; a hook
+outside the provider throws `Error("RpLayerProvider is missing above this hook")`. These are bugs
+of the application, never refusals of the service.
+
+[cols="2,5",options="header"]
+|===
+|Hook |What it gives
+
+|`useResourceList(className, options?: ListOptions): ListResult`
+|A page of the class's listing. `ListOptions` is `{ filters?: Record<string, string>; cursor?: string; limit?: number }`: each filter is sent as a query parameter as named (`genre`, or `label~` for "contains"). `ListResult` is `{ items: Item[]; nextCursor?: string; status: Status; problem?: Problem }`. An `Item` is `{ id: string }` plus the body's keys; its address id is the last segment of `id`, URI-decoded.
+
+|`useResource(className, id: string \| undefined): ResourceResult`
+|One member: `body`, `version` (the `ETag`, to send as `If-Match`), `allowed` (a `Set` of the `Allowed-Actions`), `heldRoles` (the `Held-Roles`, a list), `status` and `problem`. Without an `id` it reads nothing. Two calls for the same member share one request.
+
+|`useCreate(className)`
+|A TanStack mutation; `mutateAsync(body)` posts the body and resolves to the new member's id.
+
+|`useReplace(className)`
+|`mutateAsync({ id, body, version })` replaces the member with `If-Match: version` and resolves to the new version.
+
+|`useRemove(className)`
+|`mutateAsync({ id, version })` deletes the member with `If-Match: version`.
+
+|`useMove(className)`
+|`mutateAsync({ id, version, target_state, comment? })` posts a move to the `transitions` route.
+
+|`useComment(className)`
+|`mutateAsync({ id, body_value, replies_to? })` posts a comment to the `comments` route.
+|===
+
+A mutation rejects with the `ApiError` of `rp_client.ts` on a refusal, and on success refreshes
+every read of its class. A refusal by 401 also calls `onUnauthorised`.
+
+[#live]
+== useLiveRefresh
+
+`useLiveRefresh(): LiveStatus` reads the tenant's event stream from the provider's `events` path,
+with `fetch` (an `EventSource` cannot send the token), sends `Last-Event-ID` on a reconnection, and
+refreshes every read of the layer on each event (at most one refresh per 250 ms). It gives the
+connection's state:
+
+[cols="1,4",options="header"]
+|===
+|`LiveStatus` |When
+
+|`"connecting"` |Until the stream answers, and while it waits 2 seconds to retry once after a failure.
+|`"live"` |While the stream is read. An opened stream resets the retry.
+|`"offline"` |The stream failed twice in a row, was answered 401, or the provider has no `events`.
+|===
+
+It renders nothing and shows no text: the application mounts it once, inside the provider and
+the `QueryClientProvider`, and says what the status means (<<app-owns>>).
+
+[#list]
+== ResourceList
+
+`ResourceList(props: ResourceListProps)` renders a class's items as a table, a page at a time by
+cursor, with the filters the application names.
+
+[cols="2,2,5",options="header"]
+|===
+|Prop |Type |What it is
+
+|`className` |`string` |The class.
+|`state` |`ListState` |The filters applied and the cursors passed (below).
+|`onState` |`(state: ListState) => void` |Called with the new state on Apply, Next and Previous.
+|`onOpen` |`(className: string, id: string) => void` |Called when a row is clicked or a focused row gets Enter, with the list's class, and when a reference cell is clicked, with the target's class.
+|`filters` |`string[]`, optional |The filter names: a field's key (an input of the field's kind), or a key ending `~` (a text input labelled "<title> contains"). None by default.
+|`columns` |`string[]`, optional |The field keys shown as columns; by default the first four single-valued, editable fields of a simple kind (text, choice, date, date and time, boolean, number).
+|`limit` |`number`, optional |The page size; 20 by default.
+|===
+
+It renders the filters with an Apply button, the table (each row `data-testid="rp-row-<id>"`), "Nothing
+here yet." for an empty page, and Previous and Next buttons when there is a page that way. An
+unchecked boolean filter is not sent. A reference cell is a button named by the target's id when
+the target's class is registered, else the IRI as text.
+
+`ListState` is `{ filters: Record<string, string>; cursors: string[] }`: the last cursor is the
+page shown, none for the first page. The list keeps no state of its own: the application holds it,
+usually in the URL, with these two functions:
+
+[cols="2,5",options="header"]
+|===
+|Function |What it does
+
+|`listStateToSearch(state: ListState): string`
+|A query string without the leading `?`: `f.<name>=<value>` for each filter, then `c=<cursor>` for each cursor, in order.
+
+|`listStateFromSearch(search: string): ListState`
+|The state a query string stands for, with or without its leading `?`; other parameters are ignored.
+|===
+
+[#detail]
+== ResourceDetail
+
+`ResourceDetail(props: ResourceDetailProps)` renders one member's fields, by group, with Edit and
+Delete where the caller may.
+
+[cols="2,2,5",options="header"]
+|===
+|Prop |Type |What it is
+
+|`className` |`string` |The class.
+|`id` |`string` |The member's address id.
+|`onOpen` |`(className: string, id: string) => void` |Called when a reference or a referrer is clicked.
+|`onEdit` |`() => void` |Called by the Edit button.
+|`onDeleted` |`() => void` |Called after a delete succeeded.
+|===
+
+Each run of fields of one group is a `section` under an `h3` with the group's label; each field is
+a `dt` (its title) and a `dd`, with `data-testid="rp-field-<key>"`; a field with no value is left
+out. A viewer the application registered for the field's viewer name renders the value; otherwise
+a language-tagged text shows as `text (language)`, a part as "<count>: <labels>", a reference as a
+button named by the target's id (or the IRI as text when its class is not registered), and any
+other value as text. A workflow state shows as the service serves it, which may be a compact IRI
+such as `review:draft`.
+
+Edit shows when `Allowed-Actions` holds `modify`, Delete when it holds `delete`. Delete opens a
+dialog "Delete <label>?" (the member's `label`, else its id) with Confirm and Cancel. A delete
+refused as in use lists the referrers, each a button named by its label when the service gives
+one, else "<class> <id>", then "and <n> more" and "<n> you cannot see"; a 403 says "You may not
+delete this."; a changed version says "This was changed since you opened it. Reloading discards
+your edits." with Reload.
+
+ResourceDetail does not offer a file's content: a page of the application reads it through the
+typed client (xref:howto/typescript-client.adoc#upload[Upload a file]).
+
+[#form]
+== ResourceForm and useResourceForm
+
+`ResourceForm(props: ResourceFormProps)` is the form of a class: without `id` it creates a member,
+with `id` it edits one.
+
+[cols="2,2,5",options="header"]
+|===
+|Prop |Type |What it is
+
+|`className` |`string` |The class.
+|`id` |`string`, optional |The member to edit.
+|`onCreated` |`(id: string) => void`, optional |Called with the new member's id after a create.
+|`onSaved` |`(version: string) => void`, optional |Called with the new version after an edit.
+|`onCancel` |`() => void`, optional |When given, a Cancel button calls it.
+|===
+
+It shows one input per field the user may change (<<fields>>); on an edit, a read-only field
+shows as its title and value, and on a create it is left out. A part, and a value of a shape the
+layer does not edit, has no input. On Save it checks the shape's constraints first and sends
+nothing while one fails; each field shows its message, such as "Label is required", and is marked
+`aria-invalid`. A create posts the keys with a value. An edit sends the body it read with the
+edited keys replaced, an emptied key removed and the read-only keys left out, with `If-Match` the
+version it opened with. That version and body stay until Save or Reload, whatever a live refresh
+brings, so a save over another person's newer save is refused as changed, never lost. Save is
+disabled while a request runs.
+
+A refusal shows above the form, the values kept: the problem's detail (or title) on 422 and 400,
+"This was changed since you opened it. Reloading discards your edits." with Reload on a stale
+version, "You may not change this." on 403, and the problem's title otherwise. "Loading" shows
+while the shapes or the member are read, and an alert when they cannot be.
+
+`useResourceForm(className, id?): ResourceFormState` is the same form without its markup, for an
+application that lays the inputs out itself:
+
+[cols="2,5",options="header"]
+|===
+|Member |What it is
+
+|`form` |The react-hook-form `UseFormReturn`, whose `control` goes to `FieldInput`.
+|`fields` |The fields the form shows, those it cannot change among them.
+|`submit(event?)` |Checks, sends, and resolves to `Saved` (`{ created: id }` or `{ saved: version }`), or to `undefined` when nothing was saved.
+|`problem` |The refusal to show, or why the member could not be read.
+|`conflict` |Whether the refusal was a stale version.
+|`reload()` |Reads the member again and discards the edits.
+|`status` |`"loading"`, `"ready"`, `"saving"` or `"error"`.
+|`baseline` |The values the form started with, by key.
+|===
+
+[#fields]
+== FieldInput and the renderers
+
+`FieldInput(props)` is the input of one field in a react-hook-form form. Its props are `field`
+(a `Field`), `name` (the form's key, usually `field.key`), `control` and an optional `disabled`. A
+read-only field is disabled unless the model names an editor for it. It takes, in order, the
+application's renderer for the field's key, its renderer for the field's editor name, or the
+layer's plain HTML input of the field's kind (<<kinds>>). An editor name the layer does not know
+falls back to the default, with one console warning.
+
+The default input carries a `label` (its title) or, for several values, a `fieldset` and `legend`,
+the field's help, and its error, wired by `aria-describedby`, with `data-testid="rp-field-<key>"`.
+A single reference is a search box labelled with the field's title; a several-valued one is labelled
+"Search <title>". Typing lists the first ten items of the target class whose label contains the
+text, and a pick shows as its label with a Remove button.
+
+[cols="2,5",options="header"]
+|===
+|Type |What it is
+
+|`Renderers` |`{ byKey?: Record<string, FieldRenderer>; byEditor?: Record<string, FieldRenderer>; byViewer?: Record<string, ViewRenderer> }`, the provider's `renderers` prop. `byKey` and `byEditor` serve the forms, `byViewer` the detail.
+|`FieldRenderer` |`(props: FieldProps) => ReactNode`.
+|`FieldProps` |`{ field: Field; name: string; control: Control<FieldValues>; disabled: boolean }`.
+|`ViewRenderer` |`(props: { field: Field; value: unknown }) => ReactNode`.
+|===
+
+[#reader]
+== readShapes, ShapeError and the field types
+
+`readShapes(turtle: string, context: Record<string, unknown>, keys?: Record<string, string>):
+Map<string, ClassForm>` reads the served shapes and context into one form per node shape, by class
+name (the local name of the node shape). It fetches nothing and imports no React; `useBehaviour`
+calls it. A field's key is the context term whose IRI is the property's `sh:path`; a property no
+term names is skipped with one warning. It throws `ShapeError` (a subclass of `Error`) for Turtle
+that does not parse, a node shape without `sh:targetClass`, a property shape without an IRI
+`sh:path`, and a path two terms share that `keys` does not settle.
+
+[cols="1,5",options="header"]
+|===
+|Type |Members
+
+|`ClassForm` |`name`, `classIri`, `title` (its `rdfs:label`, else the name), `help` (its `rdfs:comment`), `fields`.
+|`Field` |`key`, `path`, `title` (`sh:name`, else the key), `help` (`sh:description`), `order` (`sh:order`), `group`, `kind`, `required` (`sh:minCount` of 1 or more), `multiple` (no `sh:maxCount`, or one above 1), `minCount`, `maxCount`, `minLength`, `maxLength`, `pattern`, `min` and `max` (`sh:minInclusive`, `sh:maxInclusive`), `choices` (`sh:in`), `target` (the referenced class), `readOnly`, `editor` and `viewer` (the hint names).
+|`Group` |`iri`, `label` (its `rdfs:label`, else the IRI's local name), `order`.
+|===
+
+The fields are ordered by group (ungrouped first, then by the group's `sh:order`), then by
+`sh:order`, then by key. The hints the reader takes are listed in
+xref:reference/form-hints.adoc#react-layer[The form hints of the shapes].
+
+[#kinds]
+`FieldKind` is the first that applies:
+
+[cols="1,3,3",options="header"]
+|===
+|Kind |When |Default input
+
+|`part` |`sh:node` |none in a form; a count and labels in the detail
+|`choice` |`sh:in` |a select, or checkboxes for several values
+|`reference` |`sh:nodeKind sh:IRI`; `target` from `rp:references` |the search box above; a URL input when the target's class is not registered
+|`langText` |`rdf:langString` |rows of a text and its language
+|`multiline` |`xsd:string` with the editor `textArea` or `richText` |a text area
+|`text` |`xsd:string` |a text input
+|`boolean`, `integer`, `decimal`, `date`, `datetime`, `url` |by the `xsd` datatype |the matching HTML input
+|`other` |anything else |none
+|===
+
+[#panels]
+== Transitions and Discussion
+
+Both take `className` and `id`.
+
+`Transitions` renders nothing unless the class has a `transitions` route and follows a workflow in
+`workflows.json`. Otherwise it renders a section named "Workflow": for each edge out of the
+member's state whose roles meet the caller's `Held-Roles`, a text area "Comment for <state>" and a
+button "Move to <state>" (the comment is required on a `comment_required` edge, optional on the
+others); "No move is open to you." when there is none, or when the service does not serve the
+moves; then a list named "History", oldest first, each move as "<from> → <to>, <time>" with its
+comment's text when the thread holds it. A refused move shows as in the form, with Reload on a stale
+version.
+
+`Discussion` renders nothing unless the class has a `comments` route. Otherwise it renders a
+section named "Discussion": the comments, oldest first and flat, each with Reply; "Show more" while
+a full page of 50 came back; a text area "Comment" and Post; "Replying to: <text>" with "Cancel
+reply" while a reply is open. A 403 says "You may not comment here." The service serves no author
+and no time for a comment, so none shows.
+
+[#app-owns]
+== What the application owns
+
+The layer renders the inside of a page. The application writes the rest:
+
+[cols="2,5",options="header"]
+|===
+|What |How
+
+|The client, the `QueryClient` and the provider
+|One `createRpClient<paths>` and one `QueryClient` for the application, the provider inside the `QueryClientProvider`, the props stable as <<stable-props>> says.
+
+|The live refresh and its message
+|Call `useLiveRefresh()` once, in a component inside the provider, such as the layout. Show the status yourself: the toy shows "Live updates are off" when it is `"offline"`.
+
+|The list state in the URL
+|Read `listStateFromSearch(location.search)` into `state`, and write `listStateToSearch(state)` back in `onState`.
+
+|Page headings, the "New" link and the navigation
+|The layer renders no `h1`, no link to a create form and no menu. A heading that names a member can call `useResource` for it: the detail's read is shared, not repeated.
+
+|The addresses
+|The layer knows class names, not URLs. Map a class to its URL segment (the toy takes the last segment of its `collection` path) and back, and turn `onOpen(className, id)` into a navigation.
+
+|Every route the registry does not hold
+|Assignees, file upload and content, a tenant's dump: call them through the same typed client. After a write of your own, refresh the layer's reads of the class with `queryClient.invalidateQueries({ queryKey: ["rp", "<class>"] })`; every query of the layer has a key that starts with `"rp"` and ends with the provider's `params`, so two tenants in one client never share an entry. The live refresh refreshes them all but the behaviour files, which an event never rereads.
+
+|Where the files are read
+|`baseUrl`: the origin the service serves `shapes.ttl`, `context.jsonld` and `workflows.json` at. A service started with `publish_behaviour=False` serves neither `shapes.ttl` nor `workflows.json` (the context stays), and the provider shows its alert.
+
+|Styles
+|The layer writes no class names: style the elements by tag, role and `data-testid`.
+|===

@@ -1,9 +1,8 @@
 """The fixtures of the assignee tests (workflow-assignees D-8, D-10): an assignable review workflow and its roles.
 
-The shared ``review.workflow.yaml`` and ``library.roles.yaml`` stay as they are, so the tests that append
-their own ``reviewer`` keep working. ``write_world`` builds, into a folder, the variant these tests need:
-the review workflow with ``assignable: true`` and ``reviewer`` beside ``librarian`` on ``in_review`` ->
-``accepted``, a clearing edge, and the roles with ``reviewer`` added at tenant level (``read``, ``annotate``).
+The toy's ``reviewer`` holds for assignees only. ``write_world`` builds, into a folder, the variant these
+tests need: the review workflow with a clearing edge on ``in_review`` -> ``accepted``, and the roles with
+the toy's ``reviewer`` replaced by one at tenant level that holds for everyone (``read``, ``annotate``).
 """
 
 from dataclasses import dataclass
@@ -165,7 +164,11 @@ def write_world(folder: Path) -> AssigneesWorld:
         encoding="utf-8",
     )
     roles_file = folder / "assignee_roles.yaml"
-    roles_file.write_text(ROLES.read_text(encoding="utf-8") + REVIEWER_ROLE, encoding="utf-8")
+    toy_roles = yaml.safe_load(ROLES.read_text(encoding="utf-8"))["roles"]
+    others = yaml.safe_dump({"roles": [r for r in toy_roles if r["role"] != "reviewer"]})
+    roles_file.write_text(
+        others + REVIEWER_ROLE, encoding="utf-8"
+    )  # the toy's assignee-bound reviewer is swapped
     return AssigneesWorld(
         workflow_file,
         roles_file,

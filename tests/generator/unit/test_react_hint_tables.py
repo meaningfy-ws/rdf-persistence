@@ -54,7 +54,7 @@ def field_kinds(shapes: str) -> set[str]:
     return set(re.findall(r"\"(\w+)\"", union.group(1)))
 
 
-FIELDS = (LAYER / "fields.tsx").read_text(encoding="utf-8")
+FIELDS = (LAYER / "common.ts").read_text(encoding="utf-8")
 SHAPES = (LAYER / "shapes.ts").read_text(encoding="utf-8")
 KINDS = field_kinds(SHAPES)
 

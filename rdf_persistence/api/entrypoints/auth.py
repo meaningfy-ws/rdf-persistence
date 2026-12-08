@@ -53,7 +53,10 @@ class Gate:
         access = await load_caller_access(
             self._kit.store, system, tenant, caller.principal, iris=self._kit.iris
         )
-        self._kit.policy.decide(caller, access, target, action)
+        if target == tenant:  # the tenant has no assignees: no relation can hold there
+            self._kit.policy.decide(caller, access, target, action)
+        else:
+            await self._kit.guard(caller, access).decide(action, target)
         return access
 
     async def tenant_access(self, caller: VerifiedCaller, t: str, action: Action) -> CallerAccess:

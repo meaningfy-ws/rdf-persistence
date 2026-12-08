@@ -25,7 +25,12 @@ from rdf_persistence.core.domain.media import (
     TURTLE,
 )
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
-from rdf_persistence.schema.services.schema_structure import holds_text, is_internal, listable_slots
+from rdf_persistence.schema.services.schema_structure import (
+    holds_text,
+    is_internal,
+    is_toolkit_written,
+    listable_slots,
+)
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -120,7 +125,8 @@ ROUTES = [
         REPLACE,
     ),  # the one class under a workflow
     (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
-    # under a workflow that is not assignable: the history, no put (split-the-api-kit D-7)
+    # under an assignable workflow (the toy's review since react-layer DD-9): the assignees and their history
+    (f"{TENANT}/books/{{aggregate_id}}/assignees", "put", REPLACE),
     (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
@@ -1210,20 +1216,40 @@ def test_the_schemas_of_every_type_and_of_the_toolkit_bodies_are_components(docu
     } <= schemas, "every type and toolkit body is a component"  # fmt: skip
 
 
-def test_no_bookkeeping_slot_is_in_a_component_schema(document) -> None:
-    leaked = {
+def test_a_bookkeeping_slot_is_published_only_if_required_or_toolkit_written(
+    document, toy: ToyService
+) -> None:
+    """react-layer DD-13: a document hides its bookkeeping; a toolkit-written class shows it read-only."""
+    view = toy.kit.view
+    schemas = document["components"]["schemas"]
+    written = {
+        name
+        for name in schemas
+        if name in view.all_classes() and is_toolkit_written(view.get_class(name))
+    }
+    assert written, "the toy has a toolkit-written class (its comment), or the test attacks nothing"
+    published = {
         (name, prop)
-        for name, schema in document["components"]["schemas"].items()
+        for name, schema in schemas.items()
         for prop in schema.get("properties", {})
         if prop in BOOKKEEPING
     }
     # a batch answers the version each written aggregate now has: a result field, not a slot
-    leaked -= {("WriteResult", "version")}
+    leaked = published - {("WriteResult", "version")}
     # a class whose model requires its bookkeeping slot shows it (DD-9)
     leaked -= {("PrefixEntry", "version")}
     # a summary shows the stamps when fields names them (listing-queries DEC-4)
     leaked -= {(n, p) for n, p in leaked if n.endswith("Summary") and p in {"created", "modified"}}
+    # a toolkit-written class shows its tracking, read-only (DD-13)
+    shown_by_toolkit = {(n, p) for n, p in leaked if n in written}
+    leaked -= shown_by_toolkit
     assert not leaked, f"no bookkeeping slot is published unless its class requires it: {leaked}"
+    assert shown_by_toolkit, "a toolkit-written class shows its tracking"
+    for name, prop in shown_by_toolkit:
+        assert schemas[name]["properties"][prop].get("readOnly") is True, (
+            f"{name}.{prop} is shown read-only"
+        )
+        assert prop not in schemas[name].get("required", []), f"{name}.{prop} is not required"
 
 
 def test_no_internal_slot_is_in_a_component_schema(document, toy) -> None:
@@ -1319,8 +1345,8 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
         if method in methods
         and methods[method].get("tags") == [tag]
         and not path.endswith(
-            ("/transitions", "/comments")
-        )  # a move and a comment are no generic write
+            ("/transitions", "/comments", "/assignees")
+        )  # a move, a comment and an assignment are no generic write
     ]
     assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
     return found[0], method

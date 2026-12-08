@@ -1,7 +1,7 @@
 = Working on the library
 :description: How to change rdf-persistence itself: the package layout, the Make targets, hand-written types, container tests, how long the checks take, releases and what to run before a PR.
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-08
 
 This page is for developers changing rdf-persistence itself. To set up a machine (uv, pre-commit,
 Docker), follow `INSTALL.md` at the repository root. Changing the generator or the toolkit's own
@@ -92,7 +92,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make check-map` |Fail when `tests/audit/scenario-map.csv` is out of step with the collected tests and the specs: a row whose test is gone, a name that is in no spec, a scenario that is not one of the row's requirement, a level or confidence that disagrees, a level none whose evidence does not start with one of the four reasons. It also fails under *Malformed markers* (a `spec` marker or a feature table that is wrong) and under *Not generated* (the committed file differs from what the markers give: run `make scenario-map`). It collects the suite (about 40 s), writes nothing and prints one line when the map is sound. Every collected test function must have a row, and one row per scenario it serves. To map one, give it a `spec` marker (xref:develop/testing.adoc#mapping[Mapping a test]) and run `make scenario-map`; the level, the four fixed reasons for level none (`tooling`, `design decision <id>`, `test helper`, `no requirement yet`) and the confidence (high, medium or none) are those of the scenario map method of the `test-suite-care` skill. The check also accepts confidence `low`, which 28 rows written before the method hold; do not write it for a new row. `make check-all` runs it
 |`make check-example` |Run the toy-library example of the tutorial as a reader would (sync from its lock, generate, `try_it.py` against `try_it.expected`, a token from `sign_token.py` accepted by the service), then the first-api example against this checkout; the PR gate runs it as the job "example", and `make check-all` runs it
 |`make check-example-release` |Run the first-api example against the release it pins, fetched from GitHub (network); the nightly workflow runs it as the job "example-release"
-|`make check-all` |`check-quality`, `check-map`, `check-example`, `test-client` and `test` (the generator, feature and unit lanes, shortest first), cheapest first; make stops at the first failure, and each lane stops after 5 failed tests (`MAXFAIL=<n>` changes it; a lane run alone has no limit): run it before every PR
+|`make check-all` |`check-quality`, `check-map`, `check-example`, `test-client`, `test-ui` and `test` (the generator, feature and unit lanes, shortest first), cheapest first; make stops at the first failure, and each lane stops after 5 failed tests (`MAXFAIL=<n>` changes it; a lane run alone has no limit): run it before every PR
 |`make check-docs`, `make build-docs` |Check and build these docs; `make check-docs` also fails on a broken relative link in `openspec/specs`
 |`make fix-spec-links` |Repair those links when a change's archive step has moved a file: it rewrites each broken link whose target is unique and lists the others (exit 1)
 |===
@@ -135,6 +135,9 @@ comes later.
 
 |`make test-generator` |951 (1 xfailed) |58 s (pytest 55.9 s), coverage 95.41 % |2026-11-18, generator-package stage 4
 |906 unit, 5 feature and 40 integration tests of `tests/generator/`, in parallel, slow tests and the `tsc` run included, no container started.
+
+|`make test-ui` |26 |60 s (pytest), after `build-web` |2026-12-08, react-layer stage 3
+|The six browser journeys and the lane's own tests of `tests/integration/ui/`, two workers, each with its own server and Chromium; an axe check on each page.
 
 |`make test-changed` (selection data) |3720 |6 min 38 s to 7 min 32 s on 4 workers, unqueued |2026-11-25, agent-test-control stage 1
 |A change to one function of `core` (`_string` of `core/domain/sparql.py`, which every SPARQL write uses) selected 36 % of the 10,235 seeded tests, the same on two runs; a leaf module selects far fewer. Without selection data the same change runs the whole fast lane.

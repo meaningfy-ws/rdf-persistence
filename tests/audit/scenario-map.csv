@@ -1208,6 +1208,7 @@ tests/generator/unit/test_openapi_components.py::test_a_required_slot_that_is_le
 tests/generator/unit/test_openapi_components.py::test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file,scenario,rp-generation,"A module of another target is imported, not generated again",one theme's technical schema uses another's,medium,marker
 tests/generator/unit/test_openapi_components.py::test_a_subclass_write_form_does_not_ask_for_what_its_parent_derives,scenario,rp-generation,A class names the slots its writes derive,a subclass carries its parent's derived slots,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_target_that_serves_nothing_gets_no_components_file,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/generator/unit/test_openapi_components.py::test_a_toolkit_written_class_shows_its_tracking_read_only,scenario,rp-generation,The components follow the LinkML types,a bookkeeping slot of a class the toolkit writes is shown read-only,high,marker
 tests/generator/unit/test_openapi_components.py::test_a_type_derived_from_decimal_or_float_is_a_string_that_keeps_its_text,scenario,rp-generation,A decimal number has one form in JSON and TypeScript,"a type derived from decimal, and the property's text",high,marker; part
 tests/generator/unit/test_openapi_components.py::test_a_write_form_asks_for_no_identifier_and_points_at_the_write_forms_of_its_parts,scenario,rp-generation,A class names the slots its writes derive,a part's identifier,high,marker
 tests/generator/unit/test_openapi_components.py::test_an_application_slot_named_like_the_internal_version_is_shown,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -1269,6 +1270,7 @@ tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_pac
 tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,scenario,rp-generation,A TypeScript target may hold the React layer,the layer without the client,high,marker
 tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_without_the_key_no_layer_and_no_other_file_changes,scenario,rp-react-layer,Adoption is opt-in,a consumer that does not ask,high,marker
 tests/generator/unit/test_react_pins.py::test_the_web_lock_and_the_client_lock_agree,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_pins.py::test_the_web_lock_holds_the_pinned_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_roots_call_sites.py::test_a_call_through_a_module_attribute_without_roots_is_named,capability,rp-generation,,,medium,marker
@@ -1812,6 +1814,10 @@ tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_no
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
+tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
 tests/integration/client/test_toy_server.py::test_a_server_that_never_starts_fails_naming_the_port,none,,,,none,tooling; marker
 tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_once_naming_the_error,none,,,,none,tooling; marker
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
@@ -2035,6 +2041,29 @@ tests/integration/tenancy/test_tenant_stores.py::test_tc37_a_sweep_drops_the_orp
 tests/integration/tenancy/test_tenant_sweep.py::test_it02_a_root_load_is_swept_only_when_no_commit_owns_it,scenario,rp-tenancy,Orphans inside a live tenant are removed,a root load is swept only when no commit owns it,high,marker
 tests/integration/tenancy/test_tenant_sweep.py::test_removing_with_files_deletes_only_the_keys_no_other_aggregate_names,scenario,rp-tenancy,A file aggregate can be removed with its blobs,a shared blob stays,high,marker
 tests/integration/tenancy/test_tenant_sweep.py::test_the_sweep_gives_the_worked_examples_outcome_on_real_stores,requirement,rp-tenancy,Orphans inside a live tenant are removed,,high,marker
+tests/integration/ui/test_lane.py::test_a_missing_browser_fails_naming_the_make_target,none,,,,none,tooling; marker
+tests/integration/ui/test_lane.py::test_an_accessible_page_passes_and_an_accepted_violation_is_let_through,none,,,,none,tooling; marker
+tests/integration/ui/test_lane.py::test_an_image_without_alt_fails_the_accessibility_check_naming_the_rule,none,,,,none,tooling; marker
+tests/integration/ui/test_lane.py::test_the_built_page_answers_at_the_app_root_and_at_any_deep_path,none,,,,none,tooling; marker
+tests/integration/ui/test_lane.py::test_the_container_lane_selection_collects_nothing_of_this_folder,none,,,,none,tooling; marker
+tests/integration/ui/test_lane.py::test_the_toys_routes_answer_beside_the_page,none,,,,none,tooling; marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_created_with_a_sequel_picked_by_typing,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_edited_and_deleted,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_an_author_two_books_name_is_not_deleted,scenario,rp-react-layer,Screens show only what the caller may do,a referenced author is deleted,high,marker
+tests/integration/ui/test_s1_screens.py::test_each_registered_class_has_a_list,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_the_generic_pages_name_no_class_of_the_toy,none,,,,none,tooling; marker
+tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registered_classes,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s2_submit.py::test_a_book_with_no_label_is_refused,scenario,rp-react-layer,Forms keep the service's rules,a required value is missing,high,marker
+tests/integration/ui/test_s2_submit.py::test_a_scan_of_a_new_book_is_uploaded,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s2_submit.py::test_two_pages_edit_one_book,scenario,rp-react-layer,Forms keep the service's rules,Outline of the answers a save may get,high,marker
+tests/integration/ui/test_s3_discuss.py::test_a_reviewer_comments_and_the_librarian_replies,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s4_decide.py::test_only_the_assigned_reviewer_has_a_move,scenario,rp-react-layer,Screens show only what the caller may do,an assigned and an unassigned reviewer,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_assigned_reviewer_accepts_the_book,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_librarian_assigns_a_reviewer_and_moves_the_book_to_review,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s5_live.py::test_the_reviewer_accepts_a_book_the_librarian_has_open,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s6_history.py::test_an_administrator_exports_the_library,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s6_history.py::test_books_are_found_by_a_word_of_their_label,scenario,rp-react-layer,"Lists page, filter and open through the service",a filtered second page,high,marker
+tests/integration/ui/test_s6_history.py::test_the_history_lists_both_moves_oldest_first,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
 tests/perf/store/test_batch_class_reads_cost.py::test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound,capability,rp-service-api,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_lookup_across_every_class_keeps_its_first_median,capability,rp-catalogue,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_search_across_every_class_keeps_its_first_median,scenario,rp-catalogue,Search meets its budget,a two-word search on the fixture,high,marker
@@ -2053,9 +2082,9 @@ tests/perf/test_write_costs.py::test_a_nested_acquire_adds_no_wait,none,,,,none,
 tests/perf/test_write_costs.py::test_the_shacl_share_of_a_book_write,none,,,,none,design decision D-6; marker
 tests/perf/test_write_costs.py::test_the_timing_locks_are_taken_out_afterwards,none,,,,none,design decision D-6; marker
 tests/perf/test_write_costs.py::test_the_wait_on_the_two_locks,none,,,,none,design decision D-6; marker
+tests/unit/access/test_access_annotate.py::test_a_commenter_may_annotate_but_not_modify,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_direct_annotate_permission_implies_read,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_direct_grant_has_no_role_and_a_tenant_target_sees_tenant_grants_only,requirement,rp-access,Access is decided per tenant and per aggregate,,medium,marker
-tests/unit/access/test_access_annotate.py::test_a_reviewer_may_annotate_but_not_modify,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_role_is_defined_at_any_level,requirement,rp-discussion,A thread shows only what the caller's roles may see,,medium,marker
 tests/unit/access/test_access_annotate.py::test_a_role_that_does_not_name_annotate_does_not_allow_it,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/access/test_access_annotate.py::test_a_token_role_counts_only_where_the_roles_file_defines_it_at_system_level,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -2355,6 +2384,9 @@ tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_deleting_tenant_is_left_alone,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_leaves_the_grants_and_the_kit_answers_their_version,scenario,rp-workflow,Losing read access releases an assignment,the store goes away during the release,high,marker
 tests/unit/api/test_assignee_release.py::test_a_failing_release_still_answers_200_with_the_new_grants,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -2783,6 +2815,7 @@ tests/unit/api/test_kit_application.py::test_tc47_the_lifespan_creates_the_appli
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_but_may_not_take_the_action_is_forbidden,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_caller_who_sees_nothing_of_the_target_gets_a_not_found,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_prohibition_on_the_target_forbids_it,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,a prohibited member is refused,high,marker
+tests/unit/api/test_kit_authorise.py::test_a_relation_role_counts_for_the_assignee_in_the_variant_only,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_kit_authorise.py::test_a_tenant_authorised_gets_the_other_aggregate_as_the_target,requirement,rp-service-api,A consumer authorises a further aggregate by IRI,,high,marker
 tests/unit/api/test_kit_authorise.py::test_an_aggregate_authorised_gets_the_other_aggregate_as_the_target,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,authorise a member of a batch,high,marker
 tests/unit/api/test_kit_authorise.py::test_an_aggregate_of_another_tenant_is_a_not_found,scenario,rp-service-api,A consumer authorises a further aggregate by IRI,an aggregate of another tenant,high,marker
@@ -3033,6 +3066,7 @@ tests/unit/api/test_open_event_stream.py::test_one_event_is_returned_with_the_ac
 tests/unit/api/test_open_event_stream.py::test_this_file_uses_only_public_names,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/api/test_openapi.py::test_a_batch_operation_shows_its_content_type_and_the_two_values,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_openapi.py::test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body,requirement,rp-service-api,The contract is published,,high,marker
+tests/unit/api/test_openapi.py::test_a_bookkeeping_slot_is_published_only_if_required_or_toolkit_written,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_clashing_refusal_problem_stops_the_service,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,high,marker
 tests/unit/api/test_openapi.py::test_a_class_registered_twice_is_listed_once,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,medium,marker
 tests/unit/api/test_openapi.py::test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies,requirement,rp-service-api,A consumer derives slots on the generic writes,,high,marker
@@ -3070,7 +3104,6 @@ tests/unit/api/test_openapi.py::test_every_status_the_document_names_has_a_probl
 tests/unit/api/test_openapi.py::test_fastapis_own_validation_error_is_not_published,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi.py::test_member_page_is_a_component_of_a_schema_with_collection_classes,scenario,rp-service-api,The router serves a collection's members,the contract shows the route for each collection class,medium,marker; part
 tests/unit/api/test_openapi.py::test_member_page_is_no_component_of_a_schema_without_collection_classes,requirement,rp-service-api,The router serves a collection's members,,medium,marker
-tests/unit/api/test_openapi.py::test_no_bookkeeping_slot_is_in_a_component_schema,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_no_internal_slot_is_in_a_component_schema,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_no_other_operation_takes_with,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/unit/api/test_openapi.py::test_no_parameter_points_into_a_property,scenario,rp-service-api,Listing filters type their values inline,a multivalued slot's filter,high,marker
@@ -4512,8 +4545,9 @@ tests/unit/collaboration/test_workflows.py::test_from_files_gives_the_same_workf
 tests/unit/collaboration/test_workflows.py::test_state_name_is_the_inverse_of_state_iri,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,the inverse of state_iri,high,marker
 tests/unit/collaboration/test_workflows.py::test_state_name_refuses_an_iri_that_is_not_a_state_of_the_workflow,scenario,rp-service-api,A consumer reads a workflow state's name through the public API,an IRI that is not a state,high,marker
 tests/unit/collaboration/test_workflows.py::test_the_kit_keeps_its_workflows,requirement,rp-workflow,A workflow is defined in a file and validated,,medium,marker
+tests/unit/collaboration/test_workflows.py::test_the_review_edges_out_of_in_review_name_the_assignee_bound_reviewer,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
+tests/unit/collaboration/test_workflows.py::test_the_review_file_is_assignable_and_clears_nothing,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_workflows.py::test_the_review_file_is_loaded_and_book_maps_to_it,scenario,rp-workflow,A workflow is defined in a file and validated,a review workflow,high,marker
-tests/unit/collaboration/test_workflows.py::test_the_review_file_is_not_assignable_and_clears_nothing,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_classes_with_one_class_iri_naming_different_workflows_are_refused,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_classes_with_one_class_iri_naming_one_workflow_are_accepted,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
 tests/unit/collaboration/test_workflows.py::test_two_workflows_with_one_id_are_refused_naming_both_files,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
@@ -7889,6 +7923,8 @@ tests/unit/tooling/test_lanes.py::test_the_seed_run_is_queued_selects_slow_tests
 tests/unit/tooling/test_lanes.py::test_the_seed_writes_its_own_data_file,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,medium,marker
 tests/unit/tooling/test_lanes.py::test_the_served_golden_has_a_refresh_target_of_its_own,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_lanes.py::test_the_test_target_runs_the_three_lanes,requirement,rp-developer-checks,The unit and feature lanes run on the queue's worker count,,medium,marker
+tests/unit/tooling/test_lanes.py::test_the_ui_lane_builds_the_web_project_first_and_check_all_runs_it,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker
+tests/unit/tooling/test_lanes.py::test_the_ui_lane_keeps_the_quarantine_out_and_queues_and_each_rule_can_fail,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker
 tests/unit/tooling/test_lanes.py::test_the_whole_seed_cycle_runs_inside_the_queue,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,high,marker
 tests/unit/tooling/test_lanes.py::test_without_ci_the_queue_runs_pytest_and_the_workers_are_left_to_it,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_a_file_under_node_modules_is_not_read,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
@@ -7976,6 +8012,8 @@ tests/unit/tooling/test_spec_markers.py::test_own_marker_replaces_the_module_def
 tests/unit/tooling/test_spec_markers.py::test_scenario_table_marks_generated_tests_and_unknown_title_is_reported,scenario,rp-developer-checks,Every test is mapped to what it serves,a generated feature test,high,marker
 tests/unit/tooling/test_spec_markers.py::test_several_markers_and_disagreeing_cases,scenario,rp-developer-checks,Every test is mapped to what it serves,a test that serves several scenarios,high,marker
 tests/unit/tooling/test_spec_markers.py::test_strict_markers_accepts_spec,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
+tests/unit/tooling/test_story_ledger.py::test_a_bad_row_is_named,scenario,rp-react-layer,The layer is proved story by story on a real app,the ledger is complete,high,marker
+tests/unit/tooling/test_story_ledger.py::test_every_step_of_the_ledger_has_a_status_and_a_proof_that_exists,scenario,rp-react-layer,The layer is proved story by story on a real app,the ledger is complete,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_every_allowed_site_still_opens_a_session,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_system_reach_sessions.py::test_the_entrypoints_open_system_reach_sessions_only_at_the_named_sites,requirement,rp-access,Access is checked below every surface,,high,marker

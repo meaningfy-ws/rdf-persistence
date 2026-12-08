@@ -160,7 +160,7 @@ journey; a component test proves "elsewhere".
 | S2 submit with a file | `s2_submit.feature`: create, upload a scan, form refusal, stale edit | sign-in: `tests/e2e/test_library.py` | none |
 | S3 comment, reply | `s3_discuss.feature` | audience filter: B6's thread tests | anchor to a paragraph: B12 (F-P5-007) |
 | S4 approve only while open, if assigned | `s4_decide.feature`: assign, move, assigned vs unassigned, none after accepted | assignee condition: B5's features | none |
-| S5 live status, text search | `s5_live.feature`: live update, `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
+| S5 live status, text search | `s5_live.feature`: live update; `s6_history.feature`: `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
 | S6 history, export | `s6_history.feature` | dump and restore: B6, B7 | cross-document audit: B9; provenance read: B12 (F-P5-012) |
 | S7 assistant | none: no screen | none in this change (DD-1) | B8's MCP tests: checked when B8 lands (open issue) |
 | S8 add a field | none | the page picks up a new property: component test TC-2.3-7; migration: `rp-schema-migrations` tests; shapes served at run time: DEC-6, loaded by the S1 journey | a journey over a second model version (todo) |
@@ -479,3 +479,146 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   without its read-only keys, edited keys replaced".
   - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
     worktree; they read and edit by absolute worktree paths.
+- **DD-9 The toy gets an assignee-bound reviewer and an assignable review workflow** (owner,
+  2026-12-08; RISK-9, task 3.0; `develop` at `150b9dc04`). Task 3.0 read B3 on `develop`
+  (`faster-tests-and-ci-lanes`, archived 2026-12-05; the lanes are `test-unit`, `test-feature`,
+  `test-generator`, `test-client`, `test-containers`) and found more drift than RISK-9 named: the
+  toy has no `reviewer` role at all, not only no edge naming it, and its review workflow is not
+  `assignable`, so no one can be assigned through the API. Tests that need a reviewer build a
+  variant (`tests.toy` `ASSIGNED_REVIEWER`, `transition_scene.py` `REVIEW_FOR_REVIEWERS`,
+  `test_relation_roles.py` `REVIEWER`). The lead recommended configuring only the `ui` lane's
+  server; the owner chose to change the toy itself: the policy gains `reviewer` (tenant level,
+  `relation: assignee`, `annotate` only: the toolkit refuses `read` on a relation role, since it
+  would reveal an object the caller cannot see), the librarian gains `annotate` (S3's reply), the
+  two `in_review` edges name `reviewer` beside `librarian`, and the review workflow is
+  `assignable: true`; then `make generate`. A journey's reviewer is granted `reader` beside
+  `reviewer`, so that it can open the book. The toy's
+  OpenAPI document gains `PUT …/assignees`, so the app's Assignees page goes through the typed
+  client. The tests that built their own variant are reconciled (no role defined twice); GitNexus
+  rates `ToyService` CRITICAL (185 direct users), accepted by the owner with this choice. The
+  comment role is `annotate` (B5); the librarian keeps every edge.
+- **DD-10 Stage 3's choices the PLAN left open** (lead, 2026-12-08; the developer may overrule any):
+  - **`test-ui`'s recipe:** task 3.1's literal `PYTEST_N=2 $(PYTEST)` gives one worker and fails
+    the queue-prefix rule; the lane runs `$(PYTEST) … $(PARALLEL)` with `test-ui: export
+    PYTEST_N = 2`, so it is a parallel lane like the others.
+  - **The loopback server:** `tests/loopback.py` holds `start_on_loopback` (a handle with the
+    built service, which B7's client fixture needs for its tokens) and `serve_on_loopback(build)`
+    (the base URL, for the `ui` conftest); B7's conftest is unchanged and its `start_toy` wraps
+    the first.
+  - **The web project:** `package.json` gains `"build": "vite build"`; `index.html` holds a stub
+    page until task 3.2 adds the app's script.
+  - **The journeys open `/app/libraries/{t}/`**, not `/app/` (TC-3.2-0): the app has no tenant
+    picker and no sign-in (non-goals), so the tenant comes with the address.
+  - **A reference shows its id, not its label**, in the detail's button and the delete dialog's
+    referrers: the service serves no label for either (DD-5), and the layer does not read the
+    target to find one. Kept; an open issue in tasks.md.
+- **DD-11 What the app's builders read, and DD-7's floor as its own task** (lead, 2026-12-08).
+  DEC-11 gives the app's builders "the layer's reference page", which task 3.7 writes after the
+  app. Until then the reference is the generated `rp_react/` files (generated files are allowed by
+  DEC-11), read through `index.ts`'s named exports, the public API (DD-7); the builders log what
+  they had to look up in `evidence/friction.md`, and 3.7 writes the page from that log. For the
+  journeys (pytest), they may read `tests/` (the toy service, the `ui` conftest); never
+  `rdf_persistence/`, `rdf_persistence_generation/` or the templates. DD-7's floor (generated types,
+  the `resources.tsx` split, shared helpers, a stable context, the several-value and chip tests)
+  edits the templates, so it is a builder task of its own in its own worktree, beside 3.2, merged
+  before wave D; the public API does not change, so the app is not affected.
+- **DD-12 Two defects the attempt found in our own code** (lead, 2026-12-08; task 3.4's journeys,
+  red on both; DEC-9: the attempt is there to find them). No workaround in the app:
+  - **A, the layer:** the service serves `workflow_status` compacted by the context, as the CURIE
+    `review:draft`, not the IRI DD-5 read in the OpenAPI document; `Transitions` takes the state
+    after the last `/` or `#`, so it matches no edge and offers no move to anyone. Fix: the state
+    name is the part after the last `/`, `#` or `:`; a component test with the CURIE form, failing
+    first. Stage 2's tests fed the IRI form only.
+  - **B, the service:** an assigned reviewer whose read answers `Allowed-Actions: read, annotate`
+    and `Held-Roles: reader,reviewer` is answered 403 on `POST …/comments`; the librarian gets 201.
+    The relation role (B5, DD-9) reaches the read's actions but not the comment's check. Root cause
+    first (a debugger, stopping at a failing test), then impact before any library edit.
+  - **C, the layer (suspected):** TC-3.3-3 ("two pages edit one book") failed once in four runs:
+    the second page saved with no conflict shown. Suspected cause: the live refresh refetches
+    the open book, and the edit form takes the new version (or resets) instead of keeping the
+    version it was opened with; then a stale save either overwrites the first save unseen (a lost
+    update, D-6, worked example 2) or drops the user's edits silently. Fix: an open edit form keeps
+    the body and version it read until Reload, whatever the refresh brings; a component test that
+    refetches the resource mid-edit, failing first.
+    A second path to C, found by the stage's full gate (2026-12-08, the C test red 2 of 6 runs):
+    the live refresh invalidates every `["rp"]` query, the behaviour files too; their reread built
+    new parsed forms, so the form's baseline changed and it reset. Fix: the behaviour query keeps
+    its parsed objects while the served files are the same (structural sharing on their text);
+    the C test waits for every refetch, so it fails every time without the fix.
+  - **A file's content** is not offered by `ResourceDetail` (TC-3.3-1): the app adds a bespoke
+    page (counted in the ledger); the layer's gap is an open issue in tasks.md.
+  - **B's root cause and the owner's decision** (2026-12-08): the route gate
+    (`api/entrypoints/auth.py` `Gate.check`) and `Discussion.comment` (`discussion.py:238`)
+    decide the action with no `relations`, while the read's `CallerGuard.held` computes them from
+    the aggregate's assignees (`guard.py` `_relations`); `transitions.py` already does. The same
+    pattern sits at `kit_access.py:104` and `transaction_routes.py:111`, `:123` (modify, delete).
+    GitNexus rates `Gate.check` HIGH (every per-aggregate route; 2 callers not resolved). The
+    owner chose to fix all of them in this stage: each decides with the caller's relations to the
+    aggregate, as `rp-access` "A role may hold only for the aggregate's assignees" already says
+    ("for every action it permits"); each with a test failing first (an assignee let through, a
+    non-assignee refused). It widens access only for a role that carries a relation, and only as
+    far as the spec says; the epic's full review (L1) reads it. Delivered at the gate, the comment
+    and the transaction routes through a new `CallerGuard.decide`; the create check is on the
+    tenant (no assignees) and stays. `ServiceKit.authorise` is synchronous and public, and the
+    relation needs an async read: the owner chose (2026-12-08) an async variant beside it that
+    decides with the relations, the synchronous one documented as not counting a relation role,
+    and an open issue to deprecate it later. Task 3.0 missed two discussion test files whose own
+    `reviewer` now clashes with the toy's (DD-9): fixed with this pass.
+  - **D, the layer:** the History shows `body_value`, but a stored move carries
+    `transition_comment`, the IRI of the comment posted with it, and no text (DD-5 read the
+    command's payload, not the record). Fix: the History shows a move's comment by finding
+    `transition_comment` in the aggregate's thread (when the class's routes name `comments` and the
+    caller may read it), else no text.
+  - **E, the layer:** a move's optional comment cannot be sent: the panel shows the comment box
+    only on a `comment_required` edge (DD-6), so TC-3.5-1's "accepts with the comment `fine`" has
+    no screen. Fix: every move offers a comment box, required only on a `comment_required` edge;
+    DD-6's "a move asks a comment only on a `comment_required` edge" is narrowed to "requires".
+- **DD-13 The stage close's full gate** (lead, 2026-12-08). Task 3.0's toy change (DD-9) left 34
+  tests with the old roles and edges (two generator, 32 unit), unseen since builders run only their
+  own files (P-0049); updated to DD-9's model. One case was a defect, not a stale test: the 201 of
+  `POST …/comments` answers the comment with `created` and `creator`, which the generated
+  `Comment` schema hides as bookkeeping (`components.py` `_hidden_properties`) and closes with
+  `additionalProperties: false`; no toy role could comment before DD-9, so no contract test
+  reached it. The owner chose (2026-12-08) to list them in the schema: the served answer stays,
+  and the contract says what it carries (read-only, not required). GitNexus rates
+  `_hidden_properties` LOW. Delivered from the model, no class named: a class marked
+  `rp_writes: toolkit` shows every optional bookkeeping slot its answer may carry (`created`,
+  `modified`, `creator`, `contributor`), since the toolkit answers it as its model; a document's
+  answer is framed without them and still hides them. `components.py`'s ceiling rose to 342.
+- **DD-14 The epic's full review: L1, L2, L3 single, L4 with L5; five raised, the rest under the
+  floor** (lead, 2026-12-08; PR #1003). No lens rated a finding Critical; the lead raised five, each
+  with its reason:
+  - **C1** (L5 W1): the layer's query keys carry no path parameters, so an app that moves from one
+    library to another in one `QueryClient` (the toy's does) shows the first library's list and
+    member under the second's address until the refetch lands. Fix: every key carries the filled
+    path parameters; a test that switches tenants in one client.
+  - **C2** (L1 W2, L5 W2, one defect): the live refresh invalidates every `["rp"]` query, the
+    behaviour files too, so each event refetches three static files, and a transient failure turns
+    an open form into "model could not be read" mid-edit (matrix row 6). Fix: the behaviour query
+    sits outside the live refresh's invalidation; DD-13's structural sharing stays as the guard.
+  - **C3** (L1 W1): the toy's `Assignees.tsx`, a how-to sample, saves with the book's refetched
+    version over assignees it read earlier: a lost update, and a refetch resets the typed text.
+    Fix: send the version read with the assignees; keep the typed text while editing.
+  - **C4** (L2 W4): `reference/react-layer.adoc` says `publish_behaviour=False` drops
+    `context.jsonld`; it drops `shapes.ttl` and `workflows.json`.
+  - **C5** (L2 W5): DD-13 changes the published `Comment` schema with no CHANGELOG entry.
+
+  Under the floor (one line each; open issues in tasks.md where named):
+  - L1 W3: the gate reads relations for `read`, which they never decide (a store round trip, a
+    changed error type; fails closed). L1 S1 relation read before a trusted write (one comment);
+    S2 object URL not revoked in `ScanUpload.tsx`; S3 `itemId`'s `decodeURIComponent` may throw.
+  - L2 W1, W2, W3: scenarios named on the aggregate Vitest run or a module-wide mark, not on the
+    test that proves each (open issue). L2 S1 the ledger test does not resolve Vitest titles; S2
+    no test for matrix rows 11 and 19; S3 a magic index in the DD-13 test.
+  - L3 W1: three readers of an aggregate's relations (`CallerGuard`, `Discussion`, `transitions`;
+    open issue). W2 the tenant branch in `Gate.check`. W3 `authorise` not marked deprecated (open
+    issue exists). W4 the app copies an internal query key (added to the typed-client issue).
+    L3 S1 to S4.
+  - L4 W1 `useResourceForm` size; W2 `Moves` size; S1 to S3 (one `lastSegment`, casts, problem
+    types).
+  - L5 W3 a write invalidates the whole class; W4 no debounce in `Suggestions`; W5 live refresh
+    gives up after one retry; W9 the refusal and reload copied in three components; S1 to S6.
+
+  Result lines: `lens=L1 critical=0 warning=3 suggestion=3`, `lens=L2 critical=0 warning=5
+  suggestion=3`, `lens=L3 critical=0 warning=4 suggestion=4`, `lens=L4 critical=0 warning=2
+  suggestion=3`, `lens=L5 critical=0 warning=6 suggestion=6`; `accepted=5` (raised by the lead).

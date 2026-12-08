@@ -1,7 +1,7 @@
 """Collaboration.comment and .thread: remarks on an aggregate, who sees them, what a delete takes (PD-12 to PD-15, #81).
 
-The toy library has the roles ``librarian`` and ``reader``; this file adds ``reviewer`` (read and
-annotate). Ada is a librarian and a reviewer, bob a reader and a reviewer, unless a test says otherwise.
+The toy library has the roles ``librarian`` and ``reader``; this file adds ``commenter`` (read and
+annotate). Ada is a librarian and a commenter, bob a reader and a commenter, unless a test says otherwise.
 "Another writer" is a second session on the same fake store, made to act at a stated moment by
 wrapping one operation of the store (``before``).
 """
@@ -92,7 +92,7 @@ def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
     path = tmp_path_factory.mktemp("roles") / "roles.yaml"
     path.write_text(
         ROLES.read_text()
-        + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+        + "- {role: commenter, level: tenant, actions: [read, annotate]}\n"
         + "- {role: proofreader, level: aggregate, actions: [read]}\n"
     )
     return AccessRules(load_role_definitions(path))
@@ -149,12 +149,12 @@ def collab(rules: AccessRules, session: Session, who: str, **access) -> Collabor
 
 @pytest.fixture
 def ada(rules, session) -> Collaboration:
-    return collab(rules, session, ADA, grants=[role("librarian"), role("reviewer")])
+    return collab(rules, session, ADA, grants=[role("librarian"), role("commenter")])
 
 
 @pytest.fixture
 def bob(rules, session) -> Collaboration:
-    return collab(rules, session, BOB, grants=[role("reader", who=BOB), role("reviewer", who=BOB)])
+    return collab(rules, session, BOB, grants=[role("reader", who=BOB), role("commenter", who=BOB)])
 
 
 async def put(session: Session, model: Book) -> None:
@@ -192,11 +192,11 @@ def before(store: FakeStore, operation: str, action, when: str = "") -> None:
 
 @pytest.mark.spec("rp-access", "Commenting is its own action", "a reviewer role")
 async def test_a_reviewer_comments_but_may_not_modify(rules, session, books):  # TC-49
-    who = collab(rules, session, BOB, grants=[role("reviewer", who=BOB)])
+    who = collab(rules, session, BOB, grants=[role("commenter", who=BOB)])
     stored = await who.comment(B1, "see chapter 3")
     assert stored in await comments_on(session, B1), "the comment is stored"
     with pytest.raises(Forbidden):
-        rules.require(caller(principal=BOB), held(role("reviewer", who=BOB)), B1, Action.MODIFY)
+        rules.require(caller(principal=BOB), held(role("commenter", who=BOB)), B1, Action.MODIFY)
 
 
 @pytest.mark.spec(
@@ -558,7 +558,7 @@ async def test_removing_a_commented_root_runs_its_delete_rule_once_and_none_for_
         dependent_records=dependent_records(VIEW),
     ) as session:
         await put(session, dune(B1, chapters=1))
-        on_b1 = await collab(rules, session, ADA, grants=[role("reviewer")]).comment(B1, "on b1")
+        on_b1 = await collab(rules, session, ADA, grants=[role("commenter")]).comment(B1, "on b1")
         await session.remove(B1, await version(session, B1))
         assert await session.heads([on_b1]) == [], "the comment went with its target"
     assert ran == [B1], "the book's rule ran once, and no rule ran for the comment record"
@@ -670,13 +670,13 @@ async def test_comments_on_a_schema_without_the_module_are_a_lookup_error(
         models=generated_models(*MODULES),
         listings=Listings(view),
         caller=caller(principal=ADA),
-        access=held(role("librarian"), role("reviewer")),
+        access=held(role("librarian"), role("commenter")),
     )
     with pytest.raises(LookupError, match="rp_discussion"):
         await build.comment(B1, "x")
     with pytest.raises(LookupError, match="rp_discussion"):
         await build.thread(B1)
-    assert await build.roles_held(B1) == {"librarian", "reviewer"}, (
+    assert await build.roles_held(B1) == {"librarian", "commenter"}, (
         "the roles need no discussion"
     )  # T11
 
@@ -704,7 +704,7 @@ async def test_roles_held_refuses_a_caller_who_may_not_read_as_the_thread_does(
 async def test_roles_held_answers_the_roles_in_scope_only(rules, session, books):  # T11
     grants = [
         role("reader", who=BOB),
-        role("reviewer", graph_of(B2), BOB),  # on another aggregate: not held on B1
+        role("commenter", graph_of(B2), BOB),  # on another aggregate: not held on B1
     ]
     who = collab(rules, session, BOB, grants=grants, roles=("admin", "ghost"))
     assert await who.roles_held(B1) == {"reader", "admin"}, (
@@ -712,7 +712,7 @@ async def test_roles_held_answers_the_roles_in_scope_only(rules, session, books)
     )
 
 
-DEFINED = ["librarian", "reader", "reviewer", "proofreader", "admin", "app-editor"]
+DEFINED = ["librarian", "reader", "commenter", "proofreader", "admin", "app-editor"]
 
 
 @pytest.mark.spec(
@@ -722,7 +722,7 @@ DEFINED = ["librarian", "reader", "reviewer", "proofreader", "admin", "app-edito
 )
 @settings(max_examples=25, deadline=None)
 @given(
-    tenant_roles=st.sets(st.sampled_from(["librarian", "reviewer"])),
+    tenant_roles=st.sets(st.sampled_from(["librarian", "commenter"])),
     book_roles=st.sets(st.sampled_from(["proofreader"])),
     token_roles=st.sets(st.sampled_from(["admin", "app-editor", "librarian", "ghost"])),
     audiences=st.lists(st.sets(st.sampled_from(DEFINED), min_size=1), min_size=1, max_size=3),
@@ -735,7 +735,7 @@ def test_a_comment_is_in_the_thread_if_and_only_if_its_audience_meets_the_roles_
         await store.create_dataset(FAKE_DATABASE)
         async with opened_session(store, {"t": T0}) as session:
             await put(session, dune(B1, chapters=1))
-            author = collab(rules, session, ADA, grants=[role("librarian"), role("reviewer")])
+            author = collab(rules, session, ADA, grants=[role("librarian"), role("commenter")])
             posted = {
                 await author.comment(B1, "for some", audience=sorted(audience)): audience
                 for audience in audiences

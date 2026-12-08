@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -119,7 +119,19 @@ TypeScript].
 
 *What does the generated TypeScript hold?*::
 The model's types, `rp_service.ts` with the served API's types and, on request, `rp_client.ts`,
-whose exports are listed one by one. See xref:reference/typescript.adoc[The generated TypeScript].
+whose exports are listed one by one, and the React layer's folder `rp_react/`. See
+xref:reference/typescript.adoc[The generated TypeScript].
+
+*How do I build a React application on the generated React layer?*::
+Set `react-layer = true` beside `typescript-client`, register the served classes with
+`defineResources`, mount `RpLayerProvider`, and write the pages around `ResourceList`,
+`ResourceDetail`, `ResourceForm`, `Transitions` and `Discussion`. See
+xref:howto/react-layer.adoc[Build a React application on the layer].
+
+*What does the React layer export, and what does my application still write?*::
+The provider, the registry, the hooks, the components and the shape reader; the application writes
+the page headings, links, navigation, addresses, the live status text and the pages for routes the
+layer does not call. See xref:reference/react-layer.adoc[The React layer].
 
 *Which UML conventions does a model for rdf-persistence follow?*::
 model2owl's UML conventions plus the toolkit's own: roots derived from compositions, the «tenant

@@ -42,13 +42,14 @@ Workflow:: `review` (`https://example.org/ns/library/workflows/review`)
 
 .Workflow `review`
 States: `draft` (initial), `in_review`, `accepted`.
+Instances under it may be assigned to people.
 
 [cols="1,1,2,1,1",options="header"]
 |===
 |From |To |Roles |Comment required |Clears assignees
 |`draft` |`in_review` |`librarian` |no |no
-|`in_review` |`accepted` |`librarian` |no |no
-|`in_review` |`draft` |`librarian` |yes |no
+|`in_review` |`accepted` |`librarian`, `reviewer` |no |no
+|`in_review` |`draft` |`librarian`, `reviewer` |yes |no
 |===
 
 [#lib_BookCollection]

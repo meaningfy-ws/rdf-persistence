@@ -215,7 +215,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts client-deps typecheck-client web-deps typecheck-web react-copy test-client check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts client-deps typecheck-client web-deps typecheck-web react-copy test-client build-web ui-browsers test-ui check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -302,6 +302,24 @@ test-client: client-deps web-deps ## Run the typed client's tests against the to
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Typed client tests passed$(END_BUILD_PRINT)"
 
+build-web: typecheck-web ## Type check, then build the toy's web project into its dist/ (needs Node 20)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building the web project$(END_BUILD_PRINT)"
+	@ npm run build --prefix $(WEB_DIR)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Web project built$(END_BUILD_PRINT)"
+
+ui-browsers: ## Install the Chromium the ui lane drives (CI adds its system dependencies)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing Chromium$(END_BUILD_PRINT)"
+	@ uv run playwright install chromium $(if $(CI),--with-deps)
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Chromium installed$(END_BUILD_PRINT)"
+
+# Two workers, each its own server and browser; the page and its assets are built first (react-layer D-10).
+test-ui: build-web ## Run the toy's React app in Chromium, against the built page (needs Node 20 and make ui-browsers)
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the UI tests$(END_BUILD_PRINT)"
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/ui $(PARALLEL) -m "ui $(NOT_QUARANTINE)"
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) UI tests passed$(END_BUILD_PRINT)"
+
+test-ui: export PYTEST_N = 2
+
 check-architecture: ## Check architecture constraints with import-linter
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking architecture constraints$(END_BUILD_PRINT)"
 	@ uv run lint-imports --config $(REPO_ROOT)/.importlinter
@@ -323,7 +341,7 @@ test: ## Run the generator's tests and the library's feature and unit tests, sho
 
 test-containers: ## Run the integration and e2e tests against Docker containers (no coverage floor)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running container tests$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_WORKERS) --dist loadgroup -m "(integration or e2e) and not client $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_WORKERS) --dist loadgroup -m "(integration or e2e) and not client and not ui $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Container tests passed$(END_BUILD_PRINT)"
 
 # A worker and its stack take 3072 MB and one core slot (test-queue-core-slots D-7, D-12); the range is above.
@@ -499,7 +517,7 @@ check-example-release: ## The first-api example runs against its pinned release,
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
 check-all: export MAXFAIL ?= 5
-check-all: check-quality check-map check-example test-client test ## Full suite, cheapest first: quality + unit and feature tests (containers, locally only: make test-containers)
+check-all: check-quality check-map check-example test-client test-ui test ## Full suite, cheapest first: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

@@ -5,7 +5,7 @@ import pytest
 from rdf_persistence import Authorised
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
-from tests.scene import Scene, ban_reading, use_roles
+from tests.scene import Scene, ban_reading, grant_role, use_roles
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of
 
 pytestmark = pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI")
@@ -155,3 +155,46 @@ async def test_an_application_authorised_is_a_value_error_naming_its_origin(scen
     for iri in (scene.book_iri, scene.tenant_iri, str(kit.iris.application)):
         with pytest.raises(ValueError, match="require_application"):
             kit.authorise(checked, iri, Action.READ)
+
+
+@pytest.fixture
+async def assigned(scene: Scene) -> Scene:
+    """The toy: pat and quin are readers holding the assignee-bound ``reviewer``; only pat is assigned to the book."""
+    for who in ("pat", "quin"):
+        await grant_role(scene, who, "reader")
+        await grant_role(scene, who, "reviewer")
+    put = await scene.http.put(
+        f"{scene.book}/assignees",
+        json={"assigned_to": [principal_of("pat")]},
+        headers=scene.headers(ADA, **{"If-Match": scene.book_etag}),
+    )
+    assert put.status_code == 200, put.text
+    return scene
+
+
+async def authorised_to_annotate(scene: Scene, who: str, related: bool) -> Authorised:
+    kit = scene.service.kit
+    checked = await on_tenant(scene, who)
+    if related:
+        return await kit.authorise_related(checked, scene.book_iri, Action.ANNOTATE)
+    return kit.authorise(checked, scene.book_iri, Action.ANNOTATE)
+
+
+@pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
+@pytest.mark.parametrize(
+    ("who", "related", "allowed"),
+    [
+        pytest.param("pat", True, True, id="variant-lets-the-assignee-through"),
+        pytest.param("quin", True, False, id="variant-refuses-a-non-assignee"),
+        pytest.param("pat", False, False, id="sync-does-not-count-the-assignee-role"),
+    ],
+)
+async def test_a_relation_role_counts_for_the_assignee_in_the_variant_only(
+    assigned: Scene, who: str, related: bool, allowed: bool
+) -> None:
+    if allowed:
+        answer = await authorised_to_annotate(assigned, who, related)
+        assert answer.checked_target == assigned.book_iri, "the target is the IRI authorised"
+        return
+    with pytest.raises(Forbidden):
+        await authorised_to_annotate(assigned, who, related)

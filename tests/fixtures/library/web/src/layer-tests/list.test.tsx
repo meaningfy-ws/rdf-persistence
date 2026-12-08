@@ -10,7 +10,7 @@ import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { ResourceList, listStateFromSearch, listStateToSearch } from "../domain/generated/rp_react/list";
 import type { ListState, ResourceListProps } from "../domain/generated/rp_react/list";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
 
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
 const SHAPES = readFileSync(resolve(GENERATED, "shapes.ttl"), "utf-8");

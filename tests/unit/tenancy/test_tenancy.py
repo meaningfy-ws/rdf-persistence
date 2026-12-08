@@ -731,7 +731,7 @@ async def test_a_listed_tenant_carries_the_actions_its_read_lists(tenancy):
     made = await tenancy.create("Ghent", library_slots(), CREATOR)
     page = await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
     assert [t.allowed_actions for t in page.items] == [
-        [Action.READ, Action.MODIFY, Action.DELETE, Action.ADMINISTER]
+        [Action.READ, Action.MODIFY, Action.DELETE, Action.ADMINISTER, Action.ANNOTATE]
     ], f"the creator of {made.id} is its librarian"
     reader = await tenancy.visible_tenants(
         caller("admin", principal=BOB), rules(), limit=50, offset=0

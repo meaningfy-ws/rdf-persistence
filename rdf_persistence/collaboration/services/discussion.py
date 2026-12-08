@@ -20,7 +20,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Anchor,
@@ -37,6 +38,7 @@ from rdf_persistence.collaboration.services.toolkit_writes import (
     trusted_transaction,
 )
 from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
     InvalidBody,
     InvalidIri,
     NotFound,
@@ -235,7 +237,13 @@ class Discussion:
         self._require_joinable(transaction, command)
         if iri == self._access.tenant:
             raise InvalidIri("a comment is on an aggregate, not on the tenant")
-        self._policy.decide(self._caller, self._access, iri, Action.ANNOTATE)
+        self._policy.decide(
+            self._caller,
+            self._access,
+            iri,
+            Action.ANNOTATE,
+            relations=await self._relations(iri),
+        )
         collected = _collected_in(transaction, iri)
         await self._require_commentable(iri, collected)
         self._require_valid(text, audience, references)
@@ -247,6 +255,15 @@ class Discussion:
         if transaction is not None:
             return await self._join(transaction, model, collected is not None)
         return await self._store(model, command)
+
+    async def _relations(self, iri: str) -> frozenset[RelationCondition]:
+        """The relations the caller has to ``iri``: read only when a grant of the caller names a relation role (D-9)."""
+        try:
+            if not self._policy.holds_relation_role(self._caller, self._access, iri):
+                return frozenset()
+            return relations_for(self._caller.principal, await self._session.assignees(iri))
+        except (NotFound, Forbidden):  # an aggregate the caller may not see: not assigned
+            return frozenset()
 
     def _require_joinable(
         self, transaction: Transaction | None, command: PostComment | None

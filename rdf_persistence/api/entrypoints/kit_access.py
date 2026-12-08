@@ -86,6 +86,8 @@ class KitAccess:
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
         """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
 
+        It does not count a role that holds only for the aggregate's assignees; use ``authorise_related``.
+
         Raises:
             ValueError: ``checked`` was answered by ``require_application``, which is no tenant
                 authorisation; use ``require_application`` again for application data.
@@ -95,14 +97,34 @@ class KitAccess:
                 take ``action``.
         """
         kit = self._kit
-        if checked.caller_access.tenant == str(kit.iris.application):
-            raise ValueError(
-                "authorise needs an authorisation on a tenant; "
-                "an application authorisation comes from require_application"
-            )
-        caller = kit.caller_of(checked)
+        caller = self._tenant_caller(checked, "authorise")
         kit.policy.decide(caller, checked.caller_access, iri, action)
         return kit.gate.authorised(caller, checked.caller_access, iri)
+
+    async def authorise_related(self, checked: Authorised, iri: str, action: Action) -> Authorised:
+        """Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
+
+        Raises:
+            ValueError: ``checked`` was answered by ``require_application``.
+            NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
+                nothing of it.
+            Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
+                take ``action``.
+        """
+        kit = self._kit
+        caller = self._tenant_caller(checked, "authorise_related")
+        await kit.guard(caller, checked.caller_access).decide(action, iri)
+        return kit.gate.authorised(caller, checked.caller_access, iri)
+
+    def _tenant_caller(self, checked: Authorised, name: str) -> VerifiedCaller:
+        """The caller of ``checked``, which must be a tenant authorisation; ``name`` is the method in the error."""
+        kit = self._kit
+        if checked.caller_access.tenant == str(kit.iris.application):
+            raise ValueError(
+                f"{name} needs an authorisation on a tenant; "
+                "an application authorisation comes from require_application"
+            )
+        return kit.caller_of(checked)
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
         """Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``."""

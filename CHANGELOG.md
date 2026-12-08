@@ -59,6 +59,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   by text. A page holds at most `settings.mcp.max_page` items. `DocumentApi.json_page` is the one
   JSON page both REST's listing and MCP read. Documented in the how-to "Let a user's assistant
   use your service over MCP".
+- **A web app built on the React layer, proved in the browser** (react-layer stage 3; reference
+  `reference/react-layer.adoc`, how-to `howto/react-layer.adoc`). The toy library's app
+  (`tests/fixtures/library/web/src/app/`) lists, shows, creates, edits and deletes every served
+  class, moves a book through its review, comments, refreshes live, and adds its own pages for
+  assignees, a file upload and a tenant export. Six journeys drive it in Chromium (the `ui` lane:
+  `make ui-browsers` once, then `make test-ui`, which builds the app with `make build-web`), each
+  ending in an axe accessibility check. The new pages document the layer's public API, the named
+  exports of `rp_react/index.ts`, and what an application writes around it.
+- **`ServiceKit.authorise_related(checked, iri, action)`**, async, beside `authorise`: it decides
+  with the caller's relations to `iri`, so a role that holds only for an aggregate's assignees
+  counts for an assignee. `authorise` stays synchronous and does not count such a role.
 
 ### Changed
 - **Compact IRIs are expanded on write** (`model-extension`, stage 1; how-to
@@ -69,6 +80,35 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   stored as the full IRI when the prefix is declared. Ids, enums, the string arguments of the
   toolkit's verbs and `add_graph` are not expanded; a `Mapper` built without `expand_iri` is
   unchanged. Values already stored as `<ex:a>` are rewritten by the SPARQL `UPDATE` of the how-to.
+- **The OpenAPI `Comment` component shows its bookkeeping slots read-only** (react-layer DD-13).
+  For a class with `rp_writes: toolkit`, the generated `Comment` schema now declares its optional
+  slots `created`, `modified`, `creator` and `contributor` read-only, matching what
+  `POST …/comments` answers.
+
+### Fixed
+- **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
+  moved from one tenant to another in one `QueryClient` showed the first tenant's list, member and
+  comments under the second's address until the refetch landed. Each key now ends with the
+  provider's `params`; a `["rp", "<class>"]` invalidation still matches them.
+- **The live refresh no longer rereads the behaviour files** (DD-14 C2). Each event refetched
+  `shapes.ttl`, `context.jsonld` and `workflows.json`, and a transient failure turned an open form
+  into "The service's model could not be read."
+- **An assignee may take the actions its relation role permits** (react-layer DD-12 B). A role
+  held only for an aggregate's assignees counted on the read (`Allowed-Actions`) but not on the
+  write: the route gate, `Discussion.comment` and the transaction routes' modify and delete now
+  decide with the caller's relations, so an assigned reviewer who may `annotate` can post a
+  comment (it was answered 403). A non-assignee is refused as before. This widens access only for a
+  role that carries a relation, as `rp-access` already said.
+- **The React layer's workflow panel offers the moves again** (DD-12 A). The service serves the
+  state compacted, as `review:draft`, and the panel matched no edge, so it offered no move to
+  anyone; it now reads the state after the last `/`, `#` or `:`.
+- **An open edit form keeps the version it opened with** (DD-12 C). A live refresh could move the
+  form onto a newer version, so a stale save overwrote another person's save unseen; it is now
+  refused as changed, with Reload.
+- **The history shows each move's comment** (DD-12 D), found in the member's thread, since a stored
+  move carries only the comment's IRI.
+- **A move can carry an optional comment** (DD-12 E): every move offers a comment box, required
+  only on an edge that says so.
 
 ## [0.40.0] - 2026-12-08
 

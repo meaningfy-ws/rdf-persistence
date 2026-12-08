@@ -93,6 +93,7 @@ dev = [
     "jsonschema==4.26.0",
     # Serves the toy on loopback for the TypeScript client's run tests (typed-ts-client D-7).
     "uvicorn==0.55.0",
+    "pytest-playwright==0.7.2",
 ]
 test = [
     "pytest==9.0.3",

@@ -1209,7 +1209,7 @@ async def test_a_prohibition_beats_a_role(scene) -> None:
 @pytest.mark.parametrize(
     ("who", "allowed"),
     [
-        ("ada", "read, modify, delete, administer"),  # the toy's librarian
+        ("ada", "read, modify, delete, administer, annotate"),  # the toy's librarian (DD-9)
         (
             "mia",
             "read, modify",

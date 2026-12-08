@@ -2,6 +2,9 @@
   "name": "rp-library-web",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@tanstack/react-query": "5.108.6",
     "eventsource-parser": "4.1.3",

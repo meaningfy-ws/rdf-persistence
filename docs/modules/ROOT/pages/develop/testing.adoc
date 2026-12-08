@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -25,6 +25,24 @@ _What makes a test acceptable here?_
   fakes on a loopback socket (uvicorn in a thread of the test), and the test runs the compiled
   Node tests of `tests/client/run/` against it with `node --test`; the type checks of the client
   (`make typecheck-client`) belong to `make check-types`.
+  The browser tests of the toy's React app in `tests/integration/ui/` form the `ui` lane: they
+  carry the `ui` marker, `make test-containers` leaves them out, and `make test-ui` runs them (CI's
+  `ui` job) on two workers after `make build-web` has built the page into `web/dist/`. Run
+  `make ui-browsers` once to install Chromium; without it the lane fails saying so. Each worker
+  serves the toy with `tests/loopback.py` `serve_on_loopback` (the client lane's server, shared),
+  plus the built page at `/app/` and `/app/assets`, and drives Chromium through pytest-playwright
+  (Playwright for Python; headless, 1280 by 720, no retries: a flaky test is quarantined). A
+  journey is a Gherkin feature beside its test module (`s1_screens.feature` and
+  `test_s1_screens.py`); it puts the token in `sessionStorage` before the page loads (the
+  `open_app(who, path)` fixture), never signs in through a screen, makes one new tenant through the
+  API, finds elements by role, label or `data-testid`, and waits with Playwright's retrying
+  `expect`, never a fixed sleep. Each journey ends with `assert_accessible(page)`
+  (`tests/integration/ui/a11y.py`), which runs axe-core and fails on each `critical` or `serious`
+  violation not listed in `a11y-accepted.json` (`[{rule, selector, issue, date}]`, empty at the
+  start). *The broken-screen check.* A journey is proved able to fail, by hand, once when it is
+  written: it must go red when the element its first `Then` looks for is removed (the served
+  bundle rewritten in a `page.route`, since editing the generated code stops pytest), and when
+  every API call answers 500. The lines it ran go in the pull request.
 
 *Two pyramids.* There is one for each package. The library's is `tests/unit/`, `tests/feature/`,
 `tests/integration/` and `tests/e2e/`. The generator's is the same four tiers under

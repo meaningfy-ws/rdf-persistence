@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { ResourceForm } from "../domain/generated/rp_react/form";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
@@ -100,7 +100,7 @@ function mount(
       </RpLayerProvider>
     </QueryClientProvider>,
   );
-  return service;
+  return { ...service, queries };
 }
 
 const created = () => Response.json({}, { status: 201, headers: { Location: "/libraries/t1/books/b9", ETag: '"v1"' } });
@@ -245,6 +245,28 @@ describe("edit", () => {
     await waitFor(() => expect(service.writes()).toHaveLength(1));
     const body = service.writes()[0]?.body ?? {};
     expect(Object.keys(body).sort(), "the keys sent").toEqual(["chapters", "genre", "label"]);
+  });
+
+  // DD-12 C: a refetch (the live refresh invalidates ["rp"]) does not move an open form to the new version
+  it("keeps the body and version it read when the book is read again, until Reload", async () => {
+    let answers = 0;
+    const service = mount(
+      {
+        [`GET ${MEMBER}`]: () => read(answers++ === 0 ? BOOK : { ...BOOK, label: "Dune, revised" }, answers === 1 ? '"v3"' : '"v4"')(),
+        [`PUT ${MEMBER}`]: saved,
+      },
+      { id: "b1" },
+    );
+    await genre("poetry");
+    await service.queries.invalidateQueries({ queryKey: ["rp"] });
+    await waitFor(() => expect(service.reads(), "read again").toHaveLength(2));
+    await waitFor(() => expect(service.queries.isFetching(), "every refetch landed, the behaviour files too").toBe(0));
+    expect((screen.getByLabelText("Genre") as HTMLSelectElement).value, "the edit is kept").toBe("poetry");
+    expect((screen.getByLabelText("Label") as HTMLInputElement).value, "the body it read").toBe("Dune");
+    await submit();
+    await waitFor(() => expect(service.writes()).toHaveLength(1));
+    expect(service.writes()[0]?.ifMatch, "the version it read").toBe('"v3"');
+    expect(service.writes()[0]?.body?.label, "the body it read").toBe("Dune");
   });
 
   // error-matrix row 20

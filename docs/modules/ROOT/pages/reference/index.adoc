@@ -1,7 +1,7 @@
 = Reference
 :description: Look-up pages of rdf-persistence: the public Python API, the rp-generate command and its configuration, and a look-up table to the other reference pages (settings, routes, upgrade notes, rules, spans and Make targets).
 :page-quadrant: reference
-:page-checked: 2026-12-05
+:page-checked: 2026-12-08
 
 _What is the exact name, option or key?_
 
@@ -27,6 +27,7 @@ with.
 |In what order the access check answers, and what it refuses |xref:reference/access-rules.adoc[What the access check answers]
 |The rules and checks the toolkit applies |xref:reference/rules-and-checks.adoc[Rules and checks]
 |The form hints the generated shapes carry, and the editors a schema may ask for |xref:reference/form-hints.adoc[The form hints of the shapes]
+|What the generated TypeScript and the React layer export |xref:reference/typescript.adoc[The generated TypeScript], xref:reference/react-layer.adoc[The React layer]
 |What is inside the archive that a tenant dump writes |xref:reference/tenant-archive.adoc[The tenant archive format]
 |The spans and attributes |xref:reference/telemetry.adoc[The spans and attributes]
 |The metamodel's classes and annotations |xref:reference/models.adoc[Models], xref:architecture/generation.adoc#annotations[Annotations]

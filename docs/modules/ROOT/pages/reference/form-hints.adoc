@@ -1,7 +1,7 @@
 = The form hints of the shapes
-:description: The hints the generated SHACL shapes carry for a form (group, read-only, editor, viewer), the table of terms, how to ask for them in the LinkML schema, and the rule that checks them.
+:description: The hints the generated SHACL shapes carry for a form (group, read-only, reference, editor, viewer), the table of terms, how the React layer reads them, how to ask for them in the LinkML schema, and the rule that checks them.
 :page-quadrant: reference
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 _Which form hints do the generated shapes carry, and how do I ask for an editor?_
 
@@ -105,6 +105,53 @@ A reference is `sh:nodeKind sh:IRI` with `rp:references` naming the target class
 carries no `sh:class`: that would validate, and would refuse a write whose target lives in another
 graph. An earlier version of this contract listed `sh:class` for a reference; the shapes never
 carried it, and `rp:references` is what a reader uses instead (react-layer RISK-13).
+
+[#react-layer]
+== How the React layer reads them
+
+The generated React layer (xref:reference/react-layer.adoc[The React layer]) reads the hints
+with its shape reader, `readShapes` in `rp_react/shapes.ts`, into each `Field`:
+
+[cols="1,4",options="header"]
+|===
+|Hint |What the layer does with it
+
+|group
+|`Field.group` holds the group's IRI, its `rdfs:label` and its `sh:order`. The fields are ordered by group, ungrouped first, then by the property's `sh:order`; the detail shows each group under its label.
+
+|read-only
+|`shui:readOnly true` sets `Field.readOnly`. The form disables the field's input; an edit shows it as text and leaves its key out of the body it sends, and a create leaves it out. A field that also names an editor stays editable: the named editor wins over the read-only hint (react-layer DEC-7).
+
+|reference
+|`rp:references <class IRI>` sets `Field.target` to the class name of the node shape whose `sh:targetClass` is that IRI, else to the IRI itself, on a field of kind `reference` (`sh:nodeKind sh:IRI`). The form offers a search over the target's labels when the application registered the target class, and a URL input when it did not.
+
+|editor
+|The term's local name without `Editor`, its first letter lower case (`shui:TextAreaEditor` is `textArea`, `shui:IRIEditor` is `iri`): the names of the table above. The application's renderer for that name, when it gave one, draws the input; otherwise the name picks the input's kind, as below. A name not in the table falls back to the datatype's input, with one console warning.
+
+|viewer
+|Named the same way (`shui:HTMLViewer` is `html`). The detail draws the value with the application's viewer renderer for that name; without one, by the field's kind.
+|===
+
+The kind of input each editor name gives:
+
+[cols="2,1",options="header"]
+|===
+|`rp_editor` |Input kind
+|`textField` |text
+|`textArea`, `richText` |multiline
+|`textFieldWithLang`, `textAreaWithLang` |text with a language
+|`numberField` |decimal
+|`boolean` |boolean
+|`datePicker` |date
+|`dateTimePicker` |date and time
+|`iri` |URL
+|`enumSelect` |choice
+|`autoComplete`, `instancesSelect`, `subClass` |reference
+|`blankNode`, `details` |part (no input in a form)
+|===
+
+A test of the generator (`tests/generator/unit/test_react_hint_tables.py`) fails when a name of the
+generator's `FormEditor` or `FormViewer` is missing from the layer's tables.
 
 [#source]
 == The source, and a draft term that changes

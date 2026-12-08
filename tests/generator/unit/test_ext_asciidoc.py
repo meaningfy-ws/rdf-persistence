@@ -34,8 +34,9 @@ ROLES_TABLE = """\
 |===
 |Role |Level |Actions |Transitions
 |`admin` |system |`read` |none
-|`librarian` |tenant |`read`, `modify`, `delete`, `administer` |`draft` to `in_review` (`review`), `in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
+|`librarian` |tenant |`read`, `modify`, `delete`, `administer`, `annotate` |`draft` to `in_review` (`review`), `in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
 |`reader` |tenant |`read` |none
+|`reviewer` |tenant |`annotate` |`in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
 |`app-editor` |system |`read`, `modify` |none
 |===
 """
@@ -395,8 +396,8 @@ def test_t7_the_workflow_of_book(staged: Path) -> None:
     assert "Workflow:: `review` (`https://example.org/ns/library/workflows/review`)" in book, "IRI"
     assert "States: `draft` (initial), `in_review`, `accepted`." in book, "states, initial marked"
     assert "|`draft` |`in_review` |`librarian` |no |no" in book, "first transition"
-    assert "|`in_review` |`accepted` |`librarian` |no |no" in book, "second transition"
-    assert "|`in_review` |`draft` |`librarian` |yes |no" in book, "comment required"
+    assert "|`in_review` |`accepted` |`librarian`, `reviewer` |no |no" in book, "second transition"
+    assert "|`in_review` |`draft` |`librarian`, `reviewer` |yes |no" in book, "comment required"
 
 
 @pytest.mark.spec(

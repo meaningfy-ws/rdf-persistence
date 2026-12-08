@@ -247,10 +247,28 @@ def test_a_clearing_edge_is_refused_on_a_workflow_that_is_not_assignable(
 
 
 @pytest.mark.spec("rp-workflow", "An assignable workflow gives its aggregates assignees")
-def test_the_review_file_is_not_assignable_and_clears_nothing():
+def test_the_review_file_is_assignable_and_clears_nothing():  # DD-9 of react-layer
     workflow = review()
-    assert not workflow.assignable, "assignable is absent, so false"
+    assert workflow.assignable is True, "the toy's review workflow is assignable"
     assert not any(m.clears_assignees for m in workflow.workflow_transitions), "no edge clears"
+
+
+@pytest.mark.spec("rp-workflow", "An assignable workflow gives its aggregates assignees")
+def test_the_review_edges_out_of_in_review_name_the_assignee_bound_reviewer():  # DD-9 of react-layer
+    edges = {(m.from_state, m.to_state): m.transition_roles for m in review().workflow_transitions}
+    assert edges[("in_review", "accepted")] == ["librarian", "reviewer"], (
+        "accept: librarian, reviewer"
+    )
+    assert edges[("in_review", "draft")] == ["librarian", "reviewer"], (
+        "send back: librarian, reviewer"
+    )
+    assert edges[("draft", "in_review")] == ["librarian"], "submitting stays the librarian's"
+    reviewer = [r for r in load_role_definitions(ROLES) if r.role == "reviewer"]
+    assert len(reviewer) == 1, "the toy's roles hold one reviewer"
+    assert reviewer[0].relation == "assignee", "the reviewer holds only for an assignee"
+    assert set(reviewer[0].actions) == {"annotate"}, (
+        "a relation role may not permit read, so it annotates"
+    )
 
 
 def test_a_file_that_cannot_be_read_is_refused_naming_the_file(tmp_path):

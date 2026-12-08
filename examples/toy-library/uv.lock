@@ -1930,6 +1930,7 @@ dev = [
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "mutmut", specifier = "==3.8.1" },
     { name = "pre-commit", specifier = "==4.6.0" },
+    { name = "pytest-playwright", specifier = "==0.7.2" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
     { name = "uv-build", specifier = ">=0.10,<0.11" },
     { name = "uvicorn", specifier = "==0.55.0" },

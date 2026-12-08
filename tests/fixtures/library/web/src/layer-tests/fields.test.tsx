@@ -11,7 +11,7 @@ import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { FieldInput } from "../domain/generated/rp_react/fields";
 import type { Renderers } from "../domain/generated/rp_react/fields";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
 import type { Field } from "../domain/generated/rp_react/shapes";
 
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");
@@ -149,6 +149,35 @@ describe("several values", () => {
     expect(values().f, "removed").toEqual(["b", "c"]);
   });
 
+  // TC-2.2-1, several, each kind: Add appends the kind's empty value, Remove drops the row asked for
+  it.each([
+    ["url", { kind: "url" }, ["http://a.test", "http://b.test"], ""],
+    ["multiline", { kind: "multiline" }, ["a", "b"], ""],
+    ["integer", { kind: "integer" }, [1, 2], ""],
+    ["decimal", { kind: "decimal" }, [1.5, 2.5], ""],
+    ["date", { kind: "date" }, ["2026-01-01", "2026-01-02"], ""],
+    ["datetime", { kind: "datetime" }, ["2026-01-01T10:00", "2026-01-02T10:00"], ""],
+    ["boolean", { kind: "boolean" }, [true, true], false],
+  ] as [string, Partial<Field>, unknown[], unknown][])("%s list: Add appends an empty value, Remove drops a row", async (_name, over, start, empty) => {
+    const user = userEvent.setup();
+    mount([field({ multiple: true, ...over })], { defaults: { f: start } });
+    await user.click(screen.getByRole("button", { name: "Add Field" }));
+    expect(values().f, "added").toEqual([...start, empty]);
+    await user.click(screen.getByRole("button", { name: "Remove Field 1" }));
+    expect(values().f, "the first removed").toEqual([start[1], empty]);
+  });
+
+  it("language text: Remove drops a row", async () => {
+    const user = userEvent.setup();
+    const rows = [
+      { "@value": "Dune", "@language": "en" },
+      { "@value": "Dune", "@language": "fr" },
+    ];
+    mount([field({ kind: "langText", multiple: true })], { defaults: { f: rows } });
+    await user.click(screen.getByRole("button", { name: "Remove Field 1" }));
+    expect(values().f, "the first row removed").toEqual([rows[1]]);
+  });
+
   it("a choice list: one checkbox per choice", async () => {
     const user = userEvent.setup();
     mount([field({ kind: "choice", multiple: true, choices: ["a", "b", "c"] })], { defaults: { f: ["a"] } });
@@ -248,5 +277,35 @@ describe("a reference with a registered target", () => {
     expect(screen.getByRole("button", { name: "Dubliners" }), "every item, by label").toBeDefined();
     await user.click(pick);
     await waitFor(() => expect(values().f, "the id").toBe("http://svc.test/books/b2"));
+  });
+
+  // DD-6: the chip of a value that was not picked here shows its id; a pick shows its label
+  it("several: a chip shows the id until a pick, each pick adds a chip with its label, Remove drops it", async () => {
+    const user = userEvent.setup();
+    mount([field({ kind: "reference", target: "Book", title: "Sequels", multiple: true })], {
+      defaults: { f: ["http://svc.test/books/b1"] },
+      handlers: {
+        "/libraries/t1/books": () => Response.json({ items: [{ id: "http://svc.test/books/b2", label: "Dune" }] }),
+      },
+    });
+    expect(screen.getByText("http://svc.test/books/b1"), "the id, no label read yet").toBeDefined();
+    await user.type(screen.getByLabelText("Search Sequels"), "Du");
+    await user.click(await screen.findByRole("button", { name: "Dune" }));
+    await waitFor(() => expect(values().f, "both ids").toEqual(["http://svc.test/books/b1", "http://svc.test/books/b2"]));
+    expect(screen.getByRole("button", { name: "Remove Dune" }), "the picked chip shows its label").toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Remove http://svc.test/books/b1" }));
+    expect(values().f, "the first chip removed").toEqual(["http://svc.test/books/b2"]);
+  });
+});
+
+describe("a field that is not edited here", () => {
+  // TC-2.2-1: part and other give no input; a text field, the negative, does
+  it.each([
+    ["part", "part", 0],
+    ["other", "other", 0],
+    ["text", "text", 1],
+  ] as [string, Partial<Field>["kind"], number][])("%s: %i input", (_name, kind, count) => {
+    mount([field({ kind })]);
+    expect(screen.queryAllByTestId("rp-field-f"), "the field's inputs").toHaveLength(count);
   });
 });

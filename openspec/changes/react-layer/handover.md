@@ -1,79 +1,71 @@
-# Hand-over: react-layer, stage 3
+# Hand-over: react-layer, after stage 3
 
-Stages 1 and 2 are done (below). Stage 3 is the real attempt: the toy's web app built on the layer
-(tasks 3.0 to 3.8). Branch `feat/react-layer-3` from `develop` once stage 2's PR is merged, in
-`.worktrees/react-layer-3`.
+## Done
 
-## Start stage 3
+Stages 1 to 3: PRs #959, #974 and #1003 (stage 3, the toy's web app on the layer, tasks 3.0 to
+3.8). #1003 also carries the epic's full review (L1, L2, L3 single, L4 with L5), its one fix pass
+and the checker. Every build box in `tasks.md` is ticked.
 
-1. Ask the coordinator for the reindex slot; `make reindex-graph`; GitNexus `impact` with the
-   worktree's path as the repo; release the slot.
-2. **Task 3.0:** confirm B3 on `develop` (B8 is not awaited, DD-1); read the toy's delivered policy
-   and review workflow (RISK-9), the comment role and the lane names; fold into D-10 to D-12.
-3. Then the waves of `tasks.md` § 3. Pages and `resources.ts` are 3.2's and not edited after.
+The "Owed to stage 3" list of the last note is settled:
 
-## Owed to stage 3 or the epic's full review
+- **DD-7's floor** (generated types, the `resources.tsx` split, shared helpers, a stable context,
+  the several-value and chip tests): paid in `ee2c3fa3e` (DD-11).
+- **The application owns** "Live updates are off", mounting `useLiveRefresh` and the list state in
+  the URL: done in the toy app and documented (`howto/react-layer.adoc`;
+  `reference/react-layer.adoc`, the table near its end).
+- **Stage 2's open issues** (a comment's author and time; the `rp-service-api` scenario for a
+  replace that keeps the read-only keys): still open in `tasks.md`, for the archive to place.
 
-- **DD-7's floor:**
-  - the generated types `ServedWorkflows`, `TransitionPage`, `ThreadPage` and `InUseProblem` in
-    place of hand-written ones and their casts (L3 W6);
-  - `resources.tsx` (about 460 lines) split into routes, behaviour and hooks (L3 W4);
-  - shared helpers out of the components (L3 W2, W3);
-  - a stable context when the app passes inline `params` or `renderers` (L3 W5): pass them
-    memoised in the toy app, or memoise by value in the provider;
-  - the several-value and chip tests (L2 W6).
-- **The application owns:**
-  - "Live updates are off" (matrix row 24): `useLiveRefresh` gives only the status;
-  - mounting `useLiveRefresh`;
-  - keeping the list state in the URL with `listStateToSearch` and `listStateFromSearch`.
-- **Open issues added in stage 2** (tasks.md): a comment's author and time (not served); the
-  `rp-service-api` scenario for a replace that keeps the read-only keys (DD-8).
+## Decided since the PLAN
 
-## Owed to task 3.7 (docs)
+DD-1 to DD-14 (design.md, Delivery decisions). New in this session: DD-12 C's second path, DD-13
+(the owner chose to list a toolkit-written class's tracking in its OpenAPI schema), DD-14 (the
+full review: five raised, the rest under the floor).
 
-- `react-layer` and the reserved `rp_react` in `generation.adoc`, `howto/generate.adoc` and
-  `reference/typescript.adoc` (DD-4).
-- The layer's public API is `rp_react/index.ts`'s named exports (DD-7): document those and no
-  helper.
+## Open
 
-## Done in stage 2
+- **Acceptance demo:** mandatory (LARGE). Not run yet.
+- **Open issues in `tasks.md`** (`## Open issues`): each to be kept, moved to an issue, or dropped
+  with its reason before the archive (P-0057, R-0012). The lead's recommendation per item:
+  - move to a GitHub issue (work a later change owns): structured per-field problems on a 422;
+    `rp-generate --check` and a stray file; the `rp-service-api` replace scenario (DD-8);
+    `readShapes` and an expanded `@prefix` term; editing owned parts; an S8 run over a second model
+    version; comment audience and references; a comment's author and time (B6); a reference's and
+    a referrer's label; deprecating the synchronous `ServiceKit.authorise`; a file's content in
+    `ResourceDetail`; a hook for the typed client and an invalidate helper; a workflow state's
+    label; whether the query keys are public API; one warning for an unknown viewer name; the moves
+    panel when no move is served; bulk actions and sorting; React 18.3; naming each Vitest-proved
+    scenario on its own test (DD-14); one reader of an aggregate's relations (DD-14); the
+    relations read for `read` at the gate, a write's invalidation breadth, the picker's debounce,
+    the live refresh's retry, the copied refusal and Reload, the small robustness items (all
+    DD-14); the how-to on its own (the checker's cold read);
+  - keep as the owner of another EPIC's check: S7 over MCP (B8, DD-1); the tutorial (B17, G2);
+  - drop: none.
+- **Rules:** no repository rule conflicted with session hygiene in this stage. The session
+  coordinator was gone before the merge; the owner chose that the lead merges #1003 (2026-12-08).
 
-Tasks 2.0 to 2.6, one review pass, one fix pass, a check, and one safeguard.
+## Next
 
-- **Drift (2.0):** DD-5 records it:
-  - the paths, with `{t}` and `/libraries/{t}/rp-events`;
-  - listing item ids;
-  - repeatable filters;
-  - `workflow_status` as an IRI;
-  - the transition and comment bodies (no author or time);
-  - `Held-Roles`;
-  - in-use referrers without a label.
-- **Build:** `resources.tsx` (provider and hooks), `fields.tsx` (inputs and the hint tables),
-  `form.tsx`, `list.tsx`, `detail.tsx`, `panels.tsx` and `live.ts`, all with tests in
-  `src/layer-tests/` (141 Vitest tests), plus `tests/generator/unit/test_react_hint_tables.py`.
-  DD-4's debts were paid in 2.1 and 2.3. DD-6 records the choices the PLAN left open.
-- **Review:** one pass of L2 and L3. The reviewer rated no finding Critical. The lead raised
-  seven, one fixer fixed them (`9f2e64399`), and the rest are under the floor in DD-7. The checker
-  met 7 of 7 items.
-- **Safeguard (DD-8):** an edit's body leaves out the read-only keys. A feature test proves that
-  a replace keeps them. On the toy, the old body was refused on no served class.
-- **Rebase and gate:** rebased on `develop` 968ebe8e8 (0.40.0) with no conflicts; git put the
-  CHANGELOG entry under 0.40.0, moved back to Unreleased. The full gates found one stale stage-1
-  test (`live.ts`'s `"use client"`, the index's named exports), fixed in the test (`17d7bb2d5`);
-  then the generator, feature and unit lanes all green. `make check-map CHANGE=react-layer`: 13
-  ADDED scenarios not yet named, owed to 3.8 (tasks.md, open issues).
+The close of the EPIC, in this order (`epic-delivery`, *After the last build stage*):
 
-## How things work here now
+1. **Acceptance demo** with the developer: run the six journeys of `tests/integration/ui/` in the
+   app against the EPIC's success measure (proposal.md), and show the ledger
+   (`evidence/story-ledger.md`); record the verdict, what was shown and the date in
+   `evidence/acceptance.md`. A rejection is a decision in `design.md` and a fix stage.
+2. **Docs stage:** the lead decides at accept. Task 3.7 wrote the reference and the how-to; DD-14
+   and the checker corrected them. Recommendation: "no docs owed" in `evidence/docs-owed.md`, the
+   how-to's gaps for a project started from nothing staying an open issue, unless the demo shows
+   more.
+3. **Open issues:** place each as recommended above (file the issues, link them in `tasks.md`).
+4. **Archive** per `spec-stewardship`: `openspec validate react-layer --strict`, sync the specs
+   (`rp-react-layer` ADDED, `rp-generation` and `rp-service-api` deltas), archive. The ledger test
+   finds the ledger under `changes/archive/*-react-layer/` after the move.
 
-- **GitNexus:** query a fresh index with the worktree's path as the repo.
-- **Vitest:** run a narrow Vitest from the web dir (`cd tests/fixtures/library/web && npx vitest
-  run src/layer-tests/<file>`). `--prefix` from the repository root loads the `node`
-  environment.
-- **Test hygiene:** component tests need `afterEach(cleanup)`, since there are no Vitest globals,
-  and a `console.warn` spy for the reader's warnings.
-- **Serena:** builders do not use it. Its project is the main checkout, so they read and edit by
-  absolute worktree paths (DD-6).
-- **Templates and copies:** each template edit needs `make react-copy` for the tests and
-  `make generate` for the manifests (RISK-3). Run one builder at a time on the templates.
-- **Pins, make targets, module ceilings and the narrow runs' blind spots:** as in stage 1, kept
-  in git history (`git show fc3265b54^:openspec/changes/react-layer/handover.md`).
+Read first: `proposal.md` (success measure), `evidence/story-ledger.md`, `tasks.md` Open issues,
+`design.md` DD-12 to DD-14.
+
+## Prompt
+
+Act as the team lead. Close the EPIC openspec/changes/react-layer in rdf-persistence from
+handover.md: the acceptance demo with me, the docs decision, the open issues placed, then the
+archive, with epic-delivery and spec-stewardship.
