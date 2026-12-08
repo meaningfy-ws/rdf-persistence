@@ -68,7 +68,23 @@ Content-Type: application/json
 |`comment_audience` |The names of the roles that may see the comment; left out, everyone who may read the aggregate sees it.
 |`comment_references` |The IRIs of other aggregates of the tenant the comment points at.
 |`replies_to` |For a reply, the IRI of the comment it answers, in the thread as the caller sees it.
+|`anchor` |The part of the aggregate the comment is about and the text it selects (`has_source`, `anchored_property`, `has_selector`); see the example below. Not on a reply.
 |===
+
+An anchored comment:
+
+[source,json]
+----
+{"body_value": "spelling?",
+ "anchor": {"has_source": "https://…/books/B",
+            "anchored_property": "http://www.w3.org/2000/01/rdf-schema#label",
+            "has_selector": {"exact_text": "Dune"}}}
+----
+
+The anchor is stored and answered with the comment, and listed by `GET`. What the library refuses
+in an anchor, and why the quote is never compared with the text, is in
+xref:howto/discussion.adoc#anchor[Anchor a comment to part of its target]; the check reads the
+aggregate as the caller may read it.
 
 The route stores the comment as `collab.comment` does
 (xref:howto/discussion.adoc#post-a-comment[Post a comment]) and answers `201` with the `Comment`
@@ -84,7 +100,7 @@ the comment in the answer, as sent, though its own `GET` will not list it.
 |`409` |The aggregate was deleted while the comment was being posted.
 |`413` |The body is larger than `max_body_bytes`.
 |`415` |The body is not JSON.
-|`422` |The body is not a `CommentRequest`, the text is blank, an audience role is not defined, or a reference is not the IRI of an aggregate of the tenant.
+|`422` |The body is not a `CommentRequest`, the text is blank, an audience role is not defined, the anchor is refused (an anchor on a reply, a source that is no part of the aggregate, a selector without a property or a property with no text, positions the wrong way round, a blank quote, a selector that is none of the two), or a reference is not the IRI of an aggregate of the tenant.
 |===
 
 A refused comment stores nothing.

@@ -28,6 +28,12 @@ through it. The toolkit's upload sets it to a random key; the toy library's own 
 the bytes under the scan's id and sets `file_key` to that same id. Its routes for the bytes are in
 the composition root of xref:howto/serve.adoc[Serve the application].
 
+The slots keep their own predicates, and the reference states their W3C equivalents: `StoredFile`
+is close to `ldp:NonRDFSource` and `dcat:Distribution`, and its slots map to `dcat:mediaType`,
+`dcat:byteSize`, `spdx:checksumValue` and `prov:wasAttributedTo`. They are shown in the
+"W3C mappings" rows of xref:reference/models.adoc#rp_StoredFile[`StoredFile`]; nothing is stored
+differently.
+
 *A file root is written through a session.* The record and its bytes must change together, so the
 router does not mount the generic `POST`, `PUT` or `DELETE` of a `StoredFile` root: it mounts the
 file routes in their place. When a service declines the `files` family (`declined_routes`), a

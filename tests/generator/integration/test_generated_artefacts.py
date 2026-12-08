@@ -44,6 +44,7 @@ COMPONENT = {
     "closed": "ClosedConstraintComponent",
     "exactly_one_of": "XoneConstraintComponent",
     "unique_keys": "SPARQLConstraintComponent",
+    "value_bounds": "MinInclusiveConstraintComponent",
 }
 
 

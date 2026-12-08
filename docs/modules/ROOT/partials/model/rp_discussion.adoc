@@ -2,6 +2,23 @@
 
 The comment of the metamodel, on the Web Annotation vocabulary: a remark on an aggregate, written by the toolkit and not by the application.
 
+[#rp_Anchor]
+== Anchor
+
+The part of the target a comment is about, and the text it selects there.
+
+[horizontal]
+IRI:: `oa:SpecificResource`
+Aggregate role:: part; part of <<rp_Comment,Comment>> through `anchor`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`has_source` |`oa:hasSource` |`uri` |1 |The IRI of the resource the anchor points into, the comment's target.
+|`anchored_property` |`rp:anchoredProperty` |`uri` |0..1 |The IRI of the property of the source whose text the selector selects in.
+|`has_selector` |`oa:hasSelector` |<<rp_Selector,Selector>>, owned |0..1 |How to find the selected text; absent when the anchor is the whole source.
+|===
+
 [#rp_Comment]
 == Comment
 
@@ -24,6 +41,7 @@ Aggregate role:: root; path `rp-comments`
 |`replies_to` |`rp:repliesTo` |`uri` |0..1 |The IRI of the comment this one answers.
 |`from_state_iri` |`rp:fromState` |`uri` |0..1 |The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI.
 |`to_state_iri` |`rp:toState` |`uri` |0..1 |The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri.
+|`anchor` |`rp:anchor` |<<rp_Anchor,Anchor>>, owned |0..1 |The part of the target the comment is about; none means the target as a whole.
 |===
 
 [#rp_PostComment]
@@ -59,6 +77,50 @@ Aggregate role:: none
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`replies_to` |`rp:repliesTo` |`uri` |1 |The IRI of the comment this one answers.
+|===
+
+[#rp_Selector]
+== Selector
+
+How to find the selected text in the anchored part; a concrete selector says how.
+
+[horizontal]
+IRI:: `oa:Selector`
+Aggregate role:: abstract
+
+[#rp_TextPositionSelector]
+== TextPositionSelector
+
+Selects text by its start and end offsets in the anchored property's value.
+
+[horizontal]
+IRI:: `oa:TextPositionSelector`
+Parent:: <<rp_Selector,Selector>>
+Aggregate role:: part; part of <<rp_Anchor,Anchor>> through `has_selector`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`start_position` |`oa:start` |`integer` |1 |The offset of the first selected character, counted from zero.
+|`end_position` |`oa:end` |`integer` |1 |The offset after the last selected character, counted from zero.
+|===
+
+[#rp_TextQuoteSelector]
+== TextQuoteSelector
+
+Selects text by quoting it, with the text just before and just after it to tell repeats apart.
+
+[horizontal]
+IRI:: `oa:TextQuoteSelector`
+Parent:: <<rp_Selector,Selector>>
+Aggregate role:: part; part of <<rp_Anchor,Anchor>> through `has_selector`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`exact_text` |`oa:exact` |`string` |1 |The selected text, exactly as quoted.
+|`prefix_text` |`oa:prefix` |`string` |0..1 |The text just before the selected text.
+|`suffix_text` |`oa:suffix` |`string` |0..1 |The text just after the selected text.
 |===
 
 [#rp_Motivation]

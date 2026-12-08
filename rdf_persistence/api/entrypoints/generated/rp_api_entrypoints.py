@@ -54,10 +54,14 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport
 )
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
     Comment,
     Motivation,
     PostComment,
-    PostReply
+    PostReply,
+    Selector,
+    TextPositionSelector,
+    TextQuoteSelector
 )
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
@@ -357,11 +361,12 @@ class TransitionPage(ConfiguredBaseModel):
 
 
 class CommentRequest(ConfiguredBaseModel):
-    "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers."
+    "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers, or else the part of the aggregate it is about."
     body_value: str = _Field(default=..., title="Body value", description="The text of the comment.")
     comment_audience: _Optional[list[str]] = _Field(default=None, title="Comment audience", description="The names of the roles that may see the comment; none means everyone who may read the aggregate.")
     comment_references: _Optional[list[str]] = _Field(default=None, title="Comment references", description="The IRIs of other aggregates the comment points to.")
     replies_to: _Optional[str] = _Field(default=None, title="Replies to", description="The IRI of the comment this one answers.")
+    anchor: _Optional[Anchor] = _Field(default=None, title="Anchor", description="The part of the target the comment is about; none means the target as a whole.")
 
 
 class ThreadPage(ConfiguredBaseModel):

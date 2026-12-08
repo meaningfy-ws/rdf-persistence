@@ -19,6 +19,7 @@
 |<<api-AggregateReader,`AggregateReader`>> |collaboration |class |What a rule may ask about the aggregates a root names: their classes, and the aggregate itself.
 |<<api-AggregateRoot,`AggregateRoot`>> |core |class |A mixin for classes whose instances are aggregate roots.
 |<<api-AggregateValidator,`AggregateValidator`>> |collaboration |type alias |
+|<<api-Anchor,`Anchor`>> |collaboration |class |The part of the target a comment is about, and the text it selects there.
 |<<api-Assignment,`Assignment`>> |collaboration |class |One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom.
 |<<api-Authorised,`Authorised`>> |api |class |What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.
 |<<api-BadQuery,`BadQuery`>> |core |class |The store refused the SPARQL text as malformed.
@@ -148,6 +149,7 @@
 |<<api-RuleRefusal,`RuleRefusal`>> |core |class |A write rule of the application refuses a write with a problem of its own (consumer-write-rules PD-5).
 |<<api-S3FileStore,`S3FileStore`>> |files |class |A ``FileStore`` over an S3-compatible endpoint.
 |<<api-schema_invariants,`schema_invariants`>> |collaboration |function |The invariants of ``view``, less the fields named in ``without`` (each gives its empty value).
+|<<api-Selector,`Selector`>> |collaboration |class |How to find the selected text in the anchored part; a concrete selector says how.
 |<<api-service_view,`service_view`>> |schema |function |The view of the schema at ``path``, shared by every caller until the file's content changes.
 |<<api-ServiceKit,`ServiceKit`>> |api |class |The collaborators of the routes.
 |<<api-ServiceSettings,`ServiceSettings`>> |iris |class |The settings of `install_service`: where the service is mounted, how it names tenants and which role its callers get on a tenant they create.
@@ -176,6 +178,8 @@
 |<<api-TenantState,`TenantState`>> |access |class |The states of a tenant.
 |<<api-TenantSummary,`TenantSummary`>> |tenancy |class |What the service answers about one tenant, in a listing or after creating it.
 |<<api-TenantSweepReport,`TenantSweepReport`>> |access |class |The outcome of a sweep of one live tenant: the loaded graphs and bucket objects found orphaned past the grace period, and whether each list was removed.
+|<<api-TextPositionSelector,`TextPositionSelector`>> |collaboration |class |Selects text by its start and end offsets in the anchored property's value.
+|<<api-TextQuoteSelector,`TextQuoteSelector`>> |collaboration |class |Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 |<<api-TokenVerifier,`TokenVerifier`>> |access |class |Turns an access token into the caller it identifies.
 |<<api-ToolkitSettings,`ToolkitSettings`>> |api |class |Every group of settings; each group is a new instance of its class with its own defaults, never absent.
 |<<api-Tracked,`Tracked`>> |core |class |A mixin for the tracking statements of a commit.

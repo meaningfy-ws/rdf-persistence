@@ -34,10 +34,14 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality,
 )
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Anchor,
     Comment,
     Motivation,
     PostComment,
     PostReply,
+    Selector,
+    TextPositionSelector,
+    TextQuoteSelector,
 )
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
@@ -376,6 +380,7 @@ __all__ = [
     "AggregateReader",
     "AggregateRoot",
     "AggregateValidator",
+    "Anchor",
     "Assignment",
     "Authorised",
     "BadQuery",
@@ -496,6 +501,7 @@ __all__ = [
     "StoreUnavailable",
     "StoredDataInvalid",
     "StoredFile",
+    "Selector",
     "Tenancy",
     "TenantAccess",
     "StoreNotWired",
@@ -507,6 +513,8 @@ __all__ = [
     "TenantState",
     "TenantSweepReport",
     "TenantSummary",
+    "TextPositionSelector",
+    "TextQuoteSelector",
     "TokenVerifier",
     "ToolkitSettings",
     "Tracked",

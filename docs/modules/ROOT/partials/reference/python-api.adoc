@@ -1351,6 +1351,18 @@ type alias
 AggregateValidator = Callable[[BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None]
 ----
 
+[#api-Anchor]
+==== Anchor
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Anchor[]
+
+
+....
+The part of the target a comment is about, and the text it selects there.
+....
+
 [#api-Assignment]
 ==== Assignment
 
@@ -1403,7 +1415,7 @@ members(collection: str, *, deep: bool = False) -> MemberList
 # The collections that hold ``iri``, by name or by rule, that the caller may read, sorted in ``member_iris``; ``hidden_count`` is the number of other collections that hold it.
 collections_of(iri: str) -> MemberList
 # Post a comment on the aggregate ``iri`` and return its IRI.
-comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None) -> str
+comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None, anchor: Anchor | None = None, transaction: Transaction | None = None) -> str
 # The comments on ``iri`` that the caller sees, oldest first, a reply naming its parent.
 thread(iri: str) -> list[Comment]
 # Move the aggregate ``iri`` to the state named ``to`` and return its new version.
@@ -1675,6 +1687,18 @@ Raises:
         or ``dependence``.
 ....
 
+[#api-Selector]
+==== Selector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_Selector[]
+
+
+....
+How to find the selected text in the anchored part; a concrete selector says how.
+....
+
 [#api-SessionInvariants]
 ==== SessionInvariants
 
@@ -1737,6 +1761,30 @@ The name of the state with IRI ``iri``, the inverse of ``state_iri``.
 
 Raises:
     ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
+....
+
+[#api-TextPositionSelector]
+==== TextPositionSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextPositionSelector[]
+
+
+....
+Selects text by its start and end offsets in the anchored property's value.
+....
+
+[#api-TextQuoteSelector]
+==== TextQuoteSelector
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_TextQuoteSelector[]
+
+
+....
+Selects text by quoting it, with the text just before and just after it to tell repeats apart.
 ....
 
 [#api-Transition]
@@ -3264,6 +3312,7 @@ Mapper(
     models: GeneratedModels,
     *,
     limits: LimitSettings | None = None,
+    expand_iri: Callable[[str], str] | None = None,
 ) -> None
 ----
 .Methods
@@ -3273,6 +3322,8 @@ Mapper(
 max_roots  (property)
 # True for an aggregate root or the tenant root: what a session stores as a graph.
 is_root(cls: type[BaseModel]) -> bool
+# ``obj`` with each compact IRI in an IRI slot expanded, as the generated context expands it.
+expanded(obj: BaseModel) -> BaseModel
 # The triples of ``obj`` and its owned parts: what ``Session`` takes, without tracking.
 to_triples(obj: BaseModel) -> Iterable[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]]
 # The triples of ``obj`` and its owned parts, without the tracking statements.
@@ -3294,6 +3345,10 @@ It keeps no model of its own (PD-24): it reads each class and slot from ``Schema
 goes, remembering only the induced slots of a class and their predicates. It holds the limit on
 the roots of one commit, ``max_roots`` of its ``limits`` (a fresh ``LimitSettings`` unless
 given), which every ``UnitOfWork`` over it and the reference collections' cascade share.
+
+``expand_iri``, when given (the service kit passes the generated context's expansion), turns a
+compact IRI such as ``ex:b1`` into the full IRI; ``expanded`` applies it to the IRI slots of a
+root. Without it every value is kept as given.
 ....
 
 [#api-new_part]
@@ -3568,7 +3623,7 @@ discard(iri: str) -> None
 # The version token of the stored root ``iri``, as read or as last committed here.
 version(iri: str) -> str
 # Write every added root and remove every removed one, in one transaction, in the order of the first ``get`` or ``add`` of each root.
-commit(*, batches: bool = False) -> None
+commit(*, batches: bool = False, also: Callable[[Transaction], Awaitable[None]] | None = None) -> None
 ----
 
 ....

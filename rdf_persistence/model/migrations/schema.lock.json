@@ -72,6 +72,13 @@
           "inlined": false
         },
         {
+          "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#anchor",
+          "range": "http://www.w3.org/ns/oa#SpecificResource",
+          "required": false,
+          "multivalued": false,
+          "inlined": true
+        },
+        {
           "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#audience",
           "range": "http://www.w3.org/2001/XMLSchema#string",
           "required": false,
@@ -95,6 +102,86 @@
         {
           "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#toState",
           "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": false,
+          "multivalued": false,
+          "inlined": false
+        }
+      ]
+    },
+    {
+      "class_uri": "http://www.w3.org/ns/oa#SpecificResource",
+      "iri_type": null,
+      "root_path": null,
+      "root_database": null,
+      "locked_slots": [
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#hasSelector",
+          "range": "http://www.w3.org/ns/oa#Selector",
+          "required": false,
+          "multivalued": false,
+          "inlined": true
+        },
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#hasSource",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#anchoredProperty",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": false,
+          "multivalued": false,
+          "inlined": false
+        }
+      ]
+    },
+    {
+      "class_uri": "http://www.w3.org/ns/oa#TextPositionSelector",
+      "iri_type": null,
+      "root_path": null,
+      "root_database": null,
+      "locked_slots": [
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#end",
+          "range": "http://www.w3.org/2001/XMLSchema#integer",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#start",
+          "range": "http://www.w3.org/2001/XMLSchema#integer",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        }
+      ]
+    },
+    {
+      "class_uri": "http://www.w3.org/ns/oa#TextQuoteSelector",
+      "iri_type": null,
+      "root_path": null,
+      "root_database": null,
+      "locked_slots": [
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#exact",
+          "range": "http://www.w3.org/2001/XMLSchema#string",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#prefix",
+          "range": "http://www.w3.org/2001/XMLSchema#string",
+          "required": false,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "http://www.w3.org/ns/oa#suffix",
+          "range": "http://www.w3.org/2001/XMLSchema#string",
           "required": false,
           "multivalued": false,
           "inlined": false

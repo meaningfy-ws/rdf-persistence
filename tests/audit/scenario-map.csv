@@ -20,6 +20,12 @@ tests/feature/test_aggregate_referrers.py::test_each_holder_is_named_with_what_h
 tests/feature/test_aggregate_referrers.py::test_every_page_tells_the_same_counts,scenario,rp-service-api,The router serves an aggregate's referrers,pages keep their counts,high,marker
 tests/feature/test_aggregate_referrers.py::test_something_that_is_no_author_has_no_authors_holders,scenario,rp-service-api,The router serves an aggregate's referrers,no aggregate of the route's class,high,marker
 tests/feature/test_aggregate_referrers.py::test_the_holders_cannot_be_narrowed,scenario,rp-service-api,The router serves an aggregate's referrers,a filter is refused,high,marker
+tests/feature/test_anchored_comments.py::test_a_caller_who_may_not_create,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,a caller who may not create,high,marker
+tests/feature/test_anchored_comments.py::test_a_new_book_and_its_comment_in_one_commit,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,a new aggregate and its comment in one commit,high,marker
+tests/feature/test_anchored_comments.py::test_a_quote_in_a_description,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
+tests/feature/test_anchored_comments.py::test_an_anchor_the_toolkit_refuses,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
+tests/feature/test_anchored_comments.py::test_the_commit_fails,scenario,rp-discussion,A comment may be committed with the aggregate it comments on,the commit fails,high,marker
+tests/feature/test_anchored_comments.py::test_the_text_changes_after_the_comment,scenario,rp-discussion,A comment may be anchored to part of its target,the text changes after the comment,high,marker
 tests/feature/test_application_data.py::test_a_class_in_the_wrong_space,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a class in the wrong space,high,marker
 tests/feature/test_application_data.py::test_a_global_role_permits,scenario,rp-access,Application data is decided by global roles,a global role permits,high,marker
 tests/feature/test_application_data.py::test_a_schema_without_application_classes,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,a schema without application classes,high,marker
@@ -626,6 +632,10 @@ tests/generator/unit/test_ext_asciidoc.py::test_t8_a_range_of_the_toolkit_is_cod
 tests/generator/unit/test_ext_asciidoc.py::test_t8_a_workflow_with_no_file_shows_its_name_only,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,a workflow with no definition,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_no_roles_file_means_no_roles_table,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_text_is_escaped_in_cells_and_paragraphs,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_with_mappings_lists_them,scenario,rp-generation,The reference lists the W3C mappings,the stored file,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_without_mappings_has_no_row,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_byte_size_lists_dcat_byte_size_and_keeps_its_iri,scenario,rp-metamodel,The file metadata states its W3C equivalents,the byte size,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_mappings_come_in_the_order_exact_close_broad_narrow_related,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
@@ -3393,6 +3403,7 @@ tests/unit/api/test_service_kit.py::test_the_kit_restores_a_dump_of_an_older_ver
 tests/unit/api/test_service_kit.py::test_the_kit_restores_no_more_than_the_settings_max_restore_bytes,scenario,rp-tenancy,A restore refuses a dump it cannot trust,an archive past the restore budget,high,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sessions_drop_the_comments_of_a_removed_aggregate,scenario,rp-discussion,Comments are found through what they reference,deleting the target,medium,marker
 tests/unit/api/test_service_kit.py::test_the_kit_sweeps_a_tenant_with_its_own_store_files_and_iris,requirement,rp-tenancy,Orphans inside a live tenant are removed,,medium,marker
+tests/unit/api/test_service_kit.py::test_the_kits_mapper_expands_a_compact_iri_on_commit,scenario,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,values written through the kit,high,marker
 tests/unit/api/test_service_kit.py::test_the_prefix_mounts_every_route_below_it,capability,rp-service-api,,,medium,marker
 tests/unit/api/test_service_kit.py::test_the_text_of_a_404_does_not_tell_a_tenant_that_exists_from_one_that_does_not,requirement,rp-access,Tenants without a grant stay hidden,,high,marker
 tests/unit/api/test_service_kit.py::test_without_an_id_source_two_creates_draw_different_ids_of_the_policy_length,scenario,rp-service-api,A test can choose the ids the service draws,no id source,high,marker
@@ -3554,8 +3565,11 @@ tests/unit/api/test_thread_routes.py::test_a_comment_the_library_refuses_stores_
 tests/unit/api/test_thread_routes.py::test_a_reply_names_the_comment_it_answers,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_schema_without_the_discussion_module_has_no_thread_route,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_a_target_written_by_the_toolkit_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_anchor_that_is_refused_stores_nothing,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
+tests/unit/api/test_thread_routes.py::test_an_anchored_comment_the_author_cannot_list_is_answered_with_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_author_outside_the_audience_is_still_answered_with_the_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_an_iri_of_another_class_is_not_found_and_takes_no_comment,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
+tests/unit/api/test_thread_routes.py::test_the_answer_to_an_anchored_comment_carries_its_anchor,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_gate_refuses_before_the_body_is_read,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_thread_routes.py::test_the_thread_is_paged_oldest_first_with_the_whole_total,requirement,rp-service-api,The router serves an aggregate's thread,,high,marker
 tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_events_route_gets_every_slot_of_the_sse_group,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
@@ -3754,6 +3768,11 @@ tests/unit/collaboration/test_aggregate_validators.py::test_the_tenant_root_and_
 tests/unit/collaboration/test_aggregate_validators.py::test_two_rules_reading_one_aggregate_read_the_store_once,requirement,rp-service-api,A consumer rule reads an aggregate its root references,,high,marker
 tests/unit/collaboration/test_aggregate_validators.py::test_what_a_rule_does_to_the_aggregate_it_read_is_not_seen_by_the_next_read,requirement,rp-service-api,A consumer rule reads an aggregate its root references,,high,marker
 tests/unit/collaboration/test_aggregate_validators.py::test_what_is_not_an_aggregate_iri_answers_empty_without_a_query,requirement,rp-service-api,A consumer enforces its own rules on the writes of any root,,high,marker
+tests/unit/collaboration/test_anchor_model.py::test_a_selector_given_as_a_mapping_is_read_as_its_subclass,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_a_selector_is_refused_when_negative_or_abstract,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_an_anchor_with_a_source_only_has_no_selector,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_anchor_model.py::test_an_anchored_comment_round_trips_and_its_triples_are_typed,scenario,rp-metamodel,The metamodel holds the Web Annotation anchor,an anchored comment round-trips,high,marker
+tests/unit/collaboration/test_anchor_model.py::test_the_anchored_graph_conforms_to_the_generated_shapes,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_clean_release_leaves_a_span_with_no_error,scenario,rp-observability,The toolkit's own work is traced,a release that leaves nothing,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root,scenario,rp-workflow,Losing read access releases an assignment,a root that keeps conflicting,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_key_conflict_leaves_the_root_without_a_retry,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -4000,10 +4019,12 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_that_i
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_that_references_an_aggregate_is_one_of_its_referrers,scenario,rp-discussion,Comments are found through what they reference,a comment that mentions another book,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_the_caller_sees_in_the_thread_is_listed_without_the_right_to_read_it,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_with_an_audience_is_seen_by_those_in_it_only,scenario,rp-discussion,A thread shows only what the caller's roles may see,an audience the caller is not in,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_a_comment_without_an_anchor_leaves_no_anchor_triple,requirement,rp-discussion,A comment may be anchored to part of its target,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_given_command_is_stored_with_the_target_it_is_for,capability,rp-messages,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reader_may_not_comment_and_nothing_is_stored,scenario,rp-discussion,A comment can be posted on any aggregate,no annotate permission,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reference_is_checked_for_its_shape_and_not_for_existence,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reference_to_a_removed_aggregate_stays,requirement,rp-discussion,Comments are found through what they reference,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_a_refused_anchor_is_an_invalid_body_and_nothing_is_stored,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_command_without_a_parent_is_refused_and_nothing_is_stored,capability,rp-messages,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_is_recorded_as_a_post_reply,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_reply_names_its_parent_and_is_a_reply,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
@@ -4013,6 +4034,8 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_a_reviewer_comme
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_target_with_many_comments_is_removed_with_them_in_one_request,requirement,rp-discussion,Comments are found through what they reference,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_thread_is_oldest_first_and_ties_go_by_iri,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_a_thread_needs_read_on_the_aggregate,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_an_anchor_on_a_part_of_the_book_needs_no_property_or_selector,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_an_anchored_comment_is_stored_and_the_thread_returns_its_anchor,scenario,rp-discussion,A comment may be anchored to part of its target,a quote in a description,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_an_annotation_the_application_wrote_takes_a_comment_but_a_comment_does_not,requirement,rp-discussion,A comment can be posted on any aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_comments_on_a_schema_without_the_module_are_a_lookup_error,capability,rp-discussion,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_removing_a_comment_keeps_its_replies_stored_and_hidden,requirement,rp-discussion,Comments are found through what they reference,,medium,marker
@@ -4020,6 +4043,7 @@ tests/unit/collaboration/test_collaboration_discussion.py::test_removing_a_comme
 tests/unit/collaboration/test_collaboration_discussion.py::test_removing_an_aggregate_removes_the_comments_on_it_and_keeps_the_others,scenario,rp-discussion,Comments are found through what they reference,deleting the target,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_roles_held_answers_the_roles_in_scope_only,requirement,rp-access,A caller learns the roles it holds on an aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_roles_held_refuses_a_caller_who_may_not_read_as_the_thread_does,requirement,rp-access,A caller learns the roles it holds on an aggregate,,high,marker
+tests/unit/collaboration/test_collaboration_discussion.py::test_the_anchor_stays_when_the_description_is_replaced,scenario,rp-discussion,A comment may be anchored to part of its target,the text changes after the comment,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_author_does_not_see_its_comment_outside_its_audience,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_comments_on_an_aggregate_are_not_its_referrers,requirement,rp-reverse-references,A session lists the referrers of a resource,,high,marker
 tests/unit/collaboration/test_collaboration_discussion.py::test_the_replies_to_a_hidden_comment_are_counted_and_not_named,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
@@ -4068,6 +4092,7 @@ tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_ro
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_session_without_dependents_orphans_the_comments,requirement,rp-discussion,Comments are found through what they reference,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_tenant_ban_of_annotate_refuses_comments_and_keeps_the_thread_readable,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_visible_reply_under_a_hidden_parent_a_hidden_reply_and_its_replies_are_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_anchor_source_that_is_a_blank_node_of_the_graph_is_refused,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_annotation_that_is_no_comment_is_a_referrer_like_any_other,requirement,rp-reverse-references,"Referrers the caller may not read are counted, not listed",,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_annotation_without_a_text_is_not_in_the_thread,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_audience_entry_that_is_not_exactly_a_defined_role_is_refused,requirement,rp-discussion,A comment can be posted on any aggregate,,medium,marker
@@ -4335,6 +4360,19 @@ tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_
 tests/unit/collaboration/test_collections_of_slots.py::test_a_collection_whose_rule_reads_a_protected_slot_is_not_named,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_a_cascade_reaches_every_member_though_the_caller_may_not_read_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_collections_slots.py::test_members_shows_the_named_members_only_to_a_reader_of_has_part,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_block_that_raises_after_the_comment_stores_neither,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_another_session_removes_meanwhile_is_a_conflict,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_neither_stored_nor_collected_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_the_same_transaction_removes_is_not_found,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_book_the_same_transaction_replaces_takes_the_comment,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_and_create_stores_a_book_and_its_comment,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_caller_who_may_annotate_but_not_create_is_refused_at_the_commit,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_comment_on_a_stored_book_is_stored_under_the_transactions_command,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_new_book_and_its_comment_are_stored_together,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_transaction_that_does_not_fit_is_a_programming_error,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_a_unit_of_work_commits_its_book_and_the_comment_its_step_posts,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_an_anchor_on_a_part_of_a_book_collected_in_the_transaction_is_read_from_it,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/collaboration/test_comment_in_transaction.py::test_an_anchor_whose_source_is_not_in_the_collected_triples_is_refused,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -5826,6 +5864,9 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_grants_are_stored_as_sk
 tests/unit/persistence/test_mapper_unit_of_work.py::test_one_commit_stores_new_books_and_removes_a_read_one_in_one_request,scenario,rp-aggregate-store,Several aggregates of one tenant commit atomically,adds and a remove together,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_only_roots_are_added,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_remove_wins_over_an_earlier_add_and_a_later_add_is_refused,requirement,rp-aggregate-store,The unit of work removes roots and exposes version tokens,,medium,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc15_7_a_compact_iri_set_after_add_is_stored_expanded,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc17_10_a_step_to_run_with_batches_is_refused_before_anything_is_written,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
+tests/unit/persistence/test_mapper_unit_of_work.py::test_tc17_9_what_also_collects_is_stored_with_the_roots_or_not_at_all,requirement,rp-discussion,A comment may be committed with the aggregate it comments on,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_no_longer_takes_a_limit_of_its_own,requirement,rp-settings,Deployment values are generated settings with today's defaults,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper,requirement,rp-aggregate-store,A commit has a size limit and an explicit batch mode,,high,marker
 tests/unit/persistence/test_mapper_unit_of_work.py::test_tc30_a_commit_over_the_limit_is_refused_naming_both_numbers_and_sends_nothing,scenario,rp-aggregate-store,A commit has a size limit and an explicit batch mode,over the limit,high,marker
@@ -5844,11 +5885,16 @@ tests/unit/persistence/test_mapper_unit_of_work.py::test_version_of_an_unread_bo
 tests/unit/persistence/test_mapper_values.py::test_a_class_outside_the_schema_is_refused,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_class_with_an_identifier_is_refused_naming_the_aggregate_call,scenario,rp-aggregate-store,A value maps to and from a graph,a class with an identifier,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_graph_missing_a_required_slot_fails_validation,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_a_mapper_without_expand_iri_returns_the_object_itself,scenario,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,a mapper without the expansion,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_nested_class_missing_from_the_generated_models_is_a_lookup_error,requirement,rp-aggregate-store,A value maps to and from a graph,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_absent_from_the_graph_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root the graph does not hold,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_root_that_is_not_an_iri_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root that is not an IRI,high,marker
 tests/unit/persistence/test_mapper_values.py::test_a_value_is_written_at_its_root_and_read_back,scenario,rp-aggregate-store,A value maps to and from a graph,a value round-trips at its named root,high,marker
 tests/unit/persistence/test_mapper_values.py::test_an_absent_list_reads_back_empty,scenario,rp-aggregate-store,A value maps to and from a graph,an empty list comes back empty,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_expands_a_compact_iri_slot_and_keeps_the_rest,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_expands_each_value_of_a_multivalued_reference_slot,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_leaves_an_enum_slot_alone,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
+tests/unit/persistence/test_mapper_values.py::test_expanded_reaches_owned_parts_and_leaves_their_ids,requirement,rp-aggregate-store,A compact IRI in an IRI slot is expanded on write,,high,marker
 tests/unit/persistence/test_mapper_values.py::test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay,scenario,rp-aggregate-store,A value maps to and from a graph,a list comes back in one order,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_equal_literals_in_a_list_come_back_as_one_value,scenario,rp-aggregate-store,An aggregate's slots map to and from its graph,equal values of a list come back as one,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_read_one_root_at_a_time,scenario,rp-aggregate-store,A value maps to and from a graph,two values in one graph,high,marker

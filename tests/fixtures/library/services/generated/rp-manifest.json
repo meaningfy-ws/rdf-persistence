@@ -27,7 +27,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
-      "sha256": "1c287d17a3544324c3ed073447ec0f20c732e99f73af4b89c95eb2d002fe3562"
+      "sha256": "15a17b6a0105d637408c70b3b547dc9fcb68a3accb0bdafd52b72a3ccba4bc37"
     },
     {
       "path": "rdf_persistence/model/rp_prefixes.yaml",
@@ -51,7 +51,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "eed49e8124e5cb3bc99f13986a6b7ad64f128b90c9df3d47576319a603d686fd"
+      "sha256": "59584cd6147f0732ce7bbc670e032c1d5a2fee3e7843709ea9729284d78dfe84"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -179,7 +179,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "04dd3b20ae19086fcd7dc709b1b1974066c2cee6f61be93e884bd77d7341a40e"
+      "sha256": "355dd11e9bdb2b7a014202e1831686c5d374a7f086b788216d76d557b02af72c"
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
@@ -271,7 +271,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/asciidoc/module.adoc.jinja",
-      "sha256": "4210c8a007f1df8ae6d380b04fda509ca9da57d654ffaf5f7e5ec113820b12c4"
+      "sha256": "a598e098dc0a96dacd22cd27c0cfbc9a7c6ed3bf5a3978d835c8ef70edd80a46"
     },
     {
       "path": "rdf_persistence_generation/templates/mermaid/module.mmd.jinja",
@@ -653,7 +653,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "1489187b7ad404f164173d16159d2e1c81fc67d69790affa85bf460427e21fca"
+      "sha256": "445e77515abd6aaeeacefe48fc155593dd708144f6f63ed7d32e71fa8ffe3b54"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -661,11 +661,11 @@
     },
     {
       "path": "services/generated/loan_checks_response.py",
-      "sha256": "e47ab94c237999c371a3adf47ef1d2409ec8b3924b1f61fb395338aeb05eb849"
+      "sha256": "49188f63342752a5129e7f584d44d959ed2e4543bfe2bc917ef91e8d736dd169"
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "1f621490ff14da20d5767a4850f5fd5ceb8d5fbdb707c8fdeab8845e87e182c8"
+      "sha256": "665fa0c907e581ba916941e569e8d08775844709ac7ada345578030da1d3cba8"
     },
     {
       "path": "web/src/services/generated/index.ts",

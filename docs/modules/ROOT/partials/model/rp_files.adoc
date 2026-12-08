@@ -41,16 +41,21 @@ A mixin for the current content of a kept file; the bytes live in the tenant's b
 [horizontal]
 IRI:: `rp:StoredFile`
 Aggregate role:: mixin
+W3C mappings:: close: ldp:NonRDFSource, close: dcat:Distribution
 
 [cols="2,2,2,1,4",options="header"]
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`file_name` |`rp:fileName` |`string` |0..1 |The name of the file as uploaded.
-|`media_type` |`rp:mediaType` |`string` |0..1 |The media type of the file.
-|`byte_size` |`rp:byteSize` |`integer` |0..1 |The size of the file in bytes.
-|`sha256` |`rp:sha256` |`string` |0..1 |The SHA-256 digest of the file, in lowercase hexadecimal.
+|`media_type` |`rp:mediaType` |`string` |0..1 |The media type of the file. +
+W3C mappings: close: dcat:mediaType
+|`byte_size` |`rp:byteSize` |`integer` |0..1 |The size of the file in bytes. +
+W3C mappings: exact: dcat:byteSize
+|`sha256` |`rp:sha256` |`string` |0..1 |The SHA-256 digest of the file, in lowercase hexadecimal. +
+W3C mappings: close: spdx:checksumValue
 |`uploaded` |`dcterms:dateSubmitted` |`datetime` |0..1 |The time the file was uploaded.
-|`uploaded_by` |`rp:uploadedBy` |<<rp_Principal,Principal>> |0..1 |The principal that uploaded the file.
+|`uploaded_by` |`rp:uploadedBy` |<<rp_Principal,Principal>> |0..1 |The principal that uploaded the file. +
+W3C mappings: close: prov:wasAttributedTo
 |===
 
 [#rp_RdfFormat]

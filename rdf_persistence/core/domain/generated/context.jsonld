@@ -3,9 +3,11 @@
       "xsd": "http://www.w3.org/2001/XMLSchema#",
       "ADMS": "http://www.w3.org/ns/adms#",
       "ODRL": "http://www.w3.org/ns/odrl/2/",
+      "dcat": "http://www.w3.org/ns/dcat#",
       "dcterms": "http://purl.org/dc/terms/",
       "dctypes": "http://purl.org/dc/dcmitype/",
       "formats": "http://www.w3.org/ns/formats/",
+      "ldp": "http://www.w3.org/ns/ldp#",
       "linkml": "https://w3id.org/linkml/",
       "oa": "http://www.w3.org/ns/oa#",
       "owl": "http://www.w3.org/2002/07/owl#",
@@ -17,6 +19,7 @@
       "sh": "http://www.w3.org/ns/shacl#",
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
+      "spdx": "http://spdx.org/rdf/terms#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
       "action": {
          "@id": "ODRL:action",
@@ -53,6 +56,14 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "agents"
+      },
+      "anchor": {
+         "@type": "@id",
+         "@id": "anchor"
+      },
+      "anchored_property": {
+         "@type": "@id",
+         "@id": "anchoredProperty"
       },
       "assignable": {
          "@id": "assignable"
@@ -123,6 +134,9 @@
       "description": {
          "@id": "dcterms:description"
       },
+      "end_position": {
+         "@id": "oa:end"
+      },
       "ended_at_time": {
          "@type": "xsd:dateTime",
          "@id": "prov:endedAtTime"
@@ -143,6 +157,9 @@
       },
       "equals_value": {
          "@id": "equalsValue"
+      },
+      "exact_text": {
+         "@id": "oa:exact"
       },
       "expected_version": {
          "@id": "expectedVersion"
@@ -179,6 +196,14 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "dcterms:hasPart"
+      },
+      "has_selector": {
+         "@type": "@id",
+         "@id": "oa:hasSelector"
+      },
+      "has_source": {
+         "@type": "@id",
+         "@id": "oa:hasSource"
       },
       "has_target": {
          "@type": "@id",
@@ -304,6 +329,9 @@
       "prefix_name": {
          "@id": "prefixName"
       },
+      "prefix_text": {
+         "@id": "oa:prefix"
+      },
       "prohibitions": {
          "@type": "@id",
          "@container": "@set",
@@ -367,6 +395,9 @@
          "@container": "@set",
          "@id": "slots"
       },
+      "start_position": {
+         "@id": "oa:start"
+      },
       "started_at": {
          "@type": "xsd:dateTime",
          "@id": "startedAt"
@@ -382,6 +413,9 @@
             "active": "https://meaningfy.ws/ns/rdf-persistence#Active",
             "deleting": "https://meaningfy.ws/ns/rdf-persistence#Deleting"
          }
+      },
+      "suffix_text": {
+         "@id": "oa:suffix"
       },
       "target": {
          "@type": "@id",
@@ -480,6 +514,9 @@
       "AggregateRoot": {
          "@id": "AggregateRoot"
       },
+      "Anchor": {
+         "@id": "oa:SpecificResource"
+      },
       "Assignment": {
          "@id": "Assignment"
       },
@@ -561,6 +598,9 @@
       "Rule": {
          "@id": "ODRL:Rule"
       },
+      "Selector": {
+         "@id": "oa:Selector"
+      },
       "SlotEquality": {
          "@id": "SlotEquality"
       },
@@ -578,6 +618,12 @@
       },
       "TenantSweepReport": {
          "@id": "TenantSweepReport"
+      },
+      "TextPositionSelector": {
+         "@id": "oa:TextPositionSelector"
+      },
+      "TextQuoteSelector": {
+         "@id": "oa:TextQuoteSelector"
       },
       "Tracked": {
          "@id": "Tracked"

@@ -78,6 +78,7 @@ classes:
       - replies_to
       - from_state_iri
       - to_state_iri
+      - anchor
     slot_usage:
       has_target:
         required: true
@@ -89,6 +90,47 @@ classes:
       rp_path: rp-comments
       rp_iri_type: rp-comment
       rp_writes: toolkit
+  Anchor:
+    title: Anchor
+    description: The part of the target a comment is about, and the text it selects there.
+    class_uri: oa:SpecificResource
+    slots:
+      - has_source
+      - anchored_property
+      - has_selector
+    slot_usage:
+      has_source:
+        required: true
+  Selector:
+    title: Selector
+    description: How to find the selected text in the anchored part; a concrete selector says how.
+    class_uri: oa:Selector
+    abstract: true
+  TextQuoteSelector:
+    title: Text quote selector
+    description: Selects text by quoting it, with the text just before and just after it to tell repeats apart.
+    class_uri: oa:TextQuoteSelector
+    is_a: Selector
+    slots:
+      - exact_text
+      - prefix_text
+      - suffix_text
+    slot_usage:
+      exact_text:
+        required: true
+  TextPositionSelector:
+    title: Text position selector
+    description: Selects text by its start and end offsets in the anchored property's value.
+    class_uri: oa:TextPositionSelector
+    is_a: Selector
+    slots:
+      - start_position
+      - end_position
+    slot_usage:
+      start_position:
+        required: true
+      end_position:
+        required: true
 
 slots:
   has_target:
@@ -123,6 +165,59 @@ slots:
     description: The IRI of the comment this one answers.
     slot_uri: rp:repliesTo
     range: uri
+  anchor:
+    title: Anchor
+    description: The part of the target the comment is about; none means the target as a whole.
+    slot_uri: rp:anchor
+    range: Anchor
+    inlined: true
+    annotations:
+      owned: true
+  has_source:
+    title: Has source
+    description: The IRI of the resource the anchor points into, the comment's target.
+    slot_uri: oa:hasSource
+    range: uri
+  anchored_property:
+    title: Anchored property
+    description: The IRI of the property of the source whose text the selector selects in.
+    slot_uri: rp:anchoredProperty
+    range: uri
+  has_selector:
+    title: Has selector
+    description: How to find the selected text; absent when the anchor is the whole source.
+    slot_uri: oa:hasSelector
+    range: Selector
+    inlined: true
+    annotations:
+      owned: true
+  exact_text:
+    title: Exact text
+    description: The selected text, exactly as quoted.
+    slot_uri: oa:exact
+    range: string
+  prefix_text:
+    title: Prefix text
+    description: The text just before the selected text.
+    slot_uri: oa:prefix
+    range: string
+  suffix_text:
+    title: Suffix text
+    description: The text just after the selected text.
+    slot_uri: oa:suffix
+    range: string
+  start_position:
+    title: Start position
+    description: The offset of the first selected character, counted from zero.
+    slot_uri: oa:start
+    range: integer
+    minimum_value: 0
+  end_position:
+    title: End position
+    description: The offset after the last selected character, counted from zero.
+    slot_uri: oa:end
+    range: integer
+    minimum_value: 0
   from_state_iri:
     title: From state IRI
     description: >-

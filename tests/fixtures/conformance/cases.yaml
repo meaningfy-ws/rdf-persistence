@@ -36,6 +36,10 @@
   class_name: TenantAccess
   valid: [instances/tenant-distinct-grants.yaml]
   invalid: [instances/tenant-repeated-grant.yaml]
+- kind: value_bounds
+  class_name: TextPositionSelector
+  valid: [instances/selector-position-ok.yaml]
+  invalid: [instances/selector-position-negative.yaml]
 
 # --- toy library ---
 - kind: required

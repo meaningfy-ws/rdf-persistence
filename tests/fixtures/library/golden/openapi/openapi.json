@@ -30918,6 +30918,42 @@
         "title": "Action",
         "description": "The actions a rule can name."
       },
+      "Anchor": {
+        "properties": {
+          "anchored_property": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the property of the source whose text the selector selects in."
+          },
+          "has_selector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextPositionSelector"
+              },
+              {
+                "$ref": "#/components/schemas/TextQuoteSelector"
+              }
+            ],
+            "description": "How to find the selected text; absent when the anchor is the whole source."
+          },
+          "has_source": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the resource the anchor points into, the comment's target."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "has_source"
+        ],
+        "title": "Anchor",
+        "description": "The part of the target a comment is about, and the text it selects there."
+      },
       "Any": {
         "title": "Any",
         "description": "Any value; the slots that range over it hold data the toolkit does not model."
@@ -32399,6 +32435,10 @@
       },
       "Comment": {
         "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/Anchor",
+            "description": "The part of the target the comment is about; none means the target as a whole."
+          },
           "body_value": {
             "type": "string",
             "description": "The text of the comment."
@@ -32466,6 +32506,10 @@
       },
       "CommentRequest": {
         "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/Anchor",
+            "description": "The part of the target the comment is about; none means the target as a whole."
+          },
           "body_value": {
             "type": "string",
             "description": "The text of the comment."
@@ -32501,7 +32545,7 @@
           "body_value"
         ],
         "title": "CommentRequest",
-        "description": "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers."
+        "description": "The body of a comment on an aggregate: the text, the roles that may see it, the aggregates it points to and, for a reply, the comment it answers, or else the part of the aggregate it is about."
       },
       "DigitalFormat": {
         "properties": {
@@ -35549,6 +35593,59 @@
         ],
         "title": "Term (write)",
         "description": "A term of a vocabulary the library keeps; its label and definition are language strings."
+      },
+      "TextPositionSelector": {
+        "properties": {
+          "end_position": {
+            "type": "integer",
+            "minimum": 0.0,
+            "description": "The offset after the last selected character, counted from zero."
+          },
+          "start_position": {
+            "type": "integer",
+            "minimum": 0.0,
+            "description": "The offset of the first selected character, counted from zero."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_position",
+          "end_position"
+        ],
+        "title": "TextPositionSelector",
+        "description": "Selects text by its start and end offsets in the anchored property's value."
+      },
+      "TextQuoteSelector": {
+        "properties": {
+          "exact_text": {
+            "type": "string",
+            "description": "The selected text, exactly as quoted."
+          },
+          "prefix_text": {
+            "type": "string",
+            "description": "The text just before the selected text."
+          },
+          "suffix_text": {
+            "type": "string",
+            "description": "The text just after the selected text."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exact_text"
+        ],
+        "title": "TextQuoteSelector",
+        "description": "Selects text by quoting it, with the text just before and just after it to tell repeats apart."
       },
       "ThreadPage": {
         "properties": {

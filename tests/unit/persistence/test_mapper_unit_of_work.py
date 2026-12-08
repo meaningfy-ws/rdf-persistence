@@ -13,9 +13,10 @@ from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import (
     DEFAULT_IRIS,
 )
-from rdf_persistence.persistence.services.mapper import new_part
+from rdf_persistence.persistence.services.mapper import Mapper, generated_models, new_part
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit.fake_store import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE, fake_session
 from tests.fixtures.library.domain.generated.books import Book, Chapter
@@ -23,7 +24,9 @@ from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import (
     ADA,
+    MODULES,
     TENANT,
+    TOY_SCHEMA,
     access,
     book_iri,
     dune,
@@ -798,6 +801,76 @@ async def test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper(session):
         work.add(book)
     with pytest.raises(CommitTooLarge, match=r"(?s)(?=.*\b3\b)(?=.*\b2\b)"):
         await work.commit()
+
+
+@pytest.mark.spec("rp-aggregate-store", "A compact IRI in an IRI slot is expanded on write")
+@pytest.mark.parametrize("batches", [False, True], ids=["single", "batched"])
+async def test_tc15_7_a_compact_iri_set_after_add_is_stored_expanded(session, batches):
+    expanding = Mapper(
+        load_schema(TOY_SCHEMA),
+        generated_models(*MODULES),
+        expand_iri=lambda text: text.replace("ex:", "https://example.org/", 1),
+    )
+    book = dune(book_iri(150), shelf="ex:s1")
+    work = UnitOfWork(session, expanding)
+    work.add(book)
+    book.sequel_of = "ex:b0"  # an edit after add, before commit
+    await work.commit(batches=batches)
+    stored = await unit(session).get(Book, book.id)
+    assert (stored.shelf, stored.sequel_of) == (
+        "https://example.org/s1",
+        "https://example.org/b0",
+    ), "both references are stored expanded, the edit after add kept"
+    assert (await work.get(Book, book.id)).shelf == "https://example.org/s1", (
+        "a re-read is the copy"
+    )
+
+
+COMMIT_ALSO = ("rp-discussion", "A comment may be committed with the aggregate it comments on")
+
+
+@pytest.mark.spec(*COMMIT_ALSO)
+@pytest.mark.parametrize("fails", [False, True], ids=["stored", "also-raises"])
+async def test_tc17_9_what_also_collects_is_stored_with_the_roots_or_not_at_all(session, fails):
+    first, second = book_iri(170), book_iri(171)
+
+    async def also(transaction) -> None:
+        await transaction.add_graph(second, toy_mapper().to_triples(dune(second)))
+        if fails:
+            raise RuntimeError("the step failed")
+
+    work = unit(session)
+    work.add(dune(first))
+    if fails:
+        with pytest.raises(RuntimeError, match="the step failed"):
+            await work.commit(also=also)
+    else:
+        await work.commit(also=also)
+    assert [await _stored(session, i) for i in (first, second)] == [not fails] * 2, (
+        "the roots and what also collected are stored together, or neither is"
+    )
+
+
+@pytest.mark.spec(*COMMIT_ALSO)
+async def test_tc17_10_a_step_to_run_with_batches_is_refused_before_anything_is_written(session):
+    first = book_iri(172)
+    work = unit(session)
+    work.add(dune(first))
+
+    async def also(transaction) -> None:
+        raise AssertionError("never awaited")
+
+    with pytest.raises(ValueError, match="batches"):
+        await work.commit(batches=True, also=also)
+    assert not await _stored(session, first), "nothing was written"
+
+
+async def _stored(session: Session, iri: str) -> bool:
+    try:
+        await session.get_graph(iri)
+    except NotFound:
+        return False
+    return True
 
 
 @pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")

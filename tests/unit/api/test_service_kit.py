@@ -54,6 +54,7 @@ from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Replace
 from rdf_persistence.schema.services.vocabulary import ANNOTATION, HAS_TARGET, metamodel
 from rdf_persistence.testkit import FakeStore, RecordingObserver, open_event_stream
+from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import Scene
 from tests.toy import (
     REVIEW_WORKFLOW,
@@ -869,6 +870,34 @@ async def test_a_roots_limit_of_the_toolkit_settings_reaches_the_units_of_work()
                 work.add(dune(book_iri(n)))
             with pytest.raises(CommitTooLarge):
                 await work.commit()
+
+
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A compact IRI in an IRI slot is expanded on write",
+    "values written through the kit",
+)
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("lib:s1", "https://example.org/ns/library#s1"),  # lib is a prefix the toy schema declares
+        ("zz:s1", "zz:s1"),
+        ("https://example.org/ns/library#s2", "https://example.org/ns/library#s2"),
+    ],
+)
+async def test_the_kits_mapper_expands_a_compact_iri_on_commit(
+    service, client, value, expected
+) -> None:  # TC-1.5-6
+    tenant = (
+        await client.post("/libraries", json=TENANT_BODY, headers=service.bearer("ada"))
+    ).json()
+    iri = f"{tenant['id']}/books/{A_UUID}"
+    async with service.kit.session(tenant["id"], "ada") as session:
+        work = UnitOfWork(session, service.kit.mapper)
+        work.add(dune(iri, shelf=value))
+        await work.commit()
+        stored = await UnitOfWork(session, service.kit.mapper).get(Book, iri)
+    assert stored.shelf == expected, "a declared prefix is expanded, anything else is kept"
 
 
 @pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")

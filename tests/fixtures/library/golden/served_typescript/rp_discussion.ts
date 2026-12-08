@@ -78,6 +78,8 @@ export interface Comment {
   from_state_iri?: string;
   /** The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri. */
   to_state_iri?: string;
+  /** The part of the target the comment is about; none means the target as a whole. */
+  anchor?: Anchor;
   /** The time the graph was first committed. */
   created?: string;
   /** The time the graph was last committed. */
@@ -86,4 +88,36 @@ export interface Comment {
   creator?: string;
   /** A principal that committed a later version of the graph. */
   contributor?: string[];
+}
+
+/** The part of the target a comment is about, and the text it selects there. */
+export interface Anchor {
+  /** The IRI of the resource the anchor points into, the comment's target. */
+  has_source: string;
+  /** The IRI of the property of the source whose text the selector selects in. */
+  anchored_property?: string;
+  /** How to find the selected text; absent when the anchor is the whole source. */
+  has_selector?: TextPositionSelector | TextQuoteSelector;
+}
+
+/** How to find the selected text in the anchored part; a concrete selector says how. */
+export interface Selector {
+}
+
+/** Selects text by quoting it, with the text just before and just after it to tell repeats apart. */
+export interface TextQuoteSelector {
+  /** The selected text, exactly as quoted. */
+  exact_text: string;
+  /** The text just before the selected text. */
+  prefix_text?: string;
+  /** The text just after the selected text. */
+  suffix_text?: string;
+}
+
+/** Selects text by its start and end offsets in the anchored property's value. */
+export interface TextPositionSelector {
+  /** The offset of the first selected character, counted from zero. */
+  start_position: number;
+  /** The offset after the last selected character, counted from zero. */
+  end_position: number;
 }

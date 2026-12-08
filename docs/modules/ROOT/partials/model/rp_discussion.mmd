@@ -20,6 +20,29 @@ classDiagram
         +uri from_state_iri
         +uri to_state_iri
     }
+    class Anchor {
+        <<owned>>
+        +uri has_source
+        +uri anchored_property
+    }
+    class Selector {
+        <<owned>>
+    }
+    class TextQuoteSelector {
+        <<owned>>
+        +string exact_text
+        +string prefix_text
+        +string suffix_text
+    }
+    class TextPositionSelector {
+        <<owned>>
+        +integer start_position
+        +integer end_position
+    }
     class Activity
     Activity <|-- PostComment
     PostComment <|-- PostReply
+    Comment "1" *-- "0..1" Anchor : anchor
+    Anchor "1" *-- "0..1" Selector : has_selector
+    Selector <|-- TextQuoteSelector
+    Selector <|-- TextPositionSelector

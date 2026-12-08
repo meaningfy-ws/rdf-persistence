@@ -62,6 +62,16 @@ TEMPLATES = "asciidoc"
 TEMPLATE = "module.adoc.jinja"
 ATTRIBUTE_REFERENCE = re.compile(r"\{([A-Za-z0-9_][A-Za-z0-9_-]*)\}")
 NO_PREFIX = ""
+MAPPING_KINDS = ("exact", "close", "broad", "narrow", "related")
+
+
+def mappings_of(element: ClassDefinition | SlotDefinition) -> list[str]:
+    """The ``<kind>: <CURIE>`` of each mapping of a class or slot: exact, close, broad, narrow, related."""
+    return [
+        f"{kind}: {curie}"
+        for kind in MAPPING_KINDS
+        for curie in getattr(element, f"{kind}_mappings") or []
+    ]
 
 
 def adoc_text(text: str | None) -> str:
@@ -236,6 +246,7 @@ class ToolkitDocGenerator(DocGenerator):
             description=slot.description,
             owned=is_owned(slot),
             loaded_graph=flag(slot, RpAnnotation.RP_LOADED_GRAPH),
+            doc_mappings=mappings_of(slot),
         )
 
     def _key(self, name: str, view: SchemaView, cls: ClassDefinition) -> DocKey:
@@ -312,6 +323,7 @@ class ToolkitDocGenerator(DocGenerator):
             refuses_deletion=self._refuses_deletion(cls, role),
             keys=self._doc_keys(cls),
             workflow=self._workflow(cls),
+            doc_mappings=mappings_of(cls),
             doc_slots=self._doc_slots(cls),
         )
 
