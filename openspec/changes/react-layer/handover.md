@@ -4,7 +4,30 @@ Stages 1 and 2 are done (below). Stage 3 is the real attempt: the toy's web app 
 (tasks 3.0 to 3.8). Branch `feat/react-layer-3` from `develop` once stage 2's PR is merged, in
 `.worktrees/react-layer-3`.
 
-## Start stage 3
+## Resume stage 3 at task 3.8 (2026-12-08)
+
+Tasks 3.0 to 3.7 are done and pushed on `feat/react-layer-3`; no PR yet. Read `tasks.md` (3.8,
+Open issues), `design.md` DD-9 to DD-12 and `evidence/story-ledger.md`. Then, in order:
+
+1. The coordinator's "you are next" (its old session is gone: ask the owner which session
+   coordinates now).
+2. Rebase on `develop` (P-0050, P-0003: a conflicted manifest is deleted and `make generate` run;
+   CHANGELOG lines under `## [Unreleased]`, checked after the rebase).
+3. The reindex slot: `make reindex-graph`, GitNexus `detect_changes` with the worktree path as repo.
+4. `export TMPDIR=/tmp`; `make check-all` once in the background (it now runs `test-ui`); rerun
+   only a failed lane's target. Add the `test-ui` row, with its measured time, to the durations
+   table of `develop/testing.adoc`.
+5. `make check-map CHANGE=react-layer` (the 13 ADDED scenarios; see Open issues).
+6. The PR (Why, What, how tested, Refs; the broken-screen lines from `evidence/friction.md`, the
+   ledger's summary, the consumer trace line). PR number to the coordinator, text to the owner.
+7. The epic's full review: L1, L2, L3 single and L4+L5 in one pass; one fix pass (Critical only,
+   the rest "under the floor" in `design.md`); `make check-all` again; one checker.
+8. The hand-over note for the archive (acceptance demo, docs owed, archive) as the last commit.
+
+Known for the PR: the broken-screen probes in 3.4 and 3.5 sometimes failed in a step before the
+first `Then` (friction.md); two module ceilings raised (`kit.py` 629, `discussion.py` 461).
+
+## Start stage 3 (done)
 
 1. Ask the coordinator for the reindex slot; `make reindex-graph`; GitNexus `impact` with the
    worktree's path as the repo; release the slot.
