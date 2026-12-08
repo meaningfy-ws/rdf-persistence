@@ -54,7 +54,8 @@ integration tests); the review set and the checker; PR into `develop`.
   no stored data; if it does, E18 answers 404 (RISK-5). Before stage 2: #977 merged (the comment
   audience refuses system-level roles), so `audience_roles` equals what a post accepts; if not,
   stage 2 waits for it.
-- [ ] 0.4 With the owner's consent (outward-facing, DEC-5): close #950 item 1 with the note "done
+- [x] 0.4 Done 2026-12-08 with the owner's consent: #950's body and a comment record the split;
+  item 3 is `mcp-surface` TC-3.1-9. Was: (outward-facing, DEC-5) close #950 item 1 with the note "done
   by `model-extension` stage 1 (#972)"; move item 3 to `mcp-surface` stage 3's tasks; leave item 2
   in #950. Why: DEC-5 splits #950 and nothing else records the move.
 
