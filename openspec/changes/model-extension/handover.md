@@ -1,47 +1,63 @@
-# Hand-over: model-extension, stage 1 (challenged, waiting for its merge turn)
+# Hand-over: model-extension, after stage 1 (merge note)
 
-Written 2026-12-07 by the stage 1 lead. This is a mid-stage note, not the merge note: the stage's
-PR is not open yet. Stages 2 and 3 are in the deferred pool (D-12); the EPIC stays open.
+Written 2026-12-08 by the stage 1 lead. Stage 1 is the only stage delivered now; stages 2 and 3
+are in the deferred pool (D-12), and the EPIC stays open.
 
-## Where it stands
+## What stage 1 delivered
 
-- Branch `feat/model-extension-1`, worktree `.worktrees/model-extension-1`, rebased on `develop`
-  `3582178be` (#944, with B6 stage 5); not pushed.
-- **Build done**: tasks 0.2 and 1.1 to 1.7 ticked (1.7 is #762).
-- **Challenge done.** Review set on `d6f2f7461` (L1 alone, L2+L3, L4+L5): no blocker; the floor
-  is D-16 (F-1 to F-10 accepted and fixed in one pass, the rest declined with reasons). D-15's ask
-  (1.7's tests written after the code) was checked: TC-1.7-3 passed with `transaction=` ignored
-  and was fixed. Checker: two misses fixed (three stage 1 scenarios had no test naming them;
-  three changed how-to pages re-checked and dated). `make check-docs` passed.
-- **Full gate not yet passed.** Four `make check-all` runs before the last rebase found stage 1
-  gaps the cut run of the build had not reached, each fixed by a builder: the shape snapshot, the
-  recorded faces and four module size ceilings (D-17); an order-dependent `a_part_of` helper
-  (`1aa6cac76`); the metamodel's first `value_bounds` conformance case and its SHACL component
-  (`13f16bb1a`, `b7c903d02`). The fourth run passed every lane up to the generator lane, which
-  these last two commits fix. The fifth run, on the rebased head, was stopped at the
-  coordinator's request: it was not B12's turn.
-- The coordinator's merge order before B12: B7 stage 2b → #951 → #939 and #942 → B11 stage 1.
+Branch `feat/model-extension-1`, rebased on `develop` `b7bd0457a` (0.40.0). Tasks 0.2 and 1.1 to
+1.7 are ticked; 1.7 is #762 (D-13, D-14).
 
-## Next session, in order
+- **Anchored comments** (D-1 to D-3): `Comment.anchor`, a Web Annotation specific resource with a
+  text quote or text position selector, checked against the target's parts, and taken and
+  answered by `POST {member}/comments`.
+- **A comment committed with its aggregate** (#762, D-14): `Discussion.comment` and
+  `Collaboration.comment` take `transaction=`; `UnitOfWork.commit` takes `also=`.
+- **File mappings** (D-4): `rp_files` maps `StoredFile` to `ldp`, `dcat`, `spdx` and `prov`
+  terms; the model reference renders a "W3C mappings" row.
+- **Compact IRIs expanded on write** (D-5): `Mapper.expanded`, applied by `UnitOfWork.commit`
+  and wired by the service kit. A behaviour change, in the CHANGELOG.
 
-1. Wait for the coordinator's "B12 is next".
-2. `git fetch`; rebase onto `develop` (P-0050). At each stop, delete the conflicted generated
-   files (`*/generated/*`, the manifests included; P-0003) and run `make generate`, then
-   continue; `git checkout --ours` is refused by the `no-shell-edits` hook. CHANGELOG: keep both
-   sides under `## [Unreleased]`. Then `make generate` and `make scenario-map` (D-8) once more.
-3. `export TMPDIR=/tmp`; `make check-all` once, in the background (no adapter changed: no
-   `make test-containers`). It runs the lanes in order and stops at the first failure.
-4. `make check-map CHANGE=model-extension`: expect only the 10 scenarios of stages 2 and 3 (the
-   pool): rp-discussion 2, rp-generation 3, rp-metamodel 1, rp-service-api 2, rp-uml-import 2.
-5. Ask the coordinator for the reindex slot; `make reindex-graph`; tell it when done;
-   `detect_changes`.
-6. This note rewritten as the merge note (a draft is in the worktree's `temp/handover.md`), the
-   last commit; push; PR (Why, What, the gate report, `tester: no, no Invariants row and no D-n
-   asks`, `Closes #762`, `Refs: model-extension stage 1`). PR text to the owner, number to the
-   coordinator.
+## How it was checked
+
+- Review set (repository override, `develop/agents.adoc#challenge`) on `d6f2f7461`: L1 alone,
+  L2+L3, L4+L5; no blocker. The floor is D-16: F-1 to F-10 accepted and fixed in one pass,
+  the rest declined with reasons. D-15's ask (task 1.7's tests written after the code) was
+  checked by L1 and L2: TC-1.7-3 passed with `transaction=` ignored and was fixed (F-1); the
+  fixer saw F-1, F-2 and F-4's tests red under a temporary mutation.
+- Checker: verdict fail on two points, both fixed: three stage 1 scenarios had no test naming
+  them (now marked), and the changed how-to pages kept their old `:page-checked:`. Three
+  pages are dated 2026-12-07; `howto/store-and-read.adoc` keeps 2026-12-05, since only its
+  stage 1 parts were checked. `make check-docs` passed.
+- Gate runs before the last rebase found gaps the build's cut run had not reached, each fixed by a
+  builder: the shape snapshot, the recorded faces and four module size ceilings (D-17); an
+  order-dependent `a_part_of` helper; the metamodel's first `value_bounds` conformance case and
+  its SHACL component.
+- The rebase on `b7bd0457a`: generated files regenerated at each stop (P-0003); the module size
+  ceilings merged with develop's, `transaction.py` at 322 (develop's base grew by 2 lines); the
+  shape snapshot refreshed and holding both sides; three CHANGELOG entries the rebase had placed
+  in the released 0.38.0 section moved back under `[Unreleased]`.
+- GitNexus `detect_changes` against `develop`: HIGH, every flagged flow in the plan (`wire`, the
+  compact IRI expansion, D-5; `comment` to `_require_open_of`, D-14; `doc_class`, the W3C
+  mappings row, D-4). No owner stop (P-0064).
+- `make check-all` on the rebased head (`0237f04e5`): passed, 12678 passed, 1 skipped,
+  1 xfailed, coverage 96.56%. No adapter changed, so no
+  `make test-containers`.
+- `make check-map CHANGE=model-extension` lists 10 ADDED scenarios with no test, all of stages
+  2 and 3 (the pool): rp-discussion 2 (the extension), rp-generation 3, rp-metamodel 1 (the
+  extensible classes), rp-service-api 2 (the history), rp-uml-import 2. They are expected
+  until those stages are built.
+
+## For whoever takes up stage 2 or 3
+
+- Read D-12 and the "At 0.2" notes under D-6 (stage 2) and D-9 (stage 3) first; re-run 0.2's
+  checks against the `develop` of the day.
+- Stage 3 owns D-15's choices that touch it and the `most_specific` CRITICAL impact (D-9 note).
+- The open issues in `tasks.md`: a selector text cap and public names for
+  `Transaction._require_open_of` and `_require_present` (stage 1 review); the full check of
+  `howto/store-and-read.adoc`, the `discussion.py` split (D-17) and the upgrade note for RISK-2
+  and RISK-3 at the next release (D-18).
 
 ## Open, for the owner
 
-Nothing. Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand; the
-`store-and-read.adoc` check, the `discussion.py` split and the upgrade note for RISK-2 and RISK-3
-at the next release are open issues in `tasks.md`.
+Nothing. Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand.
