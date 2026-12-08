@@ -32694,6 +32694,27 @@
             "type": "array",
             "description": "The IRIs of other aggregates the comment points to."
           },
+          "contributor": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "A principal that committed a later version of the graph.",
+            "readOnly": true
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the graph was first committed.",
+            "readOnly": true
+          },
+          "creator": {
+            "type": "string",
+            "format": "uri",
+            "description": "The principal that first committed the graph.",
+            "readOnly": true
+          },
           "from_state_iri": {
             "type": "string",
             "format": "uri",
@@ -32708,6 +32729,12 @@
             "type": "string",
             "format": "uri",
             "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the graph was last committed.",
             "readOnly": true
           },
           "motivated_by": {

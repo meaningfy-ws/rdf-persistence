@@ -111,7 +111,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "bac6763d07339d3025c50a94e0d1a4c9254d3eee2f36c223fb9daa34ae234d40"
+      "sha256": "07aa851c28c62d07f1d2e4b884e9593fe146be90d1b457ec16621f4096026447"
     },
     {
       "path": "rdf_persistence_generation/config.py",

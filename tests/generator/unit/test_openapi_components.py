@@ -9,7 +9,11 @@ import pytest
 
 from rdf_persistence.core.services.artifacts import COMPONENTS_FILE
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema
-from rdf_persistence.schema.services.schema_structure import is_bookkeeping, is_internal
+from rdf_persistence.schema.services.schema_structure import (
+    is_bookkeeping,
+    is_internal,
+    is_toolkit_written,
+)
 from rdf_persistence_generation.components import TYPE_SCHEMA, render
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
@@ -64,6 +68,7 @@ def test_no_bookkeeping_slot_is_in_any_schema(schemas: dict) -> None:
         for name, schema in schemas.items()
         for prop in schema.get("properties", {})
         if prop in BOOKKEEPING
+        and not (name in view.all_classes() and is_toolkit_written(view.get_class(name)))  # DD-13
         and (
             name not in view.all_classes()
             or (
@@ -86,12 +91,30 @@ def test_an_application_slot_named_like_the_internal_version_is_shown(schemas: d
 def test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out(schemas: dict) -> None:
     view = load_schema(TOY / ROOT_SCHEMA)
     for cls in view.all_classes():
+        if is_toolkit_written(view.get_class(cls)):
+            continue  # its answer carries the tracking, read-only (DD-13)
         hidden = {
             s.name
             for s in view.class_induced_slots(cls)
             if (is_bookkeeping(s) and not s.required) or is_internal(s)
         }
         assert not hidden & set(schemas[cls].get("properties", {})), cls
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The components follow the LinkML types",
+    "a bookkeeping slot of a class the toolkit writes is shown read-only",
+)
+def test_a_toolkit_written_class_shows_its_tracking_read_only(schemas: dict) -> None:
+    """react-layer DD-13: the answer of a comment carries its tracking; a document's answer does not."""
+    [file] = render(SERVED_SCHEMAS[7])  # api entrypoints: where the Comment is published
+    comment = json.loads(file.text)["schemas"]["Comment"]
+    for prop in ("created", "creator"):
+        assert comment["properties"][prop].get("readOnly") is True, f"{prop} is shown, read-only"
+        assert prop not in comment["required"], f"{prop} is not required"
+    for prop in ("created", "creator"):
+        assert prop not in schemas["Book"]["properties"], f"{prop} stays hidden on a document"
 
 
 @pytest.mark.spec(
