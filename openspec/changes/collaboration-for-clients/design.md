@@ -288,3 +288,8 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   route modules, as the `route-parts` contract forbids sibling imports. F-3's regenerated shapes:
   18 triples changed, all `rp:personPrincipal` to `rp:principal` on `PersonName` and
   `AssignablePrincipal`; the OpenAPI golden gains `"format": "uri"` on both.
+- **DD-11 The stage check.** The checker passed every code, test, decision and scenario item and
+  agreed with each re-label of DD-8 and with DD-9; its one unmet item, both pages'
+  `:page-checked:`, was task 1.5's own open part, done by checking both pages in full
+  (`0ac0727fc`), not a second fix pass. The cold reader's five findings on the new how-to text
+  were fixed (`68af98eec`); its findings on older sections stay as they are.
