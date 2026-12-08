@@ -7,8 +7,8 @@ _Which routes does the service serve for comments, assignees, files and the dump
 do they take and answer? How do I decline one and serve my own?_
 
 `install_service` mounts, beside the generic routes of each aggregate, routes for the comments on
-it, for its assignees and, for a file class, for its file; and two routes to dump and restore a
-tenant. This guide lists them and shows how to decline a family of them. It
+it, for its assignees and, for a file class, for its file; a route listing who may be assigned in a
+tenant; and two routes to dump and restore a tenant. This guide lists them and shows how to decline a family of them. It
 assumes the service of xref:howto/serve.adoc[Serve the application]. The comments themselves, who
 sees them and the library calls behind the routes are in xref:howto/discussion.adoc[Comment on a
 resource without editing it]; the assignees are in xref:howto/workflow.adoc#assign-the-work[Assign
@@ -148,6 +148,109 @@ Content-Type: application/json
 |===
 
 A refused assignment stores nothing.
+
+=== Take or drop the work
+
+`POST {member}/assignees/self` adds the caller to the assignees; `DELETE {member}/assignees/self`
+removes it. The client sends neither the set nor a version: the service reads the stored set, adds
+or removes the caller and stores it with the version it just read.
+
+[source,http]
+----
+POST /libraries/L/books/B/assignees/self
+----
+
+* There is no body, and no `If-Match`: one sent is ignored.
+* The route asks `read` on the aggregate; the assignment then decides, as for the `PUT`. A caller
+  takes the work with `modify` on the aggregate or a role on a transition that leaves its state,
+  and may always drop itself.
+* It answers as the `PUT`: `200`, the aggregate as a read gives it (`Accept` as for a read) and its
+  `ETag`.
+* It is idempotent. Taking work you already hold, or dropping work you do not, writes nothing and
+  answers the version held: a second `POST` answers the same `ETag` as the first.
+* When another write changes the aggregate between the read and the store, the service reads again
+  and tries once more; a second lost race answers `409`.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`403` |The caller may see the aggregate but not read it; takes the work with neither `modify` nor a role on a transition that leaves the state; has `modify` prohibited on the aggregate (checked before the no-op, so even a take that changes nothing is refused); or acts through an agent without `modify` in its ceiling while the set changes.
+|`404` |The caller sees nothing of the aggregate, or nothing of the route's class is stored at the IRI.
+|`406` |`Accept` names no form the aggregate has; nothing is stored.
+|`409` |The aggregate changed twice while the service tried to store the change.
+|===
+
+A refused take or drop stores nothing.
+
+[#assignable]
+=== List who may be assigned
+
+An assigning screen needs the people it may offer. `GET /{tenant_segment}/{t}/rp-assignable` lists
+them, a page at a time:
+
+[source,http]
+----
+GET /libraries/L/rp-assignable?limit=50&offset=0
+----
+
+[source,json]
+----
+{"principals": [
+   {"principal": "https://idp.example.org/users/rita", "tenant_roles": ["librarian"], "display_name": "Rita"},
+   {"principal": "https://idp.example.org/users/tom", "tenant_roles": ["reader"]}],
+ "total": 2, "limit": 50, "offset": 0}
+----
+
+* It needs `read` on the tenant.
+* It lists each principal granted a role or an action on the tenant itself who may read the tenant,
+  sorted by principal. A grant on one aggregate lists nobody, and a read prohibition on the tenant
+  takes the principal out. `total` counts every listed principal, not only those of the page.
+* `tenant_roles` are the sorted names of the roles the principal holds on the tenant; empty for one
+  granted an action and no role.
+* `display_name` is the name the identity provider gives the principal, when it knows it. The
+  service asks the provider once per page, for the page's principals only. It never shows an
+  email or a username.
+* When the identity provider is down or not wired (`install_service` without `identity`), the page
+  still answers `200`, without any `display_name`.
+* The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
+* It lists candidates. `PUT {member}/assignees` still checks each principal it adds.
+* It is mounted when a served class follows an assignable workflow, unless `declined_routes` names
+  `assignees`.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`400` |The query holds anything other than `limit` and `offset`, or a value out of range.
+|`403` |The caller may see the tenant but not read it.
+|`404` |The caller sees nothing of the tenant.
+|===
+
+Two limits to know:
+
+* *A name is shown as the person typed it.* A person who typed their email as their display name is
+  shown with that email. The toolkit never reads the provider's email field for a name.
+* *An agent may be listed though it cannot read.* An agent principal granted on the tenant, whose
+  ceiling lacks `read`, is listed; `PUT {member}/assignees` accepts it too. This is a known gap.
+
+==== Names from your own identity adapter
+
+The names come from the identity port's `display_names`. The Zitadel adapter has it. If you wire
+your own `Identity` adapter, add the method:
+
+[source,python]
+----
+async def display_names(self, account_ids: Sequence[str]) -> dict[str, str]:
+    ...  # one call to your provider; leave out an id it does not know
+----
+
+* It takes account ids, the `{sub}` of each principal IRI, and answers the display name of each
+  account the provider knows. Answer the person's display name or the service account's name, never
+  the username or the email.
+* When the provider is unreachable, raise `IdentityUnavailable`, as `find_by_email` does.
+* The service passes only ids made of letters, digits, `_` and `-` (Zitadel's form); a principal
+  whose `{sub}` holds anything else gets no name, and no call is made for it.
+* An adapter without the method still serves the page: the names are left out, and the service logs
+  one warning per page.
 
 === List the changes of the assignees
 
@@ -299,8 +402,8 @@ async def assign_book(...):
 * `declined_routes` takes family names: `comments`, `assignees`, `files` and `tenant-dump`. Any
   other name stops `install_service` with `ValueError`, naming it, before anything is created.
 * A declined family has no route and no operation in the OpenAPI document, on every class:
-  `comments` takes both comment routes, `assignees` takes both `PUT …/assignees` and
-  `GET …/assignments`, `files` takes the four file routes (a file class then has no write route
+  `comments` takes both comment routes, `assignees` takes `PUT …/assignees`, `POST` and
+  `DELETE …/assignees/self`, `GET …/assignments` and the tenant's `GET …/rp-assignable`, `files` takes the four file routes (a file class then has no write route
   until you serve one) and `tenant-dump` takes the dump and the restore. Serve the history too if
   your clients need it. A path no route of yours serves answers `404`, or `405` where another
   route owns the path (`/{tenant_segment}/restore` reads as a tenant id). So with `files` declined,
