@@ -270,8 +270,10 @@ include::example$client-types/misuse.ts[tag=refusal,indent=0]
 ----
 
 A problem document has a `type` (an IRI naming the kind of problem), a `title` and a `status`. A
-refusal whose body is not one, such as a proxy's error page, still gives an `ApiError` with its
-`status` and no `problem`, which is why the code falls back to the status. Any other error, a
+refusal whose body is not one, such as a proxy's `{title, detail}` or an empty body, still gives an
+`ApiError` with its `status`, its parsed `body` as it came (`undefined` when empty) and no
+`problem`, which is why the code falls back to the status. `orThrow` throws on any status that is
+not ok, whatever the body. Any other error, a
 failed network call for one, is no `ApiError` and is thrown again.
 
 [#paging]

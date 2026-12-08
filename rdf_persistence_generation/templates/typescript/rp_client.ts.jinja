@@ -44,24 +44,29 @@ function isProblem(body: unknown): body is Problem {
   return "type" in fields && "title" in fields && "status" in fields;
 }
 
-/** A refusal of the server: its status, and its problem document when the body is one. */
+/**
+ * A refusal of the server: its status, its parsed body whatever its shape (`undefined` when it
+ * was empty), and its problem document when the body is one.
+ */
 export class ApiError extends Error {
   readonly status: number;
+  readonly body: unknown;
   readonly problem?: Problem;
 
   constructor(status: number, body: unknown, message?: string) {
     super(message ?? (isProblem(body) ? `${body.title} (${status})` : `HTTP ${status}`));
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
     if (isProblem(body)) {
       this.problem = body;
     }
   }
 }
 
-/** The data of a result; a refusal throws an `ApiError`, a 204 gives `undefined`. */
+/** The data of a result; a refusal (a status that is not ok) throws an `ApiError`, a 204 gives `undefined`. */
 export function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): T {
-  if (result.error !== undefined) {
+  if (!result.response.ok) {
     throw new ApiError(result.response.status, result.error);
   }
   return result.data as T;

@@ -104,6 +104,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   overloads: `pages(call)` yields the whole items, and `pages(call, fields)`, whose call passes
   `fields` on as its query's `fields`, yields the summaries. A walk that wrote `fields` into the
   query of a one-argument call now gets whole-item types: pass the fields as the second argument.
+- **`ApiError` keeps any refusal body; `orThrow` throws on every refusal** (#990; reference
+  `reference/typescript.adoc`). `ApiError` gains `body`, the parsed refusal body whatever its shape
+  (a proxy's `{title, detail}`, or `undefined` when empty); `problem` is still set only for a full
+  problem document. `orThrow` branches on `response.ok`, so a refusal with an empty body, which it
+  used to return as success, now throws.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that

@@ -59,12 +59,12 @@ does not export it: import it by path. The module name `rp_client` is reserved, 
 |An openapi-fetch client over the `paths` type of the served document. When `token()` gives a value and the request has no `Authorization` header, it sets `Authorization: Bearer <token>`. A `token()` that throws or rejects stops the request, and the error propagates.
 
 |`ApiError`
-|`class extends Error { readonly status: number; readonly problem?: Problem; constructor(status: number, body: unknown, message?: string) }`
-|What `orThrow` throws. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
+|`class extends Error { readonly status: number; readonly body: unknown; readonly problem?: Problem; constructor(status: number, body: unknown, message?: string) }`
+|What `orThrow` throws. `body` is the parsed refusal body whatever its shape, `undefined` when it was empty. `problem` is `body` when it has `type`, `title` and `status`, and is unset otherwise. The message is `message` when given, else `<title> (<status>)` for a problem, else `HTTP <status>`.
 
 |`orThrow`
 |`<T>(result: { data?: T; error?: unknown; response: Response }) => T`
-|Returns `data`. On `error` it throws `ApiError(response.status, error)`. A 204 returns `undefined`.
+|Returns `data` when `response.ok`. On any other status it throws `ApiError(response.status, error)`, an empty body included. A 204 returns `undefined`.
 
 |`versionOf`
 |`(response: Response) => string`
