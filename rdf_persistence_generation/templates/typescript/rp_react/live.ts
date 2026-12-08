@@ -41,7 +41,11 @@ export function useLiveRefresh(): LiveStatus {
 
     const refresh = () => {
       clearTimeout(debounce);
-      debounce = setTimeout(() => void queries.invalidateQueries({ queryKey: ["rp"] }), DEBOUNCE_MS);
+      // The behaviour files are static: an event does not reread them (a failed read would close an open form).
+      debounce = setTimeout(
+        () => void queries.invalidateQueries({ queryKey: ["rp"], predicate: (query) => query.queryKey[1] !== "behaviour" }),
+        DEBOUNCE_MS,
+      );
     };
 
     const failed = () => {

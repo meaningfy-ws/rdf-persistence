@@ -202,7 +202,9 @@ These four pages name no class: one set serves every class in the registry.
 A route the registry does not hold, such as a book's assignees, a file's content or a tenant's
 dump, gets a page of the app's own. It calls the route through the typed client and reads the
 member through the layer's hooks. The assignees page reads the book with `useResource`, for the
-version it sends as `If-Match`, and the assignment history with a query of its own:
+version it sends as `If-Match`, and the assignment history with a query of its own. It keeps the
+version the book had when the assignees were read and the text the user types, so a book read
+again meanwhile neither changes the version it saves against nor resets the text:
 
 [source,typescript]
 ----
@@ -214,7 +216,8 @@ include::example$react-app/Assignees.tsx[tag=save,indent=0]
 
 After its own write the page refreshes its own query and the layer's read of the book, the key
 `["rp", "Book", "member", id]`: every query of the layer has a key that starts with `"rp"` and the
-class name, so `["rp", "Book"]` would refresh every read of books. The example makes a second
+class name (the layer's keys end with the path parameters, so two tenants never share an entry), so
+`["rp", "Book"]` would refresh every read of books. The example makes a second
 client because the provider does not hand its own out; in your app, move the client of step 4 into
 a module of its own and import it in both places.
 

@@ -432,10 +432,10 @@ The layer renders the inside of a page. The application writes the rest:
 |The layer knows class names, not URLs. Map a class to its URL segment (the toy takes the last segment of its `collection` path) and back, and turn `onOpen(className, id)` into a navigation.
 
 |Every route the registry does not hold
-|Assignees, file upload and content, a tenant's dump: call them through the same typed client. After a write of your own, refresh the layer's reads of the class with `queryClient.invalidateQueries({ queryKey: ["rp", "<class>"] })`; every query of the layer has a key that starts with `"rp"`.
+|Assignees, file upload and content, a tenant's dump: call them through the same typed client. After a write of your own, refresh the layer's reads of the class with `queryClient.invalidateQueries({ queryKey: ["rp", "<class>"] })`; every query of the layer has a key that starts with `"rp"` and ends with the provider's `params`, so two tenants in one client never share an entry. The live refresh refreshes them all but the behaviour files, which an event never rereads.
 
 |Where the files are read
-|`baseUrl`: the origin the service serves `shapes.ttl`, `context.jsonld` and `workflows.json` at. A service started with `publish_behaviour=False` serves neither of the last two, and the provider shows its alert.
+|`baseUrl`: the origin the service serves `shapes.ttl`, `context.jsonld` and `workflows.json` at. A service started with `publish_behaviour=False` serves neither `shapes.ttl` nor `workflows.json` (the context stays), and the provider shows its alert.
 
 |Styles
 |The layer writes no class names: style the elements by tag, role and `data-testid`.

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactNode } from "react";
@@ -45,7 +45,7 @@ function fakeFetch(answers: Answer[]) {
 }
 
 function mount(events: string | null = "/libraries/{t}/rp-events") {
-  const queries = new QueryClient();
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const invalidate = vi.spyOn(queries, "invalidateQueries");
   const client = createRpClient<paths>({ baseUrl: BASE, fetch: vi.fn() });
   const wrapper = ({ children }: { children: ReactNode }) =>
@@ -54,7 +54,7 @@ function mount(events: string | null = "/libraries/{t}/rp-events") {
       { client: queries },
       createElement(RpLayerProvider, { client, resources: RESOURCES, params: { t: "t1" }, baseUrl: BASE, token: () => "tok", ...(events === null ? {} : { events }) }, children),
     );
-  return { ...renderHook(() => useLiveRefresh(), { wrapper }), invalidate };
+  return { ...renderHook(() => useLiveRefresh(), { wrapper }), invalidate, queries };
 }
 
 /** Moves the fake clock and lets React apply the state the stream set. */
@@ -90,7 +90,28 @@ describe("the live refresh", () => {
     await settle();
     expect(invalidate, "debounced: nothing yet").not.toHaveBeenCalled();
     await advance(250);
-    expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: ["rp"] });
+    expect(invalidate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ queryKey: ["rp"] }));
+  });
+
+  it("rereads the layer's data on an event but not the behaviour files", async () => {
+    const stream = openStream();
+    fakeFetch([stream.response]);
+    const { queries } = mount();
+    let lists = 0;
+    const stop = new QueryObserver(queries, { queryKey: ["rp", "Book", "list", {}], queryFn: async () => ++lists }).subscribe(
+      () => undefined,
+    );
+    const behaviourReads = () =>
+      vi.mocked(fetch).mock.calls.filter(([input]) => /\/(shapes\.ttl|context\.jsonld|workflows\.json)$/.test(String(input))).length;
+    await settle();
+    const before = behaviourReads();
+    expect(before, "the provider read the behaviour files on mount").toBeGreaterThan(0);
+    stream.send("id: 1\ndata: {}\n\n");
+    await settle();
+    await advance(250);
+    expect(lists, "the list is read again").toBe(2);
+    expect(behaviourReads(), "the behaviour files are not").toBe(before);
+    stop();
   });
 
   // TC-2.6-6

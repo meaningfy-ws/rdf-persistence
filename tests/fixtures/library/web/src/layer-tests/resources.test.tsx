@@ -20,6 +20,7 @@ import {
   useResource,
   useResourceList,
 } from "../domain/generated/rp_react/index";
+import { useSubList } from "../domain/generated/rp_react/hooks";
 import type { Resources } from "../domain/generated/rp_react/index";
 import { itemId } from "../domain/generated/rp_react/routes";
 
@@ -217,6 +218,53 @@ describe("a listing", () => {
 
   it("takes an item's id from the last segment of its id, decoded", () => {
     expect(itemId({ id: "https://example.org/books/b%201" })).toBe("b 1");
+  });
+});
+
+describe("one query client across two tenants", () => {
+  it("shows no row, member or comment of the first tenant under the second's address", async () => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((done) => (release = done));
+    const base = fakeService({
+      "/libraries/a/books": () => Response.json({ items: [{ id: "a1" }] }),
+      "/libraries/a/books/x": () => Response.json({ label: "from a" }, { headers: { ETag: '"va"' } }),
+      "/libraries/a/books/x/comments": () => Response.json({ comments: [{ id: "ca" }] }),
+      "/libraries/b/books": () => Response.json({ items: [{ id: "b1" }] }),
+      "/libraries/b/books/x": () => Response.json({ label: "from b" }, { headers: { ETag: '"vb"' } }),
+      "/libraries/b/books/x/comments": () => Response.json({ comments: [{ id: "cb" }] }),
+    });
+    const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (/\/libraries\/b\//.test(String(input))) await held; // the second tenant answers late
+      return base.fetchFn(input, init);
+    });
+    vi.stubGlobal("fetch", fetchFn);
+    const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = createRpClient<paths>({ baseUrl: BASE, token: () => "tok", fetch: fetchFn as typeof fetch });
+    const resources: Resources = defineResources<paths>({
+      Book: { collection: BOOKS, member: BOOK, comments: "/libraries/{t}/books/{aggregate_id}/comments" },
+    });
+    let tenant = "a";
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queries}>
+        <RpLayerProvider client={client} resources={resources} params={{ t: tenant }} baseUrl={BASE} token={() => "tok"}>
+          {children}
+        </RpLayerProvider>
+      </QueryClientProvider>
+    );
+    const { result, rerender } = renderHook(
+      () => [useResourceList("Book", {}), useResource("Book", "x"), useSubList("Book", "comments", "x", 10)] as const,
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.every((r) => r.status === "ready")).toBe(true));
+    expect(result.current[0].items, "tenant a's rows").toEqual([{ id: "a1" }]);
+    tenant = "b";
+    rerender();
+    expect(result.current[0].items, "no row of a under b").toEqual([]);
+    expect(result.current[1].body, "no member of a under b").toBeUndefined();
+    expect(result.current[2].items, "no comment of a under b").toEqual([]);
+    release();
+    await waitFor(() => expect(result.current[0].items).toEqual([{ id: "b1" }]));
+    expect(result.current[1].body, "b's member").toEqual({ label: "from b" });
   });
 });
 

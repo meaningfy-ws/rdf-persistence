@@ -327,7 +327,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",
-      "sha256": "382a1cd19f5dd4757b1102544ddc630ad79aedde086151d07b0ba924a8c65605"
+      "sha256": "085ed797ca8e7a758319d87e5f8dfa37e750068c3dba3ccefa60d17c400da5a3"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
@@ -347,7 +347,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "ee738d703915e5816b60069746cdb6899a02f84c5b34ed7aff1a4ca74c5aa3da"
+      "sha256": "a8e613b6503260e7560b39f9e279a1c16a835e122b849f125d8e441d344ea579"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
@@ -363,7 +363,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/live.ts",
-      "sha256": "21f746fe922a0300c0dd5f542cd0e2497dbc07acad8b728dbb8ae3d5977f80bd"
+      "sha256": "c550a674aba3d35f457f467199e96e06b407df74cf4220d935d9d0fdfcbffb3e"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",

@@ -80,8 +80,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   stored as the full IRI when the prefix is declared. Ids, enums, the string arguments of the
   toolkit's verbs and `add_graph` are not expanded; a `Mapper` built without `expand_iri` is
   unchanged. Values already stored as `<ex:a>` are rewritten by the SPARQL `UPDATE` of the how-to.
+- **The OpenAPI `Comment` component shows its bookkeeping slots read-only** (react-layer DD-13).
+  For a class with `rp_writes: toolkit`, the generated `Comment` schema now declares its optional
+  slots `created`, `modified`, `creator` and `contributor` read-only, matching what
+  `POST …/comments` answers.
 
 ### Fixed
+- **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that
+  moved from one tenant to another in one `QueryClient` showed the first tenant's list, member and
+  comments under the second's address until the refetch landed. Each key now ends with the
+  provider's `params`; a `["rp", "<class>"]` invalidation still matches them.
+- **The live refresh no longer rereads the behaviour files** (DD-14 C2). Each event refetched
+  `shapes.ttl`, `context.jsonld` and `workflows.json`, and a transient failure turned an open form
+  into "The service's model could not be read."
 - **An assignee may take the actions its relation role permits** (react-layer DD-12 B). A role
   held only for an aggregate's assignees counted on the read (`Allowed-Actions`) but not on the
   write: the route gate, `Discussion.comment` and the transaction routes' modify and delete now

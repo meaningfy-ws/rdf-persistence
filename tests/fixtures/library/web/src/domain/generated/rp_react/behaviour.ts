@@ -35,7 +35,7 @@ async function loadBehaviour(baseUrl: string, keys: Record<string, string>) {
 
 type Loaded = Awaited<ReturnType<typeof loadBehaviour>>;
 
-// A read again (the live refresh invalidates every ["rp"] query) that finds the same files keeps the parsed objects:
+// A read again (a write on the class never touches this key; the live refresh leaves it out) that finds the same files keeps the parsed objects:
 // an open form's fields hang on them, and new ones would reset what the user typed.
 function keepWhenSame(old: unknown, next: unknown): unknown {
   const before = old as Loaded | undefined;

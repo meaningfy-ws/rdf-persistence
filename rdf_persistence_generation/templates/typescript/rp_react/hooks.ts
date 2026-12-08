@@ -66,7 +66,7 @@ export function useResourceList(className: string, options: ListOptions = {}): L
   const path = fillPath(useRoutes(className).collection, layer.params);
   const { filters = {}, cursor, limit } = options;
   const query = useQuery({
-    queryKey: ["rp", className, "list", filters, cursor, limit],
+    queryKey: ["rp", className, "list", filters, cursor, limit, layer.params],
     queryFn: () =>
       layer.guard(async () => answer<Page>(await layer.client.GET(path, { params: { query: { ...filters, cursor, limit } } }))),
   });
@@ -98,7 +98,7 @@ export function useResource(className: string, id: string | undefined): Resource
   const path = id === undefined ? "" : fillPath(member, layer.params, id);
   const query = useQuery({
     enabled: id !== undefined,
-    queryKey: ["rp", className, "member", id],
+    queryKey: ["rp", className, "member", id, layer.params],
     queryFn: (): Promise<Member> =>
       layer.guard(async () => {
         const outcome = await layer.client.GET(path);
@@ -158,7 +158,7 @@ export function useSubList<N extends keyof SubPages>(
   const layer = useLayer();
   const path = fillPath(subPath(useRoutes(className), name, className), layer.params, id);
   const query = useQuery({
-    queryKey: ["rp", className, name, id, limit, pages],
+    queryKey: ["rp", className, name, id, limit, pages, layer.params],
     queryFn: () =>
       layer.guard(async () => {
         const all: SubItem<N>[] = [];
