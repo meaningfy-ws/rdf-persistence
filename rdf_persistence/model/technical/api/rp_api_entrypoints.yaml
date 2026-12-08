@@ -129,12 +129,23 @@ classes:
     title: Member page
     description: >-
       One page of the members of a collection that the caller may read, and the number of members
-      left out because the caller may not read them.
+      left out because the caller may not read them. It pages by offset, so it carries no cursor.
     class_uri: rp:MemberPage
-    is_a: Page
     slots:
+      - items
+      - total
+      - limit
+      - offset
       - hidden_count
     slot_usage:
+      items:
+        required: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
       hidden_count:
         required: true
 

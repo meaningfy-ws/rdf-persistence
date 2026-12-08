@@ -6,6 +6,7 @@ import {
   bytesBody,
   createRpClient,
   memberIdOf,
+  offsetPages,
   orThrow,
   pages,
   upload,
@@ -137,17 +138,24 @@ export async function copyTenant(t: string): Promise<string> {
 }
 // end::dump-restore[]
 
-/** TC-1.4-12: the yielded array is typed by the page's own `items` (DD-8). */
+/** TC-1.4-12, #988: the yielded array is typed by the request, whole items or summaries. */
 export async function typedItems(): Promise<Array<Book | BookSummary>> {
   const all: Array<Book | BookSummary> = [];
   for await (const items of pages((cursor) =>
-    api.GET("/libraries/{t}/books", {
-      params: { path, query: { cursor, fields: ["label"] } },
-    }),
+    api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
   )) {
-    const typed: Book[] | BookSummary[] = items;
-    all.push(...typed);
+    const books: Book[] = items;
+    all.push(...books);
   }
+  // tag::fields[]
+  for await (const items of pages(
+    (cursor, fields) => api.GET("/libraries/{t}/books", { params: { path, query: { cursor, fields } } }),
+    ["label"],
+  )) {
+    const summaries: BookSummary[] = items;
+    all.push(...summaries);
+  }
+  // end::fields[]
   return all;
 }
 
@@ -177,6 +185,43 @@ export async function refusedCalls(): Promise<void> {
     api.GET("/libraries/{t}/books/{aggregate_id}/collections", {
       params: { path: { ...path, aggregate_id: "b1" } },
     }),
+  )) {
+    void items;
+  }
+
+  // #988: a walk without `fields` yields whole items, never summaries
+  for await (const items of pages((cursor) =>
+    api.GET("/libraries/{t}/books", { params: { path, query: { cursor } } }),
+  )) {
+    // @ts-expect-error
+    const summaries: BookSummary[] = items;
+    void summaries;
+  }
+
+  // #988: a walk with `fields` yields summaries, never whole items
+  for await (const items of pages(
+    (cursor, fields) => api.GET("/libraries/{t}/books", { params: { path, query: { cursor, fields } } }),
+    ["label"],
+  )) {
+    // @ts-expect-error
+    const books: Book[] = items;
+    void books;
+  }
+
+  // #989: a member page pages by offset and carries no `next_cursor`, so `pages` refuses it
+  // @ts-expect-error
+  for await (const items of pages((_cursor) =>
+    api.GET("/libraries/{t}/shelves/{aggregate_id}/members", {
+      params: { path: { ...path, aggregate_id: "s1" } },
+    }),
+  )) {
+    void items;
+  }
+
+  // #989: `offsetPages` refuses a cursor-paged listing
+  for await (const items of offsetPages((_offset) =>
+    // @ts-expect-error
+    api.GET("/libraries/{t}/books", { params: { path } }),
   )) {
     void items;
   }

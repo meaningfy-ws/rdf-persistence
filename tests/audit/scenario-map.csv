@@ -3005,7 +3005,7 @@ tests/unit/api/test_mcp_reach.py::test_the_planted_cases,none,,,,none,tooling; a
 tests/unit/api/test_mcp_sdk_names.py::test_sdk_name_imports,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_has_session_manager,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_keyword,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
-tests/unit/api/test_member_page.py::test_a_member_page_is_a_page,requirement,rp-service-api,The router serves a collection's members,,medium,marker
+tests/unit/api/test_member_page.py::test_a_member_page_pages_by_offset_and_is_not_a_cursor_page,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_with_a_hidden_count_is_valid,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_without_a_hidden_count_is_refused,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_negative_hidden_count_is_refused,requirement,rp-service-api,The router serves a collection's members,,medium,marker
@@ -3083,6 +3083,7 @@ tests/unit/api/test_openapi.py::test_a_listing_takes_a_parameter_per_slot_of_the
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_repeatable_absent_parameter_naming_a_listable_slot,requirement,rp-service-api,A listing filters on an absent slot,,high,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_a_repeatable_id_parameter_of_iris,scenario,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",the books listing in the document,medium,marker
 tests/unit/api/test_openapi.py::test_a_listing_takes_an_opaque_cursor_parameter_of_text,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
+tests/unit/api/test_openapi.py::test_a_member_page_pages_by_offset_and_carries_no_cursor,scenario,rp-service-api,The router serves a collection's members,the contract shows the route for each collection class,high,marker
 tests/unit/api/test_openapi.py::test_a_name_already_a_component_stops_the_service,scenario,rp-service-api,A consumer rule refuses a write with its own problem,a registered name that is already a component,high,marker
 tests/unit/api/test_openapi.py::test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title,scenario,rp-service-api,The contract is published,the document lists the routes,high,marker
 tests/unit/api/test_openapi.py::test_a_read_answers_every_representation_and_the_version,requirement,rp-service-api,The contract is published,,high,marker
@@ -3095,6 +3096,7 @@ tests/unit/api/test_openapi.py::test_an_aggregate_listing_describes_its_path_fil
 tests/unit/api/test_openapi.py::test_an_application_class_has_no_path_and_no_component,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/api/test_openapi.py::test_an_equality_filter_is_repeatable_and_says_any_of_its_values_matches,requirement,rp-service-api,A listing filter takes any of several values of one slot,,high,marker
 tests/unit/api/test_openapi.py::test_an_equality_filter_on_an_iri_says_a_compact_iri_is_read_in_full,scenario,rp-service-api,A listing filter reads a compact IRI as a body does,the filter's documentation,high,marker
+tests/unit/api/test_openapi.py::test_an_optional_field_is_absent_not_null_and_a_required_one_keeps_its_null,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
 tests/unit/api/test_openapi.py::test_an_update_carries_its_expected_version_in_if_match,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_every_aggregate_listing_refers_to_the_shared_id_fields_and_cursor_parameters,requirement,rp-service-api,"The contract shows summaries, cursors, the stream and the lookup",,medium,marker
 tests/unit/api/test_openapi.py::test_every_default_answer_lists_the_problem,scenario,rp-service-api,A consumer rule refuses a write with its own problem,the document lists the problem,high,marker; part
@@ -4150,6 +4152,7 @@ tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_re
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_reserved_type_on_a_class_that_is_not_a_root_is_refused,capability,rp-generation,,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_role_is_defined_only_by_its_exact_name,requirement,rp-discussion,A thread shows only what the caller's roles may see,,medium,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_session_without_dependents_orphans_the_comments,requirement,rp-discussion,Comments are found through what they reference,,medium,marker
+tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_stored_audience_of_a_system_level_role_is_matched_by_the_token,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_tenant_ban_of_annotate_refuses_comments_and_keeps_the_thread_readable,requirement,rp-access,Commenting is its own action,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_a_visible_reply_under_a_hidden_parent_a_hidden_reply_and_its_replies_are_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_collaboration_discussion_adversarial.py::test_an_anchor_source_that_is_a_blank_node_of_the_graph_is_refused,scenario,rp-discussion,A comment may be anchored to part of its target,an anchor the toolkit refuses,high,marker

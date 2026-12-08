@@ -2,8 +2,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { orThrow, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { ApiError, orThrow, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
 import { grantRole, other, owner, refusedWith, tenantWithBook } from "./toy.js";
+
+// #990: a refusal whose body is not a full problem, as a proxy or a gateway sends
+test("a refusal keeps its body whatever its shape, and an empty one still throws", () => {
+  const proxy = { title: "Bad Gateway", detail: "upstream closed" };
+  assert.throws(
+    () => orThrow({ error: proxy, response: new Response(null, { status: 502 }) }),
+    (error: unknown) =>
+      error instanceof ApiError && error.status === 502 && error.body === proxy && error.problem === undefined,
+    "the partial body is kept as body, and is no problem",
+  );
+  assert.throws(
+    () => orThrow({ error: undefined, response: new Response(null, { status: 503 }) }),
+    (error: unknown) => error instanceof ApiError && error.status === 503 && error.body === undefined,
+    "an empty refusal body is still a refusal",
+  );
+  assert.equal(
+    orThrow({ data: undefined, response: new Response(null, { status: 204 }) }),
+    undefined,
+    "a 204 gives undefined",
+  );
+});
 
 test("a write with a stale version is a 409 and the first writer's label stands", async () => {
   const { member } = await tenantWithBook();

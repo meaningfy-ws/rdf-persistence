@@ -91,6 +91,10 @@ class AccessPolicy(SlotQuestions):
         """True when the role table defines a role of this name, at any level."""
         return self._rules.defines(role)
 
+    def grantable(self, role: str) -> bool:
+        """True when a tenant can grant a role of this name: it is defined at tenant or aggregate level."""
+        return self._rules.grantable(role)
+
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings and slot rules over another role table; this object is unchanged."""
         return self._with(rules, self._resolved_slots)

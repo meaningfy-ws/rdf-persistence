@@ -329,8 +329,10 @@ of its token that the roles file defines at system level. A direct grant of an a
 role name, and a token role named like a tenant role counts for nothing, because token roles are
 chosen by the identity provider's administrator, outside the roles file. A reply is
 seen only when its parent is. An audience narrows and never grants: the caller must first be able
-to read the aggregate. A role named in an audience must be defined in the roles file, at any level
-(`AccessRules.defines`, else `UnknownRole`). The how-to is
+to read the aggregate. A role named in a new comment's audience must be one a tenant can grant,
+defined in the roles file at tenant or aggregate level (`AccessRules.grantable`, else
+`UnknownRole`); a role defined at system level only is refused, and it matches a token role only
+in a comment stored before that check. The how-to is
 xref:howto/discussion.adoc#who-may-comment[Who may comment].
 
 *A transition* moves an aggregate along an edge of its workflow (a transition of the workflow

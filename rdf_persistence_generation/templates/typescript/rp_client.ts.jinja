@@ -44,24 +44,29 @@ function isProblem(body: unknown): body is Problem {
   return "type" in fields && "title" in fields && "status" in fields;
 }
 
-/** A refusal of the server: its status, and its problem document when the body is one. */
+/**
+ * A refusal of the server: its status, its parsed body whatever its shape (`undefined` when it
+ * was empty), and its problem document when the body is one.
+ */
 export class ApiError extends Error {
   readonly status: number;
+  readonly body: unknown;
   readonly problem?: Problem;
 
   constructor(status: number, body: unknown, message?: string) {
     super(message ?? (isProblem(body) ? `${body.title} (${status})` : `HTTP ${status}`));
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
     if (isProblem(body)) {
       this.problem = body;
     }
   }
 }
 
-/** The data of a result; a refusal throws an `ApiError`, a 204 gives `undefined`. */
+/** The data of a result; a refusal (a status that is not ok) throws an `ApiError`, a 204 gives `undefined`. */
 export function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): T {
-  if (result.error !== undefined) {
+  if (!result.response.ok) {
     throw new ApiError(result.response.status, result.error);
   }
   return result.data as T;
@@ -87,26 +92,79 @@ export function memberIdOf(response: Response): string {
   return decodeURIComponent(last);
 }
 
+/** A page a cursor walk takes: `items`, `next_cursor`, and no `next_offset`. */
+type CursorPage = { items?: readonly unknown[]; next_cursor?: string; next_offset?: never };
+
+/** A page of summaries: a summary always names the path it is served at, a whole item never. */
+type SummaryPage = { items?: readonly { rp_path: string }[] };
+
+/** The pages of `P` a walk without `fields` is answered with: all but the summary pages. */
+type WholePages<P> = [Exclude<P, SummaryPage>] extends [never] ? P : Exclude<P, SummaryPage>;
+
+/** The pages of `P` a walk with `fields` is answered with: the summary pages. */
+type SummaryPages<P> = [Extract<P, SummaryPage>] extends [never] ? P : Extract<P, SummaryPage>;
+
+/** A listing call answering `P`; one whose page type has no `next_cursor` is refused. */
+type CursorCall<P, A extends unknown[]> = ((...args: A) => Promise<{
+  data?: P;
+  error?: unknown;
+  response: Response;
+}>) &
+  ("next_cursor" extends keyof P ? unknown : never);
+
 /**
  * The pages of a cursor-paged listing, one array of items per call. `P` is the page the call
- * answers, so the yielded array is typed by its `items`; a page without `items`, or an offset
- * page (`next_offset`), is refused. A page answered without `items` yields an empty array.
+ * answers, and the yielded array is typed by the request: whole items, or, when `fields` is given
+ * and passed on by the call as its query's `fields`, the summaries the listing answers then. A page
+ * without `items` or without `next_cursor` in its type, or an offset page (`next_offset`), is
+ * refused: walk a page that carries only `offset` with `offsetPages`. A page answered without
+ * `items` yields an empty array.
  */
-export async function* pages<
-  P extends { items?: readonly unknown[]; next_cursor?: string; next_offset?: never },
+export function pages<P extends CursorPage>(
+  call: CursorCall<P, [cursor: string | undefined]>,
+): AsyncGenerator<NonNullable<WholePages<P>["items"]>>;
+export function pages<P extends CursorPage>(
+  call: CursorCall<P, [cursor: string | undefined, fields: string[]]>,
+  fields: string[],
+): AsyncGenerator<NonNullable<SummaryPages<P>["items"]>>;
+export async function* pages(
+  call: (
+    cursor: string | undefined,
+    fields: string[],
+  ) => Promise<{ data?: CursorPage; error?: unknown; response: Response }>,
+  fields: string[] = [],
+): AsyncGenerator<readonly unknown[]> {
+  let cursor: string | undefined;
+  do {
+    const page = orThrow(await call(cursor, fields));
+    yield page.items ?? [];
+    cursor = page.next_cursor;
+  } while (cursor);
+}
+
+/**
+ * The pages of an offset-paged listing (a collection's members), one array of items per call,
+ * the next asked at `offset + limit` until `total` is reached. A cursor-paged page
+ * (`next_cursor`) is refused: walk it with `pages`.
+ */
+export async function* offsetPages<
+  P extends { items: readonly unknown[]; offset: number; limit: number; total: number },
 >(
-  call: (cursor: string | undefined) => Promise<{
+  call: ((offset: number) => Promise<{
     data?: P;
     error?: unknown;
     response: Response;
-  }>,
-): AsyncGenerator<NonNullable<P["items"]>> {
-  let cursor: string | undefined;
+  }>) &
+    ("next_cursor" extends keyof P ? never : unknown),
+): AsyncGenerator<P["items"]> {
+  let offset = 0;
+  let total: number;
   do {
-    const page = orThrow(await call(cursor));
-    yield (page.items ?? []) as NonNullable<P["items"]>;
-    cursor = page.next_cursor;
-  } while (cursor);
+    const page = orThrow(await call(offset));
+    yield page.items;
+    offset = page.offset + page.limit;
+    total = page.total;
+  } while (offset < total);
 }
 
 /** The init fragment of a multipart call: a `file` part and, when given, a JSON `document` part. */

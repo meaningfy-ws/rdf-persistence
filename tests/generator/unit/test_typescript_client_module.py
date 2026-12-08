@@ -34,6 +34,7 @@ EXPORTS = {
     "versionOf",
     "memberIdOf",
     "pages",
+    "offsetPages",
     "upload",
     "bytesBody",
 }
@@ -94,7 +95,7 @@ def test_a_target_with_the_key_writes_the_runtime_with_its_exact_surface(
     assert re.search(r'^import type \{[^}]*\bProblem\b[^}]*\} from "\./rp_service";', text, re.M), (
         "Problem is a type import from the service module"
     )
-    assert set(EXPORT_LINE.findall(text)) == EXPORTS, "exactly the ten names of D-3"
+    assert set(EXPORT_LINE.findall(text)) == EXPORTS, "exactly the names of D-3 and #989"
     assert "next_offset?: never" in text, "pages refuses an offset-paged search page (DD-2)"
 
 

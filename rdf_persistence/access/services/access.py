@@ -344,6 +344,13 @@ class AccessRules:
         """True when a role of this name is defined at any level."""
         return any(name == role for _, name in (*self._permits, *self._relation_permits))
 
+    def grantable(self, role: str) -> bool:
+        """True when a tenant can grant a role of this name: it is defined at tenant or aggregate level."""
+        return any(
+            name == role and level is not RoleLevel.SYSTEM
+            for level, name in (*self._permits, *self._relation_permits)
+        )
+
     def prohibits(
         self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
     ) -> bool:

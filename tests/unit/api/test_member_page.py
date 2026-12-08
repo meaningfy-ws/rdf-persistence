@@ -27,5 +27,6 @@ def test_a_negative_hidden_count_is_refused() -> None:
         MemberPage(**PAGING, hidden_count=-1)
 
 
-def test_a_member_page_is_a_page() -> None:
-    assert issubclass(MemberPage, Page), "page_response takes it as a Page"
+def test_a_member_page_pages_by_offset_and_is_not_a_cursor_page() -> None:
+    assert not issubclass(MemberPage, Page), "a member page is not a cursor page (#989)"
+    assert "next_cursor" not in MemberPage.model_fields, "it carries no cursor (#989)"

@@ -51,7 +51,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "59584cd6147f0732ce7bbc670e032c1d5a2fee3e7843709ea9729284d78dfe84"
+      "sha256": "e0cb152a49dbb1f8f6e8fa13928b2cfe475ad588187bbc54eef2afcb8cf77f17"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -307,7 +307,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_client.ts.jinja",
-      "sha256": "6f53cacc9d21cdb4114942a22c28f8c8b589d39a275c317a77201ed4d28950a8"
+      "sha256": "77634c4e08ebf00ecef0e4aa21aad116541a02000011e32c7d2ee66d50e7ded1"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/behaviour.ts",
@@ -677,15 +677,15 @@
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/openapi-components.json",
-      "sha256": "e67ac0667bbfed9d3a1cdbb6c70271222ef996b0069bf4354e06eab2d010ff32"
+      "sha256": "95b5293868631a70320d71a036cc0af82efb670763c5858e8eb1a9528a197200"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/rp_api_entrypoints.py",
-      "sha256": "4f8c37e62a4de56b5848e9009727d4ada64ae68aece7edc3614a11c679de8f94"
+      "sha256": "0d5397dacd1b6dd89690c641a9de566e6356c345cbf95a6db16446594b22eb30"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/shapes.ttl",
-      "sha256": "ed3170c7eee0e51c6ec0070f89accb8dcf1e1ad2c1270c7bb1193d77bd89b6ee"
+      "sha256": "371d42bb36174b4417d30e9b8fe0191422d12c315af685b09759d85e846c431d"
     }
   ]
 }

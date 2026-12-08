@@ -84,6 +84,41 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   For a class with `rp_writes: toolkit`, the generated `Comment` schema now declares its optional
   slots `created`, `modified`, `creator` and `contributor` read-only, matching what
   `POST …/comments` answers.
+- **An optional field is absent, not null, in the served OpenAPI** (#987). The routes dump with
+  `exclude_none`, so the wire never sends `null` for an optional field; the document now says so.
+  A component's property that is not required and was `anyOf [X, null]` (a registered refusal
+  problem, or another Pydantic-built component) is described as `X`, like the LinkML TypeScript
+  writes it. **Typed-client users** see `T` instead of `T | null` for such a field; a required
+  property keeps its `null`.
+- **A member page carries no cursor; `offsetPages` walks it** (#989; how-to
+  `howto/typescript-client.adoc#paging`). The members route pages by offset and never set the
+  `next_cursor` that `MemberPage` inherited from `Page`, so `pages` stopped after the first page.
+  `MemberPage` is no longer a `Page`: it holds `items`, `total`, `limit`, `offset` and
+  `hidden_count`, and no `next_cursor`, in Python, the served OpenAPI and TypeScript. `pages` now
+  refuses at compile time a page whose type has no `next_cursor`; the new `offsetPages` of
+  `rp_client.ts` walks an offset-paged page of `items` until `total`. A Python `isinstance(page,
+  Page)` on a member page is now false.
+- **A walk is typed by whether it asks for `fields`** (#988; how-to
+  `howto/typescript-client.adoc#paging`). A listing answers whole items or, with `fields`,
+  summaries, and `pages` yielded `Item[] | ItemSummary[]` for either walk. `pages` now has two
+  overloads: `pages(call)` yields the whole items, and `pages(call, fields)`, whose call passes
+  `fields` on as its query's `fields`, yields the summaries. A walk that wrote `fields` into the
+  query of a one-argument call now gets whole-item types: pass the fields as the second argument.
+- **`ApiError` keeps any refusal body; `orThrow` throws on every refusal** (#990; reference
+  `reference/typescript.adoc`). `ApiError` gains `body`, the parsed refusal body whatever its shape
+  (a proxy's `{title, detail}`, or `undefined` when empty); `problem` is still set only for a full
+  problem document. `orThrow` branches on `response.ok`, so a refusal with an empty body, which it
+  used to return as success, now throws.
+- **A comment's audience names only roles a tenant can grant** (#977; how-to
+  `howto/discussion.adoc`). `Collaboration.comment`, and so `POST {member}/comments`, refuses an
+  audience role the roles file defines at system level only (an `admin`), with the same
+  `UnknownRole` (422) as an undefined one, and stores nothing; a role defined at tenant or
+  aggregate level is accepted as before. `AccessRules` and `AccessPolicy` gain `grantable(role)`.
+  **Behaviour change:** a caller that posted with a system-level role as audience is now refused;
+  comments stored earlier keep their audience.
+- **The dump-restore how-to points at the routes** (#981; `howto/dump-restore.adoc#routing`). § 2
+  said the toolkit has no HTTP route for a dump or a restore; it now names the `tenant-dump`
+  routes and keeps the Python calls for a consumer that declines the family.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that

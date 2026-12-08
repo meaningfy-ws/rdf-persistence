@@ -1,7 +1,7 @@
 = Back up or copy a tenant
 :description: How to dump a tenant to one archive and restore it as a new tenant: the two calls, how to route them, the archive format, what is left out, the limits and the errors.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-08
 
 _How do I back up or copy a tenant? How do I make a new tenant from an old one's data?_
 
@@ -68,9 +68,21 @@ What each call does:
 [#routing]
 == 2. Route them
 
-Both calls are Python only and unguarded, like `kit.sweep_tenant`. You decide who may call them. The
-toolkit has no HTTP route for them, because archives are large and who may copy a tenant is your
-policy.
+The service serves both calls as routes, the `tenant-dump` family, unless the setting
+`declined_routes` names it:
+
+* `GET {prefix}/{tenant_segment}/{t}/dump` needs `administer` on the tenant and answers the archive
+  as `application/gzip`.
+* `POST {prefix}/{tenant_segment}/restore` takes that archive and answers `201` with the new
+  tenant's `TenantSummary`. It is closed by default: the caller needs a global role of the setting
+  `tenant_restorer_roles`.
+
+Their statuses, size bounds and `?store=` are in
+xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant], and the routes
+in xref:reference/http-api.adoc[The HTTP API].
+
+*If you decline the family*, the two calls are Python only and unguarded, like `kit.sweep_tenant`:
+you route them and decide who may call them, for example as follows.
 
 *A dump* reads the whole tenant, so check `administer` on it first, as you do for grants. `t` is the
 tenant id from the URL; `require` checks the caller against it and answers the tenant's IRI in

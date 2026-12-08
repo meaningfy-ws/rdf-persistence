@@ -1091,7 +1091,7 @@
     },
     "MemberPage": {
       "additionalProperties": false,
-      "description": "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.",
+      "description": "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. It pages by offset, so it carries no cursor.",
       "properties": {
         "hidden_count": {
           "description": "The number of referrers or members the caller may not read, so are not listed.",
@@ -1111,10 +1111,6 @@
           "minimum": 1,
           "type": "integer"
         },
-        "next_cursor": {
-          "description": "The cursor of the page that follows; absent when no item follows.",
-          "type": "string"
-        },
         "offset": {
           "description": "The position of the page's first object in the whole listing.",
           "maximum": 9007199254740991,
@@ -1132,11 +1128,11 @@
         }
       },
       "required": [
-        "hidden_count",
         "items",
         "total",
         "limit",
-        "offset"
+        "offset",
+        "hidden_count"
       ],
       "title": "MemberPage",
       "type": "object"
