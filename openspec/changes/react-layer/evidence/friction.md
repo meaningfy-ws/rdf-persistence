@@ -2,6 +2,41 @@
 
 One line each: page or step, what, where it was found (or that it could not be).
 
+## Gathered (task 3.6)
+
+The lines below, grouped by cause. Each group names its lines (by task and page) and what answers it.
+
+- **Missing layer API: the typed client.** 3.3 ScanUpload.tsx (own `createRpClient`), 3.5
+  Export.tsx (a second client and token reader), 3.4 Assignees.tsx (same). Answer: open issue "A
+  hook that gives the provider's typed client".
+- **Missing layer API: a file's content.** 3.3 Scan detail (no link to `GET .../content`;
+  bespoke `ScanContent`), 3.3 ScanContent (a blob fetch, since a link cannot carry the token).
+  Answer: open issue "A file's content in `ResourceDetail`" (DD-12).
+- **Missing layer API: assignees.** 3.4 Assignees.tsx (no `assignments` or `assignees` key in
+  `ResourceRoutes`; the current assignees read from the last assignment; a query key copied from
+  `panels.tsx`; a principal IRI typed by hand). Answer: none in this change: assignee editing is
+  page code by DEC-3 and a no-go; counted in the ledger (S4, 60 lines).
+- **Missing layer API: other.** 3.3 ScanUpload.tsx (no reference picker outside a form; plain
+  `<select>`), 3.5 Export.tsx (no export component, a no-go; the file name built by the page).
+  Answer: none; page code by DEC-3, counted in the ledger.
+- **Labels not served.** 3.2 ResourceDetail and the delete dialog, 3.3 Scan detail (a reference
+  or referrer named by its id); 3.4 "Still showing" (the state as a CURIE). Answer: open issues "A
+  reference's label ..." (DD-10) and "A workflow state's label in the detail".
+- **Not documented.** 3.2 main.tsx (the provider's props, `baseUrl`, stable props), resources.ts
+  (literal paths, sub-resource keys), pages.tsx (no heading or navigation, a class's URL segment,
+  `onOpen`, a second `useResource`), Layout.tsx (where `useLiveRefresh` sits), ResourceForm (a
+  field's accessible name); 3.3 ScanUpload.tsx (`ApiError.problem?.detail`); 3.5 Export.tsx (a
+  download from a browser), Filter (the input's and button's names). Answer: task 3.7's
+  `reference/react-layer.adoc` and `howto/react-layer.adoc`, written from this log (DD-11).
+- **Defects fixed (DD-12).** 3.5 and 3.4 Moves panel (the CURIE state, A), 3.4 S3 (an
+  assignee's comment refused, B), 3.5 Moves panel (no box for an optional comment, E), 3.5 History
+  panel (no move comment, D). C (an edit form taking a refetched version) was seen in the TC-3.3-3
+  runs, not logged here. Each fixed with a test failing first.
+- **The app's address.** 3.2 `/app/` (no tenant picker). Answer: DD-10, the journeys open
+  `/app/libraries/{t}/`.
+- **Test craft, no layer cause.** 3.2 index.html; 3.3 Probes, the `<select>` name, `to_have_url`;
+  3.4 tests and CHK-148; 3.5 Live refresh (no work needed). Answer: none needed.
+
 ## Task 3.2 (the app and S1)
 
 - main.tsx: how to mount the provider and which props it takes: read `rp_react/resources.tsx` (`RpLayerProps`); no public doc page describes it yet.

@@ -510,7 +510,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   | TC-3.5-3 | the book's history after TC-3.5-1 | both moves listed, oldest first, with "please review" and "fine" |
   | TC-3.5-4 | an administrator exports the library | a download named `<t>.tar.gz`, not empty |
 
-- [ ] 3.6 The ledger ([D-12](design.md#d-12), DEC-9). Files: `evidence/story-ledger.md`,
+- [x] 3.6 The ledger ([D-12](design.md#d-12), DEC-9). Files: `evidence/story-ledger.md`,
   `evidence/app-share.md` (task 3.2's count), `evidence/friction.md` gathered. Accept: each story's
   steps carry a status and a test id or an EPIC; every served step is proved; the bespoke lines per
   story counted.
@@ -585,7 +585,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

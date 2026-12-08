@@ -160,7 +160,7 @@ journey; a component test proves "elsewhere".
 | S2 submit with a file | `s2_submit.feature`: create, upload a scan, form refusal, stale edit | sign-in: `tests/e2e/test_library.py` | none |
 | S3 comment, reply | `s3_discuss.feature` | audience filter: B6's thread tests | anchor to a paragraph: B12 (F-P5-007) |
 | S4 approve only while open, if assigned | `s4_decide.feature`: assign, move, assigned vs unassigned, none after accepted | assignee condition: B5's features | none |
-| S5 live status, text search | `s5_live.feature`: live update, `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
+| S5 live status, text search | `s5_live.feature`: live update; `s6_history.feature`: `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
 | S6 history, export | `s6_history.feature` | dump and restore: B6, B7 | cross-document audit: B9; provenance read: B12 (F-P5-012) |
 | S7 assistant | none: no screen | none in this change (DD-1) | B8's MCP tests: checked when B8 lands (open issue) |
 | S8 add a field | none | the page picks up a new property: component test TC-2.3-7; migration: `rp-schema-migrations` tests; shapes served at run time: DEC-6, loaded by the S1 journey | a journey over a second model version (todo) |
