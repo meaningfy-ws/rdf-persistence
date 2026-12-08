@@ -542,3 +542,23 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     refetches the resource mid-edit, failing first.
   - **A file's content** is not offered by `ResourceDetail` (TC-3.3-1): the app adds a bespoke
     page (counted in the ledger); the layer's gap is an open issue in tasks.md.
+  - **B's root cause and the owner's decision** (2026-12-08): the route gate
+    (`api/entrypoints/auth.py` `Gate.check`) and `Discussion.comment` (`discussion.py:238`)
+    decide the action with no `relations`, while the read's `CallerGuard.held` computes them from
+    the aggregate's assignees (`guard.py` `_relations`); `transitions.py` already does. The same
+    pattern sits at `kit_access.py:104` and `transaction_routes.py:111`, `:123` (modify, delete).
+    GitNexus rates `Gate.check` HIGH (every per-aggregate route; 2 callers not resolved). The
+    owner chose to fix all of them in this stage: each decides with the caller's relations to the
+    aggregate, as `rp-access` "A role may hold only for the aggregate's assignees" already says
+    ("for every action it permits"); each with a test failing first (an assignee let through, a
+    non-assignee refused). It widens access only for a role that carries a relation, and only as
+    far as the spec says; the epic's full review (L1) reads it.
+  - **D, the layer:** the History shows `body_value`, but a stored move carries
+    `transition_comment`, the IRI of the comment posted with it, and no text (DD-5 read the
+    command's payload, not the record). Fix: the History shows a move's comment by finding
+    `transition_comment` in the aggregate's thread (when the class's routes name `comments` and the
+    caller may read it), else no text.
+  - **E, the layer:** a move's optional comment cannot be sent: the panel shows the comment box
+    only on a `comment_required` edge (DD-6), so TC-3.5-1's "accepts with the comment `fine`" has
+    no screen. Fix: every move offers a comment box, required only on a `comment_required` edge;
+    DD-6's "a move asks a comment only on a `comment_required` edge" is narrowed to "requires".
