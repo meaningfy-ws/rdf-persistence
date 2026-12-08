@@ -479,3 +479,28 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
   without its read-only keys, edited keys replaced".
   - **Tools:** builders do not use Serena: its project is the main checkout, not the stage's
     worktree; they read and edit by absolute worktree paths.
+- **DD-9 The toy gets an assignee-bound reviewer and an assignable review workflow** (owner,
+  2026-12-08; RISK-9, task 3.0; `develop` at `150b9dc04`). Task 3.0 read B3 on `develop`
+  (`faster-tests-and-ci-lanes`, archived 2026-12-05; the lanes are `test-unit`, `test-feature`,
+  `test-generator`, `test-client`, `test-containers`) and found more drift than RISK-9 named: the
+  toy has no `reviewer` role at all, not only no edge naming it, and its review workflow is not
+  `assignable`, so no one can be assigned through the API. Tests that need a reviewer build a
+  variant (`tests.toy` `ASSIGNED_REVIEWER`, `transition_scene.py` `REVIEW_FOR_REVIEWERS`,
+  `test_relation_roles.py` `REVIEWER`). The lead recommended configuring only the `ui` lane's
+  server; the owner chose to change the toy itself: the policy gains `reviewer` (tenant level,
+  `relation: assignee`, `read` and `annotate`), the two `in_review` edges name `reviewer` beside
+  `librarian`, and the review workflow is `assignable: true`; then `make generate`. The toy's
+  OpenAPI document gains `PUT …/assignees`, so the app's Assignees page goes through the typed
+  client. The tests that built their own variant are reconciled (no role defined twice); GitNexus
+  rates `ToyService` CRITICAL (185 direct users), accepted by the owner with this choice. The
+  comment role is `annotate` (B5); the librarian keeps every edge.
+- **DD-10 Stage 3's choices the PLAN left open** (lead, 2026-12-08; the developer may overrule any):
+  - **`test-ui`'s recipe:** task 3.1's literal `PYTEST_N=2 $(PYTEST)` gives one worker and fails
+    the queue-prefix rule; the lane runs `$(PYTEST) … $(PARALLEL)` with `test-ui: export
+    PYTEST_N = 2`, so it is a parallel lane like the others.
+  - **The loopback server:** `tests/loopback.py` holds `start_on_loopback` (a handle with the
+    built service, which B7's client fixture needs for its tokens) and `serve_on_loopback(build)`
+    (the base URL, for the `ui` conftest); B7's conftest is unchanged and its `start_toy` wraps
+    the first.
+  - **The web project:** `package.json` gains `"build": "vite build"`; `index.html` holds a stub
+    page until task 3.2 adds the app's script.
