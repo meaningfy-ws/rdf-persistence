@@ -38,7 +38,8 @@ route serves which screen.
   - Rejected: `total` and `sort` on `rp-search`.
 - **DEC-2 (#880): the filter's shape.** `q=<text>&q_in=<slot>,<slot>` matches a case-insensitive
   substring, like `~`, in any named slot.
-  - Each slot must be a listable string slot of the listed class. Anything else answers 422.
+  - Each slot must be a listable string slot of the listed class. Anything else answers
+    `400 bad-query`, like every listing filter (the owner, 2026-12-08, Q-1; was 422).
   - The typed client and the OpenAPI document carry the two parameters.
 - **DEC-3: the docs answer.** `howto/summaries-lookup-and-streams.adoc` gains "Which route serves a
   list screen", and #992 is answered with it.
