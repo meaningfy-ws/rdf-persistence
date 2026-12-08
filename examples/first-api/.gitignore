@@ -3,3 +3,7 @@ generated/
 migrations/
 *.pem
 __pycache__/
+web/node_modules/
+web/src/generated/
+web/openapi.json
+web/src/api/

@@ -79,10 +79,10 @@ the lead ships the ready page alone and the other in a stage 3 ([design.md#error
 "a stage-2 prerequisite late").
 Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead).
 
-- [ ] 2.0 Lead: re-read B7's merged D-3 (`createRpClient`, `pages`, `orThrow`), its pins and
+- [x] 2.0 Lead: re-read B7's merged D-3 (`createRpClient`, `pages`, `orThrow`), its pins and
   `rp-openapi` usage, and B10's merged artefact table; fold any drift into D-4 and D-6 as a
   *Delivery decision* ([RISK-3](design.md#risks--trade-offs)).
-- [ ] 2.1 Runner step `web` and the `node_modules` skip (tooling; [D-4](design.md#d-4)). Files:
+- [x] 2.1 Runner step `web` and the `node_modules` skip (tooling; [D-4](design.md#d-4)). Files:
   `docs/tools/check_example.py`, `tests/unit/tooling/test_check_example.py`,
   `docs/tools/check_docs.py` (`code_files`), `tests/unit/tooling/test_check_docs.py`. Test first: T2.
   Accept: TC table green.
@@ -96,7 +96,7 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   | TC-2.1-5 | git-tag example copied with a `web/node_modules/` | the copy has no `node_modules` |
   | TC-2.1-6 | `examples/x/web/node_modules/p/a.ts` and `examples/x/web/src/b.ts` | `code_files()` holds `b.ts`, not `a.ts` |
 
-- [ ] 2.2 The example (example, CI; [D-4](design.md#d-4)), after 2.1. Files:
+- [x] 2.2 The example (example, CI; [D-4](design.md#d-4)), after 2.1. Files:
   `examples/first-api/pyproject.toml`, `examples/first-api/web/*`, `examples/first-api/.gitignore`,
   `.github/workflows/ci.yaml` (job `example`), `.github/workflows/nightly.yaml` (job
   `example-release`). Test first: `make check-example` red at step `web` (no `web/`). Accept: it
@@ -108,7 +108,7 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   Header: `:page-quadrant: tutorial`, `:page-checked:` the delivery date (B15 task 4.6's rule),
   `:description:` one sentence (B16's `llms.txt` reads it on every nav page). Accept: every file
   block is an `include::`; `make check-docs` green (rule 3 holds row 6).
-- [ ] 2.4 G8 page (docs; [D-6](design.md#d-6)). Files: `architecture/generate-and-configure.adoc`,
+- [x] 2.4 G8 page (docs; [D-6](design.md#d-6)). Files: `architecture/generate-and-configure.adoc`,
   `nav.adoc` (`Explanation`), `questions.adoc`. Header: `:page-quadrant: explanation`,
   `:page-checked:`, `:description:`, as in 2.3. Accept: one row per artefact written by a step of
   `rdf_persistence_generation/steps.py` and by `rp-openapi`; each row's last column an xref;

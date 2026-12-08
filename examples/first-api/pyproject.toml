@@ -18,6 +18,11 @@ schema = "models/library.yaml"
 package = "library.domain.generated"
 migrations = "migrations"
 # end::generate[]
+# tag::typescript[]
+typescript = "web/src/generated"
+toolkit-typescript = true
+typescript-client = true
+# end::typescript[]
 
 [tool.check-example]
 key_file = "first-api-key.pem"

@@ -168,6 +168,15 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   nothing reads it at start-up, and its one reader, `openapi-typescript`, turns it into the path
   types the compiler reads. The page also has rows D-6 did not list: `openapi-components.json`,
   `rp_react/` (B11 on `develop`) and the four records and documentation files.
+- **DD-8 (stage 2, task 2.2, the lead).** Task 2.2's Accept says a `Books.tsx` edit "that sends a
+  field the model lacks" fails at `typecheck`. It does not: TypeScript applies no excess-property
+  check to the `body` of `api.POST(...)` through openapi-fetch's generic init type (external
+  behaviour, not our client), so `body: { label, isbn: "x" }` passes. A wrong-typed field fails
+  (`body: { label, authors: "x" }` → `TS2322: Type 'string' is not assignable to type 'string[]'`),
+  as does a missing required one; that is the check accepted. The `web` step therefore catches a
+  field whose type changes or that becomes required, not a field the model drops from a body the
+  example still sends: the tutorial (2.3) claims no more. `howto/typescript-client.adoc` claims
+  only "a body of the wrong type", which holds.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
