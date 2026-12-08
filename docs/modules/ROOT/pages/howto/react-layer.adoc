@@ -75,7 +75,7 @@ include::example$react-app/resources.ts[tag=resources,indent=0]
 ----
 
 Which filters each list offers is the app's choice: a field's key, or a key ending `~` for
-"contains". The pages in step 5 read them by class.
+"contains". The pages in step 6 read them by class.
 
 [source,typescript]
 ----
@@ -86,7 +86,7 @@ include::example$react-app/filters.ts[tag=filters,indent=0]
 [#config]
 == 3. Describe the app to its pages
 
-The generic pages of step 5 know no class. The example gives them one object, `AppConfig`: the
+The generic pages of step 6 know no class. The example gives them one object, `AppConfig`: the
 registry, the filters, and the links to the app's own pages, where `to` is a path below
 `/libraries/{t}/` and `{id}` stands for the member on show. It also holds the helpers that turn a
 class name into its URL segment and back, since the layer knows class names and the address uses

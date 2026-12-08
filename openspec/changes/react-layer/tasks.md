@@ -520,7 +520,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
   `architecture/api.adoc`; `howto/generate.adoc`; CHANGELOG. Accept: `make check-docs` green; no
   consumer term.
 
-- [ ] 3.8 Stage close (lead): `make check-all` (with `test-ui`); scenario-map rows; the PR body
+- [x] 3.8 Stage close (lead): `make check-all` (with `test-ui`); scenario-map rows; the PR body
   lists the broken-screen lines and the ledger's summary; the consumer trace (D-12 of the repo): one
   line for the first consumer's change to name `react-layer`; PR.
 
@@ -578,6 +578,22 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 - [ ] Name each Vitest-proved scenario on a test that runs that Vitest test alone (DD-14, L2 W1 to
   W3). Why: five scenarios are named on the whole component run, "the toy's book" on every S1
   journey and the save outline on its 409 row only; deleting the proving test keeps the map green.
+- [ ] The gate reads an aggregate's relations for `read` too (DD-14, L1 W3). Why: a relation never
+  decides a read, so each GET by a relation-role holder costs a store round trip, and a store
+  error can replace the policy's `NotFound` (it still fails closed).
+- [ ] A write invalidates the whole class (DD-14, L5 W3). Why: a comment or a move refetches every
+  list and member of the class, while a delete may leave another class's referrers stale.
+- [ ] The reference picker sends one request per keystroke (DD-14, L5 W4). Why: no debounce and no
+  previous data in `Suggestions`; the list empties on each key.
+- [ ] The live refresh gives up after one retry (DD-14, L5 W5). Why: a restart or a blip of more
+  than 2 s ends live updates until a reload, and a reconnect does not reread what was missed.
+- [ ] The refusal and Reload are written three times (DD-14, L5 W9; L4 W1, W2). Why: a change to
+  conflict handling must be made in the form, the moves panel and the detail.
+- [ ] Small layer and app robustness (DD-14, L1 S2, S3): `ScanUpload.tsx` never revokes its object
+  URL; `itemId`'s `decodeURIComponent` throws on a malformed id and unmounts the list.
+- [ ] The how-to on its own, for a project started from nothing (checker's cold read, stage 3).
+  Why: it names neither the router nor the bundler packages, `index.html` and the render, nor how a
+  first token is obtained; it relies on the example app beside it.
 - [ ] One reader of an aggregate's relations (DD-14, L3 W1). Why: `CallerGuard._relations`,
   `Discussion._relations` and `transitions.roles_held` read the assignees three ways; the next
   relation must be added in three places.
@@ -600,7 +616,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8
 
 ## Verification
 
