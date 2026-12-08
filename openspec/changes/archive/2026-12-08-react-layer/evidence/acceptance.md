@@ -46,6 +46,7 @@ Not shown, and why:
 - A filtered second page: paging and the genre filter are in no journey (step 15 is partial).
 - A librarian puts a book through review: no single journey; shown across steps 6 and 9 to 14.
 
-**Verdict:** ____ (owner's word; an agent does not mark validation done). Owner: ____. Date: ____.
+**Verdict:** accepted: "I accept B11". Owner: the developer, the word given to the coordinator
+session and relayed verbatim (P-0061). Date: 2026-12-08.
 
-Rejections become decisions in `design.md` and a fix stage: ____
+Rejections become decisions in `design.md` and a fix stage: none.
