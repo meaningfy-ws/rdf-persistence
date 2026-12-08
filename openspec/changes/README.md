@@ -336,6 +336,30 @@ follow-ups. The owner decided each home on 2026-12-02.
 | F4–F7 | `split-the-themes` | VERY LARGE (5 stages, 8 PRs) | #819, #820, #821, #822 | per stage: B4 always; B14 (stages 1, 2, 4a); B5 (2, 3, 4a, 4b); B6 (2, 4a, 4b); B10 (3, 4b) | none (structure); **BREAKING** `Tenancy`'s constructor (stage 2) | planned 2026-12-05; PLAN gated by a fresh reviewer (`evidence/clarity-gate.md`) |
 | – | `themes-follow-features` | LARGE (planner's estimate) | none | `split-the-themes` stages 4a and 4b | none | seed only (`inputs/seed.md`), the owner's split of `split-the-themes` (its DEC-6); not shaped |
 
+### The ninth wave (shaped 2026-12-08)
+
+The first consumer filed #976 to #992 against v0.40.0, most "requested for 0.41.0". The
+coordinator triaged them with the open pool. The owner asked for them to be shaped and placed
+without questions, so each DEC is the coordinator's choice, open to the owner's overrule at its
+PLAN's sign-off.
+- The new changes are shaped: each has its EPIC and its seeds in `inputs/`. Each PLAN is derived in
+  its own session.
+- The bugs go to fix sessions, outside any EPIC.
+
+| # | Home | Appetite | Issues | Position | State |
+|---|---|---|---|---|---|
+| W9-1 | fix session "typed client and comment fixes" | outside an EPIC | #987, #988, #989, #990, #977, #981 | after `fine-grained-access` s2 (#994); before 0.41.0 | not started |
+| W9-2 | the #933/#938 fixes PR | outside an EPIC | #991 (the 0.40.0 upgrade-note heading; the release-step check goes to the release how-to) | in the merge queue now | branch rebased, gates next |
+| W9-3 | `collaboration-for-clients` | MEDIUM (2 stages) | #976, #978, #979; #950 split (DEC-5: item 1 done by #972, item 3 to `mcp-surface` s3, item 2 stays) | after `fine-grained-access` s2 | shaped |
+| W9-4 | `client-for-servers` | MEDIUM (2 stages) | #982, #983, #984, #985, #986 | after W9-1 (same template) | shaped |
+| W9-5 | `file-routes-per-class` | LARGE (3 stages) | #980, #753, #947, #948 | independent; rebases on `split-the-themes` if that goes first | shaped |
+| W9-6 | `search-in-list-screens` | SMALL (1 stage) | #992, #880 | after `listing-queries` s2 | shaped |
+| W9-7 | `delete-with-referenced` | SMALL (1 stage) | #967 | after the #932 fix session | shaped |
+
+Already placed and unchanged: #932 with the hidden count (fix session after #933/#938), #963
+(after `listing-queries` s2), #966 and #945 (draft PR #975), #969 and #971 (the test and perf
+pool), and #771 (`listing-queries` s2).
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0
