@@ -7,6 +7,7 @@ other referrer when the caller may read it.
 from collections.abc import AsyncIterator
 
 import pytest
+import yaml
 
 from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
@@ -51,9 +52,11 @@ VIEW = load_schema(TOY_SCHEMA)
 @pytest.fixture(scope="module")
 def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
     path = tmp_path_factory.mktemp("roles") / "roles.yaml"
+    toy_roles = yaml.safe_load(ROLES.read_text())["roles"]
+    others = yaml.safe_dump({"roles": [r for r in toy_roles if r["role"] != "reviewer"]})
     path.write_text(
-        ROLES.read_text() + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
-    )
+        others + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+    )  # the toy's assignee-bound reviewer is swapped for one that holds for everyone
     return AccessRules(load_role_definitions(path))
 
 

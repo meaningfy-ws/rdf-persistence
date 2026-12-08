@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import pytest
+import yaml
 from rdflib import RDF, URIRef
 
 from rdf_persistence import generated_models
@@ -57,9 +58,11 @@ POST = "urn:uuid:5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c0aa"
 @pytest.fixture(scope="module")
 def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
     path = tmp_path_factory.mktemp("roles") / "roles.yaml"
+    toy_roles = yaml.safe_load(ROLES.read_text())["roles"]
+    others = yaml.safe_dump({"roles": [r for r in toy_roles if r["role"] != "reviewer"]})
     path.write_text(
-        ROLES.read_text() + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
-    )
+        others + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+    )  # the toy's assignee-bound reviewer is swapped for one that holds for everyone
     return AccessRules(load_role_definitions(path))
 
 

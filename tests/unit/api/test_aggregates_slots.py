@@ -15,7 +15,13 @@ from typing import Any
 import pytest
 from rdflib import Graph, URIRef
 
-from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    PolicyDocument,
+    RelationCondition,
+    RoleDefinition,
+    RoleLevel,
+)
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
@@ -257,7 +263,15 @@ def test_the_kit_policy_carries_the_resolved_slot_rules(
     document: PolicyDocument, hides: bool
 ) -> None:
     """DD-10: a kit built on a policy file with slots hides ``published`` from a reader; one without behaves as before."""
-    toy = ToyService(rules=AccessPolicy.from_document(document))
+    # the toy's review workflow names ``reviewer`` (DD-9), which the slots policy file does not define
+    reviewer = RoleDefinition(
+        role="reviewer",
+        level=RoleLevel.TENANT,
+        actions=[Action.ANNOTATE],
+        relation=RelationCondition.ASSIGNEE,
+    )
+    with_reviewer = document.model_copy(update={"roles": [*document.roles, reviewer]})
+    toy = ToyService(rules=AccessPolicy.from_document(with_reviewer))
     graph = Graph()
     for triple in toy_mapper().to_triples(dune(B1, published="2020-01-01")):
         graph.add(triple)

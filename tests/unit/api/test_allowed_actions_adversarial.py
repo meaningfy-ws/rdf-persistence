@@ -143,8 +143,8 @@ async def test_deleting_the_tenant_is_allowed_exactly_when_the_tenant_read_lists
 async def test_the_actions_come_in_the_documented_order(scene) -> None:
     await everyone_has_a_role(scene)
     listed = await _listed(await scene.http.get(scene.tenant, headers=_as(scene, "ada")))
-    assert listed == ROUTED, (
-        "read, modify, delete, administer; the librarian role names no annotate"
+    assert listed == ALL, (
+        "read, modify, delete, administer, annotate; the librarian names all five (DD-9)"
     )
 
 

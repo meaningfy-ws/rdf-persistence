@@ -27,9 +27,10 @@ def test_the_toy_librarys_role_definitions_load_as_the_design_lists_them():
         (
             "librarian",
             RoleLevel.TENANT,
-            [Action.READ, Action.MODIFY, Action.DELETE, Action.ADMINISTER],
+            [Action.READ, Action.MODIFY, Action.DELETE, Action.ADMINISTER, Action.ANNOTATE],
         ),
         ("reader", RoleLevel.TENANT, [Action.READ]),
+        ("reviewer", RoleLevel.TENANT, [Action.ANNOTATE]),  # bound to the assignees (DD-9)
         ("app-editor", RoleLevel.SYSTEM, [Action.READ, Action.MODIFY]),
     ], "the roles of PD-9 and the application editor of app-level-data PD-12, in file order"
 
