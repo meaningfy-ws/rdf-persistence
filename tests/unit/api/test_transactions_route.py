@@ -622,10 +622,15 @@ async def test_a_rule_refusal_at_the_second_operation_writes_nothing_and_names_i
         assert await recorded(scene) == activity, "and no activity was recorded"
 
 
-async def test_a_create_naming_the_iri_a_later_create_gets_is_judged_as_the_single_route_does() -> (
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a collection written before the books it names in one commit",
+)
+async def test_a_create_naming_the_iri_a_later_create_gets_counts_it_as_written_by_the_commit() -> (
     None
 ):
-    """Probe of the matrix row "a body names the IRI another operation creates"."""
+    """Probe of the matrix row "a body names the IRI another operation creates" (#1034)."""
     async with drawing() as (scene, queue):
         drawn = str(uuid.uuid4())
         queue.append(drawn)
@@ -639,8 +644,8 @@ async def test_a_create_naming_the_iri_a_later_create_gets_is_judged_as_the_sing
 
         answer = await send(scene, op(POST, "shelves", body=shelf), book())
 
-        refused(answer, 422, "invalid-body", "0")
-        assert await books(scene) == 1, "the book of the batch was not created"
+        assert answer.status_code == 200, answer.text
+        assert await books(scene) == 2, "the book of the batch was created with its shelf"
 
 
 @pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type")

@@ -31,9 +31,9 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2
     "rdf_persistence/collaboration/services/collaboration.py": 367,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14); +14 take and drop, collaboration-for-clients D-1
     "rdf_persistence/collaboration/services/discussion.py": 462,  # +1 the audience refusal's docstring, #977; +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
-    "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
+    "rdf_persistence/collaboration/services/reference_collections.py": 565,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach; +4 members_outside_types, #1034
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
-    "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read
+    "rdf_persistence/collaboration/services/write_guards.py": 525,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read; +64 the members the commit also writes, checked at the commit, #1034
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 800,  # +15 account_of and the issuer and sub groups, collaboration-for-clients D-4
     # +1: the import of UnitOfWork from its own module (#862)

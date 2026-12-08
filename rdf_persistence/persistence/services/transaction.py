@@ -84,6 +84,7 @@ class Transaction:
             removed=ledger.removed,
             read_cache=ledger.read_cache,
             rely_on_absent=ledger.rely_on_absent,
+            defer=ledger.defer,
         )
 
     async def add_graph(

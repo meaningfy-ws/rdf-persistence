@@ -140,6 +140,7 @@ LAYOUT: tuple[Move, ...] = (
             "commit_state",
             "ledger_guards",
             "session_parts",
+            "commit_types",
             "commit_refusals",
             "commit_request",
             "transaction",

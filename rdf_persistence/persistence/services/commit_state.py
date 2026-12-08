@@ -17,7 +17,7 @@ from rdf_persistence.core.domain.exceptions import Conflict, InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import CommitMarker
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.persistence.services.guard_port import Node
+from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView, Node
 from rdf_persistence.persistence.services.ledger_guards import LedgerGuards
 from rdf_persistence.persistence.services.referrers import referrer_links
 from rdf_persistence.persistence.services.session_scope import (
@@ -82,6 +82,7 @@ class Ledger(LedgerGuards):
     # (class IRI, statements) of each ``rely_on_absent``, rendered at commit (PD-12)
     absences: list[tuple[str, tuple[tuple[URIRef, Node], ...]]] = field(default_factory=list)
     key_claims: list[KeyClaim] = field(default_factory=list)  # what changes claim of keys (PD-6)
+    deferred: list[CommitCheck] = field(default_factory=list)  # guards' checks of the whole commit
     allowed: dict[str, str] = field(default_factory=dict)  # root -> the one state to set (PD-19)
     # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
     allowed_assignees: dict[str, frozenset[str]] = field(default_factory=dict)
@@ -157,6 +158,21 @@ class Ledger(LedgerGuards):
     def removed(self) -> frozenset[str]:
         """The roots this transaction removes, as of now: the readers' and the commit's one view."""
         return frozenset(self.removed_graphs().values())
+
+    def defer(self, check: CommitCheck) -> None:
+        """Have the commit run ``check`` on everything this transaction writes and removes (#1034).
+
+        Raises:
+            RuntimeError: The block has ended.
+        """
+        self.require_open()
+        self.deferred.append(check)
+
+    async def run_deferred(self) -> None:
+        """Run each deferred check on the transaction as the commit leaves it; the first refusal raises."""
+        view = CommitView(collected=self.collected, removed=self.removed)
+        for check in self.deferred:
+            await check(view)
 
     def rely_on(self, iri: str, version: str) -> None:
         """Make the commit fail, naming ``iri``, if its graph no longer has ``version`` (PD-5).

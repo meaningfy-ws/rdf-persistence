@@ -31,7 +31,7 @@ from rdf_persistence.collaboration.services.reference_collections import (
     collection_class,
     collection_classes,
     decode_collection,
-    outside_member_class,
+    members_outside_types,
 )
 from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach
 from rdf_persistence.collaboration.services.workflows import Workflows
@@ -45,8 +45,8 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
-from rdf_persistence.persistence.services.guard_port import GuardContext
+from rdf_persistence.persistence.services.commit_types import types_as_left
+from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView, GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
@@ -248,7 +248,7 @@ class WriteGuards:
             if collection.nests and not check.adding
             else set()
         )
-        heads = await self._check_members(check, stored)
+        types = await self._check_members(check, stored)
         try:
             plan = rule_plan(self._listings, collection)
         except BadQuery as error:
@@ -259,7 +259,7 @@ class WriteGuards:
         if guard is not None and any(guard.protects(c.predicate) for c in plan.conditions or []):
             raise InvalidBody("a membership rule may not use a protected slot")
         if collection.nests:
-            await self._check_no_cycle(check, heads, stored)
+            await self._check_no_cycle(check, types, stored)
 
     async def _check_held_member_class(self, check: CollectionCheck) -> None:
         """Refuse another member class for a collection that a nesting one of its class holds (C-1).
@@ -320,37 +320,103 @@ class WriteGuards:
 
     async def _check_members(
         self, check: CollectionCheck, stored: set[str]
-    ) -> Sequence[AggregateHead]:
-        """The heads of the members, once the member class and the members are checked.
+    ) -> dict[str, frozenset[str]]:
+        """The classes of the members the commit leaves, once the member class and the members are checked.
 
-        ``stored`` are the nested members the stored collection already holds: not checked again.
+        A member counts when it is stored or written by the same commit, and not when the commit
+        removes it. One a later change of the commit may still write is checked at the commit
+        (#1034), where the context allows it; else it is refused now. ``stored`` are the nested
+        members the stored collection already holds: not checked again.
         """
-        session, name, collection = check.session, check.name, check.collection
-        view = self._mapper.view
+        session, collection, context = check.session, check.collection, check.context
+        self._require_member_class(collection)
+        members = collection.has_part or []
+        if outside := session.not_aggregates(members):
+            raise InvalidIri(f"not aggregate IRIs of the tenant: {outside}")
+        accepted = accepted_members(self._mapper.view, check.name, collection)
+        types = await types_as_left(members, context.collected, context.removed, session.heads)
+        later = self._written_later(check, members, types)
+        wrong = members_outside_types(accepted, [m for m in members if m not in later], types)
+        if not wrong and collection.nests:
+            wrong = await self._unlike_nested(check, self._nested(check, types), stored)
+        if wrong:  # the commit is refused: the members it might still write are named with the rest
+            raise InvalidBody(self._not_stored(collection, [*wrong, *later]))
+        if members and context.defer is not None:  # a later change may write or remove a member
+            context.defer(self._member_check(check, later, accepted))
+        return types
+
+    def _require_member_class(self, collection: ReferenceCollection) -> None:
+        """Refuse a member class that is not served, or a nesting one that is a collection."""
         try:
             self._listings.served_root(collection.member_class)
         except ValueError as error:
             raise InvalidBody(str(error)) from error
-        if collection.nests and COLLECTION_MIXIN in view.class_ancestors(collection.member_class):
+        if collection.nests and COLLECTION_MIXIN in self._mapper.view.class_ancestors(
+            collection.member_class
+        ):
             raise InvalidBody("nests needs a member class that is not a collection")
-        members = collection.has_part or []
-        if outside := session.not_aggregates(members):
-            raise InvalidIri(f"not aggregate IRIs of the tenant: {outside}")
-        heads = await session.heads(members)
-        wrong = outside_member_class(accepted_members(view, name, collection), members, heads)
-        if not wrong and collection.nests:
-            wrong = await self._unlike_nested(check, heads, stored)
-        if wrong:
-            raise InvalidBody(f"not stored aggregates of {collection.member_class}: {wrong}")
-        return heads
+
+    @staticmethod
+    def _written_later(
+        check: CollectionCheck, members: Sequence[str], types: Mapping[str, Collection[str]]
+    ) -> list[str]:
+        """The members that are no aggregate yet and that a later change of the commit may write.
+
+        None where the context cannot defer. A collection never names itself, so an add of one that
+        does names no member "written later".
+        """
+        context = check.context
+        if context.defer is None:
+            return []
+        return [
+            m for m in members if m not in types and m not in context.removed and m != check.iri
+        ]
+
+    @staticmethod
+    def _not_stored(collection: ReferenceCollection, wrong: Sequence[str]) -> str:
+        return f"not stored aggregates of {collection.member_class}: {list(wrong)}"
+
+    def _nested(self, check: CollectionCheck, types: Mapping[str, Collection[str]]) -> list[str]:
+        """The members typed with exactly the collection's own class, in IRI order."""
+        own = self._mapper.view.get_uri(check.name, expand=True)
+        return sorted(iri for iri, classes in types.items() if own in classes)
+
+    def _member_check(
+        self, check: CollectionCheck, later: Sequence[str], accepted: set[str]
+    ) -> CommitCheck:
+        """The check of the members the commit may write after the collection, run once it is whole (#1034).
+
+        It asks again for ``later`` and for any member the commit removes after all: the roots the commit
+        writes are read as written, the rest in one read, and none when nothing is left to read.
+        """
+
+        async def at_commit(view: CommitView) -> None:
+            collection = check.collection
+            held = collection.has_part or []
+            asked = list(dict.fromkeys([*later, *(m for m in held if m in view.removed)]))
+            left = await types_as_left(asked, view.collected, view.removed, check.session.heads)
+            wrong = members_outside_types(accepted, asked, left)
+            if not wrong and collection.nests:
+                own = self._mapper.view.get_uri(check.name, expand=True)
+                for iri in (i for i in asked if own in left[i] and i in view.collected):
+                    graph = self._graph_of(view.collected[iri])
+                    if (
+                        self._decoded(check.name, iri, graph).member_class
+                        != collection.member_class
+                    ):
+                        wrong.append(iri)
+            if wrong:
+                raise InvalidBody(self._not_stored(collection, wrong))
+
+        return at_commit
 
     async def _check_no_cycle(
-        self, check: CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
+        self, check: CollectionCheck, types: Mapping[str, Collection[str]], stored: set[str]
     ) -> None:
         """Refuse a nested member that leads back to the collection, and rely on what was walked (PD-4)."""
         iri, context = check.iri, check.context
         own = self._mapper.view.get_uri(check.name, expand=True)
-        nested = {str(h.head_iri) for h in exact_heads(own, heads)}
+        nested = set(self._nested(check, types))
         if not (new := sorted(nested - stored)):
             return  # nothing nested is added: no walk, no guard
         skeleton = await self._skeleton(check.session, check.name, check.collection, context)
@@ -430,18 +496,16 @@ class WriteGuards:
         return [str(m) for m in other.has_part or []]
 
     async def _unlike_nested(
-        self, check: CollectionCheck, heads: Sequence[AggregateHead], stored: set[str]
+        self, check: CollectionCheck, nested: Sequence[str], stored: set[str]
     ) -> list[str]:
-        """The new nested members (stored with exactly the collection's class) whose member class differs.
+        """The new ``nested`` members (typed with exactly the collection's class) whose member class differs.
 
         A member the stored collection already nests, with the same member class, is not read: its
         member class cannot have changed while it is held (``_check_held_member_class``). A member
         the transaction collected is read as collected, not as stored.
         """
-        own = self._mapper.view.get_uri(check.name, expand=True)
         wrong = []
-        for head in exact_heads(own, heads):
-            iri = str(head.head_iri)
+        for iri in nested:
             if iri in stored:
                 continue
             graph, version = await self._collected_or_stored(check.session, iri, check.context)

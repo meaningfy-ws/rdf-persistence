@@ -158,6 +158,72 @@ async def test_a_member_the_tenant_does_not_mint_is_an_invalid_iri():  # TC-18
             await session.get_graph(shelf_iri(1))
 
 
+async def _saved_shelf_holds_both_books(*writes) -> None:
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, *writes)
+        held = (await session.root_values(shelf_iri(1), [v.HAS_PART]))[v.HAS_PART]
+        assert {str(m) for m in held} == {book_iri(1), book_iri(2)}, "both members are read back"
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a collection written after the books it names in one commit",
+)
+async def test_a_collection_written_after_the_books_it_names_is_saved():  # #1034
+    both = [book_iri(1), book_iri(2)]
+    await _saved_shelf_holds_both_books(dune(both[0]), dune(both[1]), a_shelf(has_part=both))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a collection written before the books it names in one commit",
+)
+async def test_a_collection_written_before_the_books_it_names_is_saved():  # #1034
+    both = [book_iri(1), book_iri(2)]
+    await _saved_shelf_holds_both_books(a_shelf(has_part=both), dune(both[0]), dune(both[1]))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class written by the same commit",
+)
+@pytest.mark.parametrize("shelf_first", [False, True], ids=["after", "before"])
+async def test_a_member_of_the_wrong_class_the_same_commit_writes_is_refused(shelf_first):
+    writes = [a_shelf(2), a_shelf(has_part=[shelf_iri(2)])]
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        with pytest.raises(InvalidBody, match=shelf_iri(2)):
+            await save(session, *(writes[::-1] if shelf_first else writes))
+        for iri in (shelf_iri(1), shelf_iri(2)):
+            with pytest.raises(NotFound):
+                await session.get_graph(iri)
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a collection written after the books it names in one commit",
+)
+@pytest.mark.parametrize("removal_first", [True, False], ids=["removed-before", "removed-after"])
+async def test_a_member_the_same_commit_removes_does_not_count(removal_first):
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, dune(book_iri(1)))
+        version = await version_of(session, book_iri(1))
+        triples = toy_mapper().to_triples(a_shelf(has_part=[book_iri(1)]))
+        with pytest.raises(InvalidBody, match=book_iri(1)):
+            async with session.transaction() as t:
+                if removal_first:
+                    await t.remove(book_iri(1), version)
+                await t.add_graph(shelf_iri(1), triples)
+                if not removal_first:
+                    await t.remove(book_iri(1), version)
+        assert await version_of(session, book_iri(1)) == version, "the book is stored still"
+        with pytest.raises(NotFound):
+            await session.get_graph(shelf_iri(1))
+
+
 @pytest.mark.spec(
     "rp-reference-collections", "Collections can contain collections", confidence="medium"
 )

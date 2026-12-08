@@ -95,6 +95,7 @@ class CommitRequest:
                 self._remove_read,
             )
             self._cascade.refuse_parts_of_removed(self._ledger.removed)
+        await self._ledger.run_deferred()  # with every removal collected, the cascade's included
         self._ledger.extend_guards(
             await self._cascade.check_wholes(
                 self._ledger.removed,

@@ -7,7 +7,7 @@ collection, the collections that hold a resource, and the cascading delete. ``Co
 these three over to it.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager, suppress
 from functools import cached_property
@@ -107,10 +107,14 @@ def outside_member_class(
     accepted: set[str], members: Sequence[str], heads: Sequence[AggregateHead]
 ) -> list[str]:
     """The ``members`` that are not stored aggregates of one of the ``accepted`` classes."""
-    stored = {str(h.head_iri): h for h in heads}
-    return [
-        m for m in members if m not in stored or not accepted.intersection(stored[m].head_types)
-    ]
+    return members_outside_types(accepted, members, {str(h.head_iri): h.head_types for h in heads})
+
+
+def members_outside_types(
+    accepted: set[str], members: Sequence[str], types: Mapping[str, Collection[str]]
+) -> list[str]:
+    """The ``members`` that are not in ``types`` (IRI -> classes) or have none of the ``accepted`` classes."""
+    return [m for m in members if m not in types or not accepted.intersection(types[m])]
 
 
 def decode_collection(
