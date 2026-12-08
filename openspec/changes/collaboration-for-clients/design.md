@@ -242,3 +242,41 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   Trigger T1 on 1.3: its builder waited on the gate with a `sleep` loop. The gate's outcome is not
   in doubt (exit 0 after the fixes) and `make check-all` re-runs every test before the PR; the
   common brief now names the sleep loop explicitly.
+- **DD-8 Review of stage 1: accepted findings** (one fix pass, one fixer, security first).
+  - F-1 (L2 Critical; with L4 W3) RISK-1 held only for an adapter that does not subclass
+    `Identity`: one that does inherits the `Protocol`'s `...` body, answers `None`, and the page
+    answers 500. `named_principals` treats an answer that is not a mapping, or a missing method
+    (looked up by the port's own name, no free string), as no names: one warning, `{}`; a test with
+    an `Identity` subclass.
+  - F-2 (L2 Warning, re-labelled Critical: an error-matrix row fails) A Zitadel 404 on the user
+    search is `NotFound`, so `rp-assignable` answers 404 instead of E12's 200 without names (and
+    stage 2's thread page would too). `ZitadelIdentity.display_names` answers `IdentityUnavailable`
+    for it.
+  - F-3 (L3 W1, re-labelled Critical: a served contract that fails its own shape, cheap now and
+    breaking after a release) `person_principal` gives `PersonName.principal` a second predicate:
+    the served context maps `principal` to `rp:principal` while the shape requires
+    `rp:personPrincipal`. `PersonName` reuses the slot `principal`; `person_principal` goes.
+  - F-4 (L5 W2, re-labelled Critical: the size guard's list only shrinks, and task 1.4 passed its
+    brief's stop) `assignee_routes.py` (304) and `route_assembly.py` (303) gained ceiling entries.
+    The tenant-level `rp-assignable` route moves to its own `assignable_routes.py`; both entries
+    go, each module back to 300 lines or fewer. DD-7's `assignments.py` ceiling is 378 after task
+    1.4 (+28, `assignable_principals`).
+  - F-5 (L2 Warnings, re-labelled Critical: the strict `make check-map` in `make check-all` and
+    `make check-map CHANGE=` fail on them) the marker of `test_named_principals.py` names a scenario
+    as its requirement; "take work without reading the set" has no marking test.
+- **DD-9 Under the floor** (not fixed in this stage):
+  - L2 `change_self` retries `Conflict`'s subclasses (`KeyConflict`, `Refused`, `InUse`) once:
+    no data is lost, the second try refuses again; `_release_root` separates them. Follow-up.
+  - L2 the lost-race spy injects a rival write: `# X3` describes it better than `# X2`.
+  - L2 the unit refusals of `change_self` repeat `assign`'s (E2 to E4) at feature tier.
+  - L1 an agent principal whose ceiling lacks `read` is listed as assignable, as `_require_readers`
+    already accepts assigning it: a gap this stage repeats, not widens; noted in the how-to.
+  - L4 W4 `ACCOUNT_ID` in the generic service is Zitadel's pattern: D-4 chose it; a consumer
+    identity with other ids gets no names, silently. Follow-up with S6 (the adapter's
+    `ValidationError` on a bad id, unreachable through `named_principals`).
+  - L5 W5 `change_self` decides `read` and reads the stored graph again inside `assign`: up to four
+    reads; belongs with #1014 (no assignee read on a read check).
+  - L3 S1 `has_assignable_workflow` lives in `openapi_components.py`; S2 `_FAMILY_SEGMENTS` repeats
+    the route literals; S3 the shared lines of the `PUT` and take/drop handlers; S4 the
+    `Assignable` `NamedTuple` crosses to the kit; S5 a kit with `NoIdentity` logs a WARNING per
+    page.
