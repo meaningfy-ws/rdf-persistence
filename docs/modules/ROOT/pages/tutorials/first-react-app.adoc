@@ -11,7 +11,7 @@ The code on this page is the `web/` folder of the example `examples/first-api/` 
 == Before you start
 
 * The `first-api/` project of xref:tutorials/first-api.adoc#generate[Your first API], parts 1 and 2: its model, its generated Python code, `app.py` and `sign_token.py`. The service runs on port 8000.
-* Node 22 and npm. Check with `node --version`.
+* Node 22 or later, and npm. Check with `node --version`.
 
 The project grows a `web/` folder. At the end it holds:
 
@@ -35,7 +35,7 @@ first-api/                      <- the project from the first tutorial; run step
 [#library]
 == 0. A library to show
 
-Start the service as in xref:tutorials/first-api.adoc#run[step 6 of the first tutorial] (`uv run python app.py` in `first-api/`) and leave it running. It keeps its data in memory, so every start is empty: the page needs a library to show, and you make one now.
+Start the service as in xref:tutorials/first-api.adoc#run[step 6 of the first tutorial] (`uv run python app.py` in `first-api/`) and leave it running. It keeps its data in memory, so a fresh start is empty. If you still have the service running from the first tutorial, it holds the library and the book you made there: restart it (Ctrl+C, then `uv run python app.py`) for an empty start, or expect those books in the first list. The page needs a library to show, and you make one now.
 
 Open a second terminal in `first-api/`. Do the token and the library of the first tutorial's xref:tutorials/first-api.adoc#run[step 6], from the line `ADA=$(uv run python sign_token.py ada)` to `echo $LIBRARY`. Ada's token carries only the `founder` role, which the service needs to create a library. As the creator, Ada then holds `librarian` on the new library, which may `read`, `modify`, `delete` and `administer` it: enough to list and add books. Keep the same terminal: you use `$ADA` and `$LIBRARY` again in step 6.
 
@@ -175,7 +175,7 @@ Check it, in `web/`:
 npm run typecheck
 ----
 
-It prints nothing and exits 0. The compiler read your calls against the service's own document: a path the service does not serve, a parameter or body field of the wrong type, and a required field left out are compile errors, not failures you meet in the browser. It does not catch a field that the service does not know, sent in addition: that one the service itself refuses or ignores.
+npm prints its `> typecheck` and `> tsc --noEmit` header, then `tsc` reports no error and the command exits 0. The compiler read your calls against the service's own document: a path the service does not serve, a parameter or body field of the wrong type, and a required field left out are compile errors, not failures you meet in the browser. It does not catch a field that the service does not know, sent in addition: that one the service itself refuses or ignores.
 
 [#run]
 == 6. Run it

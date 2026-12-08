@@ -149,7 +149,8 @@ You write no `+__init__.py+` for `library/` or `library/domain/`: the generator 
 [#roles]
 === 4. Say what each role may do
 
-Add the roles to `models/library.yaml`, as its `rp_policy` annotation:
+Add the roles to `models/library.yaml`, as its `rp_policy` annotation. The `annotations:` key sits at
+the top level of the schema, after the header of step 2 (after `imports:`) and before `classes:`:
 
 [source,yaml]
 ----
