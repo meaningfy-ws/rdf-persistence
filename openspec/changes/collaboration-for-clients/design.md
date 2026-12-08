@@ -233,3 +233,12 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   `tests/unit/access/test_zitadel.py` proves `human.profile.displayName` over a mock transport and
   that the username is never used. A testkit helper that creates a person is a follow-up, not this
   stage.
+- **DD-7 Task 1.3 as built.** Size ceilings: `assignments.py` 325 → 350 (`change_self`),
+  `collaboration.py` 353 → 367 (`take`, `drop`). E6 (two lost races) is proved at unit tier, the
+  409 being the existing `Conflict` mapping; E7 (an agent's ceiling) by the `PUT`'s ceiling test,
+  the check being `assign`'s; E2's "another class" by `_require_stored`, shared with the `PUT`. The
+  lost-race unit tests interleave a rival write through a marked `# X2` spy. The feature toy gains
+  an `annotator` role (annotate only) so a caller can see a book without reading it (E1).
+  Trigger T1 on 1.3: its builder waited on the gate with a `sleep` loop. The gate's outcome is not
+  in doubt (exit 0 after the fixes) and `make check-all` re-runs every test before the PR; the
+  common brief now names the sleep loop explicitly.

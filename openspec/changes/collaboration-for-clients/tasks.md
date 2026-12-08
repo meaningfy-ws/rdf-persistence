@@ -88,7 +88,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   IRI `None`); the conformance case over `FakeIdentity` (unit) and `ZitadelIdentity`
   (`tests/integration/identity/test_zitadel.py`: a person's display name, a machine's name, an
   unknown id left out, never the username). Accept: no email or username in any answer.
-- [ ] 1.3 Take and drop ([D-1](design.md#d-1-take-and-drop-compute-the-set-inside-the-toolkit-dec-1),
+- [x] 1.3 Take and drop ([D-1](design.md#d-1-take-and-drop-compute-the-set-inside-the-toolkit-dec-1),
   [D-6](design.md#d-6-declined-with-their-families), DEC-1). Layer: collaboration services,
   entrypoints. Files: `assignments.py` (`change_self`), `collaboration.py` (`take`, `drop`),
   `assignee_routes.py` (`take`, `drop`, their docs, mounted beside the `PUT`, each calling
