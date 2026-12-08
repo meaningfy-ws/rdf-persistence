@@ -2207,6 +2207,10 @@ tests/unit/access/test_jwks_agent.py::test_a_malformed_act_is_an_invalid_token,r
 tests/unit/access/test_jwks_agent.py::test_a_token_without_act_has_no_agent,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_an_act_subject_is_the_agent_and_the_user_stays_the_principal,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_the_gate_carries_the_agent_into_authorised,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_named_principals.py::test_a_port_that_cannot_answer_gives_nothing_and_one_warning,requirement,rp-workflow,the identity provider is down,,medium,marker
+tests/unit/access/test_named_principals.py::test_a_sub_that_is_not_an_account_id_is_not_named_and_alone_makes_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_named_principals.py::test_no_id_means_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_named_principals.py::test_the_names_come_back_by_principal_in_one_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/access/test_no_identity.py::test_every_method_raises_identity_not_wired_naming_itself,scenario,rp-identity,A kit may be built without an identity,an identity operation on a kit without one,high,marker
 tests/unit/access/test_no_identity.py::test_the_port_has_no_method_that_no_identity_lacks,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/access/test_policy.py::test_a_policy_from_rules_alone_refuses_an_agent_it_does_not_name,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
@@ -2315,6 +2319,9 @@ tests/unit/access/test_zitadel.py::test_another_global_role_extends_the_existing
 tests/unit/access/test_zitadel.py::test_disable_and_enable_post_to_the_users_state_endpoints,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_account_already_in_that_state_is_harmless,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_unknown_account_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_is_one_search_by_ids_and_answers_the_profile_or_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_of_no_ids_sends_nothing,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_when_zitadel_is_down_is_identity_unavailable,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_asks_for_the_exact_email_in_the_organisation_with_the_service_token,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_returns_the_account_with_its_roles_in_the_project,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_with_no_match_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
@@ -4911,6 +4918,9 @@ tests/unit/files/test_s3_file_store.py::test_list_blobs_of_a_missing_bucket_is_t
 tests/unit/files/test_s3_file_store.py::test_list_blobs_of_an_empty_bucket_is_empty,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_the_client_is_configured_from_the_http_settings_given,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read_with_three_attempts,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
+tests/unit/iris/test_account_of.py::test_a_percent_quoted_sub_is_unquoted,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_account_of.py::test_account_of_is_the_inverse_of_principal,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_account_of.py::test_an_iri_the_principal_template_does_not_match_gives_none,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_deployment_in_a_template_is_written_in,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_part_set_in_one_policy_and_unset_in_the_other_is_one_difference,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_policy_recorded_before_the_activity_template_is_the_default,scenario,rp-iri-policy,Activities follow the activity template,a policy recorded before the activity template,high,marker; part
@@ -7339,6 +7349,7 @@ tests/unit/testkit/test_fake_identity.py::test_removing_a_role_the_account_lacks
 tests/unit/testkit/test_fake_identity.py::test_the_fake_accepts_any_role_when_it_is_not_given_roles,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_fake_identity_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
 tests/unit/testkit/test_fake_identity.py::test_the_fake_keeps_its_own_copy_of_each_account,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_identity.py::test_the_fake_names_only_the_accounts_it_was_given_a_name_for_never_the_username,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/testkit/test_fake_identity.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_last_role_removed_leaves_none_not_an_empty_list,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_role_operations_record_the_account_and_the_role,requirement,rp-testkit,Consumers test without servers,,medium,marker

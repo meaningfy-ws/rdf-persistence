@@ -35,7 +35,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
     "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read
     "rdf_persistence/core/domain/sparql.py": 454,
-    "rdf_persistence/iris/services/iris.py": 785,
+    "rdf_persistence/iris/services/iris.py": 800,  # +15 account_of and the issuer and sub groups, collaboration-for-clients D-4
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,

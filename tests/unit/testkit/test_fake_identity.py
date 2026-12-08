@@ -20,7 +20,23 @@ BOT = AccountSummary(account_id="2", user_name="bot", active=True, global_roles=
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_fake_identity_conforms(case, no_network):  # noqa: F811
     account = AccountSummary(account_id="acct-1", user_name="bot", active=True)
-    await run_case(case, FakeIdentity([account], roles=[ROLE]), "acct-1")
+    fake = FakeIdentity([account], roles=[ROLE], names={"acct-1": "A Bot"})
+    await run_case(case, fake, "acct-1")
+
+
+@pytest.mark.spec(
+    "rp-identity",
+    "Accounts are administered through the identity port",
+    "display names in one call",
+)
+async def test_the_fake_names_only_the_accounts_it_was_given_a_name_for_never_the_username(
+    no_network,  # noqa: F811
+):
+    fake = FakeIdentity([ANN, BOT], names={"1": "Ann Smith"})
+    assert await fake.display_names(["1", "2", "9"]) == {"1": "Ann Smith"}, (
+        "BOT has no name and is left out, its user name is not offered"
+    )
+    assert fake.sent("display_names") == ["1,2,9"], "the call is counted with its ids"
 
 
 async def test_a_role_the_fake_does_not_know_is_not_found_when_it_is_given_its_roles(no_network):  # noqa: F811

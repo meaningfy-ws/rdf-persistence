@@ -10,7 +10,7 @@ import secrets
 from collections.abc import Callable, Iterable
 from functools import cached_property
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from uuid import uuid4
 
 from rdflib import URIRef
@@ -95,6 +95,7 @@ _VARIABLE = re.compile(r"(\{[a-z_]+\})")
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _ANY = ".+"
 _NOTHING = "(?!)"
+_SUB = "[^/]+"  # a principal's {sub} is percent-quoted whole: it holds no slash
 _MAX_RESERVED_REDRAWS = 100
 _UUID4 = IdSpec(kind=IdKind.UUID4)
 _TEMPLATE_SLOTS = tuple(name for name in IriPolicy.model_fields if name.endswith("_template"))
@@ -324,6 +325,8 @@ class Iris:
             "id": id_pattern or _id_pattern(self._object_spec),
             "rp_path": _SEGMENT.pattern,
             "type": alternation,
+            "issuer": _ANY,
+            "sub": _SUB,
         }
         return _compile(template, self._fixed.model_dump(), groups)
 
@@ -652,6 +655,18 @@ class Iris:
                 **self._fixed.model_dump(), issuer=issuer.rstrip("/"), sub=quote(sub, safe="")
             )
         )
+
+    @cached_property
+    def _principal_re(self) -> re.Pattern[str]:
+        return self._pattern(self._template("principal_template"))
+
+    def account_of(self, principal: str) -> str | None:
+        """The ``sub`` (unquoted) of a principal the ``principal_template`` matches, of any issuer; else ``None``.
+
+        The inverse of ``principal``. Whether the issuer is a trusted one is not asked here.
+        """
+        found = self._principal_re.fullmatch(str(principal))
+        return unquote(found["sub"]) if found else None
 
     def resource_name(self, tenant: str) -> str:
         """The tenant's database and bucket name ``{prefix}-t-{tenant id without hyphens}`` (PD-6)."""

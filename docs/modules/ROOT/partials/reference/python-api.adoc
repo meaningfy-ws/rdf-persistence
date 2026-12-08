@@ -237,6 +237,8 @@ Identity(*args, **kwargs)
 .Methods
 [source,python]
 ----
+# The display name of each account that has one, in one call; an unknown id is left out.
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 # The account whose email is exactly ``email``.
 find_by_email(email: str) -> AccountSummary
 # Every account; raises ``IdentityUnavailable`` as ``find_by_email`` does.
@@ -370,6 +372,8 @@ NoIdentity()
 .Methods
 [source,python]
 ----
+# Raises ``IdentityNotWired``.
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 # Raises ``IdentityNotWired``.
 find_by_email(email: str) -> AccountSummary
 # Raises ``IdentityNotWired``.
@@ -639,6 +643,7 @@ ZitadelIdentity(
 .Methods
 [source,python]
 ----
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 find_by_email(email: str) -> AccountSummary
 list_accounts() -> list[AccountSummary]
 disable(account_id: str) -> None
@@ -3027,6 +3032,8 @@ mint_loaded_graph(tenant: str, root: str) -> URIRef
 activity(tenant: str, activity_uuid: str) -> URIRef
 # The IRI of the person or service account a token's ``sub`` names; ``sub`` stays in one segment.
 principal(issuer: str, sub: str) -> URIRef
+# The ``sub`` (unquoted) of a principal the ``principal_template`` matches, of any issuer; else ``None``.
+account_of(principal: str) -> str | None
 # The tenant's database and bucket name ``{prefix}-t-{tenant id without hyphens}`` (PD-6).
 resource_name(tenant: str) -> str
 # True when ``iri`` is what the activity template mints for ``tenant`` (``None``: for any tenant).
@@ -4352,11 +4359,13 @@ FakeIdentity(
     accounts: Iterable[AccountSummary] = (),
     *,
     roles: Iterable[str] | None = None,
+    names: Mapping[str, str] | None = None,
 ) -> None
 ----
 .Methods
 [source,python]
 ----
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 find_by_email(email: str) -> AccountSummary
 list_accounts() -> list[AccountSummary]
 disable(account_id: str) -> None
