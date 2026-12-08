@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from tests.integration.ui.a11y import assert_accessible
@@ -143,3 +143,36 @@ def _accepted(run: Run) -> None:
 @then("the page is accessible")
 def _accessible(run: Run) -> None:
     assert_accessible(run.pages[run.last])
+
+
+def test_the_assignees_save_is_open_when_the_user_types_before_the_read_lands(
+    library: Library, open_app: Callable[..., Page]
+) -> None:
+    """#1004: the assignments read is held until the user has typed; Save must still open on the read's version."""
+    book = library.create_book("Dune")
+    page = open_app(LIBRARIAN, f"{library.path.lstrip('/')}/books/{book}")
+    expect(page.get_by_role("region", name="Workflow", exact=True)).to_be_visible()
+    held: list[Route] = []
+    released = False
+
+    def hold(route: Route) -> None:
+        if released:
+            route.continue_()
+        else:
+            held.append(route)
+
+    page.route("**/assignments", hold)
+    page.get_by_role("link", name="Assignees", exact=True).click()
+    expect(page.get_by_role("heading", level=1, name="Assignees", exact=True)).to_be_visible()
+    box = page.get_by_label("Assignees (one principal per line)")
+    box.fill(principal_of(REVIEWER_A))
+    expect(box).to_have_value(principal_of(REVIEWER_A))
+    released = True
+    for route in held:
+        route.continue_()
+    save = page.get_by_role("button", name="Save", exact=True)
+    expect(
+        save, "Save opens on the version of the read, though the user typed first"
+    ).to_be_enabled()
+    save.click()
+    expect(page.get_by_role("status")).to_have_text("Saved")

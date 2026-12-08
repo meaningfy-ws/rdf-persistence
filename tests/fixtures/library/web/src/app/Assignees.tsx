@@ -29,13 +29,15 @@ export function Assignees() {
       orThrow(await client.GET("/libraries/{t}/books/{aggregate_id}/assignments", { params: { path: { t, aggregate_id: id } } })).assignments,
   });
   useEffect(() => {
-    // Seed the text and the version once the assignees and the book are read; a later read replaces them only
-    // while the user has typed nothing.
-    if (changes.data === undefined || book.version === undefined || edited || seeded.current === changes.data) return;
+    // The version is the first one read, whether or not the user has typed already: Save waits for the read, not for the typing.
+    if (book.version !== undefined) setVersion((read) => read ?? book.version);
+  }, [book.version]);
+  useEffect(() => {
+    // Seed the text once the assignees are read; a later read replaces it only while the user has typed nothing.
+    if (changes.data === undefined || edited || seeded.current === changes.data) return;
     seeded.current = changes.data;
     setText((changes.data.at(-1)?.assigned_to ?? []).join("\n"));
-    setVersion(book.version);
-  }, [changes.data, book.version, edited]);
+  }, [changes.data, edited]);
 
   const save = async () => {
     setMessage("");
@@ -71,7 +73,7 @@ export function Assignees() {
           }}
         />
       </label>
-      <button type="button" disabled={version === undefined} onClick={() => void save()}>
+      <button type="button" disabled={version === undefined || changes.data === undefined} onClick={() => void save()}>
         Save
       </button>
       {message !== "" && <p role={failed ? "alert" : "status"}>{message}</p>}
