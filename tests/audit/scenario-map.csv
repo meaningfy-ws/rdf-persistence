@@ -3066,6 +3066,7 @@ tests/unit/api/test_open_event_stream.py::test_one_event_is_returned_with_the_ac
 tests/unit/api/test_open_event_stream.py::test_this_file_uses_only_public_names,requirement,rp-testkit,The testkit opens a tenant's event stream in-process,,high,marker
 tests/unit/api/test_openapi.py::test_a_batch_operation_shows_its_content_type_and_the_two_values,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_openapi.py::test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body,requirement,rp-service-api,The contract is published,,high,marker
+tests/unit/api/test_openapi.py::test_a_bookkeeping_slot_is_published_only_if_required_or_toolkit_written,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_a_clashing_refusal_problem_stops_the_service,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,high,marker
 tests/unit/api/test_openapi.py::test_a_class_registered_twice_is_listed_once,requirement,rp-service-api,A consumer rule refuses a write with its own problem,,medium,marker
 tests/unit/api/test_openapi.py::test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies,requirement,rp-service-api,A consumer derives slots on the generic writes,,high,marker
@@ -3103,7 +3104,6 @@ tests/unit/api/test_openapi.py::test_every_status_the_document_names_has_a_probl
 tests/unit/api/test_openapi.py::test_fastapis_own_validation_error_is_not_published,requirement,rp-service-api,The contract is published,,medium,marker
 tests/unit/api/test_openapi.py::test_member_page_is_a_component_of_a_schema_with_collection_classes,scenario,rp-service-api,The router serves a collection's members,the contract shows the route for each collection class,medium,marker; part
 tests/unit/api/test_openapi.py::test_member_page_is_no_component_of_a_schema_without_collection_classes,requirement,rp-service-api,The router serves a collection's members,,medium,marker
-tests/unit/api/test_openapi.py::test_no_bookkeeping_slot_is_in_a_component_schema,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_no_internal_slot_is_in_a_component_schema,requirement,rp-service-api,The contract is published,,high,marker
 tests/unit/api/test_openapi.py::test_no_other_operation_takes_with,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/unit/api/test_openapi.py::test_no_parameter_points_into_a_property,scenario,rp-service-api,Listing filters type their values inline,a multivalued slot's filter,high,marker
