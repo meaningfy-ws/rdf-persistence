@@ -1,34 +1,48 @@
-## [How it saves · safely]{.eyebrow} Saves are all or nothing, never silent overwrites
+## [How it saves · safely]{.eyebrow} A save on an old version is refused, never applied
 
 ::: notes
-On the portable path one SPARQL Update request is the only atomic unit, so a commit is one request carrying its version checks. Unique keys across aggregates are checked in the same request. Over HTTP the version stamp travels as the ETag header, and an update or delete must send it back in If-Match: 428 when it is missing, 409 on conflict.
+Ana and Ben open book 42 at the same time; both read the same version. Ana saves first: her save says "only if it is still version 7", it is, so it lands and the book gets a new version. Ben then saves his copy, still based on version 7: the store refuses it, and nothing of it is written. Ben reads the book again and decides whether his edit still makes sense; the toolkit never retries for him, because only he knows. Over HTTP the version travels as the ETag header, and every update or delete sends it back in If-Match: 428 when it is missing, 409 when it is stale. In code, the unit of work remembers the version it read and sends it for you. Each save is one update request to the store, the standard RDF write language, so a save of several records is all or nothing. The numbers are for the story: a real version token is a random id that changes on every write, not a counter.
 :::
 
-[Every save goes to the store as one request (one SPARQL Update, the standard RDF write language): every change lands, or none does. Each record carries a version stamp.]{.lede}
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Ana and Ben both read version 7 of book 42; Ana saves first, Ben's save on version 7 is refused, Ben reads again and saves">
+  <rect class="band" x="20" y="40" width="1460" height="110" rx="16"/>
+  <rect class="band" x="20" y="180" width="1460" height="110" rx="16"/>
+  <rect class="band" x="20" y="320" width="1460" height="110" rx="16"/>
+  <text class="b" x="44" y="80">Ana</text><text class="xs m" x="44" y="112">LIBRARIAN</text>
+  <text class="b" x="44" y="220">Book 42</text><text class="xs m" x="44" y="252">IN THE STORE</text>
+  <text class="b" x="44" y="360">Ben</text><text class="xs m" x="44" y="392">A COLLEAGUE</text>
+  <g>
+    <text class="c xs m" x="330" y="18">BOTH OPEN IT</text>
+    <text class="c xs m" x="640" y="18">ANA SAVES FIRST</text>
+    <text class="c xs m" x="960" y="18">BEN SAVES</text>
+    <text class="c xs m" x="1280" y="18">BEN READS AGAIN</text>
+  </g>
 
-::: {.flow .tight .numbered}
-::: card
-**Ana and Ben open book 42**
+  <!-- step 1: both read version 7 -->
+  <rect class="out" x="220" y="68" width="220" height="54" rx="12"/><text class="c s" x="330" y="95">reads · ETag 7</text>
+  <rect class="hlb" x="220" y="210" width="220" height="50" rx="25"/><text class="c s b" x="330" y="235">version 7</text>
+  <rect class="out" x="220" y="348" width="220" height="54" rx="12"/><text class="c s" x="330" y="375">reads · ETag 7</text>
 
-Both see version 7
-:::
-::: {.card .navy}
-**Ana saves first**
+  <!-- step 2: Ana saves -->
+  <rect class="nav" x="520" y="68" width="240" height="54" rx="12"/><text class="c s w" x="640" y="95">save · If-Match 7</text>
+  <path class="ln" d="M640,122 V194"/><polygon class="head" points="640,210 631,194 649,194"/>
+  <rect class="yel" x="530" y="210" width="220" height="50" rx="25"/><text class="c s b" x="640" y="235">version 8</text>
+  <text class="s m" x="660" y="168">saved</text>
 
-Based on version 7: saved, now version 8
-:::
-::: {.card .hl-card}
-**Ben saves, based on version 7**
+  <!-- step 3: Ben saves on 7 -->
+  <rect class="hlb" x="840" y="348" width="240" height="54" rx="12"/><text class="c s" x="960" y="375">save · If-Match 7</text>
+  <path class="ln" d="M960,348 V276"/><polygon class="head" points="960,260 951,276 969,276"/>
+  <rect class="hlb" x="850" y="210" width="220" height="50" rx="25"/><text class="c s b" x="960" y="235">still version 8</text>
+  <text class="s b" x="980" y="305">409 · refused, nothing written</text>
 
-Refused: someone changed it first (409)
-:::
-::: {.card .outline}
-**Ben reloads version 8**
-
-And tries again
-:::
-:::
+  <!-- step 4: Ben reads again -->
+  <rect class="out" x="1160" y="348" width="240" height="54" rx="12"/><text class="c s" x="1280" y="375">reads 8 · saves again</text>
+  <path class="ln" d="M1280,348 V276"/><polygon class="head" points="1280,260 1271,276 1289,276"/>
+  <rect class="yel" x="1170" y="210" width="220" height="50" rx="25"/><text class="c s b" x="1280" y="235">version 9</text>
+</svg>
+```
 
 ::: banner
-**A save made on an old version is refused,** never silently applied.
+**Every change lands, or none does:** each save is one request to the store, guarded by the version it read.
 :::

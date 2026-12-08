@@ -1,0 +1,498 @@
+# The modeller's view {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Modeller · the map]{.eyebrow} The model shapes book 42, its workflow and its roles
+
+::: notes
+This is the map again, with what a modeller decides lit up. The model says that a book is a record of its own, stored as one named graph with its chapters inside. It names the workflow the book follows, with its states and who may make each move, and the roles people can hold. The workflow and the roles are configuration written in the schema; the state book 42 is in, and its assignee, are data on its root. The rest of this section goes one level deeper: what the model is built on, what it says, and how it stays true from the drawing to the running service.
+:::
+
+::: {.focus .f-model}
+{{< include _shared/map.qmd >}}
+:::
+
+## [Modeller · the metamodel]{.eyebrow} A small metamodel, imported like any LinkML schema
+
+::: notes
+The toolkit ships its own LinkML schema, in ten modules, under the namespace https://meaningfy.ws/ns/rdf-persistence#. Each module imports only modules below it on this picture, and each rests on a W3C vocabulary where one fits: SKOS and DCTerms for labels, PROV-O for history, ODRL for grants, Web Annotation for comments, ADMS for workflow states. An application imports the modules it needs, and its generated code imports their classes from the toolkit instead of generating them again. Each module is optional: a schema that does not import one gets none of its behaviour. The one exception is provenance: every write records an activity, so a schema with records of its own must import it, directly or through the workflow or discussion modules, and rp-generate warns when it does not.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 530" role="img" aria-label="The ten modules of the metamodel in tiers, and an application schema importing some of them">
+  <rect class="out" x="40" y="20" width="300" height="90" rx="14"/>
+  <text class="c b" x="190" y="52">rp_workflow</text><text class="c s m" x="190" y="86">states and moves · ADMS</text>
+
+  <rect class="out" x="40" y="150" width="300" height="90" rx="14"/>
+  <text class="c b" x="190" y="182">rp_tenancy</text><text class="c s m" x="190" y="216">the tenant and its state</text>
+  <rect class="out" x="360" y="150" width="300" height="90" rx="14"/>
+  <text class="c b" x="510" y="182">rp_files</text><text class="c s m" x="510" y="216">stored files</text>
+  <rect class="out" x="680" y="150" width="320" height="90" rx="14"/>
+  <text class="c b" x="840" y="182">rp_discussion</text><text class="c s m" x="840" y="216">comments · Web Annotation</text>
+
+  <g>
+    <rect class="box" x="40" y="280" width="180" height="90" rx="14"/>
+    <text class="c s b" x="130" y="310">rp_annotations</text><text class="c s m" x="130" y="344">labels · SKOS</text>
+    <rect class="box" x="235" y="280" width="180" height="90" rx="14"/>
+    <text class="c s b" x="325" y="310">rp_provenance</text><text class="c s m" x="325" y="344">history · PROV-O</text>
+    <rect class="box" x="430" y="280" width="180" height="90" rx="14"/>
+    <text class="c s b" x="520" y="310">rp_access</text><text class="c s m" x="520" y="344">grants · ODRL</text>
+    <rect class="box" x="625" y="280" width="180" height="90" rx="14"/>
+    <text class="c s b" x="715" y="310">rp_collections</text><text class="c s m" x="715" y="344">groups of records</text>
+    <rect class="box" x="820" y="280" width="180" height="90" rx="14"/>
+    <text class="c s b" x="910" y="310">rp_prefixes</text><text class="c s m" x="910" y="344">a tenant's prefixes</text>
+  </g>
+
+  <rect class="yel" x="40" y="410" width="960" height="100" rx="16"/>
+  <text class="c l" x="520" y="445">rp_core</text>
+  <text class="c s" x="520" y="484">AggregateRoot · the annotations' names · the registry</text>
+
+  <text class="xs m" x="1040" y="460">EACH MODULE IMPORTS</text>
+  <text class="xs m" x="1040" y="486">ONLY THOSE BELOW IT</text>
+
+  <rect class="hlb" x="1090" y="20" width="390" height="260" rx="18"/>
+  <text class="xs m" x="1114" y="50">YOUR SCHEMA</text>
+  <text class="mono" x="1114" y="92">imports:</text>
+  <text class="mono" x="1136" y="124">- …/rp_core</text>
+  <text class="mono" x="1136" y="156">- …/rp_annotations</text>
+  <text class="mono" x="1136" y="188">- …/rp_workflow</text>
+  <text class="s m" x="1114" y="238">only the modules it uses</text>
+  <path class="ln" d="M1090,150 H1016"/><polygon class="head" points="1000,150 1016,141 1016,159"/>
+
+  <rect class="nav" x="1090" y="310" width="390" height="110" rx="18"/>
+  <text class="c b w" x="1285" y="346">Classes imported,</text>
+  <text class="c s y" x="1285" y="384">never generated again</text>
+</svg>
+```
+
+## [Modeller · annotations]{.eyebrow} A few annotations say how to store, serve and move a record
+
+::: notes
+LinkML has no word for "saved together" or "served at this path", so the toolkit adds a handful of annotations and mixins. Generic code reads them when the service starts; nothing is generated per class. The annotation names and their values are generated enums, so a value outside them fails the build instead of being silently ignored. One trap: LinkML does not inherit class annotations. The toolkit's checks and its mapper resolve them over the induced class, so an abstract root's annotations reach its subclasses.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 540" role="img" aria-label="Annotations grouped by what they decide: storage, serving, behaviour">
+  <rect class="hlb" x="20" y="10" width="460" height="410" rx="18"/>
+  <text class="xs m" x="44" y="42">WHERE IT IS STORED</text>
+  <text class="mono" x="44" y="90">AggregateRoot</text><text class="s m" x="44" y="120">one named graph, saved whole</text>
+  <text class="mono" x="44" y="175">owned</text><text class="s m" x="44" y="205">a part, in its root's graph</text>
+  <text class="mono" x="44" y="260">database</text><text class="s m" x="44" y="290">tenant, system or application</text>
+  <text class="mono" x="44" y="345">graph: meta</text><text class="s m" x="44" y="375">the tenant root</text>
+
+  <rect class="hlb" x="520" y="10" width="460" height="410" rx="18"/>
+  <text class="xs m" x="544" y="42">HOW IT IS SERVED</text>
+  <text class="mono" x="544" y="90">rp_path</text><text class="s m" x="544" y="120">its collection: …/books</text>
+  <text class="mono" x="544" y="175">internal</text><text class="s m" x="544" y="205">set by the service, never in the API</text>
+  <text class="mono" x="544" y="260">rp_writes: service</text><text class="s m" x="544" y="290">read routes only</text>
+  <text class="mono" x="544" y="345">rp_summary, rp_lookup</text><text class="s m" x="544" y="375">what a listing shows and finds</text>
+
+  <rect class="hlb" x="1020" y="10" width="460" height="410" rx="18"/>
+  <text class="xs m" x="1044" y="42">HOW IT BEHAVES</text>
+  <text class="mono" x="1044" y="90">workflow</text><text class="s m" x="1044" y="120">the workflow a class follows</text>
+  <text class="mono" x="1044" y="175">rp_workflows</text><text class="s m" x="1044" y="205">the workflows, in the schema</text>
+  <text class="mono" x="1044" y="260">rp_policy</text><text class="s m" x="1044" y="290">the roles and what each may do</text>
+  <text class="mono" x="1044" y="345">rp_unique_scope</text><text class="s m" x="1044" y="375">a key unique in a tenant</text>
+
+  <rect class="nav" x="20" y="450" width="1460" height="80" rx="18"/>
+  <text class="c b w" x="750" y="490">Generic code reads them at start-up · a value they do not allow fails the build</text>
+</svg>
+```
+
+## [Modeller · a schema]{.eyebrow} An application's schema: plain LinkML plus those annotations
+
+::: notes
+This is the toy library's books module, cut down to the book and its chapters, with the line that puts the book under the review workflow. Everything else is plain LinkML: a class IRI from a known vocabulary, slots, ranges. From these lines, book 42 becomes one named graph holding its chapters, a collection in the API, and a record that starts in draft and moves only by a transition.
+:::
+
+:::: {.columns}
+::: {.column width="52%"}
+```yaml
+classes:
+  Book:
+    class_uri: bibo:Book
+    mixins: [AggregateRoot, Described,
+             Tracked, UnderWorkflow]
+    slots: [isbn, authors, chapters]
+    annotations:
+      rp_path: books
+      workflow: review
+slots:
+  chapters:
+    range: Chapter
+    multivalued: true
+    annotations: {owned: true}
+```
+
+[Source: the toy library, trimmed (howto/model.adoc, howto/workflow.adoc).]{.source}
+:::
+::: {.column width="48%"}
+```{=html}
+<svg class="dgm" viewBox="0 0 700 560" role="img" aria-label="What book 42 becomes: a graph with its chapters, a route, a workflow state">
+  <rect class="graph" x="20" y="10" width="660" height="250" rx="18"/>
+  <text class="xs m" x="44" y="38">ONE NAMED GRAPH</text>
+  <rect class="nav" x="44" y="60" width="612" height="70" rx="14"/>
+  <text class="c b w" x="350" y="95">Book 42 · a bibo:Book</text>
+  <rect class="box" x="44" y="160" width="290" height="70" rx="12"/><text class="c s" x="189" y="195">Chapter 1 · owned</text>
+  <rect class="box" x="366" y="160" width="290" height="70" rx="12"/><text class="c s" x="511" y="195">Chapter 2 · owned</text>
+
+  <rect class="out" x="20" y="290" width="660" height="110" rx="18"/>
+  <text class="xs m" x="44" y="318">FROM rp_path</text>
+  <text class="mono" x="44" y="362">GET, POST /libraries/{t}/books</text>
+
+  <rect class="hlb" x="20" y="430" width="660" height="110" rx="18"/>
+  <text class="xs m" x="44" y="458">FROM workflow</text>
+  <rect class="yel" x="44" y="478" width="160" height="46" rx="23"/><text class="c s b" x="124" y="501">draft</text>
+  <text class="s" x="224" y="501">first state; only a transition moves it</text>
+</svg>
+```
+:::
+::::
+
+## [Modeller · ownership]{.eyebrow} What `owned` means: one record, one named graph
+
+::: notes
+In domain-driven design this unit is an aggregate. The deletion test decides it: a chapter cannot exist without its book and goes down with it, so it is a part, and lives in the book's graph. A reader and a book outlive each other, so both are roots, and the reader points at the book by its IRI, never copies it in. The book and its chapters are saved as a whole, with one version: a commit replaces the whole graph, and a stale write is refused. In Enterprise Architect this is drawn as a composition from the whole to the part; the converter derives the roots from it.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 500" role="img" aria-label="A reader's graph points by IRI at book 42's graph, which owns its chapters; the deletion test">
+  <rect class="graph" x="20" y="110" width="350" height="230" rx="18"/>
+  <text class="xs m" x="44" y="140">THE GRAPH OF A READER</text>
+  <rect class="nav" x="44" y="170" width="300" height="70" rx="14"/>
+  <text class="c b w" x="194" y="205">Reader · a root</text>
+  <text class="c s m" x="194" y="290">borrows: book 42, by IRI</text>
+  <path class="ln dash" d="M344,205 C410,205 410,95 484,95"/><polygon class="head" points="500,95 484,86 484,104"/>
+  <text class="c s m" x="410" y="60">points at</text>
+
+  <rect class="graph" x="470" y="20" width="580" height="460" rx="22"/>
+  <text class="xs m" x="494" y="48">THE GRAPH OF BOOK 42</text>
+  <rect class="nav" x="500" y="65" width="520" height="80" rx="14"/>
+  <text class="c b w" x="760" y="105">Book 42 · the root</text>
+  <path class="ln" d="M630,145 V214"/><polygon class="head" points="630,230 621,214 639,214"/>
+  <path class="ln" d="M890,145 V214"/><polygon class="head" points="890,230 881,214 899,214"/>
+  <text class="s m" x="645" y="185">owns</text><text class="s m" x="905" y="185">owns</text>
+  <rect class="box" x="500" y="230" width="250" height="80" rx="12"/><text class="c b" x="625" y="270">Chapter 1</text>
+  <rect class="box" x="770" y="230" width="250" height="80" rx="12"/><text class="c b" x="895" y="270">Chapter 2</text>
+  <rect class="hlb" x="500" y="350" width="250" height="56" rx="28"/><text class="c s" x="625" y="378">one version: v7</text>
+  <rect class="hlb" x="770" y="350" width="250" height="56" rx="28"/><text class="c s" x="895" y="378">saved whole</text>
+  <text class="c s m" x="760" y="445">a commit replaces the whole graph</text>
+
+  <rect class="out" x="1090" y="20" width="390" height="460" rx="18"/>
+  <text class="xs m" x="1114" y="52">THE DELETION TEST</text>
+  <text class="b" x="1114" y="104">Delete book 42:</text>
+  <text class="s" x="1114" y="142">its chapters go too.</text>
+  <text class="s" x="1114" y="172">They are parts.</text>
+  <text class="b" x="1114" y="246">A reader outlives it:</text>
+  <text class="s" x="1114" y="284">a root of its own,</text>
+  <text class="s" x="1114" y="314">pointed at by IRI.</text>
+  <rect class="hlb" x="1114" y="370" width="342" height="80" rx="14"/>
+  <text class="s" x="1134" y="396">In EA: a composition</text>
+  <text class="s" x="1134" y="426">from whole to part</text>
+</svg>
+```
+
+## [Modeller · which model]{.eyebrow} Which model shapes each graph, and what you draw in EA
+
+::: notes
+Every graph is shaped by a LinkML class; none is written by hand. Read it row by row. On the left, your schema: the classes you draw in Enterprise Architect, or write in LinkML. Book and Chapter shape book 42's graph. The class stereotyped tenant root becomes the tenant's own data. The access record is one class of yours with the tagged value rp_mixins equals TenantAccess: every slot in it is the toolkit's, and its grants are data, changed at run time. Your own activities are subclasses of Activity. Roles are drawn as Objects of RoleDefinition and workflows as Statecharts, which a class names with the workflow tagged value. On the right, the toolkit's own schema, LinkML only and imported: it supplies the bases, and the comments, the prefix registry, the registry and the stamps entirely. The roles and workflows are configuration: rp-generate writes them as files the service reads at start-up, never stored in a graph. The state a workflow gives book 42, and the grant that makes Clara a reviewer, are data.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 630" role="img" aria-label="Graphs in the middle; your schema, drawn in EA, on the left; the toolkit's imported schema on the right">
+  <rect class="hlb" x="20" y="10" width="400" height="610" rx="18"/>
+  <text class="xs m" x="44" y="40">YOUR SCHEMA</text>
+  <text class="b" x="44" y="72">drawn in EA, or LinkML</text>
+  <text class="c xs m" x="750" y="40">THE GRAPHS</text>
+  <text class="c s m" x="750" y="72">data, unless yellow</text>
+  <rect class="nav" x="1080" y="10" width="400" height="610" rx="18"/>
+  <text class="xs y" x="1104" y="40">THE TOOLKIT'S SCHEMA</text>
+  <text class="b w" x="1104" y="72">LinkML only, imported</text>
+
+  <g>
+    <rect class="out" x="40" y="100" width="360" height="60" rx="12"/>
+    <text class="s b" x="60" y="118">Book, Chapter</text><text class="s m" x="60" y="144">classes, compositions, tags</text>
+    <rect class="out" x="40" y="175" width="360" height="60" rx="12"/>
+    <text class="s b" x="60" y="193">Library «tenant root»</text><text class="s m" x="60" y="219">one class, a stereotype</text>
+    <rect class="out" x="40" y="250" width="360" height="60" rx="12"/>
+    <text class="s b" x="60" y="268">LibraryAccess</text><text class="s m" x="60" y="294">rp_mixins = TenantAccess</text>
+    <rect class="out" x="40" y="325" width="360" height="60" rx="12"/>
+    <text class="s b" x="60" y="343">Your own activities</text><text class="s m" x="60" y="369">rp_mixins = Activity</text>
+    <rect class="zone" x="40" y="400" width="360" height="135" rx="12"/>
+    <text class="c s m" x="220" y="467">nothing to draw</text>
+    <rect class="out" x="40" y="550" width="360" height="60" rx="12"/>
+    <text class="s b" x="60" y="568">Roles, workflows</text><text class="s m" x="60" y="594">Objects, Statecharts</text>
+  </g>
+
+  <g>
+    <rect class="graph" x="470" y="100" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="118">Book 42's graph</text><text class="s m" x="490" y="144">book, chapters, state, assignee</text>
+    <rect class="graph" x="470" y="175" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="193">The tenant's meta graph</text><text class="s m" x="490" y="219">the library's own data</text>
+    <rect class="graph" x="470" y="250" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="268">The access record</text><text class="s m" x="490" y="294">grants, tenant state · system database</text>
+    <rect class="graph" x="470" y="325" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="343">The provenance graph</text><text class="s m" x="490" y="369">the history, one activity per commit</text>
+    <rect class="graph" x="470" y="400" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="418">Comments, prefixes</text><text class="s m" x="490" y="444">each a graph of its own</text>
+    <rect class="graph" x="470" y="475" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="493">Registry, schema stamps</text><text class="s m" x="490" y="519">bookkeeping, by the toolkit</text>
+    <rect class="yel" x="470" y="550" width="560" height="60" rx="12"/>
+    <text class="s b" x="490" y="568">Files read at start-up</text><text class="s" x="490" y="594">configuration, never a graph</text>
+  </g>
+
+  <g>
+    <path class="ln" d="M400,130 H454"/><polygon class="head" points="470,130 454,121 454,139"/>
+    <path class="ln" d="M400,205 H454"/><polygon class="head" points="470,205 454,196 454,214"/>
+    <path class="ln" d="M400,280 H454"/><polygon class="head" points="470,280 454,271 454,289"/>
+    <path class="ln" d="M400,355 H454"/><polygon class="head" points="470,355 454,346 454,364"/>
+    <path class="ln" d="M400,580 H454"/><polygon class="head" points="470,580 454,571 454,589"/>
+  </g>
+  <g>
+    <path class="ln ly" d="M1080,130 H1046"/><polygon class="head ly" points="1030,130 1046,121 1046,139"/>
+    <path class="ln ly" d="M1080,205 H1046"/><polygon class="head ly" points="1030,205 1046,196 1046,214"/>
+    <path class="ln ly" d="M1080,280 H1046"/><polygon class="head ly" points="1030,280 1046,271 1046,289"/>
+    <path class="ln ly" d="M1080,355 H1046"/><polygon class="head ly" points="1030,355 1046,346 1046,364"/>
+    <path class="ln ly" d="M1080,430 H1046"/><polygon class="head ly" points="1030,430 1046,421 1046,439"/>
+    <path class="ln ly" d="M1080,505 H1046"/><polygon class="head ly" points="1030,505 1046,496 1046,514"/>
+    <path class="ln ly" d="M1080,580 H1046"/><polygon class="head ly" points="1030,580 1046,571 1046,589"/>
+  </g>
+
+  <g>
+    <text class="s b w" x="1104" y="118">AggregateRoot, Tracked</text><text class="s y" x="1104" y="144">UnderWorkflow: the state</text>
+    <text class="s b w" x="1104" y="193">Described, Tracked</text><text class="s y" x="1104" y="219">the mixins it takes</text>
+    <text class="s b w" x="1104" y="268">TenantAccess, Grant</text><text class="s y" x="1104" y="294">every slot is the toolkit's</text>
+    <text class="s b w" x="1104" y="343">Activity, Transition</text><text class="s y" x="1104" y="369">Add, Replace, Remove …</text>
+    <text class="s b w" x="1104" y="418">Comment</text><text class="s y" x="1104" y="444">PrefixDeclaration</text>
+    <text class="s b w" x="1104" y="493">RegistryEntry</text><text class="s y" x="1104" y="519">the stamps</text>
+    <text class="s b w" x="1104" y="568">RoleDefinition, Workflow</text><text class="s y" x="1104" y="594">the shape of those files</text>
+  </g>
+</svg>
+```
+
+## [Modeller · rp-generate]{.eyebrow} LinkML's own generators, extended where they fall short
+
+::: notes
+rp-generate is a Python wrapper around LinkML's generator API, not a shell script, because split generation, importing the metamodel's classes instead of generating them again, exists only in the Python API. The checks run first, and nothing is written from a schema that fails them. Then each stock generator runs with our extension: a subclass or a template, never a patch to generated output, and each with a golden test. Extending means subclassing LinkML internals, which can change in a minor release, so linkml and linkml-runtime are pinned together. Each step writes to a temporary file and moves it into place only on success, so a failed run leaves the previous output intact. The lock of the schema is written last.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 610" role="img" aria-label="The schema passes the checks, then seven generator rows, each a stock generator, our extension and the artefact">
+  <rect class="yel" x="20" y="220" width="190" height="120" rx="16"/>
+  <text class="c b" x="115" y="262">LinkML</text><text class="c b" x="115" y="294">schema</text>
+  <path class="ln" d="M210,280 H234"/><polygon class="head" points="250,280 234,271 234,289"/>
+  <rect class="nav" x="250" y="220" width="190" height="120" rx="16"/>
+  <text class="c b w" x="345" y="262">Checks</text><text class="c s y" x="345" y="298">first</text>
+
+  <g>
+    <path class="ln" d="M440,280 C462,280 456,46 474,46"/>
+    <path class="ln" d="M440,280 C462,280 456,122 474,122"/>
+    <path class="ln" d="M440,280 C462,280 456,198 474,198"/>
+    <path class="ln" d="M440,280 C462,280 456,274 474,274"/>
+    <path class="ln" d="M440,280 C462,280 456,350 474,350"/>
+    <path class="ln" d="M440,280 C462,280 456,426 474,426"/>
+    <path class="ln" d="M440,280 C462,280 456,502 474,502"/>
+  </g>
+
+  <text class="xs m" x="490" y="8">STOCK GENERATOR</text>
+  <text class="xs m" x="860" y="8">OUR EXTENSION</text>
+  <text class="xs m" x="1290" y="8">GIVES</text>
+  <g>
+    <rect class="box" x="480" y="18" width="330" height="56" rx="12"/><text class="mono" x="500" y="46">gen-pydantic, split</text>
+    <rect class="hlb" x="850" y="18" width="410" height="56" rx="12"/><text class="s" x="870" y="46">strict base; rule validators</text>
+    <text class="s b" x="1290" y="46">Python classes</text>
+
+    <rect class="box" x="480" y="94" width="330" height="56" rx="12"/><text class="mono" x="500" y="122">gen-shacl</text>
+    <rect class="hlb" x="850" y="94" width="410" height="56" rx="12"/><text class="s" x="870" y="122">closed shapes; rules; form hints</text>
+    <text class="s b" x="1290" y="122">SHACL shapes</text>
+
+    <rect class="box" x="480" y="170" width="330" height="56" rx="12"/><text class="mono" x="500" y="198">gen-jsonld-context</text>
+    <rect class="hlb" x="850" y="170" width="410" height="56" rx="12"/><text class="s" x="870" y="198">id and type; a frame per record</text>
+    <text class="s b" x="1290" y="198">JSON-LD</text>
+
+    <rect class="box" x="480" y="246" width="330" height="56" rx="12"/><text class="mono" x="500" y="274">gen-json-schema</text>
+    <rect class="hlb" x="850" y="246" width="410" height="56" rx="12"/><text class="s" x="870" y="274">trimmed to what the API shows</text>
+    <text class="s b" x="1290" y="274">OpenAPI parts</text>
+
+    <rect class="box" x="480" y="322" width="330" height="56" rx="12"/><text class="mono" x="500" y="350">gen-typescript</text>
+    <rect class="hlb" x="850" y="322" width="410" height="56" rx="12"/><text class="s" x="870" y="350">our template, a file per module</text>
+    <text class="s b" x="1290" y="350">TypeScript</text>
+
+    <rect class="box" x="480" y="398" width="330" height="56" rx="12"/><text class="mono" x="500" y="426">gen-mermaid, gen-doc</text>
+    <rect class="hlb" x="850" y="398" width="410" height="56" rx="12"/><text class="s" x="870" y="426">roots and parts marked</text>
+    <text class="s b" x="1290" y="426">diagrams, docs</text>
+
+    <rect class="zone" x="480" y="474" width="330" height="56" rx="12"/><text class="s m" x="500" y="502">no stock generator</text>
+    <rect class="hlb" x="850" y="474" width="410" height="56" rx="12"/><text class="s" x="870" y="502">rp_policy, rp_workflows to files</text>
+    <text class="s b" x="1290" y="502">roles, workflows</text>
+  </g>
+  <g>
+    <path class="ln" d="M810,46 H834"/><polygon class="head" points="850,46 834,37 834,55"/>
+    <path class="ln" d="M810,122 H834"/><polygon class="head" points="850,122 834,113 834,131"/>
+    <path class="ln" d="M810,198 H834"/><polygon class="head" points="850,198 834,189 834,207"/>
+    <path class="ln" d="M810,274 H834"/><polygon class="head" points="850,274 834,265 834,283"/>
+    <path class="ln" d="M810,350 H834"/><polygon class="head" points="850,350 834,341 834,359"/>
+    <path class="ln" d="M810,426 H834"/><polygon class="head" points="850,426 834,417 834,435"/>
+    <path class="ln lm" d="M810,502 H834"/><polygon class="head" points="850,502 834,493 834,511"/>
+  </g>
+
+  <rect class="nav" x="480" y="552" width="1000" height="52" rx="12"/>
+  <text class="c s w" x="980" y="578">Last, the schema lock · a step that fails writes nothing</text>
+</svg>
+```
+
+## [Modeller · form hints]{.eyebrow} The shapes also tell a form how to draw itself
+
+::: notes
+From plain LinkML fields and two annotations, the SHACL step adds hints that a form builder, or a coding agent, can read. A slot group becomes an ordered, labelled property group. The workflow state, an internal slot and a slot a write transformer fills are read-only. A slot that points at another record carries rp:references with its class, so a form can offer a picker. The editor and viewer terms are those of SHACL 1.2 UI, still a W3C Working Draft: we pin to the draft's terms and accept that risk. The hints do not validate: pySHACL ignores them, so a graph validates the same with or without them. A misspelt editor name fails the hard check.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="Three schema cases become three hints, drawn as a form">
+  <text class="xs m" x="20" y="20">IN THE SCHEMA</text>
+  <text class="xs m" x="560" y="20">IN THE SHAPES</text>
+  <text class="xs m" x="940" y="20">WHAT A FORM DRAWS</text>
+
+  <rect class="box" x="20" y="45" width="470" height="150" rx="14"/>
+  <text class="mono" x="44" y="82">title:</text>
+  <text class="mono" x="66" y="118">slot_group: identity</text>
+  <text class="mono" x="66" y="154">rp_editor: textArea</text>
+  <rect class="box" x="20" y="225" width="470" height="100" rx="14"/>
+  <text class="s" x="44" y="260">the workflow state, an internal</text>
+  <text class="s" x="44" y="292">or a derived slot</text>
+  <rect class="box" x="20" y="355" width="470" height="100" rx="14"/>
+  <text class="mono" x="44" y="390">shelf:</text>
+  <text class="mono" x="66" y="424">range: Shelf</text>
+
+  <rect class="yel" x="540" y="95" width="340" height="56" rx="28"/><text class="c mono" x="710" y="123">sh:group, shui:editor</text>
+  <rect class="yel" x="540" y="247" width="340" height="56" rx="28"/><text class="c mono" x="710" y="275">shui:readOnly</text>
+  <rect class="yel" x="540" y="377" width="340" height="56" rx="28"/><text class="c mono" x="710" y="405">rp:references</text>
+  <path class="ln" d="M490,123 H524"/><polygon class="head" points="540,123 524,114 524,132"/>
+  <path class="ln" d="M490,275 H524"/><polygon class="head" points="540,275 524,266 524,284"/>
+  <path class="ln" d="M490,405 H524"/><polygon class="head" points="540,405 524,396 524,414"/>
+  <path class="ln" d="M880,123 H914"/><polygon class="head" points="930,123 914,114 914,132"/>
+  <path class="ln" d="M880,275 H914"/><polygon class="head" points="930,275 914,266 914,284"/>
+  <path class="ln" d="M880,405 H914"/><polygon class="head" points="930,405 914,396 914,414"/>
+
+  <rect class="out" x="930" y="45" width="550" height="420" rx="18"/>
+  <text class="b" x="960" y="80">Identity</text>
+  <text class="s m" x="960" y="114">Title</text>
+  <rect class="box" x="960" y="130" width="490" height="70" rx="8"/>
+  <text class="s m" x="980" y="158">a text area</text>
+  <text class="s m" x="960" y="246">State</text>
+  <rect class="box" x="960" y="262" width="490" height="48" rx="8"/>
+  <text class="s m" x="980" y="286">in_review · read-only</text>
+  <text class="s m" x="960" y="372">Shelf</text>
+  <rect class="out" x="960" y="388" width="490" height="48" rx="8"/>
+  <text class="s" x="980" y="412">choose a shelf</text>
+
+  <text class="c s m" x="750" y="525">The hints never validate: pySHACL ignores them, so a graph validates the same.</text>
+</svg>
+```
+
+## [Modeller · checks]{.eyebrow} Checks first: can the schema be stored and served?
+
+::: notes
+Four checks run before any file is written, and each failure names the class or slot to fix. The hard check is linkml-lint with three rule sets raised to errors, plus our own rules over SchemaView, because linkml-lint cannot load extra rules: every element needs an IRI, a title and a description. The boundary check asks whether every class is a root or owned by one, and keeps domain modules from importing technical ones. The rules check refuses what the generated code would silently ignore: LinkML rules, all_of and none_of. The lock check compares the schema with its committed lock: a change that breaks stored data needs a new version and a migration, which rp-generate drafts for a person to review.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 500" role="img" aria-label="The schema passes four checks before generation, each with what makes it fail">
+  <rect class="yel" x="20" y="60" width="160" height="130" rx="16"/>
+  <text class="c b" x="100" y="125">Schema</text>
+  <g>
+    <path class="ln" d="M180,125 H204"/><polygon class="head" points="220,125 204,116 204,134"/>
+    <path class="ln" d="M480,125 H494"/><polygon class="head" points="510,125 494,116 494,134"/>
+    <path class="ln" d="M770,125 H784"/><polygon class="head" points="800,125 784,116 784,134"/>
+    <path class="ln" d="M1060,125 H1074"/><polygon class="head" points="1090,125 1074,116 1074,134"/>
+    <path class="ln" d="M1350,125 H1364"/><polygon class="head" points="1380,125 1364,116 1364,134"/>
+  </g>
+  <rect class="nav" x="220" y="60" width="260" height="130" rx="16"/>
+  <text class="c b w" x="350" y="105">Hard check</text><text class="c s y" x="350" y="145">IRIs, titles, definitions</text>
+  <rect class="nav" x="510" y="60" width="260" height="130" rx="16"/>
+  <text class="c b w" x="640" y="105">Boundary</text><text class="c s y" x="640" y="145">roots and their parts</text>
+  <rect class="nav" x="800" y="60" width="260" height="130" rx="16"/>
+  <text class="c b w" x="930" y="105">Rules</text><text class="c s y" x="930" y="145">nothing silently ignored</text>
+  <rect class="nav" x="1090" y="60" width="260" height="130" rx="16"/>
+  <text class="c b w" x="1220" y="105">Lock</text><text class="c s y" x="1220" y="145">stored data still reads</text>
+  <rect class="yel" x="1380" y="60" width="100" height="130" rx="16"/>
+  <text class="c s b" x="1430" y="125">Generate</text>
+
+  <g>
+    <rect class="hlb" x="220" y="230" width="260" height="200" rx="16"/>
+    <text class="xs m" x="240" y="260">FAILS ON</text>
+    <text class="s" x="240" y="300">an element with no IRI,</text>
+    <text class="s" x="240" y="330">title or description;</text>
+    <text class="s" x="240" y="360">an annotation value</text>
+    <text class="s" x="240" y="390">it does not allow</text>
+    <rect class="hlb" x="510" y="230" width="260" height="200" rx="16"/>
+    <text class="xs m" x="530" y="260">FAILS ON</text>
+    <text class="s" x="530" y="300">a class owned by</text>
+    <text class="s" x="530" y="330">nothing; a domain</text>
+    <text class="s" x="530" y="360">module importing</text>
+    <text class="s" x="530" y="390">a technical one</text>
+    <rect class="hlb" x="800" y="230" width="260" height="200" rx="16"/>
+    <text class="xs m" x="820" y="260">FAILS ON</text>
+    <text class="s" x="820" y="300">LinkML rules, all_of,</text>
+    <text class="s" x="820" y="330">none_of: the code</text>
+    <text class="s" x="820" y="360">would ignore them</text>
+    <rect class="hlb" x="1090" y="230" width="260" height="200" rx="16"/>
+    <text class="xs m" x="1110" y="260">FAILS ON</text>
+    <text class="s" x="1110" y="300">a breaking change</text>
+    <text class="s" x="1110" y="330">with no new version;</text>
+    <text class="s" x="1110" y="360">a root that moves</text>
+    <text class="s" x="1110" y="390">its path</text>
+  </g>
+  <text class="c s m" x="750" y="475">Each failure names the class or slot to fix, and nothing is written.</text>
+</svg>
+```
+
+## [Modeller · no drift]{.eyebrow} The service reads the same schema; nothing can drift
+
+::: notes
+The generated package carries a copy of the schema. When the service starts, generic code reads it with LinkML's SchemaView, so the code and the mapping always come from the same schema version: the mapper takes its IRIs from class_uri and slot_uri, the routes come from rp_path, every write is checked against the generated shapes. A schema change is served after regenerating and restarting. Every run also writes a manifest with the hash of each input and output. A changed input means stale; a changed output means edited by hand. Four places check it. There is no AI in this path: the same inputs give the same bytes, and the last check regenerates from scratch to prove it.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 540" role="img" aria-label="Build time writes a package with a schema copy and a manifest; run time reads the copy; four places check the manifest">
+  <rect class="band" x="20" y="10" width="700" height="340" rx="18"/>
+  <text class="xs m" x="44" y="40">BUILD TIME</text>
+  <rect class="yel" x="44" y="130" width="160" height="100" rx="16"/><text class="c b" x="124" y="180">Schema</text>
+  <path class="ln" d="M204,180 H228"/><polygon class="head" points="244,180 228,171 228,189"/>
+  <rect class="nav" x="244" y="130" width="190" height="100" rx="16"/><text class="c b w" x="339" y="180">rp-generate</text>
+  <path class="ln" d="M434,180 H458"/><polygon class="head" points="474,180 458,171 458,189"/>
+  <rect class="out" x="474" y="60" width="222" height="270" rx="16"/>
+  <text class="xs m" x="494" y="88">THE PACKAGE</text>
+  <text class="s" x="494" y="128">classes, shapes,</text>
+  <text class="s" x="494" y="158">context, files</text>
+  <text class="s b" x="494" y="206">a copy of</text>
+  <text class="s b" x="494" y="236">the schema</text>
+  <text class="s b" x="494" y="284">a manifest</text>
+  <text class="s m" x="494" y="312">of hashes</text>
+
+  <path class="ln ly" d="M696,190 H764"/><polygon class="head ly" points="784,190 764,178 764,202"/>
+
+  <rect class="band" x="780" y="10" width="700" height="340" rx="18"/>
+  <text class="xs m" x="804" y="40">RUN TIME</text>
+  <rect class="nav" x="804" y="60" width="652" height="66" rx="14"/>
+  <text class="c b w" x="1130" y="93">The service reads the copy at start-up</text>
+  <rect class="box" x="804" y="146" width="316" height="84" rx="12"/>
+  <text class="s b" x="824" y="172">Mapper</text><text class="s m" x="824" y="204">IRIs from class_uri, slot_uri</text>
+  <rect class="box" x="1140" y="146" width="316" height="84" rx="12"/>
+  <text class="s b" x="1160" y="172">Routes</text><text class="s m" x="1160" y="204">a collection per rp_path</text>
+  <rect class="box" x="804" y="248" width="316" height="84" rx="12"/>
+  <text class="s b" x="824" y="274">Checks</text><text class="s m" x="824" y="306">the shapes, on every write</text>
+  <rect class="box" x="1140" y="248" width="316" height="84" rx="12"/>
+  <text class="s b" x="1160" y="274">Roles, workflows</text><text class="s m" x="1160" y="306">the generated files</text>
+
+  <text class="xs m" x="20" y="392">THE MANIFEST IS CHECKED IN FOUR PLACES · STALE OR EDITED BY HAND FAILS</text>
+  <g>
+    <rect class="hlb" x="20" y="414" width="350" height="110" rx="16"/>
+    <text class="b" x="44" y="450">rp-generate --check</text><text class="s" x="44" y="490">before every pull request</text>
+    <rect class="hlb" x="390" y="414" width="350" height="110" rx="16"/>
+    <text class="b" x="414" y="450">Every test session</text><text class="s" x="414" y="490">stops on anything stale</text>
+    <rect class="hlb" x="760" y="414" width="350" height="110" rx="16"/>
+    <text class="b" x="784" y="450">Pre-commit hook</text><text class="s" x="784" y="490">on model changes</text>
+    <rect class="hlb" x="1130" y="414" width="350" height="110" rx="16"/>
+    <text class="b" x="1154" y="450">CI: regenerate, diff</text><text class="s" x="1154" y="490">catches non-determinism</text>
+  </g>
+</svg>
+```

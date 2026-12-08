@@ -1,0 +1,36 @@
+## [Next]{.eyebrow} Where to read next
+
+::: notes
+Every claim in this deck comes from one of these pages; when a page changes, the slide follows.
+:::
+
+::: {.cards .c4}
+::: card
+[]{.icon-circle-help}
+**Common questions**
+
+Short answers, with links
+:::
+::: {.card .hl-card}
+[]{.icon-rocket}
+**Your first API**
+
+From a model to a working API in one sitting
+:::
+::: card
+[]{.icon-pen-tool}
+**Generate the model from UML**
+
+The EA to LinkML guide
+:::
+::: card
+[]{.icon-layers}
+**Architecture overview**
+
+How the parts work together, and why
+:::
+:::
+
+::: banner
+**github.com/meaningfy-ws/rdf-persistence** · docs under `docs/modules/ROOT/pages`
+:::
