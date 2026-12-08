@@ -41,4 +41,4 @@ after reload: ["Dune"]
 |---|---|---|---|
 | 1 | `7c87f39cc` | **pass** (books listed; an added book survives a reload) | wording only: (1) first-api step 4 does not say where the `annotations:` block goes; (2) "Node 22", exact or minimum; (3) "It prints nothing" for `npm run typecheck`, which prints npm's header; (4) step 0's "each start is empty" fails for a reader who ran all of first-api step 6 on the same service run |
 | 2 | `fc7cda717` (the four passages, re-read by the same reader) | fail, 1 | (1), (2), (4) closed; (3) the rewrite said "expect those books in the first list", which is wrong: step 0 makes a new library and the page lists only it (the reader saw `before: []` on a running service). The lead's brief had caused it |
-| 3 | the step 0 sentence rewritten | **pass** | none: "those stay in that library, not in the new one below, so the page's list starts empty either way" is the reader's own wording of what it saw |
+| 3 | `1d1176411` (the step 0 sentence rewritten) | **pass** | none: "those stay in that library, not in the new one below, so the page's list starts empty either way" is the reader's own wording of what it saw |

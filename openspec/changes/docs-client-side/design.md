@@ -191,6 +191,20 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   rebase, reading the builders' task-gate results and `evidence/cold-read.md` as the gate report;
   `make check-all` runs once after the rebase, its report goes into the PR body, and the checker
   reads it.
+- **Stage 2 review (L2+L3, one pass, before the rebase per DD-10): no Critical; one Warning and
+  six Suggestions under the floor**, not fixed in this stage:
+  - W1: two T2 tests (the missing npm, the copy without `node_modules`) are `scenario` rows of "the
+    client changes under the tutorial" but prove requirement clauses; they would be `requirement`
+    rows.
+  - S6: the `ci` and `gen` failure cases repeat the stderr path and do not assert that later npm
+    commands are skipped.
+  - S7: the case "no web, release mode" repeats "no web, path mode" (the skip is in `run_steps`).
+  - S8: `check_example.py`'s module docstring does not say the `web` step also shows stdout; and
+    `StepError.stderr` now carries stdout too (an L4 naming point).
+  - S9: the tutorial says `toolkit-typescript` "also writes the toolkit's own types", which with one
+    entry holds without the key (DD-5's amendment, G8's row).
+  - S10: the tutorial's final tree leaves out `package-lock.json` and `node_modules/`.
+  - S11: `web/tsconfig.json` `include` leaves `vite.config.ts` untypechecked.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
