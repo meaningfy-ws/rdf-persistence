@@ -208,3 +208,41 @@ $radius: 18px;
 .reveal .cover .cover-title { display: block; font-size: 2.05em; font-weight: 700; line-height: 1.08; color: #FFFFFF; margin: 0 0 0.45em; }
 .reveal .cover .lede { color: #D7DBE6; font-size: 0.72em; }
 .reveal .cover .pills { font-size: 0.55em; }
+
+// ---------------------------------------------------------------------------
+// Diagrams: inline SVG in a ```{=html} block, <svg class="dgm" viewBox="0 0 1500 H">.
+// One viewBox unit is about one pixel of the 1600 x 900 slide. Usage is in README.md, "Diagrams".
+.reveal svg.dgm { display: block; width: 100%; height: auto; max-height: 640px; margin: 0.2em auto 0; overflow: visible; }
+.reveal svg.dgm text { font-family: "Outfit", Arial, sans-serif; font-size: 24px; fill: $navy; dominant-baseline: middle; }
+.reveal svg.dgm .c { text-anchor: middle; }
+.reveal svg.dgm .r { text-anchor: end; }
+.reveal svg.dgm .b { font-weight: 600; }
+.reveal svg.dgm .s { font-size: 19px; }
+.reveal svg.dgm .xs { font-size: 16px; letter-spacing: 0.04em; }
+.reveal svg.dgm .l { font-size: 30px; font-weight: 600; }
+.reveal svg.dgm .w { fill: #FFFFFF; }
+.reveal svg.dgm .y { fill: $yellow; }
+.reveal svg.dgm .m { fill: $ink-soft; }
+.reveal svg.dgm .mono { font-family: "JetBrains Mono", monospace; font-size: 18px; }
+// Shapes: grey box, pale yellow, yellow, navy, outline, named graph (dashed), outside (dotted grey)
+.reveal svg.dgm .box { fill: $panel; stroke: $panel-strong; stroke-width: 2; }
+.reveal svg.dgm .hlb { fill: $hl-soft; stroke: #EDE680; stroke-width: 2; }
+.reveal svg.dgm .yel { fill: $yellow; stroke: none; }
+.reveal svg.dgm .nav { fill: $navy; stroke: none; }
+.reveal svg.dgm .out { fill: #FFFFFF; stroke: $navy; stroke-width: 2.5; }
+.reveal svg.dgm .graph { fill: none; stroke: $navy; stroke-width: 2.5; stroke-dasharray: 10 7; }
+.reveal svg.dgm .zone { fill: none; stroke: $muted; stroke-width: 2; stroke-dasharray: 3 6; }
+.reveal svg.dgm .band { fill: $panel; stroke: none; }
+// Lines: .ln (navy), add .ly (yellow), .lm (muted), .dash; arrow heads are .head polygons, no markers
+.reveal svg.dgm .ln { fill: none; stroke: $navy; stroke-width: 3; }
+.reveal svg.dgm .ln.ly { stroke: $yellow; stroke-width: 4; }
+.reveal svg.dgm .ln.lm { stroke: $muted; }
+.reveal svg.dgm .ln.dash { stroke-dasharray: 9 7; }
+.reveal svg.dgm .head { fill: $navy; stroke: none; }
+.reveal svg.dgm .head.ly { fill: $yellow; }
+.reveal svg.dgm .head.lm { fill: $muted; }
+// Focus: wrap an included diagram in ::: {.focus .f-name}; parts tagged class="p p-name" stay, the rest fade
+.reveal .focus svg.dgm .p { transition: opacity 0.3s; }
+@each $part in agg, wf, cm, acc, prov, trace, model, dev, ops, rdf {
+  .reveal .focus.f-#{$part} svg.dgm .p:not(.p-#{$part}) { opacity: 0.18; }
+}

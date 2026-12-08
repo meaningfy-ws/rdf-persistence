@@ -1,0 +1,105 @@
+## [LinkML · gaps]{.eyebrow} Where stock LinkML fell short for us, and what we did
+
+::: notes
+Each gap cost us an extension or a workaround, and the bottom row is still open. LinkML has no composition construct: inlined is about serialisation only, so "saved together" is our owned annotation, drawn as a composition in EA. Class annotations are not inherited, so our checks and our mapper resolve them over the induced class. There is no language-tagged string type, so we added lang_string. The stock Python classes and shapes enforce neither exactly_one_of nor unique_keys, so we generate validators and shape constraints. Split generation is only in the Python API, so rp-generate wraps it. The stock TypeScript template is fixed and has no split mode, so we wrote our own. linkml-lint cannot load extra rules, so our hard check runs beside it. Two modules that refer to each other cannot both load, so the generator defers those imports. Still open: a uri slot is a plain string in Python, and the JSON-LD context has no language containers and keys inlined collections by index. Our study dates from November 2026: check each row against the current LinkML release before the talk.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 600" role="img" aria-label="Eight gaps in stock LinkML, each with what the toolkit did, and three still open">
+  <text class="xs m" x="20" y="14">STOCK LINKML</text><text class="xs m" x="390" y="14">WHAT WE DID</text>
+  <text class="xs m" x="770" y="14">STOCK LINKML</text><text class="xs m" x="1140" y="14">WHAT WE DID</text>
+  <g>
+    <rect class="box" x="20" y="34" width="320" height="100" rx="14"/>
+    <text class="s b" x="40" y="68">No composition</text><text class="s m" x="40" y="102">inlined is serialisation only</text>
+    <rect class="hlb" x="390" y="34" width="340" height="100" rx="14"/>
+    <text class="s" x="410" y="68">the owned annotation;</text><text class="s" x="410" y="102">a composition in EA</text>
+
+    <rect class="box" x="20" y="152" width="320" height="100" rx="14"/>
+    <text class="s b" x="40" y="186">Class annotations</text><text class="s m" x="40" y="220">are not inherited</text>
+    <rect class="hlb" x="390" y="152" width="340" height="100" rx="14"/>
+    <text class="s" x="410" y="186">checks and mapper resolve</text><text class="s" x="410" y="220">the induced class</text>
+
+    <rect class="box" x="20" y="270" width="320" height="100" rx="14"/>
+    <text class="s b" x="40" y="304">No language-tagged</text><text class="s m" x="40" y="338">string type</text>
+    <rect class="hlb" x="390" y="270" width="340" height="100" rx="14"/>
+    <text class="s" x="410" y="304">our lang_string type,</text><text class="s" x="410" y="338">kept from model to JSON</text>
+
+    <rect class="box" x="20" y="388" width="320" height="100" rx="14"/>
+    <text class="s b" x="40" y="422">exactly_one_of, unique_keys</text><text class="s m" x="40" y="456">not enforced by the code</text>
+    <rect class="hlb" x="390" y="388" width="340" height="100" rx="14"/>
+    <text class="s" x="410" y="422">validators and shape</text><text class="s" x="410" y="456">constraints, generated</text>
+  </g>
+  <g>
+    <rect class="box" x="770" y="34" width="320" height="100" rx="14"/>
+    <text class="s b" x="790" y="68">Split generation</text><text class="s m" x="790" y="102">only in the Python API</text>
+    <rect class="hlb" x="1140" y="34" width="340" height="100" rx="14"/>
+    <text class="s" x="1160" y="68">rp-generate wraps</text><text class="s" x="1160" y="102">that API</text>
+
+    <rect class="box" x="770" y="152" width="320" height="100" rx="14"/>
+    <text class="s b" x="790" y="186">TypeScript template</text><text class="s m" x="790" y="220">fixed, no split mode</text>
+    <rect class="hlb" x="1140" y="152" width="340" height="100" rx="14"/>
+    <text class="s" x="1160" y="186">our own template,</text><text class="s" x="1160" y="220">a file per module</text>
+
+    <rect class="box" x="770" y="270" width="320" height="100" rx="14"/>
+    <text class="s b" x="790" y="304">linkml-lint cannot</text><text class="s m" x="790" y="338">load extra rules</text>
+    <rect class="hlb" x="1140" y="270" width="340" height="100" rx="14"/>
+    <text class="s" x="1160" y="304">our hard check,</text><text class="s" x="1160" y="338">over SchemaView</text>
+
+    <rect class="box" x="770" y="388" width="320" height="100" rx="14"/>
+    <text class="s b" x="790" y="422">Modules that refer to</text><text class="s m" x="790" y="456">each other cannot load</text>
+    <rect class="hlb" x="1140" y="388" width="340" height="100" rx="14"/>
+    <text class="s" x="1160" y="422">those imports deferred,</text><text class="s" x="1160" y="456">the classes rebuilt</text>
+  </g>
+  <g>
+    <path class="ln" d="M340,84 H374"/><polygon class="head" points="390,84 374,75 374,93"/>
+    <path class="ln" d="M340,202 H374"/><polygon class="head" points="390,202 374,193 374,211"/>
+    <path class="ln" d="M340,320 H374"/><polygon class="head" points="390,320 374,311 374,329"/>
+    <path class="ln" d="M340,438 H374"/><polygon class="head" points="390,438 374,429 374,447"/>
+    <path class="ln" d="M1090,84 H1124"/><polygon class="head" points="1140,84 1124,75 1124,93"/>
+    <path class="ln" d="M1090,202 H1124"/><polygon class="head" points="1140,202 1124,193 1124,211"/>
+    <path class="ln" d="M1090,320 H1124"/><polygon class="head" points="1140,320 1124,311 1124,329"/>
+    <path class="ln" d="M1090,438 H1124"/><polygon class="head" points="1140,438 1124,429 1124,447"/>
+  </g>
+  <rect class="zone" x="20" y="512" width="1460" height="76" rx="14"/>
+  <text class="xs m" x="44" y="550">STILL OPEN</text>
+  <text class="s" x="200" y="550">a uri slot is a plain string · no @language containers · inlined collections keyed by @index</text>
+</svg>
+```
+
+## [LinkML · questions]{.eyebrow} Questions for the LinkML community
+
+::: notes
+These questions are drafts: adjust them to what you want from the community before the talk. The first is the one that matters most to us: whether "saved together" should be a shared convention or a construct of LinkML itself.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 440" role="img" aria-label="Four questions for the LinkML community">
+  <g>
+    <rect class="hlb" x="20" y="10" width="715" height="190" rx="18"/>
+    <circle cx="80" cy="70" r="32" fill="#EFE509"/><text class="c b" x="80" y="70">1</text>
+    <text class="b" x="134" y="70">Saved together</text>
+    <text class="s" x="134" y="116">Should annotations such as owned and rp_path</text>
+    <text class="s" x="134" y="146">become a shared convention, or a LinkML</text>
+    <text class="s" x="134" y="176">construct for composition?</text>
+    <rect class="box" x="765" y="10" width="715" height="190" rx="18"/>
+    <circle cx="825" cy="70" r="32" fill="#EFE509"/><text class="c b" x="825" y="70">2</text>
+    <text class="b" x="879" y="70">Upstream</text>
+    <text class="s" x="879" y="116">Which of our generator extensions</text>
+    <text class="s" x="879" y="146">belong in LinkML itself?</text>
+    <rect class="box" x="20" y="230" width="715" height="190" rx="18"/>
+    <circle cx="80" cy="290" r="32" fill="#EFE509"/><text class="c b" x="80" y="290">3</text>
+    <text class="b" x="134" y="290">Extension points</text>
+    <text class="s" x="134" y="336">Can generators offer stable extension points,</text>
+    <text class="s" x="134" y="366">so a subclass survives a minor release?</text>
+    <rect class="box" x="765" y="230" width="715" height="190" rx="18"/>
+    <circle cx="825" cy="290" r="32" fill="#EFE509"/><text class="c b" x="825" y="290">4</text>
+    <text class="b" x="879" y="290">Live services</text>
+    <text class="s" x="879" y="336">Who else runs LinkML models as live</text>
+    <text class="s" x="879" y="366">services, and how?</text>
+  </g>
+</svg>
+```
+
+::: banner
+**github.com/meaningfy-ws/rdf-persistence**
+:::

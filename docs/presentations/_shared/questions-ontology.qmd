@@ -1,0 +1,32 @@
+## [Ontologist · for you]{.eyebrow} Three questions for the ontology community
+
+::: notes
+These questions are drafts: adjust them to what you want from the community before the talk. The first is about the unit of change: one named graph per record, with its parts, its version stamp and its tracking on the graph. The second is about the access profile: a minimal subset of ODRL 2.2, with permissions, prohibitions, an assignee, a target and five actions, and no duties, constraints or agreements. The third is about history: PROV-O activities that are also the outbox for events.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 400" role="img" aria-label="Three questions: records as named graphs, the ODRL subset, PROV-O as the outbox">
+  <rect class="hlb" x="40" y="30" width="453" height="340" rx="20"/>
+  <circle class="nav" cx="100" cy="90" r="30"/><text class="c b y" x="100" y="90">1</text>
+  <text class="b" x="70" y="160">Records as named graphs</text>
+  <text class="s" x="70" y="210">One graph per record, written</text>
+  <text class="s" x="70" y="240">whole: how do you draw</text>
+  <text class="s" x="70" y="270">the unit of change?</text>
+  <rect class="box" x="523" y="30" width="453" height="340" rx="20"/>
+  <circle class="nav" cx="583" cy="90" r="30"/><text class="c b y" x="583" y="90">2</text>
+  <text class="b" x="553" y="160">Our ODRL subset</text>
+  <text class="s" x="553" y="210">Permissions, prohibitions,</text>
+  <text class="s" x="553" y="240">five actions: a reasonable</text>
+  <text class="s" x="553" y="270">profile for applications?</text>
+  <rect class="box" x="1006" y="30" width="454" height="340" rx="20"/>
+  <circle class="nav" cx="1066" cy="90" r="30"/><text class="c b y" x="1066" y="90">3</text>
+  <text class="b" x="1036" y="160">PROV-O as the outbox</text>
+  <text class="s" x="1036" y="210">One activity per commit,</text>
+  <text class="s" x="1036" y="240">published as events: would</text>
+  <text class="s" x="1036" y="270">you model it differently?</text>
+</svg>
+```
+
+::: banner
+**github.com/meaningfy-ws/rdf-persistence**
+:::

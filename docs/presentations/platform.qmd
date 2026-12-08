@@ -1,0 +1,89 @@
+---
+pagetitle: "RDF Persistence: the platform"
+date: 2026-12-08
+---
+
+## {.cover data-state="cover" background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+![](assets/meaningfy-logo-navy.svg){.logo-pill}
+
+:::: {.cover-grid}
+::: {}
+[RDF Persistence · the platform]{.eyebrow}
+
+[Describe the domain once. Get a [safe, data-centric backend.]{.hl} Let agents build the app.]{.cover-title}
+
+[A toolkit for model-driven RDF applications: a library, a code generator and a service kit. One story, told from four points of view.]{.lede}
+
+[Four points of view]{.eyebrow}
+
+::: pills
+[The developer]{.pill} [The modeller]{.pill} [The ontologist]{.pill} [The operator]{.pill}
+:::
+:::
+
+::: panel
+[A library app *Example*]{.panel-head}
+
+[The model · you write]{.band}
+
+[[]{.icon-book-open} Book: a `bibo:Book`, saved as one unit]{.row .soft}
+
+[[]{.icon-user-check} Librarian: may read, modify, delete]{.row .soft}
+
+[You get · generated]{.band .grey}
+
+[[]{.icon-server} `POST /libraries/{tenant}/books`]{.row}
+
+[[]{.icon-braces} TypeScript types for the React app]{.row}
+
+[[]{.icon-shield-check} A shape check on every write]{.row}
+:::
+::::
+
+{{< include _shared/story.qmd >}}
+
+## [Four points of view]{.eyebrow} The same platform, seen by the four people who use it
+
+::: notes
+The first part was the story everyone needs. The rest of the deck takes the same platform, and the same book 42, from four sides. Skip to the one you care about; each section opens with the map, its own parts highlighted.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Four viewpoints on one platform">
+  <rect class="yel" x="560" y="170" width="380" height="130" rx="65"/>
+  <text class="c l" x="750" y="222">One platform</text><text class="c s" x="750" y="262">and book 42</text>
+  <path class="ln" d="M560,200 C480,200 470,110 420,110"/>
+  <path class="ln" d="M940,200 C1020,200 1030,110 1080,110"/>
+  <path class="ln" d="M560,270 C480,270 470,360 420,360"/>
+  <path class="ln" d="M940,270 C1020,270 1030,360 1080,360"/>
+  <rect class="nav" x="20" y="40" width="400" height="140" rx="18"/>
+  <text class="b w" x="48" y="82">The developer</text>
+  <text class="s y" x="48" y="122">builds the app on the API:</text><text class="s y" x="48" y="152">saves, tenants, access, events</text>
+  <rect class="nav" x="1080" y="40" width="400" height="140" rx="18"/>
+  <text class="b w" x="1108" y="82">The modeller</text>
+  <text class="s y" x="1108" y="122">writes the schema, in LinkML</text><text class="s y" x="1108" y="152">or drawn in EA</text>
+  <rect class="nav" x="20" y="290" width="400" height="140" rx="18"/>
+  <text class="b w" x="48" y="332">The ontologist</text>
+  <text class="s y" x="48" y="372">reads the graphs: IRIs, datasets,</text><text class="s y" x="48" y="402">W3C standards</text>
+  <rect class="nav" x="1080" y="290" width="400" height="140" rx="18"/>
+  <text class="b w" x="1108" y="332">The operator</text>
+  <text class="s y" x="1108" y="372">runs it: migrations, backups,</text><text class="s y" x="1108" y="402">tests, tracing</text>
+</svg>
+```
+
+{{< include _shared/developer.qmd >}}
+
+{{< include _shared/modeller.qmd >}}
+
+{{< include _shared/ontologist.qmd >}}
+
+{{< include _shared/operator.qmd >}}
+
+# Questions {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+{{< include _shared/questions-linkml.qmd >}}
+
+{{< include _shared/questions-ontology.qmd >}}
+
+{{< include _shared/next.qmd >}}

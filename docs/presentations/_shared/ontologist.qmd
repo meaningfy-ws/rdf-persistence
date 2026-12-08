@@ -1,0 +1,530 @@
+# The ontologist's view {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Ontologist · the map]{.eyebrow} Everything an ontologist can query is a named graph
+
+::: notes
+The same map as before, with the parts that are RDF in the store left bright. Book 42 is one named graph; its state and its assignees are statements on its root. The access record that makes Clara a reviewer of book 42 is a graph in the system database. A comment is a graph of its own that points at the book, and the history is the tenant's provenance graph. What stays faded is configuration read at start-up (the workflow and the roles), or never stored at all (the events on the wire and the tracing spans). The next slides go one level deeper into each graph.
+:::
+
+::: {.focus .f-rdf}
+{{< include _shared/map.qmd >}}
+:::
+
+## [Ontologist · the store]{.eyebrow} RDF is the application's own database, in your terms
+
+::: notes
+The data lives in the triple store: the service reads and writes it there, and only file bytes go to an object store beside it. The session is the one place that writes SPARQL, and every create, replace and delete is one SPARQL Update request. The model names existing terms with class_uri and slot_uri, and the stored triples use them directly: the toy library's Book is bibo:Book, its authors are schema:author, and the label every described record has is skos:prefLabel. A check refuses a model whose classes and slots lack IRIs, titles or descriptions.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="A web app, the API and the middleware write the model's own terms into the triple store">
+  <rect class="out" x="40" y="30" width="305" height="110" rx="16"/>
+  <text class="c b" x="192" y="70">Web app or script</text><text class="c s m" x="192" y="106">any client</text>
+  <path class="ln" d="M345,85 H395"/><polygon class="head" points="411,85 395,76 395,94"/>
+  <rect class="nav" x="411" y="30" width="305" height="110" rx="16"/>
+  <text class="c b w" x="563" y="70">HTTP API</text><text class="c s y" x="563" y="106">JSON or RDF</text>
+  <path class="ln" d="M716,85 H766"/><polygon class="head" points="782,85 766,76 766,94"/>
+  <rect class="nav" x="782" y="30" width="305" height="110" rx="16"/>
+  <text class="c b w" x="934" y="70">Middleware</text><text class="c s y" x="934" y="106">checks every write</text>
+  <path class="ln" d="M1087,85 H1137"/><polygon class="head" points="1153,85 1137,76 1137,94"/>
+  <rect class="yel" x="1153" y="30" width="305" height="110" rx="16"/>
+  <text class="c b" x="1305" y="70">Triple store</text><text class="c s" x="1305" y="106">SPARQL 1.1 Update</text>
+
+  <rect class="hlb" x="40" y="200" width="640" height="250" rx="18"/>
+  <text class="xs m" x="70" y="232">THE MODEL · YOU WRITE IT IN LINKML</text>
+  <text class="mono" x="70" y="276">Book:</text>
+  <text class="mono" x="110" y="310">class_uri: bibo:Book</text>
+  <text class="mono" x="70" y="344">authors:</text>
+  <text class="mono" x="110" y="378">slot_uri: schema:author</text>
+  <text class="mono" x="70" y="412">label:  slot_uri: skos:prefLabel</text>
+  <path class="ln" d="M680,325 H794"/><polygon class="head" points="810,325 794,316 794,334"/>
+  <text class="c s m" x="745" y="300">stored</text><text class="c s m" x="745" y="352">as is</text>
+  <rect class="graph" x="820" y="200" width="640" height="250" rx="18"/>
+  <text class="xs m" x="850" y="232">THE STORE HOLDS · THE GRAPH OF BOOK 42</text>
+  <text class="mono" x="850" y="290">&lt;…/books/42&gt;</text>
+  <text class="mono" x="890" y="324">a bibo:Book ;</text>
+  <text class="mono" x="890" y="358">skos:prefLabel "…" ;</text>
+  <text class="mono" x="890" y="392">schema:author "…" .</text>
+  <path class="ln dash" d="M1305,140 V184"/><polygon class="head" points="1305,200 1296,184 1314,184"/>
+</svg>
+```
+
+::: banner
+**No export step:** the RDF is the live data, written by SPARQL Update.
+:::
+
+## [Ontologist · the standards]{.eyebrow} Each concern rests on a standard
+
+::: notes
+Store access, units of change, validation, JSON, access, history, comments and labels: each one rests on a W3C standard or a well-known vocabulary. The store port is SPARQL 1.1 query and update plus the Graph Store Protocol; a whole tenant moves as N-Quads. The SHACL shapes are generated and closed, so an unknown field is refused, and they carry the hints to draw forms. JSON clients get a generated JSON-LD context and frames. Access is a minimal subset of ODRL 2.2, history is PROV-O, comments are Web Annotations. A stored file keeps its own predicates; the reference states its DCAT and LDP equivalents, and nothing is stored differently.
+:::
+
+[In yellow, the standards the next slides open up.]{.lede}
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 460" role="img" aria-label="Ten concerns, each mapped to the standard that carries it">
+  <g>
+    <rect class="box" x="40" y="20" width="250" height="70" rx="12"/><text class="c b" x="165" y="55">Store access</text>
+    <rect class="box" x="40" y="106" width="250" height="70" rx="12"/><text class="c b" x="165" y="141">Unit of change</text>
+    <rect class="box" x="40" y="192" width="250" height="70" rx="12"/><text class="c b" x="165" y="227">Validation</text>
+    <rect class="box" x="40" y="278" width="250" height="70" rx="12"/><text class="c b" x="165" y="313">JSON for clients</text>
+    <rect class="box" x="40" y="364" width="250" height="70" rx="12"/><text class="c b" x="165" y="399">Access</text>
+    <rect class="box" x="780" y="20" width="250" height="70" rx="12"/><text class="c b" x="905" y="55">History</text>
+    <rect class="box" x="780" y="106" width="250" height="70" rx="12"/><text class="c b" x="905" y="141">Comments</text>
+    <rect class="box" x="780" y="192" width="250" height="70" rx="12"/><text class="c b" x="905" y="227">Labels, tracking</text>
+    <rect class="box" x="780" y="278" width="250" height="70" rx="12"/><text class="c b" x="905" y="313">Collections, status</text>
+    <rect class="box" x="780" y="364" width="250" height="70" rx="12"/><text class="c b" x="905" y="399">Files</text>
+  </g>
+  <g>
+    <path class="ln" d="M290,55 H314"/><polygon class="head" points="330,55 314,46 314,64"/>
+    <path class="ln" d="M290,141 H314"/><polygon class="head" points="330,141 314,132 314,150"/>
+    <path class="ln" d="M290,227 H314"/><polygon class="head" points="330,227 314,218 314,236"/>
+    <path class="ln" d="M290,313 H314"/><polygon class="head" points="330,313 314,304 314,322"/>
+    <path class="ln" d="M290,399 H314"/><polygon class="head" points="330,399 314,390 314,408"/>
+    <path class="ln" d="M1030,55 H1054"/><polygon class="head" points="1070,55 1054,46 1054,64"/>
+    <path class="ln" d="M1030,141 H1054"/><polygon class="head" points="1070,141 1054,132 1054,150"/>
+    <path class="ln" d="M1030,227 H1054"/><polygon class="head" points="1070,227 1054,218 1054,236"/>
+    <path class="ln" d="M1030,313 H1054"/><polygon class="head" points="1070,313 1054,304 1054,322"/>
+    <path class="ln lm dash" d="M1030,399 H1054"/><polygon class="head lm" points="1070,399 1054,390 1054,408"/>
+  </g>
+  <g>
+    <rect class="nav" x="330" y="20" width="400" height="70" rx="12"/><text class="c b w" x="530" y="55">SPARQL 1.1 · Graph Store</text>
+    <rect class="nav" x="330" y="106" width="400" height="70" rx="12"/><text class="c b w" x="530" y="141">Named graphs · N-Quads, TriG</text>
+    <rect class="nav" x="330" y="192" width="400" height="70" rx="12"/><text class="c b w" x="530" y="227">SHACL, closed shapes</text>
+    <rect class="nav" x="330" y="278" width="400" height="70" rx="12"/><text class="c b w" x="530" y="313">JSON-LD context and frames</text>
+    <rect class="yel" x="330" y="364" width="400" height="70" rx="12"/><text class="c b" x="530" y="399">ODRL 2.2, a minimal subset</text>
+    <rect class="yel" x="1070" y="20" width="390" height="70" rx="12"/><text class="c b" x="1265" y="55">PROV-O</text>
+    <rect class="yel" x="1070" y="106" width="390" height="70" rx="12"/><text class="c b" x="1265" y="141">Web Annotation</text>
+    <rect class="nav" x="1070" y="192" width="390" height="70" rx="12"/><text class="c b w" x="1265" y="227">SKOS · DCTerms</text>
+    <rect class="nav" x="1070" y="278" width="390" height="70" rx="12"/><text class="c b w" x="1265" y="313">DCMI types · ADMS</text>
+    <rect class="out" x="1070" y="364" width="390" height="70" rx="12"/><text class="c b" x="1265" y="399">DCAT, LDP: stated mappings</text>
+  </g>
+</svg>
+```
+
+{{< include _shared/aggregate.qmd >}}
+
+## [Ontologist · identifiers]{.eyebrow} Every node gets a stable IRI from one policy
+
+::: notes
+The middleware mints every IRI on create, from one policy per deployment: a template per kind of IRI and the rule for each id. By default a tenant is base, tenant segment, tenant id; a record sits under its tenant and its path; its named graph, its owned parts and the RDF files loaded for it sit under the record. A part with no identity of its own is a blank node, skolemised on write under the well-known genid path, so it too has a stable IRI. A deployment may set its own templates and id lengths, but only before the first tenant: start-up records the effective policy in the system database and refuses to serve under a changed one. A restored tenant is a copy with a new id, and its IRIs are rewritten to the new one.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 580" role="img" aria-label="The IRIs of a tenant, book 42, its graph, parts, loaded files and skolemised blank nodes">
+  <rect class="nav" x="40" y="20" width="740" height="80" rx="14"/>
+  <text class="b w" x="66" y="60">Tenant</text><text class="mono y" x="250" y="60">{base}libraries/{tenant id}</text>
+  <path class="ln" d="M90,100 V160 H104"/><polygon class="head" points="120,160 104,151 104,169"/>
+  <rect class="yel" x="120" y="120" width="660" height="80" rx="14"/>
+  <text class="b" x="146" y="160">Book 42, the root</text><text class="mono" x="400" y="160">{tenant}/books/{id}</text>
+  <path class="ln" d="M170,200 V514"/>
+  <g>
+    <path class="ln" d="M170,264 H194"/><polygon class="head" points="210,264 194,255 194,273"/>
+    <path class="ln" d="M170,344 H194"/><polygon class="head" points="210,344 194,335 194,353"/>
+    <path class="ln" d="M170,424 H194"/><polygon class="head" points="210,424 194,415 194,433"/>
+    <path class="ln" d="M170,514 H194"/><polygon class="head" points="210,514 194,505 194,523"/>
+  </g>
+  <rect class="graph" x="210" y="232" width="570" height="64" rx="12"/>
+  <text class="s b" x="234" y="264">its named graph</text><text class="mono" x="440" y="264">{root}/graph</text>
+  <rect class="box" x="210" y="312" width="570" height="64" rx="12"/>
+  <text class="s b" x="234" y="344">an owned part</text><text class="mono" x="440" y="344">{root}/parts/{id}</text>
+  <rect class="box" x="210" y="392" width="570" height="64" rx="12"/>
+  <text class="s b" x="234" y="424">a loaded RDF file</text><text class="mono" x="440" y="424">{root}/content/{id}</text>
+  <rect class="hlb" x="210" y="472" width="570" height="84" rx="12"/>
+  <text class="s b" x="234" y="498">a blank node,</text><text class="s b" x="234" y="528">skolemised</text>
+  <text class="mono" x="380" y="514">{graph}/.well-known/genid/{id}</text>
+
+  <rect class="out" x="840" y="20" width="620" height="536" rx="18"/>
+  <text class="xs m" x="870" y="56">ONE POLICY PER DEPLOYMENT</text>
+  <text class="b" x="870" y="104">Set it before the first tenant</text>
+  <text class="s" x="870" y="140">templates and id lengths are settings;</text>
+  <text class="s" x="870" y="170">ids are UUIDs by default</text>
+  <text class="b" x="870" y="232">Recorded at the first start</text>
+  <text class="s" x="870" y="268">in a graph of the system database</text>
+  <text class="b" x="870" y="330">A changed policy is refused</text>
+  <text class="s" x="870" y="366">the service will not start: stored IRIs</text>
+  <text class="s" x="870" y="396">would no longer match</text>
+  <text class="b" x="870" y="458">A restore is a copy</text>
+  <text class="s" x="870" y="494">a new tenant id, and every IRI</text>
+  <text class="s" x="870" y="524">that holds the old one rewritten</text>
+</svg>
+```
+
+## [Ontologist · the datasets]{.eyebrow} One dataset per tenant, and a system database beside it
+
+::: notes
+Each tenant gets its own dataset and its own file bucket, with the same name, so isolation is physical: no query is rewritten per tenant. The system database holds one access record per tenant, which names the tenant's dataset, and the deployment's IRI policy. Inside the tenant's dataset: the meta graph holds the tenant root; the registry says which graph belongs to which record; the provenance graph holds one activity per commit. Each record, each comment and each prefix declaration is a graph of its own, and an RDF file loaded for a record is a graph beside it. Only the middleware writes the access records, the registry, the version stamps and the tracking statements; a request body that sends them has them dropped or refused. Data that belongs to no tenant goes to an application database with the same layout. Every database also carries a stamp of the schema version its data follows.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 590" role="img" aria-label="The system database, one tenant database with its named graphs, and the tenant's bucket">
+  <rect class="box" x="40" y="20" width="380" height="390" rx="18"/>
+  <text class="xs m" x="62" y="48">SYSTEM DATABASE</text>
+  <rect class="graph" x="62" y="70" width="336" height="170" rx="14"/>
+  <text class="mono" x="84" y="100">T/access/graph</text>
+  <text class="b" x="84" y="138">Access record of T</text>
+  <text class="s" x="84" y="172">state, ODRL grants,</text>
+  <text class="s" x="84" y="202">the name of its dataset</text>
+  <rect class="graph" x="62" y="260" width="336" height="126" rx="14"/>
+  <text class="mono" x="84" y="290">toolkit/iri-policy</text>
+  <text class="b" x="84" y="328">The IRI policy</text>
+  <text class="s" x="84" y="360">recorded at the first start</text>
+  <rect class="box" x="40" y="430" width="380" height="140" rx="18"/>
+  <text class="xs m" x="62" y="458">APPLICATION DATABASE</text>
+  <text class="s" x="62" y="496">data of no tenant,</text>
+  <text class="s" x="62" y="526">the same layout, no bucket</text>
+  <path class="ln" d="M398,155 H464"/><polygon class="head" points="480,155 464,146 464,164"/>
+  <text class="c xs m" x="440" y="132">NAMES</text>
+
+  <rect class="box" x="480" y="20" width="700" height="550" rx="18"/>
+  <text class="xs m" x="502" y="48">TENANT DATASET · ONE PER TENANT</text>
+  <rect class="graph" x="502" y="70" width="320" height="110" rx="14"/>
+  <text class="mono" x="524" y="100">T/meta</text><text class="s" x="524" y="140">the tenant root</text>
+  <rect class="hlb" x="502" y="200" width="320" height="140" rx="14"/>
+  <rect class="graph" x="502" y="200" width="320" height="140" rx="14"/>
+  <text class="mono" x="524" y="230">T/registry</text>
+  <text class="b" x="524" y="270">Who owns which graph</text>
+  <text class="s" x="524" y="306">record → its graphs</text>
+  <rect class="graph" x="502" y="360" width="320" height="190" rx="14"/>
+  <text class="mono" x="524" y="390">T/provenance</text>
+  <text class="b" x="524" y="430">History, PROV-O</text>
+  <text class="s" x="524" y="466">one activity per commit;</text>
+  <text class="s" x="524" y="496">the outbox for events</text>
+
+  <rect class="yel" x="842" y="70" width="316" height="190" rx="14"/>
+  <rect class="graph" x="842" y="70" width="316" height="190" rx="14"/>
+  <text class="mono" x="864" y="100">B/graph</text>
+  <text class="b" x="864" y="140">Book 42</text>
+  <text class="s" x="864" y="176">its parts, its state,</text>
+  <text class="s" x="864" y="206">version and tracking</text>
+  <rect class="graph" x="842" y="280" width="316" height="130" rx="14"/>
+  <text class="mono" x="864" y="310">C/graph</text>
+  <text class="s" x="864" y="348">a comment, or one</text>
+  <text class="s" x="864" y="378">prefix declaration</text>
+  <rect class="graph" x="842" y="430" width="316" height="120" rx="14"/>
+  <text class="mono" x="864" y="460">B/content/{id}</text>
+  <text class="s" x="864" y="500">a loaded RDF file</text>
+
+  <path class="ln" d="M1158,165 H1224"/><polygon class="head" points="1240,165 1224,156 1224,174"/>
+  <text class="c xs m" x="1199" y="142">FILE KEY</text>
+  <rect class="out" x="1240" y="70" width="220" height="190" rx="18"/>
+  <text class="xs m" x="1262" y="100">BUCKET</text>
+  <text class="b" x="1262" y="140">File bytes</text>
+  <text class="s" x="1262" y="176">same name as</text>
+  <text class="s" x="1262" y="206">the dataset</text>
+</svg>
+```
+
+{{< include _shared/commit.qmd >}}
+
+## [Ontologist · inside a save]{.eyebrow} One guarded SPARQL Update, then one ASK
+
+::: notes
+On the portable path one SPARQL Update request is the only atomic unit, so a commit is one request of joined operations. The first checks every version stamp at once and writes a marker into the registry only if all hold; every later operation matches only while the marker is there, so a refused save changes nothing whatever the order. The activity goes into the provenance graph in the same request, so a refused commit records nothing. The last operation deletes the marker; it never outlives the request. Fuseki answers 204 whether the guard matched or not, so one ASK afterwards tells which happened.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="One update request of four operations, then an ASK that tells whether it applied">
+  <rect class="out" x="40" y="190" width="250" height="150" rx="16"/>
+  <text class="b" x="64" y="230">Ana saves</text><text class="b" x="64" y="262">book 42</text>
+  <text class="s m" x="64" y="304">read at version 7</text>
+  <path class="ln" d="M290,265 H314"/><polygon class="head" points="330,265 314,256 314,274"/>
+
+  <rect class="graph" x="330" y="20" width="750" height="520" rx="22"/>
+  <text class="xs m" x="356" y="46">ONE UPDATE REQUEST</text>
+  <rect class="yel" x="356" y="66" width="698" height="104" rx="14"/>
+  <circle class="nav" cx="404" cy="118" r="24"/><text class="c b y" x="404" y="118">1</text>
+  <text class="b" x="450" y="100">Guard</text>
+  <text class="s" x="450" y="138">book 42 still at version 7? then write a marker</text>
+  <rect class="box" x="356" y="186" width="698" height="104" rx="14"/>
+  <circle class="nav" cx="404" cy="238" r="24"/><text class="c b y" x="404" y="238">2</text>
+  <text class="b" x="450" y="220">Changes</text>
+  <text class="s" x="450" y="258">the book's new graph; each needs the marker</text>
+  <rect class="hlb" x="356" y="306" width="698" height="104" rx="14"/>
+  <circle class="nav" cx="404" cy="358" r="24"/><text class="c b y" x="404" y="358">3</text>
+  <text class="b" x="450" y="340">History</text>
+  <text class="s" x="450" y="378">one PROV-O activity; it needs the marker too</text>
+  <rect class="box" x="356" y="426" width="698" height="94" rx="14"/>
+  <circle class="nav" cx="404" cy="473" r="24"/><text class="c b y" x="404" y="473">4</text>
+  <text class="b" x="450" y="456">Release</text>
+  <text class="s" x="450" y="492">delete the marker</text>
+
+  <path class="ln" d="M1080,265 H1114"/><polygon class="head" points="1130,265 1114,256 1114,274"/>
+  <rect class="nav" x="1130" y="190" width="330" height="150" rx="16"/>
+  <text class="b w" x="1154" y="230">ASK</text>
+  <text class="s y" x="1154" y="270">book 42 at its</text><text class="s y" x="1154" y="300">new version?</text>
+  <path class="ln" d="M1295,340 V374"/><polygon class="head" points="1295,390 1286,374 1304,374"/>
+  <rect class="yel" x="1130" y="390" width="330" height="64" rx="32"/><text class="c s b" x="1295" y="422">yes: saved, version 8</text>
+  <rect class="hlb" x="1130" y="470" width="330" height="64" rx="32"/><text class="c s" x="1295" y="502">no: nothing was written</text>
+</svg>
+```
+
+::: banner
+**If a check fails,** nothing changes and nothing is recorded.
+:::
+
+## [Ontologist · loading files]{.eyebrow} An RDF file is loaded into a graph its record owns
+
+::: notes
+Existing data comes in as files: Turtle, RDF/XML, N-Triples or JSON-LD. The file is parsed first; one that does not parse is refused whole and nothing is written. The middleware writes a load marker into the registry, then puts the triples into a graph of their own under the record with one Graph Store PUT. The graph belongs to book 42 only once a commit of the book names it; a graph owned by another record is refused. A load that no commit claims is an orphan, and the sweep removes it after the grace period, one hour by default. Whole tenants move the same way, as N-Quads: a dump, restored as a new tenant.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="The life of a loaded graph: parsed, pending, owned, and swept when no save claims it">
+  <rect class="out" x="40" y="60" width="250" height="150" rx="16"/>
+  <text class="b" x="64" y="100">An RDF file</text>
+  <text class="s m" x="64" y="140">Turtle, RDF/XML,</text><text class="s m" x="64" y="170">N-Triples, JSON-LD</text>
+  <path class="ln" d="M290,135 H324"/><polygon class="head" points="340,135 324,126 324,144"/>
+  <rect class="box" x="340" y="60" width="220" height="150" rx="16"/>
+  <text class="c b" x="450" y="118">Parse</text><text class="c s m" x="450" y="156">before any write</text>
+  <path class="ln" d="M560,135 H594"/><polygon class="head" points="610,135 594,126 594,144"/>
+  <rect class="hlb" x="610" y="40" width="340" height="190" rx="16"/>
+  <rect class="graph" x="610" y="40" width="340" height="190" rx="16"/>
+  <text class="xs m" x="634" y="68">PENDING</text>
+  <text class="b" x="634" y="106">A graph of its own</text>
+  <text class="mono" x="634" y="146">{root}/content/{id}</text>
+  <text class="s" x="634" y="190">a load marker, then a PUT</text>
+  <path class="ln" d="M950,135 H1044"/><polygon class="head" points="1060,135 1044,126 1044,144"/>
+  <text class="c s m" x="1002" y="104">a save</text><text class="c s m" x="1002" y="166">names it</text>
+  <rect class="yel" x="1060" y="40" width="400" height="190" rx="16"/>
+  <text class="xs" x="1084" y="68">OWNED</text>
+  <text class="b" x="1084" y="106">Book 42 owns it</text>
+  <text class="s" x="1084" y="146">a registry entry; another</text>
+  <text class="s" x="1084" y="176">record's graph is refused</text>
+
+  <path class="ln lm dash" d="M450,210 V314"/><polygon class="head lm" points="450,330 441,314 459,314"/>
+  <rect class="zone" x="330" y="330" width="240" height="110" rx="16"/>
+  <text class="c b" x="450" y="368">Invalid</text><text class="c s m" x="450" y="404">refused whole</text>
+  <path class="ln lm dash" d="M780,230 V314"/><polygon class="head lm" points="780,330 771,314 789,314"/>
+  <rect class="zone" x="630" y="330" width="300" height="110" rx="16"/>
+  <text class="c b" x="780" y="368">Never claimed</text><text class="c s m" x="780" y="404">swept after an hour</text>
+  <path class="ln lm dash" d="M1260,230 V314"/><polygon class="head lm" points="1260,330 1251,314 1269,314"/>
+  <rect class="zone" x="1060" y="330" width="400" height="110" rx="16"/>
+  <text class="c b" x="1260" y="368">Book removed, or dropped</text><text class="c s m" x="1260" y="404">the graph is emptied</text>
+</svg>
+```
+
+## [Ontologist · representations]{.eyebrow} One record in seven representations, chosen by Accept
+
+::: notes
+The client picks the form with the HTTP Accept header. Plain JSON, the default, serves the React app; JSON and JSON-LD are shaped by the generated frames. The five RDF syntaxes serve linked-data tools, and two of them, N-Quads and TriG, keep the record's named graph, so a reader gets the triples with the graph they came from. A listing stays JSON or JSON-LD, because a page carries its total and paging, which no RDF syntax holds: an RDF type there answers 406. The version stamp travels as the ETag header.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="A GET of book 42 answers in seven media types, in three groups">
+  <rect class="nav" x="40" y="190" width="320" height="150" rx="18"/>
+  <text class="b w" x="66" y="234">GET …/books/42</text>
+  <text class="s y" x="66" y="276">with an Accept header;</text>
+  <text class="s y" x="66" y="306">the version as ETag</text>
+  <path class="ln" d="M360,265 C410,265 400,100 454,100"/><polygon class="head" points="470,100 454,91 454,109"/>
+  <path class="ln" d="M360,265 H454"/><polygon class="head" points="470,265 454,256 454,274"/>
+  <path class="ln" d="M360,265 C410,265 400,430 454,430"/><polygon class="head" points="470,430 454,421 454,439"/>
+
+  <rect class="box" x="470" y="30" width="990" height="140" rx="18"/>
+  <text class="xs m" x="500" y="62">SHAPED BY THE GENERATED FRAMES</text>
+  <rect class="out" x="500" y="86" width="260" height="60" rx="30"/><text class="c s b" x="630" y="116">JSON · the default</text>
+  <rect class="out" x="780" y="86" width="260" height="60" rx="30"/><text class="c s b" x="910" y="116">JSON-LD</text>
+
+  <rect class="hlb" x="470" y="195" width="990" height="140" rx="18"/>
+  <text class="xs m" x="500" y="227">THE TRIPLES</text>
+  <rect class="out" x="500" y="251" width="260" height="60" rx="30"/><text class="c s b" x="630" y="281">Turtle</text>
+  <rect class="out" x="780" y="251" width="260" height="60" rx="30"/><text class="c s b" x="910" y="281">N-Triples</text>
+  <rect class="out" x="1060" y="251" width="260" height="60" rx="30"/><text class="c s b" x="1190" y="281">RDF/XML</text>
+
+  <rect class="yel" x="470" y="360" width="990" height="140" rx="18"/>
+  <text class="xs" x="500" y="392">THE TRIPLES AND THEIR NAMED GRAPH</text>
+  <rect class="out" x="500" y="416" width="260" height="60" rx="30"/><text class="c s b" x="630" y="446">N-Quads</text>
+  <rect class="out" x="780" y="416" width="260" height="60" rx="30"/><text class="c s b" x="910" y="446">TriG</text>
+
+  <text class="s m" x="470" y="535">A listing stays JSON or JSON-LD: an RDF type there answers 406.</text>
+</svg>
+```
+
+## [Ontologist · access]{.eyebrow} Access rules are ODRL, stored as RDF, checked in one order
+
+::: notes
+Each tenant has one access record, a policy in a minimal subset of ODRL 2.2, kept in the system database. A grant is an odrl:Permission: an assignee may act on a target, the whole tenant or one record's graph, by a role or by one direct action. A prohibition is an odrl:Prohibition. The actions are read, modify, delete and annotate from ODRL, plus administer of our own. The roles and what each permits are configuration from the schema; the grants are data. Left out of the subset: duties, offers, agreements, constraints and assigners. The check runs in this order. What you may not see does not exist for you, so it answers not found; what you may see but not do answers forbidden. Denial wins, and everything not permitted is denied. The example is illustrative.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="The access record of a tenant as ODRL in Turtle, and the order of the check">
+  <rect class="graph" x="40" y="20" width="700" height="520" rx="18"/>
+  <text class="xs m" x="66" y="48">THE ACCESS RECORD · SYSTEM DATABASE · ILLUSTRATIVE</text>
+  <text class="mono" x="66" y="96">&lt;T/access&gt; a rp:TenantAccess ;</text>
+  <text class="mono m" x="88" y="128"># an ODRL policy (odrl:Set)</text>
+  <text class="mono" x="88" y="170">rp:grant [ a odrl:Permission ;</text>
+  <text class="mono" x="132" y="202">odrl:assignee &lt;Clara&gt; ;</text>
+  <text class="mono" x="132" y="234">odrl:target &lt;…/books/42/graph&gt; ;</text>
+  <text class="mono" x="132" y="266">rp:role "reviewer" ] ;</text>
+  <text class="mono" x="88" y="308">rp:prohibition [ a odrl:Prohibition ;</text>
+  <text class="mono" x="132" y="340">odrl:assignee &lt;Ben&gt; ;</text>
+  <text class="mono" x="132" y="372">odrl:target &lt;T&gt; ;</text>
+  <text class="mono" x="132" y="404">odrl:action odrl:delete ] .</text>
+  <text class="xs m" x="66" y="456">ACTIONS</text>
+  <rect class="out" x="66" y="474" width="100" height="44" rx="22"/><text class="c s" x="116" y="496">read</text>
+  <rect class="out" x="176" y="474" width="110" height="44" rx="22"/><text class="c s" x="231" y="496">modify</text>
+  <rect class="out" x="296" y="474" width="100" height="44" rx="22"/><text class="c s" x="346" y="496">delete</text>
+  <rect class="out" x="406" y="474" width="124" height="44" rx="22"/><text class="c s" x="468" y="496">annotate</text>
+  <rect class="hlb" x="540" y="474" width="176" height="44" rx="22"/><text class="c s" x="628" y="496">rp:administer</text>
+
+  <text class="xs m" x="800" y="48">THE CHECK, IN THIS ORDER</text>
+  <g>
+    <rect class="box" x="800" y="70" width="500" height="66" rx="12"/><text class="s" x="824" y="103">1  Target in the tenant?</text>
+    <rect class="box" x="800" y="148" width="500" height="66" rx="12"/><text class="s" x="824" y="181">2  Tenant active?</text>
+    <rect class="hlb" x="800" y="226" width="500" height="66" rx="12"/><text class="s" x="824" y="259">3  A prohibition applies?</text>
+    <rect class="box" x="800" y="304" width="500" height="66" rx="12"/><text class="s" x="824" y="337">4  Anything permitted at all?</text>
+    <rect class="hlb" x="800" y="382" width="500" height="66" rx="12"/><text class="s" x="824" y="415">5  This action permitted?</text>
+  </g>
+  <g>
+    <rect class="out" x="1320" y="78" width="140" height="50" rx="25"/><text class="c s" x="1390" y="103">no: 404</text>
+    <rect class="out" x="1320" y="156" width="140" height="50" rx="25"/><text class="c s" x="1390" y="181">no: 404</text>
+    <rect class="nav" x="1320" y="234" width="140" height="50" rx="25"/><text class="c s w" x="1390" y="259">yes: 403</text>
+    <rect class="out" x="1320" y="312" width="140" height="50" rx="25"/><text class="c s" x="1390" y="337">no: 404</text>
+    <rect class="nav" x="1320" y="390" width="140" height="50" rx="25"/><text class="c s w" x="1390" y="415">no: 403</text>
+  </g>
+  <rect class="yel" x="800" y="470" width="660" height="66" rx="33"/><text class="c b" x="1130" y="503">All passed: the request runs</text>
+</svg>
+```
+
+::: {.banner .light}
+**Denial wins,** and a hidden record answers like a missing one.
+:::
+
+## [Ontologist · history]{.eyebrow} History is PROV-O, kept as data; tracing is never stored
+
+::: notes
+Every commit writes one PROV activity into the tenant's provenance graph, in the same request: who, when, and for each record the version it generated or invalidated, never the content. Transitions, assignments and comment posts are activities too, so book 42's whole review is there: created by Ana, submitted by Ana, Clara assigned, Ben's comment, accepted by Clara. A delete leaves the history where it is. The same graph is the outbox: the relay reads it and publishes each activity to observers in the service, to other deployments over Redis and to browsers as server-sent events, so what is published is what was recorded. Lineage is data in the store. Tracing is not: the OpenTelemetry spans the toolkit starts around its steps go to the exporter the application configures, and are never stored.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 580" role="img" aria-label="Five PROV activities of book 42 generating its versions, the provenance graph as outbox, and tracing outside the store">
+  <rect class="graph" x="40" y="20" width="940" height="540" rx="20"/>
+  <text class="xs m" x="64" y="48">THE PROVENANCE GRAPH OF THE TENANT</text>
+  <g>
+    <rect class="hlb" x="64" y="76" width="160" height="50" rx="25"/><text class="c s" x="144" y="101">book 42 · v1</text>
+    <rect class="hlb" x="246" y="76" width="160" height="50" rx="25"/><text class="c s" x="326" y="101">v2 · in review</text>
+    <rect class="hlb" x="428" y="76" width="160" height="50" rx="25"/><text class="c s" x="508" y="101">v3 · Clara</text>
+    <rect class="out" x="610" y="76" width="160" height="50" rx="12"/><text class="c s" x="690" y="101">comment · v1</text>
+    <rect class="yel" x="792" y="76" width="160" height="50" rx="25"/><text class="c s b" x="872" y="101">v4 · accepted</text>
+  </g>
+  <g>
+    <path class="ln ly" d="M144,206 V142"/><polygon class="head ly" points="144,126 135,142 153,142"/>
+    <path class="ln ly" d="M326,206 V142"/><polygon class="head ly" points="326,126 317,142 335,142"/>
+    <path class="ln ly" d="M508,206 V142"/><polygon class="head ly" points="508,126 499,142 517,142"/>
+    <path class="ln ly" d="M690,206 V142"/><polygon class="head ly" points="690,126 681,142 699,142"/>
+    <path class="ln ly" d="M872,206 V142"/><polygon class="head ly" points="872,126 863,142 881,142"/>
+    <path class="ln lm dash" d="M290,206 L196,134"/>
+    <path class="ln lm dash" d="M472,206 L378,134"/>
+    <path class="ln lm dash" d="M836,206 L560,134"/>
+  </g>
+  <g>
+    <rect class="nav" x="64" y="206" width="160" height="110" rx="14"/><text class="c s b w" x="144" y="240">Ana creates</text><text class="c xs y" x="144" y="282">RP:ADD</text>
+    <rect class="nav" x="246" y="206" width="160" height="110" rx="14"/><text class="c s b w" x="326" y="240">Ana submits</text><text class="c xs y" x="326" y="282">RP:TRANSITION</text>
+    <rect class="nav" x="428" y="206" width="160" height="110" rx="14"/><text class="c s b w" x="508" y="240">Clara assigned</text><text class="c xs y" x="508" y="282">RP:ASSIGNMENT</text>
+    <rect class="nav" x="610" y="206" width="160" height="110" rx="14"/><text class="c s b w" x="690" y="240">Ben comments</text><text class="c xs y" x="690" y="282">RP:POSTCOMMENT</text>
+    <rect class="nav" x="792" y="206" width="160" height="110" rx="14"/><text class="c s b w" x="872" y="240">Clara accepts</text><text class="c xs y" x="872" y="282">RP:TRANSITION</text>
+  </g>
+  <rect class="box" x="64" y="346" width="888" height="190" rx="14"/>
+  <text class="b" x="88" y="384">Each one is a prov:Activity</text>
+  <text class="s" x="88" y="424">who: prov:wasAssociatedWith · when: its start and end</text>
+  <text class="s" x="88" y="460">yellow: a prov:Generation of a new version</text>
+  <text class="s" x="88" y="496">dashed: a prov:Invalidation of the old one · never the content</text>
+
+  <path class="ln" d="M980,150 H1014"/><polygon class="head" points="1030,150 1014,141 1014,159"/>
+  <rect class="out" x="1030" y="20" width="430" height="260" rx="18"/>
+  <text class="xs m" x="1054" y="48">THE SAME GRAPH IS THE OUTBOX</text>
+  <text class="b" x="1054" y="90">Events</text>
+  <text class="s" x="1054" y="130">observers in the service</text>
+  <text class="s" x="1054" y="166">other deployments, over Redis</text>
+  <text class="s" x="1054" y="202">browsers, as server-sent events</text>
+  <text class="s m" x="1054" y="244">published as recorded</text>
+  <rect class="zone" x="1030" y="310" width="430" height="250" rx="18"/>
+  <text class="xs m" x="1054" y="340">NEVER STORED</text>
+  <text class="b" x="1054" y="382">Tracing</text>
+  <text class="s" x="1054" y="422">OpenTelemetry spans around</text>
+  <text class="s" x="1054" y="452">each step of the toolkit</text>
+  <text class="s" x="1054" y="492">→ the exporter you configure</text>
+  <text class="s m" x="1054" y="530">lineage is data; spans are not</text>
+</svg>
+```
+
+## [Ontologist · comments]{.eyebrow} A comment is a Web Annotation, an aggregate of its own
+
+::: notes
+People discuss a record without editing it. Each comment is an oa:Annotation, stored as a graph of its own, that targets the record it is about; a reply is motivated by replying and also names the comment it answers. A comment may be anchored to one part of its target and to the text it selects there, as a Web Annotation specific resource with a text quote or text position selector. Posting needs the annotate action, which modify does not imply. A comment can be limited to some roles; with no audience, everyone who may read the record sees it. A delete of the book deletes its comments in the same request; the history stays.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="A comment and a reply as Web Annotations that target book 42, the comment anchored to chapter 2">
+  <rect class="graph" x="40" y="20" width="640" height="300" rx="18"/>
+  <text class="xs m" x="64" y="48">THE COMMENT · ITS OWN GRAPH</text>
+  <text class="mono" x="64" y="92">a oa:Annotation ;</text>
+  <text class="mono" x="64" y="126">oa:motivatedBy oa:commenting ;</text>
+  <text class="mono" x="64" y="160">oa:bodyValue "Check chapter 2" ;</text>
+  <text class="mono" x="64" y="194">oa:hasTarget &lt;book 42&gt; ;</text>
+  <rect class="hlb" x="64" y="222" width="592" height="78" rx="12"/>
+  <text class="s b" x="84" y="246">anchor: an oa:SpecificResource</text>
+  <text class="s" x="84" y="278">its source chapter 2, a quote of its label</text>
+
+  <rect class="graph" x="40" y="370" width="640" height="170" rx="18"/>
+  <text class="xs m" x="64" y="398">A REPLY · ITS OWN GRAPH</text>
+  <text class="mono" x="64" y="440">a oa:Annotation ;</text>
+  <text class="mono" x="64" y="474">oa:motivatedBy oa:replying ;</text>
+  <text class="mono" x="64" y="508">rp:repliesTo &lt;the comment&gt; .</text>
+  <path class="ln" d="M360,370 V336"/><polygon class="head" points="360,320 351,336 369,336"/>
+  <text class="s m" x="380" y="346">replies to</text>
+
+  <rect class="graph" x="1000" y="20" width="460" height="400" rx="20"/>
+  <text class="xs m" x="1024" y="48">THE GRAPH OF BOOK 42 · NEVER WRITTEN</text>
+  <rect class="nav" x="1024" y="70" width="412" height="80" rx="14"/><text class="c b w" x="1230" y="110">Book 42 · the root</text>
+  <rect class="box" x="1024" y="200" width="412" height="80" rx="14"/><text class="c s" x="1230" y="240">Chapter 1</text>
+  <rect class="yel" x="1024" y="310" width="412" height="80" rx="14"/><text class="c s b" x="1230" y="350">Chapter 2</text>
+
+  <path class="ln" d="M680,194 C840,194 840,110 984,110"/><polygon class="head" points="1000,110 984,101 984,119"/>
+  <text class="s m" x="760" y="132">oa:hasTarget</text>
+  <path class="ln dash" d="M656,262 C840,262 840,350 1008,350"/><polygon class="head" points="1024,350 1008,341 1008,359"/>
+  <text class="s m" x="690" y="234">oa:hasSource</text>
+  <path class="ln" d="M680,460 C900,460 920,150 984,128"/><polygon class="head" points="1000,122 983,122 989,138"/>
+  <text class="s m" x="760" y="484">oa:hasTarget</text>
+</svg>
+```
+
+::: {.banner .light}
+**The book's graph never changes:** a comment causes no conflict for someone editing it.
+:::
+
+## [Ontologist · reused terms]{.eyebrow} Labels, tracking, collections and status reuse W3C terms
+
+::: notes
+The toolkit's own model reuses SKOS, DCTerms, DCMI types and ADMS. Every described record has a label, skos:prefLabel, and may have a dcterms:description. A record under a workflow holds its state as adms:status, the IRI of a state of its workflow; only a transition changes it. A reference collection is a dctypes:Collection whose members are dcterms:hasPart. The tracking statements sit on the record's named graph, not on the record, and only the middleware writes them: the version stamp, created and creator on the first commit, modified and contributor on later ones.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="Book 42 with its reused W3C terms, a collection that holds it, and the tracking statements on its graph">
+  <rect class="out" x="40" y="110" width="260" height="130" rx="16"/>
+  <text class="b" x="62" y="150">A collection</text>
+  <text class="mono" x="62" y="196">dctypes:Collection</text>
+  <path class="ln" d="M300,175 H484"/><polygon class="head" points="500,175 484,166 484,184"/>
+  <text class="c mono" x="400" y="204">dcterms:hasPart</text>
+  <rect class="yel" x="500" y="120" width="220" height="110" rx="16"/>
+  <text class="c b" x="610" y="175">Book 42</text>
+
+  <path class="ln" d="M720,150 H780 V60 H1064"/><polygon class="head" points="1080,60 1064,51 1064,69"/>
+  <path class="ln" d="M720,175 H1064"/><polygon class="head" points="1080,175 1064,166 1064,184"/>
+  <path class="ln" d="M720,200 H780 V290 H1064"/><polygon class="head" points="1080,290 1064,281 1064,299"/>
+  <text class="mono" x="800" y="38">skos:prefLabel</text>
+  <text class="mono" x="800" y="153">dcterms:description</text>
+  <text class="mono" x="800" y="268">adms:status</text>
+  <rect class="box" x="1080" y="30" width="380" height="60" rx="12"/><text class="s" x="1104" y="60">a label</text>
+  <rect class="box" x="1080" y="145" width="380" height="60" rx="12"/><text class="s" x="1104" y="175">a description</text>
+  <rect class="hlb" x="1080" y="260" width="380" height="60" rx="12"/><text class="s" x="1104" y="290">the state: …/in_review</text>
+
+  <path class="ln dash" d="M610,230 V364"/><polygon class="head" points="610,380 601,364 619,364"/>
+  <text class="s m" x="630" y="320">its named graph</text>
+  <rect class="graph" x="40" y="380" width="1420" height="160" rx="18"/>
+  <text class="xs m" x="64" y="410">ON &lt;…/BOOKS/42/GRAPH&gt; · WRITTEN ONLY BY THE MIDDLEWARE</text>
+  <rect class="nav" x="64" y="440" width="300" height="70" rx="12"/><text class="c mono w" x="214" y="475">rp:version</text>
+  <rect class="box" x="384" y="440" width="520" height="70" rx="12"/><text class="c mono" x="644" y="475">dcterms:created · dcterms:creator</text>
+  <rect class="box" x="924" y="440" width="512" height="70" rx="12"/><text class="c mono" x="1180" y="475">dcterms:modified · dcterms:contributor</text>
+</svg>
+```

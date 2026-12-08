@@ -1,0 +1,226 @@
+# Running it {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Running it · the map]{.eyebrow} Running it: the history kept, the traces sent
+
+::: notes
+For the people who run the service, three parts of the map matter most. The history is data: every change to book 42 leaves an activity in the provenance graph, kept in the store. The events are published from that same graph. Tracing is the odd one out: spans go to the exporter you wire, and are never stored. The slides after this one cover start-up and production work, tests, tracing against history, settings, and what the toolkit does not do yet.
+:::
+
+::: {.focus .f-ops}
+{{< include _shared/map.qmd >}}
+:::
+
+## [Running it · production]{.eyebrow} Before the first request, it checks, migrates and cleans up
+
+::: notes
+Start-up runs in a fixed order before the application's own code. It guards the IRI policy, which cannot change once a deployment has data. It migrates every database, the toolkit's chain first and the application's second, one atomic request per pending migration, so a failure leaves that database as it was; a tenant whose migration failed is set aside and answers 503 until a later start-up serves it. It sweeps: a tenant deletion a crash interrupted is finished, and a database or bucket that no record names is dropped. Then it starts the events relay and serves. Beyond start-up: a tenant can be dumped to one archive and restored as a new tenant, with a new id and new identifiers, and its grants are not dumped. Tenants can live on several named triple stores, all Fuseki; a tenant never moves afterwards, and the files of every tenant stay in the one object store. A live tenant can be swept for graphs and files nothing owns, removed only when the operator asks.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="Start-up in five steps, then backup and copy, several stores, and clean-up of a live tenant">
+  <text class="xs m" x="20" y="24">AT START-UP, IN THIS ORDER</text>
+  <g>
+    <rect class="nav" x="20" y="44" width="262" height="150" rx="18"/>
+    <text class="b w" x="44" y="84">Guard</text><text class="s y" x="44" y="124">the IRI policy</text><text class="s y" x="44" y="154">has not changed</text>
+    <path class="ln" d="M282,119 H294"/><polygon class="head" points="310,119 294,110 294,128"/>
+    <rect class="nav" x="310" y="44" width="262" height="150" rx="18"/>
+    <text class="b w" x="334" y="84">Migrate</text><text class="s y" x="334" y="124">every database,</text><text class="s y" x="334" y="154">one request each</text>
+    <path class="ln" d="M572,119 H584"/><polygon class="head" points="600,119 584,110 584,128"/>
+    <rect class="nav" x="600" y="44" width="262" height="150" rx="18"/>
+    <text class="b w" x="624" y="84">Sweep</text><text class="s y" x="624" y="124">finish deletions,</text><text class="s y" x="624" y="154">drop orphans</text>
+    <path class="ln" d="M862,119 H874"/><polygon class="head" points="890,119 874,110 874,128"/>
+    <rect class="nav" x="890" y="44" width="262" height="150" rx="18"/>
+    <text class="b w" x="914" y="84">Relay</text><text class="s y" x="914" y="124">start publishing</text><text class="s y" x="914" y="154">the history</text>
+    <path class="ln" d="M1152,119 H1164"/><polygon class="head" points="1180,119 1164,110 1164,128"/>
+    <rect class="yel" x="1180" y="44" width="300" height="150" rx="18"/>
+    <text class="b" x="1204" y="84">Serve</text><text class="s" x="1204" y="124">a tenant that failed to</text><text class="s" x="1204" y="154">migrate answers 503</text>
+  </g>
+
+  <text class="xs m" x="20" y="250">WHILE IT RUNS</text>
+  <rect class="box" x="20" y="270" width="470" height="270" rx="18"/>
+  <text class="b" x="44" y="306">Back up or copy a tenant</text>
+  <rect class="graph" x="44" y="340" width="120" height="70" rx="12"/><text class="c s" x="104" y="375">Ghent</text>
+  <path class="ln" d="M164,375 H184"/><polygon class="head" points="198,375 184,367 184,383"/>
+  <rect class="out" x="198" y="340" width="120" height="70" rx="12"/><text class="c s" x="258" y="375">archive</text>
+  <path class="ln" d="M318,375 H338"/><polygon class="head" points="352,375 338,367 338,383"/>
+  <rect class="graph" x="352" y="340" width="120" height="70" rx="12"/><text class="c s" x="412" y="375">new tenant</text>
+  <text class="s" x="44" y="452">a copy: new id, new identifiers;</text>
+  <text class="s" x="44" y="484">graphs and files, never grants</text>
+
+  <rect class="box" x="515" y="270" width="470" height="270" rx="18"/>
+  <text class="b" x="539" y="306">Several triple stores</text>
+  <rect class="nav" x="539" y="340" width="130" height="70" rx="12"/><text class="c s w" x="604" y="375">default</text>
+  <rect class="nav" x="685" y="340" width="130" height="70" rx="12"/><text class="c s w" x="750" y="375">client-a</text>
+  <rect class="nav" x="831" y="340" width="130" height="70" rx="12"/><text class="c s w" x="896" y="375">client-b</text>
+  <text class="s" x="539" y="452">all Fuseki; a tenant stays on its store;</text>
+  <text class="s" x="539" y="484">every file in the one object store</text>
+
+  <rect class="box" x="1010" y="270" width="470" height="270" rx="18"/>
+  <text class="b" x="1034" y="306">Clean up a live tenant</text>
+  <rect class="zone" x="1034" y="340" width="200" height="70" rx="12"/><text class="c s m" x="1134" y="375">orphan graphs</text>
+  <rect class="zone" x="1254" y="340" width="200" height="70" rx="12"/><text class="c s m" x="1354" y="375">orphan files</text>
+  <text class="s" x="1034" y="452">found by a sweep, removed only</text>
+  <text class="s" x="1034" y="484">when the operator asks</text>
+</svg>
+```
+
+## [Running it · tests]{.eyebrow} Fakes and real products run the same suites
+
+::: notes
+Every outside product sits behind a port with a conformance suite. Your app's tests run the whole service in memory, over the testkit's fakes, with no store, object store or identity provider running. The toolkit runs the same suites on its fakes and on Fuseki, Garage, Zitadel and Redis in containers, so a fake cannot quietly behave differently from the real thing. An adapter of your own is held to the same contract: run the suites on it before you rely on it.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 480" role="img" aria-label="Shared conformance suites run on in-memory fakes and on real products in containers">
+  <rect class="out" x="20" y="60" width="400" height="280" rx="18"/>
+  <text class="xs m" x="44" y="92">YOUR APP'S TESTS · NO SERVERS</text>
+  <text class="b" x="44" y="134">In-memory fakes</text>
+  <text class="mono" x="44" y="182">FakeStore</text>
+  <text class="mono" x="44" y="220">FakeFileStore</text>
+  <text class="mono" x="44" y="258">FakeIdentity</text>
+  <text class="mono" x="44" y="296">InMemoryEventBus</text>
+
+  <path class="ln" d="M540,200 H436"/><polygon class="head" points="420,200 436,191 436,209"/>
+  <path class="ln" d="M960,200 H1064"/><polygon class="head" points="1080,200 1064,191 1064,209"/>
+  <text class="c s m" x="480" y="176">same cases</text>
+  <text class="c s m" x="1020" y="176">same cases</text>
+
+  <rect class="nav" x="540" y="40" width="420" height="320" rx="20"/>
+  <text class="c b w" x="750" y="82">Shared suites</text>
+  <g>
+    <rect class="yel" x="580" y="114" width="340" height="40" rx="20"/><text class="c s" x="750" y="134">the store</text>
+    <rect class="yel" x="580" y="164" width="340" height="40" rx="20"/><text class="c s" x="750" y="184">the file store</text>
+    <rect class="yel" x="580" y="214" width="340" height="40" rx="20"/><text class="c s" x="750" y="234">the identity provider</text>
+    <rect class="yel" x="580" y="264" width="340" height="40" rx="20"/><text class="c s" x="750" y="284">the event bus</text>
+  </g>
+  <text class="c s y" x="750" y="330">and a reader of your own</text>
+
+  <rect class="out" x="1080" y="60" width="400" height="280" rx="18"/>
+  <text class="xs m" x="1104" y="92">IN CI · CONTAINERS</text>
+  <text class="b" x="1104" y="134">Real products</text>
+  <text class="s" x="1104" y="182">Fuseki</text>
+  <text class="s" x="1104" y="220">Garage, an S3 store</text>
+  <text class="s" x="1104" y="258">Zitadel</text>
+  <text class="s" x="1104" y="296">Redis</text>
+
+  <rect class="zone" x="540" y="400" width="420" height="64" rx="16"/>
+  <text class="c s" x="750" y="432">your own adapter: the same suites</text>
+  <path class="ln lm dash" d="M750,400 V376"/><polygon class="head lm" points="750,360 741,376 759,376"/>
+</svg>
+```
+
+## [Running it · tracing and history]{.eyebrow} History is data you keep; tracing is spans you send away
+
+::: notes
+Two things record what happened, and they must not be confused. The history, or lineage, is data: every commit writes one activity into the tenant's provenance graph, in the same request as the change: who, when, and which version of each record it made or replaced, never the content. It stays when the record is deleted, and the relay publishes events from it. Tracing is not data. The toolkit starts OpenTelemetry spans around its steps (store calls, commits, the access check, the message bus, the relay, migrations and sweeps) and sends them nowhere itself: it uses the OpenTelemetry API only, so the spans are no-ops until the application installs an SDK and wires an exporter. Spans leave the tenant boundary, so they carry identifiers, never data: no query text, and when an error leaves a span, only its type, never its message or stack trace.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 540" role="img" aria-label="One save of book 42 writes history into the store and sends spans to the exporter the application wires">
+  <rect class="yel" x="560" y="20" width="380" height="90" rx="18"/>
+  <text class="c b" x="750" y="65">Ana saves book 42</text>
+  <path class="ln" d="M650,110 C650,140 380,130 380,154"/><polygon class="head" points="380,170 371,154 389,154"/>
+  <path class="ln dash lm" d="M850,110 C850,140 1120,130 1120,154"/><polygon class="head lm" points="1120,170 1111,154 1129,154"/>
+
+  <rect class="graph" x="20" y="170" width="720" height="350" rx="22"/>
+  <text class="xs m" x="48" y="202">HISTORY · DATA, IN THE STORE</text>
+  <text class="b" x="48" y="244">One activity in the provenance graph</text>
+  <text class="s" x="48" y="292">written in the same request as the change</text>
+  <text class="s" x="48" y="330">who, when, which versions; never the content</text>
+  <text class="s" x="48" y="368">kept when book 42 is deleted</text>
+  <text class="s" x="48" y="406">the outbox the events are published from</text>
+  <rect class="hlb" x="48" y="440" width="300" height="50" rx="25"/><text class="c s b" x="198" y="465">kept, read back</text>
+
+  <rect class="zone" x="760" y="170" width="720" height="350" rx="22"/>
+  <text class="xs m" x="788" y="202">TRACING · NEVER STORED</text>
+  <text class="b" x="788" y="244">OpenTelemetry spans around each step</text>
+  <text class="s" x="788" y="292">store, commit, access, bus, relay, migrations</text>
+  <text class="s" x="788" y="330">sent to the exporter your application wires</text>
+  <text class="s" x="788" y="368">identifiers only: no query text, no data</text>
+  <text class="s" x="788" y="406">an error's type, never its message</text>
+  <rect class="box" x="788" y="440" width="300" height="50" rx="25"/><text class="c s b" x="938" y="465">sent away</text>
+</svg>
+```
+
+## [Running it · settings]{.eyebrow} Every value has a default; change only what you need
+
+::: notes
+The toolkit's deployment values are generated settings models, one group per concern, each slot defaulting to the value the toolkit always used: pass nothing, and nothing changes. Your composition root builds them once and hands each group to the adapter that uses it, and the whole to install_service. With the settings extra, settings_from_env reads them from RP_ variables. A few values stay in the service settings instead: the body, file and restore size limits, and the roles that may create or restore a tenant.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Settings from the environment or the composition root, grouped, handed to each adapter and to install_service">
+  <rect class="out" x="20" y="40" width="300" height="150" rx="18"/>
+  <text class="b" x="44" y="80">The environment</text>
+  <text class="mono" x="44" y="124">RP_* variables</text>
+  <text class="s m" x="44" y="160">read by settings_from_env</text>
+  <rect class="out" x="20" y="250" width="300" height="150" rx="18"/>
+  <text class="b" x="44" y="290">Your code</text>
+  <text class="s m" x="44" y="334">the composition root</text>
+  <text class="s m" x="44" y="366">builds them once</text>
+  <path class="ln" d="M320,115 C350,115 350,200 374,200"/><polygon class="head" points="390,200 374,191 374,209"/>
+  <path class="ln" d="M320,325 C350,325 350,240 374,240"/><polygon class="head" points="390,240 374,231 374,249"/>
+
+  <rect class="nav" x="390" y="40" width="380" height="360" rx="20"/>
+  <text class="b w" x="418" y="82">ToolkitSettings</text>
+  <text class="s y" x="418" y="118">one group per concern</text>
+  <g>
+    <text class="mono w" x="418" y="168">http</text>
+    <text class="mono w" x="418" y="208">jwks</text>
+    <text class="mono w" x="418" y="248">directory</text>
+    <text class="mono w" x="418" y="288">events</text>
+    <text class="mono w" x="418" y="328">limits, …</text>
+  </g>
+  <text class="s y" x="418" y="372">defaults: what it always used</text>
+
+  <g>
+    <path class="ln" d="M770,168 H844"/><polygon class="head" points="860,168 844,159 844,177"/>
+    <path class="ln" d="M770,208 C810,208 810,248 844,248"/><polygon class="head" points="860,248 844,239 844,257"/>
+    <path class="ln" d="M770,248 C810,248 810,328 844,328"/><polygon class="head" points="860,328 844,319 844,337"/>
+    <path class="ln" d="M770,288 C810,288 810,408 844,408"/><polygon class="head" points="860,408 844,399 844,417"/>
+  </g>
+  <rect class="box" x="860" y="20" width="620" height="60" rx="14"/>
+  <text class="s" x="884" y="50"><tspan class="b">install_service</tspan> takes the whole</text>
+  <rect class="box" x="860" y="138" width="620" height="60" rx="14"/>
+  <text class="s" x="884" y="168">the store, the file store, the verifier, the identity</text>
+  <rect class="box" x="860" y="218" width="620" height="60" rx="14"/>
+  <text class="s" x="884" y="248">the token verifier: key cache, leeway</text>
+  <rect class="box" x="860" y="298" width="620" height="60" rx="14"/>
+  <text class="s" x="884" y="328">the identity provider</text>
+  <rect class="box" x="860" y="378" width="620" height="60" rx="14"/>
+  <text class="s" x="884" y="408">the Redis event bus</text>
+  <path class="ln" d="M770,50 H844"/><polygon class="head" points="860,50 844,41 844,59"/>
+</svg>
+```
+
+## [Running it · limits]{.eyebrow} What it does not do yet
+
+::: notes
+Some limits are by design today. A running service serves one model; a platform with several models runs one service per model. Generation happens at build time, so a model change means regenerate, write the migration it needs, and redeploy. A deployment runs as one process, because the events relay assumes it is the only one. And there are no down-migrations. Other things are candidates, not planned, each built when an application needs it: another triple-store product such as Oxigraph or Virtuoso, a read-only GraphQL API, and access per property or per triple, with OpenFGA as the decision engine; today access is per tenant and per record. A typed TypeScript client, once on this list, is now built.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="Limits by design today, candidates not yet built, and a client now built">
+  <rect class="box" x="20" y="20" width="700" height="430" rx="20"/>
+  <text class="xs m" x="48" y="54">BY DESIGN, TODAY</text>
+  <g>
+    <circle class="nav" cx="66" cy="110" r="10"/><text class="s" x="94" y="110">One model per running service</text>
+    <circle class="nav" cx="66" cy="180" r="10"/><text class="s" x="94" y="180">Generation at build time: a model change</text>
+    <text class="s" x="94" y="210">means regenerate, migrate, redeploy</text>
+    <circle class="nav" cx="66" cy="280" r="10"/><text class="s" x="94" y="280">One process per deployment</text>
+    <circle class="nav" cx="66" cy="350" r="10"/><text class="s" x="94" y="350">No down-migrations</text>
+  </g>
+
+  <rect class="hlb" x="780" y="20" width="700" height="300" rx="20"/>
+  <text class="xs m" x="808" y="54">CANDIDATES, BUILT WHEN AN APP NEEDS THEM</text>
+  <g>
+    <circle class="yel" cx="826" cy="110" r="10"/><text class="s" x="854" y="110">Another triple store: Oxigraph, Virtuoso</text>
+    <circle class="yel" cx="826" cy="180" r="10"/><text class="s" x="854" y="180">A read-only GraphQL API</text>
+    <circle class="yel" cx="826" cy="250" r="10"/><text class="s" x="854" y="250">Access per property or triple; OpenFGA</text>
+  </g>
+
+  <rect class="yel" x="780" y="350" width="700" height="100" rx="20"/>
+  <text class="xs" x="808" y="382">ALREADY BUILT</text>
+  <text class="b" x="808" y="420">A typed TypeScript client</text>
+</svg>
+```
