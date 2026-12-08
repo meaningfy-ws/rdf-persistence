@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -152,6 +152,59 @@ dotted arrow is that handover, not an import). The session imports no schema. An
 (`collaboration-layers` in `.importlinter`) fixes the order: the message bus, collaboration, then transitions, assignments, write guards and
 referenced removals, then the aggregate activities, then discussion, reference collections,
 workflows and referrer naming, then access, then the session.
+
+[#parts-together]
+== How the parts work together
+
+_I am new: how do aggregates, workflows, comments, access, history and tracing fit together?_
+
+One idea runs through all of them: an *aggregate* is one named graph, written whole by a session,
+and everything else either sits on that graph, points at it, or records what happened to it. Where
+each graph lives, and which model shapes it, is in
+xref:architecture/data-flows.adoc#layout[Where everything is stored] and
+xref:architecture/data-flows.adoc#models-per-graph[Which model shapes each graph].
+
+*Aggregates.* The application's LinkML schema (written directly, or converted from an EA model)
+defines the aggregate classes; every write replaces one aggregate's graph and gets a new version
+token, and a stale write raises `Conflict`. See xref:howto/store-and-read.adoc[Store and read] and
+xref:architecture/commits.adoc[Commits and conflicts].
+
+*Workflows* belong to classes, not to single aggregates. A class names a workflow (its subclasses
+inherit it); the workflow's states, initial state and transitions, each with the roles that may make
+it, are configuration from the schema. Each aggregate of the class holds its own current state on
+its root, and only a transition changes it: a plain write that changes the state is refused. Under
+an *assignable* workflow, the root also holds its assignees, changed only by an assignment. See
+xref:howto/workflow.adoc[Give a resource a workflow].
+
+*Comments* do not live inside the aggregate. Each is an aggregate of its own, a Web Annotation that
+targets the aggregate (and, for a reply, the comment it answers), optionally anchored to one slot or
+a span of its text. A caller sees a comment only when it may read the target, and a delete of the
+target deletes its comments. See xref:howto/discussion.adoc[Comments].
+
+*Reference collections* and the *prefix registry* follow the same pattern: a collection is an
+aggregate whose members are references to other aggregates, checked by a write guard; a prefix
+declaration is an aggregate the toolkit writes per tenant. See
+xref:howto/reference-collections.adoc[Reference collections] and
+xref:howto/prefix-registry.adoc[Prefix registry].
+
+*Access* has two halves. The roles (each with a level and the actions it permits) are configuration:
+written in the schema's `rp_policy` annotation (or drawn in EA), turned by `rp-generate` into a roles
+file, and read by the service when it starts. The grants and prohibitions that give a principal a role,
+or one action, on a tenant or one aggregate are data, in the tenant's access record in the system
+database. A role may hold only where the caller is an assignee, which ties access to workflows. A
+transition is checked against the roles on its edge, not against `modify`. See
+xref:architecture/access-control.adoc[Access control and identity].
+
+*History, or lineage,* is data. Every commit writes one PROV activity into the tenant's provenance
+graph in the same request: who, when, and which version of each aggregate it generated or
+invalidated. Transitions, assignments and comment posts are activities too, which is where an
+aggregate's history comes from. The same graph is the outbox the event relay publishes from. See
+xref:architecture/data-flows.adoc#commit[Commit] and xref:howto/event-driven.adoc[Event-driven].
+
+*Tracing* is not data. The toolkit starts OpenTelemetry spans around its steps (store, commit,
+access guard, bus, relay, migrations, sweeps) and never puts an error's message in them; the
+application wires the exporter. See xref:reference/telemetry.adoc[Telemetry] and
+xref:howto/observability.adoc[Observability].
 
 == Building blocks
 
