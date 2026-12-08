@@ -205,13 +205,16 @@ tests/feature/test_langstring.py::test_changing_another_detail_of_the_book_keeps
 tests/feature/test_langstring.py::test_every_format_shows_each_title_with_its_language,scenario,rp-service-api,A language tag is never dropped,every format shows each title with its language,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_be_filtered_on,scenario,rp-service-api,A language tag is never dropped,a listing filter on a language-string slot,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_make_a_book_unique,scenario,rp-generation,A language-string slot keeps one range and stays out of unique keys,a language string in a unique key,high,marker
+tests/feature/test_mcp_surface.py::test_a_tenant_the_user_cannot_see,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a tenant the user cannot see,high,marker
 tests/feature/test_mcp_surface.py::test_a_token_for_the_http_api,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
 tests/feature/test_mcp_surface.py::test_an_agent_the_policy_does_not_know,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,an agent the policy does not know,high,marker
 tests/feature/test_mcp_surface.py::test_arguments_are_checked_before_any_read,scenario,rp-mcp-surface,The tools are built from the model at start-up,arguments are checked before any read,high,marker
 tests/feature/test_mcp_surface.py::test_hidden_from_the_user,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
+tests/feature/test_mcp_surface.py::test_hidden_from_the_user_in_a_listing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
 tests/feature/test_mcp_surface.py::test_no_token,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,no token,high,marker
 tests/feature/test_mcp_surface.py::test_not_found,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,not found,high,marker
 tests/feature/test_mcp_surface.py::test_the_configured_agent,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,the configured agent,high,marker
+tests/feature/test_mcp_surface.py::test_what_is_pending_for_me,scenario,rp-mcp-surface,Read-only unless the service allows more,what is pending for me,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_for_a_member_who_has_left_reads_nothing,scenario,rp-service-api,Trusted code acts as a principal without a token,a principal who lost the tenant,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_lists_the_shelves_that_hold_a_book,scenario,rp-service-api,Trusted code acts as a principal without a token,a job lists the collections of an aggregate,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_reads_the_members_of_a_shelf_named_and_by_rule_as_pia,scenario,rp-service-api,Trusted code acts as a principal without a token,a job reads the members of a collection as a member,high,marker
@@ -2924,10 +2927,20 @@ tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_tenant_listing_takes_only_limit_and_offset,scenario,rp-service-api,A caller lists the tenants it may read,a filter or a sort is refused,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_the_total_of_a_filtered_listing_counts_the_matches_only,requirement,rp-service-api,Listings are filtered and paged,,high,marker
 tests/unit/api/test_listing_routes_read.py::TestReadOnlyListing::test_without_parameters_the_page_starts_at_zero_with_fifty_places,requirement,rp-service-api,Listings are filtered and paged,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_caller_lists_only_the_tenants_it_is_granted_in,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_limit_over_the_page_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_listing_the_tool_does_not_take_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_lookup_finds_the_book_in_the_class_named,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_lookup_page_holds_at_most_max_page,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_a_lookup_the_service_refuses_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_a_reader_reads_the_document_and_its_version,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_a_stored_data_fault_is_an_internal_error_logged_as_rest_logs_it,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_a_tool_that_is_off_is_a_protocol_error_through_the_client,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_lists_nothing_and_still_describes,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_an_agent_the_policy_does_not_name_may_not_look_up,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_an_unexpected_failure_is_a_protocol_error_logged_once,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
+tests/unit/api/test_mcp_calls.py::test_describing_an_unknown_class_is_a_bad_query_tool_error,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
+tests/unit/api/test_mcp_calls.py::test_the_agent_ceiling_cuts_the_actions_listed_and_rest_keeps_its_own,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,high,marker
 tests/unit/api/test_mcp_calls.py::test_the_agent_the_token_names_brings_its_own_ceiling,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_calls.py::test_the_tenant_root_is_not_found_and_answered_as_such,requirement,rp-mcp-surface,A refused MCP call carries REST's problem,,medium,marker
 tests/unit/api/test_mcp_catalogue.py::test_a_tool_not_listed_is_refused_as_invalid_params,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker

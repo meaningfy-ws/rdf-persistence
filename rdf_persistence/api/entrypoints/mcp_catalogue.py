@@ -10,6 +10,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Literal
+from weakref import WeakKeyDictionary
 
 from mcp import MCPError
 from mcp.types import INVALID_PARAMS, Tool, ToolAnnotations
@@ -23,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ClassDescription,
     ListArguments,
     LookupArguments,
+    LookupPage,
     ReadArguments,
     TenantPageArguments,
 )
@@ -100,8 +102,8 @@ TOOLS: tuple[ToolRow, ...] = (
         LOOKUP,
         READ,
         LookupArguments,
-        Page,
-        "Find aggregates in a tenant by text in their labels, optionally limited to some classes.",
+        LookupPage,
+        "Find aggregates in a tenant by text: an exact IRI, or text contained in their labels and the slots marked for lookup, optionally limited to some classes.",
     ),
 )
 
@@ -184,6 +186,16 @@ class Catalogue:
             raise MCPError(INVALID_PARAMS, f"unknown tool {name}") from None
 
 
+_DESCRIBED: WeakKeyDictionary[ServiceKit, dict[str, ClassDescription]] = WeakKeyDictionary()
+
+
+def described_classes(kit: ServiceKit) -> Mapping[str, ClassDescription]:
+    """A description of each served class, by name: built once per kit, read by the catalogue and ``describe_class``."""
+    if kit not in _DESCRIBED:
+        _DESCRIBED[kit] = _describe_classes(kit)
+    return _DESCRIBED[kit]
+
+
 def _describe_classes(kit: ServiceKit) -> dict[str, ClassDescription]:
     """A description of each served class, by name, from the schema and the published components."""
     schemas = component_schemas(served_folders(), kit.generated_folder, component_roots(kit))
@@ -207,7 +219,7 @@ def build_catalogue(kit: ServiceKit, settings: McpSettings, calls: Mapping[str, 
     ``calls`` maps each tool's name to its call function; a tool of the groups with no call is not
     listed (a stage adds calls, never rows).
     """
-    classes = _describe_classes(kit)
+    classes = described_classes(kit)
     served = {
         name: _first_sentence(described.description or "") for name, described in classes.items()
     }

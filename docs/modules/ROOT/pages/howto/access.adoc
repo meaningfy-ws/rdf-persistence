@@ -186,6 +186,13 @@ runs the user's step first, then the agent's:
   `kit.require_tenant_creator(caller)`.
 * A Prohibition is the user's: the ceiling adds no ban and lifts none.
 
+The MCP surface (xref:howto/mcp.adoc[Let a user's assistant use your service over MCP]) acts
+through an agent too: the `act` agent of the token when it has one, else `settings.mcp.agent`. That
+agent is a default and not a cap on `act`, so a token that names another agent is held to that
+agent's ceiling. `install_mcp` refuses to start when the policy holds no ceiling for the configured
+agent. A move by an agent needs `modify` in its ceiling, and a move with a non-blank comment needs
+`annotate` too, on REST and on MCP alike.
+
 NOTE: A user is the principal, so an agent that needs rights of its own gets them through its
 user's grants, never through a ceiling. A ceiling only removes.
 

@@ -51,6 +51,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `useLiveRefresh` over the tenant's event stream. A form checks the shape's constraints before
   it sends; edits and deletes send `If-Match`; a comment shows its text only (the service serves
   no author or time).
+- **The MCP read tools** (`mcp-surface`, stage 2). `list_tenants` pages the tenants the caller may
+  read, the agent's ceiling cutting their actions; `describe_class` answers a served class's
+  description, workflow states and body schema to any verified caller; `list_aggregates` pages a
+  class's aggregates with REST's list query, hidden aggregates left out before paging (an
+  assistant can list what is assigned to its user in a workflow state); `lookup` finds aggregates
+  by text. A page holds at most `settings.mcp.max_page` items. `DocumentApi.json_page` is the one
+  JSON page both REST's listing and MCP read. Documented in the how-to "Let a user's assistant
+  use your service over MCP".
 
 ### Changed
 - **Compact IRIs are expanded on write** (`model-extension`, stage 1; how-to

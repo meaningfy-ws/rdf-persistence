@@ -56,6 +56,7 @@ from rdf_persistence.persistence.services.cursor import cursor_page
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
     ListProjection,
+    Page,
 )
 from rdf_persistence.persistence.services.list_parameters import FIELDS, http_list_request
 from rdf_persistence.persistence.services.session import Session
@@ -128,6 +129,23 @@ class DocumentApi:
         if asked.fields is not None:
             return await summary_listing(self._kit, self._cls, caller, access, asked, plan)
 
+        page = await self.json_page(caller, access, plan, asked.cursor, media_type)
+        return page_response(self._kit.context_url, page, media_type)
+
+    async def json_page(
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        plan: ListPlan,
+        cursor: str | None,
+        media_type: str,
+    ) -> Page:
+        """One page of ``plan`` after ``cursor``, read as ``caller``, its documents rendered as ``media_type`` and parsed.
+
+        Raises:
+            BadQuery: ``cursor`` is not one a listing gave.
+        """
+
         async def read(body: ListPlan) -> CataloguePage:
             async with self._kit.checked_session(caller, access) as session:
                 return await session.catalogue.page(body)
@@ -136,8 +154,7 @@ class DocumentApi:
             return [await self._item(*item, media_type) for item in answer.items]
 
         body = plan.replaced(projection=ListProjection.BODY)
-        page = await cursor_page(body, asked.cursor, read, items)
-        return page_response(self._kit.context_url, page, media_type)
+        return await cursor_page(body, cursor, read, items)
 
     async def members(
         self, request: Request, caller: VerifiedCaller, checked: Authorised
@@ -178,10 +195,9 @@ class DocumentApi:
             raise NotFound(f"no {self._cls.name} {iri}")
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
-        documents = self._kit.documents
-        served = documents.rendered_class(map(str, graph.objects(root, RDF.type)), self._cls)
-        body = await documents.render(graph, graph_iri(root), served, media_type)
-        return json.loads(body)
+        docs = self._kit.documents
+        served = docs.rendered_class(map(str, graph.objects(root, RDF.type)), self._cls)
+        return json.loads(await docs.render(graph, graph_iri(root), served, media_type))
 
     async def _body(self, request: Request) -> tuple[bytes, str]:
         """The bytes of the request's body and its media type, once the route takes the type."""

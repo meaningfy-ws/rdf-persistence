@@ -2,8 +2,8 @@
 
 A call is ``(kit, caller, arguments) -> result``: it takes the early check REST takes for the same
 route, then reads through a session checked for the caller, never through ``kit.session`` or
-``kit.aggregates.read`` (DEC-11). Stage 1 holds ``read_aggregate``; each later stage adds its calls
-to ``CALLS`` and nothing else.
+``kit.aggregates.read`` (DEC-11). Stage 1 holds ``read_aggregate``, stage 2 ``list_tenants`` and
+``describe_class``; each later task adds its calls to ``CALLS`` and nothing else.
 """
 
 import json
@@ -17,12 +17,28 @@ from pydantic import ValidationError
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AggregatePage,
     AggregateRead,
+    ClassArguments,
+    ClassDescription,
+    ListArguments,
+    LookupArguments,
+    LookupPage,
     ReadArguments,
+    TenantPageArguments,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.mcp_catalogue import READ_AGGREGATE, Call
+from rdf_persistence.api.entrypoints.mcp_catalogue import (
+    DESCRIBE_CLASS,
+    LIST_AGGREGATES,
+    LIST_TENANTS,
+    LOOKUP,
+    READ_AGGREGATE,
+    Call,
+    described_classes,
+)
 from rdf_persistence.api.entrypoints.problems import (
     BAD_QUERY,
     kind_of,
@@ -31,9 +47,22 @@ from rdf_persistence.api.entrypoints.problems import (
     validation_detail,
 )
 from rdf_persistence.collaboration.services.referrer_naming import located
-from rdf_persistence.core.domain.exceptions import NotFound, RuleRefusal, StoredDataInvalid
+from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
+    NotFound,
+    RuleRefusal,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    AggregateHead,
+    Page,
+)
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
+from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
+
+# What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
+_NOT_IN_QUERY = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
 
 
 class HeadReader(Protocol):
@@ -82,9 +111,112 @@ async def read_aggregate(
     )
 
 
+async def list_tenants(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: TenantPageArguments
+) -> Page:
+    """One page of the tenants ``caller`` may read, each with the actions the policy leaves it (the agent's ceiling applied).
+
+    Raises:
+        BadQuery: ``arguments.limit`` is over ``settings.mcp.max_page``.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    limit = max_page if arguments.limit is None else arguments.limit
+    if limit > max_page:
+        raise BadQuery(f"limit is at most {max_page}")
+    return await kit.tenancy.visible_tenants(
+        caller, kit.policy, limit=limit, offset=arguments.offset or 0
+    )
+
+
+async def describe_class(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: ClassArguments
+) -> ClassDescription:
+    """The description of a served class, as the catalogue holds it: the schema is public, so no access check.
+
+    Raises:
+        BadQuery: No served class has the name.
+    """
+    classes = described_classes(kit)
+    if arguments.class_name not in classes:
+        raise BadQuery(f"no served class {arguments.class_name}; it is one of {', '.join(classes)}")
+    return classes[arguments.class_name]
+
+
+async def list_aggregates(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: ListArguments
+) -> AggregatePage:
+    """One page of the aggregates of a class in a tenant, as ``DocumentApi.listing`` pages its JSON body.
+
+    The query is REST's (``http_list_request``) over ``query`` plus ``limit`` and ``offset``; the plan
+    leaves out the graphs the policy hides from the caller, before paging.
+
+    Raises:
+        BadQuery: No served class has the name, ``query`` names ``fields``, ``cursor``, ``limit`` or
+            ``offset``, ``limit`` is over ``settings.mcp.max_page``, or REST would refuse the query.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller, or its agent, may not read the tenant.
+    """
+    classes = {cls.name: cls for cls in kit.documents.aggregates.values()}
+    if arguments.class_name not in classes:
+        raise BadQuery(f"no served class {arguments.class_name}; it is one of {', '.join(classes)}")
+    cls = classes[arguments.class_name]
+    params = _query_params(kit, arguments)
+    access = await kit.gate.tenant_access(caller, arguments.tenant, Action.READ)
+    asked = http_list_request(params, kit.documents.expand_iri)
+    hidden = kit.policy.visible_graphs(caller, access).hidden or []
+    plan = kit.listings.plan(cls, asked, hidden, expand_iri=kit.documents.expand_iri)
+
+    page = await DocumentApi(kit, cls).json_page(caller, access, plan, None, JSON)
+    return AggregatePage(items=page.items, total=page.total, limit=page.limit, offset=page.offset)
+
+
+async def lookup(kit: ServiceKit, caller: VerifiedCaller, arguments: LookupArguments) -> LookupPage:
+    """The aggregates ``kit.lookup`` finds for ``arguments.text``, in the classes named (all when none).
+
+    ``limit`` absent is ``settings.mcp.max_page`` and over it is capped there, not refused (D-5).
+
+    Raises:
+        BadQuery: A class name is not served, or ``kit.lookup`` refuses the text.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller, or its agent, may not read the tenant.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    types = None
+    if arguments.class_names is not None:
+        paths = {cls.name: path for path, cls in kit.documents.aggregates.items()}
+        if unknown := [name for name in arguments.class_names if name not in paths]:
+            raise BadQuery(f"no served class {', '.join(unknown)}; it is one of {', '.join(paths)}")
+        types = [paths[name] for name in arguments.class_names]
+    limit = max_page if arguments.limit is None else min(arguments.limit, max_page)
+    return await kit.lookup(arguments.tenant, caller, arguments.text, types, limit)
+
+
+def _query_params(kit: ServiceKit, arguments: ListArguments) -> list[tuple[str, str]]:
+    """The query string ``arguments`` stand for: ``query`` and the page's ``limit`` and ``offset``.
+
+    Raises:
+        BadQuery: ``query`` names ``fields``, ``cursor``, ``limit`` or ``offset``, or ``limit`` is
+            over ``settings.mcp.max_page``.
+    """
+    max_page = kit.toolkit.mcp.max_page
+    limit = max_page if arguments.limit is None else arguments.limit
+    if limit > max_page:
+        raise BadQuery(f"limit is at most {max_page}")
+    params = [(q.name, q.value) for q in arguments.query or []]
+    if refused := sorted({name for name, _ in params} & _NOT_IN_QUERY):
+        raise BadQuery(f"query does not take {', '.join(refused)}")
+    return [*params, (LIMIT, str(limit)), (OFFSET, str(arguments.offset or 0))]
+
+
 # ``Call`` takes any arguments model; each call here takes its own, which the server builds from the
 # tool's row (``mcp_catalogue.TOOLS``) before the call.
-CALLS: Mapping[str, Call] = {READ_AGGREGATE: cast(Call, read_aggregate)}
+CALLS: Mapping[str, Call] = {
+    LIST_TENANTS: cast(Call, list_tenants),
+    DESCRIBE_CLASS: cast(Call, describe_class),
+    LIST_AGGREGATES: cast(Call, list_aggregates),
+    READ_AGGREGATE: cast(Call, read_aggregate),
+    LOOKUP: cast(Call, lookup),
+}
 
 
 def is_toolkit_error(error: Exception) -> bool:

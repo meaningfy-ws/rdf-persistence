@@ -253,6 +253,11 @@ Call `install_service` once in your composition root; it serves every aggregate 
 that has an `rp_path`, and returns a `ServiceKit` for your own routes. See xref:howto/serve.adoc[step 12] and
 xref:architecture/api.adoc#serving[Serving it].
 
+*How do I let a user's assistant use my service over MCP?*::
+Install the extra `rdf-persistence[mcp]`, set the `mcp` settings, give an own verifier for the MCP
+audience, name the assistant's agent and its ceiling in the policy file, and call `install_mcp`
+after `install_service`. See xref:howto/mcp.adoc[Let a user's assistant use your service over MCP].
+
 *I write the front end: how do I call the service?*::
 With a bearer token from the identity provider, plain JSON bodies, the `ETag` echoed in `If-Match`
 on every write, and problem responses to read on failure. See xref:reference/http-api.adoc[The

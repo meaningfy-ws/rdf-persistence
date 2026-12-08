@@ -7,6 +7,7 @@ the call goes through the edge, the SDK's app and the toolkit's calls, with no s
 
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from mcp import ClientSession
@@ -23,8 +24,9 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
 )
 from rdf_persistence.testkit.tokens import ISSUER
 from tests.scene import Scene
-from tests.toy import ROLES
-from tests.toy_service import MCP_ORIGIN, MCP_RESOURCE, ToyService
+from tests.toy import REVIEW_WORKFLOW, ROLES
+from tests.toy_service import ADA, DUNE_BODY, MCP_ORIGIN, MCP_RESOURCE, ToyService, principal_of
+from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS
 
 MCP_AGENT = f"{MCP_ORIGIN}/agents/mcp"
 MCP_SETTINGS = McpSettings(resource=MCP_RESOURCE, authorization_servers=[ISSUER], agent=MCP_AGENT)
@@ -40,10 +42,22 @@ def policy_of(ceilings: Mapping[str, Sequence[Action]]) -> AccessPolicy:
     return AccessPolicy.from_document(document)
 
 
-def mcp_toy(ceilings: Mapping[str, Sequence[Action]] = READ_ONLY) -> ToyService:
+def assignable_review(folder: Path) -> Path:
+    """The toy's ``review`` workflow made assignable, written in ``folder`` (DD-6)."""
+    path = folder / "review.yaml"
+    path.write_text(REVIEW_FOR_REVIEWERS + "assignable: true\n", encoding="utf-8")
+    return path
+
+
+def mcp_toy(
+    ceilings: Mapping[str, Sequence[Action]] = READ_ONLY,
+    workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
+) -> ToyService:
     """The toy with its MCP endpoint installed, the MCP agent and the others as ``ceilings`` say."""
     toy = ToyService(
-        rules=policy_of(ceilings), toolkit=ToolkitSettings(mcp=MCP_SETTINGS.model_copy())
+        rules=policy_of(ceilings),
+        toolkit=ToolkitSettings(mcp=MCP_SETTINGS.model_copy()),
+        workflows=workflows,
     )
     install_mcp(toy.app, toy.kit, verifier=toy.mcp_verifier())
     return toy
@@ -52,11 +66,37 @@ def mcp_toy(ceilings: Mapping[str, Sequence[Action]] = READ_ONLY) -> ToyService:
 @asynccontextmanager
 async def mcp_scene(
     ceilings: Mapping[str, Sequence[Action]] = READ_ONLY,
+    workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
 ) -> AsyncIterator[Scene]:
     """A tenant with a book (made by ada, rita its reader) on the toy with its MCP endpoint, started."""
-    toy = mcp_toy(ceilings)
+    toy = mcp_toy(ceilings, workflows)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield await Scene.set_up(toy, http)
+
+
+async def add_book(scene: Scene, label: str, assignee: str, *, in_review: bool) -> str:
+    """A book ``label`` made by ada, assigned to ``assignee`` and moved to ``in_review`` if asked; its IRI.
+
+    The scene's service runs an assignable ``review`` workflow (``assignable_review``).
+    """
+    http, ada = scene.http, scene.headers(ADA)
+    made = await http.post(f"{scene.tenant}/books", json={**DUNE_BODY, "label": label}, headers=ada)
+    assert made.status_code == 201, made.text
+    url, etag = made.headers["location"], made.headers["etag"]
+    assigned = await http.put(
+        f"{url}/assignees",
+        json={"assigned_to": [principal_of(assignee)]},
+        headers={**ada, "If-Match": etag},
+    )
+    assert assigned.status_code == 200, assigned.text
+    if in_review:
+        moved = await http.post(
+            f"{url}/transitions",
+            json={"target_state": "in_review"},
+            headers={**ada, "If-Match": assigned.headers["etag"]},
+        )
+        assert moved.status_code == 200, moved.text
+    return made.json()["id"]
 
 
 def mcp_http(toy: ToyService, headers: Mapping[str, str] | None = None) -> httpx.AsyncClient:
@@ -78,6 +118,14 @@ async def mcp_session(toy: ToyService, headers: Mapping[str, str]) -> AsyncItera
     ):
         await session.initialize()
         yield session
+
+
+async def list_aggregates(
+    toy: ToyService, headers: Mapping[str, str], arguments: Mapping[str, object]
+) -> CallToolResult:
+    """One ``list_aggregates`` call as the assistant makes it."""
+    async with mcp_session(toy, headers) as session:
+        return await session.call_tool("list_aggregates", dict(arguments))
 
 
 async def read_aggregate(
