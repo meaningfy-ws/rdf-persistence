@@ -180,3 +180,5 @@ Each is open until it is a task of another change or an issue, named here when i
   export their segments; the `PUT` and take/drop handlers share their lines; `Assignable` as a
   generated model; `IdentityNotWired` logged once, not per page. Why: each was raised by the
   stage 1 review below the floor.
+- [ ] F-U7 Drop the DD-14 widening at the top of `tests/client/run/assignees.test.ts`: the
+  regenerated `paths` already holds `PUT …/assignees`. Why: a stale workaround reads as a live one.
