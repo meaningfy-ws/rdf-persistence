@@ -1095,6 +1095,8 @@ require_principal(tenant: str, principal: str, action: Action, *, agent: str | N
 require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
 # Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
 authorise(checked: Authorised, iri: str, action: Action) -> Authorised
+# Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
+authorise_related(checked: Authorised, iri: str, action: Action) -> Authorised
 # The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3).
 caller_of(checked: Authorised) -> VerifiedCaller
 # Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.

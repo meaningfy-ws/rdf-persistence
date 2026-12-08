@@ -311,7 +311,8 @@ class ServiceKit:
         ``checked`` is what ``require`` or ``require_aggregate`` answered: its principal, global roles
         and access to the tenant are used as they are. No store is read and no token is verified, so a
         grant revoked since ``checked`` was answered still counts. The answer holds ``iri`` as
-        ``checked_target``.
+        ``checked_target``. It does not count a role that holds only for the aggregate's assignees;
+        use ``authorise_related``.
 
         Args:
             checked: An authorisation on a tenant or on one of its aggregates.
@@ -331,6 +332,31 @@ class ServiceKit:
                 take ``action``.
         """
         return self._access.authorise(checked, iri, action)
+
+    async def authorise_related(self, checked: Authorised, iri: str, action: Action) -> Authorised:
+        """Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
+
+        Reads the aggregate's assignees when a grant of the caller names a relation role; the rest is
+        as ``authorise``: ``checked`` and its access are used as they are, no token is verified.
+
+        Args:
+            checked: An authorisation on a tenant or on one of its aggregates.
+            iri: The IRI of the tenant or of one of its aggregates.
+            action: What the caller means to do there.
+
+        Returns:
+            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
+            target that was checked.
+
+        Raises:
+            ValueError: ``checked`` was answered by ``require_application``, which is no tenant
+                authorisation; use ``require_application`` again for application data.
+            NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
+                nothing of it.
+            Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
+                take ``action``.
+        """
+        return await self._access.authorise_related(checked, iri, action)
 
     @staticmethod
     def caller_of(checked: Authorised) -> VerifiedCaller:

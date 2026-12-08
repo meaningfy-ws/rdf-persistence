@@ -132,6 +132,10 @@ SERVICE_KIT_FACE = {
     "application_iri": ("method", (SELF, ("cls", P, REQ))),
     "application_session": ("method", (SELF, ("principal", P, REQ))),
     "authorise": ("method", (SELF, ("checked", P, REQ), ("iri", P, REQ), ("action", P, REQ))),
+    "authorise_related": (
+        "async method",
+        (SELF, ("checked", P, REQ), ("iri", P, REQ), ("action", P, REQ)),
+    ),
     "bucket_of": ("async method", (SELF, ("tenant", P, REQ))),
     "caller_of": ("method", (("checked", P, REQ),)),
     "caller_session": (

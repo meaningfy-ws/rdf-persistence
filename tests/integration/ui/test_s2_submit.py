@@ -128,7 +128,8 @@ def _scan_detail(run: Run) -> None:
         page.get_by_role("link", name="Download scan.pdf").click()
     assert download.value.suggested_filename == "scan.pdf", "the download is not named as uploaded"
     path = download.value.path()
-    assert path is not None and Path(path).stat().st_size == 256, "the download is not the 256 bytes uploaded"
+    assert path is not None, "the download has no file"
+    assert Path(path).stat().st_size == 256, "the download is not the 256 bytes uploaded"
 
 
 @then(parsers.parse('the form says "{message}" and the librarian stays on it'))

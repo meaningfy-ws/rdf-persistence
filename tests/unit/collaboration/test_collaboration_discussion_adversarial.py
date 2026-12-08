@@ -4,7 +4,7 @@ The new operation on every delete first (a remove drops the comments on the remo
 only those), the presence guard under concurrent writers, then who sees what, then foreign and
 malformed annotations and hostile input. Each test names the spec line, design item or decision it
 holds the code to; "pinned" marks behaviour no document decides. B1 to B3 are books of the toy tenant
-and S1 a shelf; ``ada`` is a librarian and a reviewer, ``bob`` a reader and a reviewer. "Another
+and S1 a shelf; ``ada`` is a librarian and a commenter, ``bob`` a reader and a commenter. "Another
 writer" is a second session on the same fake store, made to act at a stated moment (``before``,
 ``after``).
 """
@@ -99,7 +99,7 @@ OTHER_TENANT = "https://example.org/libraries/00000000"
 COUNT = "SELECT (COUNT(DISTINCT ?g) AS ?n) WHERE { GRAPH $registry { ?g $p_kind ?k } }"
 ANY_TRIPLE = "ASK { GRAPH $graph { ?s ?p ?o } }"
 EXTRA_ROLES = (
-    "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+    "- {role: commenter, level: tenant, actions: [read, annotate]}\n"
     "- {role: editor, level: aggregate, actions: [read, annotate]}\n"
 )
 
@@ -182,12 +182,12 @@ def acts(rules: AccessRules, session: Session, principal: str, *grants, bans=Non
 
 @pytest.fixture
 def ada(rules, session) -> Collaboration:
-    return acts(rules, session, ADA, role("librarian"), role("reviewer"))
+    return acts(rules, session, ADA, role("librarian"), role("commenter"))
 
 
 @pytest.fixture
 def bob(rules, session) -> Collaboration:
-    return acts(rules, session, BOB, role("reader", who=BOB), role("reviewer", who=BOB))
+    return acts(rules, session, BOB, role("reader", who=BOB), role("commenter", who=BOB))
 
 
 async def put(session: Session, model) -> None:
@@ -234,7 +234,7 @@ def another(store: FakeStore, rules: AccessRules, action: Callable) -> Callable[
     async def run() -> None:
         async with writer(store) as other:
             await action(
-                acts(rules, other, BOB, role("librarian", who=BOB), role("reviewer", who=BOB))
+                acts(rules, other, BOB, role("librarian", who=BOB), role("commenter", who=BOB))
             )
 
     return run
@@ -681,12 +681,12 @@ READER = role("reader", who=BOB)
 AUDIENCES = [
     (
         "one of several roles",
-        ["librarian", "reviewer"],
-        [READER, role("reviewer", who=BOB)],
+        ["librarian", "commenter"],
+        [READER, role("commenter", who=BOB)],
         (),
         True,
     ),
-    ("none of several roles", ["librarian", "reviewer"], [READER], (), False),
+    ("none of several roles", ["librarian", "commenter"], [READER], (), False),
     (
         "a role held on the target only",
         ["editor"],
@@ -749,7 +749,7 @@ async def test_a_caller_who_may_annotate_but_holds_a_read_ban_may_neither_commen
     rules, session, books
 ):  # PD-9: a ban of read forbids every action, annotate included
     who = acts(
-        rules, session, BOB, role("reviewer", who=BOB), bans=[ban(Action.READ, graph_of(B1), BOB)]
+        rules, session, BOB, role("commenter", who=BOB), bans=[ban(Action.READ, graph_of(B1), BOB)]
     )
     with pytest.raises(Forbidden):
         await who.comment(B1, "no")
@@ -761,7 +761,7 @@ async def test_a_caller_who_may_annotate_but_holds_a_read_ban_may_neither_commen
 @pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
 async def test_a_ban_of_read_on_one_aggregate_leaves_comments_on_the_others(rules, session, books):
     who = acts(
-        rules, session, BOB, role("reviewer", who=BOB), bans=[ban(Action.READ, graph_of(B1), BOB)]
+        rules, session, BOB, role("commenter", who=BOB), bans=[ban(Action.READ, graph_of(B1), BOB)]
     )
     c = await who.comment(B2, "fine here")
     assert [x.id for x in await who.thread(B2)] == [c], "the ban on b1 does not reach b2's thread"
@@ -773,7 +773,7 @@ async def test_a_tenant_ban_of_annotate_refuses_comments_and_keeps_the_thread_re
 ):
     c = await ada.comment(B1, "earlier")
     who = acts(
-        rules, session, BOB, role("reviewer", who=BOB), bans=[ban(Action.ANNOTATE, TENANT, BOB)]
+        rules, session, BOB, role("commenter", who=BOB), bans=[ban(Action.ANNOTATE, TENANT, BOB)]
     )
     with pytest.raises(Forbidden):
         await who.comment(B1, "no")
