@@ -410,14 +410,14 @@ builder: own worktree; tests in `tests/fixtures/library/web/src/layer-tests/` wi
 Wave A: 3.0. Wave B: 3.1. Wave C: 3.2. Wave D: 3.3, 3.4, 3.5 in parallel (separate feature and page
 files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3.6, 3.7. Wave F: 3.8.
 
-- [ ] 3.0 Stage start (lead): confirm B3 on `develop` (B8 is not awaited, DD-1); read the toy's delivered policy and
+- [x] 3.0 Stage start (lead): confirm B3 on `develop` (B8 is not awaited, DD-1); read the toy's delivered policy and
   review workflow (RISK-9: a `reviewer` with `relation: assignee`, the edges naming it), the comment
   role (`annotate`), the lane names B3 left; fold into D-10 to D-12; if the review workflow has no
   edge naming `reviewer`, add `reviewer` to its two `in_review` edges (additive), run `make
   generate`, and record it in `## Delivery decisions` (RISK-9), all before wave D. Accept: D-10 to
   D-12 match `develop`; the toy has an assignee-bound `reviewer` on the review edges.
 
-- [ ] 3.1 The `ui` lane ([D-10](design.md#d-10), DEC-10). Layer: tooling and tests. Files:
+- [x] 3.1 The `ui` lane ([D-10](design.md#d-10), DEC-10). Layer: tooling and tests. Files:
   `pyproject.toml` (`pytest-playwright`; the lead locks and syncs); `tests/loopback.py` (moved from
   B7's conftest, which now calls it); `tests/integration/ui/{conftest.py, a11y.py,
   a11y-accepted.json}`; `tests/conftest.py` (the `integration/ui/` row, the `ui` marker);
@@ -572,7 +572,7 @@ files; `pages.tsx` and `resources.ts` are 3.2's and not edited after). Wave E: 3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [ ] 2.7 · [ ] 3.0 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
+- [x] 0.1 · [x] 0.2 · [x] 1.0 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.0 · [x] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 3.6 · [ ] 3.7 · [ ] 3.8
 
 ## Verification
 

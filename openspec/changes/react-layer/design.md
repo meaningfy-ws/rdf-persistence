@@ -507,3 +507,13 @@ None open: Q-B11-1 to Q-B11-6, with their context and options, are in
     the first.
   - **The web project:** `package.json` gains `"build": "vite build"`; `index.html` holds a stub
     page until task 3.2 adds the app's script.
+- **DD-11 What the app's builders read, and DD-7's floor as its own task** (lead, 2026-12-08).
+  DEC-11 gives the app's builders "the layer's reference page", which task 3.7 writes after the
+  app. Until then the reference is the generated `rp_react/` files (generated files are allowed by
+  DEC-11), read through `index.ts`'s named exports, the public API (DD-7); the builders log what
+  they had to look up in `evidence/friction.md`, and 3.7 writes the page from that log. For the
+  journeys (pytest), they may read `tests/` (the toy service, the `ui` conftest); never
+  `rdf_persistence/`, `rdf_persistence_generation/` or the templates. DD-7's floor (generated types,
+  the `resources.tsx` split, shared helpers, a stable context, the several-value and chip tests)
+  edits the templates, so it is a builder task of its own in its own worktree, beside 3.2, merged
+  before wave D; the public API does not change, so the app is not affected.
