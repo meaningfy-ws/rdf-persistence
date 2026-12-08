@@ -43,3 +43,13 @@ One line each: page or step, what, where it was found (or that it could not be).
 - History panel: it shows `body_value`, but the served move carries `transition_comment` (a comment IRI) and no text, so "please review" and "fine" never show; found by reading the served answer. The test xfails at that point.
 - Live refresh: worked with no work in the app (`Layout` calls `useLiveRefresh`); the retrying `expect` sufficed.
 - Filter: the list's "Label contains" input and its Apply button were found from the aria names in `list.tsx`'s tests, not a doc.
+
+## 3.4 (S3, S4)
+
+- Assignees.tsx: no hook in `rp_react/index.ts` gives the typed client (`useLayer` is not exported), so the page builds a second `createRpClient<paths>` with the same token lines as `main.tsx`.
+- Assignees.tsx: the registry takes no `assignments` or `assignees` key (`ResourceRoutes`), so the page calls both paths by hand and reads the current assignees from the last `assignments` entry (guess: the book's `assigned_to` is read-only, the history is the source the brief named).
+- Assignees.tsx: the PUT needs the book's version for `If-Match`; taken from `useResource("Book", id).version`, found by reading `hooks.ts`; after the PUT the page invalidates `["rp", "Book", "member", id]`, a query key read from `panels.tsx` (not documented, not exported).
+- Assignees.tsx: the form of an assignee is a principal IRI typed by hand (no list of principals is served); one per line, a guess.
+- S4: the book's `workflow_status` is served as the CURIE `review:draft`; `Transitions` compares the edge's `from_state` (`draft`) to the part after the last `/` or `#`, so it keeps `review:draft` and offers no move to anyone (found by dumping the page). No way round it through the public API.
+- S3: an assignee holding `annotate` on a book (`Allowed-Actions: read, annotate`, `Held-Roles: reader,reviewer`) is answered 403 by `POST .../comments`, the librarian 201; the Discussion panel shows "You may not comment here." (found by calling the API as reviewer-a).
+- tests: `Run.page(who)` opens a page per person at the book's URL; the journeys wait on the "Workflow" region, since the moves render after the read.
