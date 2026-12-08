@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
 :description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part and the read tools.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -116,7 +116,7 @@ agents:
 are in xref:howto/access.adoc#agents[Limit a service agent].
 
 A token whose `act` names another agent is held to that agent's ceiling, not to this one. An agent
-the policy does not name gets two answers, depending on the tool:
+the policy does not name gets three answers, depending on the tool:
 
 * a tool that checks access refuses it with `forbidden` (403);
 * `list_tenants` answers an empty page, because it lists only what the caller may read and that
