@@ -1,0 +1,393 @@
+# The developer's view {background-image="assets/blueprint.svg" background-color="#212C4A"}
+
+## [Developer · the map]{.eyebrow} Book 42 is what you build on; the rest comes with it
+
+::: notes
+This section follows the application developer. Of the whole map, these are the parts you meet in code: the record and its graph, the state and assignees on its root, the access record that decides who may touch it, the comments that point at it, and the events its changes become. The rest of this section walks through them with book 42: Ana the librarian, Ben, and Clara the reviewer.
+:::
+
+::: {.focus .f-dev}
+{{< include _shared/map.qmd >}}
+:::
+
+## [Developer · the layers]{.eyebrow} Four layers, each with one job; the app talks only to the API
+
+::: notes
+The React app talks only to the HTTP API. One generic router serves every class of the model, and every route passes the same gate. Below it sit the services written once: the gate, the shape check, the session that writes every graph, tenancy, collaboration and events. At the bottom, each outside product sits behind a port the toolkit owns: the triple store, the file store, the identity provider, the token verifier and the optional event bus. The composition root chooses the adapter for each, so a product can be swapped without touching the rest.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 580" role="img" aria-label="Four layers: the React app, the HTTP API, the services, the adapters">
+  <rect class="out" x="40" y="20" width="1000" height="105" rx="18"/>
+  <text class="l" x="72" y="56">The React app</text>
+  <text class="s m" x="72" y="96">Ana's screen: she edits book 42</text>
+  <path class="ln" d="M540,125 V149"/><polygon class="head" points="540,165 531,149 549,149"/>
+  <rect class="nav" x="40" y="165" width="1000" height="105" rx="18"/>
+  <text class="l w" x="72" y="201">The HTTP API</text>
+  <text class="mono y" x="72" y="241">PUT /libraries/{tenant}/books/42</text>
+  <path class="ln" d="M540,270 V294"/><polygon class="head" points="540,310 531,294 549,294"/>
+  <rect class="hlb" x="40" y="310" width="1000" height="105" rx="18"/>
+  <text class="l" x="72" y="346">The services</text>
+  <text class="s" x="72" y="386">gate · shape check · session · tenants · collaboration · events</text>
+  <path class="ln" d="M540,415 V439"/><polygon class="head" points="540,455 531,439 549,439"/>
+  <rect class="box" x="40" y="455" width="1000" height="105" rx="18"/>
+  <text class="l" x="72" y="491">The adapters</text>
+  <text class="s" x="72" y="531">Fuseki: triples · S3: files · Zitadel: login · Redis: events</text>
+  <g>
+    <text class="b" x="1090" y="56">People or agents build it</text>
+    <text class="s m" x="1090" y="92">changes every month</text>
+    <text class="b" x="1090" y="201">One generic router</text>
+    <text class="s m" x="1090" y="237">driven by the model</text>
+    <text class="b" x="1090" y="346">Written once, by us</text>
+    <text class="s m" x="1090" y="382">tested hard, reused</text>
+    <text class="b" x="1090" y="491">Behind a port each</text>
+    <text class="s m" x="1090" y="527">swappable</text>
+  </g>
+</svg>
+```
+
+{{< include _shared/aggregate.qmd >}}
+
+{{< include _shared/commit.qmd >}}
+
+## [Developer · tenants]{.eyebrow} Each library's data sits in its own database, never read across
+
+::: notes
+A tenant is an isolated share of the application's data; in the toy, one library. It gets a database of its own and a bucket of its own, with the same name. The system database keeps one access record per tenant: its label, its state, its database name and its grants and prohibitions, so checking access never opens a tenant database. Creating a tenant writes the access record last; a crash part way leaves a database or a bucket that no record names, and the start-up sweep drops it. Deleting marks the tenant deleting, so it answers 404 at once; then its database and bucket are dropped, and the sweep at the next start-up finishes a deletion a crash interrupted.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="The system database holds one access record per tenant; each tenant has its own database and bucket">
+  <rect class="graph" x="20" y="20" width="470" height="430" rx="20"/>
+  <text class="xs m" x="44" y="50">SYSTEM DATABASE</text>
+  <text class="b" x="44" y="88">One access record per tenant</text>
+  <rect class="hlb" x="44" y="120" width="420" height="90" rx="14"/>
+  <text class="b" x="68" y="150">Ghent · active</text><text class="s m" x="68" y="184">grants · database name</text>
+  <rect class="hlb" x="44" y="230" width="420" height="90" rx="14"/>
+  <text class="b" x="68" y="260">Library B · active</text><text class="s m" x="68" y="294">grants · database name</text>
+  <rect class="box" x="44" y="340" width="420" height="90" rx="14"/>
+  <text class="b" x="68" y="370">Library C · deleting</text><text class="s m" x="68" y="404">already answers 404</text>
+
+  <path class="ln" d="M464,165 H544"/><polygon class="head" points="560,165 544,156 544,174"/>
+  <path class="ln" d="M464,275 H544"/><polygon class="head" points="560,275 544,266 544,284"/>
+  <path class="ln lm dash" d="M464,385 H544"/><polygon class="head lm" points="560,385 544,376 544,394"/>
+
+  <rect class="nav" x="560" y="120" width="480" height="90" rx="14"/>
+  <text class="b w" x="584" y="150">Database lib-t-…</text><text class="s y" x="584" y="184">book 42, its chapters, its history</text>
+  <rect class="out" x="1060" y="120" width="420" height="90" rx="14"/>
+  <text class="b" x="1084" y="150">Bucket lib-t-…</text><text class="s m" x="1084" y="184">the bytes of the scan</text>
+  <rect class="nav" x="560" y="230" width="480" height="90" rx="14"/>
+  <text class="b w" x="584" y="260">Database lib-t-…</text><text class="s y" x="584" y="294">its own books</text>
+  <rect class="out" x="1060" y="230" width="420" height="90" rx="14"/>
+  <text class="b" x="1084" y="260">Bucket lib-t-…</text><text class="s m" x="1084" y="294">its own files</text>
+  <rect class="zone" x="560" y="340" width="920" height="90" rx="14"/>
+  <text class="b m" x="584" y="370">Database and bucket being dropped</text>
+  <text class="s m" x="584" y="404">a crash part way? the start-up sweep finishes it</text>
+</svg>
+```
+
+## [Developer · access]{.eyebrow} Every request passes one gate before any code of yours runs
+
+::: notes
+Every generic route, and every route of your own that asks the kit, passes the same gate. The token is checked first: signature, issuer, audience, expiry. The path's ids must be ones the IRI policy mints. Then one query on the system database reads the tenant's state and the grants and prohibitions that name the caller. The check decides for the route's action: 404 when the tenant is not active or the caller may do nothing there, so someone who may not see a resource is told it does not exist; 403 when she may see it but not do this. The roles come from the model; the grants are data, stored as W3C ODRL policies. A role can hold only while the caller is an assignee, which is how Clara reviews book 42 only while it is assigned to her. Access is per tenant and per record; per-field access is not built.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 520" role="img" aria-label="A request passes the token, the ids, the access record and the check; each failure answers at once">
+  <rect class="out" x="20" y="50" width="220" height="130" rx="16"/>
+  <text class="b" x="44" y="88">Clara asks</text>
+  <text class="s m" x="44" y="124">for book 42,</text>
+  <text class="s m" x="44" y="152">with her token</text>
+  <path class="ln" d="M240,115 H264"/><polygon class="head" points="280,115 264,106 264,124"/>
+
+  <rect class="nav" x="280" y="50" width="220" height="130" rx="16"/>
+  <text class="xs y" x="302" y="80">STEP 1</text><text class="b w" x="302" y="116">Token</text><text class="s w" x="302" y="152">genuine, in time?</text>
+  <path class="ln" d="M500,115 H524"/><polygon class="head" points="540,115 524,106 524,124"/>
+  <rect class="nav" x="540" y="50" width="220" height="130" rx="16"/>
+  <text class="xs y" x="562" y="80">STEP 2</text><text class="b w" x="562" y="116">Ids</text><text class="s w" x="562" y="152">ones we mint?</text>
+  <path class="ln" d="M760,115 H784"/><polygon class="head" points="800,115 784,106 784,124"/>
+  <rect class="nav" x="800" y="50" width="220" height="130" rx="16"/>
+  <text class="xs y" x="822" y="80">STEP 3</text><text class="b w" x="822" y="116">Her access</text><text class="s w" x="822" y="152">one query</text>
+  <path class="ln" d="M1020,115 H1044"/><polygon class="head" points="1060,115 1044,106 1044,124"/>
+  <rect class="nav" x="1060" y="50" width="220" height="130" rx="16"/>
+  <text class="xs y" x="1082" y="80">STEP 4</text><text class="b w" x="1082" y="116">The check</text><text class="s w" x="1082" y="152">may she do this?</text>
+  <path class="ln" d="M1280,115 H1304"/><polygon class="head" points="1320,115 1304,106 1304,124"/>
+  <rect class="yel" x="1320" y="50" width="160" height="130" rx="16"/>
+  <text class="c b" x="1400" y="100">The route</text><text class="c b" x="1400" y="132">runs</text>
+
+  <path class="ln lm" d="M390,180 V244"/><polygon class="head lm" points="390,260 381,244 399,244"/>
+  <path class="ln lm" d="M650,180 V244"/><polygon class="head lm" points="650,260 641,244 659,244"/>
+  <path class="ln dash" d="M910,260 V196"/><polygon class="head" points="910,180 901,196 919,196"/>
+  <path class="ln lm" d="M1170,180 V244"/><polygon class="head lm" points="1170,260 1161,244 1179,244"/>
+  <rect class="hlb" x="280" y="260" width="220" height="90" rx="14"/>
+  <text class="c b" x="390" y="290">401</text><text class="c s" x="390" y="324">not signed in</text>
+  <rect class="hlb" x="540" y="260" width="220" height="90" rx="14"/>
+  <text class="c b" x="650" y="290">404</text><text class="c s" x="650" y="324">no such record</text>
+  <rect class="graph" x="800" y="260" width="220" height="90" rx="14"/>
+  <text class="c s b" x="910" y="290">Access record</text><text class="c s" x="910" y="324">grants, prohibitions</text>
+  <rect class="hlb" x="1060" y="260" width="420" height="90" rx="14"/>
+  <text class="s" x="1084" y="290"><tspan class="b">404</tspan> may do nothing here: hidden</text>
+  <text class="s" x="1084" y="324"><tspan class="b">403</tspan> may see it, not do this</text>
+
+  <rect class="band" x="20" y="390" width="1460" height="110" rx="16"/>
+  <text class="b" x="44" y="424">Roles come from the model; grants are data</text>
+  <text class="s m" x="44" y="464">Clara holds reviewer on book 42 only while she is its assignee</text>
+</svg>
+```
+
+::: banner
+**Someone who may not see a record is told it does not exist.**
+:::
+
+## [Developer · the API]{.eyebrow} One API serves every class in the model, with no code per class
+
+::: notes
+The router reads the model when the service starts, so adding a class to the model gives it routes after a restart: create, list with filters and paging, read, replace and delete, and no route or class is generated for it. Every replace and delete sends the version it read. The same book can be asked for in seven forms by content negotiation: plain JSON by default, which is also JSON-LD through a link to the generated context, and five RDF serialisations. A listing stays JSON or JSON-LD, because a page carries its total and paging. Code is written only where an application has rules that are more than create, read, update and delete, and that code goes through the same session.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 540" role="img" aria-label="A class in the model becomes routes through one generic router, and one book is served in seven forms">
+  <rect class="yel" x="20" y="90" width="290" height="220" rx="18"/>
+  <text class="xs" x="44" y="120">IN THE MODEL</text>
+  <text class="mono" x="44" y="168">Book:</text>
+  <text class="mono" x="70" y="200">rp_path: books</text>
+  <text class="s" x="44" y="264">one class, no code</text>
+  <path class="ln" d="M310,200 H344"/><polygon class="head" points="360,200 344,191 344,209"/>
+  <rect class="nav" x="360" y="90" width="250" height="220" rx="18"/>
+  <text class="b w" x="384" y="160">One generic</text><text class="b w" x="384" y="192">router</text>
+  <text class="s y" x="384" y="250">built at start-up</text>
+  <path class="ln" d="M610,200 H644"/><polygon class="head" points="660,200 644,191 644,209"/>
+  <rect class="out" x="660" y="20" width="820" height="380" rx="18"/>
+  <text class="xs m" x="690" y="52">ITS ROUTES</text>
+  <g>
+    <text class="mono b" x="690" y="100">POST</text><text class="mono" x="780" y="100">/libraries/{tenant}/books</text><text class="s m" x="1120" y="100">create</text>
+    <text class="mono b" x="690" y="150">GET</text><text class="mono" x="780" y="150">/libraries/{tenant}/books?…</text><text class="s m" x="1120" y="150">list, filter, page</text>
+    <text class="mono b" x="690" y="200">GET</text><text class="mono" x="780" y="200">/libraries/{tenant}/books/42</text><text class="s m" x="1120" y="200">read</text>
+    <text class="mono b" x="690" y="250">PUT</text><text class="mono" x="780" y="250">/libraries/{tenant}/books/42</text><text class="s m" x="1120" y="250">replace, with its version</text>
+    <text class="mono b" x="690" y="300">DELETE</text><text class="mono" x="780" y="300">/libraries/{tenant}/books/42</text><text class="s m" x="1120" y="300">delete, with its version</text>
+    <text class="mono b" x="690" y="350">GET</text><text class="mono" x="780" y="350">/libraries/{tenant}/rp-events</text><text class="s m" x="1120" y="350">live updates</text>
+  </g>
+  <text class="xs m" x="20" y="470">ONE BOOK, SEVEN FORMS</text>
+  <g>
+    <rect class="yel" x="260" y="445" width="160" height="50" rx="25"/><text class="c s b" x="340" y="470">JSON</text>
+    <rect class="hlb" x="432" y="445" width="160" height="50" rx="25"/><text class="c s" x="512" y="470">JSON-LD</text>
+    <rect class="hlb" x="604" y="445" width="160" height="50" rx="25"/><text class="c s" x="684" y="470">Turtle</text>
+    <rect class="hlb" x="776" y="445" width="160" height="50" rx="25"/><text class="c s" x="856" y="470">N-Triples</text>
+    <rect class="hlb" x="948" y="445" width="160" height="50" rx="25"/><text class="c s" x="1028" y="470">N-Quads</text>
+    <rect class="hlb" x="1120" y="445" width="160" height="50" rx="25"/><text class="c s" x="1200" y="470">TriG</text>
+    <rect class="hlb" x="1292" y="445" width="188" height="50" rx="25"/><text class="c s" x="1386" y="470">RDF/XML</text>
+  </g>
+</svg>
+```
+
+## [Developer · collaboration]{.eyebrow} Around book 42: what people working together need
+
+::: notes
+Collaborative apps need more than single records, and the middleware gives it. A workflow belongs to the class: book 42 moves from draft to in review to accepted, and only by the moves the workflow has, each made by the roles on its edge; a plain write that changes the state is refused. Comments are aggregates of their own that point at the book: a reviewer with the annotate action may comment without being able to edit. A shelf is a reference collection: it names its books by identifier, or by a rule, and holds none of their content. A scan is a stored file, its bytes in the tenant's bucket. A unique key keeps one ISBN per tenant: a second claim is refused and nothing is written. And the middleware answers who refers to a record; a class can ask that a delete be refused while others still point at it.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 600" role="img" aria-label="Six collaboration features arranged around book 42">
+  <rect class="graph" x="530" y="190" width="440" height="220" rx="22"/>
+  <rect class="nav" x="560" y="220" width="380" height="70" rx="14"/>
+  <text class="c b w" x="750" y="255">Book 42</text>
+  <rect class="hlb" x="560" y="320" width="180" height="56" rx="28"/><text class="c s" x="650" y="348">in review</text>
+  <rect class="hlb" x="760" y="320" width="180" height="56" rx="28"/><text class="c s" x="850" y="348">assignee: Clara</text>
+
+  <g>
+    <path class="ln" d="M420,85 C480,85 480,250 514,250"/><polygon class="head" points="530,250 514,241 514,259"/>
+    <path class="ln" d="M420,300 H514"/><polygon class="head" points="530,300 514,291 514,309"/>
+    <path class="ln" d="M420,515 C480,515 480,350 514,350"/><polygon class="head" points="530,350 514,341 514,359"/>
+    <path class="ln" d="M1080,85 C1020,85 1020,250 986,250"/><polygon class="head" points="970,250 986,241 986,259"/>
+    <path class="ln" d="M1080,300 H986"/><polygon class="head" points="970,300 986,291 986,309"/>
+    <path class="ln" d="M1080,515 C1020,515 1020,350 986,350"/><polygon class="head" points="970,350 986,341 986,359"/>
+  </g>
+
+  <rect class="yel" x="20" y="20" width="400" height="130" rx="18"/>
+  <text class="b" x="44" y="54">Workflow</text>
+  <text class="s" x="44" y="90">draft → in review → accepted</text>
+  <text class="s" x="44" y="120">librarian submits, reviewer accepts</text>
+
+  <rect class="graph" x="20" y="235" width="400" height="130" rx="18"/>
+  <text class="b" x="44" y="269">A shelf</text>
+  <text class="s" x="44" y="305">names book 42 by its identifier,</text>
+  <text class="s" x="44" y="335">holds none of its content</text>
+
+  <rect class="box" x="20" y="450" width="400" height="130" rx="18"/>
+  <text class="b" x="44" y="484">A unique key</text>
+  <text class="s" x="44" y="520">one ISBN per library; a second</text>
+  <text class="s" x="44" y="550">claim is refused, nothing written</text>
+
+  <rect class="graph" x="1080" y="20" width="400" height="130" rx="18"/>
+  <text class="b" x="1104" y="54">A comment</text>
+  <text class="s" x="1104" y="90">“Check chapter 2”, its own graph;</text>
+  <text class="s" x="1104" y="120">Clara may comment, not edit</text>
+
+  <rect class="out" x="1080" y="235" width="400" height="130" rx="18"/>
+  <text class="b" x="1104" y="269">A file</text>
+  <text class="s" x="1104" y="305">the scan, its bytes in</text>
+  <text class="s" x="1104" y="335">the library's own bucket</text>
+
+  <rect class="box" x="1080" y="450" width="400" height="130" rx="18"/>
+  <text class="b" x="1104" y="484">Who refers to it?</text>
+  <text class="s" x="1104" y="520">the shelf, the scan; a delete can</text>
+  <text class="s" x="1104" y="550">be refused while others point at it</text>
+</svg>
+```
+
+## [Developer · events]{.eyebrow} One save is recorded once and reaches three audiences
+
+::: notes
+Each use case runs as one command and one save. In the same request as the change, the save writes one activity into the tenant's provenance graph: who, when, and which version of each record it made or replaced, never the content. That record is the history, and it is also the outbox. Observers in the same service get the completed activity right after the commit, at most once. The relay publishes every activity to other deployments through Redis, at least once, in order per record. And a browser follows the tenant over server-sent events, each activity filtered to what that reader may read. The relay runs even with no event bus wired, to feed the browsers.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 480" role="img" aria-label="One save writes one activity to the provenance graph, which reaches observers, other deployments and browsers">
+  <rect class="yel" x="20" y="170" width="240" height="140" rx="18"/>
+  <text class="b" x="44" y="210">Ana saves</text><text class="b" x="44" y="242">book 42</text>
+  <text class="s" x="44" y="280">one command</text>
+  <path class="ln" d="M260,240 H294"/><polygon class="head" points="310,240 294,231 294,249"/>
+  <rect class="graph" x="310" y="110" width="400" height="260" rx="20"/>
+  <text class="xs m" x="334" y="140">PROVENANCE GRAPH · SAME REQUEST</text>
+  <text class="b" x="334" y="182">One activity</text>
+  <text class="s" x="334" y="222">who: Ana</text>
+  <text class="s" x="334" y="254">when: started, ended</text>
+  <text class="s" x="334" y="286">book 42: version 7 → 8</text>
+  <text class="s m" x="334" y="330">references, never the content</text>
+
+  <path class="ln" d="M710,240 C760,240 760,75 794,75"/><polygon class="head" points="810,75 794,66 794,84"/>
+  <path class="ln" d="M710,240 H794"/><polygon class="head" points="810,240 794,231 794,249"/>
+  <path class="ln" d="M710,240 C760,240 760,405 794,405"/><polygon class="head" points="810,405 794,396 794,414"/>
+
+  <rect class="out" x="810" y="20" width="670" height="110" rx="18"/>
+  <text class="b" x="840" y="56">Code in this service</text>
+  <text class="s m" x="840" y="94">observers, right after the commit · at most once</text>
+  <rect class="out" x="810" y="185" width="670" height="110" rx="18"/>
+  <text class="b" x="840" y="221">Other deployments</text>
+  <text class="s m" x="840" y="259">the relay, through Redis · at least once</text>
+  <rect class="nav" x="810" y="350" width="670" height="110" rx="18"/>
+  <text class="b w" x="840" y="386">Browsers, live</text>
+  <text class="s y" x="840" y="424">server-sent events · only what each reader may read</text>
+</svg>
+```
+
+## [Developer · vibe-coding, safely]{.eyebrow} Agents build the React app; the middleware guards the data
+
+::: notes
+This is why we can let agents move fast on the front end. A coding agent gets the generated TypeScript types, the typed client and the API contract, so it writes against the real domain, and the shapes even carry hints for drawing forms. Whatever it gets wrong, the server refuses before anything is stored: a field the class does not have, an action the user may not take, a save on a stale version. These checks are generated from the model and enforced by the server, not left to the front-end code.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 470" role="img" aria-label="A coding agent builds the app; three server checks refuse what it gets wrong before the store">
+  <rect class="yel" x="20" y="40" width="270" height="250" rx="18"/>
+  <text class="b" x="44" y="76">Coding agent</text>
+  <text class="xs" x="44" y="116">IT GETS, GENERATED</text>
+  <text class="s" x="44" y="152">TypeScript types</text>
+  <text class="s" x="44" y="184">a typed client</text>
+  <text class="s" x="44" y="216">the API contract</text>
+  <text class="s" x="44" y="248">form hints</text>
+  <path class="ln" d="M290,165 H314"/><polygon class="head" points="330,165 314,156 314,174"/>
+  <rect class="out" x="330" y="100" width="170" height="130" rx="18"/>
+  <text class="c b" x="415" y="148">React</text><text class="c b" x="415" y="180">app</text>
+  <path class="ln" d="M500,165 H524"/><polygon class="head" points="540,165 524,156 524,174"/>
+
+  <rect class="zone" x="530" y="20" width="720" height="430" rx="22"/>
+  <text class="xs m" x="556" y="48">THE SERVER, FROM THE MODEL</text>
+  <rect class="nav" x="550" y="100" width="210" height="130" rx="16"/>
+  <text class="b w" x="574" y="140">Shape check</text><text class="s y" x="574" y="180">unknown field?</text>
+  <path class="ln" d="M760,165 H774"/><polygon class="head" points="790,165 774,156 774,174"/>
+  <rect class="nav" x="790" y="100" width="210" height="130" rx="16"/>
+  <text class="b w" x="814" y="140">Access check</text><text class="s y" x="814" y="180">not allowed?</text>
+  <path class="ln" d="M1000,165 H1014"/><polygon class="head" points="1030,165 1014,156 1014,174"/>
+  <rect class="nav" x="1030" y="100" width="210" height="130" rx="16"/>
+  <text class="b w" x="1054" y="140">Version check</text><text class="s y" x="1054" y="180">stale copy?</text>
+  <path class="ln" d="M1240,165 H1284"/><polygon class="head" points="1300,165 1284,156 1284,174"/>
+  <rect class="yel" x="1300" y="100" width="180" height="130" rx="18"/>
+  <text class="c b" x="1390" y="148">Book 42</text><text class="c s" x="1390" y="184">stored safely</text>
+
+  <path class="ln lm" d="M655,230 V294"/><polygon class="head lm" points="655,310 646,294 664,294"/>
+  <path class="ln lm" d="M895,230 V294"/><polygon class="head lm" points="895,310 886,294 904,294"/>
+  <path class="ln lm" d="M1135,230 V294"/><polygon class="head lm" points="1135,310 1126,294 1144,294"/>
+  <rect class="hlb" x="550" y="310" width="210" height="110" rx="14"/>
+  <text class="c b" x="655" y="345">422</text><text class="c s" x="655" y="385">refused</text>
+  <rect class="hlb" x="790" y="310" width="210" height="110" rx="14"/>
+  <text class="c b" x="895" y="345">403 or 404</text><text class="c s" x="895" y="385">refused</text>
+  <rect class="hlb" x="1030" y="310" width="210" height="110" rx="14"/>
+  <text class="c b" x="1135" y="345">409</text><text class="c s" x="1135" y="385">refused</text>
+</svg>
+```
+
+::: banner
+**Whatever the agent gets wrong is refused before anything is stored.**
+:::
+
+## [Developer · who writes what]{.eyebrow} What the agent writes, and what it never has to
+
+::: notes
+Read each row across. The agent draws the edit form for book 42; the server checks every write against the shapes. It shows the "submit for review" button when the read's Allowed-Actions header says the user may act; the server still allows only the moves the workflow has, by role. It sends the user's token from the identity provider; the server verifies it and checks roles and grants. Its live list follows the tenant's event stream, which the server filters by access. The agent spends its time on screens and look and feel; the fundamentals are already there.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 560" role="img" aria-label="Five rows pairing what the agent writes with what the middleware already does">
+  <rect class="out" x="20" y="20" width="660" height="70" rx="16"/>
+  <text class="b" x="50" y="55">The agent writes</text>
+  <rect class="nav" x="820" y="20" width="660" height="70" rx="16"/>
+  <text class="b w" x="850" y="55">The middleware already does</text>
+  <g>
+    <rect class="hlb" x="20" y="115" width="660" height="72" rx="14"/><text class="s" x="50" y="151">The edit form for book 42</text>
+    <rect class="box" x="820" y="115" width="660" height="72" rx="14"/><text class="s" x="850" y="151">Checks every write against the shapes</text>
+    <rect class="hlb" x="20" y="202" width="660" height="72" rx="14"/><text class="s" x="50" y="238">A “submit for review” button, shown when allowed</text>
+    <rect class="box" x="820" y="202" width="660" height="72" rx="14"/><text class="s" x="850" y="238">Allows only the workflow's moves, by role</text>
+    <rect class="hlb" x="20" y="289" width="660" height="72" rx="14"/><text class="s" x="50" y="325">Calls with typed data</text>
+    <rect class="box" x="820" y="289" width="660" height="72" rx="14"/><text class="s" x="850" y="325">Storage, identifiers, linked data, safe saves</text>
+    <rect class="hlb" x="20" y="376" width="660" height="72" rx="14"/><text class="s" x="50" y="412">Sends the user's sign-in token</text>
+    <rect class="box" x="820" y="376" width="660" height="72" rx="14"/><text class="s" x="850" y="412">Verifies it; checks roles and grants</text>
+    <rect class="hlb" x="20" y="463" width="660" height="72" rx="14"/><text class="s" x="50" y="499">A live list of books</text>
+    <rect class="box" x="820" y="463" width="660" height="72" rx="14"/><text class="s" x="850" y="499">An event stream, filtered by access; the history</text>
+  </g>
+  <g>
+    <path class="ln lm dash" d="M680,151 H804"/><polygon class="head lm" points="820,151 804,142 804,160"/>
+    <path class="ln lm dash" d="M680,238 H804"/><polygon class="head lm" points="820,238 804,229 804,247"/>
+    <path class="ln lm dash" d="M680,325 H804"/><polygon class="head lm" points="820,325 804,316 804,334"/>
+    <path class="ln lm dash" d="M680,412 H804"/><polygon class="head lm" points="820,412 804,403 804,421"/>
+    <path class="ln lm dash" d="M680,499 H804"/><polygon class="head lm" points="820,499 804,490 804,508"/>
+  </g>
+</svg>
+```
+
+## [Developer · getting started]{.eyebrow} From a model to a running app, in five steps
+
+::: notes
+Model the domain, in Enterprise Architect or straight in LinkML; convert it if you drew it; generate; serve it with one call to install_service; then build the app. Steps one to four give a running, secured API with no code per class. Step five is where the people, or the agents, spend their time. The tutorial "Your first API" goes from a model to a book created and read with curl, over in-memory fakes, in one sitting.
+:::
+
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 430" role="img" aria-label="Five steps: model, convert, generate, serve, build the app">
+  <g>
+    <rect class="yel" x="20" y="60" width="260" height="170" rx="18"/>
+    <circle class="nav" cx="60" cy="100" r="22"/><text class="c b y" x="60" y="100">1</text>
+    <text class="b" x="44" y="160">Model</text><text class="s" x="44" y="198">in EA, or LinkML</text>
+    <path class="ln" d="M280,145 H290"/><polygon class="head" points="306,145 290,136 290,154"/>
+    <rect class="nav" x="306" y="60" width="260" height="170" rx="18"/>
+    <circle class="yel" cx="346" cy="100" r="22"/><text class="c b" x="346" y="100">2</text>
+    <text class="b w" x="330" y="160">Convert</text><text class="s y" x="330" y="198">if drawn in EA</text>
+    <path class="ln" d="M566,145 H576"/><polygon class="head" points="592,145 576,136 576,154"/>
+    <rect class="nav" x="592" y="60" width="260" height="170" rx="18"/>
+    <circle class="yel" cx="632" cy="100" r="22"/><text class="c b" x="632" y="100">3</text>
+    <text class="b w" x="616" y="160">Generate</text><text class="s y" x="616" y="198">rp-generate</text>
+    <path class="ln" d="M852,145 H862"/><polygon class="head" points="878,145 862,136 862,154"/>
+    <rect class="box" x="878" y="60" width="260" height="170" rx="18"/>
+    <circle class="nav" cx="918" cy="100" r="22"/><text class="c b y" x="918" y="100">4</text>
+    <text class="b" x="902" y="160">Serve</text><text class="s" x="902" y="198">install_service</text>
+    <path class="ln" d="M1138,145 H1148"/><polygon class="head" points="1164,145 1148,136 1148,154"/>
+    <rect class="out" x="1164" y="60" width="316" height="170" rx="18"/>
+    <circle class="yel" cx="1204" cy="100" r="22"/><text class="c b" x="1204" y="100">5</text>
+    <text class="b" x="1188" y="160">Build the app</text><text class="s m" x="1188" y="198">React, by people or agents</text>
+  </g>
+  <path class="ln lm" d="M20,270 V290 H1138 V270"/>
+  <text class="c b" x="579" y="330">A running, secured API, with no code per class</text>
+  <text class="c s m" x="579" y="370">the first tutorial: from a model to a served book in one sitting</text>
+  <path class="ln ly" d="M1164,270 V290 H1480 V270"/>
+  <text class="c b" x="1322" y="330">Where the time goes</text>
+</svg>
+```

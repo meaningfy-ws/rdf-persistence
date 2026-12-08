@@ -1,42 +1,43 @@
-## [How it saves · one unit]{.eyebrow} A record and its parts are saved together, as one named graph
+## [How it saves · one unit]{.eyebrow} A record and its parts are one graph, saved whole
 
 ::: notes
-In domain-driven design this unit is an aggregate: the root record and the parts it owns, loaded and saved as a whole. The middleware mints the identifiers: the root under the tenant and its collection, parts under the root. A part with no identifier of its own is a blank node, given a stable identifier on save.
+In domain-driven design this unit is an aggregate: the root record and the parts it owns, loaded and saved as a whole. Book 42 and its chapters live in one named graph. The middleware mints the identifiers: the root under the tenant and its collection, parts under the root; a part with no identifier of its own is a blank node, given a stable identifier on save. The graph also carries the bookkeeping only the toolkit writes: the version token, created, creator, modified and contributors. Other records, such as the scan of the book, are aggregates of their own, linked by their web identifier and never copied in. Every save replaces the whole graph and gives it a new version token, which is what makes saves safe on the next slide.
 :::
 
-[A book and its chapters live in one named graph and are always saved as a whole. Other records, such as a scan of the book, are linked by their web identifier, never copied in.]{.lede}
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 500" role="img" aria-label="Book 42 and its chapters in one named graph, with a scan linked by its identifier and a save that replaces the graph whole">
+  <!-- the scan, its own graph -->
+  <rect class="graph" x="20" y="150" width="270" height="170" rx="18"/>
+  <text class="xs m" x="42" y="180">ITS OWN GRAPH</text>
+  <text class="b" x="42" y="220">Scan of book 42</text>
+  <text class="s m" x="42" y="256">a stored file</text>
+  <text class="s m" x="42" y="286">…/scans/…</text>
+  <path class="ln" d="M290,235 H364"/><polygon class="head" points="380,235 364,226 364,244"/>
+  <text class="c s m" x="335" y="210">links</text>
 
-::: flow
-::: {.card .yellow}
-[]{.icon-scan}
-**Scan**
+  <!-- the graph of book 42 -->
+  <rect class="graph" x="380" y="30" width="760" height="440" rx="22"/>
+  <text class="xs m" x="404" y="60">THE GRAPH OF BOOK 42 · …/books/42/graph</text>
+  <rect class="nav" x="420" y="90" width="680" height="110" rx="16"/>
+  <text class="b w" x="450" y="130">Book 42 · the root</text>
+  <text class="s y" x="450" y="170">…/libraries/{tenant}/books/42</text>
+  <path class="ln" d="M600,200 V264"/><polygon class="head" points="600,280 591,264 609,264"/>
+  <path class="ln" d="M920,200 V264"/><polygon class="head" points="920,280 911,264 929,264"/>
+  <text class="s m" x="618" y="240">owns</text><text class="s m" x="938" y="240">owns</text>
+  <rect class="box" x="420" y="280" width="330" height="90" rx="14"/>
+  <text class="c b" x="585" y="312">Chapter 1</text><text class="c s m" x="585" y="346">…/books/42/parts/…</text>
+  <rect class="box" x="770" y="280" width="330" height="90" rx="14"/>
+  <text class="c b" x="935" y="312">Chapter 2</text><text class="c s m" x="935" y="346">…/books/42/parts/…</text>
+  <rect class="hlb" x="420" y="396" width="330" height="50" rx="25"/>
+  <text class="c s b" x="585" y="421">version token 3f2c…</text>
+  <text class="s m" x="775" y="421">created · creator · modified</text>
 
-A stored file of the book, in a graph of its own. It links to book 42 by identifier.
-:::
-::: {.card .outline .w3}
-[]{.icon-boxes}
-**Graph of book 42, version 7**
-
-::: {.cards .c3}
-::: {.card .navy}
-**Book, the root**
-
-`…/books/42`
-:::
-::: card
-**Chapter 1**
-
-Owned: `…/42/parts/…`
-:::
-::: card
-**Chapter 2**
-
-Owned: `…/42/parts/…`
-:::
-:::
-:::
-:::
-
-::: banner
-**The graph carries the version stamp** that makes saves safe.
-:::
+  <!-- a save -->
+  <rect class="yel" x="1210" y="150" width="270" height="170" rx="18"/>
+  <text class="b" x="1234" y="190">One save</text>
+  <text class="s" x="1234" y="230">replaces the whole</text>
+  <text class="s" x="1234" y="258">graph and gives it</text>
+  <text class="s" x="1234" y="286">a new version token</text>
+  <path class="ln" d="M1210,235 H1156"/><polygon class="head" points="1140,235 1156,226 1156,244"/>
+</svg>
+```

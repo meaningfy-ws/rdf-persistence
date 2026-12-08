@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-06
+:page-checked: 2026-12-08
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -152,6 +152,59 @@ dotted arrow is that handover, not an import). The session imports no schema. An
 (`collaboration-layers` in `.importlinter`) fixes the order: the message bus, collaboration, then transitions, assignments, write guards and
 referenced removals, then the aggregate activities, then discussion, reference collections,
 workflows and referrer naming, then access, then the session.
+
+[#parts-together]
+== How the parts work together
+
+_I am new: how do aggregates, workflows, comments, access, history and tracing fit together?_
+
+One idea runs through all of them: an *aggregate* is one named graph, written whole by a session,
+and everything else either sits on that graph, points at it, or records what happened to it. Where
+each graph lives, and which model shapes it, is in
+xref:architecture/data-flows.adoc#layout[Where everything is stored] and
+xref:architecture/data-flows.adoc#models-per-graph[Which model shapes each graph].
+
+*Aggregates.* The application's LinkML schema (written directly, or converted from an EA model)
+defines the aggregate classes; every write replaces one aggregate's graph and gets a new version
+token, and a stale write raises `Conflict`. See xref:howto/store-and-read.adoc[Store and read] and
+xref:architecture/commits.adoc[Commits and conflicts].
+
+*Workflows* belong to classes, not to single aggregates. A class names a workflow (its subclasses
+inherit it); the workflow's states, initial state and transitions, each with the roles that may make
+it, are configuration from the schema. Each aggregate of the class holds its own current state on
+its root, and only a transition changes it: a plain write that changes the state is refused. Under
+an *assignable* workflow, the root also holds its assignees, changed only by an assignment. See
+xref:howto/workflow.adoc[Give a resource a workflow].
+
+*Comments* do not live inside the aggregate. Each is an aggregate of its own, a Web Annotation that
+targets the aggregate (and, for a reply, the comment it answers), optionally anchored to one slot or
+a span of its text. A caller sees a comment only when it may read the target, and a delete of the
+target deletes its comments. See xref:howto/discussion.adoc[Comments].
+
+*Reference collections* and the *prefix registry* follow the same pattern: a collection is an
+aggregate whose members are references to other aggregates, checked by a write guard; a prefix
+declaration is an aggregate the toolkit writes per tenant. See
+xref:howto/reference-collections.adoc[Reference collections] and
+xref:howto/prefix-registry.adoc[Prefix registry].
+
+*Access* has two halves. The roles (each with a level and the actions it permits) are configuration:
+written in the schema's `rp_policy` annotation (or drawn in EA), turned by `rp-generate` into a roles
+file, and read by the service when it starts. The grants and prohibitions that give a principal a role,
+or one action, on a tenant or one aggregate are data, in the tenant's access record in the system
+database. A role may hold only where the caller is an assignee, which ties access to workflows. A
+transition is checked against the roles on its edge, not against `modify`. See
+xref:architecture/access-control.adoc[Access control and identity].
+
+*History, or lineage,* is data. Every commit writes one PROV activity into the tenant's provenance
+graph in the same request: who, when, and which version of each aggregate it generated or
+invalidated. Transitions, assignments and comment posts are activities too, which is where an
+aggregate's history comes from. The same graph is the outbox the event relay publishes from. See
+xref:architecture/data-flows.adoc#commit[Commit] and xref:howto/event-driven.adoc[Event-driven].
+
+*Tracing* is not data. The toolkit starts OpenTelemetry spans around its steps (store, commit,
+access guard, bus, relay, migrations, sweeps) and never puts an error's message in them; the
+application wires the exporter. See xref:reference/telemetry.adoc[Telemetry] and
+xref:howto/observability.adoc[Observability].
 
 == Building blocks
 
@@ -352,7 +405,7 @@ _Which choices shape everything else?_
 |Id |Decision
 |O-1 |Generated domain classes, runtime mapper: only the standard LinkML generators run, through the toolkit's templates (extended where needed); no generated mappers, repositories or routes. The classes and the mapper serve domain services only; the API path needs neither (D-2). See xref:architecture/generation.adoc[generation workflow].
 |O-2 |Plain JSON with an `id` field holding the IRI, described by OpenAPI, and JSON-LD through a context generated from the schema: the body stays `application/json`, and a `Link` header (`rel="http://www.w3.org/ns/json-ld#context"`) points to the context. Plain clients are unaffected; JSON-LD processors read the body as RDF. By content negotiation (D-1), a route that answers one aggregate serves seven representations: JSON, JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML; a listing stays JSON and JSON-LD (xref:adr/adr-005-representations.adoc[ADR-005]).
-|O-3 |*Generate contracts, configure behaviour* (option B, owner 2026-12-03; `record-rules-and-decisions` DEC-1). Generated code is only what a compiler or type checker reads: the Python classes, the TypeScript types and, once built, a typed client. What the server or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is model-derived data, read at start-up by generic code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from LinkML, never written by hand. Today routes and validation follow it; roles and workflows are the one known exception: configured, but not yet derived from the model nor in a W3C form, until the review's backlog items B5 and B10. Accepted risk: SHACL 1.2 UI is a Working Draft (F-P4-014), so the toolkit pins to the terms of the draft. O-1 is the Python half of O-3. Paper: `openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p6-generate-or-configure.md`.
+|O-3 |*Generate contracts, configure behaviour* (option B, owner 2026-12-03; `record-rules-and-decisions` DEC-1). Generated code is only what a compiler or type checker reads: the Python classes, the TypeScript types and the typed client. What the server or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is model-derived data, read at start-up by generic code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from LinkML, never written by hand. Today routes and validation follow it; roles and workflows are the one known exception: configured, but not yet derived from the model nor in a W3C form, until the review's backlog items B5 and B10. Accepted risk: SHACL 1.2 UI is a Working Draft (F-P4-014), so the toolkit pins to the terms of the draft. O-1 is the Python half of O-3. Paper: `openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p6-generate-or-configure.md`.
 |===
 
 [#superseded-decisions]
@@ -503,8 +556,6 @@ xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
 of xref:questions.adoc#what-could-strengthen-it-in-the-future[possible future work]):
 
 * another triple-store product (Oxigraph, Virtuoso) with a capability descriptor (`second-store`);
-* a client library over the generated TypeScript types and the OpenAPI document
-  (`typed-ts-client`); today the toolkit generates the types and serves the OpenAPI document;
 * a read-only GraphQL API (`graphql-read-api`); today the API is the generic REST router;
 * property- or triple-level access and OpenFGA (`fine-grained-access`); today access is per tenant
   and per aggregate.

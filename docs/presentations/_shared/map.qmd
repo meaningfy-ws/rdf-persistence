@@ -1,0 +1,86 @@
+```{=html}
+<svg class="dgm" viewBox="0 0 1500 620" role="img" aria-label="How the parts work together around one aggregate">
+  <!-- legend -->
+  <rect class="yel" x="40" y="58" width="36" height="24" rx="6"/><text class="s m" x="88" y="70">configuration, from the schema</text>
+  <rect class="graph" x="400" y="58" width="36" height="24" rx="6"/><text class="s m" x="448" y="70">a named graph: data</text>
+  <rect class="zone" x="700" y="58" width="36" height="24" rx="6"/><text class="s m" x="748" y="70">never stored</text>
+
+  <!-- the aggregate -->
+  <g class="p p-agg p-dev p-model p-rdf">
+    <rect class="graph" x="430" y="170" width="360" height="310" rx="22"/>
+    <text class="xs m" x="450" y="192">THE GRAPH OF BOOK 42</text>
+    <rect class="nav" x="460" y="210" width="300" height="66" rx="14"/>
+    <text class="c b w" x="610" y="243">Book 42 · the root</text>
+    <rect class="box" x="460" y="380" width="140" height="70" rx="12"/><text class="c s" x="530" y="415">Chapter 1</text>
+    <rect class="box" x="620" y="380" width="140" height="70" rx="12"/><text class="c s" x="690" y="415">Chapter 2</text>
+  </g>
+  <g class="p p-agg p-wf p-dev p-model p-rdf">
+    <rect class="hlb" x="460" y="296" width="145" height="52" rx="26"/><text class="c s" x="532" y="322">in review</text>
+  </g>
+  <g class="p p-agg p-wf p-acc p-dev p-model p-rdf">
+    <rect class="hlb" x="615" y="296" width="145" height="52" rx="26"/><text class="c s" x="687" y="322">assignee: Clara</text>
+  </g>
+
+  <!-- configuration: workflow and roles -->
+  <g class="p p-wf p-acc p-model">
+    <rect class="yel" x="40" y="150" width="330" height="190" rx="18"/>
+    <text class="xs" x="60" y="180">FROM THE SCHEMA</text>
+    <text class="b" x="60" y="218">Workflow of Book</text>
+    <text class="s" x="60" y="252">draft → in review → accepted</text>
+    <text class="b" x="60" y="292">Roles</text>
+    <text class="s" x="140" y="292">librarian, reviewer</text>
+  </g>
+  <g class="p p-wf p-model">
+    <path class="ln" d="M370,322 H454"/><polygon class="head" points="470,322 454,313 454,331"/>
+  </g>
+
+  <!-- access record -->
+  <g class="p p-acc p-dev p-rdf">
+    <rect class="graph" x="40" y="390" width="330" height="210" rx="18"/>
+    <text class="xs m" x="60" y="420">SYSTEM DATABASE</text>
+    <text class="b" x="60" y="458">Access record</text>
+    <text class="s" x="60" y="496">grant: Clara is reviewer</text>
+    <text class="s" x="60" y="526">on book 42</text>
+    <text class="s m" x="60" y="564">only while she is assignee</text>
+    <path class="ln" d="M370,450 H414"/><polygon class="head" points="430,450 414,441 414,459"/>
+  </g>
+
+  <!-- comment -->
+  <g class="p p-cm p-dev p-rdf">
+    <rect class="graph" x="850" y="170" width="310" height="130" rx="18"/>
+    <text class="xs m" x="870" y="198">ITS OWN GRAPH</text>
+    <text class="b" x="870" y="234">Comment</text>
+    <text class="s" x="870" y="270">“Check chapter 2”</text>
+    <path class="ln" d="M850,235 H808"/><polygon class="head" points="792,235 808,226 808,244"/>
+  </g>
+
+  <!-- provenance and events -->
+  <g class="p p-prov p-rdf p-ops">
+    <path class="ln" d="M790,440 H834"/><polygon class="head" points="850,440 834,431 834,449"/>
+    <rect class="graph" x="850" y="340" width="310" height="260" rx="18"/>
+    <text class="xs m" x="870" y="368">PROVENANCE GRAPH</text>
+    <text class="b" x="870" y="406">History</text>
+    <text class="s" x="870" y="444">Ana creates it</text>
+    <text class="s" x="870" y="478">Ana submits it</text>
+    <text class="s" x="870" y="512">Clara is assigned</text>
+    <text class="s" x="870" y="546">Ben comments</text>
+  </g>
+  <g class="p p-prov p-dev p-ops">
+    <path class="ln" d="M1160,470 H1194"/><polygon class="head" points="1210,470 1194,461 1194,479"/>
+    <rect class="out" x="1210" y="340" width="270" height="260" rx="18"/>
+    <text class="xs m" x="1230" y="368">FROM THE HISTORY</text>
+    <text class="b" x="1230" y="406">Events</text>
+    <text class="s" x="1230" y="444">code in the service</text>
+    <text class="s" x="1230" y="478">other services</text>
+    <text class="s" x="1230" y="512">browsers, live</text>
+  </g>
+
+  <!-- tracing -->
+  <g class="p p-trace p-ops">
+    <rect class="zone" x="1210" y="170" width="270" height="130" rx="18"/>
+    <text class="xs m" x="1230" y="198">NEVER STORED</text>
+    <text class="b" x="1230" y="234">Tracing</text>
+    <text class="s" x="1230" y="270">spans → your exporter</text>
+  </g>
+</svg>
+```

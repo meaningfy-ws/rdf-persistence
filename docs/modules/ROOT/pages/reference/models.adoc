@@ -28,8 +28,8 @@ xref:architecture/generation.adoc#metamodel[The metamodel].
 |===
 |Module |What it holds
 
-|`rp_core` |The base of everything: aggregate roots and owned parts, identity, labels and descriptions, write tracking.
-|`rp_annotations` |The annotations a schema uses to steer generation and storage, on SKOS and DCTerms.
+|`rp_core` |The base of everything: aggregate roots and owned parts, identity.
+|`rp_annotations` |The annotations a schema uses to steer generation and storage, on SKOS and DCTerms, and the mixins `Described` (label and description) and `Tracked` (write tracking).
 |`rp_provenance` |Activities, on PROV-O: one per commit, and the commands of each area as activity subclasses.
 |`rp_access` |Access records, grants and prohibitions, on an ODRL subset.
 |`rp_tenancy` |The tenant root and the tenant's state.

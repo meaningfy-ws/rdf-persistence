@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-05
+:page-checked: 2026-12-08
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -202,6 +202,11 @@ database name (`lib-t-<uuid without hyphens>`, which is also the bucket's name),
 store that holds the database (absent for `default`), grants and prohibitions; plus the version token,
 created, creator, modified and contributors of the record.
 
+|
+|`{base}toolkit/iri-policy`, one graph
+|The effective IRI policy of the deployment, every default filled in. Start-up writes it once and
+refuses to serve when the configured policy differs (xref:howto/iri-policy.adoc[IRI policy]).
+
 |Tenant database `lib-t-…`
 |`T/meta`
 |The tenant root (`T a Library`) with its slots, and its version and tracking statements.
@@ -210,7 +215,27 @@ created, creator, modified and contributors of the record.
 |`B/graph`, one per aggregate
 |The book `B`, its owned parts (`B/parts/<id>`, or skolemised blank nodes), and the bookkeeping
 about the graph: `rp:version`, `dcterms:created`, `dcterms:creator`, `dcterms:modified`,
-`dcterms:contributor`.
+`dcterms:contributor`. When the book's class is under a workflow, the root also holds its current
+state (`B adms:status <workflow>/<state>`) and, under an assignable workflow, its assignees
+(`B rp:assignedTo <principal>`); only a transition or an assignment changes them
+(xref:howto/workflow.adoc[Give a resource a workflow]).
+
+|
+|`C/graph`, one per comment, and one per prefix declaration
+|A comment is an aggregate of its own (`T/rp-comments/<id>` with the default policy), never a part
+of what it is about: `C oa:hasTarget B`, its text, its audience and, for a reply, `rp:repliesTo`.
+A prefix declaration (`T/rp-prefixes/<id>`) binds one prefix to one namespace. The toolkit writes
+both; a delete of `B` deletes the comments on it in the same request
+(xref:howto/discussion.adoc[Comments], xref:howto/prefix-registry.adoc[Prefix registry]).
+
+|
+|`T/provenance`
+|One `prov:Activity` per commit, written in the same update request: who, when, and for each
+aggregate the version it generated or invalidated (an `rp:Add`, `rp:Replace` or `rp:Remove`, or a
+transition, an assignment or a posted comment). It stays when the aggregate is deleted, and it is the
+outbox the event relay reads (<<commit>>). It is lineage, kept as data; the OpenTelemetry spans are
+not stored here, they go to the exporter the application configures
+(xref:reference/telemetry.adoc[Telemetry], xref:howto/observability.adoc[Observability]).
 
 |
 |`T/registry`
@@ -249,6 +274,97 @@ Who writes what:
   statements. A body that sends them has them dropped or refused.
 * *The consumer's data* is the aggregates' triples, the loaded graphs and the blobs.
 * A slot marked `internal` is written by the consumer's code through a session, never by a body.
+
+[#models-per-graph]
+=== Which model shapes each graph
+
+_Is a graph's structure the toolkit's or my application's, is what it holds data or configuration,
+and can I draw its model in Enterprise Architect?_
+
+Every graph above is shaped by a LinkML class; none is written by hand. Some classes are the
+toolkit's alone, some are the application's own, and some are the application's classes on a
+toolkit base. The application's schema is LinkML, written directly or converted from an EA model by
+`rp-uml2linkml` (xref:howto/uml-to-linkml.adoc[Generate the model from UML]); the toolkit's metamodel
+(xref:reference/models.adoc[Models]) is LinkML only, and the application imports the modules it
+uses.
+
+[mermaid]
+....
+flowchart LR
+  EA["EA model (.qea)<br/>classes, tagged values,<br/>roles as Objects,<br/>workflows as Statecharts"]
+  APP["Application schema (LinkML)<br/>+ rp_policy, rp_workflows annotations"]
+  TK["Toolkit metamodel (LinkML)<br/>rp_core, rp_access, rp_tenancy,<br/>rp_provenance, rp_discussion, rp_workflow,<br/>rp_collections, rp_prefixes, rp_files"]
+  GEN["rp-generate<br/>classes, shapes, context,<br/>roles.yaml, *.workflow.yaml"]
+  EA -- "rp-uml2linkml" --> APP
+  TK -- "imported by" --> APP
+  APP --> GEN
+  subgraph G["Graphs"]
+    direction TB
+    A1["B/graph, B/content/…, T/meta<br/>application classes"]
+    A2["T/access/graph<br/>application class on TenantAccess"]
+    A3["T/provenance<br/>toolkit activities + application subclasses"]
+    A4["C/graph (comments, prefixes)<br/>toolkit classes"]
+    A5["T/registry, schema-stamps,<br/>iri-policy (system database)<br/>toolkit only"]
+  end
+  GEN --> G
+....
+
+[cols="2,3,2,3",options="header"]
+|===
+|Graph |Shaped by |What it holds |Drawn in EA?
+
+|`B/graph` and its loaded graphs
+|The application's aggregate classes and parts, on the toolkit's `AggregateRoot` and `Tracked`; a
+collection on `ReferenceCollection`, a file on `StoredFile`
+|The application's data
+|Yes: classes, attributes, associations and tagged values (xref:reference/uml-conventions.adoc[UML conventions])
+
+|`adms:status`, `rp:assignedTo` (statements on a root, inside its `B/graph`)
+|The toolkit's `rp_workflow` slots; the states come from the application's workflows
+|Data that only a transition or an assignment changes
+|The workflow, yes, as a Statechart; the class names it with the `workflow` tagged value
+
+|`T/meta`
+|One application class annotated `graph: meta`
+|The application's data about the tenant itself
+|Yes, stereotyped «tenant root»
+
+|`T/access/graph` (system database)
+|An application class with `is_a: TenantAccess` in a module of kind `access`; every slot is the
+toolkit's (`rp_access`, `rp_tenancy`)
+|Data: the tenant's state, and the grants and prohibitions that say who may do what in it, changed at run time through the tenant routes
+|Yes, with `rp_mixins = TenantAccess`
+
+|`T/provenance`
+|The toolkit's `Activity`, `Add`, `Replace` and `Remove` (`rp_provenance`), `Transition` and
+`Assignment` (`rp_workflow`) and `PostComment` (`rp_discussion`); an application may add `Activity` subclasses for its own commands
+(xref:howto/event-driven.adoc[Event-driven])
+|History, written by the toolkit
+|An application's subclass, yes (`rp_mixins = Activity`, or a generalisation to a drawn `prov:Activity`)
+
+|`C/graph`, comments and prefix declarations
+|The toolkit's `Comment` and `PrefixDeclaration` (`rp_discussion`, `rp_prefixes`), present when the
+application imports the module
+|Data the tenant's users post (a comment's text, a prefix), written only by the toolkit
+|No: the toolkit's own classes
+
+|`T/registry`, `{base}toolkit/schema-stamps`
+|The toolkit's `RegistryEntry` (`rp_core`) and stamp statements
+|Bookkeeping, written by the toolkit
+|No
+
+|`{base}toolkit/iri-policy` (system database)
+|The toolkit's technical schema of the settings (`IriPolicy`)
+|A stored copy of the deployment's IRI settings, written at start-up to catch a later change
+|No: the settings come from the service settings (xref:howto/settings.adoc[Settings])
+|===
+
+Two things are configuration in files, never stored in a graph: the role definitions (the `rp_policy` annotation, written
+as `<root>.roles.yaml`) and the workflows (`rp_workflows`, written as `workflows/*.workflow.yaml`).
+`rp-generate` writes both files from the schema, and the service reads them when it starts
+(xref:howto/generate.adoc#behaviour[Generate]). Roles and workflows are drawn in EA or written in
+the LinkML annotations; the state a workflow gives an aggregate and the grants that use a role are
+data.
 
 [#gate]
 == The gate every route passes
