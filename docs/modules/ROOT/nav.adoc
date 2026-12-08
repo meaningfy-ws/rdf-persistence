@@ -84,6 +84,7 @@
 * xref:develop/generator.adoc[Working on the generator]
 * xref:develop/testing.adoc[Testing checklist]
 * xref:develop/agents.adoc[Working with agents]
+* xref:develop/roadmap.adoc[How the roadmap is shown]
 * xref:adr/index.adoc[Decision records]
 ** xref:adr/adr-001-sparql-client.adoc[ADR-001: Own async SPARQL client]
 ** xref:adr/adr-002-jwks-cache.adoc[ADR-002: Own JWKS cache over PyJWT]

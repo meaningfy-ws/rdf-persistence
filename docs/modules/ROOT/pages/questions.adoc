@@ -698,6 +698,12 @@ By skillery's delivery method (the `epic-delivery` skill): one epic session per 
 lead runs a small team and the developer decides. What is specific here is on
 xref:develop/agents.adoc[Working with agents].
 
+*What does the roadmap page show, and how is it kept?*::
+Every epic's stages by round: past merges by half-day, folded into one column by default, then
+what waits now and the planned rounds. Groups run in priority order and fold on a click, and the
+coordinating session republishes the page after each merge. See
+xref:develop/roadmap.adoc[How the roadmap is shown].
+
 *Which pages must a change ship?*::
 Those its proposal lists under *What Changes*, each with a row in `docs/pages-owed.toml` from the
 change's first stage; `make check-docs` fails an archived change that still owes one. See
