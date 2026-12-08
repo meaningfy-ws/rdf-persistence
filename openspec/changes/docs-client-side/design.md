@@ -205,6 +205,12 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   "Where next" links the React layer's how-to; the page's rewrite stays with B11 (DEC-5). The
   post-rebase L2+L3 pass found `develop/testing.adoc` and `develop/index.adoc` silent on the `web`
   step (two Warnings, fixed). The typed-client fix (W9-1) makes no claim of either page false.
+  After the second rebase onto `a35b9ce68` (#1026, the merged W9-1; #1005), a read-only re-check of
+  the tutorial, the example's `web/src` and G8's client rows against #1026 (the `pages` and
+  `fields` overloads, `offsetPages`, `ApiError.body`, `MemberPage`, optional fields as `T`) found
+  no false claim in 14 items; `make check-all`'s web type check confirms the example. That
+  `check-all` stopped at `check-map`: #1005 added an S4 test marker without its map row, so this
+  stage adds the row (`make scenario-map`).
 - **Stage 2 review after the rebase (L2+L3, one pass): `critical=0 warning=3 suggestion=1`**: the
   T1 map gap (DD-3's amendment) and the two develop pages, fixed; the Suggestion is W1 below.
 - **Stage 2 review (L2+L3, one pass, before the rebase per DD-10): no Critical; one Warning and
