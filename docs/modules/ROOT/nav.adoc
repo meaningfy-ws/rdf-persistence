@@ -3,6 +3,7 @@
 
 .Start here
 * xref:tutorials/first-api.adoc[Your first API]
+* xref:tutorials/first-react-app.adoc[Your first React page]
 * xref:tutorials/toy-service.adoc[From a UML model to a running service: the EA-first path]
 
 .How-to: build an application

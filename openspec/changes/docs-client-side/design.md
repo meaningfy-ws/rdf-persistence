@@ -177,6 +177,12 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
   field whose type changes or that becomes required, not a field the model drops from a body the
   example still sends: the tutorial (2.3) claims no more. `howto/typescript-client.adoc` claims
   only "a body of the wrong type", which holds.
+- **DD-9 (stage 2, task 2.3, the lead).** Three departures from page-list.md's G2 outline,
+  accepted: (1) `VITE_RP_LIBRARY` takes the library's bare id (`LIBRARY_ID=${LIBRARY##*/}`), since
+  `$LIBRARY` is `/libraries/<id>` and `Books.tsx` puts the value into the path parameter `{t}`;
+  (2) the reader runs `npm install`, not `npm ci`, having no lock file (the example's check keeps
+  `npm ci`); (3) `vite.config.ts` is included whole (`tags=**`), since `[tag=proxy]` alone leaves
+  out the React plugin lines the reader needs.
 - **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
   not fixed in this stage:
   - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only

@@ -103,7 +103,7 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
   passes; an edit of `Books.tsx` that sends a field the model lacks fails at `typecheck` (edit
   undone); `git status` shows no generated file; `tutorials/first-api.adoc` part 1 unchanged on the
   built page (its includes name tags that exclude `typescript`).
-- [ ] 2.3 G2 page (docs; [D-5](design.md#d-5)), after 2.2. Files: `tutorials/first-react-app.adoc`,
+- [x] 2.3 G2 page (docs; [D-5](design.md#d-5)), after 2.2. Files: `tutorials/first-react-app.adoc`,
   `nav.adoc` (`Start here`), `questions.adoc`, `tutorials/first-api.adoc` ("Where next").
   Header: `:page-quadrant: tutorial`, `:page-checked:` the delivery date (B15 task 4.6's rule),
   `:description:` one sentence (B16's `llms.txt` reads it on every nav page). Accept: every file
