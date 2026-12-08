@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { useLiveRefresh } from "../domain/generated/rp_react/live";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
 
 const BASE = "http://svc.test";
 const STREAM = `${BASE}/libraries/t1/rp-events`;

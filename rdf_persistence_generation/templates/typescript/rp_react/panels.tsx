@@ -3,16 +3,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ApiError } from "../rp_client";
-import { refusalOf } from "./form";
-import type { Refused } from "./form";
-import { useBehaviour, useComment, useHasRoute, useMove, useResource, useSubList } from "./resources";
+import type { ServedWorkflows, ThreadPage, TransitionPage } from "../rp_service";
+import { useBehaviour } from "./behaviour";
+import { SILENT, refusalOf } from "./common";
+import type { Refused } from "./common";
+import { useComment, useHasRoute, useMove, useResource, useSubList } from "./hooks";
 
 // The panels (react-layer D-9): the moves a caller may make on a member and their history, and the discussion
 // on it. No class name, state or role is written here: the workflow comes from the service's `workflows.json`.
 
-type Json = Record<string, unknown>;
-
-const SILENT = "The service did not answer.";
 const HISTORY_LIMIT = 20;
 const THREAD_LIMIT = 50;
 
@@ -20,14 +19,7 @@ const THREAD_LIMIT = 50;
 const lastSegment = (iri: unknown): string =>
   typeof iri === "string" ? (iri.split(/[/#]/).filter((part) => part.length > 0).pop() ?? "") : "";
 
-const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
-
-interface Edge {
-  from_state: string;
-  to_state: string;
-  transition_roles?: string[];
-  comment_required?: boolean;
-}
+type Edge = NonNullable<NonNullable<ServedWorkflows["workflows"]>[number]["workflow_transitions"]>[number];
 
 interface Followed {
   edges: Edge[];
@@ -35,14 +27,11 @@ interface Followed {
 }
 
 /** The workflow the class follows, as the service published it; none when the class follows none. */
-function followedOf(workflows: Json, className: string): Followed | undefined {
-  const entries = Array.isArray(workflows.followed_by) ? (workflows.followed_by as Json[]) : [];
-  const entry = entries.find((candidate) => candidate.class_name === className);
+function followedOf(workflows: ServedWorkflows, className: string): Followed | undefined {
+  const entry = workflows.followed_by?.find((candidate) => candidate.class_name === className);
   if (entry === undefined) return undefined;
-  const definitions = Array.isArray(workflows.workflows) ? (workflows.workflows as Json[]) : [];
-  const definition = definitions.find((candidate) => candidate.workflow_name === entry.workflow_name);
-  const edges = Array.isArray(definition?.workflow_transitions) ? (definition.workflow_transitions as Edge[]) : [];
-  return { edges, movesServed: entry.moves_served !== false };
+  const definition = workflows.workflows?.find((candidate) => candidate.workflow_name === entry.workflow_name);
+  return { edges: definition?.workflow_transitions ?? [], movesServed: entry.moves_served !== false };
 }
 
 interface PanelProps {
@@ -52,14 +41,6 @@ interface PanelProps {
 
 // ---- the moves
 
-interface Transition {
-  from_state_iri?: string;
-  to_state?: string;
-  to_state_iri?: string;
-  ended_at_time?: string;
-  body_value?: string;
-}
-
 const whenOf = (time: string | undefined): string => {
   if (time === undefined) return "";
   const date = new Date(time);
@@ -67,7 +48,7 @@ const whenOf = (time: string | undefined): string => {
 };
 
 function History({ className, id }: PanelProps) {
-  const history = useSubList<Transition>(className, "transitions", "transitions", id, HISTORY_LIMIT);
+  const history = useSubList(className, "transitions", id, HISTORY_LIMIT);
   if (history.status === "error") return <p role="alert">{history.problem?.title ?? SILENT}</p>;
   return (
     <ol aria-label="History">
@@ -90,7 +71,7 @@ function Moves({ className, id, followed }: PanelProps & { followed: Followed })
   const state = lastSegment(resource.body?.workflow_status);
   const open = followed.movesServed
     ? followed.edges.filter(
-        (edge) => edge.from_state === state && strings(edge.transition_roles).some((role) => resource.heldRoles.includes(role)),
+        (edge) => edge.from_state === state && edge.transition_roles.some((role) => resource.heldRoles.includes(role)),
       )
     : [];
 
@@ -167,15 +148,11 @@ export function Transitions({ className, id }: PanelProps) {
 
 // ---- the discussion
 
-interface CommentItem {
-  id: string;
-  body_value: string;
-  replies_to?: string;
-}
+type CommentItem = ThreadPage["comments"][number];
 
 function Thread({ className, id }: PanelProps) {
   const [pages, setPages] = useState(1);
-  const thread = useSubList<CommentItem>(className, "comments", "comments", id, THREAD_LIMIT, pages);
+  const thread = useSubList(className, "comments", id, THREAD_LIMIT, pages);
   const post = useComment(className);
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<CommentItem | undefined>();

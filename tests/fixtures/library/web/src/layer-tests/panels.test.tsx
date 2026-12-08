@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { Discussion, Transitions } from "../domain/generated/rp_react/panels";
-import { RpLayerProvider, defineResources, useBehaviour } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources, useBehaviour } from "../domain/generated/rp_react/index";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");

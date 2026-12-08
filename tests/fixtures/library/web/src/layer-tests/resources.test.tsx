@@ -11,7 +11,6 @@ import { createRpClient } from "../domain/generated/rp_client";
 import {
   RpLayerProvider,
   defineResources,
-  itemId,
   useBehaviour,
   useComment,
   useCreate,
@@ -20,8 +19,9 @@ import {
   useReplace,
   useResource,
   useResourceList,
-} from "../domain/generated/rp_react/resources";
-import type { Resources } from "../domain/generated/rp_react/resources";
+} from "../domain/generated/rp_react/index";
+import type { Resources } from "../domain/generated/rp_react/index";
+import { itemId } from "../domain/generated/rp_react/routes";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");

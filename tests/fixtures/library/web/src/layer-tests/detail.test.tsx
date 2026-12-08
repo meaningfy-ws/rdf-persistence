@@ -10,7 +10,7 @@ import type { paths } from "../api/paths";
 import { createRpClient } from "../domain/generated/rp_client";
 import { ResourceDetail } from "../domain/generated/rp_react/detail";
 import type { Renderers } from "../domain/generated/rp_react/fields";
-import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/resources";
+import { RpLayerProvider, defineResources } from "../domain/generated/rp_react/index";
 
 // The toy's served shapes and context, the documents the service serves at /shapes.ttl and /context.jsonld.
 const GENERATED = resolve(dirname(fileURLToPath(import.meta.url)), "../../../domain/generated");

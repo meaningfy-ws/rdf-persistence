@@ -5,8 +5,10 @@ import type { ReactNode } from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldValues } from "react-hook-form";
 
-import { useRegistered, useRenderers, useResourceList } from "./resources";
-import type { Item } from "./resources";
+import { kindFor, knownEditor } from "./common";
+import { useResourceList } from "./hooks";
+import type { Item } from "./hooks";
+import { useRegistered, useRenderers } from "./layer";
 import type { Field, FieldKind } from "./shapes";
 
 // The fields (react-layer D-5): one input for each field, chosen by the application's renderer for its key,
@@ -30,40 +32,6 @@ export interface Renderers {
   byViewer?: Record<string, ViewRenderer>;
 }
 
-// The kind each editor name stands for, held equal to the generator's form terms by a test.
-export const EDITOR_KINDS: Record<string, FieldKind> = {
-  autoComplete: "reference",
-  blankNode: "part",
-  boolean: "boolean",
-  datePicker: "date",
-  dateTimePicker: "datetime",
-  details: "part",
-  enumSelect: "choice",
-  instancesSelect: "reference",
-  iri: "url",
-  numberField: "decimal",
-  richText: "multiline",
-  subClass: "reference",
-  textArea: "multiline",
-  textAreaWithLang: "langText",
-  textField: "text",
-  textFieldWithLang: "langText",
-};
-
-// The kind each viewer name stands for, held equal to the generator's form terms by a test.
-export const VIEWER_KINDS: Record<string, FieldKind> = {
-  blankNode: "part",
-  details: "part",
-  html: "multiline",
-  hyperlink: "url",
-  image: "url",
-  iri: "url",
-  label: "text",
-  langString: "langText",
-  literal: "text",
-  valueTable: "other",
-};
-
 const LANGUAGE = "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*$";
 
 interface Lang {
@@ -79,14 +47,6 @@ interface Attrs {
   "aria-label"?: string;
   "data-testid"?: string;
   disabled?: boolean;
-}
-
-const known = (editor: string | undefined): editor is string => editor !== undefined && Object.hasOwn(EDITOR_KINDS, editor);
-
-/** The kind that decides the input: the editor's when it is known, and a plain URL for an unregistered target. */
-function kindFor(field: Field, registered: boolean): FieldKind {
-  const kind = known(field.editor) ? (EDITOR_KINDS[field.editor] as FieldKind) : field.kind;
-  return kind === "reference" && !registered ? "url" : kind;
 }
 
 const toList = (value: unknown): unknown[] =>
@@ -377,7 +337,7 @@ function DefaultField({ field, name, control, disabled }: FieldProps) {
 export function FieldInput(props: Omit<FieldProps, "disabled"> & { disabled?: boolean }) {
   const { field, name, control } = props;
   const renderers = useRenderers();
-  const unknown = field.editor !== undefined && !known(field.editor);
+  const unknown = field.editor !== undefined && !knownEditor(field.editor);
   useEffect(() => {
     if (unknown) console.warn(`${field.key}: the editor ${field.editor} is not one of the layer's; using the default`);
   }, [unknown, field.key, field.editor]);

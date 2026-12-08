@@ -5,10 +5,13 @@ import { createElement, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ApiError } from "../rp_client";
-import type { Referrer } from "../rp_service";
-import { refusalOf } from "./form";
-import { asText, referenceId } from "./list";
-import { itemId, useBehaviour, useRegistered, useRemove, useRenderers, useResource } from "./resources";
+import type { InUseProblem, Referrer } from "../rp_service";
+import { useBehaviour } from "./behaviour";
+import { SILENT, asText, referenceId, refusalOf } from "./common";
+import type { Json } from "./common";
+import { useRemove, useResource } from "./hooks";
+import { useRegistered, useRenderers } from "./layer";
+import { itemId } from "./routes";
 import type { Field, Group } from "./shapes";
 
 // The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
@@ -23,9 +26,6 @@ export interface ResourceDetailProps {
   onDeleted: () => void;
 }
 
-type Json = Record<string, unknown>;
-
-const SILENT = "The service did not answer.";
 const IN_USE = /\/problems\/in-use$/;
 
 const items = (value: unknown): unknown[] => (Array.isArray(value) ? value : [value]).filter((v) => v !== undefined && v !== null && v !== "");
@@ -115,12 +115,6 @@ function runsOf(fields: Field[]): { group?: Group; fields: Field[] }[] {
 
 // ---- the delete
 
-interface InUse {
-  referrers?: Referrer[];
-  more_count?: number;
-  hidden_count?: number;
-}
-
 function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: ResourceDetailProps["onOpen"] }) {
   const registered = useRegistered(referrer.referrer_class);
   const id = referrer.referrer_id;
@@ -135,7 +129,7 @@ function ReferrerRow({ referrer, onOpen }: { referrer: Referrer; onOpen: Resourc
   );
 }
 
-function InUseList({ problem, onOpen }: { problem: InUse; onOpen: ResourceDetailProps["onOpen"] }) {
+function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: ResourceDetailProps["onOpen"] }) {
   return (
     <>
       <ul>
@@ -149,11 +143,11 @@ function InUseList({ problem, onOpen }: { problem: InUse; onOpen: ResourceDetail
   );
 }
 
-type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUse };
+type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
 
 function deleteRefusal(error: unknown): Refusal {
   if (error instanceof ApiError && error.status === 409 && IN_USE.test(error.problem?.type ?? "")) {
-    return { kind: "in-use", problem: error.problem as unknown as InUse };
+    return { kind: "in-use", problem: error.problem as InUseProblem };
   }
   if (error instanceof ApiError && error.status === 403) return { kind: "text", text: "You may not delete this.", conflict: false };
   return { kind: "text", ...refusalOf(error) };

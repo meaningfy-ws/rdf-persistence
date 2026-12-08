@@ -6,22 +6,16 @@ import type { FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Control, FieldErrors, FieldValues, Resolver, UseFormReturn } from "react-hook-form";
 
-import { ApiError } from "../rp_client";
-import type { Problem } from "../rp_service";
-import { EDITOR_KINDS, FieldInput } from "./fields";
-import { asText } from "./list";
-import { useBehaviour, useCreate, useReplace, useResource } from "./resources";
-import type { Status } from "./resources";
+import { useBehaviour } from "./behaviour";
+import { SILENT, asText, noForm, refusalOf } from "./common";
+import type { Json, Refused, Status } from "./common";
+import { FieldInput } from "./fields";
+import { useCreate, useReplace, useResource } from "./hooks";
 import type { Field } from "./shapes";
 
 // The form (react-hook-form over the fields; react-layer D-6): the shape's constraints are checked before
 // anything is sent; a create posts the keys with a value; an edit sends back the body it read, with only the
 // edited keys replaced, against the version it read. No class name, key or role is written here.
-
-type Json = Record<string, unknown>;
-
-const CHANGED = "This was changed since you opened it. Reloading discards your edits.";
-const SILENT = "The service did not answer.";
 
 // ---- the shape's constraints
 
@@ -112,11 +106,6 @@ function resolverFor(fields: Field[], patterns: Map<string, RegExp | undefined>)
 
 // ---- what a field shows, and what is sent
 
-const noForm = (field: Field): boolean => {
-  const kind = field.editor !== undefined && Object.hasOwn(EDITOR_KINDS, field.editor) ? EDITOR_KINDS[field.editor] : field.kind;
-  return kind === "part" || kind === "other";
-};
-
 /** A field the user may change: not read-only, or read-only with an editor the model names (DEC-7). */
 const editable = (field: Field): boolean => !field.readOnly || field.editor !== undefined;
 
@@ -152,36 +141,6 @@ function editedBody(read: Json, fields: Field[], values: Json, baseline: Json): 
     else body[field.key] = value;
   }
   return body;
-}
-
-// ---- the service's refusals
-
-interface Refusal {
-  applies: (status: number, type: string) => boolean;
-  text: (problem: Problem | undefined) => string;
-  conflict?: true;
-}
-
-/** How a refusal reads, the first row that applies; the last row applies to every other. */
-const REFUSALS: Refusal[] = [
-  { applies: (status, type) => status === 412 || (status === 409 && /\/problems\/conflict$/.test(type)), text: () => CHANGED, conflict: true },
-  { applies: (status) => status === 422 || status === 400, text: (problem) => problem?.detail ?? problem?.title ?? SILENT },
-  { applies: (status) => status === 409, text: (problem) => problem?.title ?? SILENT },
-  { applies: (status) => status === 403, text: () => "You may not change this." },
-  { applies: () => true, text: (problem) => problem?.title ?? SILENT },
-];
-
-export interface Refused {
-  text: string;
-  conflict: boolean;
-}
-
-/** How a failed write reads to the user (shared with the detail's delete). */
-export function refusalOf(error: unknown): Refused {
-  const status = error instanceof ApiError ? error.status : 0;
-  const problem = error instanceof ApiError ? error.problem : undefined;
-  const row = REFUSALS.find((candidate) => candidate.applies(status, problem?.type ?? "")) as Refusal;
-  return { text: row.text(problem), conflict: row.conflict === true };
 }
 
 // ---- the hook

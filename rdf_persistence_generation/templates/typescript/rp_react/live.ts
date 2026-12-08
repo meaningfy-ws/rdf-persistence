@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createParser } from "eventsource-parser";
 import { useEffect, useRef, useState } from "react";
 
-import { useEventsTarget } from "./resources";
+import { useEventsTarget } from "./hooks";
 
 // The live refresh (react-layer D-9): the tenant's event stream, read with `fetch` because `EventSource` cannot
 // send the token header. Each event invalidates the layer's queries; one retry after a failure, then offline.
