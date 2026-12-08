@@ -6,7 +6,14 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ChangeKind
 from tests.toy import dune, toy_mapper
-from tests.unit.persistence.test_scope_guard import B2, B3, B4, RecordingGuard, open_books, stored
+from tests.unit.persistence.scope_guard_helpers import (
+    B2,
+    B3,
+    B4,
+    RecordingGuard,
+    open_books,
+    stored,
+)
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 

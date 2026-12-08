@@ -39,12 +39,15 @@ class CallerSessions:
         """
         tenancy, tenant = self._kit.tenancy, access.tenant
 
+        def toolkit_session() -> AbstractAsyncContextManager[Session]:
+            return tenancy.tenant_session(tenant, tenancy.toolkit)
+
         async def assignees(root: str) -> frozenset[str]:
-            async with tenancy.tenant_session(tenant, tenancy.toolkit) as session:
+            async with toolkit_session() as session:
                 return await session.assignees(root)
 
         async def stored(root: str) -> Graph:
-            async with tenancy.tenant_session(tenant, tenancy.toolkit) as session:
+            async with toolkit_session() as session:
                 graph, _, _ = await session.stored_graph(root)
                 return graph
 

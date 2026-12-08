@@ -6081,7 +6081,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_37_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_38_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_graphs_with.py::test_an_object_narrows_the_aggregates,capability,rp-aggregate-store,,,high,marker

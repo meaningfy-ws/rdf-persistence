@@ -1,7 +1,7 @@
 """Steps of ``protected_slots_write.feature``: a write keeps hidden slots and refuses frozen ones (rp-access).
 
 The world, the library and the first steps are those of ``protected_slots_read.feature``
-(``test_protected_slots_read``), registered here as this module's own fixtures. Every replace runs twice:
+(``protected_slots_steps``), registered here as this module's own fixtures. Every replace runs twice:
 over REST, and through ``kit.caller_session`` (read the caller's view, ``completed``, ``replace_graph``).
 The handler case works through a unit of work on a caller's session, which never calls ``completed``.
 """
@@ -19,8 +19,8 @@ from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.messaging.services.messagebus import Work
-from tests.feature import test_protected_slots_read as read
-from tests.feature.test_protected_slots_read import NOTE_TYPE, World
+from tests.feature import protected_slots_steps as read
+from tests.feature.protected_slots_steps import NOTE_TYPE, World
 from tests.fixtures.library.domain.generated.books import Book
 from tests.scene import grant_role
 from tests.toy import graph_of

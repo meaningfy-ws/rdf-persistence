@@ -1,11 +1,10 @@
 """The guard port on the scope: what a session asks it, and when it does not (enforcement-in-the-core D-4, DD-22, DD-23)."""
 
-from collections.abc import Callable, Iterable, Iterator, Sequence
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 from datetime import UTC, datetime
 
 import pytest
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF, URIRef
 
 from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -14,124 +13,39 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
-    CommitChange,
     ListPlan,
     LookupPlan,
     SearchHits,
     SearchPlan,
 )
-from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue
-from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import SessionScope
-from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import (
     BOOK_CLASS,
     TENANT,
-    TOY_SCHEMA,
     WRITTEN_BY,
     author_iri,
-    book_iri,
     dune,
     toy_mapper,
 )
 from tests.unit.persistence.dependent_helpers import A1, R1, audit, opened, result
 from tests.unit.persistence.referrer_helpers import StubRefusal, author
+from tests.unit.persistence.scope_guard_helpers import (
+    B1,
+    B2,
+    B3,
+    B4,
+    RecordingGuard,
+    open_books,
+    put,
+    stored,
+)
 
 pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surface")
 
-B1, B2, B3, B4 = (book_iri(n) for n in range(1, 5))
 NOW = datetime(2026, 11, 28, tzinfo=UTC)
-
-
-class RecordingGuard:
-    """A ``ScopeGuard`` that records what it is asked, answers from fixed sets and calls no store (RISK-4)."""
-
-    def __init__(
-        self,
-        *,
-        unreadable: Sequence[str] = (),
-        hides: Sequence[str] = (),
-        refuses_commit: bool = False,
-        lists: bool = True,
-        updates_seen: Callable[[], int] = lambda: 0,
-    ) -> None:
-        self.unreadable = set(unreadable)
-        self.hides = frozenset(hides)
-        self.lists = lists
-        self.refuses_commit = refuses_commit
-        self.updates_seen = updates_seen
-        self.calls: list[tuple] = []
-        self._depth = 0
-
-    def require_read(self, iri: str) -> None:
-        self.calls.append(("require_read", iri))
-        if iri in self.unreadable:
-            raise NotFound(f"no aggregate {iri}")
-
-    def may_read(self, iri: str) -> bool:
-        self.calls.append(("may_read", iri))
-        return iri not in self.unreadable
-
-    def hidden(self) -> frozenset[str]:
-        self.calls.append(("hidden",))
-        return self.hides
-
-    def visible(self, root: str, graph: Graph) -> Graph:
-        return graph
-
-    def visible_in_listing(self, roots: Iterable[str], graph: Graph) -> Graph:
-        return graph
-
-    def refuses_predicate(self, class_iris: Iterable[str], predicate: str) -> bool:
-        return False
-
-    def refused_slot(self, predicate: str, class_iris: Iterable[str] | None = None) -> str | None:
-        return None
-
-    def protects(self, predicate: str) -> bool:
-        return False
-
-    def require_listing(self) -> None:
-        self.calls.append(("require_listing",))
-        if not self.lists:
-            raise Forbidden("read is not permitted")
-
-    async def require_commit(self, changes: Sequence[CommitChange]) -> None:
-        self.calls.append(("require_commit", list(changes), self.updates_seen()))
-        if self.refuses_commit:
-            raise Forbidden("the commit is refused")
-
-    @contextmanager
-    def trusted(self, verb: str) -> Iterator[None]:
-        self._depth += 1
-        try:
-            yield
-        finally:
-            self._depth -= 1
-
-    @property
-    def is_trusted(self) -> bool:
-        return self._depth > 0
-
-    def commits(self) -> list[tuple]:
-        return [c for c in self.calls if c[0] == "require_commit"]
-
-
-def open_books(store: FakeStore, **options):
-    return opened(store, listings=Listings(load_schema(TOY_SCHEMA)), **options)
-
-
-async def put(session: Session, iri: str) -> str:
-    return await session.add_graph(iri, toy_mapper().to_triples(dune(iri, chapters=1)))
-
-
-async def stored(store: FakeStore, *iris: str) -> dict[str, str]:
-    """The versions of ``iris``, stored by a session with no guard (system reach)."""
-    async with open_books(store) as session:
-        return {iri: await put(session, iri) for iri in iris}
 
 
 async def test_a_read_the_guard_refuses_reaches_no_store_query(store):  # TC-2.1-1

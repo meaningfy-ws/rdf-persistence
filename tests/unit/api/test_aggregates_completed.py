@@ -90,13 +90,22 @@ class World:
             guard=guard,
         )
 
+    def guard(self) -> CallerGuard:
+        """The editor's guard, with the reader of a root's stored graph the commit check on slots asks (D-6)."""
+
+        async def stored(root: str) -> Graph:
+            graph, _, _ = await self.open(None).stored_graph(root)
+            return graph
+
+        return CallerGuard(POLICY, caller(), EDITOR, stored=stored)
+
     async def seed(self) -> tuple[str, str]:
         """The JSON body the editor sees of b1, and b1's version; the notes and ``published`` are stored, not in it."""
         await self.store.create_dataset(FAKE_DATABASE)
         await self.open(None).add_graph(
             B1, toy_mapper().to_triples(dune(B1, published="2020-01-01", chapters=1))
         )
-        self.session = self.open(CallerGuard(POLICY, caller(), EDITOR))
+        self.session = self.open(self.guard())
         graph, graph_iri, version = await self.aggregates.read(
             TENANT, ADA, B1, self.cls, guard=None
         )
