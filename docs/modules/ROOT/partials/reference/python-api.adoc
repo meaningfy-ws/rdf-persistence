@@ -30,6 +30,8 @@ rules  (property)
 names_agent(agent: str) -> bool
 # True when the role table defines a role of this name, at any level.
 defines(role: str) -> bool
+# True when a tenant can grant a role of this name: it is defined at tenant or aggregate level.
+grantable(role: str) -> bool
 # The same agent ceilings and slot rules over another role table; this object is unchanged.
 with_rules(rules: AccessRules) -> AccessPolicy
 # The same roles, ceilings and slot rules under the IRI policy ``iris``; this object is unchanged.
@@ -115,6 +117,8 @@ may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Actio
 roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[RelationCondition] = frozenset()) -> set[str]
 # True when a role of this name is defined at any level.
 defines(role: str) -> bool
+# True when a tenant can grant a role of this name: it is defined at tenant or aggregate level.
+grantable(role: str) -> bool
 # True when a Prohibition forbids ``caller`` ``action`` on ``target_iri`` (a ban of ``read`` forbids all).
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # The actions of ``ACTIONS``, in that order, that the routes on ``target_iri`` allow ``caller``.

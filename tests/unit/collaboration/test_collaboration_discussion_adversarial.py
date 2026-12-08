@@ -701,9 +701,7 @@ AUDIENCES = [
         (),
         False,
     ),
-    ("a global role defined at system level", ["admin"], [READER], ("admin",), True),
     ("a token role defined at tenant level only", ["librarian"], [READER], ("librarian",), False),
-    ("a global role not held", ["admin"], [READER], (), False),
     ("a direct grant has no role", ["reader"], [direct(Action.READ, TENANT, BOB)], (), False),
     ("the role of the caller", ["reader"], [READER], (), True),
 ]
@@ -734,6 +732,20 @@ async def test_an_audience_role_the_roles_file_does_not_define_is_matched_by_no_
 ):  # pinned: written without the service, so the service never checked the name; PD-30 item 3
     await put(session, a_comment(1, B1, comment_audience=["ghost"]))
     who = acts(rules, session, ADA, role("librarian"), roles=viewer_roles)
+    assert bool(await who.thread(B1)) is sees, f"a token carrying {viewer_roles} sees the comment"
+
+
+@pytest.mark.spec("rp-discussion", "A thread shows only what the caller's roles may see")
+@pytest.mark.parametrize(
+    ("viewer_roles", "sees"),
+    [(("admin",), True), ((), False)],
+    ids=["a global role defined at system level", "a global role not held"],
+)
+async def test_a_stored_audience_of_a_system_level_role_is_matched_by_the_token(
+    viewer_roles, sees, rules, session, books
+):  # #977: comment refuses such an audience now; one stored earlier still reads as before
+    await put(session, a_comment(1, B1, comment_audience=["admin"]))
+    who = acts(rules, session, BOB, READER, roles=viewer_roles)
     assert bool(await who.thread(B1)) is sees, f"a token carrying {viewer_roles} sees the comment"
 
 

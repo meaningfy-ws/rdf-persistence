@@ -109,6 +109,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (a proxy's `{title, detail}`, or `undefined` when empty); `problem` is still set only for a full
   problem document. `orThrow` branches on `response.ok`, so a refusal with an empty body, which it
   used to return as success, now throws.
+- **A comment's audience names only roles a tenant can grant** (#977; how-to
+  `howto/discussion.adoc`). `Collaboration.comment`, and so `POST {member}/comments`, refuses an
+  audience role the roles file defines at system level only (an `admin`), with the same
+  `UnknownRole` (422) as an undefined one, and stores nothing; a role defined at tenant or
+  aggregate level is accepted as before. `AccessRules` and `AccessPolicy` gain `grantable(role)`.
+  **Behaviour change:** a caller that posted with a system-level role as audience is now refused;
+  comments stored earlier keep their audience.
 
 ### Fixed
 - **The React layer's query keys carry the path parameters** (react-layer DD-14 C1). An app that

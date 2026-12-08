@@ -22,7 +22,7 @@ PACKAGES: Final = (
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
-    "rdf_persistence/access/services/access.py": 469,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896
+    "rdf_persistence/access/services/access.py": 476,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896; +7 grantable, #977
     "rdf_persistence/api/entrypoints/kit.py": 629,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B)
     "rdf_persistence/api/entrypoints/problems.py": 410,
     "rdf_persistence/api/services/aggregates.py": 529,  # +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
@@ -30,7 +30,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 353,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14)
-    "rdf_persistence/collaboration/services/discussion.py": 461,  # +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
+    "rdf_persistence/collaboration/services/discussion.py": 462,  # +1 the audience refusal's docstring, #977; +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
     "rdf_persistence/collaboration/services/reference_collections.py": 561,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
     "rdf_persistence/collaboration/services/write_guards.py": 461,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read

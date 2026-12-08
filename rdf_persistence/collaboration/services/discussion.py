@@ -229,7 +229,8 @@ class Discussion:
                 is none), a selector without an anchored property, an anchored property that holds
                 no text on its source, a position selector that starts after its end, or a blank
                 quote.
-            UnknownRole: An audience role is not defined by the roles file.
+            UnknownRole: An audience role is not defined by the roles file at tenant or
+                aggregate level (a role defined at system level only is refused too).
             Conflict: ``iri`` was removed meanwhile; nothing was stored (``iris`` names it).
             DatabaseGone: The tenant database does not exist.
         """
@@ -398,8 +399,8 @@ class Discussion:
     def _require_valid(self, text: str, audience: Sequence[str], references: Sequence[str]) -> None:
         if not text.strip():
             raise InvalidBody("a comment needs text")
-        if undefined := [r for r in audience if not self._policy.defines(r)]:
-            raise UnknownRole(f"no role is defined as {undefined}")
+        if undefined := [r for r in audience if not self._policy.grantable(r)]:
+            raise UnknownRole(f"no tenant or aggregate role is defined as {undefined}")
         if foreign := self._session.not_aggregates(references):
             raise InvalidIri(f"not aggregates of the tenant: {foreign}")
 

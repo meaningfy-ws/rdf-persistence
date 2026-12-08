@@ -129,6 +129,12 @@ async def test_a_caller_who_sees_nothing_is_told_not_found(commenting: Scene, me
             "invalid-body",
             id="unknown-role",
         ),
+        pytest.param(
+            {"body_value": "hi", "comment_audience": ["admin"]},
+            422,
+            "invalid-body",
+            id="system-level-role",  # #977: no tenant grants it
+        ),
         pytest.param({"body_value": ""}, 422, "invalid-body", id="empty-text"),
         pytest.param({"comment_audience": ["reader"]}, 422, "invalid-body", id="no-text"),
     ],

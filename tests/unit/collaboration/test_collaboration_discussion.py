@@ -353,9 +353,15 @@ async def test_a_reply_to_a_comment_not_in_the_thread_is_not_found(
     [
         ({"text": "  \n"}, InvalidBody),
         ({"audience": ["nobody"]}, UnknownRole),
+        ({"audience": ["admin"]}, UnknownRole),
         ({"references": ["https://elsewhere.org/x"]}, InvalidIri),
     ],
-    ids=["blank text", "undefined audience role", "reference outside the tenant"],
+    ids=[
+        "blank text",
+        "undefined audience role",
+        "system-level audience role",  # #977: no tenant grants it
+        "reference outside the tenant",
+    ],
 )
 async def test_a_comment_that_is_not_valid_is_refused_and_nothing_is_stored(
     what, error, session, ada, books
@@ -712,7 +718,8 @@ async def test_roles_held_answers_the_roles_in_scope_only(rules, session, books)
     )
 
 
-DEFINED = ["librarian", "reader", "commenter", "proofreader", "admin", "app-editor"]
+# The roles a tenant can grant; a system-level role (admin, app-editor) is refused as an audience (#977).
+GRANTABLE = ["librarian", "reader", "commenter", "proofreader"]
 
 
 @pytest.mark.spec(
@@ -725,7 +732,7 @@ DEFINED = ["librarian", "reader", "commenter", "proofreader", "admin", "app-edit
     tenant_roles=st.sets(st.sampled_from(["librarian", "commenter"])),
     book_roles=st.sets(st.sampled_from(["proofreader"])),
     token_roles=st.sets(st.sampled_from(["admin", "app-editor", "librarian", "ghost"])),
-    audiences=st.lists(st.sets(st.sampled_from(DEFINED), min_size=1), min_size=1, max_size=3),
+    audiences=st.lists(st.sets(st.sampled_from(GRANTABLE), min_size=1), min_size=1, max_size=3),
 )
 def test_a_comment_is_in_the_thread_if_and_only_if_its_audience_meets_the_roles_held(
     rules, tenant_roles, book_roles, token_roles, audiences

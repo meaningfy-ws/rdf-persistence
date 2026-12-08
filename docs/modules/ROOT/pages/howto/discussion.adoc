@@ -1,7 +1,7 @@
 = Comment on a resource without editing it
 :description: How to let a caller comment on an aggregate with the annotate action, post a comment or a reply, read a thread, limit a comment to an audience of roles, what a delete takes with it, the errors, and the limits.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-08
 
 _Can a reviewer comment without editing? Who sees a comment? How do I reply? Can a comment point
 at another book? What happens to the comments when the book is deleted?_
@@ -114,7 +114,9 @@ too, each with its own check.
 
 * The target is not written: its version token does not change, so a comment never causes a
   `Conflict` for someone who is editing the book.
-* `audience` names roles the roles file defines. It defaults to an empty sequence, stored as
+* `audience` names roles a tenant can grant: the roles file defines each at tenant or aggregate
+  level. A role defined at system level only, such as an `admin`, is refused like an undefined
+  one, since no one holds it inside the tenant by a grant. It defaults to an empty sequence, stored as
   `comment_audience` `None`. Both are *no audience*: everyone who may read the target sees the
   comment.
 * `references` are IRIs of aggregates of the same tenant. They are checked against the IRI
@@ -321,7 +323,7 @@ Of `comment`; a refused comment stores nothing:
 |`Forbidden` |The caller may see the target but not annotate it.
 |`InvalidBody` |The text is blank, or the anchor is refused (<<anchor>>).
 |`ValueError` |`transaction` is of another session or has ended, or `command` is given with it (<<in-your-commit>>).
-|`UnknownRole` |An audience role is not defined by the roles file.
+|`UnknownRole` |An audience role is not defined by the roles file at tenant or aggregate level.
 |`Conflict` |The target was deleted while the comment was being posted. `Conflict.iris` names the target.
 |`DatabaseGone` |The tenant database does not exist.
 |===

@@ -12,7 +12,9 @@ aggregate of its own (an `oa:Annotation` targeting `iri`, with a textual body) c
 session's principal as author, the time, an optional audience of roles, optional references to
 other resources of the tenant and an optional comment it replies to. Posting SHALL require the
 `annotate` action on the target and SHALL leave the target's graph and version token unchanged. A
-reply SHALL name a comment on the same target.
+reply SHALL name a comment on the same target. An audience SHALL name only roles a tenant can
+grant, defined at tenant or aggregate level; any other name, a role defined at system level only
+included, SHALL be refused as an unknown role (422 on the route) and nothing stored.
 
 #### Scenario: a reader who may annotate
 - **GIVEN** a principal holding `read` and `annotate` but not `modify` on book b
@@ -28,8 +30,9 @@ reply SHALL name a comment on the same target.
 
 `collaboration.thread(iri)` SHALL return the comments targeting `iri`, oldest first, with their replies,
 leaving out every comment whose audience names none of the caller's roles on the tenant or the
-aggregate, nor a role defined at system level that the caller's token carries. A role name in a
-token that is not defined at system level SHALL NOT count. A comment with no audience SHALL be
+aggregate, nor a role defined at system level that the caller's token carries (an audience that
+names one can only be a comment stored before audiences were limited to roles a tenant can
+grant). A role name in a token that is not defined at system level SHALL NOT count. A comment with no audience SHALL be
 visible to every caller who may read the target. A comment SHALL NOT be readable, replaceable or
 deletable through a generic aggregate route, whatever the IRI policy.
 
