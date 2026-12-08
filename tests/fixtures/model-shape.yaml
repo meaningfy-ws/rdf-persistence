@@ -814,6 +814,11 @@
     multivalued: false
     range: uri
     alias: root
+  - name: change_triples
+    required: false
+    multivalued: false
+    range: Any
+    alias: triples
 - class_name: CommitMarker
   slots:
   - name: id

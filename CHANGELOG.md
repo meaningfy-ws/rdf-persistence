@@ -11,6 +11,18 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### Added
+- **Writes keep hidden slots and refuse frozen ones** (`fine-grained-access`, stage 2; how-to
+  `howto/access.adoc`). A replace by a caller who may not read a protected slot keeps its stored
+  value: `Session.completed(iri, body)` decides the aggregate first (404 before 403), then adds
+  the stored hidden statements; a body that names a hidden slot, or drops or re-mints a part
+  holding one, is refused (`Forbidden`, 403), and a body that names a hidden part, as a subject or
+  through an open slot, gets the same `InvalidBody` (422) as a part the aggregate does not store.
+  `Aggregates.replace` and `write_all` now parse, complete, then validate; a validation failure
+  after completion carries no slot detail. The commit refuses (`Forbidden`, nothing written) a
+  created or replaced aggregate that writes or changes a slot the caller may not modify, whatever
+  surface or handler made it: `CommitChange` gains `triples` (the generated `change_triples`),
+  and the kit's caller guard reads the stored graph for the comparison. Measured read cost of the
+  slot filter: at most +9 % (`openspec/changes/fine-grained-access/evidence/read-cost.md`).
 - **Anchored comments** (`model-extension`, stage 1; how-to `howto/discussion.adoc#anchor`).
   `Comment` gains `anchor`, a Web Annotation specific resource (`Anchor`: `has_source`,
   `anchored_property`, `has_selector`; `TextQuoteSelector`, `TextPositionSelector`), exported from

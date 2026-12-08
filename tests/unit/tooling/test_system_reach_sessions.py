@@ -30,8 +30,8 @@ ALLOWED = {
     ): "a system act after a grant change the caller's right to administer allowed",
     (
         "caller_sessions.py",
-        "assignees",
-    ): "the guard's own reader of a root's assignees, as the toolkit, before its session exists",
+        "toolkit_session",
+    ): "the one toolkit session of the guard's own readers (a root's assignees, its stored graph), before the caller's session exists",
     (
         "kit_events.py",
         "hand_over",

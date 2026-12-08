@@ -351,7 +351,8 @@ whose `notes` hold note n1):
 | reader | list books, `filter published=2020` or `sort=published` | 400, "the slot published cannot be used to filter or sort this listing" |
 | reader | list books, full bodies | every item without `published` and notes |
 | reader | summaries `fields=published` | 400 (today's `checked_fields`, now with a real answer) |
-| cataloguer | replace b1 without `published` | committed; stored `published` unchanged (D-5) |
+| reader with `editor` granted on b1 | replace b1 without `published` | committed; stored `published` unchanged (D-5) |
+| cataloguer | replace b1 without `published` | 403 at commit: the body removes a slot it may not modify (DD-28) |
 | cataloguer | replace b1 with `published` changed | 403 at commit (frozen: modifier is librarian), nothing written |
 | cataloguer | replace b1 with `published` unchanged | committed (no difference) |
 | reader with `editor` granted on b1 (aggregate role) | replace b1 sending `notes` | 403 at `completed` step 4 (hidden in body) |
@@ -592,3 +593,98 @@ PLAN's names drifted, these decisions override D-3 to D-6; the lead's choices, o
     same reader role on `published`. Summaries prove no leak by refusing `fields=published`.
   - The tester left two cases unprobed: an untyped subject is not filtered (slot rules bind
     classes), and a `Dataset` input.
+
+Stage 2, Prepare (lead, 2026-12-07, on `develop` at `22de20d9a`); the lead's choices, overrulable.
+
+- **DD-16 (D-5) Where `completed` sits.** `Session.completed(iri, body)` keeps the step order and
+  the stored read only; the graph work of steps 3 to 5 is a pure module beside
+  `hidden_statements.py`, reached through a `ScopeGuard` method that `CallerGuard` implements, as
+  `visible` is. `session.py`'s ceiling is raised by the lines `completed` adds, with that reason;
+  splitting `Session` stays the follow-up in tasks.md. `guard.py` stays under 300 lines.
+- **DD-17 (D-5) Step 1 reuses the commit's aggregate decision.** `completed` asks
+  `require_read(iri)` (an outsider gets `NotFound`), reads the stored graph, then
+  `require_commit` with one `CommitChange` without `triples` (`REPLACED`, or `CREATED` when
+  nothing is stored). So a relation role counts as it does at the commit (B5 D-5), and the 404
+  still comes before any 403.
+- **DD-18 (D-5) `completed` runs after the write transformers.** They work on the JSON body before
+  it is parsed; `completed` works on the parsed graph. Running it first would parse twice. A
+  protected slot a transformer sets is refused at step 4 rather than at the commit: the same
+  anti-pattern (RISK-10), the same 403.
+- **DD-19 (DD-15 Security N2) A hidden part's IRI in a body.** A body subject that is stored but
+  outside the caller's view (`visible`) is refused with the same `InvalidBody` a part the
+  aggregate does not store gets, so both answer 422 alike: no existence oracle. TC-2.1-9.
+- **DD-20 (DD-15) The `refuses_predicate` fold waits.** Its tests are in `tests/unit/access/`,
+  whose assertions the stage rule keeps unchanged; the fold is a todo in tasks.md.
+- **DD-21 (D-6, DD-8) Where the commit's slot check sits.** The comparison of stored and new
+  triples per frozen predicate is a pure module in `access/services/`; `require_commit` calls it
+  only for a `CREATED` or `REPLACED` change whose `triples` is set and holds a class with rules.
+  `CommitChange.triples` follows the schema's existing `range: Any` slot. The kit wires
+  `stored(root)` beside `assignees` in `caller_sessions.py`.
+- **DD-22 (stage 2) Tester.** Stage 2 is the write half of a security boundary; the tester runs
+  once, at Challenge, on the stage's diff (riskiest: 2.1, `completed`).
+- **DD-23 (stage 2) No Serena for the builders.** 2.1 and 2.2 run in two worktrees at once and the
+  session's Serena points at one project, so builders read and edit with Read and Edit on absolute
+  worktree paths (`develop/agents.adoc#serena-worktree`).
+- **DD-24 (2.1, 2.2) The application guard, as built.** An application guard holds no roles: on a
+  replace, `completed` follows `visible` and treats every protected slot as hidden (a body that
+  states one is refused, the stored values are kept); the commit's slot check skips it, as there
+  are no roles to freeze against. No application class carries a slot rule today. Open to the
+  owner: apply the commit check to the application guard too (every protected slot frozen).
+- **DD-25 (2.1 ∥ 2.2) `guard.py` split by concern.** Merged, the two tasks put `guard.py` at 318
+  lines. Its slot questions (`visible`, `visible_in_listing`, `refused_slot`, `refuses_predicate`,
+  `protects`, `completed`, `has_slot_rules`, the commit's slot check) move to a mixin module that
+  `CallerGuard` inherits, as `SlotQuestions` is for `AccessPolicy`; the public API is unchanged.
+- **DD-27 (stage 2) Review before the full gates.** The stage's full gates wait for the
+  coordinator's turn and the rebase (P-0050). The review set (L2+L3, the security lens) and the
+  tester run on the branch while it waits, and the fix pass lands before the one `make check-all`
+  after the rebase, which then serves as the gate after the fix pass too (T3). Reviewers do not
+  flag the gate report's absence; the PR body carries it.
+- **DD-28 (stage 2, step 4) Findings fixed.** One fix pass:
+  - F-6 (security W1, raised to Critical: a write makes hidden content readable): a body object
+    that names a stored part outside the caller's view, not reached from the root in that view, is
+    refused with the same `InvalidBody` as a part the aggregate does not store. Otherwise an open
+    slot pointed at a hidden part's IRI re-attaches it, and every later read shows it.
+  - F-7 (L2+L3 C1): TC-2.2-4 and -7 gave the editor role the root IRI, not its graph IRI, so the
+    aggregate check refused first and the slot check was never reached. The role targets
+    `graph_of(B1)`, and a row where that editor changes only an open slot passes.
+  - F-8 (L2+L3 W3, raised: TC-2.2-6's "zero queries" was unmet for a relation-role caller): the
+    commit's slot check asks whether a class has rules before it reads the assignees.
+  - F-9 (L2+L3 W2, raised: the spec's "the stored book is unchanged" was untested): the write
+    feature compares the stored graph before and after as graphs.
+  - The spec's first write scenario and the worked example named a cataloguer, who reads
+    `published`. The requirement keeps only values the caller may not *read*, and refuses a body
+    that removes a slot the caller may not *modify*, so a cataloguer's body without `published` is
+    refused, as the code does. The scenario's actor is now a caller who may modify the book but not
+    read `published` (the lead, wording only; the requirement is unchanged).
+- **DD-29 (stage 2) Under the floor.** Each is recorded, not fixed:
+  - Tester UNTYPED-CREATE and UNTYPED-BODY-PART: an untyped subject is not judged by `completed` or
+    the commit check, the limit accepted in stage 1 (slot rules bind classes). A retyped stored part
+    is still caught at the commit, which types each subject over stored and new (security lens N6,
+    by reading; the tester's probes of it were dropped in the sort as outside the matrix). The parser types
+    every part it reads; only a handler can write an untyped one. Todo in tasks.md.
+  - Tester STALE-FORBIDDEN: with a stale version and a frozen value changed meanwhile, the commit's
+    slot check answers 403 before the store's version check answers 409. The Error matrix row
+    names 409. It needs a concurrent change by a modifier; a todo in tasks.md.
+  - Security N1: a frozen slot freezes its link, not the content of a part it holds, when the part's
+    class has no rule. To state in the how-to with stage 3's docs.
+  - Security N2 and N3: a refusal for a dropped part holding a hidden value, and "the body does not
+    conform" under a shape that couples a visible and a hidden value, each tell one bit; within
+    DEC-12 (RISK-5).
+  - Security N4: the application guard (DD-24), open to the owner.
+  - Security N5: a `CREATED` or `REPLACED` change without `triples` is not checked; today
+    `commit_request.py` always sets them.
+  - L2+L3 W4: the `GuardSlots` mixin declares hooks that raise `NotImplementedError`; composition
+    or an ABC when a second guard appears.
+  - L2+L3 N1: the completion tests' module-wide spec marker credits refusal tests to the "keeps it"
+    scenario. N2: `aggregates.py` imports `not_a_part_message` from `access`; the message could sit
+    beside `InvalidBody`.
+  - Close (full gates): a scenario marker cannot sit on one `pytest.param` row, so the stage 1
+    scenario "a rule on a unique-key slot" marks the whole of `test_a_rule_that_cannot_hold_is_refused`
+    (its four rows). `test_session_face.py`'s member count moved from 37 to 38 with `completed`, a
+    deliberate public member (D-5), not an access assertion.
+- **DD-30 (stage 2, checker) The how-to's step 4 fixed** (owner, 2026-12-08: "Fix now"). It told
+  a new surface to validate the completed body and pass the `InvalidBody` on, whose SHACL detail
+  can quote a hidden value; only the kit's own replace strips it. The step now says to answer a
+  generic message after `completed` added statements. Docs only.
+- **DD-26 (2.1) A guard port question.** `ScopeGuard.has_slot_rules` was added so `completed`
+  costs nothing under a policy without slot rules.

@@ -48,6 +48,11 @@ def test_no_rule_is_no_table(view) -> None:
     assert rules.protected(NOTE) == {}, "no entry for any class"
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Protected slots are declared in the policy file",
+    "a rule on a unique-key slot",
+)
 @pytest.mark.parametrize(
     ("rule", "named"),
     [

@@ -3508,6 +3508,8 @@ assignees(root: str) -> frozenset[str]
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
 # As ``get_graph``, whatever the caller may not read left in.
 stored_graph(iri: str) -> tuple[Graph, URIRef, str]
+# ``body``, a replace of the aggregate ``iri``, with the stored statements the caller may not read kept (D-5).
+completed(iri: str, body: Graph) -> Graph
 # The triples of the aggregates of one page of a listing, and the size of the whole listing.
 page(plan: ListPlan) -> Graph
 # What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.

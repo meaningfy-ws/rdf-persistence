@@ -11,7 +11,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
 
-from rdflib import URIRef
+from rdflib import Graph, URIRef
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra, traced
@@ -155,10 +155,7 @@ class CommitRequest:
         """One change per root of the ledger, in its order, then one ``CASCADED`` per dependent record
         the removal drops with its roots, for the session's guard (D-4, DD-31)."""
         removed = self._ledger.removed_graphs()
-        changes = [
-            CommitChange(root=root, kind=self._kind(graph, removed))
-            for graph, root in self._ledger.roots.items()
-        ]
+        changes = [self._change(graph, root, removed) for graph, root in self._ledger.roots.items()]
         pairs = self._rules.dependent_records
         if not removed or not pairs:
             return changes
@@ -166,6 +163,16 @@ class CommitRequest:
         named = set(self._ledger.roots.values())
         records = sorted({str(row.record) for row in await self._scope.rows(text)} - named)
         return [*changes, *(CommitChange(root=r, kind=ChangeKind.CASCADED) for r in records)]
+
+    def _change(self, graph: URIRef, root: str, removed: dict[URIRef, str]) -> CommitChange:
+        """The change of ``root``; a created or replaced one carries the triples it writes (D-6)."""
+        kind = self._kind(graph, removed)
+        if kind not in (ChangeKind.CREATED, ChangeKind.REPLACED):
+            return CommitChange(root=root, kind=kind)
+        triples = Graph()
+        for triple in self._ledger.collected.get(root, ()):
+            triples.add(triple)
+        return CommitChange(root=root, kind=kind, triples=triples)
 
     def _kind(self, graph: URIRef, removed: dict[URIRef, str]) -> ChangeKind:
         """What the commit does to the root of ``graph``; a part the cascade added is ``CASCADED`` (DD-31)."""

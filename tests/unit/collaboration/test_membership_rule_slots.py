@@ -26,6 +26,11 @@ POLICY = AccessPolicy.from_document(
 ).with_slot_rules(VIEW)
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Protected slots are hidden from callers without access",
+    "a membership rule on a protected slot",
+)
 @pytest.mark.parametrize(
     ("who", "slot", "value", "refused"),
     [

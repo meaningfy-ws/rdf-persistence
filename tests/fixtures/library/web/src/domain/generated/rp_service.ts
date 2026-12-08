@@ -373,6 +373,8 @@ export interface CommitChange {
   root: string;
   /** What the commit does to the aggregate. */
   kind: ChangeKind;
+  /** The triples the commit writes for the root, an rdflib graph; none for a removal or a cascaded record, which write none. */
+  triples?: unknown;
 }
 
 /** One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes. */

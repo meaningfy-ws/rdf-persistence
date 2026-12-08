@@ -58,7 +58,9 @@ async def test_a_reader_is_not_shown_a_protected_slot_and_a_librarian_is(store: 
     assert has_published(seen["librarian"][0]), "the librarian's has it"
 
 
-@pytest.mark.spec("rp-access", "Accepted disclosures are stated")
+@pytest.mark.spec(
+    "rp-access", "Accepted disclosures are stated", "the same version for every reader"
+)
 async def test_the_version_and_graph_iri_are_the_same_for_every_reader(store: FakeStore) -> None:
     """TC-1.3-7: DEC-12; the tracking triples stay in the filtered graph."""
     await stored(store)

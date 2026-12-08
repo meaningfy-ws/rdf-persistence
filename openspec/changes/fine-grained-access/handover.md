@@ -1,88 +1,83 @@
-# Hand-over: fine-grained-access, after stage 1
+# Hand-over: fine-grained-access, after stage 2
 
 ## Done
 
-Stage 1 (slot rules and filtered reads), PR #930 of branch `feat/fine-grained-access-1`, rebased
-on develop `874f18e49` (#862, B7 2a and the fixes #926 to #929 merged). `make check-all` was green on
-`2ce5d5105`:
-- unit: 12,029 passed, coverage 96.60 %
-- feature: 446 passed, coverage 77.58 %
-- generator: 2,909 passed, coverage 97.45 %
-- typed client: 6 passed
+Stage 2 (writes), the PR of branch `feat/fine-grained-access-2`, rebased on develop `150b9dc04`
+(0.40.0, B13 #968, B12 #972, B11 #974). `make check-all` was green on `f75d050f9`:
+- unit: 12,707 passed, coverage 96.54 %
+- feature: 509 passed, coverage 78.69 %
+- generator: 2,968 passed, coverage 97.48 %
+- typed client: 8 passed
 
-`detect_changes` against develop rated the stage critical, because of the `get_graph` re-point and
-the module splits. Every file it named is in the stage's own diff. Tester:
-one finding (ORPHAN-LEAK), fixed. Review L2+L3 and the security lens: no Critical; four findings
-were raised to Critical by the lead and fixed (DD-14), the rest are under the floor (DD-15).
-Checker: 23 of 25 met at its pass, and both partial items are now closed. The result lines are in
-the PR body.
+`make test-containers` and the PR body carry the rest of the results. `detect_changes` against
+develop rated the stage HIGH: every changed symbol is in the stage's diff, and the 8 flows it named
+all pass through `CallerSessions.guard`, which now wires the stored reader (DD-21).
 
-- The policy file declares `slots:` (`SlotRule`: class, slot, reader and modifier roles).
-  `SlotRules.of` resolves them per class and its descendants at kit start. It refuses an unknown
-  class or slot, an identifier, a unique-key slot, an `ifabsent` slot and conflicting roles.
-- `AccessPolicy.with_slot_rules(view)` is called in `kit_wiring.py`. A policy that declares slots
-  and is never resolved refuses its first slot question (fail closed).
-- Reads:
-  - `Session.get_graph` is the caller's view (`CallerGuard.visible`); `Session.stored_graph` is
-    the toolkit's internal read.
-  - The catalogue filters each item (`visible_in_listing`) and refuses a filter, `via` or sort on
-    a hidden slot.
-  - Referrer rows, `root_values` and `root_texts` drop hidden predicates.
-  - `collections_of` skips a rule on a hidden slot.
-  - `members` hides a hidden `has_part`.
-- Internal reads use `stored_graph`, `stored_root_values` or `_stored_collection`:
-  - `aggregates.py`: `_replace_class`, `_stored_model`, `replace`, `remove`, `_apply`;
-  - `file_removal.py`;
-  - `UnitOfWork._stored_version_if_equal`;
-  - `Transaction._keep_pointer`;
-  - `ReferenceCollections.delete_cascade`;
-  - collaboration's assignments, transitions, discussion and `_alike_nested_versions`.
-- Modules split by concern in stage 1: `hidden_statements.py` (out of `guard.py`),
-  `slot_policy.py` and `agent_ceilings.py` (out of `policy.py`), and `key_reads.py` (out of
-  `aggregate_reads.py`).
-- Feature: `tests/feature/protected_slots_read.feature`, run through REST and `kit.caller_session`.
+- `Session.completed(iri, body)` keeps the stored values of the slots the caller may not read
+  (D-5): the aggregate decision first, then the completion in `access/services/body_completion.py`.
+  A body that names a hidden slot, or drops or re-mints a part holding one, is `Forbidden`. A hidden
+  part named in a body, as a subject or through an open slot, gets the `InvalidBody` of a foreign
+  part.
+- `Aggregates.replace` and `write_all` parse, complete, then validate. A failure after completion
+  names no slot.
+- The commit refuses a created or replaced root that writes or changes a frozen slot (D-6):
+  `CommitChange.triples` (generated), `access/services/commit_slots.py`, and the stored reader
+  wired in `caller_sessions.py`.
+- `guard.py` is split: the slot questions are the `GuardSlots` mixin in `guard_slots.py`.
+- Feature: `tests/feature/protected_slots_write.feature`, through REST, `kit.caller_session` and a
+  handler's unit of work. The shared steps are in `tests/feature/protected_slots_steps.py`.
+- Read cost: at most +9 % (`evidence/read-cost.md`).
+- Docs: `howto/access.adoc`, `architecture/access-control.adoc` and
+  `howto/enforce-access-on-a-new-surface.adoc`.
+
+Review: L2+L3 found 8 and the security lens 6; the tester wrote 24 tests, 4 of which failed first.
+F-6 to F-9 were fixed (DD-28) and the rest are under the floor (DD-29). The checker found one unmet
+item, the how-to's step 4, which was fixed on the owner's answer (DD-30).
 
 ## Decided since the PLAN
 
-DD-1 to DD-15 (design.md, Delivery decisions).
-- DD-3: every internal read moves in stage 1, by the owner's answer.
-- DD-11: the 1.3a / 1.4 / 1.3b split around B6 stage 3 and #862.
-- DD-14: the findings fixed.
-- DD-15: the findings under the floor.
+DD-16 to DD-30 (design.md, Delivery decisions). The spec's first write scenario has a new actor, a
+caller who may modify but not read `published` (DD-28, wording only).
 
 ## Open
 
-- **2.2 edits a generation input** (`CommitChange.triples` in `rp_persistence_services.yaml`, DD-8).
-  Brief its builder in an own worktree with `make generate`. Its file list names
-  `access/services/guard.py`, but the graph helpers now live in `hidden_statements.py`. Put
-  `require_commit`'s slot check where its concern sits, and keep `guard.py` under 300 lines.
-- **2.1's `completed` sits beside `stored_graph`** in `session.py`, whose size ceiling is now 652.
-  Either split `Session` first or raise the ceiling with a reason (open issue in tasks.md).
-- **Under the floor, for stage 2** (DD-15):
-  - Fold `refuses_predicate` into `refused_slot` (the port overlaps).
-  - Security N2: a hidden part's IRI in a PUT body gets no 422 (an existence oracle). `completed`
-    should close it; add the case to 2.1's table.
-  - `graphs_with` is unfiltered: never a surface source.
-- **Brief every builder explicitly:**
-  - a new module needs a `tests/unit/layout_table.py` row;
-  - a new public name needs `make refresh-surface`, and then a check that it rewrote only that
-    name, because it rewrote 5 unrelated paths in stage 1;
-  - a model change needs `make refresh-snapshot`;
-  - a new test needs `make scenario-map`;
-  - hand-written dataclasses are refused: use the generated models.
-- **Generator bootstrap** (tasks.md open issue): a class added to `rp_access.yaml` and imported in
-  `policy_file.py` in one change makes `rp-generate` fail. Stub it for one run, or file a generator
-  issue.
+- **For the owner:**
+  - DD-24: the application guard skips the commit's slot check. Apply it there too, with every
+    protected slot frozen?
+  - DD-29 STALE-FORBIDDEN: a stale version answers 403, not 409, when a frozen value changed
+    meanwhile.
+  - Both are todos in tasks.md.
+- **Under the floor, todos in tasks.md:**
+  - untyped subjects on writes (with stage 1's read case);
+  - the `refuses_predicate` fold (DD-20);
+  - Security N1, a frozen slot's part content, owed to stage 3's how-to.
+- **No coordinator.** The rdf-persistence coordinator exited during the close. The owner told the
+  lead to carry on: the reindex ran after a check that no other reindex was running, and the PR
+  waits for a merge by the owner or a new coordinator (P-0064). rdf-persistence-27 (mcp-surface
+  stage 2) ran its gates at the same time and will rebase onto this PR if it merges first.
+- **Process.**
+  - The task gate (`make lint check-quality`) runs no unit lane, so the unit guards (session face,
+    system-reach sites, cross-test imports) and the served TypeScript golden failed only at
+    `make check-all`. It took three runs.
+  - Brief a builder whose task adds a public `Session` member, a toolkit session or a generated
+    slot to run those four test files: `test_session_face.py`, `test_system_reach_sessions.py`,
+    `test_no_cross_test_imports.py` and `test_ext_typescript.py`.
+  - Parallel builders: one builder wrote into another's worktree, because its launch directory
+    differed from its brief. Give every builder its absolute path, and check `git status` in every
+    worktree before each commit.
 - GitNexus: query by the worktree path, not the name `rdf-persistence`.
 
 ## Next
 
-Stage 2 (writes), wave A: 2.1 ∥ 2.2. Read first:
-- tasks.md § 2 with its TC tables;
-- design.md D-5, D-6, DD-8, DD-14 and DD-15;
-- `persistence/services/session.py` (`stored_graph`), `api/services/aggregates.py` and
-  `access/services/hidden_statements.py`.
+Stage 3 (OpenFGA as a role source), wave A: 3.1, the spike. Read first:
+- tasks.md § 3 with its TC tables;
+- design.md D-7, DEC-10, DEC-11, RISK-6 to RISK-8;
+- `specs/rp-access/spec.md`, "An alternative role source agrees". Its three scenarios are the only
+  ones `make check-map CHANGE=fine-grained-access` still lists.
+
+Task 3.3 edits a generation input (`rp_api_settings.yaml`): brief it in its own worktree, with
+`make generate` and `make refresh-served-golden`.
 
 ## Prompt
 
-Act as the team lead. Deliver stage 2 of openspec/changes/fine-grained-access from handover.md.
+Act as the team lead. Deliver stage 3 of openspec/changes/fine-grained-access from handover.md.

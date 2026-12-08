@@ -11,8 +11,9 @@ from typing import NamedTuple, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
-from rdflib import RDF, URIRef
+from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.access.services.body_completion import not_a_part_message
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.collaboration.services.aggregate_validators import (
     WriteTransformers,
@@ -262,14 +263,18 @@ class Aggregates:
                 their root, names a part the aggregate does not store (PD-7), or, for a tenant's
                 root, gives the tenant another label than its record has (PD-3) or is refused by a
                 root validator.
-            NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
+            NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do),
+                or the caller may not see it.
+            Forbidden: The body drops, re-mints or states a slot the caller may not read (D-5).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
         kind, old = await self._replace_class(tenant, principal, cls, iri, guard)
         data, media_type = await self._transformed(
             tenant, principal, kind, iri, data, media_type, creating=False, guard=guard, stored=old
         )
-        triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
+        triples, named = await self._replace_triples(
+            tenant, principal, data, media_type, kind, iri, guard
+        )
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)
@@ -388,9 +393,13 @@ class Aggregates:
             guard=guard,
             stored=read,
         )
-        triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=creating)
         if creating:
+            triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=True)
             self._require_no_parts(cls, named)
+        else:
+            triples, named = await self._replace_triples(
+                tenant, principal, body, media_type, kind, iri, guard
+            )
         return _Planned(write, iri, cls, triples, named)
 
     async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
@@ -449,7 +458,7 @@ class Aggregates:
         """A body may name only parts the stored aggregate has."""
         foreign = named - set(found[0].subjects())
         if foreign:
-            raise InvalidBody(f"{min(foreign)} is not a part of the aggregate {iri}")
+            raise InvalidBody(not_a_part_message(min(foreign), iri))
 
     async def _triples(
         self,
@@ -465,6 +474,56 @@ class Aggregates:
         graph, named = await self._documents.parse(
             data, media_type, cls, iri, creating=creating, tenant=tenant
         )
-        await self._documents.validate(graph)
+        return await self._validated(graph, completed=False), named
+
+    async def _replace_triples(
+        self,
+        tenant: str,
+        principal: Principal,
+        data: bytes,
+        media_type: str,
+        cls: ClassDefinition,
+        iri: str,
+        guard: ScopeGuard | None,
+    ) -> tuple[list[Triple], set[URIRef]]:
+        """The triples a replace body gives: parsed, completed with what its caller may not read, then validated (D-5).
+
+        Raises:
+            InvalidBody: See ``_triples``; the body names a part outside the caller's view; or the
+                completed body does not conform (no slot is named).
+            NotFound: The caller may not see the aggregate.
+            Forbidden: The body drops, re-mints or states a hidden slot.
+        """
+        graph, named = await self._documents.parse(
+            data, media_type, cls, iri, creating=False, tenant=tenant
+        )
+        whole, added = await self._completed(tenant, principal, iri, graph, guard)
+        return await self._validated(whole, completed=added), named
+
+    async def _completed(
+        self, tenant: str, principal: Principal, iri: str, graph: Graph, guard: ScopeGuard | None
+    ) -> tuple[Graph, bool]:
+        """``graph``, a replace body, with the statements its caller may not read kept, and whether any was added (D-5).
+
+        System reach (``guard`` none) keeps nothing apart: no session is opened.
+        """
+        if guard is None:
+            return graph, False
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            whole = await session.completed(iri, graph)
+        return whole, whole is not graph
+
+    async def _validated(self, graph: Graph, *, completed: bool) -> list[Triple]:
+        """The triples of ``graph``, once it conforms; a ``completed`` graph never has its failure name a slot (D-5).
+
+        Raises:
+            InvalidBody: A shape is violated.
+        """
+        try:
+            await self._documents.validate(graph)
+        except InvalidBody:
+            if completed:  # the message could quote a value the caller may not read
+                raise InvalidBody("the body does not conform") from None
+            raise
         # rdflib types a graph's terms as Node; a parsed body holds only URIs, literals and blank nodes
-        return cast(list[Triple], list(graph)), named
+        return cast(list[Triple], list(graph))
