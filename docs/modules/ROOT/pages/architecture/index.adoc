@@ -587,7 +587,7 @@ same row import neither the other.
 |2 |`schema` | |`schema`, `schema_structure`, `served_structure`, `vocabulary`, `shacl`, `specificity` | |
 |3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part` | |
 |4 |`files` |`blob_keys`; `rp_files` (`generated/`) |`files` (port) |`s3` |
-|5 |`persistence` | |`store` (port), `session`, `mapper`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `catalogue`, `sparql_catalogue` |`sparql_protocol`, `fuseki` |
+|5 |`persistence` | |`store` (port), `scope_guard` (port), `guard_port` (port), `session`, `session_scope`, `aggregate_reads`, `key_reads`, `loaded_graphs`, `find_filters`, `transaction`, `commit_state`, `commit_request`, `commit_refusals`, `write_request`, `stored_triples`, `outbox`, `mapper`, `graph_writer`, `graph_reader`, `schema_lookup`, `generated_models`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `listing_conditions`, `any_of_patterns`, `typed_values`, `keyset_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `search_query`, `catalogue` (port), `sparql_catalogue`, `catalogue_queries` |`sparql_protocol`, `fuseki` |
 |6 |`access` |`rp_access`, `rp_tenancy` (`generated/`) |`access`, `identity` (port), `tokens` (port) |`jwks`, `zitadel` |
 |6 |`migrations` | |`migrations` | |
 |7 |`tenancy` | |`tenancy`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_move`, `migration_runner`, `iri_policy_guard`, `grant_report` | |
