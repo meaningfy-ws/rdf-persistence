@@ -47,8 +47,9 @@ from rdf_persistence.persistence.services.session import utc_now
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.served_structure import iri_types
-from rdf_persistence.tenancy.services import tenancy as tenancy_module
 from rdf_persistence.tenancy.services import tenant_archive as tenant_archive_module
+from rdf_persistence.tenancy.services import tenant_restore as tenant_restore_module
+from rdf_persistence.tenancy.services.application_database import ApplicationDatabase
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import Tenancy
@@ -824,13 +825,13 @@ async def test_tc15a_no_read_of_the_archive_happens_on_the_event_loops_thread(wo
 async def test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop(world, monkeypatch):
     seen: dict[str, list[int]] = {"rewrite": [], "_nquads": []}
     for name in seen:
-        real = getattr(tenancy_module, name)
+        real = getattr(tenant_restore_module, name)
 
         def spying(*args, _real=real, _name=name):
             seen[_name].append(threading.get_ident())
             return _real(*args)
 
-        monkeypatch.setattr(tenancy_module, name, spying)  # X2
+        monkeypatch.setattr(tenant_restore_module, name, spying)  # X2
     await restored(world, await dumped(world))
     assert {name: len(threads) for name, threads in seen.items()} == {"rewrite": 1, "_nquads": 1}, (
         "each called once"
@@ -841,13 +842,13 @@ async def test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop(w
 @pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc15b2_the_scan_for_application_classes_runs_once_off_the_loop(world, monkeypatch):
     threads: list[int] = []
-    real = Tenancy._refuse_application_objects
+    real = ApplicationDatabase.refuse_objects
 
     def spying(self, data):
         threads.append(threading.get_ident())
         return real(self, data)
 
-    monkeypatch.setattr(Tenancy, "_refuse_application_objects", spying)  # X2
+    monkeypatch.setattr(ApplicationDatabase, "refuse_objects", spying)  # X2
     await restored(world, await dumped(world))
     assert len(threads) == 1, "the scan ran once"
     assert threading.get_ident() not in threads, "the scan of the whole dataset is off the loop"

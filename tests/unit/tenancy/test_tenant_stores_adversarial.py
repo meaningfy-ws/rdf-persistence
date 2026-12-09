@@ -22,7 +22,8 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.tenancy.services.migration_runner import migrate_tenants
 from rdf_persistence.tenancy.services.sweep import sweep
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy
+from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.dump_helpers import LIBRARY_SCHEMA
 from tests.fixtures.library.domain.generated.library import Library

@@ -1188,7 +1188,7 @@ async def test_a_root_put_validator_sees_the_stored_internal_slots_on_new(store,
     made = _validated(
         store, files, root_validators=[lambda old, new, who: seen.append(f"{old.city}/{new.city}")]
     )
-    made._internal = {v.predicate("city", toy_mapper().view): "city"}
+    made._roots._internal = {v.predicate("city", toy_mapper().view): "city"}
     city = v.predicate("city", toy_mapper().view)
     body = library("Bruges").model_copy(update={"id": summary.id, "label": "Ghent"})
     sent = [

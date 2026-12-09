@@ -31,8 +31,9 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy
+from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.tenancy.services.tenant_dump import dump, restore
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 from tests.fixtures.library.domain.generated.books import Book
 from tests.tenancy_world import BOOK_TYPE, TURTLE
 from tests.tenancy_world import make_world as sweep_world

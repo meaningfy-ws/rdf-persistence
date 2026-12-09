@@ -25,8 +25,9 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.sweep import sweep
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy
+from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.tenancy.services.tenant_dump import dump, restore
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.domain.generated.library import Library

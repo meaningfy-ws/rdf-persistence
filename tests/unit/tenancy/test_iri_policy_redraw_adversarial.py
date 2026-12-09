@@ -5,7 +5,7 @@ from uuid import UUID
 import pytest
 
 from rdf_persistence.core.domain.exceptions import PersistenceError
-from rdf_persistence.tenancy.services.tenancy import MAX_TENANT_CLASH_DRAWS
+from rdf_persistence.tenancy.services.tenant_resources import MAX_TENANT_CLASH_DRAWS
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.tenancy_world import CREATOR
 from tests.toy import library_slots

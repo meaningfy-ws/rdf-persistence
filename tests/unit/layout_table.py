@@ -196,6 +196,14 @@ LAYOUT: tuple[Move, ...] = (
         created=(
             "tenant_archive",  # robustness-at-run-time DD-7
             "store_wiring",  # enforcement-in-the-core 2.3
+            "tenant_sessions",  # split-the-themes D-3
+            "tenant_routing",  # split-the-themes D-3
+            "access_records",  # split-the-themes D-3
+            "application_database",  # split-the-themes D-3
+            "tenant_roots",  # split-the-themes D-3
+            "tenant_resources",  # split-the-themes D-3
+            "tenant_lifecycle",  # split-the-themes D-3
+            "tenant_restore",  # split-the-themes D-3
         ),
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
