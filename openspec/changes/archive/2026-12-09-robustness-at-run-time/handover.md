@@ -1,4 +1,8 @@
-# Hand-over: robustness-at-run-time, stage 2 closed, acceptance and archive open
+# Hand-over: robustness-at-run-time, archived
+
+Archived 2026-12-09: accepted without a demo by the owner, the full review run and its three fixes
+made (design.md, The epic's full review), every open todo moved to #1051 to #1057. The sections
+below are the hand-over of the stage 2 close, kept as they were.
 
 ## Done
 

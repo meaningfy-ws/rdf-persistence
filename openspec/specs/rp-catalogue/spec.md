@@ -330,7 +330,9 @@ the problem response a listing gives (503 when the tenant's database is gone); a
 after the first line SHALL abort the connection, with no error line, so that a client never takes
 a cut stream for a whole one. The
 stream SHALL hold the same summaries, in the same order, as
-the pages of a cursor walk of the same listing over an unchanged tenant.
+the pages of a cursor walk of the same listing over an unchanged tenant. Each summary SHALL be
+one line: the characters U+0085, U+2028 and U+2029 SHALL be written as JSON escapes, so that a reader
+splitting on any line terminator reads the same lines.
 
 #### Scenario: the stream equals the cursor pages
 - **GIVEN** 450 books, 300 of genre fiction
@@ -347,6 +349,12 @@ the pages of a cursor walk of the same listing over an unchanged tenant.
 - **GIVEN** 450 books, and a store that fails after the first internal page
 - **WHEN** a client streams the books
 - **THEN** the connection is aborted after the lines already sent, and no line reports an error
+
+#### Scenario: a label holds a line separator
+- **GIVEN** a book whose label holds the character U+2028, and one whose label holds U+0085
+- **WHEN** a client streams the books
+- **THEN** the stream holds one line per book, the character written as its JSON escape (a backslash, `u` and the four hex digits), not raw
+- **AND** the book's line parses to its label with the character
 
 ### Requirement: What the caller may not read is neither listed nor counted
 
