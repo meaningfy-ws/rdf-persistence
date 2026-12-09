@@ -33,7 +33,7 @@ from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue, ScopeGuard
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
-from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.persistence.services.store import Store, result_rows
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 
 if TYPE_CHECKING:
@@ -149,7 +149,7 @@ class SessionScope:
 
     async def rows(self, text: str) -> list[ResultRow]:
         """The result rows of the ``SELECT`` ``text``."""
-        return [r for r in await self.query(text) if isinstance(r, ResultRow)]
+        return result_rows(await self.query(text))
 
     async def ask(self, template: str, **terms) -> bool:
         """The answer of the ``ASK`` query ``template`` filled with ``terms``."""
