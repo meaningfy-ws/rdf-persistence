@@ -166,7 +166,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.6b | today's lift cases | unchanged |
 
   Spec: `rp-service-api` "The toolkit finds its own routes by identity".
-- [ ] 1.7 Docs, after 1.3 to 1.6. Files: `howto/serve-collaboration-routes.adoc` § Files (decline
+- [x] 1.7 Docs, after 1.3 to 1.6. Files: `howto/serve-collaboration-routes.adoc` § Files (decline
   per class, per-class limit, `PUT {member}`) and § Decline a family; `howto/files.adoc`;
   `reference/http-api.adoc` (the `PUT {member}` row of a file class); `reference/settings.adoc` (`max_file_bytes` is the cap);
   `howto/model.adoc` and `reference/uml-conventions.adoc` (the tag); `:page-checked:` moved.
@@ -425,6 +425,23 @@ Kept here, not in `design.md`, which is at its byte budget.
   failure path that already undoes a refused write, so nothing stays changed; an upload keeps its
   order (parse, put, write). The lead chose it over a put inside the open session (a callback), as
   D-11 accepts "404 after the body is read". `kit.py`'s ceiling is 658 (+24, the delegate).
+- **Stage 1 review (L2+L3), 2026-12-09.** No Critical. The lead promoted L2-1 and L2-2 (no test of
+  a `file` part over the class limit, nor of a file between a class tag and a lower setting) to the
+  fix pass: TC-1.3h, TC-1.3i. Under the floor, not fixed: L2-3 (TC-1.3f does not count the chunks
+  pulled), L2-4 (the hint with a non-empty `prefix` untested), L3-1 (`KitFiles` passes a limit of 0
+  where no bytes are written), L3-3 (`service.py` imports the private `_run_at_startup`), L3-4 (a
+  bare string as `declined_file_classes` is iterated by character, as `declined_moves` is), L3-5
+  (`lift_fixed_routes` would raise `RuntimeError`, unreachable). L3-2 and the cancelled replace go
+  to the todos below.
+
+### Todos from stage 1
+
+- [ ] **Stage 2 or 3: the limit on a bytes replace.** A replace is bounded by the route class's
+  `limit_of`, not by the stored class's: a derived class with a lower `rp_max_file_bytes` is not
+  held to it on replace (review L3-2). Decide which applies and test it; the spec is silent.
+- [ ] **Task 3.x (D-11 cancelled upload): cover `FileWrite.replace` too.** The bytes replace puts
+  the blob before its session; a `CancelledError` there passes `except Exception` and leaks the
+  blob. D-11's shielded delete must cover the replace path, not only `upload`.
 
 ## Roadmap
 

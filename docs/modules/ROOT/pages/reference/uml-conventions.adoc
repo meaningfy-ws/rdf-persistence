@@ -1,7 +1,7 @@
 = UML conventions
 :description: The conventions an Enterprise Architect class model follows so that rp-uml2linkml converts it into a toolkit-conformant LinkML schema: model2owl's UML conventions and the toolkit's own, each with its UML and the LinkML it becomes.
 :page-quadrant: reference
-:page-checked: 2026-12-07
+:page-checked: 2026-12-09
 
 _Which UML conventions does a model for rdf-persistence follow?_
 
@@ -539,7 +539,7 @@ meaning.
 
 |A class annotation named in the metamodel (as of this release: `graph`, `database`, `rp_path`,
 `rp_iri_type`, `rp_unlabelled`, `rp_derived`, `rp_writes`, `rp_on_referenced_delete`,
-`rp_dependent_on`, `workflow`)
+`rp_dependent_on`, `rp_max_file_bytes`, `workflow`)
 |That annotation on the class. The names are those the metamodel marks as class annotations, read
 at run time, so an annotation the toolkit adds later needs no change in the converter; see
 xref:architecture/generation.adoc#annotations[Annotations] for the current set. Its value
@@ -547,7 +547,10 @@ is checked by the rules `rp-generate` uses, read without regard to case; a bad v
 with `[class_annotation] Book: rp_writes: 'sometimes' is not one of ('service', 'toolkit')` (or
 `rp_path: 'Books' does not match <pattern>` for `rp_path`, `rp_iri_type` and `workflow`, which take
 a URL segment). A tag on a class overrides the annotation the converter derives, such as a root's
-`rp_path`. `workflow` also adds the `UnderWorkflow` mixin.
+`rp_path`. `workflow` also adds the `UnderWorkflow` mixin. `rp_max_file_bytes` takes a positive integer
+(`rp_max_file_bytes=65536`) and belongs on a class that is or derives from `StoredFile`; elsewhere
+`rp-generate` refuses it, naming the class and the tag
+(xref:howto/model.adoc#more-metamodel[More of the metamodel]).
 
 |`rp_mixins=<Class>[,<Class>...]`
 |The named toolkit classes, as mixins when the class is a mixin and as `is_a` when it is not

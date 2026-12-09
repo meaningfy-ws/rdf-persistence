@@ -1,7 +1,7 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 :page-aliases: user-manual/model.adoc
 
 _How do I model my domain?_
@@ -157,7 +157,12 @@ repository:
 
 * *The tenant root*: one class annotated `graph: meta`, whose instance is the tenant itself
   (`library_tenant.yaml`).
-* *A stored file*: an aggregate root that includes `StoredFile` (`scans.yaml`).
+* *A stored file*: an aggregate root that includes `StoredFile` (`scans.yaml`). Its class may carry
+  `rp_max_file_bytes`, a positive integer, to bound its files below the service's `max_file_bytes`:
+  `CatalogueFile` sets `rp_max_file_bytes: 65536`. The nearest tag up the `is_a` chain counts, and
+  a mixin's does not. `rp-generate` refuses the tag on a class that is not a `StoredFile`, and a
+  value that is not a positive integer. How the limit applies is in
+  xref:howto/serve-collaboration-routes.adoc#file-limit[The limit of a file].
 * *Access*: a class with `is_a: TenantAccess`, in a module annotated `module_kind: access`
   (`library_access.yaml`), and the role definitions (the `rp_policy` annotation of the root schema, written as
 `library.roles.yaml` by `rp-generate`).

@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-09
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -18,9 +18,11 @@ A root that includes the `StoredFile` mixin describes a kept file
 (`file_name`, `media_type`, `byte_size`, `sha256`, `uploaded`, `uploaded_by`, `file_key`); the toy
 library's `Scan` does. The bytes go to the tenant's bucket through the `FileStore` port:
 `put(bucket, key, data)`, `get(bucket, key)` and `delete(bucket, key)`. The service mounts the
-routes for the bytes: upload, content, replace and delete, as
-xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration routes describes; use
-them unless you must write the record and the bytes yourself, which the rest of this section shows.
+routes for the bytes: upload, content, replace, document change and delete, as
+xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration routes describes, with
+the limit on a file's size (the class annotation `rp_max_file_bytes` under the setting
+`max_file_bytes`); use them unless you must write the record and the bytes yourself, which the rest
+of this section shows.
 `file_key` is `internal`: no request body can set it and no response
 shows it, but a domain service can, since the mapper writes internal slots. Store the blob's key in
 `file_key` every time: the sweep (<<sweep-live-tenant>>) and `kit.remove_with_files` find a blob
@@ -36,8 +38,10 @@ differently.
 
 *A file root is written through a session.* The record and its bytes must change together, so the
 router does not mount the generic `POST`, `PUT` or `DELETE` of a `StoredFile` root: it mounts the
-file routes in their place. When a service declines the `files` family (`declined_routes`), a
-generic `POST {collection}`, `PUT {member}` or `DELETE {member}` of a file class answers 405, and a
+file routes in their place. When a service declines the `files` family (`declined_routes`), or a
+class by name (`declined_file_classes`, see
+xref:howto/serve-collaboration-routes.adoc#decline-file-class[Decline the file routes of one class]),
+a generic `POST {collection}`, `PUT {member}` or `DELETE {member}` of a file class answers 405, and a
 request for `{member}/content` answers 404 (405 where another route owns the path); the OpenAPI
 document describes none of them. You write the
 record in your own route with `kit.session(...)` and a `UnitOfWork`, and the bytes with `kit.files`.
@@ -89,6 +93,13 @@ await kit.remove_with_files(
     checked.caller_access.tenant, checked.principal, checked.checked_target, if_version
 )
 ----
+
+*Changing the document alone.* Your own `PUT {member}` calls `kit.change_document(tenant, principal,
+cls, iri, document, if_version, guard=...)`, with the JSON `document` as bytes. It replaces the
+document at `if_version` and keeps the bytes and the values the service set (`sha256`, `byte_size`,
+`file_key`, `media_type`, `file_name`, `uploaded`, `uploaded_by`), in one tenant session. It raises
+`InvalidBody` when the document is not valid or names one of those values, `NotFound` when `iri` is
+no aggregate of `cls`, and `Conflict` when it is not at `if_version`.
 
 A `StoredFile` root is always written through a session this way. Any other root can opt in with
 the class annotation `rp_writes: service`; there is no value that turns it off.

@@ -298,9 +298,9 @@ it. See xref:howto/iri-policy.adoc[step 14].
 
 *Why does my service-written root answer 405 on PUT?*::
 A root with the class annotation `rp_writes: service`, or a `StoredFile` root whose service declines
-the `files` family, is written only in your own route through a session, because the record and its
+the `files` family or names the class in `declined_file_classes`, is written only in your own route through a session, because the record and its
 bytes must change together; the router serves only its `GET` and listing. A `StoredFile` root of a
-service that does not decline `files` has upload, content, replace and delete routes instead. See
+service that declines neither has upload, content, replace, document change and delete routes instead. See
 xref:howto/serve-collaboration-routes.adoc#files[Files], xref:howto/files.adoc[step 10] and
 xref:architecture/api.adoc#serving[Serving it].
 
