@@ -2,7 +2,7 @@
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
 :page-aliases: user-manual/store-and-read.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-09
 
 _How do I store and read an aggregate?_
 
@@ -727,9 +727,10 @@ slip through.
   class that can be the whole, or is not an aggregate IRI of the tenant, is refused with
   `NotFound` naming the whole, and nothing is sent. Over HTTP the whole is a value of the body, so
   the same fault answers 422 `invalid-body` naming the pointer slot (the same detail whether the
-  whole is missing, of another class or unreadable), not 404. This also holds when the whole
-  is deleted between your read and your write: the answer is the same, and retrying
-  cannot succeed.
+  whole is missing, of another class or unreadable), not 404. A whole deleted between the write's
+  check and its commit answers 409 `conflict` naming it, and nothing is written; a retry then
+  meets the 422. Through a session, a whole deleted between your read and your write is the
+  same `NotFound`, and retrying cannot succeed.
 * *The whole may come in the same commit.* A unit of work that adds an `Audit` and its
   `AuditResult` together is accepted, in either order of `add`.
 * *The pointer has exactly one value, and not the part itself.* Otherwise the write is refused with

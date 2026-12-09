@@ -25,11 +25,11 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   first three, so it tells nothing of whether the aggregate exists. A target the same commit writes
   counts, in any order; one it removes does not. The document body of a file upload is checked
   the same way. A target a concurrent commit deletes before the write commits makes it answer 409
-  `conflict`. Each write that carries references costs one store query.
+  `conflict`. Each write that carries references costs one batched store read.
 * A dependent part whose whole is missing answers 422 `invalid-body` naming the pointer slot, no
   longer 404 `not-found`. A client that treated that 404 as "the whole is gone" reads the 422
-  instead, and the OpenAPI document lists the 422 on the create and replace routes of a dependent
-  class; regenerate a client you built from it.
+  instead. The OpenAPI document did not change: it already listed the 422 on every create and
+  replace route, so there is nothing to regenerate.
 * An aggregate that already stores a reference the check would refuse keeps it until its next
   replace, which must drop or fix it.
 

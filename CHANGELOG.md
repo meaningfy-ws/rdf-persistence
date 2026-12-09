@@ -20,12 +20,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   root takes the tenant root's IRI only, no longer the tenant's access-record IRI. A dependent part
   whose whole is missing answers 422 `invalid-body` naming the pointer slot, no longer 404
   `not-found` (the whole is a value of the body, not the target of the URL); the OpenAPI document
-  lists the 422 on those routes. The document body of a file upload is checked too. A target a
-  concurrent commit deletes between the check and the commit makes the write answer 409 `conflict`:
-  the commit guards each stored target's presence within its one guarded update, with no extra
-  query. Pre-1.0: a minor bump. Cost: one store query per write (per
-  transaction batch) that carries references, none for a slot ranging over the tenant root. A
-  target the same commit writes counts, in any order; one it removes does not (upgrade notes).
+  is unchanged, as it already listed the 422 on create and replace, so there is nothing to
+  regenerate. The document body of a file upload is checked too. A target a concurrent commit
+  deletes between the check and the commit makes the write answer 409 `conflict`, also for the
+  whole of a dependent part. Pre-1.0: a minor bump. Cost: a write that carries references costs
+  one batched store read (per transaction batch), plus one presence guard per distinct stored
+  target inside the commit's existing guarded update, which adds no query; none for a slot
+  ranging over the tenant root. A target the same commit writes counts, in any order; one it
+  removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
 - **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
