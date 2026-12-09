@@ -18,6 +18,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Transition,
@@ -152,11 +153,9 @@ class Transitions:
             Forbidden: The caller may see ``iri`` but not read it.
         """
         self._policy.decide(self._caller, self._access, iri, Action.READ)
-        assigned: set[str] = set()
-        if self._policy.holds_relation_role(self._caller, self._access, iri):
-            read = await self._session.root_values(iri, [v.WORKFLOW_ASSIGNEES])
-            assigned = {str(o) for o in read[v.WORKFLOW_ASSIGNEES]}
-        relations = relations_for(self._caller.principal, assigned)
+        relations = await relations_to(
+            self._policy, self._caller, self._access, iri, self._session.assignees
+        )
         return frozenset(self._policy.roles(self._caller, self._access, iri, relations=relations))
 
     def _require_module(self) -> None:

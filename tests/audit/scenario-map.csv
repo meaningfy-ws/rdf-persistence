@@ -2272,6 +2272,7 @@ tests/unit/access/test_policy_slots.py::test_readable_slots,requirement,rp-acces
 tests/unit/access/test_policy_slots.py::test_roles_decide_hidden_and_frozen,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/access/test_principal_iris_typing.py::test_an_iris_is_a_principal_iris_under_mypy,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_relations.py::test_a_principal_holds_the_assignee_relation_when_it_is_among_the_assignees,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_relations.py::test_the_relations_are_read_only_for_a_relation_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/access/test_session_find.py::test_a_contains_refuses_a_text_that_is_not_a_string,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_filter_value_is_its_rdf_lexical_form,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_none_filter_is_an_absence_filter_with_an_empty_value,requirement,rp-aggregate-store,A session finds aggregates without a value for a slot,,high,marker

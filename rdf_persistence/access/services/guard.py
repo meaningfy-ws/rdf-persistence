@@ -15,11 +15,11 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
-from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.commit_slots import CommitSlots, StoredReader
 from rdf_persistence.access.services.guard_slots import GuardSlots
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -217,12 +217,4 @@ class CallerGuard(GuardSlots):
         there and is assigned (D-9)."""
         if self._access is None or self._assignees is None:
             return frozenset()
-        try:
-            if not self._policy.holds_relation_role(self._caller, self._access, root):
-                return frozenset()
-        except NotFound:
-            return frozenset()
-        try:
-            return relations_for(self._caller.principal, await self._assignees(root))
-        except (NotFound, Forbidden):  # a root the reader may not see: not assigned
-            return frozenset()
+        return await relations_to(self._policy, self._caller, self._access, root, self._assignees)
