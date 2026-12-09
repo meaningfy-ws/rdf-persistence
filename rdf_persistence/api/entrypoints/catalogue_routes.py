@@ -133,13 +133,15 @@ async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and
 
 
 def _ndjson_line(item: Any) -> bytes:
-    """One line of the stream: ``item`` as JSON, UTF-8, with U+2028 and U+2029 escaped (D-2).
+    """One line of the stream: ``item`` as JSON, UTF-8, with U+0085, U+2028 and U+2029 escaped (D-2).
 
-    Some readers split a text on those two characters as on a newline. They can occur only inside
-    a JSON string, where the escape means the same character to any JSON parser.
+    Some readers split a text on those characters as on a newline (Python's ``str.splitlines`` does).
+    They can occur only inside a JSON string, where the escape means the same character to any JSON parser.
     """
     text = json.dumps(item, ensure_ascii=False)
-    return (text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + "\n").encode()
+    for separator in ("\u0085", " ", " "):
+        text = text.replace(separator, f"\\u{ord(separator):04x}")
+    return (text + "\n").encode()
 
 
 async def ndjson_lines(

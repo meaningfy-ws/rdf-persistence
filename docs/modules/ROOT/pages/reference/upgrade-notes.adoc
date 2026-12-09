@@ -311,7 +311,7 @@ whose `act` names an unlisted agent: it answers 403.
 * Requests through an environment proxy, and to a `NO_PROXY` host while proxies are set, are not
   retried. With `ALL_PROXY` set, the Fuseki, JWKS and Zitadel clients do not retry a connection.
 * Dump and restore read and write the archive in worker threads, so the service keeps answering.
-* A streamed NDJSON line writes U+2028 and U+2029 inside a string as JSON escapes (a backslash,
+* A streamed NDJSON line writes U+0085, U+2028 and U+2029 inside a string as JSON escapes (a backslash,
   `u` and the four hex digits), not as the raw characters. Any JSON parser reads the same value;
   a reader that split a line on them no longer does.
 

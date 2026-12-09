@@ -124,6 +124,15 @@ async def test_a_line_separator_in_a_label_is_escaped_and_reads_back_equal() -> 
     assert json.loads(line) == summary, "a JSON parser reads the label back with both characters"
 
 
+@pytest.mark.spec("rp-catalogue", "The stream gives every match", "a label holds a line separator")
+async def test_a_next_line_character_in_a_label_is_escaped_and_reads_back_equal() -> None:  # D-2
+    summary = {"label": "a\u0085b"}
+    line = await _line_of(summary)
+    assert b"\xc2\x85" not in line, "U+0085 is not written raw"
+    assert len(line.decode().splitlines()) == 1, "a reader that splits on it sees one line"
+    assert json.loads(line) == summary, "a JSON parser reads the label back with the character"
+
+
 async def test_other_characters_are_written_as_before() -> None:  # D-2
     line = await _line_of({"label": "é\n"})
     assert line == '{"label": "é\\n"}\n'.encode(), "é as UTF-8, the newline escaped, one line"
