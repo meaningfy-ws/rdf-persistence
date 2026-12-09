@@ -6,34 +6,57 @@
 
 ## Context
 
-Read on `develop` at `e15eea4bd` (2026-12-05), five readers, one per stage, read-only; line numbers
-below are of that commit. Each stage's first task re-reads them (D-14).
+Read on `develop` at `e15eea4bd` (2026-12-05), five readers, one per stage, read-only.
+**Re-checked on `develop` at `43228c953` (2026-12-09, after #1045), stages 2 to 4b, by the
+planner:** every path, module, symbol, contract and size below is that commit's, but where a row
+says otherwise. A line number (`:NNN`) is that commit's where this re-check touched the row, else
+still `e15eea4bd`'s; each stage's first task re-reads every one (D-14).
 
-- The 22 modules of [inputs/seed.md](inputs/seed.md) hold 11,130 lines. None of them is split
-  today; `split-the-session` (B4) stage 1 has landed (`persistence/services/write_request.py`,
-  `stored_triples.py`); its stages 2 to 4 move `Clock`, `utc_now`, `OnCommit` (to
-  `session_scope`), `GuardContext`, `WriteGuard` (to `guard_port`), `Stored`, `READ_GRAPH` (to
-  `aggregate_reads`) and `Transaction`, which these modules import.
-- The in-flight PLANs that reshape a module here, and the result this PLAN assumes (DEC-10):
+- The 22 modules of [inputs/seed.md](inputs/seed.md) held 11,130 lines. Stage 1 split four (#870);
+  the eighteen of stages 2 to 4b hold 9,012 lines on `43228c953` (each size in its D row).
+  `split-the-session` (B4) is delivered (#826, #837, #844, #849): `Clock`, `utc_now`, `OnCommit`
+  live in `persistence/services/session_scope.py`, `WriteGuard` in `guard_port.py`, `Stored` and
+  `READ_GRAPH` in `aggregate_reads.py`, `Transaction` in `transaction.py`.
+- The changes whose result the maps assumed (DEC-10), as delivered:
 
-  | Change | Module | The result assumed |
+  | Change | Module | As delivered (checked on `43228c953`) |
   |---|---|---|
-  | B10 `generator-boundary` D-2, D-4 | `schema_structure.py` | 23 names to `rdf_persistence_generation/schema_reading.py`, 18 to `schema/services/served_structure.py`; `listable_slots`, `family_kinds`, `family_listable_slots` in from `listing.py`; a `__getattr__` shim for `iri_types`, `aggregate_keys`; about 690 lines. The manifest's `schema*.py` glob becomes the list `library_interface.READING` |
-  | B14 `robustness-at-run-time` DEC-9, tasks 1.4, 1.5 | `run_queue`, `selection_data`, `changed_tests` | moved to `test-control/rdf_persistence_test_control/` (distribution `rdf-persistence-test-control`), shims at the old paths for one release; `tenant_dump.py` gains `_open_writer`, `_Head`, `_head`, `_blobs_async` (about 90 lines); `Tenancy.restore` gains `_moved`, `_nquads` (about 20) |
-  | B5 `enforcement-in-the-core` tasks 1.4, 2.3, 2.4, 3.1 | `access.py`, `tenancy.py`, the collaboration modules, `messagebus.py` | `load_role_definitions` returns `load_policy(path).roles` from a new `policy_file.py` that holds `_definition`; `readable_slots` removed; `relations` on `require`, `may`, `roles`, `allowed_actions`; `guard: ScopeGuard | None` on the tenancy session openers and an `assignees` reader (about 30 lines); the `AccessRules` calls of `reference_collections`, `assignments`, `collaboration`, `discussion` on the policy; `publish` inside `trusted("observe")` |
-  | B6 `split-the-api-kit` | `tenant_dump.py`, the kit | the kit's `Tenancy(...)` call moves from `kit.py:289` to `kit_wiring.wire()`; the patch target becomes `kit_tenants.tenant_dump.restore` |
+  | B10 `generator-boundary` (#839, #847, #854) | `schema_structure.py` | as assumed: 686 lines; `listable_slots`, `family_kinds`, `family_listable_slots` in; the manifest reads `library_interface.READING` (`manifest.py:30`, `:99`). The `__getattr__` shim is gone (0.35.0, `consumer-upgrade-fixes` task 1.3) |
+  | B14 `robustness-at-run-time` stages 1 and 3 (#831, #841) | `tenant_dump.py`, `tenancy.py`, the tools | the tools in `test-control/rdf_persistence_test_control/` (stage 1 of this change split them). Not as assumed: the dump archive's stream code went to a new module, `tenancy/services/tenant_archive.py` (287 lines: `_open_writer`, `_add`, `_Budget`, `_Counted`, `_Head`, `_blobs_async`, `_readable` … `_finish`; B14 DD-7, `435e6c650`); `tenant_dump.py` keeps `dump`, `restore`, `_head`, `_migrated` and the three checks (340 lines). `_moved`, `_nquads` are module functions of `tenancy.py` (`:1039`, `:1048`) |
+  | B14 stage 2 (delivered on its branch `feat/robustness-at-run-time-2`, no PR yet on 2026-12-09) | `api/services/aggregates.py`, `session.py` | moves nothing of this change; edits `aggregates.py` (an importer of `WriteTransformers`, `run_write_transformers`) |
+  | B5 `enforcement-in-the-core` (#838, #845, #883, #886) | `access.py`, `tenancy.py`, the collaboration modules, `messagebus.py` | as assumed: `load_role_definitions` returns `load_policy(path).roles` (`access.py:76`); `policy_file.py` (151 lines) holds `_ROLE_KEY`, `_definition`; `readable_slots` left `access.py`; `guard: ScopeGuard | None` on `Tenancy._session` (`:216`); the bus's observers run in `trusted(session, "observe")` (`messagebus.py:220`). Not as assumed: the `assignees` reader is `Session.assignees`, not on `Tenancy`; `mint_iri` moved from `discussion.py` to `toolkit_writes.py`; the store-name checks moved to `tenancy/services/store_wiring.py` (`checked_stores`, `_refuse_bad_store_name`; DD-29); `CollectionCheck`, `exact_heads` to `collaboration/services/collection_check.py` and `rule_filters`, `rule_plan` to `collection_rules.py` (DD-31) |
+  | B6 `split-the-api-kit` (#902, #906, #916, #936, #943) | `tenant_dump.py`, the kit, the router | as assumed: the kit's `Tenancy(...)` call is in `kit_wiring.py:211`; the patch target is `kit_tenants.tenant_dump.restore` (`test_toolkit_wiring_adversarial.py:93`); the router and OpenAPI are split by route family |
 
-  B10 does not edit `workflows.py`; B6 does not edit `collaboration.py`, `assignments.py` or
-  `discussion.py` (readers' findings, checked in their PLANs).
+  Since the PLAN, other changes grew modules here: `collaboration-for-clients` (`Iris.account_of`,
+  `Assignments.change_self`, `assignable_principals`, `Collaboration.take`, `drop`),
+  `model-extension` stage 1 (`discussion.py` +140: anchors and a joined transaction),
+  `fine-grained-access` stages 1 and 2 (`write_guards.py`, `reference_collections.py`), #933
+  (`schema_structure.is_client_written`), #977 (`AccessRules.grantable`). Each D row says what it
+  changes.
 - Seven structure pins name modules by path and follow every move: `test_module_size.py`
   (`CEILINGS`, `PACKAGES`), `tests/unit/layout_table.py` (a `created=` row per new module, else
-  "has no row in LAYOUT", `:521-525`), `test_lazy_exports.py` (`HEAVY`), `test_model_guard.py`
-  (`HAND_WRITTEN`), `test_private_transaction_pieces.py`, `test_term_models.py` (the placeholder
-  scan's module list, `:248`) and `tests/fixtures/public-surface.json`.
-- `docs/tools/reference.py:224` lists the public members defined on a class itself (`vars(cls)`),
-  so a public method that stays on a face as a delegate stays in `python-api.adoc`.
-- The manifest records `rdf_persistence/schema/services/schema*.py` as generation inputs
-  (`rdf_persistence_generation/manifest.py:40`, `:86`); B10 replaces the glob by a list.
+  "has no row in LAYOUT"), `test_lazy_exports.py` (`HEAVY`), `test_model_guard.py`
+  (`HAND_WRITTEN`), `tests/unit/collaboration/test_private_transaction_pieces.py`,
+  `tests/unit/migrations/test_term_models.py` (the placeholder scan's module list, `:270`) and
+  `tests/fixtures/public-surface.json`.
+- `docs/tools/reference.py:231-240` (`listed_members`) lists a class's own members and those of
+  its private toolkit bases (it walks the MRO), so a public method that stays on a face as a
+  delegate stays in `python-api.adoc`.
+- The manifest's library inputs are the modules of `library_interface.READING`
+  (`rdf_persistence_generation/library_interface.py:21-29`): `schema.py`, `schema_structure.py`,
+  `vocabulary.py`, `core/services/artifacts.py`, `core/domain/sparql.py`,
+  `iris/domain/layout.py`, `persistence/services/list_parameters.py`.
+- **The refactors before stage 3** (owner, 2026-12-09): #914, #920, #921, #922, #923 and #924
+  run before stage 3, so stage 3 starts after all six have merged. Where they touch this change's
+  files: #923 edits `migrations.py` (`:355`, stage 2 splits the module) and adds `v.registry_terms`
+  sites, as #921 does in `sparql_catalogue.py`, so stage 3's qualifier list (D-10) grows; #920
+  splits `listing.py` and `mapper.py` (task 3.3 repoints `listing.py`'s `AGGREGATE_ROOT` import;
+  D-8's `GraphDecoder` names `Mapper.from_graph`); #914 reworks `transaction.py` and
+  `commit_state.py` (300 lines, at the limit; D-8's size rule), where stage 3 changes a `v.`
+  qualifier (`commit_state.py:194`) and stage 4b's D-8 edits `placed_activity` (`:283`); #922 edits
+  `session_scope.py`, where stage 2's D-9 adds `SessionInvariants`; #924 edits
+  `public-surface.json`, whose module rows every stage edits. Stages 2, 4a and 4b are not ordered
+  against them by that decision; D-14's in-delivery rule applies to the overlaps.
 
 ## Goals / Non-Goals
 
@@ -69,7 +92,9 @@ drift (D-14):
    as the constructor argument `log: logging.Logger`; the part calls `self._log.<level>(...)`.
    `test_log_calls.py` is extended (a D-10 pin) to check calls on `self._log` in the one logging
    style as it checks calls on `log`, so the style rule still covers them. The parts that log:
-   `tenant_resources`, `database_migration`, `assignee_release`.
+   `tenant_resources`, `database_migration`, `assignee_release`. Met on `43228c953`:
+   `test_log_calls.py` already checks `self._log` calls (`INJECTED_LOGGER`, `:15-26`), so no
+   stage edits it.
 
 Estimates below are the readers' from source ranges; the guard measures. Named fallbacks: a face
 over 300 shortens the docstrings of its delegates to their first sentence; a part over 300 splits
@@ -105,25 +130,27 @@ Orders: `fakes > fake_store | fake_ports | fake_reader | fake_event_bus > fake_i
 
 ### D-3
 
-**Stage 2, tenancy and migrations** (waits: B4; B14 stage 1; B5 stage 2; B6 merged). Move PR.
+**Stage 2, tenancy and migrations** (waits, all met on `43228c953`: B4 #849; B14 stage 1 #831;
+B5 stage 2 #883; B6 #943). Move PR. `tenancy.py` measures 1,058 lines.
 
 | Module (`tenancy/services/`) | Holds (from `tenancy.py`) | Est. |
 |---|---|---|
-| `tenant_sessions.py` | `TenantSessions`, built with the session options and `keys` (`:189`): `open` (was `_session` `:203-235`), `add_root` `:311`, `replace_root` `:320`; B5's `guard` and `assignees` | 110 |
-| `tenant_routing.py` | `DEFAULT_STORE` `:102`, `store_name_in` `:106`, `checked_stores` `:970`, `refuse_bad_store_name` `:993`; `TenantRouting` (owns the store-name cache of `:184`, takes no record reader): `stores` `:378`, `known_name` (the cache read of `store_name_of`), `store_of_name`, `wired` `:402`, `remember`, `forget` | 100 |
-| `access_records.py` | `ASK_RECORDS`, `CONSTRUCT_RECORDS`, `RECORD_DESCRIPTION` `:95-99`; `AccessRecords` (holds `rules`, the grant validators and the routing's `remember` callable, which `records` `:745-746` calls): `has_access_records` `:412`, `new_record` `:546`, `has_record` `:702`, `get` `:709`, `read`, `decoded`, `records` `:736`, `tenant_of`, `access_records`, `set_grants` `:830`, `replaced`, `tenants` `:864`, `visible_tenants`, `caller_access` `:907`, `database_names` `:965` | 215 |
-| `application_database.py` | `other_database_types` `:119`; `ApplicationDatabase` (the types and listings `:190-194`): `session` `:274`, `iri` `:296`, `name` `:343`, `refuse_objects` `:644` | 90 |
-| `tenant_roots.py` | `ID_SLOT` `:103`, `plain` `:1006`, `run_validators` `:1017`; `TenantRoots` (the root validators; a `tenant_session` callable): `with_part_iris` `:506`, `part_with_iri` `:531`, `vet_restored_root` `:671`, `rename` `:757`, `relabel_root` `:787`, `vet_root` `:800` | 215 |
-| `tenant_resources.py` | `MAX_TENANT_CLASH_DRAWS` `:100`, `log_step` `:1042` (takes the injected `log`); `TenantResources` (built with the face's `log`): `stamp` `:407`, `ensure_dataset`, `ensure_system_database`, `free_tenant` `:685`, `drop_made` `:650` | 100 |
-| `tenant_lifecycle.py` | `TenantLifecycle`: `create` `:443`, `delete` `:920`, `finish_deletion` `:938` | 145 |
-| `tenant_restore.py` | `TenantRestore`: `restore` `:562`, `refuse_other_stamps` `:631`; B14's `_moved`, `_nquads` | 135 |
-| `tenancy.py` (face) | `log`, `GrantValidator`, `RootValidator` `:113-116`; `Tenancy`: the constructor builds the parts (routing first, then records with `remember=routing.remember`); `behind`, `set_aside`, `system_database`, `toolkit`, `application`, `stamps_graph`, `database_of`, `tenant_session` keep their bodies; `store_name_of` `:382` and `store_of` `:393` stay on the face (they join the routing cache and the record reader, so neither part needs the other); every other public member a delegate; `_add_root`, `_replace_root` private delegates (D-10). Annotation-only imports under `TYPE_CHECKING` with `from __future__ import annotations` | 290 to 340: see A-1 |
+| `tenant_sessions.py` | `TenantSessions`, built with the session options and `keys` (`:191`): `open` (was `_session` `:205-239`, with the `guard` parameter B5 added, `:216`), `add_root` (was `_add_root` `:327`), `replace_root` (was `_replace_root` `:336`) | 110 |
+| `tenant_routing.py` | `DEFAULT_STORE` `:104`, `store_name_in` `:108`; `TenantRouting` (owns the store-name cache of `:186`, takes no record reader; built with the stores `checked_stores` returns, which stays in `store_wiring.py` with `_refuse_bad_store_name`): `stores` `:394`, `known_name` (the cache read of `store_name_of`), `store_of_name`, `wired` (was `_wired` `:418`), `remember`, `forget` | 75 |
+| `access_records.py` | `ASK_RECORDS`, `CONSTRUCT_RECORDS`, `RECORD_DESCRIPTION` `:97-101`; `AccessRecords` (holds `rules`, the grant validators and the routing's `remember` callable, which `_records` `:760` calls): `has_access_records` `:428`, `new_record` (was `_new_record` `:562`), `has_record`, `get` `:733`, `read`, `decoded`, `records`, `tenant_of`, `access_records`, `set_grants` `:863`, `replaced`, `tenants` `:897`, `visible_tenants`, `caller_access` `:940`, `database_names` `:998` | 215 |
+| `application_database.py` | `other_database_types` (was `_other_database_types` `:121`); `ApplicationDatabase` (the types and listings `:192-196`): `session` (the face's `application_session` `:286`), `iri` (`application_iri` `:312`), `name` (`application_database` `:360`), `refuse_objects` (`_refuse_application_objects` `:668`) | 90 |
+| `tenant_roots.py` | `ID_SLOT` `:105`, `plain` (was `_plain` `:1003`), `run_validators` (`_run_validators` `:1014`); `TenantRoots` (the root validators; a `tenant_session` callable): `with_part_iris` `:522`, `part_with_iri` `:547`, `vet_restored_root` `:695`, `rename` `:781`, `relabel_root` `:813`, `vet_root` `:833` | 215 |
+| `tenant_resources.py` | `MAX_TENANT_CLASH_DRAWS` `:102`, `log_step` (was `_log_step` `:1053`, takes the injected `log`); `TenantResources` (built with the face's `log`): `stamp` `:423`, `ensure_dataset` (was `_ensure_dataset` `:433`), `ensure_system_database` `:444`, `free_tenant` `:709`, `drop_made` `:674` | 100 |
+| `tenant_lifecycle.py` | `TenantLifecycle`: `create` `:459`, `delete` `:953`, `finish_deletion` `:971` | 145 |
+| `tenant_restore.py` | `TenantRestore`: `restore` `:578`, `refuse_other_stamps` `:655`; B14's module functions `_moved` `:1039`, `_nquads` `:1048` | 135 |
+| `tenancy.py` (face) | `log`, `GrantValidator`, `RootValidator` `:94`, `:115-116`; `Tenancy`: the constructor builds the parts (routing first, then records with `remember=routing.remember`); `behind`, `set_aside`, `system_database`, `toolkit`, `application`, `stamps_graph`, `database_of`, `tenant_session` keep their bodies; `store_name_of` `:398` and `store_of` `:409` stay on the face (they join the routing cache and the record reader, so neither part needs the other); every other public member a delegate; `_add_root`, `_replace_root` private delegates (D-10). Annotation-only imports under `TYPE_CHECKING` with `from __future__ import annotations` | 290 to 340: see A-1 |
 
 Order: `tenancy > tenant_lifecycle | tenant_restore > tenant_resources > tenant_roots >
-access_records | application_database > tenant_routing | tenant_sessions`.
+access_records | application_database > tenant_routing | tenant_sessions`. `store_wiring.py`
+(47 lines) and `tenant_move.py` (87) are not split and keep their importers.
 
-Not in a row above: `ensure_application_database` (`:432`) goes to `TenantResources`;
-`_routed_session` (`:259`) stays on the face (`tenant_session` calls it). A name another module
+Not in a row above: `ensure_application_database` (`:448`) goes to `TenantResources`;
+`_routed_session` (`:266`) stays on the face (`tenant_session` calls it). A name another module
 now imports loses its underscore (D-1.5), as in D-2: `_stamp` → `stamp`, `_free_tenant` →
 `free_tenant`, `_with_part_iris` → `with_part_iris`, and so for every row of this table.
 
@@ -131,54 +158,64 @@ now imports loses its underscore (D-1.5), as in D-2: `_stamp` → `stamp`, `_fre
 face with one-line delegates (four lines each), the constructor (about 70 lines) and its kept
 bodies measures about 290 to 340 lines. If it measures over 300 at task 2.2, its `CEILINGS` entry
 is lowered to the measured size, and the bundle PR (task 2.5, already `feat!`) makes the access
-records one public part, `tenancy.records` (`AccessRecords`: `get`, `read`, `records`, `tenants`,
-`visible_tenants`, `tenant_of`, `access_records`, `has_record`, `caller_access`,
-`database_names`, `set_grants`), and drops those eleven delegates, so callers use the narrow
+records one public part, `tenancy.records` (`AccessRecords`' eleven public methods: `get`,
+`read`, `records`, `tenants`, `visible_tenants`, `tenant_of`, `access_records`, `has_record`,
+`caller_access`, `database_names`, `set_grants`), and drops the face's eight public delegates
+(`get`, `tenant_of`, `access_records`, `set_grants`, `tenants`, `visible_tenants`,
+`caller_access`, `database_names`; `_read`, `_records`, `_has_record` are private on `Tenancy`
+today, `:742`, `:760`, `:726`, with no caller outside), so callers use the narrow
 interface they need (`cosmic-python` CC-ISP) and the face leaves `CEILINGS`.
 
 | Module | Holds | Est. |
 |---|---|---|
-| `tenancy/services/dump_checks.py` | `FORMAT_VERSION` `:57`, `check_schema` `:344`, `check_stamp_agrees` `:359`, `check_manifest` `:375` | 75 |
-| `tenancy/services/dump_reading.py` | `MANIFEST` … `_DAMAGED` `:58-63`, `_Budget` `:159`, `_block_cost`, `_Counted` `:182`, `opened` `:267`, `_readable`, `_member`, `_read`, `_manifest` `:323`, `_parsed`, `_blobs` `:404`, `_check_key`, `_finish` `:445`; B14's `_Head`, `_head`, `_blobs_async` | 250 |
-| `tenancy/services/tenant_dump.py` (face) | `dump` `:69`, `_recorded_version`, `_toolkit_version`, `_add`, `restore` `:202`; B14's `_open_writer`; both log calls | 230 |
-| `tenancy/services/database_migration.py` | `DatabaseMigration` (built with the face's `log`): `migrate_schema` `:222`, `_stamp_of`, `_read_stamp`, `_apply` `:281`, `_not_forward`, `_name`, `_failed` `:327` | 145 |
-| `tenancy/services/migration_runner.py` (face) | `migrate_database` `:46`, `migrate_shared` `:76`, `migrate_tenants` `:117`, `migrate_dataset` `:162`, `_migrate_in_memory`, `_held`, `_refused`, `_shared_databases` | 210 |
+| `tenancy/services/dump_checks.py` | `FORMAT_VERSION` `:73`, `check_schema` (was `_check_schema` `:283`), `check_stamp_agrees` `:298`, `check_manifest` `:314` | 75 |
+| `tenancy/services/tenant_dump.py` (face, 340 lines) | `log` `:71`, `dump` `:79`, `_recorded_version`, `_toolkit_version`, `restore` `:176`, B14's `_head` `:248`, `_migrated` `:274`; both log calls | 280 |
+| `tenancy/services/database_migration.py` | `DatabaseMigration` (built with the face's `log`): `migrate_schema` (was `_migrate_schema` `:222`), `_stamp_of`, `_read_stamp`, `_apply` `:281`, `_not_forward`, `_name`, `_failed` `:327` | 145 |
+| `tenancy/services/migration_runner.py` (face, 338 lines) | `migrate_database` `:46`, `migrate_shared` `:76`, `migrate_tenants` `:117`, `migrate_dataset` `:162`, `_migrate_in_memory`, `_held`, `_refused`, `_shared_databases` | 210 |
 | `migrations/services/migration_stamps.py` | `stamp_problems` `:451` … `stamp_if_none` `:532` | 110 |
-| `migrations/services/grant_operations.py` | the grant templates `:75-85`, `grant_steps` `:296`, `rename_steps`, `drop_step`, `grant_problem` `:403`, `name_problem`, `overlap_problem`, `named` `:431` | 105 |
+| `migrations/services/grant_operations.py` | the grant templates `:75-85`, `grant_steps` (was `_grant_steps` `:296`), `rename_steps`, `drop_step`, `grant_problem` `:403`, `name_problem`, `overlap_problem`, `named` `:431` | 105 |
 | `migrations/services/migration_chains.py` | `Chain` `:127`, `load_chain`, `SchemaChain` `:180`, `chain_of`, `versions`, `first_version`, `current_version`, `pending_from`, `_file_problem`, `_one_per` | 115 |
-| `migrations/services/migrations.py` (stays) | `load_migration` `:88`, `migration_file_name`, `migration_request` `:267` and their helpers (`load_migration` and `migration_request` stay together: `test_migration_files.py:224` patches one and the other must see it) | 265 |
+| `migrations/services/migrations.py` (stays, 543 lines) | `load_migration` `:88`, `migration_file_name`, `migration_request` `:267` and their helpers (`load_migration` and `migration_request` stay together: `test_migration_files.py:233` patches one and the other must see it); `_step_operation` `:347`, which #923 edits | 265 |
 
-Orders: `tenant_dump > dump_reading > dump_checks`; `migration_runner > database_migration`;
-`migration_chains > migrations > grant_operations | migration_stamps`.
+The dump's stream code is already apart: `tenancy/services/tenant_archive.py` (287 lines, B14
+DD-7) holds what the PLAN's `dump_reading.py` row mapped (`_Budget`, `_Counted`, `_Head`,
+`_blobs_async`, `_readable` … `_finish`, `_open_writer`, `_add`), so that row is dropped and
+`tenant_archive.py` is not touched. `opened` no longer exists.
+
+Orders: `tenant_dump > tenant_archive | dump_checks`; `migration_runner > database_migration`;
+`migration_chains > migrations > grant_operations | migration_stamps`. The generator imports
+`load_migration`, `migration_file_name` from `migrations.py` (`lock_step.py:16`), which stay, so
+`library_interface.LOADERS` does not change.
 
 ### D-4
 
-**Stage 3, iris, schema, core, access** (waits: B4; B10 merged; B5 merged). One builder in its
-own worktree runs `make generate` (AGENTS.md: a manifest input changes).
+**Stage 3, iris, schema, core, access** (waits: B4 #849, B10 #854, B5 #886, all met on
+`43228c953`; open: the refactors #914, #920, #921, #922, #923, #924, owner 2026-12-09, Context).
+One builder in its own worktree runs `make generate` (AGENTS.md: a manifest input changes).
 
-`iris/services/iris.py` (785; the class `Iris` 573 lines):
+`iris/services/iris.py` (800; the class `Iris` 585 lines, `:204-788`):
 
 | Module | Holds | Est. |
 |---|---|---|
-| `iri_policy.py` | the pure policy functions: `:44-50` constants, `resource_name_of` (was `_resource_name`), `templates_of` (`_templates`), `check_iri_policy` `:62`, `check_template` `:84`, `DEFAULT_ALPHABET` … `_PROBE_UUID` `:92-107`, `canonical_spec`, `iri_template_variables` `:116`, `effective_policy` `:125`, `policy_differences` `:144`, `IdSource` `:159`, `draw_id` `:162`, `id_pattern`, `alternation`, `compile_template` (was `_compile`), `parts` | 185 |
+| `iri_policy.py` | the pure policy functions: `:44-50` constants, `resource_name_of` (was `_resource_name`), `templates_of` (`_templates`), `check_iri_policy` `:62`, `check_template` (was `_check_template` `:84`), `DEFAULT_ALPHABET` … `_PROBE_UUID` `:92-108`, `canonical_spec`, `iri_template_variables` `:116`, `effective_policy` `:125`, `policy_differences` `:144`, `IdSource` `:159`, `draw_id` `:162`, `id_pattern`, `alternation`, `compile_template` (was `_compile`), `parts` | 185 |
 | `iri_templates.py` | `IriTemplates`, built from the policy and frozen: the effective policy, the template of each resource, `nested_parts`, `part_needs_type`, the tenant and object specs, `application`, the reserved patterns and the seven patterns (`:215-362`), each still a `cached_property` compiled on first use, as today (`:207-209`), so no error moves to construction time | 150 |
 | `iri_minter.py` | `IriMinter(templates, id_source)`: `_id_of` `:285`, `_new_id` `:535`, `mint_tenant`, `tenant`, `tenant_id_of`, `access`, `meta`, `registry`, `provenance`, `mint_aggregate`, `aggregate`, `mint_part`, `mint_loaded_graph`, `activity`, `principal`, `resource_name` (`:542-658`) | 150 |
-| `iri_reader.py` | `IriReader(templates)`: the reads of an IRI, `_reads_reserved` `:662` … `tenant_of_access` `:751` | 130 |
+| `iri_reader.py` | `IriReader(templates)`: the reads of an IRI, `_reads_reserved` `:677` … `tenant_of_access` `:766`; and `account_of` `:663` with its pattern `_principal_re` `:660` (`collaboration-for-clients` D-4, a read of a principal IRI, new since the PLAN) | 145 |
 | `iri_checks.py` | `require_policy_holds(templates, ...)`: the constructor checks `_require_*` `:364-465`, `require_roots_apart` `:466`, the probes `:495-531` (they call `draw_id`: the three patches of `test_iris_application_adversarial.py:250-353` target this module, D-10) | 175 |
-| `iris.py` (face) | `Iris`: `__init__` builds the templates, runs the checks, builds the minter and the reader; `__setattr__` (frozen); each public member a delegate; `DEFAULT_IRIS` `:777` | 230 |
+| `iris.py` (face) | `Iris`: `__init__` builds the templates, runs the checks, builds the minter and the reader; `__setattr__` (frozen); each public member a delegate; `DEFAULT_IRIS` `:792` | 235 |
 
 Order: `iris > iri_checks > iri_minter | iri_reader > iri_templates > iri_policy`.
 
-`schema/services/schema_structure.py`, on B10's result (about 690 lines). Every new module is a
+`schema/services/schema_structure.py`, on B10's result (686 lines). Every new module is a
 `schema_*` name and joins B10's `READING` list if the generator imports it (D-13):
 
 | Module | Holds | Est. |
 |---|---|---|
-| `schema_annotations.py` | `ACTIVITY`, `FIELD_NAME_SLOT`, `FIELD_NAME`, `TRUE_TEXT`; `annotation_text`, `annotation`, `workflow_name_of`, `refuses_deletion`, `flag`, `is_owned`, `json_name`, `field_name`, `is_python_name`, `slot_field`, `is_internal`, `is_bookkeeping`, `is_unlabelled`, `is_tenant_root` | 120 |
+| `schema_annotations.py` | `ACTIVITY`, `FIELD_NAME_SLOT`, `FIELD_NAME`, `TRUE_TEXT`; `annotation_text`, `annotation`, `workflow_name_of`, `refuses_deletion`, `flag`, `is_owned`, `json_name`, `field_name`, `is_python_name`, `slot_field`, `is_internal`, `is_client_written` (`:193`, #933, new since the PLAN), `is_bookkeeping`, `is_unlabelled`, `is_tenant_root` | 125 |
 | `schema_slots.py` | `URI_TYPES`, `LABEL_PREDICATES`; `holds_owned_part`, `holds_iri`, `datatype_of`, `is_lang_range`, `holds_lang_string`, `holds_text`, `label_slots`; and the schema-module reads `is_toolkit_schema`, `own_schemas`, `own_classes`, `declared_slot_names`, `declared_slots` (60 lines alone, a splinter, D-1.3) | 145 |
 | `schema_roots.py` | `STORED_FILE_CLASS_URI`, `KEBAB_BOUNDARY`; `stored_file_class`, `_Unset`, `_UNSET`, `is_stored_file`, `is_service_written`, `is_toolkit_written`, `aggregate_roots`, `root_classes`, `_DATABASES`, `database_of`, `database_roots`, `served_roots`, `owned_slots`, `owned_classes`, `kebab_case`, `iri_type_of`, `is_scoped`, `unique_keys_of`, `in_system_database`, `keyed_roots` | 185 |
-| `schema_families.py` | `WRITE_SUFFIX`, `ANY_CLASS_URI`; `family`, `concrete_members`, `concrete_class_names`, `own_pointer`, `inherited_pointer`, `write_form`, `derived_slots`, `is_held`, `client_written_roots`, `held_members`, `held_classes`, `write_set`, `concrete_iris`, `dependence_links`; B10's `listable_slots`, `family_kinds`, `family_listable_slots` | 250 |
-| `schema_structure.py` (face) | `LABEL`, the `AGGREGATE_ROOT` import its importers use (`checks/boundary.py`, `checks/hard.py`, `listing.py` change to import it from `schema`, D-10), `_set_required`, `apply_defaults`, `generation_view`; B10's `__getattr__` shim | 70 |
+| `schema_families.py` | `WRITE_SUFFIX`, `ANY_CLASS_URI`; `family`, `concrete_members`, `concrete_class_names`, `own_pointer`, `inherited_pointer`, `write_form`, `derived_slots`, `is_held`, `client_written_roots`, `held_members`, `held_classes` (was `_held_classes`), `write_set`, `concrete_iris` (was `_concrete_iris`), `dependence_links`; B10's `listable_slots`, `family_kinds`, `family_listable_slots` with the paging names they read (`LIMIT`, `OFFSET`, `SORT`, `ABSENT`, `RESERVED`, `:624-625`) | 255 |
+| `schema_structure.py` (face) | `LABEL`, `_set_required`, `apply_defaults`, `generation_view`. The `AGGREGATE_ROOT` re-export (`:38`) goes (no shim, DEC-4): its three importers (`checks/boundary.py:13`, `checks/hard.py:41`, `listing.py:36`) import it from `schema` (D-10); its one use here (`:298`) moves with `schema_roots`, which imports it from `schema` | 65 |
 
 Order: `schema_structure > schema_families > schema_roots > schema_slots > schema_annotations >
 schema`.
@@ -190,45 +227,73 @@ schema`.
 | `schema/services/template_terms.py` | `registry_terms` `:223`, `key_held_terms`, `key_branch_terms`, `owner_terms`, `listing_terms`, `stamp_guard_terms` `:298` | 105 |
 | `schema/services/vocabulary.py` (face) | `:37-217`; its module docstring loses "the factories at the end" | 215 |
 | `core/domain/sparql_patterns.py` | `_VARIABLE`, `match_patterns` `:192`, `contains_patterns`, `hop_patterns`, `no_value_patterns`, `value_patterns`, `absent_patterns`, `optional_value_patterns`, `value_variables`, `order_by` `:335` | 150 |
-| `core/domain/sparql_check.py` | `CODEPOINT_ESCAPE` `:346` … `MAX_TRIPLE_PATTERNS` `:357`, `checked_group` `:360`, `_parsed`, `_triple_patterns`, `_nodes`, `_node_problem`, `_any_node_problem`, `_template_node_problem` (the only module importing `pyparsing`) | 125 |
+| `core/domain/sparql_check.py` | `CODEPOINT_ESCAPE` `:346` … `MAX_TRIPLE_PATTERNS` `:357`, `checked_group` `:360`, `_parsed`, `_triple_patterns`, `_nodes`, `_node_problem`, `_any_node_problem`, `_template_node_problem` (the only part of `sparql` importing `pyparsing`; `core/domain/sparql_parsing.py`, 59 lines, imports it too and is not split) | 125 |
 | `core/domain/sparql.py` (face) | `SparqlTerm` (generated code imports it here, `rp_schema_templates.yaml:35`), `term`, `fill`, `fragment`, `fill_terms`, `fragment_terms`, `join`, `union`, `Triple`, `triples_block`, `term_list`, `count` `:328` | 190 |
 
 `schema_structure`'s, `service_views`', `template_terms`' and `sparql`'s orders: each part below
 its face; `service_views > schema`; `template_terms > vocabulary`; `sparql_patterns | sparql_check
 > sparql`.
 
-`access/services/access.py` on B5's result:
+`access/services/access.py` on B5's result (476 lines; `AccessRules` 327, `:150-476`):
 
 | Module | Holds | Est. |
 |---|---|---|
-| `policy_file.py` (B5's) | `_ROLE_KEY`, `load_role_definitions`, `_definition` (B5 creates the module; this stage moves what is left of the loader into it) | 60 to 90 |
-| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:57`, `access_mapper` (was `_access_mapper` `:129`), `load_caller_access` `:134`, `_caller_access` `:164` (the only access module importing the mapper) | 90 |
-| `role_permissions.py` | `RolePermissions(definitions)`: what a role permits, `_IMPLY_READ`, `level` `:119`, `validate_ends` `:242`, `scope` `:394`, `permitted_actions`, `system_actions`, `allows`, `prohibited`, `granted` `:439` | 110 |
-| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`, `AccessRules` (builds its `RolePermissions`; every public method kept, each body unchanged but the receiver of a moved helper) | 240 |
+| `policy_file.py` (B5's, 151 lines) | already `_ROLE_KEY`, `load_policy`, `_definition`; gains `load_role_definitions` (`access.py:76`, a 10-line wrapper of `load_policy`) | 165 |
+| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:56`, `access_mapper` (was `_access_mapper` `:99`), `load_caller_access` `:103`, `_caller_access` `:133` (the only access module importing the mapper) | 90 |
+| `role_permissions.py` | `RolePermissions(definitions)`: what a role permits, `_IMPLY_READ` `:72`, `level` (was `_level` `:88`), `validate_ends` (`_validate_ends` `:216`), `scope` `:415`, `permitted_actions`, `counts` `:434`, `relation_actions` `:440` (B5's relations, new since the PLAN), `system_actions`, `allows`, `prohibited`, `granted` `:473` | 125 |
+| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`, `AccessRules` (builds its `RolePermissions`; every public method kept, each body unchanged but the receiver of a moved helper) | about 310: drift, below |
 
 Order: `access > role_permissions`; `caller_access`, `policy_file` beside it, imported by no face.
+The generator imports `AccessRules` (stays) and `load_policy` from `policy_file`
+(`behaviour_documents.py:16-17`); `LOADERS` already lists `policy_file`.
+
+**Drift on `43228c953`, the `access.py` face** (D-14). `AccessRules` grew by `grantable` (#977),
+`prohibited_targets` and the relation helpers (B5): with every public body kept, the face
+measures about 310 lines (476, less about 160 moved and their imports), and D-1's fallback (shorter delegate docstrings) does not apply, since
+the face keeps bodies, not delegates. The row is re-drawn at stage 3's start by D-1's rule (the
+candidate: the public reads of the role table, `allowed_actions`, `hidden_graphs`,
+`prohibited_targets`, become delegates of `RolePermissions`), because `collaboration-for-clients`
+and `fine-grained-access` still plan edits of `access.py`; the re-drawn row is re-gated before the
+brief (DEC-10).
 
 ### D-5
 
-**Stage 4a, the commit-side rules** (waits: B4; B5; B6 stages 2 and 3, which move
-`kit.py`'s `_write_transformers` into `kit_wiring.py` and split `router.py`, `openapi.py`; B14
-stage 2, which edits `aggregates.py`). Move PR.
+**Stage 4a, the commit-side rules** (waits, met on `43228c953`: B4 #849; B5 #886; B6 stages 2
+and 3, #906 and #916, which moved `kit.py`'s `_write_transformers` into `kit_wiring.py` and split
+the router and its OpenAPI by route family. Open: B14 stage 2, which edits
+`api/services/aggregates.py`, delivered on its branch `feat/robustness-at-run-time-2`, no PR yet;
+the stage waits for its merge). Move PR. Sizes:
+`aggregate_validators.py` 691, `write_guards.py` 461, `reference_collections.py` 561.
 
 | Module (`collaboration/services/`) | Holds | Est. |
 |---|---|---|
-| `rule_types.py` | the rule types every part names: `AggregateReader` `:53`, `Decode` `:107`, `AggregateValidator`, `Selection`, `DeleteValidator`, `DeleteSelection`, `WriteTransformer` `:488` (root names; their `public-surface.json` module rows change, D-10) | 110 |
-| `aggregate_validators.py` (face) | `AggregateValidators` `:119`, `aggregate_rules` `:184`, `delete_rules`, `DeleteValidators` `:211` | 150 |
-| `aggregate_reader.py` | `Reader` (was `_Reader` `:301`), `root_types` `:408`, `ignore` (was `_ignore` `:494`, the snapshot reader's no-op) | 145 |
-| `rule_keys.py` | `named_types` `:263`, `model_class`, `select`, `checked_roots` `:645`, `iri`, `chain`, `gather`, `check_callable`, `check_key` `:679` | 100 |
-| `rule_runs.py` | `run_aggregate_validators` `:414`, `run_delete_validators` `:457` | 90 |
-| `write_transformers.py` | `WriteTransformers` `:498`, `check_served` `:565`, `run_write_transformers` `:583`, `_call_transformer`, `_checked_result` | 175 |
-| `write_guards.py` (face) | `WriteGuards`: `__init__` builds `CollectionGuard` and `NestingWalk`; `prepare` `:117`, `prepare_remove` `:155`, `_run_aggregate_validators` `:197`, `_decode`, `_decoded_new`, `_decoded_stored` (keeps `root_types` imported: the patch `write_guards.root_types`, `test_aggregate_validators.py:764`) | 195 |
-| `collection_guard.py` | `CollectionGuard`: `check_collection` `:254`, `check_held_member_class`, `holders`, `check_members` `:329`, `unlike_nested` `:440` | 150 |
-| `nesting_walk.py` | `CollectionCheck` (was `_CollectionCheck` `:85`; `check_no_cycle` `:355-356` takes one, and `collection_guard` above builds it); `walk_from` `:55`, `exact_heads`; `NestingWalk`: `decoded`, `graph_of`, `decoded_of_class`, `decoded_if_nesting`, `check_no_cycle` `:355`, `rely_on_walked`, `stored_members`, `skeleton`, `members_if_alike`, `collected_or_stored` `:462` | 185 |
-| `collection_shape.py` | `COLLECTION_MIXIN` `:55`, `collection_classes`, `collection_class`, `member_class_iris`, `accepted_members`, `outside_member_class`, `decode_collection`, `rule_filters`, `rule_plan`, `Held` `:154` (pure reads of the collection shape) | 130 |
-| `collection_reads.py` | `CollectionReads` (the constructor of `:160`, its `PLR0913` entry `ruff.toml:70` moves with it): `require_aggregate`, `require_collections`, `require_served`, `collection_classes`, `listed`, `gather`, `descend`, `sub_collections`, `nested`, `direct`, `collection`, `decoded`, `stored_valid`, `rule_holders`, `meets`, `plan` | 245 |
-| `collection_cascade.py` | `CollectionCascade(reads, ...)`: `delete_cascade` `:236`, `service_written_classes`, `require_not_service_written`, `require_of_member_class`, `alike_nested_versions`, `require_room` `:365`, `require_deletable` | 180 |
-| `reference_collections.py` (face) | `ReferenceCollections`: builds the reads and the cascade; `members` `:183`, `collections_of` `:207`, `delete_cascade` delegate | 90 |
+| `rule_types.py` | the rule types every part names: `AggregateReader` (now a Protocol class with four methods, `:55-104`), `Decode` `:109`, `AggregateValidator`, `Selection`, `DeleteValidator`, `DeleteSelection`, `WriteTransformer` `:490` (root names; their `public-surface.json` module rows change, D-10) | 150 |
+| `aggregate_validators.py` (face) | `AggregateValidators` `:121`, `aggregate_rules` `:186`, `delete_rules`, `DeleteValidators` `:213` | 150 |
+| `aggregate_reader.py` | `Reader` (was `_Reader` `:303-407`, with `any_hidden_referrer` and `_visible`, new since the PLAN), `root_types` `:410`, `ignore` (was `_ignore` `:496`, the snapshot reader's no-op) | 150 |
+| `rule_keys.py` | `named_types` (was `_named_types` `:265`), `model_class` (`_model_class`), `select` (`_select` `:283`), `checked_roots` `:647`, `iri`, `chain`, `gather`, `check_callable`, `check_key` `:681` (each was `_`-named) | 100 |
+| `rule_runs.py` | `run_aggregate_validators` `:416`, `run_delete_validators` `:459` | 90 |
+| `write_transformers.py` | `WriteTransformers` `:500`, `check_served` (was `_check_served` `:567`), `run_write_transformers` `:585`, `_call_transformer`, `_checked_result` | 175 |
+| `write_guards.py` (face) | `WriteGuards`: `__init__` builds `CollectionGuard` and `NestingWalk`; `prepare` `:103`, `prepare_remove` `:142`, `_run_aggregate_validators` `:184`, `_decode`, `_decoded_new`, `_decoded_stored`, `_decoded` `:234` (keeps `root_types` imported: the patch `monkeypatch.setattr(write_guards, "root_types", ...)`, `test_aggregate_validators.py:798`) | 200 |
+| `collection_guard.py` | `CollectionGuard`: `check_collection` `:241`, `check_held_member_class`, `holders`, `check_members` `:321`, `unlike_nested` `:432` | 150 |
+| `nesting_walk.py` | `walk_from` (was `_walk_from` `:57`); `NestingWalk`: `decoded`, `graph_of`, `decoded_of_class`, `decoded_if_nesting`, `check_no_cycle` `:347` (takes a `CollectionCheck`, which `collection_guard` builds), `rely_on_walked`, `stored_members`, `skeleton`, `members_if_alike`, `collected_or_stored` `:454` | 170 |
+| `collection_shape.py` | `COLLECTION_MIXIN` `:55`, `collection_classes`, `collection_class`, `member_class_iris`, `accepted_members`, `outside_member_class`, `decode_collection`, `Held` `:125` (pure reads of the collection shape) | 95 |
+| `collection_reads.py` | `CollectionReads` (the constructor of `:131`, its `PLR0913` entry `ruff.toml:77` moves with it): `may` (`_may` `:359`, new since the PLAN), `require_aggregate`, `require_collections`, `require_served`, `collection_classes`, `listed`, `gather`, `descend`, `sub_collections`, `nested`, `direct`, `collection`, `stored_collection` (`:497`, new since the PLAN), `decoded`, `stored_valid`, `rule_holders`, `meets`, `plan` | 255 |
+| `collection_cascade.py` | `CollectionCascade(reads, ...)`: `delete_cascade` `:207`, `service_written_classes`, `require_not_service_written`, `require_of_member_class`, `alike_nested_versions`, `require_room` `:336`, `require_deletable` | 180 |
+| `reference_collections.py` (face) | `ReferenceCollections`: builds the reads and the cascade; `members` `:154`, `collections_of` `:178`, `delete_cascade` delegate | 90 |
+
+**Drift known today, the `write_guards.py` face** (D-14): `fix/reference-classes` grows
+`write_guards.py` to 533 lines (+15.6 %) and `reference_collections.py` to 565. The
+`write_guards.py`, `collection_guard` and `nesting_walk` rows are re-drawn at stage 4a's start
+by D-1's rule, on the code that branch leaves, and re-gated before the brief (DEC-10).
+
+Already apart on `43228c953` (B5 DD-31), not touched: `collection_check.py` (26 lines,
+`CollectionCheck`, `exact_heads`; `write_guards.py:26` imports them, and so will `nesting_walk`
+and `collection_guard`) and `collection_rules.py` (40 lines, `rule_filters`, `rule_plan`;
+imported by `reference_collections.py:26` and `write_guards.py:27`). The importers of the moved
+rule names in the library: `write_guards.py:19`, `kit.py:47`, `kit_wiring.py:38`,
+`kit_arguments.py:13`, `service.py:30` (all `api/entrypoints/`), `api/services/aggregates.py:18`,
+`testkit/reader_conformance.py:14`; of `collection_classes`: `aggregate_routes.py:31`,
+`route_assembly.py:32`, `reach_queries.py:16`, `openapi_components.py:39`.
 
 Order (a new contract `collaboration-rule-parts`, D-11): `write_guards > write_transformers |
 rule_runs | aggregate_validators > aggregate_reader | rule_keys > rule_types`; `write_guards >
@@ -237,36 +302,55 @@ name the rule types through `rule_types`. The builder composes these orders into
 contract's one layer list, each part on a row of its own directly below its face (a `|` row makes
 its modules independent); an import the composed order forbids is fixed by moving the symbol down
 (D-11). Then: `reference_collections > collection_cascade > collection_reads >
-collection_shape`. The `find_checks` names `aggregate_validators.py:23-31` re-exports today
+collection_shape`; `collection_check` and `collection_rules` join the contract on a row below
+every part that imports them. The `find_checks` names
+`aggregate_validators.py:23-31` re-exports today
 (`checked_find_values`, `find_items`, `_adapter`, `refuse_values_not_of_the_slot`) are imported
 from `find_checks` by their two test importers; the re-export goes (no shim).
 
 ### D-6
 
-**Stage 4b, collaboration and the bus** (waits: B4; B5; B6 stage 3, which edits
-`api/entrypoints/sse.py`, a D-8 importer; B10, which makes `iris/domain/layout.py` a manifest
-input, D-13). Move PR.
+**Stage 4b, collaboration and the bus** (waits, all met on `43228c953`: B4 #849; B5 #886; B6
+stage 3 #916, which edited `api/entrypoints/sse.py`, a D-8 importer; B10 #854, which made
+`iris/domain/layout.py` a manifest input, D-13). Move PR. Sizes: `workflows.py` 462,
+`assignments.py` 372, `discussion.py` 462, `collaboration.py` 367, `messagebus.py` 301.
 
 | Module | Holds | Est. |
 |---|---|---|
 | `collaboration/services/workflow_states.py` | `state_iri` `:87`, `current_state`, `assignees_of`, `with_root_values`, `state_name` `:131` (a concept `assignments`, `transitions` and the root package import on their own) | 55 |
-| `collaboration/services/workflow_guard.py` | `Object` and the messages `:32-38`; `values`, `added`, `taking_a_class`, `replaced`, `kept_state`, `kept_assignees` `:298-369` | 110 |
-| `collaboration/services/workflow_checks.py` | `name_or_none`, `require_same_workflows` `:149`, `by_name`, `check` `:401`, `by_class`, `by_iri` `:444` | 100 |
-| `collaboration/services/workflows.py` (face) | `load_workflow` `:41`, `workflow_file_problem`, `_transition_problem`, `workflow_of` `:114`, `Workflows` `:162-295` | 250 |
-| `collaboration/services/assignee_release.py` | `_ROOT_REFUSALS` `:61-69`; `AssigneeRelease` (built with the session, rules, access, workflows, the bound store call and the face's `log`): `run` (the body of `release_unreadable` `:171`), `unreadable` `:209`, `release_root` `:222` | 135 |
-| `collaboration/services/assignments.py` (face) | `ASSIGNMENT_CLASS`, `AccessOf`, `Assignments`: `assign`, `assignments`, `_require_*`, `_store`, `_record` `:306`, `_assigned` `:317`, `release_unreadable` a delegate (the pin of `test_private_transaction_pieces.py:55-60` holds) | 250 |
-| `collaboration/services/comment_visibility.py` | `visible` `:90`, `climb`, `moment_of` `:131`, `oldest_first` | 60 |
-| `collaboration/services/discussion.py` (face) | `COMMENT`, `dependent_records` `:57`, `mint_iri`, `decode_typed`, `Discussion` `:141-320` | 270 |
-| `collaboration/services/referrer_reads.py` | `ReferrerReads` (built with the session, view, rules, iris, caller, access and the `Discussion`): `referrers` `:127`, `readable_referrers` `:158`, `require_readable`, `require_names`, `listed` | 120 |
-| `collaboration/services/collaboration.py` (face) | `Collaboration`: wiring, `session`, `tenant`, `prefixes`, every other method as today; `referrers`, `readable_referrers` delegates (the router passes `readable_referrers` as `readable=`, `router.py:629`, `:716`) | 270 |
-| `messaging/services/bus_work.py` | `_Run` `:37`, `_run`, `_depth`, `Work` `:56-88` | 70 |
-| `messaging/services/bus_handlers.py` | the toolkit handlers `transition` `:240`, `comment` `:259` and their binding `handler_name` (was `_name` `:106`), `bind` `:273` | 85 |
-| `messaging/services/messagebus.py` (face) | `log` (the pinned name, `test_messagebus.py:434`), `Handler`, `Observer`, `command` `:91`, `_refuse_filled`, `MessageBus` `:110-237`, `bootstrap` `:299` | 210 |
+| `collaboration/services/workflow_guard.py` | `Object` and the messages `:32-38`; `values`, `added`, `taking_a_class`, `replaced`, `kept_state`, `kept_assignees` (each was `_`-named, `:306-395`) | 110 |
+| `collaboration/services/workflow_checks.py` | `name_or_none`, `require_same_workflows` `:149`, `by_name` `:396`, `check` `:409`, `by_class`, `by_iri` `:452` (each was `_`-named) | 100 |
+| `collaboration/services/workflows.py` (face) | `load_workflow` `:41`, `workflow_file_problem`, `_transition_problem`, `workflow_of` `:114`, `Workflows` `:162-303` (with `require_consistent`, `from_files`, `of_types`, new since the PLAN) | 260 |
+| `collaboration/services/assignee_release.py` | `_ROOT_REFUSALS` `:64`; `AssigneeRelease` (built with the session, rules, access, workflows, the bound store call and the face's `log`): `run` (the body of `release_unreadable` `:200`), `unreadable` `:238`, `release_root` `:251` | 135 |
+| `collaboration/services/assignments.py` (face) | `ASSIGNMENT_CLASS`, `AccessOf`, `Assignments`: `assign`, `change_self` (new since the PLAN), `assignments`, `_require_*`, `_store`; the module functions `assignable_principals` `:343` (new since the PLAN), `_assigned` `:364`; `release_unreadable` a delegate (the pin of `test_private_transaction_pieces.py:58-64` holds) | 285 |
+| `collaboration/services/comment_visibility.py` | `visible` `:84`, `climb` (was `_climb`), `moment_of` `:146`, `oldest_first` (was `_oldest_first`) | 65 |
+| `collaboration/services/discussion.py` (face) | `COMMENT`, `dependent_records` `:63`, `decode_typed` `:71`, `Discussion` `:156-462` (`mint_iri` left for `toolkit_writes.py`, B5) | about 400: drift, below |
+| `collaboration/services/referrer_reads.py` | `ReferrerReads` (built with the session, view, rules, iris, caller, access and the `Discussion`): `referrers` `:132`, `readable_referrers` `:163`, `require_readable`, `require_names`, `listed` | 120 |
+| `collaboration/services/collaboration.py` (face) | `Collaboration`: wiring, `session`, `tenant`, `prefixes`, every other method as today (`take`, `drop` new since the PLAN); `referrers`, `readable_referrers` delegates (the route modules pass `readable_referrers` as `readable=`: `transaction_routes.py:94`, `file_routes.py:177`, `document_api.py:283`, `kit_writes.py:76`) | 290 |
+| `messaging/services/bus_work.py` | `_Run` `:39`, `_run`, `_depth`, `Work` `:58-91` | 70 |
+| `messaging/services/messagebus.py` (face) | `log` (the pinned name, `test_messagebus.py:461`), `Handler`, `Observer`, `command` `:94`, `_refuse_filled`, `MessageBus` `:109-237`, the toolkit handlers `_transition` `:240`, `_comment` `:259`, `bootstrap` `:273` | 250 |
+
+The PLAN's `bus_handlers.py` row is dropped: `name_of` (was `_name`) and `bind` already live in
+`messaging/services/binding.py` (41 lines, not touched), and the two handlers left (about 33
+lines) are a splinter by D-1.3, so they stay on the face, which fits at about 250.
 
 Orders: `workflows > workflow_guard | workflow_checks > workflow_states`; `assignments >
 assignee_release`; `discussion > comment_visibility`; `collaboration > referrer_reads`;
-`messagebus > bus_handlers > bus_work`. `Work`'s root name stays (`__init__.py:341` lazy map
-points at `bus_work`).
+`messagebus > bus_work`. `Work`'s root name stays (`__init__.py:356` lazy map points at
+`bus_work`). The generator imports `Workflows`, `load_workflow`, `workflow_file_problem` from
+`workflows.py` (`behaviour_documents.py:19`, `uml/services/workflows/statechart.py:14`), which stay
+on the face, so `library_interface.LOADERS` does not change.
+
+**Drift on `43228c953`, the `discussion.py` face** (D-14). `model-extension` stage 1 added the
+comment's anchor and joined-transaction checks (+140 lines: `_collected_in`, `_graph_of`,
+`_require_joinable`, `_require_anchor`, `_require_source`, `_require_selector`, `_join`); with
+`comment_visibility` out the face still measures about 400. The row is re-drawn at stage 4b's
+start by D-1's rule (the candidate: a `CommentChecks` part built with the session, view, mapper
+and iris, holding `_require_module` … `_require_valid` `:327-406`, `_require_joinable` and the
+two pure helpers, about 130 lines), because `model-extension` stages 2 and 3 and
+`collaboration-for-clients` still plan edits of `discussion.py`; the re-drawn row is re-gated
+before the brief (DEC-10). The `assignments.py` and `collaboration.py` faces measure close to 300
+by the same count; D-1's named fallback covers them.
 
 ### D-7
 
@@ -297,37 +381,49 @@ points at `bus_work`).
 - The three runners stay separate (`rule_runs`, `write_transformers`), each with its pass-through
   list and messages.
 - No root name changes; the registries are deep names.
+- `python-api.adoc` after this PR: `RuleRegistry` and `RootRuleRegistry` are private toolkit
+  bases, so `listed_members` (`reference.py:231-240`) lists their public members (`applies_to`,
+  `model_class`, and `RootRuleRegistry`'s `has_rules`, `select`, `reader`) under each registry
+  that the reference shows; `make docs-reference` regenerates it in the registry PR.
 
 ### D-8
 
 **The provenance and activity-id home** (stage 4b, second PR; DEC-11; F-P1A-011, F-P1A-029).
 
 - `iris/domain/layout.py` gains `URN_UUID: Final = "urn:uuid:"` beside `is_canonical_uuid`
-  (`:102`). `_PROVISIONAL_PREFIX` (`iris.py:105`, in `iri_policy` after stage 3, D-4's `:92-107`
-  range) is removed and its users read `URN_UUID`; `stored_triples.new_marker` (`:90`) uses it;
+  (`:102`). `_PROVISIONAL_PREFIX` (`iris.py:106`, in `iri_policy` after stage 3, D-4's `:92-108`
+  range) is removed and its users read `URN_UUID`; `stored_triples.new_marker` (`:88-90`) uses it;
   `ID_PREFIX` (`provenance.py:31`, imported by `tests/integration/store/test_activity_cost.py:26`)
   stays a public name of `activity_ids`, defined as `ID_PREFIX: Final = URN_UUID` (one literal,
   two names, the second kept for its importers); its importer
   `tests/integration/store/test_activity_cost.py:26` imports it from `activity_ids`.
 - `provenance/services/activity_ids.py` (new, about 50): `new_activity_id`, `is_activity_id` (from
   `provenance.py:31-44`) and `new_activity(cls, **slots)`, the one mint. Its callers:
-  `discussion.py:295`, `:297`; `activity_record`; `messagebus.command` (its public name stays, its
-  body calls `new_activity`); `api/services/file_removal.py:53`; B4's `Ledger.placed_activity`
-  (today `session.py:1641-1646`, a bare `uuid4` it fills into the policy's activity template),
-  which draws it as `iris.activity_uuid(new_activity_id())` (`iris.py:688-702` strips the
-  prefix). If `commit_state.py` measures over 300 with the edit, B4's named fallback applies
-  (`commit_intake.py`).
-- `provenance/services/activity_reads.py` (new, about 120): `activities_about`, `activity_record`,
-  `decode_activity` and their helpers (from `collaboration/services/aggregate_activities.py` and
+  `discussion.py:445`, `:447`; `activity_record` (`aggregate_activities.py:67`);
+  `messagebus.command` (`:94`; its public name stays, its body calls `new_activity`);
+  `api/services/file_removal.py:53`; B4's `Ledger.placed_activity` (`commit_state.py:283-291`, a
+  bare `uuid4` it fills into the policy's activity template), which draws it as
+  `iris.activity_uuid(new_activity_id())` (`iris.py:702` strips the prefix).
+  **The `commit_state.py` size rule** (used by D-8, task 3.3 and task 5.5): an edit of
+  `commit_state.py` may not take it over its size measured at the stage's start, or over its
+  `CEILINGS` entry if it has one then; if it would, B4's named fallback applies
+  (`commit_intake.py`), or #914's split if #914 made one. On `43228c953` it measures 300 with no
+  entry; `fix/reference-classes` takes it to 318 with an entry, and #914 reworks it (before
+  stage 3, owner 2026-12-09), so the stage start measures it.
+- `provenance/services/activity_reads.py` (new, about 130): `activities_about`, `activity_record`,
+  `assignment_record` (`:71`, new since the PLAN), `decode_activity` and their helpers (from
+  `collaboration/services/aggregate_activities.py`, 90 lines, and
   `persistence/services/decoding.py:15`), `moment_of` (from `comment_visibility`, which keeps
-  `visible`, `climb`, `oldest_first`, about 45 lines: a concept the tests import on their own,
-  `test_discussion_visible.py:7`, so not a splinter by D-1.3), and two
-  Protocols that keep provenance below persistence (`themes-ordered`): `GraphDecoder`
-  (`from_graph`, which `Mapper` satisfies, `mapper.py:285`) and `ActivitySource` (`activities`,
-  which `Session` satisfies, `session.py:682`).
-- `persistence/services/decoding.py` keeps `error_text` only (a log formatter, not provenance);
+  `visible`, `climb`, `oldest_first`, about 50 lines: a concept the tests import on their own,
+  `test_discussion_visible.py:9`, so not a splinter by D-1.3), and two
+  Protocols that keep provenance below persistence (`themes-ordered`,
+  `session-and-provenance-without-mapper`): `GraphDecoder` (`from_graph`, which `Mapper`
+  satisfies, `mapper.py:320`; #920 may move it to a part of `Mapper`) and `ActivitySource`
+  (`activities`, which `Session` satisfies, `session.py:308`).
+- `persistence/services/decoding.py` keeps `error_text` only (a log formatter, not provenance;
+  imported by `kit_events.py:18`, `problems.py:35`, `relay.py:26`, `test_problems.py:25`);
   `collaboration/services/aggregate_activities.py` is removed. Importers repointed:
-  `transitions.py:24-26`, `assignments.py`, `assignee_release.py`, `events/services/relay.py:26`,
+  `transitions.py:27`, `assignments.py:27`, `assignee_release.py`, `events/services/relay.py:26`,
   `api/entrypoints/sse.py:32`, `tests/unit/persistence/test_decode_activity.py:14`.
 - The mint-site test (D-12) holds it.
 
@@ -335,7 +431,7 @@ points at `bus_work`).
 
 **The `Tenancy` bundle** (stage 2, second PR; DEC-12; F-P1A-020).
 
-- `SessionInvariants` moves from `collaboration/services/schema_sessions.py:39` to
+- `SessionInvariants` moves from `collaboration/services/schema_sessions.py:36` to
   `persistence/services/session_scope.py` (B4's module; its field types live in `core` and
   `persistence/services/referrers.py`). Root name unchanged; its lazy-map entry and
   `public-surface.json` row change; `schema_sessions` imports it.
@@ -353,17 +449,21 @@ points at `bus_work`).
   ```
 
   `iris` stays a parameter: it serves minting, routing and resource names, not only sessions.
-- `keys`: `Tenancy` derives them from its mapper as today (`aggregate_keys(mapper.view)`, `:189`).
+- `keys`: `Tenancy` derives them from its mapper as today (`aggregate_keys(mapper.view)`, `:191`).
   Invariants whose `keys` are empty or equal to the derived keys are accepted (the kit builds its
   invariants with `schema_invariants(view, limits)`, which carries `keys=aggregate_keys(view)`,
-  `kit.py:283`, `schema_sessions.py:67-72`, and passes them on); any other keys raise
+  `kit_wiring.py:207`, `schema_sessions.py:47-65`, and passes them on); any other keys raise
   `ValueError("Tenancy derives the unique keys from its mapper: pass invariants without keys or
   with the schema's own")`.
-- The 52 construction sites: `kit_wiring.wire()` (after B6) and 51 in 30 test files; only nine
-  pass a session keyword (the kit's seven; `test_tenancy.py:105`, `:321`, `:833`;
-  `test_messagebus_adversarial.py:897`) or forward `**kwargs` (four files). The others are
-  unchanged.
-- Docs: `howto/store-and-read.adoc:554` ("unless you pass `removals=`") names `invariants=`; the
+- The 52 construction sites: `kit_wiring.wire()` (`kit_wiring.py:211`) and 51 in 30 test files
+  (counted on `43228c953`). Five sites pass a session keyword: `kit_wiring.py:211` (seven
+  keywords), `test_tenancy.py:108` (`clock`), `:346` (`clock`, `guards`), `:912` (`clock`, and
+  `**`), `test_messagebus_adversarial.py:968` (`on_commit`). Four forward `**kwargs`:
+  `test_session_dependence_wiring.py:50`, `test_set_grants_roles.py:35`,
+  `test_validators_adversarial.py:59`, `test_tenancy.py:912`. The others are unchanged.
+- `session_scope.py`, which gains `SessionInvariants`, is also #922's file (`SessionScope.rows`);
+  D-14's in-delivery rule orders the two.
+- Docs: `howto/store-and-read.adoc:598` ("unless you pass `removals=`") names `invariants=`; the
   CHANGELOG `feat!` entry and a migration note (before and after); `make docs-reference`
   regenerates `python-api.adoc`.
 
@@ -374,10 +474,10 @@ points at `bus_work`).
 | Allowed edit | Rows found by the readers (each stage's first task greps again, D-14) |
 |---|---|
 | an import line | every importer of a moved name (the readers' lists; a builder lists them with `ast-grep` on `from <face module> import $$$`) |
-| a qualifier: `module.name` → `new_module.name` | `vocabulary` callers `v.<factory>` (`migrations.py:285`, `listing.py:577`, `write_request.py:216`, `:236`, `:240`, `unique_keys.py:139`, `:149`, `:172`, `test_term_models.py:64-71`); `schema_structure.stored_file_class` (`test_schema_imports_no_upper_module.py:11`), `schema_structure.refusing_classes` (`test_referenced_removals.py:48`); `queue.admit`, `queue.RESERVED_SLOTS` (`test_run_queue.py:258`, `:143`) |
-| a receiver: `self._helper(...)` → `self._part.helper(...)` | each face's calls into its parts; `kit.tenancy._rules` → the part holding `rules` after B5 (`_records._rules` today; named at stage start, D-14) (`tests/scene.py:91`, an assignment); `._collections._require_room` → `._collections._cascade.require_room` (`test_collaboration_collections.py:541`); `iris._reserved` → `iris._templates.reserved` (`test_iris_policy.py:216`) |
-| a patch target | `"rdf_persistence.testkit.fakes.prepare_update"` → `fake_store` (`test_fakes.py:257`); `iris_module.draw_id` → `iri_checks.draw_id` (`test_iris_application_adversarial.py:250-353`) |
-| a structure pin | `test_log_calls.py` (checks `self._log.<level>` calls too, D-1.6; one edit, in the first stage that runs, by whichever of B4, B6 or this change lands it first), `CEILINGS`, `PACKAGES`, `layout_table.py` rows, `HEAVY` (`migrations.services.migrations` row gains `migration_stamps`, `migration_chains`, `grant_operations`), `HAND_WRITTEN` (`write_guards.py:_CollectionCheck` → `nesting_walk.py:CollectionCheck`; `run_queue.py:Demand` → `queue_rule.py`, `_Admission`, `_Plan` → `queue_slots.py`; B14's `_Head` → `dump_reading.py`), `test_private_transaction_pieces.py` (`reference_collections.py` → `collection_cascade.py`, `:22`, `:26`), `test_term_models.py:248` (gains `grant_operations`, `migration_stamps`), `test_test_control_imports.py` `ALLOWED` (a row per new tool module), `test_removed_keywords_adversarial.py:52-53` (`tenant_dump` → `dump_reading`), `public-surface.json` module rows of moved public names (`IdSource` → `iri_policy`, `load_caller_access` → `caller_access`, `load_role_definitions` → `policy_file`, `service_view` → `service_views`, `state_iri`, `state_name` → `workflow_states`, `Work` → `bus_work`, `AggregateReader`, `AggregateValidator`, `DeleteValidator`, `WriteTransformer` → `rule_types`) |
+| a qualifier: `module.name` → `new_module.name` | `vocabulary` callers `v.<factory>` (on `43228c953`: `migrations.py:285`; in `persistence/services/`: `unique_keys.py:139`, `:149`, `:172`, `listing_query.py:130`, `write_request.py:215`, `:235`, `:239`, `dependence.py:138`, `:169`, `:206`, `aggregate_reads.py:228`, `:251`, `commit_state.py:194`, `lookup_query.py:82`, `referrers.py:115`, `:140`, `loaded_graphs.py:50`, `:64`; and the sites #921 and #923 add; the builder re-lists them with `ast-grep`; `test_term_models.py:70-75` imports the factories by name); `schema_structure.stored_file_class` (`test_schema_imports_no_upper_module.py:15`) |
+| a receiver: `self._helper(...)` → `self._part.helper(...)` | each face's calls into its parts; `kit.tenancy._rules` → the part holding `rules` (`AccessRecords`, D-3) (`tests/scene.py:110`, an assignment); `._collections._require_room` → `._collections._cascade.require_room` (`test_collaboration_collections.py:642`); `iris._reserved` → `iris._templates.reserved` (`test_iris_policy.py:250`) |
+| a patch target | `iris_module.draw_id` → `iri_checks.draw_id` (`test_iris_application_adversarial.py:258`, `:324`, `:359`). Stage 1, done: `fakes.prepare_update` → `fake_store` (`test_fakes.py:260`); `queue.admit`, `queue.RESERVED_SLOTS` qualifiers; the tools' `HAND_WRITTEN` rows and `test_test_control_imports.py` `ALLOWED` rows |
+| a structure pin | `CEILINGS`, `PACKAGES`, `layout_table.py` rows, `HEAVY` (`test_lazy_exports.py:25`, the `migrations.services.migrations` row gains `migration_stamps`, `migration_chains`, `grant_operations`), `HAND_WRITTEN` (`test_model_guard.py`: no row moves in stages 2 to 4b; `_Head` is at `tenant_archive.py:_Head` and `CollectionCheck` at `collection_check.py:CollectionCheck` already, `:78`, `:102`), `test_private_transaction_pieces.py` (`reference_collections.py` → `collection_cascade.py` or `collection_reads.py`, wherever `_require_match`, `_rely_on` are used after the move, `:24`, `:28`), `test_term_models.py:270` (gains `grant_operations`, `migration_stamps`), `public-surface.json` module rows of moved public names (`IdSource` → `iri_policy`, `load_caller_access` → `caller_access`, `load_role_definitions` → `policy_file`, `service_view` → `service_views`, `state_iri`, `state_name` → `workflow_states`, `Work` → `bus_work`, `AggregateReader`, `AggregateValidator`, `DeleteValidator`, `WriteTransformer` → `rule_types`). `test_log_calls.py` needs no edit (D-1.6, met) |
 
 Never an expected value, message, logger name or span. A redesign PR changes, beyond these, only
 what its D names (D-7's three call sites; D-8's importers; D-9's construction sites and the
@@ -390,19 +490,20 @@ not exhaustive, per face, its layers the order of D-2 to D-6 (B4's `session-part
 `testkit-fakes-parts` (and, after `.importlinter`'s `root_packages` gains
 `rdf_persistence_test_control`, `test-control-parts` for the three tools); `tenancy-parts`,
 `tenant-dump-parts`, `runner-parts`, `migrations-parts`; `iris-parts`, `schema-structure-parts`,
-`sparql-parts`, `access-parts`; `collaboration-rule-parts`; `workflow-parts`, `bus-parts`. Each
-new collaboration or messaging module joins `collaboration-layers` (`.importlinter:277-289`) on a
+`sparql-parts`, `access-parts`; `collaboration-rule-parts`; `workflow-parts`, `bus-parts`
+(stage 1's two exist: `.importlinter:371`, `:385`; none of the others does on `43228c953`). Each
+new collaboration or messaging module joins `collaboration-layers` (`.importlinter:296-324`) on a
 row of its own directly below its face (a module on its face's `|` row would be independent of
-it, and the face could not import it); `tenancy-without-the-runner` (`:311`) gains the tenancy parts as sources
-and `database_migration` as forbidden; `works-without-the-generate-extra` (`:138`, its source list at `:156-157`) and its pin
-`test_technical_split.py:465-469` gain the new `schema_*` modules. No `TYPE_CHECKING` edge is
+it, and the face could not import it); `tenancy-without-the-runner` (`:394`) gains the tenancy parts as sources
+and `database_migration` as forbidden; `works-without-the-generate-extra` (`:139`, its source list at `:145-159`) and its pin
+`test_technical_split.py:590` gain the new `schema_*` modules. No `TYPE_CHECKING` edge is
 needed by D-2 to D-6; a builder who finds one moves the symbol down (D-1.4), never adds an ignore.
 `tests/unit/package/test_theme_contracts.py` pins each new contract's layer list.
 
-`PACKAGES` in `test_module_size.py` gains `test-control/rdf_persistence_test_control` (DEC-9);
-`counted` reads it by path as the other two. `setup.cfg:21` (mutation testing) names
-`iris/services/iris.py`: it gains the iris parts. `.github/workflows/generator.yaml:18-19` (path
-triggers) gains the new `schema_*` files.
+`PACKAGES` in `test_module_size.py` holds `test-control/rdf_persistence_test_control` (DEC-9,
+done by B14, DD-1). `setup.cfg:21` (mutation testing) names `iris/services/iris.py`: it gains the
+iris parts. `.github/workflows/generator.yaml:18-24` (path triggers, which list `schema.py`,
+`schema_structure.py`, `vocabulary.py`) gains the new `schema_*` files.
 
 ### D-12
 
@@ -430,7 +531,8 @@ triggers) gains the new `schema_*` files.
   of module and reason: `provenance/services/activity_ids.py` (activity ids), the iris module
   holding `draw_id` (resource ids), `iris/domain/layout.py` (`:69`, blank-node skolem ids),
   `persistence/services/stored_triples.py` (commit markers), and the module that draws aggregate
-  versions after B4 (today `session.py:1336`, `:1394`; named at stage start, D-14); (b) a string
+  versions (on `43228c953` `persistence/services/transaction.py:130`, `:185`; after #914 and
+  `fix/reference-classes`, which both edit `transaction.py`, named at stage start, D-14); (b) a string
   constant (`ast.Constant`, or the first part of an f-string) that is `"urn:uuid:"` or starts with
   it, outside `iris/domain/layout.py`, docstrings excluded. Activity ids are held by (a)'s table
   having one activity row; each other row names a different kind of id.
@@ -445,16 +547,16 @@ triggers) gains the new `schema_*` files.
 
 ### D-13
 
-**Manifest inputs** (stage 3). After B10, the generator reads the library through
-`library_interface.READING`; `test_library_interface` fails on a generator import of an unlisted
+**Manifest inputs** (stage 3). The generator reads the library through
+`library_interface.READING` (B10, delivered; `library_interface.py:21-29`);
+`tests/generator/unit/test_library_interface.py` fails on a generator import of an unlisted
 module. Every new `schema_*` module the generator imports joins `READING` in the task that makes
 it; `service_views`, `template_terms`, `sparql_patterns`, `sparql_check` do not (the generator
-imports none of them). If B10 keeps the glob instead, the `schema_*` names keep the parts inputs
-and `service_views` (not `schema*`) leaves them, which is right. B10's `LOADERS` lists
-`access.services.access`: it gains `policy_file` (`load_role_definitions` is imported by
-`uml/adapters/write.py:18`, `extensions/asciidoc.py:22`). After B10's D-4, `READING` also makes
-`schema/services/vocabulary.py`, `core/domain/sparql.py` and `iris/domain/layout.py` inputs of
-every manifest (`generator-boundary/design.md:167-170`). So every task that edits one of them
+imports none of them). `LOADERS` (`:36-41`) already lists `access.services.access` and
+`access.services.policy_file`; the generator imports no name stage 3 moves out of `access`
+(`AccessRules` stays; `load_policy` is `policy_file`'s), so `LOADERS` does not change.
+`READING` makes `schema/services/vocabulary.py`, `core/domain/sparql.py` and
+`iris/domain/layout.py` inputs of every manifest. So every task that edits one of them
 (3.3, 3.4, and 5.5, which adds `URN_UUID` to `layout.py`) works in its own worktree and runs
 `make generate` there; the lead's stage close runs it once more on the stage branch; stage 4b
 waits for B10 for this reason.
@@ -462,22 +564,43 @@ waits for B10 for this reason.
 ### D-14
 
 **Stage start and drift** (DEC-8, DEC-10). The lead, at each stage's start: confirm each wait
-merged (its merge commit in the brief); `make reindex`; re-read the stage's map lines on that
+merged (its merge commit in the brief); `make reindex-graph`; re-read the stage's map lines on that
 `develop` (a symbol per row, `find_symbol`), and `grep -rn` `tests/` for the stage's module paths
 as text (pins not in D-10). **Drift** is: a mapped symbol gone or renamed; a new public symbol in a
 mapped module; a module measured more than 15 % over the line count its in-flight PLAN implies.
 On drift the stage goes back to the planner: the D row is re-drawn by D-1's rule, the change is
 re-gated on that D and its tasks only, and the brief waits.
 
-**Other changes on the same files** (the attack's finding 6). Besides the named waits, five
-planned EPICs edit modules here: `mcp-surface` (`tenancy.py`, `provenance.py`),
-`gated-sparql-graphql` (`fakes.py`, `discussion.py`, `collaboration.py`, `sparql.py`),
-`model-extension` (`discussion.py`, `collaboration.py`, `aggregate_activities.py`, `iris.py`,
-`write_guards.py`), `search` (`fakes.py`), `react-layer` (`workflows.py`). DEC-8 reads "in flight"
+**Other changes on the same files** (the attack's finding 6). Besides the named waits, these
+changes name a module of stages 2 to 4b in their `tasks.md` (re-read 2026-12-09; `react-layer`,
+in the 2026-12-05 list, is archived): `mcp-surface` (`tenancy.py`, `provenance.py`),
+`gated-sparql-graphql` (`schema.py`, `sparql.py`), `model-extension` stages 2 and 3
+(`discussion.py`, `collaboration.py`, `aggregate_activities.py`, `iris.py`,
+`schema_structure.py`), `search` (`schema_structure.py`), `fine-grained-access` (`tenancy.py`,
+`write_guards.py`, `reference_collections.py`), `collaboration-for-clients` (`access.py`,
+`assignments.py`, `collaboration.py`, `discussion.py`, `iris.py`), `file-routes-per-class`
+(`aggregate_validators.py`, `write_guards.py`), `delete-with-referenced` (`schema_structure.py`),
+and the refactors #914 to #924 (Context). In delivery on 2026-12-09, two branches:
+
+- `fix/reference-classes` (no PR yet) edits, against `develop`: `collaboration/services/write_guards.py`
+  (461 → 533, +15.6 %, past D-14's drift line), `reference_collections.py` (561 → 565);
+  `persistence/services/commit_state.py` (300 → 318, with a new `CEILINGS` entry),
+  `transaction.py` (322 → 344; D-12's mint-site table names it), `commit_request.py`,
+  `guard_port.py`, `commit_types.py` (new); `api/services/aggregates.py` (a D-5 importer),
+  `body_parsing.py`, `document_scope.py`, `documents.py`, `file_upload.py`, `reference_check.py`
+  (new). It reaches stage 4a (`write_guards.py`, `reference_collections.py`, `aggregates.py`),
+  stage 3 (`commit_state.py`, a `v.` qualifier site) and stage 4b (`commit_state.py`,
+  `transaction.py`, D-8 and D-12). The `write_guards.py` face is re-drawn at stage 4a's start
+  (as `access.py` and `discussion.py` at theirs), on the code that branch leaves.
+- `feat/file-routes-per-class-1` edits the generator's checks (`checks/boundary.py`,
+  `checks/hard.py`, whose `AGGREGATE_ROOT` import task 3.3 also edits), `model/rp_core.yaml`, the
+  OpenAPI golden and test files; it touches no module of stages 2 to 4b.
+
+DEC-8 reads "in flight"
 as *in delivery*: at a stage's start, any change with an open delivery branch that edits the
 stage's files is a wait like the named ones; a change that is only planned is not, and its own
 stage start re-reads the moved code (each of those PLANs re-reads its line numbers at stage
-start). The lead names, in each stage's brief, which of the five were in delivery and how each
+start). The lead names, in each stage's brief, which of them were in delivery and how each
 was treated.
 
 ## Algorithm / approach
@@ -487,7 +610,7 @@ row by symbol (Serena), bodies unchanged but D-10's receivers; fix importers; ed
 and `make lint`; the task gate. Redesign task: tests first (D-12), then the change.
 
 **Worked example, two collaborators that do not know each other** (stage 2). Today
-`Tenancy._records` (`:745-746`) fills the store-name cache, and `store_name_of` (`:382-391`) reads
+`Tenancy._records` (`:760`) fills the store-name cache, and `store_name_of` (`:398-408`) reads
 the cache, else the record. After, `tenant_routing.py`:
 
 ```python
@@ -503,7 +626,7 @@ class TenantRouting:
 `self._records = AccessRecords(..., remember=self._routing.remember)`. `Tenancy.store_name_of`
 stays on the face with its body, its two reads now `self._routing.known_name(iri)` and
 `await self._records.get(iri)` (D-10, receivers). `tests/unit/tenancy/test_tenancy_stores.py` is
-untouched and green; the logger it pins at `:322`, `:338` is the face's `log`, injected into
+untouched and green; the logger it pins at `:369`, `:386` is the face's `log`, injected into
 `TenantResources` (D-1.6).
 
 **Worked example, a value and two collaborators** (stage 3, `Iris`). `Iris(policy)` builds
@@ -554,8 +677,8 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
 | A module over 300 | `test_module_size.py` g4 | the named fallback of D-1, else back to the planner |
 | A ceiling left after its split | g4 ("drop it from CEILINGS") | remove the entry in the task |
 | The three tools leave the guard | g4 after `PACKAGES` gains the test-control package (D-11) | their entries listed there until stage 1 splits them |
-| A logger name changes | `test_tenancy_stores.py:322`, `:338`, `test_tenant_dump.py:515`, `:555`, `:809`, `test_messagebus.py:434` | the face's `log`, injected into the parts that log (D-1.6) |
-| A patch by name stops acting | `test_selection_data.py:289`, `test_changed_tests.py:399`, `test_migration_files.py:224`, `test_aggregate_validators.py:764` | the named symbol stays where D-2 to D-5 keep it |
+| A logger name changes | `test_tenancy_stores.py:369`, `:386`, `test_tenant_dump.py:616`, `:722`, `:1021` (`tenant_dump`), `:1295` (`tenancy`), `test_messagebus.py:461` | the face's `log`, injected into the parts that log (D-1.6) |
+| A patch by name stops acting | `test_selection_data.py:289`, `test_changed_tests.py:399` (stage 1), `test_migration_files.py:233`, `test_aggregate_validators.py:798`, `test_toolkit_wiring_adversarial.py:93` | the named symbol stays where D-2 to D-5 keep it |
 | A stale deep import keeps working because the face imports the name for itself | not detected by tests | the builder's `ast-grep` importer list (D-10) is the check; the checker reads it |
 | A manifest input changes without `make generate` | `testkit/freshness.py` stops every pytest session | the stage-3 builder's own worktree and `make generate` (D-13) |
 | The generator imports a part not in `READING` | B10's `test_library_interface` | add it to `READING` in the task (D-13) |
@@ -578,12 +701,16 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   session keywords. Likelihood medium (its imports are unverified); impact low: an `ImportError`
   or `TypeError` at upgrade, one line each. Mitigation: the CHANGELOG lists (DEC-4, DEC-12); the
   owner tells the consumer after each stage (D-12 of the repository, consent first).
-- **RISK-2** The waits hold the change for weeks (B5 is LARGE in three stages; B10 LARGE).
+- **RISK-2** The waits hold the change for weeks. On 2026-12-09, B4, B5, B6 and B10 have
+  merged; B14 stage 2 is delivered on its branch with no PR yet; stage 3 waits for six refactors (owner, 2026-12-09).
   Likelihood high; impact delay only. Accepted (DEC-8).
 - **RISK-3** An in-flight PLAN lands differently from its stated result, and the map of DEC-10
-  drifts. Likelihood high for stage 3 (B10, B5) and stage 2 (B14, B5); impact a re-plan and
-  re-gate of that stage. Mitigation: D-14's drift check before any brief; the maps name what they
-  assume.
+  drifts. It happened: the 2026-12-09 re-check found B14's `tenant_archive.py`, B5's
+  `store_wiring.py`, `collection_check.py`, `collection_rules.py`, `binding.py`, two faces
+  over 300 by estimate (`access.py`, `discussion.py`), and `fix/reference-classes` growing
+  `write_guards.py` past the drift line. Likelihood high for every stage still to
+  start; impact a re-plan and re-gate of that stage. Mitigation: D-14's drift check before any
+  brief; the maps name what they assume and, since the re-check, what was measured.
 - **RISK-4** A move changes behaviour no test covers. Likelihood low (pure moves, the suites of
   each theme); impact high. Mitigation: DEC-4, the face tests, review of each move PR as a move.
 - **RISK-5** Stage 3 regenerates every target and stops every pytest session until
@@ -598,14 +725,13 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   `dependence`). Two types for one concept, in one module. Likelihood certain; impact low (a
   reader's confusion). Mitigation: a todo (Open issues) to build `CommitRules` from a
   `SessionInvariants`; not here, since it changes B4's code after B4.
-- **RISK-9** A planned change (D-14's five) starts delivery before a stage here and edits the same
+- **RISK-9** A planned change (D-14's list) starts delivery before a stage here and edits the same
   file. Likelihood medium; impact a wait or a rebase. Mitigation: D-14 (the in-delivery rule), the
   coordinator's view of what is in delivery.
 - **RISK-10** `test_log_calls.py` is edited by whichever of B4 (`SESSION_LOGGER`), B6
   (`KIT_LOGGER`) and this change runs first; their PLANs prescribe a module-level logger constant
-  that the test refuses today. Likelihood certain; impact a red stage if two edit it differently.
-  Mitigation: D-1.6's injected logger; the lead tells the coordinator, so B4 and B6 take the same
-  form.
+  that the test refuses today. Closed on `43228c953`: the test checks `self._log` calls
+  (`INJECTED_LOGGER`), the form D-1.6 needs.
 
 ## Delivery decisions
 
@@ -665,8 +791,19 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
 
 ## Open Questions
 
-None open. The four rounds and the gate's question of [inputs/qa.md](inputs/qa.md) settle DEC-1
+- **OQ-1 (owner, from the 2026-12-09 re-check): does task 5.5 also wait for #914?** Context: the
+  owner put #914 before stage 3 only; task 5.5 (D-8, stage 4b's second PR) edits
+  `Ledger.placed_activity` in `commit_state.py`, which measures 300 (the limit; 318 with a
+  ceiling once `fix/reference-classes` merges) and which #914 reworks and may split. Options: (a) task 5.5 waits for #914, so it edits the module once #914
+  has shaped it; (b) no new wait: D-14's in-delivery rule orders them, and if 5.5 runs first it
+  applies B4's fallback (`commit_intake.py`), which #914 then works around. Recommended: (a),
+  because it is one line in the Waits and avoids two different splits of one module.
+
+The four rounds and the gate's question of [inputs/qa.md](inputs/qa.md) settle DEC-1
 to DEC-17 (A-1 by DEC-17). The planner's
 own choices, overrulable at sign-off: D-1.6's injected logger; D-7's named subtypes and
 `RootRuleRegistry`; D-8's two Protocols; `iris` outside the bundle and the keys rule (D-9); D-14's
-reading of "in flight"; the module names of D-2 to D-6.
+reading of "in flight"; the module names of D-2 to D-6. From the 2026-12-09 re-check: the
+rows re-drawn here for code that moved (D-3's `tenant_dump`, D-6's dropped `bus_handlers`), and
+the three faces left for their stage start (D-4's `access.py`, D-5's `write_guards.py`, D-6's
+`discussion.py`); D-8's `commit_state.py` size rule.

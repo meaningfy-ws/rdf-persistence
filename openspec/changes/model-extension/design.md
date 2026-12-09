@@ -5,7 +5,9 @@
 > Questions Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, 2026-12-05, each (a)
 > ([inputs/qa.md](inputs/qa.md)); evidence in
 > [inputs/recheck.md](inputs/recheck.md). Line numbers are at `develop` `9e2de5aa6`; task 0.2
-> re-reads them after B4, B5, B6 and B10 merge.
+> re-reads them after B4, B5, B6 and B10 merge. D-6 to D-10 (stages 2 and 3) were re-read on
+> `develop` `43228c953` (2026-12-09, after #1045) and give its paths and lines; each keeps one
+> "Was" line for what it said before. [D-19](#d-19) records the order.
 
 ## Context
 
@@ -182,64 +184,124 @@ wired in `api/entrypoints/kit_wiring.py`: `Documents` at `:192`, the `Mapper` at
 
 ### D-6
 
-**The history** (DEC-6; stage 2).
+**The history** (DEC-6; stage 2). Paths and lines at `develop` `43228c953` (2026-12-09).
 
-- **Store.** New `Session.history` (signature at the end of this list) beside `Session.activities` (`session.py:961`; B4 may have moved it, task 0.2), with a new SPARQL
-  template `READ_HISTORY` in the same templates module as `READ_ACTIVITIES`: an inner `SELECT
-  DISTINCT ?activity ?start` over the provenance graph where `?activity rp:generation|rp:invalidation
-  ?part . ?part rp:entity <iri>`, `OPTIONAL { ?activity prov:startedAtTime ?start }`, `ORDER BY
-  ?start ?activity LIMIT {limit} OFFSET {offset}` (SPARQL orders typed `xsd:dateTime` by value; an
-  unbound `?start` sorts first); the outer query takes each activity's own statements and those of
-  its generations and invalidations, minus the relay plumbing (`v.RELAY_PLUMBING`), as
-  `READ_ACTIVITIES` does. The outer query does not keep the inner order, so the session returns the
-  graphs unordered with the count of activities the inner query selected, and the caller orders
-  them (below). Terms are
-  filled by `fill`/`term`, never concatenated (`rp-aggregate-store` "SPARQL is never built by
-  concatenating input").
-- **Library.** New `Collaboration.history(iri, *, limit=50, offset=0) -> History`: the
-  aggregate's `READ` rule (`self._rules.require(..., Action.READ)` or B5's core check, task 0.2);
-  `NotFound` when `iri` has no graph; `limit` 1 to 500 and `offset` ≥ 0 else `InvalidBody`; each
-  graph decoded as `most_specific(view, <the schema class names whose IRI is among the activity's
-  stored types and that descend from Activity>)`, `Activity` itself when none; a graph the class
-  refuses is skipped (as `aggregate_activities._decode` skips, `:42-51`) and, new here, logged at
-  `WARNING` on the collaboration logger with the activity IRI; each activity narrowed by
-  `_about(activity, iri)` (imported from `aggregate_activities.py`); the list sorted by
-  `(moment_of(started_at_time), id)`, the rule of `aggregate_activities.py:36-39` (`moment_of(None)`
-  sorts first). It returns a `History(items, next_offset)`: `next_offset` is `offset + limit` when
-  the inner query selected `limit` activities, else `None`, so a page shortened by a skipped
-  activity is not mistaken for the last.
-  `History` is a generated model in the collaboration technical module (P-0007).
+- **Store.** New `Outbox.history` in `rdf_persistence/persistence/services/outbox.py`, beside
+  `Outbox.activities` (`:97`), with its own SPARQL template `READ_HISTORY` beside
+  `READ_ACTIVITIES` (`:23`). `Session.history` is a delegate to it, beside `Session.activities`
+  (`session.py:308`, itself a delegate to `Outbox.activities`). `READ_HISTORY`, in one statement:
+  an inner `SELECT DISTINCT ?activity ?start` over the provenance graph with the pattern
+  `?activity ($generation|$invalidation) ?of_part . ?of_part $p_entity $entity` and
+  `OPTIONAL { ?activity $started ?start }`, `ORDER BY ?start ?activity LIMIT $limit OFFSET
+  $offset` (SPARQL orders typed `xsd:dateTime` by value; an unbound `?start` sorts first); the
+  outer query takes each selected activity's own statements and those of its generations and
+  invalidations, minus the relay plumbing, as `READ_ACTIVITIES` does. `READ_HISTORY` writes that
+  pattern itself: `_OF_ENTITY` (`outbox.py:66`), the fragment `READ_ACTIVITIES` uses, is not
+  changed. The terms are `v.HAS_GENERATION`, `v.HAS_INVALIDATION`, `v.ENTITY`, `v.RELAY_PLUMBING`
+  (`vocabulary.py:133`, `:134`, `:144`, `:163`) and the predicate of `started_at_time`
+  (`prov:startedAtTime`), filled by `fill`/`term`/`term_list`, never concatenated
+  (`rp-aggregate-store` "SPARQL is never built by concatenating input"). The outer query does not
+  keep the inner order, so the session returns the graphs unordered with the count the inner query
+  selected, and the caller orders them. `outbox.py` decodes nothing (the
+  `session-and-provenance-without-mapper` contract holds).
 - **Signature, fixed:** `Session.history(iri, *, limit, offset) -> tuple[dict[str, Graph], int]`
   (the graphs by activity IRI; the number the inner query selected).
-- **Route.** `GET {member}/history` on every served root class, gate `aggregate(READ)`, query
-  `limit` (default 50, 1 to 500) and `offset` (default 0); 200 `HistoryPage` (`items`: the
-  activities, each dumped as its own class; `limit`; `offset`; `next_offset`, absent on the last
-  page), 404 as B6's `_require_stored`. The
-  body `HistoryPage` is generated in `rp_api_entrypoints.yaml` beside B6's `ThreadPage`. Keys are
-  the slots' JSON names, which the generated context maps to PROV-O (`prov:startedAtTime`,
-  `prov:wasAssociatedWith`, `prov:Generation`).
+- **Library.** New `Collaboration.history(iri, *, limit=50, offset=0) -> History`: the READ check
+  `self._policy.decide(self._caller, self._access, iri, Action.READ)`, as `Discussion.thread`
+  makes it (`discussion.py:292`); `NotFound` when `iri` has no graph; `limit` 1 to 200 (B6's page
+  cap, `PAGE`, `persistence/services/list_request.py:38`, from `ListRequest.limit`
+  `maximum_value: 200`, `rp_persistence_services.yaml:347`) and `offset` ≥ 0 else `InvalidBody`
+  (422 to a library caller); each graph decoded as `most_specific(view, <the schema class
+  names whose IRI is among the activity's stored types and that descend from Activity>)`,
+  `Activity` itself when none; a graph the class refuses is skipped (as
+  `aggregate_activities._decode` skips, `aggregate_activities.py:43-52`) and, new here, logged at
+  `WARNING` on the collaboration logger with the activity IRI; each activity narrowed by `_about`
+  (`:55`); the list sorted by `(moment_of(started_at_time), id)`, the key of `:39` (`moment_of`,
+  `discussion.py:146`; `moment_of(None)` sorts first). It returns a `History`:
+  `history_activities` the sorted list, `history_next_offset` `offset + limit` when the inner
+  query selected `limit` activities, else `None`, so a page shortened by a skipped activity is not
+  mistaken for the last. `History` is a generated model in
+  `model/technical/collaboration/rp_collaboration_services.yaml` (P-0007), which gains the import
+  `rdf_persistence/model/rp_provenance` and two slots: `history_activities` (`range: Activity`,
+  `multivalued`, `inlined_as_list`, required) and `history_next_offset` (`range: integer`,
+  `minimum_value: 1`, optional). The names carry the `history_` prefix because
+  `rp_api_entrypoints.yaml`, which imports this module, already declares `next_offset` (`:856`).
+  Each item stays its own Python class: the list holds the decoded instances (`ApproveBook`,
+  `ShelveBooks`), and pydantic keeps a subclass instance given to a field of its base. The
+  history's graphs are records, not the aggregate's slots, so the caller's view (`get_graph`,
+  #930) does not apply.
+- **Where the library body lives** (depends on O-1). Under O-1 (a), the working assumption until
+  the owner answers: `aggregate_activities.py` (90 lines) **gains** a function
+  `aggregate_history(session, mapper, view, iri, *, limit, offset, log) -> History` that holds the
+  decoding, skipping, logging, narrowing, sorting and `history_next_offset`; `Collaboration.history` holds
+  the READ check, `NotFound`, the `limit` and `offset` checks and the call. Under (b) or (c): the
+  whole body is in `Collaboration.history`, and `aggregate_activities.py` is only imported
+  (`_decode`, `_about`). Either way the `collaboration-layers` contract (`.importlinter:296-305`)
+  holds: `collaboration` sits above `aggregate_activities`.
+- **Route.** `GET {member}/history` on every served root class, gate `aggregate(READ)`. The query
+  is parsed as the thread's is (`ThreadApi.thread`, `thread_routes.py:89`): `page_request(params,
+  HISTORY_REFUSAL)` (`api/services/paging.py`, re-exporting `list_request.py:105`), so `limit`
+  1 to 200, default 50, `offset` 0 to `MAX_OFFSET`, and a bad value, a filter or `sort` is
+  `BadQuery`, **400** (`api/entrypoints/problems.py:59`); `HISTORY_REFUSAL` reads "the history of
+  an aggregate is listed oldest first; only limit and offset are taken". Then, as
+  `ThreadApi.thread` does (`:90-91`): `async with self._kit.collaboration(checked) as
+  collaboration`, `self._documents._require_stored(collaboration.session, iri)` (404,
+  `document_api.py:186`), `collaboration.history(iri, limit=…, offset=…)`. 200 `HistoryPage`,
+  generated in `rp_api_entrypoints.yaml` beside `ThreadPage` (`:323`) from slots that module
+  already has: `items` (`range: Any`, multivalued, `rp_persistence_services.yaml:329-334`),
+  required; `limit`, `offset`, required; `next_offset` (`:856`), absent on the last page.
+- **How an item dumps as its own class.** `model_response` dumps the declared type
+  (`model.model_dump_json(exclude_none=True)`, `responses.py:38`), and pydantic 2 dumps a field
+  by its declared type, so a typed `items: list[Activity]` would drop `ShelveBooks`'s
+  `shelf_note`. The route therefore fills `items` with `[a.model_dump(mode="json",
+  exclude_none=True) for a in history.history_activities]`: each item is dumped by its own class
+  before it enters the `Any` list, as the listings' `items` are filled with plain values. No new
+  serialisation mechanism. TC-2.3-6 proves a subclass's own slot appears.
+- **Where the route lives.** The route and its `RouteDocs` are a new
+  `api/entrypoints/history_routes.py` (`add_history_routes`), as `thread_routes.py` holds the
+  comment route and its docs, since `aggregate_openapi.py` (295 lines) and `document_api.py`
+  (298) have no room under 300; `add_aggregate_routes` (`aggregate_routes.py`, beside `referrers`
+  at `:154`) mounts it. `.importlinter`: `history_routes` joins the `route-parts` layer of
+  `thread_routes` (`:564`) with an `ignore_imports` line `rdf_persistence.api.entrypoints.history_routes
+  -> rdf_persistence.api.entrypoints.document_api`, as `:570` has for `thread_routes` (the import
+  is under `TYPE_CHECKING`, as `thread_routes.py:41`); and it joins the `source_modules` of
+  `toolkit-route-modules` (`:611-619`): it imports no library service, it reaches
+  `Collaboration.history` through `kit.collaboration(checked)` and `page_request` through
+  `api/services/paging.py`. `HistoryPage` joins `TOOLKIT_BODIES` (`route_doc_constants.py:44`),
+  since every served class has the route. Keys are the slots' field names (`started_at_time`,
+  `was_associated_with`, `generations`), which the generated context maps to PROV-O
+  (`started_at_time` to `prov:startedAtTime`, `core/domain/generated/context.jsonld:405-407`).
+  Whether a consumer may decline the route: O-2.
+- **Sizes.** `session.py` is 680 lines and `collaboration.py` 367, each at its ceiling
+  (`tests/unit/tooling/test_module_size.py`); for `collaboration.py`, D-17 said a split is the
+  next change's when it grows again; `session.py`'s size is the open issue #914's. O-1.
+- **Moves to come.** `split-the-themes` stage 4b removes `aggregate_activities.py` (its reads and
+  `moment_of` go to `provenance/services/activity_reads.py`) and splits `collaboration.py` and
+  `discussion.py` into faces (its D-6, D-8). Whichever merges second rebases and imports the names
+  from where they then are (its D-14 treats this change as a wait only while it is in delivery).
 
-**At 0.2 (2026-12-07; stage 2 is in the pool, D-12).** `Session.activities` is at
-`session.py:280`; `READ_ACTIVITIES` is in `rdf_persistence/persistence/services/outbox.py:23`, so
-`READ_HISTORY` goes there. The `READ` check of a library verb is
-`self._policy.decide(self._caller, self._access, iri, Action.READ)`, as `Discussion.thread` makes
-it (`discussion.py:206`). A surface answer reads `get_graph` (the caller's view, #930); the
-history's activity graphs are records, not the aggregate's slots, so no protected slot is in them.
-Whoever takes stage 2 from the pool re-reads these lines first.
+Was (the full text is in git): `Session.activities` at `session.py:961` at the gate and `:280` at
+stage 1's task 0.2; the READ check first written as `self._rules.require`; the route first placed
+in "B6's route module for the member families"; `limit` 1 to 500 with 422 on the route;
+`History(items, next_offset)` without slot ranges.
 
 ### D-7
 
-**The extension check** (DEC-7 to DEC-9; stage 3). `RpAnnotation` (`rp_core.yaml`) gains
-`rp_extensible` ("the toolkit builds a declared extension of this class where it would the class")
-and `rp_extends` ("this class is the declared extension of the toolkit class named"). New
+**The extension check** (DEC-7 to DEC-9; stage 3). Paths and lines at `develop` `43228c953`.
+`RpAnnotation` (the enum at `rp_core.yaml:312`, generated `core/domain/generated/rp_core.py:48`)
+gains `rp_extensible` ("the toolkit builds a declared extension of this class where it would the
+class") and `rp_extends` ("this class is the declared extension of the toolkit class named"). New
 `rdf_persistence_generation/checks/extension.py`, `extension_problems(view) ->
-Iterator[CheckProblem]`, called from `hard_problems` (`checks/hard.py`) as
-`toolkit_filled_problems` is called (`hard.py:533`); each problem fails the run with one line naming the
-class and the rule (`extension <Class>: E<n> <reason>`):
+Iterator[CheckProblem]`, called in `_class_problems` (`checks/hard.py:539`) beside
+`toolkit_filled_problems` (`:545`); `hard_problems` (`:618`) reaches it through `_class_problems`
+(`:631`). `hard.py` is 678 lines, at its ceiling: the import and the call raise it by about two
+lines (O-1). `split-the-themes` task 3.3 edits `hard.py` too (its `AGGREGATE_ROOT` import moves to
+`schema`); task 3.2 here starts on that merged file (D-19). Each problem fails the run with one
+line naming the class and the rule (`extension <Class>: E<n> <reason>`):
 
 | Rule | Refused when |
 |---|---|
-| E1 | `rp_extends` names a class that is not in the toolkit's metamodel (`METAMODEL_DIR`) |
+| E1 | `rp_extends` names a class that is not in the toolkit's metamodel (`METAMODEL_DIR`, `rdf_persistence_generation/technical_checks.py:23`) |
 | E2 | the named class has no `rp_extensible: true` |
 | E3 | the extension's `is_a` is not the named class |
 | E4 | the extension's `class_uri`, expanded, differs from the named class's |
@@ -248,8 +310,9 @@ class and the rule (`extension <Class>: E<n> <reason>`):
 | E7 | two classes of the closure extend the same toolkit class |
 | E8 | a class that shares an extensible toolkit class's IRI and `is_a` it, without `rp_extends` (an undeclared extension the toolkit would not build) |
 
-**The project IRI check.** `checks/project_iris.py` refuses two classes on one IRI (`_is_clash`,
-`:94-97`, over every non-technical module of the closure, `:70-75`), so a valid extension would fail
+**The project IRI check.** `checks/project_iris.py` (126 lines) refuses two classes on one IRI
+(`_is_clash`, `:88-97`, over every non-technical module of the closure, `_own_schemas`, `:70-75`;
+`project_iri_problems`, `:100`), so a valid extension would fail
 there. `_is_clash` gains one exemption: an IRI whose class entries are exactly a toolkit class and
 its declared extension is no clash. `project_iri_problems` works out the pairs from its views
 (for each view, each class `c` with `extension_of(view, c) != c` and E1 to E4 holding, by the same
@@ -257,75 +320,139 @@ helpers `checks/extension.py` uses) and passes them to `_is_clash` as a new keyw
 `allowed_pairs`. Any third class on that IRI still clashes. `extension_of` is created in task 3.2,
 before its three readers.
 
+Was (the full text is in git): the call placed in `hard_problems` at `hard.py:533`; `_is_clash` at
+`:94-97`.
+
 ### D-8
 
 **The extension's shape** (stage 3). In `rdf_persistence_generation/extensions/shacl.py`, for a
 schema whose closure holds an extension, the toolkit class it extends gets no node shape in that
 schema's `shapes.ttl`; the extension's shape (closed, with the inherited and own properties,
 `sh:targetClass` the shared IRI) stands in its place, so one closed shape targets `oa:Annotation`.
-A schema without an extension produces byte-identical shapes (task 3.3's stage rule).
+A schema without an extension produces byte-identical shapes (task 3.3's stage rule). On
+`43228c953`, `extensions/shacl.py` is 157 lines; the closed rule is `_build_ignored_properties`
+(`:79-81`: closed unless mixin or abstract), and `as_graph` (`:142`) adds the form hints of
+`extensions/form_hints.py`; the extension's shape takes them as any class's shape does.
 
 ### D-9
 
-**The extension at run time** (stage 3).
+**The extension at run time** (stage 3, after `split-the-themes` stage 3, D-19). Paths and lines
+at `develop` `43228c953`.
 
-- `schema_structure.extension_of(view, name) -> str`: the name of the class with
-  `rp_extends: <name>` in the view, else `name`. It is a shared name (the generator's check and SHACL
-  step and the library read it), so it joins B10's `library_interface.READING` (DEC-12).
-- `specificity.most_specific`: when two candidate names share a class IRI and one is the declared
-  extension of the other, the extension is the leaf (today neither is, `specificity.py:55-57`). Any
-  reader that picks a class for an `oa:Annotation` node (the referrers, B6's routes) then gets the
-  extension.
-- `Discussion.__init__` resolves `self._comment = models[extension_of(view, "Comment")]` (the
-  generated class of the consumer's package through `GeneratedModels`, which `Collaboration`
-  already holds, `collaboration.py:52`; it is passed on). `_store` builds `self._comment(...)`,
-  `_decode` reads with it (`discussion.py:303`, `:320`). The IRI is still minted from `Comment`
-  (`mint_iri(self._view.get_class(COMMENT), …)`, `discussion.py:292`, unchanged), so extended
-  comments keep the `rp-comment` IRI type and path.
+- **`extension_of(view, name) -> str`**: the name of the class with `rp_extends: <name>` in the
+  view, else `name`. It is a shared name (the generator's check and SHACL step and the library read
+  it), so it lives in a `library_interface.READING` module (DEC-12). `split-the-themes` stage 3
+  (its D-4, task 3.3) splits `schema/services/schema_structure.py` (686 lines today) into
+  `schema_annotations.py`, `schema_slots.py`, `schema_roots.py`, `schema_families.py` and a face;
+  every part the generator imports joins `READING` (its D-13). `extension_of` goes into
+  `schema_families.py`, beside `family`, which `specificity.py:30` imports; task 3.2's builder
+  confirms the part's name on the merged `develop`.
+- **`specificity.most_specific`** (`:43`): when two candidate names share a class IRI and one is
+  the declared extension of the other, the extension is the leaf (today neither is, the docstring
+  at `:55-57`). Any reader that picks a class for an `oa:Annotation` node then gets the extension.
+  On `43228c953` it has 8 direct calls in 8 modules outside `specificity.py`:
+  `collaboration/services/aggregate_validators.py:273`, `persistence/services/part_class.py:48`,
+  `api/entrypoints/reach_queries.py:58`, `api/services/part_types.py:40`,
+  `api/services/part_settling.py:155`, `collaboration/services/reference_collections.py:77`,
+  `api/services/document_classes.py:129` (whose `_most_specific` is called at `:84` and `:107`),
+  `collaboration/services/referrer_naming.py:67`; and one inside, `specificity.py:80`
+  (`family_root`). That is task 3.4's fixed list for RISK-4. GitNexus at the stage 1 index rated it
+  **CRITICAL** (52 dependents, 14 flows: the document read, create and replace, framing, listings,
+  the relay): task 3.4's stage start re-runs the impact, and the change goes to the developer
+  before its brief.
+- **The class built and read.** `Discussion.__init__` takes `models` (`GeneratedModels`, which
+  `Collaboration.__init__` takes at `collaboration.py:57` and today passes to
+  `ReferenceCollections` only) and resolves `self._comment =
+  models.named(extension_of(view, COMMENT))` (`GeneratedModels.named`, `mapper.py:93`).
+  `Discussion._model` (`discussion.py:407-426`) builds `self._comment(...)`; `_decode`
+  (`:459-462`) reads with it through `decode_typed`, the call `judged` (`:298`) and `_referring`
+  (`:321`) go through. The IRI is still minted from `Comment` (`mint_iri(self._view.get_class(
+  COMMENT), …)`, `:418`, unchanged), so extended comments keep the `rp-comment` IRI type and path.
+- **The other places that build a `Comment`.** `ThreadApi.comment` (`thread_routes.py:101`)
+  rebuilds the answer when the audience hides it from its author (`:128-137`): it builds the
+  extension's class from the sent body, `fields` included. `Transitions` builds a transition's
+  comment as `Comment(...)` (`collaboration/services/transitions.py:220`): it stays `Comment` (a
+  transition takes no `fields`) and reads back as the extension with its own slots empty, as DEC-8
+  reads a comment stored before the extension (TC-3.4-8).
 - **Values in.** `comment(..., fields: Mapping[str, object] | None = None)`. With `fields` and no
   extension: `InvalidBody` "the schema declares no extension of Comment". A key that is not an own
   slot of the extension (a toolkit slot included): `InvalidBody` naming the key. The values are
   validated by building the extension model in the same call (`self._comment(id=..., ...,
   **fields)`); a Pydantic `ValidationError` becomes `InvalidBody` with its first error's location
-  and message. The mapping never travels beyond that call (PD-24; a leader's choice, D-11).
-- **Route.** B6's comment body gains `fields` (a JSON object); its OpenAPI operation describes
-  `fields` with a `$ref` to the extension's component when the schema has one, else no `fields`
-  property is documented and a sent one is refused as above. `GET {member}/comments` dumps each
-  comment as its own class (the extension's keys included).
+  and message. The mapping never travels beyond that call (PD-24; a leader's choice, D-11). #741
+  refuses a toolkit-filled value in a create or replace body and #785 a slot the node's class
+  lacks; neither reads `CommentRequest`, but E5 and the `fields` check agree with #785's rule when
+  an extension's slot reaches a JSON-LD body.
+- **Where the `fields` code lives** (depends on O-1). Under O-1 (a), the working assumption until
+  the owner answers: a new `collaboration/services/comment_fields.py` holds `comment_class(view,
+  models)` (the `models.named(extension_of(...))` lookup) and `with_fields(comment_class, fields,
+  **slots)` (the key checks, the build, the `ValidationError` to `InvalidBody`); `discussion.py`
+  calls it. Its place in the `.importlinter` `collaboration-layers` contract
+  (`.importlinter:296-305`): a new layer directly below the `discussion | reference_collections |
+  workflows | referrer_naming` layer and above `access.services.access` (it imports neither).
+  Under (b) or (c): the same code is private to `discussion.py`, and no module is added.
+- **Route.** `CommentRequest` (`rp_api_entrypoints.yaml:306`) gains `fields` (a JSON object);
+  `ThreadApi.comment` passes it; the OpenAPI operation (`comment_docs`, `thread_routes.py:60`)
+  describes `fields` with a `$ref` to the extension's component when the schema has one, else no
+  `fields` property is documented and a sent one is refused as above. `GET {member}/comments`
+  dumps each comment as its own class (the extension's keys included). `ThreadPage.comments`
+  ranges `Comment` (`rp_api_entrypoints.yaml:323-341`, a toolkit module that cannot name a
+  consumer's class), and `model_response` dumps the declared type (`responses.py:38`), so as it
+  stands `severity` would be dropped. The mechanism: `model_response` gains a keyword
+  `as_any: bool = False`, passed as `serialize_as_any=as_any` to `model_dump_json` (pydantic
+  2.14, `uv.lock`), and `ThreadApi.thread` and `ThreadApi.comment` call it with `as_any=True`,
+  so each comment dumps by its own class; every other caller is unchanged. (The history route
+  needs no such keyword: its `items` are `Any`, filled with dicts, D-6.) TC-3.5-2 proves
+  `severity` appears. `collaboration-for-clients`
+  stage 2 (not merged) adds a comment route by the target's IRI through the same `ThreadApi.comment`
+  and `CommentRequest` (its task 2.3): once merged, `fields` reaches it with no other code.
+  Whichever merges second rebases.
+- **Sizes.** `discussion.py` is 462 lines and `collaboration.py` 367, each at its ceiling, the
+  `discussion.py` split an open issue (D-17, D-18). O-1.
 
-**At 0.2 (2026-12-07; stage 3 is in the pool, D-12).** `Discussion._decode` reads with
-`decode_typed(self._mapper, Comment, v.ANNOTATION, iri, graph)` (`discussion.py:301-304`), the
-same call `_referring` and `judged` go through; `_store` builds `Comment(...)` at `:286` and mints
-at `:275`. The route module is `thread_routes.py`, whose rebuilt answer (`:124-132`) is a second
-place that builds `Comment` by name. #741 now refuses a toolkit-filled value in a create or replace
-body, and #785 a slot the node's class lacks; neither reads `CommentRequest`, but E5 and the
-`fields` check must agree with #785's rule when an extension's slot reaches a JSON-LD body.
-GitNexus at the stage 1 index rates `specificity.most_specific` **CRITICAL** (9 direct callers,
-52 dependents, 14 flows: the document read, create and replace, framing, listings, the relay):
-D-9's change to it goes to the developer before its brief. Whoever takes stage 3 from the pool
-re-reads these lines first.
+Was (the full text is in git): `extension_of` placed in `schema_structure.py`; `models[...]` by
+subscript; the build placed in `_store` (`discussion.py:303`, then `:286`); the mint at `:292`,
+then `:275`; "9 direct callers" of `most_specific`.
 
 ### D-10
 
-**The converter's report** (DEC-10; stage 3). `rdf_persistence_generation/model/rp_generation.yaml`
-gains `ReportKind` `toolkit-link-not-generated` (not in the failing set). In
-`uml/services/links/link_slots.py` `_end_usage` (`:118-121`), when the end's holder is a drawn
-toolkit class (`end.holder_id in ctx.classified.drawn_toolkit`, filled by
-`classes/classification.py:52-59`; a class left out by a stereotype or as the loaded graph is not
-one), the converter adds one report line `toolkit-link-not-generated <toolkit class>.<role> matches
-<slot>|none`, where `<toolkit class>` is the name `drawn_toolkit` holds (`Comment` for a drawn
-`oa:Annotation`), `<role>` is the end's name as `_end_name` gives it (`link_slots.py:119`, its
-local part for a prefixed role: `hasTarget` for `oa:hasTarget`), and `<slot>` is the name of
-`ctx.toolkit.slot_by_uri(iri)` (the lookup `toolkit_slots.split_toolkit` uses), `iri` being the
-prefixed role expanded with the model's prefixes, or `none` for an unprefixed role or no match;
-it returns `None` as today. Output files do not change; only
-the report gains lines.
+**The converter's report** (DEC-10; stage 3). Paths and lines at `develop` `43228c953`.
+`rdf_persistence_generation/model/rp_generation.yaml` gains `ReportKind` (`:2933`)
+`toolkit-link-not-generated` (not in the failing set). In `uml/services/links/link_slots.py`
+(210 lines), `_end_usage` (`:111`) reads the end's holder at `:119` and returns `None` at
+`:121-122` when it is not a generated element. Before that return, when the end's holder is a
+drawn toolkit class (`end.holder_id in ctx.classified.drawn_toolkit`, filled at
+`classes/classification.py:56`, in `_use_drawn_toolkit_class`, and at `:103`, a toolkit class
+found at a link's far end), the converter adds one report line `toolkit-link-not-generated
+<toolkit class>.<role> matches <slot>|none`:
+
+- `<toolkit class>` is the name `drawn_toolkit` holds (`Comment` for a drawn `oa:Annotation`).
+- `<role>` is read from `end.end_role` with `resolve_name(end.end_role, name_of(ctx,
+  end.holder_id), ctx.prefixes, ctx.metamodel_prefixes, PREFIXES_FILE)`
+  (`uml/models/naming.py:97`; `name_of` in `links/dependent_parts.py:15` reads the drawn class's
+  name from `ctx.classified.class_names`): its `UmlName.name`, the local part for a prefixed role
+  (`hasTarget` for `oa:hasTarget`). `_end_name` (`:95-99`) is not used: it returns `None` for a
+  holder that is not generated (`:96-97`), which a drawn toolkit class never is. `ctx.resolve`
+  (`uml/services/context.py:200`) is not used either: it records an unknown prefix as a problem,
+  and this report must not change the run's exit.
+- **An unknown prefix in the role** (`resolve_name` returns a `CheckProblem`): the problem is
+  dropped, `<role>` is the text after the prefix, and the line reads `matches none`. No problem is
+  recorded, so the exit is as before (TC-3.6-5).
+- `<slot>` is the name of `ctx.toolkit.slot_by_uri(iri)` (the lookup `toolkit_slots.split_toolkit`
+  uses), `iri` being the resolved name's `iri`, or `none` for an unprefixed role, an unknown
+  prefix or no match. An end with no role gives no line.
+
+`_end_usage` then returns `None` as today. Output files do not change; only the report gains
+lines.
+
+Was (the full text is in git): `_end_usage` at `:118-121`; the role "as `_end_name` gives it".
 
 ### D-11
 
 **Leader's choices** (made without the developer; each can be reversed at the gate):
 
-- the history route's path `history` and its page size 50, at most 500 (as B6's pages);
+- the history route's path `history` and its page size 50, at most 200, parsed by B6's
+  `page_request` (D-6; the gate's run 4, G-1, corrected "at most 500");
 - the extension values as a `fields` mapping validated at once (D-9), not a command subclass
   (two consumer classes per extension) and not a generated values model (a new generator output);
 - the anchor's slot names (D-1) and `rp:anchor`, `rp:anchoredProperty` in the toolkit namespace
@@ -400,9 +527,10 @@ refused naming `body_value`.
 | A mapper without `expand_iri` | D-5 | today's behaviour |
 | History: caller may not read | READ rule | 403 or 404 as the gate answers today |
 | History: aggregate absent or removed | `_require_stored` / `NotFound` | 404 |
-| History: `limit` 0 or 501, `offset` −1 | route query parse; `Collaboration.history` | 422 |
+| History route: `limit` 0 or 201, `offset` −1, a filter or `sort` | `page_request` (D-6) | 400 `BadQuery` |
+| History, library: `limit` 0 or 201, `offset` −1 | `Collaboration.history` | `InvalidBody` (422 where an HTTP surface maps it) |
 | History: an activity typed with a class the schema lacks | D-6 decode | read as its nearest schema class, else `Activity` |
-| History: an activity the class refuses | D-6 | skipped, `WARNING` logged; `next_offset` still set when the page was full |
+| History: an activity the class refuses (a generation missing its required `at_time`) | D-6 | skipped, `WARNING` logged; `history_next_offset` still set when the page was full |
 | Extension rules E1 to E8 broken | `checks/extension.py` | `rp-generate` fails naming the class and rule |
 | A valid extension in a project run | `project_iris._is_clash` exemption (D-7) | no clash; a third class on `oa:Annotation` still clashes |
 | A drawn class left out by a stereotype holds a link | D-10 (`drawn_toolkit` only) | no new report line, as today |
@@ -430,7 +558,7 @@ refused naming `body_value`.
   made the one rule; task 3.4 lists every caller of `most_specific` and of `get_class("Comment")`
   (`ast-grep`) and tests the referrers listing.
 - **RISK-5** An aggregate with a long history. Likelihood medium (every replace is an activity);
-  impact: memory and time per read. Mitigation: the query pages (D-6); a page is at most 500.
+  impact: memory and time per read. Mitigation: the query pages (D-6); a page is at most 200 (B6's `PAGE`).
 - **RISK-6** The history shows every reader who changed the aggregate. Likelihood certain; impact:
   low, the graph's `dcterms:creator` and `dcterms:contributor` and the transition history show it
   today. Accepted; a per-property restriction is `fine-grained-access`'s.
@@ -441,10 +569,47 @@ refused naming `body_value`.
   toolkit upgrade adds a slot to `Comment`. Likelihood low; impact: the extension's shape lags until
   the consumer regenerates. Mitigation: the extension's shape is generated from the induced slots,
   so `rp-generate` after the upgrade (which the stale manifest asks for) fixes it.
+- **RISK-9** `split-the-themes` moves the modules stages 2 and 3 edit: stage 3 the
+  `schema_structure.py` split, `hard.py`, `READING`; stage 4b `aggregate_activities.py`,
+  `discussion.py`, `collaboration.py` (D-6, D-9). Likelihood certain for stage
+  3 (D-19 orders it after); medium for stage 4b, whose order against this change is not fixed.
+  Impact: wrong paths in a brief. Mitigation: each stage's start re-reads the paths of its tasks
+  on the `develop` of the day, as task 0.2 did, and folds the drift into the decision's text.
 
 ## Open Questions
 
-None: Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, each (a) ([inputs/qa.md](inputs/qa.md)).
+Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, each (a) ([inputs/qa.md](inputs/qa.md)).
+Open since the re-read of 2026-12-09, for the owner (each a todo in `tasks.md` § Open issues):
+
+**O-1. Module size ceilings for stages 2 and 3.** Stage 2 adds to `session.py` (680, at its
+ceiling) and `collaboration.py` (367, at its ceiling); stage 3 adds to `discussion.py` (462, at its
+ceiling, its split an open issue), `collaboration.py` and `checks/hard.py` (678, at its ceiling).
+D-17 raised such ceilings with a reason and said a split is the next change's when
+`collaboration.py` grows again; `collaboration-for-clients` since raised it by 14 without a split.
+- (a) Raise each ceiling by the lines the stage adds, with its reason, as D-17 did; keep the
+  bodies out of the full modules where a neighbour has room (the history's decoding and sorting in
+  `aggregate_activities.py`, `Collaboration.history` a checked delegate, D-6; the `fields` check in
+  a new `collaboration/services/comment_fields.py`, D-9), so each face grows by its delegate only.
+  The PLAN's tasks are written under (a) as the working assumption, with the (b)/(c) variant beside
+  each; the owner still decides. The
+  splits stay with #914 (`session.py`), the open issue (`discussion.py`) and `split-the-themes`
+  stage 4b (`collaboration.py`, `discussion.py`).
+- (b) Split `collaboration.py` (and `discussion.py` before stage 3) inside this change first, as
+  D-17's sentence asks.
+- (c) Wait for `split-the-themes` stage 4b, which splits both, before stage 2.
+
+Recommended: (a). The splits are already planned elsewhere, by concern and with their own review;
+doing them here duplicates `split-the-themes` stage 4b's design and delays stage 2, whose additions
+are a few delegate lines.
+
+**O-2. May a consumer decline the history route?** Since B6 stage 5 a consumer can decline a
+route family (`declined_routes`, `route_assembly.py` `_FAMILY_SEGMENTS`); D-6 says nothing on it.
+- (a) Not declinable, as `GET {member}/referrers` is not: a read of what is stored, guarded by
+  `aggregate(READ)`, with no consumer-specific behaviour to replace.
+- (b) Declinable as a family `history`, as `comments` and `assignees` are.
+
+Recommended: (a). Nothing a consumer would serve differently, and (b) adds a family, its decline
+test and its docs for no named need; (b) can be added later without a break.
 
 ## Delivery decisions
 
@@ -456,6 +621,7 @@ pool"). Stage 1 is the only stage delivered now; the EPIC stays open after its m
 (the history, D-6) and stage 3 (the declared extension, D-7 to D-10) unbuilt, their tasks, specs
 and decisions kept as they are, each with the 0.2 notes above for whoever takes it up. The
 appetite of what is built now is stage 1 of a MEDIUM EPIC; the review set stays MEDIUM's.
+(Superseded for stages 2 and 3 by [D-19](#d-19), 2026-12-09.)
 
 ### D-13
 
@@ -606,3 +772,28 @@ and `discussion.py` is split later (the open issue); a full check of `howto/stor
 is a follow-up outside this stage (an open issue). The next release carries an upgrade note for
 RISK-2 and RISK-3 in `reference/upgrade-notes.adoc` (the owner: "fine", to the lead's
 recommendation), with the SPARQL `UPDATE` that rewrites values stored as `<ex:a>`.
+
+### D-19
+
+**Stages 2 and 3 back from the deferred pool, and their order** (the owner, 2026-12-09, relayed
+by the lead in the re-check brief of that day; not the owner's words verbatim). D-12 stands as the
+record of 2026-12-06; for stages 2 and 3 this decision supersedes it.
+
+- **Stage 2** (the history, D-6) is back on the owner's priority. Every wait it had is merged
+  (`tasks.md` § 2, "Waits").
+- **Stage 3** (the declared extension, D-7 to D-10) is back on the owner's priority and runs
+  **after `split-the-themes` stage 3**, which itself starts only once the refactor issues #914,
+  #920, #921, #922, #923 and #924 are closed by their PRs (all six issues open on 2026-12-09, no PR
+  yet). Of the modules `split-the-themes` stage 3 moves (its D-4, tasks 3.3, 3.4),
+  stage 3 here touches `schema/services/schema_structure.py` (split into `schema_annotations.py`,
+  `schema_slots.py`, `schema_roots.py`, `schema_families.py` and a face; `extension_of` goes into
+  `schema_families.py`, D-9), `rdf_persistence_generation/checks/hard.py` (its
+  `AGGREGATE_ROOT` import), `rdf_persistence_generation/library_interface.py` (`READING` gains
+  the parts) and `specificity.py`'s import of `family`. It moves no LinkML schema file: the YAML
+  files stage 3 edits (`rp_core.yaml`, `rp_discussion.yaml`, `rp_api_entrypoints.yaml`,
+  `rp_generation.yaml`) stay where they are. Stage 3 does not touch `iris.py`, `schema.py`,
+  `vocabulary.py`, `sparql.py` or `access.py`, which that stage also splits; stage 2's
+  `READ_HISTORY` uses `fill`, `term` and `term_list`, which stay on the `sparql.py` face.
+- The stages keep their order: stage 2, then stage 3. Neither waits for the other in code (they
+  share `collaboration.py` and `rp_api_entrypoints.yaml`, so the second rebases).
+- The appetite and the review set stay MEDIUM's (D-12).

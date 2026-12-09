@@ -34,8 +34,9 @@ the bet HUGE is a separate EPIC (DEC-6).
 ## Why
 
 The size guard of `module-size-and-layers` stops 39 modules from growing. It does not make them
-smaller. Twenty-two of them are in the themes this change covers: `tenancy.py` is the second-largest
-module of the library (1,047 lines, 20 constructor parameters, five concerns), and
+smaller. Twenty-two of them are in the themes this change covers: `tenancy.py` is the largest
+module of the library (1,047 lines when shaped, 1,058 on 2026-12-09; 20 constructor parameters,
+five concerns), and
 `aggregate_validators.py` repeats one registry three times. Each module mixes concerns that change
 for different reasons, so a reviewer reads several hundred lines to check one rule. The review
 also found that activity ids are minted in three places and that provenance has three homes. Until
@@ -54,7 +55,7 @@ open.
    |---|---|---|---|
    | 1 testkit | `fakes`, and `run_queue`, `selection_data`, `changed_tests` at their new home | move | B4; B14 stage 3 (the test-control distribution) |
    | 2 tenancy and migrations | `tenancy`, `tenant_dump`, `migration_runner`, `migrations` | move; then the `Tenancy` bundle | B4; B14 stage 1 (`tenant_dump`, `restore`); B5 stage 2 (`tenancy`); B6 (the kit's `Tenancy` call) |
-   | 3 iris, schema, core, access | `iris`, `schema_structure`, `schema`, `vocabulary`, `sparql`, `access` | move (with `make generate`) | B4; B10 (`schema_structure`, the manifest's reading list); B5 (`access`) |
+   | 3 iris, schema, core, access | `iris`, `schema_structure`, `schema`, `vocabulary`, `sparql`, `access` | move (with `make generate`) | B4; B10 (`schema_structure`, the manifest's reading list); B5 (`access`); the refactors #914, #920 to #924 (owner, 2026-12-09) |
    | 4a commit-side rules | `aggregate_validators`, `write_guards`, `reference_collections` | move; then the keyed registry | B4; B5; B6 stages 2–3 (`kit.py`, `router.py`, `openapi.py`); B14 stage 2 (`aggregates.py`) |
    | 4b collaboration and bus | `workflows`, `assignments`, `discussion`, `collaboration`, `messagebus` | move; then the provenance and ids home | B4; B5; B6 stage 3 (`sse.py`); B10 (`iris/domain/layout.py` becomes a manifest input) |
 
@@ -147,7 +148,7 @@ The design, the module maps and the stage briefs are in [`design.md`](design.md)
   for these two faces only. Rejected: shrinking the tools' public surface (breaks their users).
 - **DEC-17 `Tenancy` exposes its access records if its face cannot fit** (Q-19, the gate's
   round). If the `Tenancy` face measures over 300 after the move, the bundle PR makes its access
-  records one public part, `tenancy.records`, and drops the eleven delegates (**BREAKING**, in the
+  records one public part, `tenancy.records`, and drops the eight public delegates (**BREAKING**, in the
   same `feat!`); until then the face keeps a ceiling at its measured size. Rejected: `Tenancy`
   staying listed (against DEC-7).
 

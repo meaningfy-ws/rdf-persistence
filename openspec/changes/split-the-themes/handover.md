@@ -37,6 +37,9 @@ DD-1 to DD-3 (design.md, Delivery decisions). What binds later stages:
 
 ## Next
 
-Stages 2 to 4b wait for B5, B6, B10 and B14 stage 2 (the solution outline's table and each
-stage's "Waits"). A stage starts from this note: confirm its waits merged, ask the coordinator
-(rdf-persistence-6c) for the reindex slot, `make reindex`, re-read its D row (D-14), then brief.
+Re-checked on `43228c953` (2026-12-09): B4, B5, B6 and B10 have merged; stage 4a waits for B14
+stage 2 (delivered on its branch, no PR yet); stage 3 waits for the refactors #914, #920 to #924 (owner, 2026-12-09); the
+`access.py` and `discussion.py` rows are re-drawn at their stage's start (tasks.md § Open issues).
+A stage starts from this note: confirm its waits merged, ask the coordinator
+(rdf-persistence-6c) for the reindex slot, `make reindex-graph`, re-read its D row (D-14), then
+brief.

@@ -1,4 +1,4 @@
-> Derives from: EPIC `model-extension` (proposal.md), backlog B12 of the toolkit critical review. Decisions: DEC-1 to DEC-12 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-11 ([design.md#decisions](design.md#decisions)). Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, 2026-12-05, each (a) (inputs/qa.md). Clarity gate: evidence/clarity-gate.md.
+> Derives from: EPIC `model-extension` (proposal.md), backlog B12 of the toolkit critical review. Decisions: DEC-1 to DEC-12 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-11 ([design.md#decisions](design.md#decisions)) and D-12 to D-19 ([design.md#delivery-decisions](design.md#delivery-decisions)). Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, 2026-12-05, each (a) (inputs/qa.md). Clarity gate: evidence/clarity-gate.md.
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names;
 narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`; task gate
@@ -7,15 +7,24 @@ narrow checks `uv run pytest <file>` (the edited test file only) and `make lint`
 `make test`, `make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for
 a long command through its completion notice, never `tail --pid`, `tail -f … | grep -m1` or a
 `timeout` around a wait; only the lead runs `make generate` or `uv sync` in a shared worktree.
-Three stages, one PR each (MEDIUM); review set for MEDIUM per `epic-delivery`. Stages 2 and 3 are
-in the deferred pool ([D-12](design.md#d-12)): only stage 1 is delivered now, and the EPIC stays open.
+Three stages, one PR each (MEDIUM); review set for MEDIUM per `epic-delivery`. Stage 1 is
+delivered (#972). Stages 2 and 3 went to the deferred pool on 2026-12-06 ([D-12](design.md#d-12))
+and are back on the owner's priority since 2026-12-09 ([D-19](design.md#d-19)): stage 2 now,
+stage 3 after `split-the-themes` stage 3. Their paths were re-read on `develop` `43228c953`
+(D-6 to D-10 give those paths and lines).
 
-**`make generate` guard.** Tasks 1.1, 1.3, 1.4, 2.2, 2.3, 3.1 to 3.6 edit a LinkML schema or a file
-listed under `inputs` of an `rp-manifest.json` (the generator package; after B10, the modules of
-`library_interface.READING`, which `schema_structure.py` is): such a task stops every pytest session
+**`make generate` guard.** Tasks 1.1, 1.3, 1.4, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4 (the toy's
+`ReviewComment`), 3.5 and 3.6 edit a
+LinkML schema or a file listed under `inputs` of an `rp-manifest.json` (the generator package; the
+modules of `library_interface.READING`, which `schema_structure.py` is today and the
+`schema_*` parts are after `split-the-themes` stage 3): such a task stops every pytest session
 until `make generate` runs; its builder works in its own worktree and runs `make generate` there
 after each edit, and the regenerated files go into its commit. Those tasks run one after the other
-within a stage, never two at once. Tasks 1.2, 1.5, 2.1 edit no input.
+within a stage, never two at once. Tasks 1.2, 1.5 and 2.1 edit no input.
+
+**Module sizes.** `session.py` (680), `collaboration.py` (367), `discussion.py` (462) and
+`checks/hard.py` (678) are at their ceilings in `tests/unit/tooling/test_module_size.py`; a task
+that adds lines to one follows the owner's answer to [O-1](design.md#open-questions).
 
 **Stage rule (no drift).** Every existing test stays green with its assertions unchanged, except
 the rows of "Tests moved or rewritten". A schema without an anchor, an extension or a mapping
@@ -36,6 +45,7 @@ scenarios, business language): `tests/feature/anchored_comments.feature` (1.2),
 |---|---|---|---|
 | a mapper test asserting a compact IRI is stored as given, if one exists (task 1.5 finds it with `grep -n "ex:" tests/unit/persistence/test_mapper*.py`) | built with a mapper without `expand_iri`, assertion unchanged | unit | a bare mapper keeps today's behaviour |
 | `tests/generator/unit/test_ext_asciidoc.py` cases whose expected page is a whole-text snapshot of a class with mappings (`Principal`) | expected text gains the mappings row (1.4) | generator | the reference page of a class |
+| the toy's generated goldens and the reviewed shape snapshot, once the toy declares `ReviewComment` (3.4) | regenerated (`make generate`, `make refresh-snapshot`), the diff read against D-8 and D-9: one new class and its shape in place of `Comment`'s | generator, unit | the toy's outputs; no test on `43228c953` asserts a toy comment is exactly `Comment` (`grep "is Comment"`, `"== Comment("` in `tests/`: none) |
 
 No test is removed.
 
@@ -180,15 +190,28 @@ gate; it follows 1.2 (`discussion.py`) and 1.5 (`unit_of_work.py`).
 
 ## 2. Stage 2: the history
 
-**In the deferred pool** ([D-12](design.md#d-12), the owner 2026-12-06): not built now; read the
-"At 0.2" note of [D-6](design.md#d-6) first when it is taken up.
+**Back from the deferred pool** ([D-19](design.md#d-19), the owner 2026-12-09; it was deferred
+by [D-12](design.md#d-12) on 2026-12-06). [D-6](design.md#d-6) gives the paths and lines on
+`develop` `43228c953`.
+
+**Waits:** B4 met (#826, #837, #844, #849); B5 met (#838, #845, #883, #886); B6 stage 4 met
+(#936) and stage 5 met (#943); B10 stage 1 met (#839); `fine-grained-access` stage 1 met (#930,
+`get_graph` and `stored_graph`); stage 1 of this change met (#972). None open. Rebases, not waits:
+`collaboration-for-clients` stage 2 and `split-the-themes` stage 4b edit `collaboration.py`
+(and 4b moves `aggregate_activities.py`), whichever merges second rebases (D-6, RISK-9); the
+open issue #914 reworks the session modules. The owner's answer to O-1 before the stage's first
+brief (2.1); to O-2 before task 2.3's brief (it changes 2.3 only). Until O-1 is answered, tasks
+2.1 to 2.4 read as under O-1 (a), the working assumption, not a decision.
 
 Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.1 `Session.history` ([D-6](design.md#d-6)). Layer: services (persistence). Files: the
-  module of `Session.activities` and of `READ_ACTIVITIES` (after B4). Tests:
-  `tests/unit/persistence/test_session_activity_adversarial.py` (unit; the in-memory store),
-  `tests/integration/` case on the containers' store (integration). Test first: TC-2.1-1 red.
+- [ ] 2.1 `Session.history` ([D-6](design.md#d-6)). Layer: services (persistence). Files:
+  `rdf_persistence/persistence/services/outbox.py` (`READ_HISTORY` beside `READ_ACTIVITIES`
+  `:23`, `Outbox.history` beside `Outbox.activities` `:97`), `session.py` (`Session.history`, a
+  delegate beside `Session.activities` `:308`; its ceiling per O-1). Tests:
+  `tests/unit/persistence/test_session_activity_adversarial.py` (unit; the in-memory store), new
+  `tests/integration/store/test_history.py` (integration: TC-2.1-1, -2 and -4 on the containers'
+  store, with the `session` fixture of `tests/integration/store/`). Test first: TC-2.1-1 red.
   Accept: table green; `make test-containers` at stage close (lead).
 
   | ID | Input | Expected |
@@ -201,52 +224,87 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.1-6 | an IRI with a `>` in it | refused by `term` before any query (as today) |
 
 - [ ] 2.2 `Collaboration.history` ([D-6](design.md#d-6)), after 2.1. Layer: services
-  (collaboration). Files: `collaboration.py`, `aggregate_activities.py` (`_about` shared),
-  `rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml` (`History`; own
-  worktree, `make generate`). Tests:
-  new `tests/unit/collaboration/test_collaboration_history.py` (unit). Test first: TC-2.2-1 red.
-  Accept: table green.
+  (collaboration). Files: `rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml`
+  (imports `rdf_persistence/model/rp_provenance`; `History` with `history_activities` and
+  `history_next_offset`, D-6; own worktree, `make generate`), and, by O-1's answer (D-6, "Where the library body
+  lives"):
+  - if (a), the working assumption: `aggregate_activities.py` **gains** `aggregate_history(...)`
+    (decoding, skip and `WARNING`, `_about`, the sort of `:39`, `history_next_offset`; about 40 lines, 90 →
+    about 130, under 300); `collaboration.py` gains `Collaboration.history`, the checks and the
+    call (its ceiling raised by those lines, with the reason). No new module, no contract edit.
+  - if (b) or (c): `collaboration.py` holds the whole body; `aggregate_activities.py` is only
+    imported (`_decode` `:43`, `_about` `:55`).
+
+  Tests: new `tests/unit/collaboration/test_collaboration_history.py` (unit; the table through
+  `Collaboration.history` either way). Test first: TC-2.2-1 red. Accept: table green;
+  `make check-architecture` green.
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-2.2-1 | TC-2.1-1, a reader | `items` `[Add, Replace, Replace]`, oldest first, `was_associated_with` set; `next_offset` `None` |
-  | TC-2.2-1b | five activities, `limit=2, offset=0`; then one of the first two refused by its class | `next_offset` 2; the page holds one item and `next_offset` is still 2 |
-  | TC-2.2-2 | an `ApproveBook` transition of the toy | read as `ApproveBook` |
+  | TC-2.2-1 | TC-2.1-1, a reader | `history_activities` `[Add, Replace, Replace]`, oldest first, `was_associated_with` set; `history_next_offset` `None` |
+  | TC-2.2-1b | five activities, `limit=2, offset=0`; then one of the first two refused by its class | `history_next_offset` 2; the page holds one item and `history_next_offset` is still 2 |
+  | TC-2.2-2 | an `ApproveBook` transition of the toy; a `ShelveBooks` command of the toy that relabels `b1` with a `shelf_note` | read as `ApproveBook`; read as `ShelveBooks` with its `shelf_note` (a slot `Activity` lacks, `books_activities.yaml:25-30`) |
   | TC-2.2-3 | TC-2.1-3 | the activity holds only `b1`'s generation |
   | TC-2.2-4 | a caller without read on `b1` | the READ refusal as today's verbs raise it |
   | TC-2.2-5 | an IRI with no graph | `NotFound` |
-  | TC-2.2-6 | `limit=0`; `limit=501`; `offset=-1` | `InvalidBody` |
-  | TC-2.2-7 | an activity graph missing its required `started_at_time` | skipped; one `WARNING` naming it |
+  | TC-2.2-6 | `limit=0`; `limit=201`; `offset=-1` | `InvalidBody` |
+  | TC-2.2-7 | an activity graph whose generation of `b1` lacks its required `at_time` (`rp_provenance.yaml:50-59`) | skipped; one `WARNING` naming the activity |
   | TC-2.2-8 | an activity typed with a class the schema lacks, and `prov:Activity` | read as `Activity` |
 
-- [ ] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 and B6 stage 4. Layer: entrypoints,
-  model (technical). Files: `rp_api_entrypoints.yaml` (`HistoryPage`), B6's route module for the
-  member families. Own worktree, `make generate`. Tests: the route test beside B6's comments test
-  (unit); `tests/feature/aggregate_history.feature` with its test module (feature). Test first:
-  TC-2.3-1 red. Accept: table green; the OpenAPI operation names `HistoryPage` and its refusals.
+- [ ] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 (B6 stage 4 met, #936). Layer:
+  entrypoints, model (technical). Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
+  (`HistoryPage` beside `ThreadPage` `:323`); new `rdf_persistence/api/entrypoints/history_routes.py`
+  (`add_history_routes` and its `RouteDocs`, D-6); `aggregate_routes.py`
+  (`add_aggregate_routes` mounts it beside `referrers` `:154`); `route_doc_constants.py`
+  (`TOOLKIT_BODIES` `:44` gains `HistoryPage`); `.importlinter` (D-6): `route-parts` gains
+  `history_routes` in the layer of `thread_routes` (`:564`) and the `ignore_imports` line
+  `rdf_persistence.api.entrypoints.history_routes -> rdf_persistence.api.entrypoints.document_api`
+  (as `:570`), and `toolkit-route-modules` (`:611-619`) gains it in `source_modules`. Own worktree,
+  `make generate`. Tests: new
+  `tests/unit/api/test_history_routes.py` beside `test_thread_routes.py` (unit);
+  `tests/feature/aggregate_history.feature` with its test module (feature). Test first:
+  TC-2.3-1 red. Accept: table green; the OpenAPI operation names `HistoryPage` and its refusals;
+  `make check-architecture` green.
 
   | ID | Input | Expected |
   |---|---|---|
   | TC-2.3-1 | `GET …/b1/history` | 200, `items` oldest first, `limit` 50, `offset` 0, no `next_offset` |
-  | TC-2.3-2 | `GET …/b1/history?limit=501` | 422 |
+  | TC-2.3-2 | `GET …/b1/history?limit=201`; `?sort=id` | 400 `BadQuery` each (`page_request`, as the thread route) |
   | TC-2.3-3 | `GET …/gone/history` | 404 |
   | TC-2.3-4 | a caller the gate refuses `READ` | the gate's status as for `GET {member}` |
-  | TC-2.3-5 | an item's keys through the generated context | `startedAtTime` expands to `prov:startedAtTime` |
+  | TC-2.3-5 | an item's `started_at_time` key through the generated context | expands to `prov:startedAtTime` |
+  | TC-2.3-6 | `b1` relabelled by a `ShelveBooks` command with a `shelf_note` (TC-2.2-2); `GET …/b1/history` | that item carries `shelf_note` (dumped by its own class, D-6) |
 
-- [ ] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files: `user-manual/collaboration.adoc` (history), the API reference page.
-  Check: `make check-docs`. Accept: green.
+- [ ] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files (there is no `user-manual/` folder, D-15):
+  `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc` (a section on the history, the
+  route and `Collaboration.history`), `reference/http-api.adoc` (the route and `HistoryPage`), each
+  with its `:page-checked:` moved; `CHANGELOG.md`; no page added, so `questions.adoc` unchanged.
+  Check: `make check-docs` (checker). Accept: green; no consumer term.
 
 ## 3. Stage 3: a declared extension of a toolkit class
 
-**In the deferred pool** ([D-12](design.md#d-12), the owner 2026-12-06): not built now; read the
-"At 0.2" note of [D-9](design.md#d-9) first when it is taken up. At the gate: the developer chose
-Q-23 (a) over deferring, knowing no target link needs it today. Wave A: 3.1. Wave B: 3.2. Wave C: 3.3.
-Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
+**Back from the deferred pool** ([D-19](design.md#d-19), the owner 2026-12-09; it was deferred
+by [D-12](design.md#d-12) on 2026-12-06). [D-7](design.md#d-7) to [D-10](design.md#d-10) give
+the paths and lines on `develop` `43228c953`. At the gate: the developer chose Q-23 (a) over
+deferring, knowing no target link needs it today.
+
+**Waits:** `split-the-themes` stage 3 merged (not yet: it splits `schema_structure.py`, where
+`extension_of` goes, and edits `checks/hard.py` and `READING`, D-19); before that stage, the
+refactor issues #914, #920, #921, #922, #923, #924 closed by their PRs (all six issues open on
+2026-12-09, no PR yet), the owner's order; stage 2 of this change merged (not yet; the stage
+order, D-19). Met: B6 stage 4 (#936, the
+comment body), B10 stage 1 (#839, `READING`), `class-hierarchy-parts` (archived 2026-12-04,
+`most_specific`), stage 1 of this change (#972). Rebases, not waits: `collaboration-for-clients`
+stage 2 (`thread_routes.py`, `CommentRequest`, `discussion.py`) and `split-the-themes` stage 4b
+(`discussion.py`, `collaboration.py`), whichever merges second (D-9, RISK-9). Before the briefs:
+the owner's answer to O-1; the `most_specific` impact to the developer (D-9).
+
+Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
 - [ ] 3.1 The tags ([D-7](design.md#d-7), DEC-9). Layer: model. Files: `rp_core.yaml`
   (`RpAnnotation` `rp_extensible`, `rp_extends`), `rp_discussion.yaml` (`Comment`
-  `rp_extensible: true`). Own worktree, `make generate`. Tests: the existing `RpAnnotation` test of
-  `rp-metamodel` (unit). Test first: TC-3.1-1 red. Accept: green.
+  `rp_extensible: true`). Own worktree, `make generate`. Tests: the existing `RpAnnotation` test,
+  `tests/unit/core/test_annotations.py` (unit). Test first: TC-3.1-1 red. Accept: green.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -254,13 +312,15 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   | TC-3.1-2 | the metamodel's classes with `rp_extensible` | exactly `Comment` |
 
 - [ ] 3.2 The extension check ([D-7](design.md#d-7)), after 3.1. Layer: generator. Files: new
-  `rdf_persistence_generation/checks/extension.py`, `checks/hard.py`, `checks/project_iris.py`
-  (`_is_clash` exemption), `rdf_persistence/schema/services/schema_structure.py` (new
-  `extension_of`, created here because this check, the SHACL step of 3.3 and the library of 3.4 all
-  read it; its case TC-3.4-1 is written and made green in this task). Own worktree,
-  `make generate`. Tests: new `tests/generator/unit/test_check_extension.py` (generator), small
-  schemas in `tmp_path`. Test first: TC-3.2-1 red. Accept: table green; the toy and every example
-  pass.
+  `rdf_persistence_generation/checks/extension.py`, `checks/hard.py` (the call beside
+  `toolkit_filled_problems` in `_class_problems`; its ceiling per O-1), `checks/project_iris.py`
+  (`_is_clash` exemption), `rdf_persistence/schema/services/schema_families.py` (the
+  `split-the-themes` stage 3 part beside `family`, D-9; new `extension_of`,
+  created here because this check, the SHACL step of 3.3 and the library of 3.4 all read it; its
+  case TC-3.4-1 is written and made green in this task). Own worktree, `make generate`. Tests: new
+  `tests/generator/unit/test_check_extension.py` (generator), small schemas in `tmp_path`. Test
+  first: TC-3.2-1 red. Accept: table green; the toy and every example pass;
+  `test_library_interface` green.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -279,7 +339,7 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 - [ ] 3.3 The extension's shape ([D-8](design.md#d-8)), after 3.2. Layer: generator. Files:
   `rdf_persistence_generation/extensions/shacl.py`. Own worktree, `make generate`. Tests:
   `tests/generator/unit/test_ext_shacl.py` (generator). Test first: TC-3.3-1 red. Accept: table
-  green; the toy's shapes byte-identical (no extension there until 3.7).
+  green; the toy's shapes byte-identical (no extension there until 3.4).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -288,14 +348,32 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   | TC-3.3-3 | a schema without an extension | today's shapes, byte-identical |
 
 - [ ] 3.4 The extension at run time ([D-9](design.md#d-9)), after 3.3. Layer: schema services,
-  services. Files: `rdf_persistence_generation/library_interface.py`
-  (`READING` unchanged if it lists the module; else the name), `schema/services/specificity.py`,
-  `discussion.py`, `collaboration.py` (pass `models`; `comment(..., fields=)`). Own worktree,
-  `make generate` (`schema_structure.py` is an input). Before editing: `ast-grep` every caller of
-  `most_specific` and of `get_class(COMMENT)` / `Comment` in `rdf_persistence/`, listed in the
-  report (RISK-4). Tests: new `tests/unit/collaboration/test_comment_extension.py` (unit), a case in
-  the specificity tests and in `test_collaboration_referrers.py` (unit). Test first: TC-3.4-1 red.
-  Accept: table green.
+  services, test fixture. Files: `schema/services/specificity.py` (`most_specific` `:43`);
+  `collaboration/services/discussion.py` (`__init__` takes `models`; `_model` builds the extension;
+  `_decode` reads with it; `comment(..., fields=)`); `collaboration.py` (passes `models` to
+  `Discussion`; `comment(..., fields=)`); both at their ceilings, per O-1; the toy schema
+  `tests/fixtures/library/library.yaml` gains worked example 3's `ReviewComment` (`rp_extends:
+  Comment`, optional `severity`), which TC-3.4-3 to -8 and 3.5's feature test read (own worktree,
+  `make generate`, the "Tests moved or rewritten" row of the toy's goldens). By O-1's answer (D-9,
+  "Where the `fields` code lives"):
+  - if (a), the working assumption: new `collaboration/services/comment_fields.py`
+    (`comment_class`, `with_fields`); `.importlinter` `collaboration-layers` gains it as a layer
+    directly below `discussion | reference_collections | workflows | referrer_naming` and above
+    `access.services.access`; its test file new `tests/unit/collaboration/test_comment_fields.py`
+    (TC-3.4-5, -6); `discussion.py` grows by the calls only.
+  - if (b) or (c): the same code private to `discussion.py`; TC-3.4-5, -6 in
+    `test_comment_extension.py`; no contract edit.
+
+  Before editing: `ast-grep` every call of `most_specific` and compare with D-9's fixed list (8
+  direct calls in 8 modules outside `specificity.py`, and `specificity.py:80`; `document_classes.
+  _most_specific` fans out at `:84`, `:107`), and every `get_class(COMMENT)` / `Comment(` in
+  `rdf_persistence/` (`discussion.py`, `thread_routes.py:128`, `transitions.py:220`,
+  `route_assembly.py:197`, `openapi_components.py:92` on `43228c953`); a call not in the list goes
+  in the report (RISK-4). Tests (unit): TC-3.4-1 to -4, -7 and -8 in a new
+  `tests/unit/collaboration/test_comment_extension.py`; TC-3.4-5 and -6 where the O-1 branch above
+  says (`test_comment_fields.py` under (a), `test_comment_extension.py` under (b) or (c)); TC-3.4-2
+  also in `tests/unit/schema/test_specificity.py`; TC-3.4-7 also in
+  `tests/unit/collaboration/test_collaboration_referrers.py`. Test first: TC-3.4-1 red. Accept: table green; `make check-architecture` green.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -306,23 +384,33 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   | TC-3.4-5 | `fields={"body_value": "y"}`; `{"nope": 1}`; `{"severity": "bogus"}` | `InvalidBody` naming the key, the key, the value's location |
   | TC-3.4-6 | `fields={...}` on a schema without an extension | `InvalidBody` "the schema declares no extension of Comment" |
   | TC-3.4-7 | the referrers of `b1` holding an extended comment | one row, named `ReviewComment` |
+  | TC-3.4-8 | the toy with `ReviewComment`: a transition of `b1` posted with a comment (`transitions.py:220` builds `Comment`) | `thread(b1)` returns it as a `ReviewComment`, `severity` `None` (D-9) |
 
 - [ ] 3.5 The comment route carries `fields` ([D-9](design.md#d-9)), after 3.4. Layer:
-  entrypoints, model (technical). Files: `rp_api_entrypoints.yaml` (B6's comment body `fields`),
-  B6's comments route and its OpenAPI operation. Own worktree, `make generate`. Tests: B6's
-  comments route test (unit); `tests/feature/comment_extension.feature` with its test module
-  (feature). Test first: TC-3.5-1 red. Accept: table green.
+  entrypoints, model (technical). Files: `rp_api_entrypoints.yaml` (`CommentRequest` `:306` gains
+  `fields`), `api/entrypoints/thread_routes.py` (`ThreadApi.comment` `:101` passes `fields=`; the
+  rebuilt answer `:128-137`; `comment_docs` `:60`, the OpenAPI operation; `ThreadApi.thread` and
+  `ThreadApi.comment` answer with `model_response(..., as_any=True)`),
+  `api/entrypoints/responses.py` (`model_response` gains `as_any: bool = False`, passed as
+  `serialize_as_any`, D-9). Own worktree,
+  `make generate`. Tests: `tests/unit/api/test_thread_routes.py` (unit);
+  `tests/feature/comment_extension.feature` with its test module (feature), on the toy service with
+  3.4's `ReviewComment`; TC-3.5-3's "without" half on a `tmp_path` schema. Test first: TC-3.5-1
+  red. Accept: table green; if `collaboration-for-clients` task 2.3 is merged, TC-3.5-1 also
+  posts through its comment route by the target's IRI (same `ThreadApi.comment`, D-9).
 
   | ID | Input | Expected |
   |---|---|---|
   | TC-3.5-1 | worked example 3's `POST` | 201 with `severity` |
-  | TC-3.5-2 | `GET …/comments` | items carry `severity` |
+  | TC-3.5-2 | a comment posted with `fields={"severity": "major"}`; `GET …/comments` | its item carries `severity` (the page dumped with `as_any=True`, D-9); a comment without it has no `severity` key |
   | TC-3.5-3 | the OpenAPI of a schema with the extension; without | `fields` refers to the extension's component; no `fields` documented |
   | TC-3.5-4 | `fields` with a toolkit key | 422 naming it |
 
 - [ ] 3.6 The converter reports a toolkit link ([D-10](design.md#d-10), DEC-10). Layer: generator
-  (UML). Files: `rdf_persistence_generation/model/rp_generation.yaml` (`ReportKind`),
-  `uml/services/links/link_slots.py`. Own worktree, `make generate`. Tests:
+  (UML). Files: `rdf_persistence_generation/model/rp_generation.yaml` (`ReportKind` `:2933`),
+  `uml/services/links/link_slots.py` (`_end_usage` `:111-122`; the role read with `resolve_name`,
+  not `_end_name` nor `ctx.resolve`, D-10).
+  Own worktree, `make generate`. Tests:
   `tests/generator/unit/test_uml_toolkit.py` (generator). Test first: TC-3.6-1 red. Accept: table
   green; the golden conversion's files unchanged (`test_uml_golden.py`).
 
@@ -332,11 +420,13 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
   | TC-3.6-2 | a drawn `oa:Annotation` role `oa:hasTarget` | `toolkit-link-not-generated Comment.hasTarget matches has_target` |
   | TC-3.6-3 | a model with no such link | no line of that kind |
   | TC-3.6-4 | a link held by a class left out by a not-generated stereotype | no line of that kind |
+  | TC-3.6-5 | a drawn `oa:Annotation` role `zz:severity`, `zz` not in the prefixes file | `toolkit-link-not-generated Comment.severity matches none`; no unknown-prefix problem; exit 0 under `--check` if nothing else fails |
 
-- [ ] 3.7 Docs and the toy, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new `docs/modules/ROOT/pages/howto/extend-a-toolkit-class.adoc`
-  (with its question in `questions.adoc`), `howto/uml-to-linkml.adoc` (the report kind), a toy
-  extension in `tests/fixtures/library/` only if a feature test of 3.5 needs it (else in
-  `tmp_path` schemas). Check: `make check-docs`. Accept: green; no consumer term.
+- [ ] 3.7 Docs, stage 3 ([D-7](design.md#d-7) to [D-10](design.md#d-10)). Files: new
+  `docs/modules/ROOT/pages/howto/extend-a-toolkit-class.adoc` (with its question in
+  `questions.adoc`; the toy's `ReviewComment` of 3.4 as its example), `howto/uml-to-linkml.adoc`
+  (the report kind), `CHANGELOG.md`. No schema edit (the toy extension is 3.4's). Check:
+  `make check-docs`. Accept: green; no consumer term.
 
 ## 4. After merge
 
@@ -345,6 +435,17 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
 ## Open issues
 
+- [ ] O-1 (owner): the module size ceilings stages 2 and 3 meet (`session.py`, `collaboration.py`,
+  `discussion.py`, `checks/hard.py`, each at its ceiling); recommended (a), raise each with its
+  reason and keep the bodies in neighbours with room ([design.md#open-questions](design.md#open-questions)).
+  Answer before stage 2's briefs.
+- [ ] O-2 (owner): whether a consumer may decline the history route; recommended (a), not
+  declinable, as `referrers` ([design.md#open-questions](design.md#open-questions)). Answer before
+  task 2.3's brief.
+- [ ] Re-read stage 3's paths once `split-the-themes` stage 3 is merged: the `schema_*` part that
+  holds `family` (named `schema_families.py` in its D-4), `hard.py`'s lines, `READING` (D-19,
+  RISK-9); and stage 2's or 3's, whichever starts after `split-the-themes` stage 4b, for
+  `aggregate_activities.py`, `discussion.py`, `collaboration.py`.
 - [ ] A length cap on a selector's texts (`exact_text`, `prefix_text`, `suffix_text`) for the
   library path, if a consumer needs one; the route is bounded by `max_body_bytes` (D-16).
 - [ ] Public names for `Transaction._require_open_of` and `_require_present`, which
@@ -372,9 +473,12 @@ Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
 ## Roadmap
 
-Stage 1 → stage 2 → stage 3, one PR each into `develop`; stages 2 and 3 wait in the deferred pool
-(D-12). Stage 1 may start once B6 stage 4 and B10
-stage 1 are on `develop`; without B6, task 1.3 moves to stage 2.
+Stage 1 → stage 2 → stage 3, one PR each into `develop`. Stage 1 is delivered (#972). Stages 2
+and 3 were deferred on 2026-12-06 (D-12) and are back on the owner's priority since 2026-12-09
+(D-19): stage 2 may start now (every wait met; O-1 answered before its first brief, O-2 before task
+2.3's); stage 3 starts after
+`split-the-themes` stage 3, which starts once the issues #914 and #920 to #924 are closed (all
+open on 2026-12-09), and after stage 2.
 
 ## Verification
 
