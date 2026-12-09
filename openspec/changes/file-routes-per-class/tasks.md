@@ -433,6 +433,11 @@ Kept here, not in `design.md`, which is at its byte budget.
   bare string as `declined_file_classes` is iterated by character, as `declined_moves` is), L3-5
   (`lift_fixed_routes` would raise `RuntimeError`, unreachable). L3-2 and the cancelled replace go
   to the todos below.
+- **Stage 1 check, 2026-12-09.** Pass on 1.1 to 1.7. The first run found three `spec` markers
+  naming a scenario where the requirement goes, fixed in `6337275b2`; the second run confirmed the
+  fix, found the CHANGELOG entry missing (W-1, added in 1.8) and noted that TC-1.1c's scenario sits
+  under task 2.1 in this file while the test already covers it (harmless). `make check-map
+  CHANGE=file-routes-per-class` lists 26 uncovered scenarios, all of stages 2 and 3.
 
 ### Todos from stage 1
 
