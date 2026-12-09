@@ -293,3 +293,12 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   `:page-checked:`, was task 1.5's own open part, done by checking both pages in full
   (`0ac0727fc`), not a second fix pass. The cold reader's five findings on the new how-to text
   were fixed (`68af98eec`); its findings on older sections stay as they are.
+- **DD-12 The full gates' five failures** (`make check-all` on `27dccca2b`, rebased on develop
+  `de74dfe5c`: unit lane 5 failed, 5314 passed; feature, generator and UI lanes passed). Each is
+  a repo-wide guard no task's narrow checks ran: (1) the API kit's recorded face lacks
+  `ServiceKit.assignable`; (2) the model guard refuses the hand-written `Assignable` `NamedTuple`
+  (DD-9 S4 was a gate failure, not a suggestion): it becomes a LinkML class in
+  `rp_collaboration_services.yaml`; (3) the OpenAPI route table of `test_openapi.py` lacks the
+  three new routes; (4) the refusal-problem test finds a resource's create operation as "the one
+  `POST` of its tag", and the take route is a second `POST` on the tag: the test finds the create
+  by its path. One fixer, its own worktree (a generator input), then the unit lane again only.
