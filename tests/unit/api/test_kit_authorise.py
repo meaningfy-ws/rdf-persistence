@@ -8,7 +8,11 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.scene import Scene, ban_reading, grant_role, use_roles
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of
 
-pytestmark = pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI")
+pytestmark = [
+    pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI"),
+    # ``authorise`` is deprecated for ``authorise_related`` (#1010); these tests keep covering it while it exists.
+    pytest.mark.filterwarnings("ignore:.*authorise_related:DeprecationWarning"),
+]
 
 
 def authorization(scene: Scene, who: str, *roles: str) -> str:
@@ -70,6 +74,13 @@ async def test_an_aggregate_authorised_gets_the_other_aggregate_as_the_target(sc
     assert checked.checked_target == scene.book_iri, "the starting point is the first book"
     answer = scene.service.kit.authorise(checked, other, Action.READ)
     assert answer.checked_target == other, "a batch member is authorised from a batch member"
+
+
+async def test_authorise_is_deprecated_for_authorise_related(scene) -> None:
+    checked = await on_tenant(scene)
+    with pytest.warns(DeprecationWarning, match="authorise_related") as caught:
+        scene.service.kit.authorise(checked, scene.book_iri, Action.READ)
+    assert caught[0].filename == __file__, "the warning points at the caller"
 
 
 async def test_the_tenant_itself_can_be_authorised(scene) -> None:

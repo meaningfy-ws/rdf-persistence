@@ -38,6 +38,7 @@ async def test_a_principal_with_a_grant_gets_its_access_to_the_tenant(scene: Sce
     )
 
 
+@pytest.mark.filterwarnings("ignore:.*authorise_related:DeprecationWarning")
 async def test_the_answer_works_with_authorise_and_collaboration(scene: Scene) -> None:
     kit = scene.service.kit
     answer = await kit.require_principal(

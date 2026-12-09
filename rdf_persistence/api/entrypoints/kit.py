@@ -307,13 +307,13 @@ class ServiceKit:
         )
 
     def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
-        """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
+        """Deprecated, use ``authorise_related``: it warns, and goes in a later major release.
 
+        Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
         ``checked`` is what ``require`` or ``require_aggregate`` answered: its principal, global roles
         and access to the tenant are used as they are. No store is read and no token is verified, so a
         grant revoked since ``checked`` was answered still counts. The answer holds ``iri`` as
-        ``checked_target``. It does not count a role that holds only for the aggregate's assignees;
-        use ``authorise_related``.
+        ``checked_target``. It does not count a role that holds only for the aggregate's assignees.
 
         Args:
             checked: An authorisation on a tenant or on one of its aggregates.

@@ -1101,7 +1101,7 @@ require(authorization: str | None, tenant_id: str, action: Action) -> Authorised
 require_principal(tenant: str, principal: str, action: Action, *, agent: str | None) -> Authorised
 # Like ``require``, for ``action`` on one aggregate, whose rules (a Prohibition on it) apply too.
 require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
-# Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
+# Deprecated, use ``authorise_related``: it warns, and goes in a later major release.
 authorise(checked: Authorised, iri: str, action: Action) -> Authorised
 # Like ``authorise``, deciding with the caller's relations to ``iri``: a role held only for assignees counts for an assignee.
 authorise_related(checked: Authorised, iri: str, action: Action) -> Authorised

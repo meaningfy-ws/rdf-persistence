@@ -45,7 +45,7 @@ async def held_plan(
 
 async def _members(kit: ServiceKit, tenant: Authorised, iri: str, deep: bool) -> list[str]:
     """The members of the collection ``iri`` the caller may read, once the caller may read it."""
-    checked = kit.authorise(tenant, iri, Action.READ)
+    checked = await kit.authorise_related(tenant, iri, Action.READ)
     try:
         async with kit.collaboration(checked) as collaboration:
             listed = await collaboration.members(iri, deep=deep)

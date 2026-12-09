@@ -4,6 +4,7 @@
 stay on the face: the part calls ``guard`` through the kit. It reads the kit's public attributes at each call.
 """
 
+import warnings
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -96,6 +97,12 @@ class KitAccess:
             Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
                 take ``action``.
         """
+        warnings.warn(
+            "ServiceKit.authorise is deprecated and will be removed in a later major release: "
+            "it cannot count a role held only for assignees; use authorise_related",
+            DeprecationWarning,
+            stacklevel=3,  # the caller of ``ServiceKit.authorise``
+        )
         kit = self._kit
         caller = self._tenant_caller(checked, "authorise")
         kit.policy.decide(caller, checked.caller_access, iri, action)

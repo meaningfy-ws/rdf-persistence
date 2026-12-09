@@ -1005,6 +1005,7 @@ async def test_a_token_whose_agent_the_policy_does_not_name_is_forbidden(scene: 
     "A service agent acts with at most its user's rights",
     "an agent limited to reading",
 )
+@pytest.mark.filterwarnings("ignore:.*authorise_related:DeprecationWarning")
 async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scene) -> None:
     kit = scene.service.kit
     kit.policy = policy_with_agent(kit, Action.READ)
@@ -1040,6 +1041,7 @@ def test_require_tenant_creator_holds_the_agent_to_its_ceiling() -> None:
 
 
 @pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+@pytest.mark.filterwarnings("ignore:.*authorise_related:DeprecationWarning")
 async def test_a_job_started_by_an_agent_is_held_to_its_ceiling(scene: Scene) -> None:
     kit, ada = scene.service.kit, principal_of("ada")
     kit.policy = policy_with_agent(kit, Action.READ)
