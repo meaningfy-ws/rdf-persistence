@@ -10,6 +10,29 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
+  how-to `howto/serve-collaboration-routes.adoc`). `POST` and `DELETE {member}/assignees/self` add
+  or remove the caller from the assignee set without a body or an `If-Match`, and answer as the
+  `PUT`: the document and its `ETag`. Taking twice, or dropping when absent, writes nothing and
+  keeps the version; a lost race is retried once, then 409. `Assignments.change_self`,
+  `Collaboration.take` and `Collaboration.drop` serve them; declining `assignees` declines both.
+- **The principals a tenant may assign** (`collaboration-for-clients`, stage 1). `GET
+  {tenant_segment}/{t}/rp-assignable` (gate `read` on the tenant, paged by `limit` and `offset`)
+  answers an `AssignablePage`: each grantee of the tenant who may read it, sorted by principal,
+  with its `tenant_roles` and a `display_name` when the identity provider knows one; never an
+  email or a username. `ServiceKit.assignable`; new models `PersonName`, `AssignablePrincipal`,
+  `AssignablePage`. Mounted beside an assignable workflow, declined with `assignees`.
+- **Display names through the identity port.** `Identity.display_names(account_ids)` answers the
+  names of many accounts in one call; `ZitadelIdentity` reads a person's display name, else a
+  service account's name; `FakeIdentity(names=...)`; `Iris.account_of(principal)`, the inverse
+  of `Iris.principal`; `named_principals(identity, iris, principals)` answers no names, with one
+  warning, when the provider is down, not wired, or lacks the method.
+
+### Changed
+- **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves
+  every page, without names, and logs one warning per page; add the method to show names.
+
 ## [0.41.0] - 2026-12-09
 
 ### Added

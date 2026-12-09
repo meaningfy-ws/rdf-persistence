@@ -18,6 +18,7 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     ZitadelEmailQuery,
     ZitadelGrantPage,
     ZitadelGrantRequest,
+    ZitadelInUserIdsQuery,
     ZitadelOrganisationQuery,
     ZitadelProjectQuery,
     ZitadelQuery,
@@ -59,6 +60,13 @@ def _summary(user: ZitadelUser, roles: list[str]) -> AccountSummary:
         active=user.state == ZitadelUserState.USER_STATE_ACTIVE,
         global_roles=roles or None,
     )
+
+
+def _display_name(user: ZitadelUser) -> str | None:
+    """A person's display name, else a service account's name; never the user name or the email."""
+    if user.human and user.human.profile and user.human.profile.displayName:
+        return user.human.profile.displayName
+    return user.machine.name if user.machine and user.machine.name else None
 
 
 def _user_path(account_id: str, *rest: str) -> str:
@@ -184,6 +192,17 @@ class ZitadelIdentity(HttpAdapter):
             queries.append(ZitadelQuery(userIdQuery=ZitadelUserQuery(userId=account_id)))
         found = await self._search_all(USER_GRANT_SEARCH, queries, _grants_in)
         return found if account_id is None else [g for g in found if g.userId == account_id]
+
+    async def display_names(self, account_ids: Sequence[str]) -> dict[str, str]:
+        if not account_ids:
+            return {}
+        by_ids = ZitadelQuery(inUserIdsQuery=ZitadelInUserIdsQuery(userIds=list(account_ids)))
+        try:
+            users = await self._search_all(USERS, self._in_organisation(by_ids), _users_in)
+        except NotFound as error:
+            raise IdentityUnavailable("Zitadel answered 404 for the user search") from error
+        names = {user.userId: _display_name(user) for user in users}
+        return {account: name for account, name in names.items() if name}
 
     async def find_by_email(self, email: str) -> AccountSummary:
         by_email = ZitadelQuery(emailQuery=ZitadelEmailQuery(emailAddress=email))

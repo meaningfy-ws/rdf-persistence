@@ -144,6 +144,50 @@ async def test_find_by_email_returns_the_account_with_its_roles_in_the_project()
     assert {"userIdQuery": {"userId": "u1"}} in grant_queries, "this account's grants only"
 
 
+def named_human(user_id: str, display: str, email: str = "ann@example.org") -> str:
+    return (
+        f'{{"userId":"{user_id}","state":"USER_STATE_ACTIVE","username":"{email}",'
+        f'"human":{{"email":{{"email":"{email}"}},"profile":{{"displayName":"{display}"}}}}}}'
+    )
+
+
+@pytest.mark.spec(
+    "rp-identity",
+    "Accounts are administered through the identity port",
+    "display names in one call",
+)
+async def test_display_names_is_one_search_by_ids_and_answers_the_profile_or_the_machine_name():
+    found = users(named_human("u1", "Ann Smith"), machine("u2", "ci-bot"), human("u3"))
+    client, recorder = identity_answering({USERS: found})
+    names = await client.display_names(["u1", "u2", "u3", "u4"])
+    assert names == {"u1": "Ann Smith", "u2": "ci-bot"}, (
+        "a person by display name, a machine by name; no profile name, no machine: left out, "
+        "never the user name or the email"
+    )
+    assert recorder.calls() == ["POST /v2/users"], "one search"
+    queries = recorder.body()["queries"]
+    assert {"organizationIdQuery": {"organizationId": ORG}} in queries, "in the organisation"
+    assert {"inUserIdsQuery": {"userIds": ["u1", "u2", "u3", "u4"]}} in queries, "by the ids"
+
+
+async def test_display_names_of_no_ids_sends_nothing():
+    client, recorder = identity_answering({})
+    assert await client.display_names([]) == {}, "no names"
+    assert recorder.sent == [], "no request"
+
+
+async def test_display_names_when_zitadel_is_down_is_identity_unavailable():
+    client, _ = identity_answering({USERS: answer(status=500)})
+    with pytest.raises(IdentityUnavailable):
+        await client.display_names(["u1"])
+
+
+async def test_display_names_when_the_search_answers_404_is_identity_unavailable():
+    client, _ = identity_answering({USERS: answer(status=404)})
+    with pytest.raises(IdentityUnavailable):
+        await client.display_names(["u1"])
+
+
 async def test_find_by_email_with_no_match_is_not_found():
     client, _ = identity_answering({USERS: users()})
     with pytest.raises(NotFound):

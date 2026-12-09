@@ -286,6 +286,20 @@ class Collaboration:
             iri, list(principals), if_version=if_version, command=command
         )
 
+    async def take(self, iri: str) -> str:
+        """Add the caller to the assignees of ``iri``, with no version to give; returns the new version.
+
+        The ``Raises`` are those of ``Assignments.change_self``.
+        """
+        return await self._assignments.change_self(iri, take=True)
+
+    async def drop(self, iri: str) -> str:
+        """Remove the caller from the assignees of ``iri``, with no version to give; returns the new version.
+
+        The ``Raises`` are those of ``Assignments.change_self``.
+        """
+        return await self._assignments.change_self(iri, take=False)
+
     async def assignments(self, iri: str) -> list[Assignment]:
         """The changes of the assignees of ``iri``, oldest first.
 

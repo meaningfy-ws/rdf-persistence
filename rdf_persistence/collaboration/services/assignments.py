@@ -28,6 +28,7 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
     activities_about,
     assignment_record,
 )
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
 from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
@@ -152,6 +153,31 @@ class Assignments:
         return await self._store(
             iri, graph, if_version, assignment_record(iri, command, added, removed)
         )
+
+    async def change_self(self, iri: str, *, take: bool) -> str:
+        """Add the caller to the assignees of ``iri`` (``take``) or remove it, and return the new version.
+
+        The set is computed here from the stored one, so the caller needs no version: ``assign``
+        decides, with the version just read. After a lost race it reads again and tries once more;
+        a second loss propagates. A set that is already as wanted stores nothing and returns the
+        version held.
+
+        Raises:
+            The ``Raises`` of ``assign``; ``Conflict`` when the version changed twice running.
+        """
+        self._require_module()
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
+        me = self._caller.principal
+        for attempt in range(2):  # one retry after a lost race
+            graph, _, held = await self._session.stored_graph(iri)
+            stored = assignees_of(graph, iri)
+            wanted = stored | {me} if take else stored - {me}
+            try:
+                return await self.assign(iri, sorted(wanted), if_version=held)
+            except Conflict:
+                if attempt:
+                    raise
+        raise AssertionError("unreachable")  # pragma: no cover
 
     async def assignments(self, iri: str) -> list[Assignment]:
         """The changes of the assignees of the aggregate ``iri``, oldest first, ties by IRI.
@@ -312,6 +338,27 @@ class Assignments:
         async with opened as transaction:
             transaction._allow_assignees(iri, frozenset(wanted))
             return await transaction.replace_graph(iri, _assigned(iri, graph, wanted), version)
+
+
+def assignable_principals(
+    access: CallerAccess, policy: AccessPolicy, tenant: str
+) -> list[Assignable]:
+    """The principals sorted by IRI that hold a grant on ``tenant`` itself and may read it by the whole ``access`` record.
+
+    A grant on an aggregate lists nobody; a read prohibition removes the principal; a direct-action
+    grant names no role (``roles`` is empty for a principal that holds none by role).
+    """
+    held: dict[str, set[str]] = {}
+    for grant in access.grants or []:
+        if grant.target == tenant:
+            held.setdefault(grant.assignee, set()).update([grant.role] if grant.role else [])
+    return [
+        Assignable(assignable_principal=principal, assignable_roles=sorted(roles))
+        for principal, roles in sorted(held.items())
+        if policy.may(
+            VerifiedCaller(principal=principal, global_roles=[]), access, tenant, Action.READ
+        )
+    ]
 
 
 def _assigned(iri: str, graph: Graph, wanted: set[str]) -> list[Triple]:

@@ -91,6 +91,13 @@
       "assignable": {
          "@id": "assignable"
       },
+      "assignable_principal": {
+         "@id": "assignablePrincipal"
+      },
+      "assignable_roles": {
+         "@container": "@set",
+         "@id": "assignableRole"
+      },
       "assigned_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -276,6 +283,9 @@
       },
       "descending": {
          "@id": "descending"
+      },
+      "display_name": {
+         "@id": "displayName"
       },
       "document": {
          "@type": "@id",
@@ -688,6 +698,11 @@
          "@type": "@id",
          "@id": "principal"
       },
+      "principals": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "principals"
+      },
       "detail": {
          "@id": "problemDetail"
       },
@@ -856,6 +871,10 @@
       "tenant_readable": {
          "@id": "tenantReadable"
       },
+      "tenant_roles": {
+         "@container": "@set",
+         "@id": "tenantRoles"
+      },
       "to_state": {
          "@id": "toStateName"
       },
@@ -969,6 +988,15 @@
       },
       "Any": {
          "@id": "linkml:Any"
+      },
+      "Assignable": {
+         "@id": "Assignable"
+      },
+      "AssignablePage": {
+         "@id": "AssignablePage"
+      },
+      "AssignablePrincipal": {
+         "@id": "AssignablePrincipal"
       },
       "AssigneesRequest": {
          "@id": "AssigneesRequest"
@@ -1107,6 +1135,9 @@
       },
       "PendingLoad": {
          "@id": "PendingLoad"
+      },
+      "PersonName": {
+         "@id": "PersonName"
       },
       "PlannedWrite": {
          "@id": "PlannedWrite"

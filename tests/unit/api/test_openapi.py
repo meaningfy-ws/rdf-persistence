@@ -58,6 +58,7 @@ LIST = {200, 400, 401, 403, 404, 406, 503}
 CREATE = {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}
 REPLACE = {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503}
 DELETE = {204, 401, 403, 404, 409, 428, 503}
+SELF_CHANGE = {200, 401, 403, 404, 406, 409, 503}  # take or drop oneself: no body, no If-Match
 THREAD = {200, 400, 401, 403, 404, 503}  # split-the-api-kit D-7: no negotiation, a bad query
 COMMENT_POSTED = {201, 401, 403, 404, 409, 413, 415, 422, 503}
 BATCH = {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}  # PD-14: the write kinds of a batch
@@ -127,7 +128,11 @@ ROUTES = [
     (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
     # under an assignable workflow (the toy's review since react-layer DD-9): the assignees and their history
     (f"{TENANT}/books/{{aggregate_id}}/assignees", "put", REPLACE),
+    # the caller takes or drops itself: no body and no version to send
+    (f"{TENANT}/books/{{aggregate_id}}/assignees/self", "post", SELF_CHANGE),
+    (f"{TENANT}/books/{{aggregate_id}}/assignees/self", "delete", SELF_CHANGE),
     (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
+    (f"{TENANT}/rp-assignable", "get", THREAD),  # the assignable principals: JSON only, a bad query
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),
@@ -1355,6 +1360,7 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
         for path, methods in document["paths"].items()
         if method in methods
         and methods[method].get("tags") == [tag]
+        and (method != "post" or "{aggregate_id}" not in path)  # a create is at the collection path
         and not path.endswith(
             ("/transitions", "/comments", "/assignees")
         )  # a move, a comment and an assignment are no generic write

@@ -1,5 +1,31 @@
 {
   "schemas": {
+    "Assignable": {
+      "additionalProperties": false,
+      "description": "A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role.",
+      "properties": {
+        "assignable_principal": {
+          "description": "The IRI of the principal who may be assigned.",
+          "type": "string"
+        },
+        "assignable_roles": {
+          "description": "The sorted names of the roles the principal holds on the tenant.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assignable_principal"
+      ],
+      "title": "Assignable",
+      "type": "object"
+    },
     "MemberList": {
       "additionalProperties": false,
       "description": "The members of a collection that the caller may read, and the number of members left out because the caller may not read them.",

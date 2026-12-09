@@ -17,12 +17,17 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import load_caller_access
+from rdf_persistence.access.services.identity import named_principals
 from rdf_persistence.api.entrypoints.assignee_release import (
     release_after_grants,
     release_everywhere,
 )
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
-from rdf_persistence.collaboration.services.assignments import Assignments
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
+    AssignablePrincipal,
+    Authorised,
+)
+from rdf_persistence.collaboration.services.assignments import Assignments, assignable_principals
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
@@ -89,6 +94,39 @@ class KitCollaboration:
                 workflows=kit.workflows,
             )
             await assignments.release_unreadable()
+
+    async def assignable(self, access: CallerAccess, limit: int, offset: int) -> AssignablePage:
+        """One page of the principals of the tenant of ``access`` who may be assigned, sorted by principal.
+
+        The tenant's record is read once, and ``assignable_principals`` decides who is listed by the
+        whole record (not the caller's slice); ``total`` counts them all. Only the page's principals
+        are named, in one call of the identity port; a port that is not wired, is down or does not
+        know a principal leaves the name out (``named_principals``). The caller's right to read the
+        tenant is the route's to check.
+
+        Raises:
+            NotFound: The tenant has no access record.
+        """
+        kit = self._kit
+        record, _ = await kit.tenancy.get(access.tenant)
+        listed = assignable_principals(kit.tenancy.caller_access(record), kit.policy, access.tenant)
+        page = listed[offset : offset + limit]
+        names = await named_principals(
+            kit.identity, kit.iris, [item.assignable_principal for item in page]
+        )
+        return AssignablePage(
+            principals=[
+                AssignablePrincipal(
+                    principal=item.assignable_principal,
+                    tenant_roles=item.assignable_roles,
+                    display_name=names.get(item.assignable_principal),
+                )
+                for item in page
+            ],
+            total=len(listed),
+            limit=limit,
+            offset=offset,
+        )
 
     async def set_grants(
         self, tenant: str, grants: GrantSet, if_version: str, principal: Principal

@@ -29,6 +29,7 @@ from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.caller_sessions import CallerSessions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    AssignablePage,
     Authorised,
     LookupPage,
     SearchPage,
@@ -551,6 +552,10 @@ class ServiceKit:
     async def release_assignees(self, tenant: str, caller: VerifiedCaller) -> None:
         """Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``."""
         await self._collab.release_assignees(tenant, caller)
+
+    async def assignable(self, access: CallerAccess, limit: int, offset: int) -> AssignablePage:
+        """One page of the principals of the tenant of ``access`` who may be assigned, named when the identity knows them; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.assignable``."""
+        return await self._collab.assignable(access, limit, offset)
 
     async def set_grants(
         self, tenant: str, grants: GrantSet, if_version: str, principal: Principal

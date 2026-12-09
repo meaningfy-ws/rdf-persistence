@@ -1,6 +1,6 @@
 """In-memory fakes of the file store and the identity provider, with failure injection."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
@@ -82,6 +82,7 @@ class FakeIdentity(Instrumented):
 
     OPERATIONS = frozenset(
         {
+            "display_names",
             "find_by_email",
             "list_accounts",
             "disable",
@@ -92,16 +93,26 @@ class FakeIdentity(Instrumented):
     )
 
     def __init__(
-        self, accounts: Iterable[AccountSummary] = (), *, roles: Iterable[str] | None = None
+        self,
+        accounts: Iterable[AccountSummary] = (),
+        *,
+        roles: Iterable[str] | None = None,
+        names: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__()
         self._roles = None if roles is None else frozenset(roles)
+        self._names = dict(names or {})
         self._accounts = {a.account_id: a.model_copy(deep=True) for a in accounts}
 
     def _account(self, account_id: str) -> AccountSummary:
         if account_id not in self._accounts:
             raise NotFound("no such account")
         return self._accounts[account_id]
+
+    async def display_names(self, account_ids: Sequence[str]) -> dict[str, str]:
+        self._enter("display_names", ",".join(account_ids))
+        known = self._accounts.keys() & self._names.keys()
+        return {a: self._names[a] for a in account_ids if a in known}
 
     async def find_by_email(self, email: str) -> AccountSummary:
         self._enter("find_by_email", email)

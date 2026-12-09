@@ -719,3 +719,100 @@ async def test_a_change_of_assignees_by_an_agent_needs_modify_in_its_ceiling(
     else:
         await change
         assert await assignees_of(session) == wanted, "the change was stored"
+
+
+# -- Take and drop (collaboration-for-clients D-1) ---------------------------------------------------
+
+TAKE_SPEC = ("rp-workflow", "A caller takes or drops an aggregate in one request")
+WITH_RITA = frozenset({P1, RITA})
+
+# (id, take, who, stored, result, written): the set the caller leaves, and whether a version was stored
+TAKES = [
+    ("take-adds-the-caller", True, REVIEWER, ONE, WITH_RITA, True),
+    ("take-twice-writes-once", True, REVIEWER, WITH_RITA, WITH_RITA, False),
+    ("drop-removes-the-caller", False, REVIEWER, WITH_RITA, ONE, True),
+    ("drop-when-absent-writes-nothing", False, REVIEWER, ONE, ONE, False),
+]
+
+
+@pytest.mark.spec(*TAKE_SPEC, "take work without reading the set")
+@pytest.mark.spec(*TAKE_SPEC, "taking twice writes once")
+@pytest.mark.spec(*TAKE_SPEC, "drop work without reading the set")
+@pytest.mark.parametrize(
+    ("take", "who", "stored", "result", "written"),
+    [t[1:] for t in TAKES],
+    ids=[t[0] for t in TAKES],
+)
+async def test_take_and_drop_change_only_the_callers_own_place_in_the_set(
+    world, open_session, take, who, stored, result, written
+):
+    session = open_session
+    held_version = await in_review(world, session, stored)
+    member = assigner(world, session, who)
+    new = await (member.take(B) if take else member.drop(B))
+    assert await assignees_of(session) == result, "the set holds the caller as asked"
+    assert (new != held_version) is written, "a version is stored only for a change"
+    assert new == await version_of(session, B), "the version returned is the stored one"
+    assert len(await member.assignments(B)) == int(written), "one record for a change, none else"
+
+
+async def lose_races(session, losing: set[int]) -> None:
+    """Let another writer add an assignee just before the ``n``th read of the book, for each ``n`` in ``losing``."""
+    original = session.stored_graph
+    reads_made = 0
+
+    async def racing(iri: str):
+        nonlocal reads_made
+        reads_made += 1
+        if reads_made in losing:
+            others = await assignees_of(session)
+            rival = frozenset({f"https://example.org/people/rival{reads_made}"})
+            await replace(session, a_book(others | rival), allowing=others | rival)
+        return await original(iri)
+
+    session.stored_graph = racing  # X2: an interleaved write no port can be made to produce on cue
+
+
+@pytest.mark.spec(*TAKE_SPEC, "a write between the read and the store")
+async def test_a_take_that_lost_a_race_reads_again_and_stores_once_more(world, open_session):
+    session = open_session
+    await in_review(world, session, ONE)
+    await lose_races(
+        session, {2}
+    )  # change_self reads (1); the rival writes before assign reads (2)
+    await assigner(world, session, REVIEWER).take(B)
+    held = await assignees_of(session)
+    assert RITA in held, "the caller joined the set it found the second time"
+    assert P1 in held, "and the assignee already there stayed"
+    assert any(p.endswith("rival2") for p in held), "and the rival's addition was kept"
+
+
+@pytest.mark.spec(*TAKE_SPEC, "a write between the read and the store")
+async def test_two_lost_races_in_a_row_are_a_conflict(world, open_session):
+    session = open_session
+    await in_review(world, session, ONE)
+    await lose_races(session, {2, 4})
+    with pytest.raises(Conflict):
+        await assigner(world, session, REVIEWER).take(B)
+    assert RITA not in await assignees_of(session), "nothing of the caller was stored"
+
+
+@pytest.mark.spec(*TAKE_SPEC, "a caller who may not be assigned")
+@pytest.mark.parametrize(
+    ("take", "who", "stored", "error", "bans"),
+    [
+        (True, READER, ONE, Forbidden, None),
+        (False, REVIEWER, WITH_RITA, Forbidden, [ban(Action.MODIFY, TENANT, RITA)]),
+        (True, STRANGER, ONE, NotFound, None),
+    ],
+    ids=["a-reader-with-no-edge-role-may-not-take", "a-prohibited-modify-refuses-a-drop", "unseen"],
+)
+async def test_take_and_drop_are_refused_as_assign_refuses(
+    world, open_session, take, who, stored, error, bans
+):
+    session = open_session
+    held_version = await in_review(world, session, stored)
+    member = assigner(world, session, who, bans=bans)
+    with pytest.raises(error):
+        await (member.take(B) if take else member.drop(B))
+    assert await version_of(session, B) == held_version, "nothing was stored"

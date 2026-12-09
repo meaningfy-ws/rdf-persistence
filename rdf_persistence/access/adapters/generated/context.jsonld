@@ -71,8 +71,16 @@
          "@type": "@id",
          "@id": "zitadelHuman"
       },
+      "profile": {
+         "@type": "@id",
+         "@id": "zitadelHumanProfile"
+      },
       "id": {
          "@id": "zitadelId"
+      },
+      "inUserIdsQuery": {
+         "@type": "@id",
+         "@id": "zitadelInUserIdsQuery"
       },
       "iat": {
          "@id": "zitadelIssuedAt"
@@ -89,6 +97,10 @@
       "type": "@type",
       "limit": {
          "@id": "zitadelLimit"
+      },
+      "machine": {
+         "@type": "@id",
+         "@id": "zitadelMachine"
       },
       "name": {
          "@id": "zitadelName"
@@ -158,6 +170,10 @@
          "@type": "@id",
          "@id": "zitadelUserIdQuery"
       },
+      "userIds": {
+         "@container": "@set",
+         "@id": "zitadelUserIds"
+      },
       "userName": {
          "@id": "zitadelUserName"
       },
@@ -205,6 +221,9 @@
       "ZitadelHuman": {
          "@id": "ZitadelHuman"
       },
+      "ZitadelInUserIdsQuery": {
+         "@id": "ZitadelInUserIdsQuery"
+      },
       "ZitadelKeyAnswer": {
          "@id": "ZitadelKeyAnswer"
       },
@@ -213,6 +232,9 @@
       },
       "ZitadelKeyRequest": {
          "@id": "ZitadelKeyRequest"
+      },
+      "ZitadelMachine": {
+         "@id": "ZitadelMachine"
       },
       "ZitadelMachineUserAnswer": {
          "@id": "ZitadelMachineUserAnswer"
@@ -225,6 +247,9 @@
       },
       "ZitadelOrganisationQuery": {
          "@id": "ZitadelOrganisationQuery"
+      },
+      "ZitadelProfile": {
+         "@id": "ZitadelProfile"
       },
       "ZitadelProjectQuery": {
          "@id": "ZitadelProjectQuery"

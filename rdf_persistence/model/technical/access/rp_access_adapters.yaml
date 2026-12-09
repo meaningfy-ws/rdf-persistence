@@ -75,6 +75,17 @@ classes:
       - zitadel_organization_id_query
       - zitadel_project_id_query
       - zitadel_user_id_query
+      - zitadel_in_user_ids_query
+  ZitadelInUserIdsQuery:
+    title: Zitadel in-user-ids query
+    description: >-
+      The search term that keeps the users whose id is in a list.
+    class_uri: rp:ZitadelInUserIdsQuery
+    slots:
+      - zitadel_user_ids
+    slot_usage:
+      zitadel_user_ids:
+        required: true
   ZitadelWindow:
     title: Zitadel window
     description: >-
@@ -212,6 +223,25 @@ classes:
     class_uri: rp:ZitadelHuman
     slots:
       - zitadel_human_email
+      - zitadel_human_profile
+    annotations:
+      allows_extra: 'true'
+  ZitadelProfile:
+    title: Zitadel profile
+    description: >-
+      The profile of a person, as Zitadel reports it.
+    class_uri: rp:ZitadelProfile
+    slots:
+      - zitadel_display_name
+    annotations:
+      allows_extra: 'true'
+  ZitadelMachine:
+    title: Zitadel machine
+    description: >-
+      What Zitadel reports about a service account.
+    class_uri: rp:ZitadelMachine
+    slots:
+      - zitadel_name
     annotations:
       allows_extra: 'true'
   ZitadelDetails:
@@ -233,6 +263,7 @@ classes:
       - zitadel_state
       - zitadel_username
       - zitadel_human
+      - zitadel_machine
       - zitadel_details
     slot_usage:
       zitadel_user_id:
@@ -477,6 +508,21 @@ slots:
     slot_uri: rp:zitadelUserIdQuery
     alias: userIdQuery
     range: ZitadelUserQuery
+  zitadel_user_ids:
+    title: Zitadel user ids
+    description: >-
+      The ids of the users to keep.
+    slot_uri: rp:zitadelUserIds
+    alias: userIds
+    multivalued: true
+    pattern: '^[A-Za-z0-9_-]+$'
+  zitadel_in_user_ids_query:
+    title: Zitadel in-user-ids query
+    description: >-
+      A term that keeps the users whose id is in a list.
+    slot_uri: rp:zitadelInUserIdsQuery
+    alias: inUserIdsQuery
+    range: ZitadelInUserIdsQuery
   zitadel_offset:
     title: Zitadel offset
     description: >-
@@ -639,6 +685,20 @@ slots:
     slot_uri: rp:zitadelHuman
     alias: human
     range: ZitadelHuman
+  zitadel_human_profile:
+    title: Zitadel human profile
+    description: >-
+      The profile of the person.
+    slot_uri: rp:zitadelHumanProfile
+    alias: profile
+    range: ZitadelProfile
+  zitadel_machine:
+    title: Zitadel machine
+    description: >-
+      The service account behind the user, if it is a service account.
+    slot_uri: rp:zitadelMachine
+    alias: machine
+    range: ZitadelMachine
   zitadel_resource_owner:
     title: Zitadel resource owner
     description: >-

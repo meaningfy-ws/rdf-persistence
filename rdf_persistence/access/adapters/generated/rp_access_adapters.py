@@ -104,6 +104,25 @@ class ZitadelQuery(ConfiguredBaseModel):
     organizationIdQuery: _Optional[ZitadelOrganisationQuery] = _Field(default=None, title="Zitadel organisation id query", description="A term that keeps one organisation.")
     projectIdQuery: _Optional[ZitadelProjectQuery] = _Field(default=None, title="Zitadel project id query", description="A term that keeps one project.")
     userIdQuery: _Optional[ZitadelUserQuery] = _Field(default=None, title="Zitadel user id query", description="A term that keeps one user.")
+    inUserIdsQuery: _Optional[ZitadelInUserIdsQuery] = _Field(default=None, title="Zitadel in-user-ids query", description="A term that keeps the users whose id is in a list.")
+
+
+class ZitadelInUserIdsQuery(ConfiguredBaseModel):
+    "The search term that keeps the users whose id is in a list."
+    userIds: list[str] = _Field(default=..., title="Zitadel user ids", description="The ids of the users to keep.")
+
+    @field_validator("userIds")
+    def pattern_userIds(cls, v):
+        pattern=re.compile("^[A-Za-z0-9_-]+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid userIds format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid userIds format: " + str(v)
+            raise ValueError(err_msg)
+        return v
 
 
 class ZitadelWindow(ConfiguredBaseModel):
@@ -175,6 +194,21 @@ class ZitadelHuman(ConfiguredBaseModel):
     model_config = _ConfigDict(extra="allow")
 
     email: _Optional[ZitadelEmail] = _Field(default=None, title="Zitadel human email", description="The email of the person.")
+    profile: _Optional[ZitadelProfile] = _Field(default=None, title="Zitadel human profile", description="The profile of the person.")
+
+
+class ZitadelProfile(ConfiguredBaseModel):
+    "The profile of a person, as Zitadel reports it."
+    model_config = _ConfigDict(extra="allow")
+
+    displayName: _Optional[str] = _Field(default=None, title="Zitadel display name", description="The name a role is shown with.")
+
+
+class ZitadelMachine(ConfiguredBaseModel):
+    "What Zitadel reports about a service account."
+    model_config = _ConfigDict(extra="allow")
+
+    name: _Optional[str] = _Field(default=None, title="Zitadel name", description="The display name of a project or a machine user.")
 
 
 class ZitadelDetails(ConfiguredBaseModel):
@@ -192,6 +226,7 @@ class ZitadelUser(ConfiguredBaseModel):
     state: ZitadelUserState = _Field(default=..., title="Zitadel state", description="The state of the account; the active one is `USER_STATE_ACTIVE`. A state outside the enum makes the answer unreadable.")
     username: str = _Field(default=..., title="Zitadel username", description="The name the account signs in with.")
     human: _Optional[ZitadelHuman] = _Field(default=None, title="Zitadel human", description="The person behind the account, if it is a person\u0027s.")
+    machine: _Optional[ZitadelMachine] = _Field(default=None, title="Zitadel machine", description="The service account behind the user, if it is a service account.")
     details: _Optional[ZitadelDetails] = _Field(default=None, title="Zitadel details", description="Where the resource lives.")
 
     @field_validator("userId")
@@ -367,6 +402,7 @@ ZitadelOrganisationQuery.model_rebuild()
 ZitadelProjectQuery.model_rebuild()
 ZitadelUserQuery.model_rebuild()
 ZitadelQuery.model_rebuild()
+ZitadelInUserIdsQuery.model_rebuild()
 ZitadelWindow.model_rebuild()
 ZitadelSearch.model_rebuild()
 ZitadelGrantRequest.model_rebuild()
@@ -378,6 +414,8 @@ ZitadelAssertion.model_rebuild()
 ZitadelTokenRequest.model_rebuild()
 ZitadelEmail.model_rebuild()
 ZitadelHuman.model_rebuild()
+ZitadelProfile.model_rebuild()
+ZitadelMachine.model_rebuild()
 ZitadelDetails.model_rebuild()
 ZitadelUser.model_rebuild()
 ZitadelUserAnswer.model_rebuild()

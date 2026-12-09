@@ -64,6 +64,10 @@ LIBRARY_DECIDES = (
     "a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role "
     "on an edge that leaves the aggregate's state, taking the work."
 )
+SELF_DECIDES = (
+    "Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and "
+    "If-Match is not read. " + LIBRARY_DECIDES
+)
 
 
 class AssigneeApi:
@@ -125,6 +129,43 @@ class AssigneeApi:
         read = await _read(self._kit, documents._cls, caller, access, iri)
         return await documents._response(read, iri, media_type)
 
+    async def change_self(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised, *, take: bool
+    ) -> Response:
+        """Add (``take``) or remove the caller in the assignees of the aggregate ``checked`` names.
+
+        No body and no ``If-Match``: ``Collaboration.take`` and ``drop`` read the set and store the
+        change, once more after a lost race. The answer is the ``PUT``'s: the document as a read
+        renders it, with its new ``ETag`` (the held one when the set already was as asked).
+
+        Raises:
+            NotAcceptable: ``Accept`` names none of the seven representations of an aggregate;
+                nothing is stored.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        documents = self._documents
+        access, iri = checked.caller_access, checked.checked_target
+        media_type = accepted_media_type(request.headers.get(ACCEPT))
+        async with self._kit.collaboration(checked) as collaboration:
+            await documents._require_stored(collaboration.session, iri)
+            await (collaboration.take(iri) if take else collaboration.drop(iri))
+        read = await _read(self._kit, documents._cls, caller, access, iri)
+        return await documents._response(read, iri, media_type)
+
+
+def _self_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str, *, take: bool) -> RouteDocs:
+    """``POST`` or ``DELETE …/{aggregate_id}/assignees/self``: add or remove the caller in the assignees."""
+    kinds = family_kinds(kit.view, cls)
+    schema = ref(cls.name) if len(kinds) == 1 else Schema(anyOf=[ref(kind.name) for kind in kinds])
+    verb = "Take" if take else "Drop"
+    return route_options(
+        f"{verb} a {cls.name}",
+        rp_path,
+        (HTTPStatus.OK, success(document_media(schema), versioned=True)),
+        (*WRITES, problems.NOT_ACCEPTABLE),
+        description=SELF_DECIDES,
+    )
+
 
 def _assign_docs(kit: ServiceKit, cls: ClassDefinition, rp_path: str) -> RouteDocs:
     """``PUT …/{aggregate_id}/assignees``: replace the assignees of the aggregate."""
@@ -183,10 +224,27 @@ def add_assignee_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     async def assignments(request: Request, checked: Authorised = may_read) -> Response:
         return await assignees.assignments(request, checked)
 
+    async def take(
+        request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_read
+    ) -> Response:
+        return await assignees.change_self(request, caller, checked, take=True)
+
+    async def drop(
+        request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_read
+    ) -> Response:
+        return await assignees.change_self(request, caller, checked, take=False)
+
     if workflow.assignable:
         _assign_docs(kit, cls, rp_path).add_to(
             router, f"{member}/assignees", HTTPMethod.PUT, assign
         )
+        for method, handler, taking in (
+            (HTTPMethod.POST, take, True),
+            (HTTPMethod.DELETE, drop, False),
+        ):
+            _self_docs(kit, cls, rp_path, take=taking).add_to(
+                router, f"{member}/assignees/self", method, handler
+            )
     _assignments_docs(cls, rp_path).add_to(
         router, f"{member}/assignments", HTTPMethod.GET, assignments
     )

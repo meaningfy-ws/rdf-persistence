@@ -33,11 +33,31 @@ tests/feature/test_application_data.py::test_a_tenant_owner_is_not_an_applicatio
 tests/feature/test_application_data.py::test_an_application_aggregate_is_not_in_any_tenant,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,an application aggregate is not in any tenant,high,marker
 tests/feature/test_application_data.py::test_application_writes_are_versioned,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,application writes are versioned,high,marker
 tests/feature/test_application_data.py::test_the_sweep_leaves_the_application_database_alone,scenario,rp-tenancy,The application keeps its own aggregates outside any tenant,the sweep leaves the application database alone,high,marker
+tests/feature/test_assignable_route.py::test_a_bad_or_extra_query_key_is_400,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_a_kit_without_an_identity,scenario,rp-service-api,The router serves the principals a tenant may assign,a kit without an identity,high,marker
+tests/feature/test_assignable_route.py::test_a_prohibited_reader_is_not_listed,scenario,rp-workflow,A tenant lists the principals who may be assigned,a prohibited reader is not listed,high,marker
+tests/feature/test_assignable_route.py::test_a_screen_lists_who_it_may_assign,scenario,rp-service-api,The router serves the principals a tenant may assign,a screen lists who it may assign,high,marker
+tests/feature/test_assignable_route.py::test_a_service_that_declines_the_family_or_has_no_assignable_workflow_has_no_route,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_an_outsider_may_not_list_them,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
+tests/feature/test_assignable_route.py::test_the_identity_provider_is_down,scenario,rp-workflow,A tenant lists the principals who may be assigned,the identity provider is down,high,marker
+tests/feature/test_assignable_route.py::test_the_list_is_sorted_and_paged_and_a_page_costs_one_call_of_the_port,requirement,rp-service-api,The router serves the principals a tenant may assign,,high,marker
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_a_callers_session,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_only_the_assignee_approves_through_the_rest_route,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
 tests/feature/test_assignee_condition.py::test_roles_held_name_the_condition,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
+tests/feature/test_assignee_routes.py::test_a_caller_who_sees_nothing_or_a_book_that_is_not_stored_is_404,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_a_caller_who_sees_the_book_but_may_not_read_it_is_refused,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
 tests/feature/test_assignee_routes.py::test_a_librarian_assigns_a_reviewer,scenario,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,a librarian assigns a reviewer,high,marker
+tests/feature/test_assignee_routes.py::test_a_prohibited_modify_refuses_a_drop_before_the_noop,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_a_reader_takes_a_book_in_review_in_one_request,scenario,rp-service-api,The router serves taking and dropping an aggregate,a reviewer takes a book in one request,high,marker
+tests/feature/test_assignee_routes.py::test_a_reader_with_no_role_on_a_leaving_edge_is_refused,scenario,rp-workflow,A caller takes or drops an aggregate in one request,a caller who may not be assigned,high,marker
 tests/feature/test_assignee_routes.py::test_a_stale_version_is_refused,scenario,rp-service-api,The router serves the assignees of an aggregate under an assignable workflow,a stale version is refused,high,marker
+tests/feature/test_assignee_routes.py::test_a_workflow_that_is_not_assignable_has_no_take_route,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_an_accept_that_names_no_representation_is_406_before_any_write,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_an_ifmatch_is_ignored,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_declining_the_assignees_family_declines_taking_and_dropping,scenario,rp-service-api,The router serves taking and dropping an aggregate,declined with its family,high,marker
+tests/feature/test_assignee_routes.py::test_dropping_removes_the_caller_only,scenario,rp-workflow,A caller takes or drops an aggregate in one request,drop work without reading the set,high,marker
+tests/feature/test_assignee_routes.py::test_dropping_when_not_assigned_keeps_the_version,requirement,rp-service-api,The router serves taking and dropping an aggregate,,high,marker
+tests/feature/test_assignee_routes.py::test_taking_twice_keeps_the_version,scenario,rp-service-api,The router serves taking and dropping an aggregate,taking twice keeps the version,high,marker
 tests/feature/test_assignees.py::test_a_queue_lists_only_the_books_the_caller_may_read,scenario,rp-workflow,A person's queue is one listing,someone's work the caller may partly read,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,a member leaves,high,marker
 tests/feature/test_assignees.py::test_losing_read_access_releases_an_assignment,scenario,rp-workflow,Losing read access releases an assignment,access kept another way,high,marker
@@ -2207,6 +2227,10 @@ tests/unit/access/test_jwks_agent.py::test_a_malformed_act_is_an_invalid_token,r
 tests/unit/access/test_jwks_agent.py::test_a_token_without_act_has_no_agent,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_an_act_subject_is_the_agent_and_the_user_stays_the_principal,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_jwks_agent.py::test_the_gate_carries_the_agent_into_authorised,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_named_principals.py::test_a_port_that_cannot_answer_gives_nothing_and_one_warning,scenario,rp-workflow,A tenant lists the principals who may be assigned,the identity provider is down,high,marker
+tests/unit/access/test_named_principals.py::test_a_sub_that_is_not_an_account_id_is_not_named_and_alone_makes_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_named_principals.py::test_no_id_means_no_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_named_principals.py::test_the_names_come_back_by_principal_in_one_call,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/access/test_no_identity.py::test_every_method_raises_identity_not_wired_naming_itself,scenario,rp-identity,A kit may be built without an identity,an identity operation on a kit without one,high,marker
 tests/unit/access/test_no_identity.py::test_the_port_has_no_method_that_no_identity_lacks,requirement,rp-identity,A kit may be built without an identity,,high,marker
 tests/unit/access/test_policy.py::test_a_policy_from_rules_alone_refuses_an_agent_it_does_not_name,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
@@ -2315,6 +2339,10 @@ tests/unit/access/test_zitadel.py::test_another_global_role_extends_the_existing
 tests/unit/access/test_zitadel.py::test_disable_and_enable_post_to_the_users_state_endpoints,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_account_already_in_that_state_is_harmless,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_disabling_or_enabling_an_unknown_account_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_is_one_search_by_ids_and_answers_the_profile_or_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_of_no_ids_sends_nothing,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_when_the_search_answers_404_is_identity_unavailable,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
+tests/unit/access/test_zitadel.py::test_display_names_when_zitadel_is_down_is_identity_unavailable,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_asks_for_the_exact_email_in_the_organisation_with_the_service_token,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_returns_the_account_with_its_roles_in_the_project,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_find_by_email_with_no_match_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
@@ -2387,6 +2415,10 @@ tests/unit/api/test_api_faces.py::test_the_face_is_the_recorded_literal,scenario
 tests/unit/api/test_api_parts.py::test_a_contract_the_file_lacks_has_no_edges_and_no_modules,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_kit_parts_never_go_round_the_kit,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
 tests/unit/api/test_api_parts.py::test_the_planted_cases,scenario,rp-package-boundaries,The API kit's concerns live in their own modules behind their faces,a kit part reads a private attribute,high,marker
+tests/unit/api/test_assignable_models.py::test_assignable_principal_needs_no_display_name,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/api/test_assignable_models.py::test_assignable_principal_refuses_an_email,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/api/test_assignable_models.py::test_in_user_ids_query_keeps_the_user_id_pattern,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
+tests/unit/api/test_assignable_models.py::test_zitadel_user_decodes_the_display_name_and_the_machine_name,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/api/test_assignee_comments.py::test_a_write_follows_the_relation_role_at_every_check,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_comment_follows_the_relation_role_the_read_reports,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/api/test_assignee_comments.py::test_the_librarian_may_comment_as_before,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
@@ -3839,6 +3871,10 @@ tests/unit/collaboration/test_anchor_model.py::test_a_selector_is_refused_when_n
 tests/unit/collaboration/test_anchor_model.py::test_an_anchor_with_a_source_only_has_no_selector,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
 tests/unit/collaboration/test_anchor_model.py::test_an_anchored_comment_round_trips_and_its_triples_are_typed,scenario,rp-metamodel,The metamodel holds the Web Annotation anchor,an anchored comment round-trips,high,marker
 tests/unit/collaboration/test_anchor_model.py::test_the_anchored_graph_conforms_to_the_generated_shapes,requirement,rp-metamodel,The metamodel holds the Web Annotation anchor,,medium,marker
+tests/unit/collaboration/test_assignable_principals.py::test_a_direct_action_grant_lists_the_principal_with_no_role,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_a_read_prohibition_removes_the_principal,scenario,rp-workflow,A tenant lists the principals who may be assigned,a prohibited reader is not listed,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_an_aggregate_level_grant_does_not_list_the_principal,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
+tests/unit/collaboration/test_assignable_principals.py::test_tenant_grants_are_listed_by_principal_with_sorted_roles,scenario,rp-workflow,A tenant lists the principals who may be assigned,the granted people with their names,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_clean_release_leaves_a_span_with_no_error,scenario,rp-observability,The toolkit's own work is traced,a release that leaves nothing,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root,scenario,rp-workflow,Losing read access releases an assignment,a root that keeps conflicting,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_a_key_conflict_leaves_the_root_without_a_retry,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
@@ -3867,6 +3903,7 @@ tests/unit/collaboration/test_collaboration_assignees.py::test_a_replace_that_om
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_root_of_no_workflow_class_keeps_its_own_assignees,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_root_of_no_workflow_class_takes_one_holding_and_writing_no_assignee,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_stale_version_conflicts_before_every_other_refusal,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,a stale version,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_a_take_that_lost_a_race_reads_again_and_stores_once_more,scenario,rp-workflow,A caller takes or drops an aggregate in one request,a write between the read and the store,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_transaction_that_has_ended_takes_no_allowance,requirement,rp-workflow,An assignable workflow gives its aggregates assignees,,medium,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_workflow_that_is_not_assignable_refuses_a_set_and_takes_the_empty_one,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,a workflow that is not assignable,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_an_add_holds_no_assignee,scenario,rp-workflow,An assignable workflow gives its aggregates assignees,a new book has no assignee,high,marker
@@ -3878,8 +3915,13 @@ tests/unit/collaboration/test_collaboration_assignees.py::test_an_assignee_drops
 tests/unit/collaboration/test_collaboration_assignees.py::test_an_assignee_may_be_added_only_by_a_wired_reader,requirement,rp-workflow,An assignee may read the aggregate,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_an_assignment_is_refused_to_one_who_cannot_see_the_book,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_an_outsider_is_named_when_refused,scenario,rp-workflow,An assignee may read the aggregate,an outsider,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_are_refused_as_assign_refuses,scenario,rp-workflow,A caller takes or drops an aggregate in one request,a caller who may not be assigned,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,drop work without reading the set,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,take work without reading the set,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_take_and_drop_change_only_the_callers_own_place_in_the_set,scenario,rp-workflow,A caller takes or drops an aggregate in one request,taking twice writes once,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_the_history_of_assignments_is_oldest_first_and_kept_after_a_delete,scenario,rp-workflow,Every assignment change is recorded as provenance,the history of an assignment,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_the_same_set_returns_the_version_held_and_records_nothing,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_two_lost_races_in_a_row_are_a_conflict,scenario,rp-workflow,A caller takes or drops an aggregate in one request,a write between the read and the store,high,marker
 tests/unit/collaboration/test_collaboration_assignees_adversarial.py::test_a_principal_that_cannot_be_an_iri_is_refused,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
 tests/unit/collaboration/test_collaboration_assignees_adversarial.py::test_a_prohibition_comes_before_a_stale_version_conflict,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
 tests/unit/collaboration/test_collaboration_assignees_adversarial.py::test_a_role_on_no_edge_leaving_the_state_cannot_take_the_work,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
@@ -4907,6 +4949,9 @@ tests/unit/files/test_s3_file_store.py::test_list_blobs_of_a_missing_bucket_is_t
 tests/unit/files/test_s3_file_store.py::test_list_blobs_of_an_empty_bucket_is_empty,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_the_client_is_configured_from_the_http_settings_given,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_the_timeouts_default_to_five_seconds_to_connect_and_thirty_to_read_with_three_attempts,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
+tests/unit/iris/test_account_of.py::test_a_percent_quoted_sub_is_unquoted,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_account_of.py::test_account_of_is_the_inverse_of_principal,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_account_of.py::test_an_iri_the_principal_template_does_not_match_gives_none,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_deployment_in_a_template_is_written_in,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_part_set_in_one_policy_and_unset_in_the_other_is_one_difference,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_policy_recorded_before_the_activity_template_is_the_default,scenario,rp-iri-policy,Activities follow the activity template,a policy recorded before the activity template,high,marker; part
@@ -7335,6 +7380,7 @@ tests/unit/testkit/test_fake_identity.py::test_removing_a_role_the_account_lacks
 tests/unit/testkit/test_fake_identity.py::test_the_fake_accepts_any_role_when_it_is_not_given_roles,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_fake_identity_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
 tests/unit/testkit/test_fake_identity.py::test_the_fake_keeps_its_own_copy_of_each_account,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_identity.py::test_the_fake_names_only_the_accounts_it_was_given_a_name_for_never_the_username,scenario,rp-identity,Accounts are administered through the identity port,display names in one call,high,marker
 tests/unit/testkit/test_fake_identity.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_last_role_removed_leaves_none_not_an_empty_list,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_the_role_operations_record_the_account_and_the_role,requirement,rp-testkit,Consumers test without servers,,medium,marker

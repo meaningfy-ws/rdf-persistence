@@ -591,6 +591,14 @@ export interface PrefixList {
   entries: PrefixEntry[];
 }
 
+/** A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role. */
+export interface Assignable {
+  /** The IRI of the principal who may be assigned. */
+  assignable_principal: string;
+  /** The sorted names of the roles the principal holds on the tenant. */
+  assignable_roles?: string[];
+}
+
 /** The body that creates a tenant, its label and the slots of the tenant's root object. */
 export interface TenantCreate {
   /** The slots of the tenant's root object, as the application's schema defines them. */
@@ -819,6 +827,36 @@ export interface AssigneesRequest {
 export interface AssignmentPage {
   /** The changes of the aggregate's assignees on this page, oldest first. */
   assignments: Assignment[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+}
+
+/** A principal and the name it is shown with, when the identity provider names it. It carries no email and no username. */
+export interface PersonName {
+  /** The principal's IRI. */
+  principal: string;
+  /** The name the identity provider shows for the principal; absent when unknown. */
+  display_name?: string;
+}
+
+/** A principal of the tenant who may be assigned, with the roles it holds on the tenant. */
+export interface AssignablePrincipal {
+  /** The sorted names of the roles the principal holds on the tenant. */
+  tenant_roles?: string[];
+  /** The principal's IRI. */
+  principal: string;
+  /** The name the identity provider shows for the principal; absent when unknown. */
+  display_name?: string;
+}
+
+/** One page of the principals of a tenant who may be assigned, sorted by principal. */
+export interface AssignablePage {
+  /** The assignable principals on this page, sorted by principal. */
+  principals: AssignablePrincipal[];
   /** The number of objects in the whole listing. */
   total: number;
   /** The most objects the page can hold. */

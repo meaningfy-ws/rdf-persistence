@@ -196,3 +196,119 @@ the `assignments` read and the member thread routes; the goldens change by addit
 ## Open Questions
 
 None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)).
+
+## Delivery decisions
+
+### Stage 1
+
+- **DD-1 Re-read of task 0.3** (lead, 2026-12-08, on `develop` `42ae138eb`). Since `0245365a0`
+  the files of D-1 to D-6 changed in `access.py` and `policy.py` (`grantable`, #1026), `auth.py`,
+  `kit.py` (`authorise_related`), `discussion.py` (audience refused unless `grantable`; relations
+  read for `annotate`) and `mcp_calls.py` (MCP listings). No symbol of D-1 to D-6 moved:
+  `served_class_of` is still in `mcp_calls.py`, `Assignments.assign`, `Collaboration`, the
+  assignee routes, `Identity`, `ZitadelIdentity`, `FakeIdentity` and `Iris` are unchanged. #977's
+  condition for stage 2 is met: `Discussion._require_valid` refuses a role that is not
+  `grantable`, so D-3's `audience_roles` reads `roles_at` at tenant and aggregate level, as planned.
+- **DD-2 RISK-5 re-checked: E18 stays 403.** `Gate.check` on an aggregate now decides through
+  `CallerGuard.decide`, which reads the root's assignees when a grant of the caller names a
+  relation role. A root that is not stored, or one the caller is not assigned to, gives the same
+  empty relations, so the decision still depends on the grants and on the caller's own assignment
+  only, not on what else is stored: no oracle. D-5 and E18 stand.
+- **DD-3 Builders work without Serena.** Serena is pinned to the main checkout and each builder
+  has its own worktree off the stage branch (`.worktrees/cfc1-<task>`), so builders read with Read
+  and Grep and edit with Edit on absolute worktree paths (`develop/agents.adoc#serena-worktree`).
+  The lead commits each builder's diff in its worktree and merges it into the stage branch.
+- **DD-4 The OpenAPI golden gains the new components with the route, not the model.** The served
+  OpenAPI document holds only the components a mounted route references, so task 1.1 changed
+  `openapi-components.json` and the TypeScript golden only; `AssignablePage` and its parts enter
+  the OpenAPI golden in task 1.4, with `rp-assignable`. Task 1.1's generated `shapes.ttl` diff is
+  ordering plus the three new shapes (graph diff: 0 triples removed, 142 added).
+- **DD-5 `iris.py`'s size ceiling rises by 15 lines for `account_of`.** D-4 puts the inverse of
+  `Iris.principal` on `Iris`; it needs named `issuer` and `sub` groups in the principal pattern.
+  `iris.py` was at its ceiling (785), so the ceiling moves to 800 with its reason, as the guard's
+  other entries do. Rejected: a sibling module for one inverse of a method that stays on `Iris`.
+- **DD-6 The person name is proved against Zitadel by a unit test.** The testkit can create only
+  machine users in the Zitadel container, whose name equals the username; so the integration
+  conformance case proves a machine's name and an unknown id left out, and
+  `tests/unit/access/test_zitadel.py` proves `human.profile.displayName` over a mock transport and
+  that the username is never used. A testkit helper that creates a person is a follow-up, not this
+  stage.
+- **DD-7 Task 1.3 as built.** Size ceilings: `assignments.py` 325 → 350 (`change_self`),
+  `collaboration.py` 353 → 367 (`take`, `drop`). E6 (two lost races) is proved at unit tier, the
+  409 being the existing `Conflict` mapping; E7 (an agent's ceiling) by the `PUT`'s ceiling test,
+  the check being `assign`'s; E2's "another class" by `_require_stored`, shared with the `PUT`. The
+  lost-race unit tests interleave a rival write through a marked `# X2` spy. The feature toy gains
+  an `annotator` role (annotate only) so a caller can see a book without reading it (E1).
+  Trigger T1 on 1.3: its builder waited on the gate with a `sleep` loop. The gate's outcome is not
+  in doubt (exit 0 after the fixes) and `make check-all` re-runs every test before the PR; the
+  common brief now names the sleep loop explicitly.
+- **DD-8 Review of stage 1: accepted findings** (one fix pass, one fixer, security first).
+  - F-1 (L2 Critical; with L4 W3) RISK-1 held only for an adapter that does not subclass
+    `Identity`: one that does inherits the `Protocol`'s `...` body, answers `None`, and the page
+    answers 500. `named_principals` treats an answer that is not a mapping, or a missing method
+    (looked up by the port's own name, no free string), as no names: one warning, `{}`; a test with
+    an `Identity` subclass.
+  - F-2 (L2 Warning, re-labelled Critical: an error-matrix row fails) A Zitadel 404 on the user
+    search is `NotFound`, so `rp-assignable` answers 404 instead of E12's 200 without names (and
+    stage 2's thread page would too). `ZitadelIdentity.display_names` answers `IdentityUnavailable`
+    for it.
+  - F-3 (L3 W1, re-labelled Critical: a served contract that fails its own shape, cheap now and
+    breaking after a release) `person_principal` gives `PersonName.principal` a second predicate:
+    the served context maps `principal` to `rp:principal` while the shape requires
+    `rp:personPrincipal`. `PersonName` reuses the slot `principal`; `person_principal` goes.
+  - F-4 (L5 W2, re-labelled Critical: the size guard's list only shrinks, and task 1.4 passed its
+    brief's stop) `assignee_routes.py` (304) and `route_assembly.py` (303) gained ceiling entries.
+    The tenant-level `rp-assignable` route moves to its own `assignable_routes.py`; both entries
+    go, each module back to 300 lines or fewer. DD-7's `assignments.py` ceiling is 378 after task
+    1.4 (+28, `assignable_principals`).
+  - F-5 (L2 Warnings, re-labelled Critical: the strict `make check-map` in `make check-all` and
+    `make check-map CHANGE=` fail on them) the marker of `test_named_principals.py` names a scenario
+    as its requirement; "take work without reading the set" has no marking test.
+- **DD-9 Under the floor** (not fixed in this stage):
+  - L2 `change_self` retries `Conflict`'s subclasses (`KeyConflict`, `Refused`, `InUse`) once:
+    no data is lost, the second try refuses again; `_release_root` separates them. Follow-up.
+  - L2 the lost-race spy injects a rival write: `# X3` describes it better than `# X2`.
+  - L2 the unit refusals of `change_self` repeat `assign`'s (E2 to E4) at feature tier.
+  - L1 an agent principal whose ceiling lacks `read` is listed as assignable, as `_require_readers`
+    already accepts assigning it: a gap this stage repeats, not widens; noted in the how-to.
+  - L4 W4 `ACCOUNT_ID` in the generic service is Zitadel's pattern: D-4 chose it; a consumer
+    identity with other ids gets no names, silently. Follow-up with S6 (the adapter's
+    `ValidationError` on a bad id, unreachable through `named_principals`).
+  - L5 W5 `change_self` decides `read` and reads the stored graph again inside `assign`: up to four
+    reads; belongs with #1014 (no assignee read on a read check).
+  - L3 S1 `has_assignable_workflow` lives in `openapi_components.py`; S2 `_FAMILY_SEGMENTS` repeats
+    the route literals; S3 the shared lines of the `PUT` and take/drop handlers; S4 the
+    `Assignable` `NamedTuple` crosses to the kit; S5 a kit with `NoIdentity` logs a WARNING per
+    page.
+- **DD-10 The fix pass as done.** F-1, F-2, F-3 and F-5 fixed, each with its failing case first.
+  F-4 in part: `assignable_routes.py` holds the `rp-assignable` route (80 lines) and
+  `assignee_routes.py` (250) left the ceilings; `route_assembly.py` keeps an entry at 303 (+3 the
+  mount), since 10 changed lines reach 301 at best and the cut that frees the lines is F-U6 (the
+  families export their segments). Not a second fix pass. `FAMILY = "assignees"` stands in both
+  route modules, as the `route-parts` contract forbids sibling imports. F-3's regenerated shapes:
+  18 triples changed, all `rp:personPrincipal` to `rp:principal` on `PersonName` and
+  `AssignablePrincipal`; the OpenAPI golden gains `"format": "uri"` on both.
+- **DD-11 The stage check.** The checker passed every code, test, decision and scenario item and
+  agreed with each re-label of DD-8 and with DD-9; its one unmet item, both pages'
+  `:page-checked:`, was task 1.5's own open part, done by checking both pages in full
+  (`0ac0727fc`), not a second fix pass. The cold reader's five findings on the new how-to text
+  were fixed (`68af98eec`); its findings on older sections stay as they are.
+- **DD-12 The full gates' five failures** (`make check-all` on `27dccca2b`, rebased on develop
+  `de74dfe5c`: unit lane 5 failed, 5314 passed; feature, generator and UI lanes passed). Each is
+  a repo-wide guard no task's narrow checks ran: (1) the API kit's recorded face lacks
+  `ServiceKit.assignable`; (2) the model guard refuses the hand-written `Assignable` `NamedTuple`
+  (DD-9 S4 was a gate failure, not a suggestion): it becomes a LinkML class in
+  `rp_collaboration_services.yaml`; (3) the OpenAPI route table of `test_openapi.py` lacks the
+  three new routes; (4) the refusal-problem test finds a resource's create operation as "the one
+  `POST` of its tag", and the take route is a second `POST` on the tag: the test finds the create
+  by its path. One fixer, its own worktree (a generator input), then the unit lane again only.
+  That rerun (`make test-unit`, 12835 passed) found two more of the same kind, outside
+  `make check-all`'s unit selection: the shape snapshot lacked the four new classes, and
+  `FakeIdentity`'s recorded face lacked `display_names`; both recorded by the same fixer.
+- **DD-13 The container lane is red on develop, not by this stage.** `make test-containers`:
+  424 passed, 41 errors, all at setup in `tests/integration/store/test_collaboration.py` (33) and
+  `test_referenced_removal.py` (8): their `rules` fixture appends a tenant-level `reviewer` to the
+  toy's `library.roles.yaml`, which since `9a18fc792` (develop, before this stage's base) defines
+  one itself, assignee-bound; the policy file refuses the duplicate (`InvalidRoleDefinition`).
+  This stage touches neither file. The adapter it changed, `zitadel.py`, passes its integration
+  tests. Taken to the owner, not fixed here.

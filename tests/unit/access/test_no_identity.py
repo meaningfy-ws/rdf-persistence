@@ -6,8 +6,9 @@ from rdf_persistence import IdentityNotWired, NoIdentity
 
 pytestmark = pytest.mark.spec("rp-identity", "A kit may be built without an identity")
 
-# Each of the six methods of the port, with arguments of the right shape.
+# Each of the methods of the port, with arguments of the right shape.
 METHODS = [
+    ("display_names", (["acct-1"],)),
     ("find_by_email", ("ada@example.org",)),
     ("list_accounts", ()),
     ("disable", ("acct-1",)),

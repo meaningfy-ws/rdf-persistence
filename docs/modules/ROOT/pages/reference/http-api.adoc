@@ -63,6 +63,9 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/comments` |`GET` |one page of the comments on it the caller may see, oldest first, as a `ThreadPage`, JSON only; on every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments` (xref:howto/serve-collaboration-routes.adoc#comments[Serve the collaboration routes]) |`read` on it
 | |`POST` |comment on it; 201 with the `Comment`; the aggregate is not written |`annotate` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees` |`PUT` |replace its assignees with the body's principals, with `If-Match`; on every class under an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides who may change the set
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees/self` |`POST` |add the caller to its assignees, with no body and no `If-Match` (one sent is ignored); answers as the `PUT`: 200, the aggregate negotiated on `Accept`, its `ETag`. Idempotent: a caller already assigned writes nothing and gets the held `ETag`. A lost race is retried once, then 409; 403, 404 and 406 as the `PUT`. Mounted with the `PUT` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides: `modify` on it or a role on a transition leaving its state
+| |`DELETE` |remove the caller from its assignees, as the `POST`; a caller not assigned writes nothing |`read` on it; the assignment decides
+|`{prefix}/{tenant_segment}/{t}/rp-assignable` |`GET` |one page of the principals granted on the tenant itself who may read it, sorted by principal, as an `AssignablePage`, JSON only (<<listings>>); 400 for a query key other than `limit` and `offset`. Mounted when a served class follows an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignable[List who may be assigned]) |`read` on the tenant
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignments` |`GET` |one page of the changes of its assignees, oldest first, as an `AssignmentPage`, JSON only; on every class under a workflow, unless `declined_routes` names `assignees` |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}` |`POST` |on a class with `StoredFile`, in place of the generic create: upload a file, a `multipart/form-data` body of a `file` and a `document` part; 201 with `Location` and `ETag`; unless `declined_routes` names `files` (xref:howto/serve-collaboration-routes.adoc#files[Files]) |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/content` |`GET` |the file's stored bytes, with its media type, `nosniff` and a `Content-Disposition` of `attachment`; unless `declined_routes` names `files` |`read` on it
@@ -70,7 +73,7 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`DELETE` |on a class with `StoredFile`: remove it and the blobs only it names, with `If-Match`; 204 |`delete` on it
 |`{prefix}/{tenant_segment}/{t}/dump` |`GET` |the tenant as one `application/gzip` archive; unless `declined_routes` names `tenant-dump` (xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant]) |`administer`
 |`{prefix}/{tenant_segment}/restore` |`POST` |restore an archive as a new tenant, with the caller as creator, on the wired store `?store=` names; 201 with the `TenantSummary` |a token with a global role listed in the service setting `tenant_restorer_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection`; `?deep=true` adds the members of the collections it holds, each collection once, and for a collection that nests enters its sub-collections without listing them (`deep` is `true` or `false`, once; `false` when absent) (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:howto/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes` |`GET` |the tenant's prefix declarations, ordered by prefix, when the schema imports `rp_prefixes` (xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes]) |`read` on the tenant
 | |`POST` |declare a prefix; 201 with the entry; 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault |`modify` on the tenant
@@ -108,7 +111,7 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
 |`ETag` |Answered by every read and write of one aggregate: its version, a UUID in quotes
 (`"c41f7a2e-9b3d-4e8a-a6f1-2d5c8b0e7f13"`). The grant and label routes answer the access record's
 version in it.
-|`If-Match` |Required on every `PUT` and `DELETE`: the `ETag` you read, `*`, or a list of tags.
+|`If-Match` |Required on every `PUT` and `DELETE` but `DELETE …/assignees/self`, which ignores it: the `ETag` you read, `*`, or a list of tags.
 The comparison is strong, so a weak tag (`W/"…"`) never matches. Missing or malformed: 428. No
 tag names the current version: 409 `conflict`; read again and retry.
 |`Record-ETag` |Answered by `GET /{tenant_segment}/{t}`: the version of the tenant's access record.
@@ -177,13 +180,15 @@ and its `theme`. The same holds for a listing item and for a member of a collect
 The writes follow the same rule. A create through the parent's route may name the subclass in
 `type` (`@type` in JSON-LD): `POST …/magazines` with `"type": "SpecialIssue"` stores a
 `SpecialIssue` at the magazines' path and answers it as that subclass; with no `type` it stores the
-route's class. A replace keeps the class the aggregate is stored as: a JSON body with no `type` stays
+route's class. A subclass served at a path of its own is created only there: naming it through
+its parent's route answers 422. A replace keeps the class the aggregate is stored as: a JSON body with no `type` stays
 that class, so a `PUT` of a `SpecialIssue` with no `type` leaves a `SpecialIssue` and may set its
 `theme`. A body that names another class of the family, the parent `Magazine` included, answers 422
 and changes nothing; to change the class, delete the aggregate and create it again.
 In the OpenAPI document, a route whose class has subclasses describes its create and replace bodies,
 its read, create and replace answers and its listing items as `anyOf` the concrete classes of the
-family (the route's class first, then the others by name), with no discriminator, because `type` is
+family (the route's class first, then the others by name; the create body leaves out a subclass
+served at a path of its own), with no discriminator, because `type` is
 optional and a body of the parent is also a valid body of a subclass. A generated client sees a
 union for such a route; a route whose class has no subclass names its class alone.
 
@@ -298,9 +303,16 @@ The rules are in xref:architecture/api.adoc#serving[Listings].
 The moves of an aggregate (`GET …/{id}/transitions`) answer a `TransitionPage`, JSON only:
 `{"transitions": [ ... ], "total": 2, "limit": 50, "offset": 0}`. Each item is a `Transition`
 record as the toolkit stores it (`id`, `used_resource`, `from_state_iri`, `to_state_iri`,
-`started_at_time`, `was_associated_with`, `transition_comment` as an IRI,
-`released_principals`), oldest first. It takes only `limit` and `offset`; anything else answers
+`started_at_time`, `ended_at_time`, `was_associated_with`, `generations` and `invalidations` of
+this aggregate only, `transition_comment` as an IRI, `released_principals`), oldest first. It takes only `limit` and `offset`; anything else answers
 400 `bad-query`.
+
+The principals who may be assigned (`GET …/{t}/rp-assignable`) answer an `AssignablePage`, JSON
+only: `{"principals": [ ... ], "total": 2, "limit": 50, "offset": 0}`. Each item is an
+`AssignablePrincipal`: `principal` (the IRI), `tenant_roles` (the sorted names of the roles it holds
+on the tenant) and `display_name`, the name the identity provider gives it, absent when the provider
+does not know it, is down or is not wired (the page still answers 200). Never an email or a
+username. It takes only `limit` and `offset`; anything else answers 400 `bad-query`.
 
 The collections that hold an aggregate (`GET …/{id}/collections`) answer a `CollectionPage`, JSON
 only: `{"collections": [ ... ], "total": 2, "limit": 50, "offset": 0, "hidden_count": 1}`. Each

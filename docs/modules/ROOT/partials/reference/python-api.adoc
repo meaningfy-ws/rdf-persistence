@@ -237,6 +237,8 @@ Identity(*args, **kwargs)
 .Methods
 [source,python]
 ----
+# The display name of each account that has one, in one call; an unknown id is left out.
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 # The account whose email is exactly ``email``.
 find_by_email(email: str) -> AccountSummary
 # Every account; raises ``IdentityUnavailable`` as ``find_by_email`` does.
@@ -370,6 +372,8 @@ NoIdentity()
 .Methods
 [source,python]
 ----
+# Raises ``IdentityNotWired``.
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 # Raises ``IdentityNotWired``.
 find_by_email(email: str) -> AccountSummary
 # Raises ``IdentityNotWired``.
@@ -639,6 +643,7 @@ ZitadelIdentity(
 .Methods
 [source,python]
 ----
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 find_by_email(email: str) -> AccountSummary
 list_accounts() -> list[AccountSummary]
 disable(account_id: str) -> None
@@ -1136,6 +1141,8 @@ write_all(checked: Authorised, writes: Sequence[PlannedWrite]) -> list[PlannedWr
 collaboration(authorised: Authorised) -> AsyncIterator[Collaboration]
 # Release, on every aggregate under a workflow, the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees``.
 release_assignees(tenant: str, caller: VerifiedCaller) -> None
+# One page of the principals of the tenant of ``access`` who may be assigned, named when the identity knows them; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.assignable``.
+assignable(access: CallerAccess, limit: int, offset: int) -> AssignablePage
 # Replace the grants of ``tenant`` and release the assignees who may no longer read it; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.set_grants``.
 set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
 # Release the unreadable assignees of every active tenant; see ``rdf_persistence.api.entrypoints.kit_collaboration.KitCollaboration.release_assignees_everywhere``.
@@ -1429,6 +1436,10 @@ transition(iri: str, to: str, *, if_version: str, comment: str | None = None, co
 transitions(iri: str) -> list[Transition]
 # Make ``principals`` the assignees of the aggregate ``iri`` and return its new version.
 assign(iri: str, principals: Sequence[str], *, if_version: str, command: Assignment | None = None) -> str
+# Add the caller to the assignees of ``iri``, with no version to give; returns the new version.
+take(iri: str) -> str
+# Remove the caller from the assignees of ``iri``, with no version to give; returns the new version.
+drop(iri: str) -> str
 # The changes of the assignees of ``iri``, oldest first.
 assignments(iri: str) -> list[Assignment]
 # The names of the roles the caller holds on ``iri``: the roles that decide who sees a comment (its audience) and who may make a move.
@@ -3027,6 +3038,8 @@ mint_loaded_graph(tenant: str, root: str) -> URIRef
 activity(tenant: str, activity_uuid: str) -> URIRef
 # The IRI of the person or service account a token's ``sub`` names; ``sub`` stays in one segment.
 principal(issuer: str, sub: str) -> URIRef
+# The ``sub`` (unquoted) of a principal the ``principal_template`` matches, of any issuer; else ``None``.
+account_of(principal: str) -> str | None
 # The tenant's database and bucket name ``{prefix}-t-{tenant id without hyphens}`` (PD-6).
 resource_name(tenant: str) -> str
 # True when ``iri`` is what the activity template mints for ``tenant`` (``None``: for any tenant).
@@ -4352,11 +4365,13 @@ FakeIdentity(
     accounts: Iterable[AccountSummary] = (),
     *,
     roles: Iterable[str] | None = None,
+    names: Mapping[str, str] | None = None,
 ) -> None
 ----
 .Methods
 [source,python]
 ----
+display_names(account_ids: Sequence[str]) -> dict[str, str]
 find_by_email(email: str) -> AccountSummary
 list_accounts() -> list[AccountSummary]
 disable(account_id: str) -> None

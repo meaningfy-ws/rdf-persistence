@@ -46,7 +46,8 @@ integration tests); the review set and the checker; PR into `develop`.
 - [x] 0.2 The owner answered Q-1 to Q-4 with (a) each and signed off the scenarios of `specs/`,
   2026-12-08 ([inputs/qa.md](inputs/qa.md#answers)); the proposal's DEC-2, DEC-3 and DEC-4
   re-shaped to match, logged there.
-- [ ] 0.3 `fine-grained-access` stage 2 (PR #994) merged. Then (lead): `git log` since
+- [x] 0.3 Done 2026-12-08 (lead): #994 and #1026 merged; the re-read and RISK-5 are
+  [DD-1 and DD-2](design.md#delivery-decisions). Was: `fine-grained-access` stage 2 (PR #994) merged. Then (lead): `git log` since
   `0245365a0` on `assignee_routes.py`, `thread_routes.py`, `route_assembly.py`, `auth.py`,
   `mcp_calls.py`, `collaboration.py`, `assignments.py`, `discussion.py`, `access.py`,
   `policy.py`, `identity.py`, `zitadel.py`, `iris.py`. A symbol of D-1 to D-6 that moved: its new
@@ -63,7 +64,7 @@ integration tests); the review set and the checker; PR into `develop`.
 
 Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The models ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
+- [x] 1.1 The models ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
   [D-4](design.md#d-4-display-names-one-batch-read-of-the-port)). Layer: model. Own worktree,
   `make generate`. `rp_api_entrypoints.yaml`: `PersonName` (`principal` required, `display_name`
   optional), `AssignablePrincipal` (`is_a: PersonName`, `tenant_roles` multivalued),
@@ -74,7 +75,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   an `AssignablePrincipal` without `display_name` validates; one with an `email` key is refused
   (`RpModel` forbids extras); a Zitadel user answer with `human.profile.displayName` decodes it.
   Accept: `make generate` clean; the OpenAPI golden gains the three components only.
-- [ ] 1.2 Display names through the port ([D-4](design.md#d-4-display-names-one-batch-read-of-the-port)).
+- [x] 1.2 Display names through the port ([D-4](design.md#d-4-display-names-one-batch-read-of-the-port)).
   Layer: access services and adapters, iris, testkit. Files: `access/services/identity.py`
   (`Identity.display_names`, `NoIdentity.display_names`, `named_principals`),
   `access/adapters/zitadel.py` (`display_names`), `iris/services/iris.py` (`account_of`),
@@ -87,7 +88,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   IRI `None`); the conformance case over `FakeIdentity` (unit) and `ZitadelIdentity`
   (`tests/integration/identity/test_zitadel.py`: a person's display name, a machine's name, an
   unknown id left out, never the username). Accept: no email or username in any answer.
-- [ ] 1.3 Take and drop ([D-1](design.md#d-1-take-and-drop-compute-the-set-inside-the-toolkit-dec-1),
+- [x] 1.3 Take and drop ([D-1](design.md#d-1-take-and-drop-compute-the-set-inside-the-toolkit-dec-1),
   [D-6](design.md#d-6-declined-with-their-families), DEC-1). Layer: collaboration services,
   entrypoints. Files: `assignments.py` (`change_self`), `collaboration.py` (`take`, `drop`),
   `assignee_routes.py` (`take`, `drop`, their docs, mounted beside the `PUT`, each calling
@@ -98,7 +99,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   feature `tests/feature/assignee_routes.feature` with `test_assignee_routes.py` (extend: E1 to
   E10; the answer equals the `PUT`'s body and `ETag`; declined `assignees` has no `self` route and
   no `assignees/self` operation in the OpenAPI document). Accept: the `PUT`'s tests unchanged.
-- [ ] 1.4 The assignable read ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
+- [x] 1.4 The assignable read ([D-2](design.md#d-2-the-assignable-read-lists-the-tenants-granted-readers),
   [D-6](design.md#d-6-declined-with-their-families), DEC-2). Layer: collaboration services,
   entrypoints. Files: `assignments.py` (`assignable_principals`), `kit_collaboration.py`
   (`assignable`), `kit.py` (the delegate), `assignee_routes.py` (`add_assignable_route`, its docs),
@@ -109,7 +110,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   `test_assignable_route.py` (sorted and paged, E11 to E13, names from `FakeIdentity`, none with
   `NoIdentity`, one port call per page, declined `assignees` and a schema with no assignable
   workflow have no route, no `email` key in the JSON).
-- [ ] 1.5 Close stage 1 (lead and a writer). `howto/serve-collaboration-routes.adoc` (§ Assignees:
+- [x] 1.5 Close stage 1 (lead and a writer). `howto/serve-collaboration-routes.adoc` (§ Assignees:
   "Take or drop the work", "List who may be assigned"; § Decline a family; RISK-3's note),
   `reference/http-api.adoc`, their `:page-checked:`; extend `tests/client/run/assignees.test.ts`
   (take, drop, assignable, typed from the regenerated OpenAPI); the TypeScript and OpenAPI
@@ -156,3 +157,31 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   `authors` and offer `audience_roles ∩ caller_roles` (proposal, Rabbit-holes); note there that
   `creator` is already served on each comment, against `react-layer` design.md's "no author is
   served" (R-0012: the follow-up must not vanish).
+
+## Follow-ups found in delivery (not this change)
+
+Each is open until it is a task of another change or an issue, named here when it is (R-0012).
+
+- [ ] F-U1 A testkit helper that creates a person in the Zitadel container, so the identity
+  conformance case proves a person's display name against a real provider, not only a mock
+  transport ([DD-6](design.md#delivery-decisions)). Why: a machine user's name equals its
+  username, so the real-provider case cannot yet tell the two apart.
+- [ ] F-U2 `change_self` retries only a lost race, not `KeyConflict`, `Refused` or `InUse`, as
+  `_release_root` does (DD-9). Why: each is retried once today, for no gain.
+- [ ] F-U3 `assignable_principals` and `_require_readers` honour an agent's ceiling (DD-9). Why: an
+  agent principal whose ceiling lacks `read` is listed and may be assigned.
+- [ ] F-U4 Ids that are not the provider's ids are dropped by the adapter, not by `ACCOUNT_ID` in
+  the generic service, with a warning (DD-9 W4, S6). Why: a consumer identity with other ids gets
+  no names, silently.
+- [ ] F-U5 One stored read per take or drop: `change_self` and `assign` share the decided body
+  (DD-9 W5). Why: up to four reads, and a rival write between two of them spends the one retry.
+  Belongs with #1014.
+- [ ] F-U6 Structure (DD-9 S1 to S5): `has_assignable_workflow` beside `Workflows`; the families
+  export their segments; the `PUT` and take/drop handlers share their lines; `Assignable` as a
+  generated model; `IdentityNotWired` logged once, not per page. Why: each was raised by the
+  stage 1 review below the floor.
+- [ ] F-U7 Drop the DD-14 widening at the top of `tests/client/run/assignees.test.ts`: the
+  regenerated `paths` already holds `PUT …/assignees`. Why: a stale workaround reads as a live one.
+- [ ] F-U8 `reference/http-api.adoc` lists the 400 a filter or sort on a slot an access rule
+  protects answers (`GuardedCatalogue._refuse_protected`). Why: found by stage 1's full check of
+  the page; an omission, not a wrong claim.

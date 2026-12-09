@@ -131,6 +131,10 @@ SERVICE_KIT_FACE = {
     ),
     "application_iri": ("method", (SELF, ("cls", P, REQ))),
     "application_session": ("method", (SELF, ("principal", P, REQ))),
+    "assignable": (
+        "async method",
+        (SELF, ("access", P, REQ), ("limit", P, REQ), ("offset", P, REQ)),
+    ),
     "authorise": ("method", (SELF, ("checked", P, REQ), ("iri", P, REQ), ("action", P, REQ))),
     "authorise_related": (
         "async method",
