@@ -9,7 +9,7 @@ aggregate and the record of the change (an ``Assignment``) are written in one tr
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import NamedTuple, cast
+from typing import cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from opentelemetry.trace import Status, StatusCode
@@ -28,6 +28,7 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
     activities_about,
     assignment_record,
 )
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
 from rdf_persistence.collaboration.services.toolkit_writes import trusted_transaction
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
@@ -339,13 +340,6 @@ class Assignments:
             return await transaction.replace_graph(iri, _assigned(iri, graph, wanted), version)
 
 
-class Assignable(NamedTuple):
-    """A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant."""
-
-    principal: str
-    roles: list[str]
-
-
 def assignable_principals(
     access: CallerAccess, policy: AccessPolicy, tenant: str
 ) -> list[Assignable]:
@@ -359,7 +353,7 @@ def assignable_principals(
         if grant.target == tenant:
             held.setdefault(grant.assignee, set()).update([grant.role] if grant.role else [])
     return [
-        Assignable(principal, sorted(roles))
+        Assignable(assignable_principal=principal, assignable_roles=sorted(roles))
         for principal, roles in sorted(held.items())
         if policy.may(
             VerifiedCaller(principal=principal, global_roles=[]), access, tenant, Action.READ

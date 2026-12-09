@@ -72,6 +72,7 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     WorkflowTransition
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+    Assignable,
     MemberList,
     PrefixEntry,
     PrefixList,

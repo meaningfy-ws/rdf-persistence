@@ -7,7 +7,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.collaboration.services.assignments import Assignable, assignable_principals
+from rdf_persistence.collaboration.services.assignments import assignable_principals
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Assignable
 from tests.toy import ROLES
 
 REQUIREMENT = "A tenant lists the principals who may be assigned"
@@ -37,15 +38,17 @@ def test_tenant_grants_are_listed_by_principal_with_sorted_roles() -> None:
         ]
     )
     assert listed == [
-        Assignable(principal=P1, roles=["reader"]),
-        Assignable(principal=P2, roles=["librarian", "reader"]),
+        Assignable(assignable_principal=P1, assignable_roles=["reader"]),
+        Assignable(assignable_principal=P2, assignable_roles=["librarian", "reader"]),
     ], "sorted by principal, each with its roles sorted"
 
 
 @GRANTED
 def test_a_direct_action_grant_lists_the_principal_with_no_role() -> None:
     listed = _listed([Grant(assignee=P1, target=TENANT, action=Action.READ)])
-    assert listed == [Assignable(principal=P1, roles=[])], "read by action, no role to name"
+    assert listed == [Assignable(assignable_principal=P1, assignable_roles=[])], (
+        "read by action, no role to name"
+    )
 
 
 @PROHIBITED
@@ -57,7 +60,7 @@ def test_a_read_prohibition_removes_the_principal() -> None:
         ],
         [Prohibition(assignee=P1, target=TENANT, action=Action.READ)],
     )
-    assert [a.principal for a in listed] == [P2], "only the prohibited principal is gone"
+    assert [a.assignable_principal for a in listed] == [P2], "only the prohibited principal is gone"
 
 
 @GRANTED
@@ -68,4 +71,4 @@ def test_an_aggregate_level_grant_does_not_list_the_principal() -> None:
             Grant(assignee=P1, target=TENANT, role="reader"),
         ]
     )
-    assert [a.principal for a in listed] == [P1], "P3 holds a role on one book only"
+    assert [a.assignable_principal for a in listed] == [P1], "P3 holds a role on one book only"

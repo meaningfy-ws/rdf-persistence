@@ -14,6 +14,13 @@
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "assignable_principal": {
+         "@id": "assignablePrincipal"
+      },
+      "assignable_roles": {
+         "@container": "@set",
+         "@id": "assignableRole"
+      },
       "by_rule_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -159,6 +166,9 @@
       },
       "AggregateRoot": {
          "@id": "AggregateRoot"
+      },
+      "Assignable": {
+         "@id": "Assignable"
       },
       "CommitMarker": {
          "@id": "CommitMarker"

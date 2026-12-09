@@ -111,13 +111,15 @@ class KitCollaboration:
         record, _ = await kit.tenancy.get(access.tenant)
         listed = assignable_principals(kit.tenancy.caller_access(record), kit.policy, access.tenant)
         page = listed[offset : offset + limit]
-        names = await named_principals(kit.identity, kit.iris, [item.principal for item in page])
+        names = await named_principals(
+            kit.identity, kit.iris, [item.assignable_principal for item in page]
+        )
         return AssignablePage(
             principals=[
                 AssignablePrincipal(
-                    principal=item.principal,
-                    tenant_roles=item.roles,
-                    display_name=names.get(item.principal),
+                    principal=item.assignable_principal,
+                    tenant_roles=item.assignable_roles,
+                    display_name=names.get(item.assignable_principal),
                 )
                 for item in page
             ],

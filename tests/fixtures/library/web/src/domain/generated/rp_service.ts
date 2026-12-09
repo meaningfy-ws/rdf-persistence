@@ -591,6 +591,14 @@ export interface PrefixList {
   entries: PrefixEntry[];
 }
 
+/** A principal who may be assigned in a tenant, with the sorted names of its roles on the tenant; empty for a principal that holds none by role. */
+export interface Assignable {
+  /** The IRI of the principal who may be assigned. */
+  assignable_principal: string;
+  /** The sorted names of the roles the principal holds on the tenant. */
+  assignable_roles?: string[];
+}
+
 /** The body that creates a tenant, its label and the slots of the tenant's root object. */
 export interface TenantCreate {
   /** The slots of the tenant's root object, as the application's schema defines them. */

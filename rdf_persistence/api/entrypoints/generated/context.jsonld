@@ -91,6 +91,13 @@
       "assignable": {
          "@id": "assignable"
       },
+      "assignable_principal": {
+         "@id": "assignablePrincipal"
+      },
+      "assignable_roles": {
+         "@container": "@set",
+         "@id": "assignableRole"
+      },
       "assigned_principals": {
          "@type": "@id",
          "@container": "@set",
@@ -981,6 +988,9 @@
       },
       "Any": {
          "@id": "linkml:Any"
+      },
+      "Assignable": {
+         "@id": "Assignable"
       },
       "AssignablePage": {
          "@id": "AssignablePage"
