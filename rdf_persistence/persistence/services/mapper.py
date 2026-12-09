@@ -29,10 +29,12 @@ A nested class with no identifier is a blank node, followed from the root whatev
 reading, a multivalued slot with no statement is an empty list, and nested values come back sorted
 by their JSON, so the order does not depend on the graph. The aggregate path is unchanged.
 
-``GeneratedModels`` and ``generated_models_of`` live in ``generated_models`` and stay importable
-from here.
+``GeneratedModels`` lives in ``generated_models`` and stays importable from here, with its two
+factories, ``generated_models`` and ``generated_models_of``, defined here.
 """
 
+import importlib
+import pkgutil
 from collections.abc import Callable, Iterable
 from types import ModuleType
 from typing import Any, cast
@@ -47,10 +49,7 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.generated_models import (
-    GeneratedModels,
-    generated_models_of,
-)
+from rdf_persistence.persistence.services.generated_models import GeneratedModels
 from rdf_persistence.persistence.services.graph_reader import GraphReader
 from rdf_persistence.persistence.services.graph_writer import GraphWriter
 from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
@@ -74,6 +73,15 @@ __all__ = ["GeneratedModels", "Mapper", "generated_models", "generated_models_of
 def generated_models(*modules: ModuleType) -> GeneratedModels:
     """The generated classes of ``modules``, for ``Mapper``."""
     return GeneratedModels(modules)
+
+
+def generated_models_of(package: ModuleType, *modules: ModuleType) -> GeneratedModels:
+    """The generated classes of every module of ``package``, and of ``modules``, for ``Mapper``."""
+    found = [
+        importlib.import_module(f"{package.__name__}.{info.name}")
+        for info in pkgutil.iter_modules(package.__path__)
+    ]
+    return GeneratedModels([*found, *modules])
 
 
 def new_part[M: BaseModel](

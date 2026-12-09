@@ -1,13 +1,9 @@
 """The generated classes of some modules, found by the name of the schema class they come from.
 
-``Mapper`` takes a ``GeneratedModels``; ``generated_models_of`` builds one here. Its public sibling
-``generated_models`` is defined in ``mapper`` and not here, only because the public-surface guard
-(``tests/unit/package/test_public_surface.py``) requires that public name to be defined in
-``mapper``. ``mapper`` re-exports ``GeneratedModels`` and ``generated_models_of``, their old home.
+``Mapper`` takes a ``GeneratedModels``. Its factories, ``generated_models`` and
+``generated_models_of``, are defined in ``mapper``, which re-exports ``GeneratedModels``.
 """
 
-import importlib
-import pkgutil
 from collections.abc import Iterable
 from types import ModuleType
 
@@ -39,12 +35,3 @@ class GeneratedModels:
             return self._by_name[camelcase(schema_name)]
         except KeyError:
             raise LookupError(f"no generated class for {schema_name}") from None
-
-
-def generated_models_of(package: ModuleType, *modules: ModuleType) -> GeneratedModels:
-    """The generated classes of every module of ``package``, and of ``modules``, for ``Mapper``."""
-    found = [
-        importlib.import_module(f"{package.__name__}.{info.name}")
-        for info in pkgutil.iter_modules(package.__path__)
-    ]
-    return GeneratedModels([*found, *modules])
