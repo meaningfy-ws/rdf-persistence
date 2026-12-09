@@ -1,7 +1,7 @@
 # Hand-over: collaboration-for-clients, after stage 1
 
 ## Done
-Stage 1 (assignees), PR #<n>: take and drop in one request (`{member}/assignees/self`), the
+Stage 1 (assignees), PR #1038: take and drop in one request (`{member}/assignees/self`), the
 assignable list (`{t}/rp-assignable`), display names through the identity port. Closes #976.
 
 ## Decided since the PLAN
