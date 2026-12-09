@@ -16,6 +16,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 [#unreleased]
 == Unreleased
 
+[#v0-41-0]
+== 0.41.0
+
 *What to do.*
 
 * A write form (`<Class>Write`) no longer lists the slots the toolkit fills, such as
