@@ -633,6 +633,64 @@
     required: true
     multivalued: false
     range: uri
+- class_name: CatalogueFile
+  slots:
+  - name: byte_size
+    required: false
+    multivalued: false
+    range: integer
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: file_key
+    required: false
+    multivalued: false
+    range: string
+  - name: file_name
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: media_type
+    required: false
+    multivalued: false
+    range: string
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
+  - name: sha256
+    required: false
+    multivalued: false
+    range: string
+  - name: uploaded
+    required: false
+    multivalued: false
+    range: datetime
+  - name: uploaded_by
+    required: false
+    multivalued: false
+    range: Principal
 - class_name: Chapter
   slots:
   - name: description

@@ -12,7 +12,7 @@ from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from tests.scene import Scene
 from tests.tenancy_world import TURTLE
 from tests.toy_service import ToyService, assert_problem, principal_of
-from tests.unit.api.test_file_routes import blobs, document, served, uploaded
+from tests.unit.api.file_scene import blobs, document, served, uploaded
 
 REQUIREMENT = "A file's document is changed without its bytes"
 SERVICE_SET = (

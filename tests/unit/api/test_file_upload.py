@@ -15,8 +15,8 @@ from rdf_persistence.api.services.multipart_upload import (
 from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
 from rdf_persistence.schema.services.vocabulary import metamodel
 from tests.toy_service import principal_of
-from tests.unit.api.test_file_routes import BOUNDARY as ROUTE_BOUNDARY
-from tests.unit.api.test_file_routes import document, raw_body, served, uploaded
+from tests.unit.api.file_scene import BOUNDARY as ROUTE_BOUNDARY
+from tests.unit.api.file_scene import document, raw_body, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
