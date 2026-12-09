@@ -2172,6 +2172,7 @@ tests/unit/access/test_caller_guard.py::test_an_application_guard_always_lists,r
 tests/unit/access/test_caller_guard.py::test_an_application_guard_decides_on_the_application,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_holds_no_roles,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_an_application_guard_passes_a_cascaded_part,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_an_assigned_caller_with_only_a_relation_role_is_refused_read_with_no_assignee_read,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_guard_commit_slots.py::test_a_change_the_slot_check_does_not_cover_reads_nothing_stored,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
@@ -4606,6 +4607,7 @@ tests/unit/collaboration/test_referrer_slots.py::test_a_hidden_value_of_the_root
 tests/unit/collaboration/test_referrer_slots.py::test_a_label_in_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_referrer_slots.py::test_a_referrer_through_a_hidden_slot_is_left_out,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_only_the_assignee_makes_a_move_that_names_a_relation_role,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
+tests/unit/collaboration/test_relation_roles.py::test_the_roles_held_count_a_relation_role_though_a_slot_rule_hides_the_assignees,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/unit/collaboration/test_relation_roles.py::test_the_roles_held_name_the_relation_role_only_for_an_assignee,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_duplicate_key_is_refused,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,a duplicate key is refused,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_name_in_without_gives_that_fields_empty_default,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,an invariant switched off by name,high,marker

@@ -43,7 +43,7 @@ async with kit.caller_session(caller, tenant_id, Action.MODIFY) as session:
 `action` is what the whole request needs on the tenant (default `read`), checked once when the
 session opens; each read and each commit inside it is then checked again, per aggregate. For the
 comment, move and assignment verbs open `kit.collaboration(authorised)` instead, with an
-`Authorised` from `kit.require`, `kit.require_aggregate` or `kit.authorise`; it opens the same
+`Authorised` from `kit.require`, `kit.require_aggregate` or `kit.authorise_related`; it opens the same
 checked session. When you already hold the caller's `CallerAccess`, `kit.checked_session(caller,
 access)` skips the second access query.
 

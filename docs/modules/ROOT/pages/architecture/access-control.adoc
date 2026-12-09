@@ -8,7 +8,7 @@ holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, th
 vocabulary. Who the caller is comes from a token of the identity provider; the toolkit has no login
 of its own. The check runs per tenant and per aggregate, before a route's own code: the generic
 routes run it themselves, and your own routes through `kit.require`, `kit.require_aggregate` and
-`kit.authorise` (a further aggregate, from the access already held). It also runs below every
+`kit.authorise_related` (a further aggregate, from the access already held). It also runs below every
 surface, at the session a caller's request opens (<<below-the-surface>>).
 
 The parts are the access model (`rdf_persistence/model/rp_access.yaml`), the rule table

@@ -13,7 +13,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
 )
 from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.policy import AccessPolicy
-from rdf_persistence.core.domain.exceptions import Forbidden
+from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
@@ -230,6 +230,15 @@ async def test_a_decision_reads_the_assignees_only_for_an_action_a_relation_role
     )
     await guard.decide(action, B1)  # the reader reads; the assigned reviewer modifies
     assert assignees.calls == reads, f"{action.value} costs {reads} assignee read(s)"
+
+
+@pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
+async def test_an_assigned_caller_with_only_a_relation_role_is_refused_read_with_no_assignee_read():
+    assignees = Assignees(ADA)
+    guard = CallerGuard(POLICY, caller(), held(role("reviewer")), assignees=assignees)
+    with pytest.raises(NotFound):  # a relation role grants no read: nothing of B1 is visible
+        await guard.decide(Action.READ, B1)
+    assert assignees.calls == 0, "the refusal came with no assignee read"
 
 
 @pytest.mark.spec("rp-access", "Access is checked below every surface")

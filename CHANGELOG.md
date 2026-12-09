@@ -10,13 +10,6 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
-### Deprecated
-- **`ServiceKit.authorise`** (#1010). It is synchronous and cannot read an aggregate's assignees, so
-  a role that holds only for assignees never counts and a caller using it refuses an assignee the
-  policy allows. It now warns with a `DeprecationWarning` and is removed in a later major release;
-  call `await kit.authorise_related(checked, iri, action)`, which takes the same arguments. The
-  toolkit's listing filter by collection membership already does.
-
 ### Added
 - **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
   how-to `howto/serve-collaboration-routes.adoc`). `POST` and `DELETE {member}/assignees/self` add
@@ -81,6 +74,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   review R-31). A refresh of a stale key set holds the lock every authenticated request waits on,
   and 0.41.0's connect retries made that wait about three times longer when the identity provider
   does not answer. Without `http=` the verifier no longer retries; pass `HttpSettings` to retry.
+- **The roles a caller holds on an aggregate** (`roles_held`, behind the Held-Roles header) now
+  count a relation role from the same assignee read the access gate uses, so they no longer leave
+  it out when a slot rule hides the assignees slot from the caller (#1021).
+
+### Deprecated
+- **`ServiceKit.authorise`** (#1010). It is synchronous and cannot read an aggregate's assignees, so
+  a role that holds only for assignees never counts and a caller using it refuses an assignee the
+  policy allows. It now warns with a `DeprecationWarning` and is removed in a later major release;
+  call `await kit.authorise_related(checked, iri, action)`, which takes the same arguments. The
+  toolkit's listing filter by collection membership already does.
 
 ### Fixed
 - A tenant restore no longer scans the restored data for application classes on the event loop,
