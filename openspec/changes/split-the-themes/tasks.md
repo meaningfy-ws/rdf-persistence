@@ -7,12 +7,12 @@ hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make te
 `make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long
 command through its completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout`
 around a wait; only the lead runs `make generate` or `uv sync` in a shared worktree. A task that
-edits a file listed under `inputs` of an `rp-manifest.json` (the generator package,
-`rdf_persistence/schema/services/` `schema.py` and `schema_structure.py`) stops every pytest
+edits a file listed under `inputs` of an `rp-manifest.json` (the generator package and the
+library modules of `library_interface.READING`: `schema/services/schema.py`,
+`schema_structure.py`, `vocabulary.py`, `core/services/artifacts.py`, `core/domain/sparql.py`,
+`iris/domain/layout.py`, `persistence/services/list_parameters.py`; D-13) stops every pytest
 session until `make generate` runs: its brief says so, and its builder works in its own worktree
-and runs `make generate` there. After B10 (D-13) the inputs are `library_interface.READING`'s
-modules, which add `schema/services/vocabulary.py`, `core/domain/sparql.py` and
-`iris/domain/layout.py`: tasks 3.3, 3.4 and 5.5 carry this guard. Commit body
+and runs `make generate` there. Tasks 3.3, 3.4 and 5.5 carry this guard. Commit body
 `Refs: split-the-themes <task> <D-n>`. Review set
 for VERY LARGE per `epic-delivery`; the checker per stage.
 
@@ -25,11 +25,10 @@ of D-10 and the contracts of D-11 for its modules, and its accept line includes:
 at most 300 lines (`test_module_size.py`, its `CEILINGS` entry removed when the face reaches 300),
 `make check-architecture` green, the face test green, `make lint check-quality` green.
 
-**Loggers** (D-1.6). The first task of this change that moves a logging body (2.2, 2.3 or 5.2,
-whichever runs first) extends `tests/unit/package/test_log_calls.py` to check calls on
-`self._log` in the one style, unless B4 or B6 has already changed that test (then it follows
-their form, and the lead records which in `## Delivery decisions`). Test first: a planted part
-with `self._log.info(f"...")` red.
+**Loggers** (D-1.6). Met on `43228c953`: `tests/unit/package/test_log_calls.py` already checks
+calls on `self._log` in the one style (`INJECTED_LOGGER`, with a planted `self._log.info(f"...")`
+case, `:151`). The tasks that move a logging body (2.2, 2.3, 5.2) inject the face's `log` and
+edit that test no further.
 
 **Tests moved or rewritten.** None moved, renamed or removed. Edited only as D-10 allows; each
 still runs in its lane as today (`tests/unit/**` unit, `tests/feature/**` feature,
@@ -41,7 +40,8 @@ new test ids; the lead adds the rows in the stage's close task; each ADDED or MO
 `specs/` is named by at least one row by the stage that proves it.
 
 **Each stage starts** (lead, D-14): every wait merged, each named with its merge commit in the
-brief; branch `refactor/split-the-themes-<stage>` from `develop`; `make reindex`; GitNexus impact
+brief; branch `refactor/split-the-themes-<stage>` from `develop`; `make reindex-graph` (after the
+coordinator grants the slot; AGENTS.md); GitNexus impact
 on the symbols the stage moves (HIGH or CRITICAL pre-approved for the move PR under DEC-14; a
 redesign PR's go to the owner); the map re-read and the test pins grepped; drift → back to the
 planner (D-14). **Each stage ends** (lead, its close task): the CHANGELOG *Unreleased* *Changed*
@@ -105,37 +105,40 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
     meanings (the commit the seed vouches for vs. the seed's commit file). Why: rename one in a later
     change, not in a move PR (DEC-4).
 
-## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: B4; B14 stage 1; B5 stage 2; B6.
+## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: all met on `43228c953` (B4 #849; B14 stage 1 #831; B5 stage 2 #883; B6 #943). D-14's in-delivery rule: #922 (`session_scope.py`, task 2.5) and #923 (`migrations.py`, task 2.3).
 
 - [ ] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
   of `Tenancy`, the `tenant_dump`, `migration_runner` and `migrations` module functions. Accept:
   green on `develop`.
 - [ ] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
   `tenancy.py`; importers of `DEFAULT_STORE`, `store_name_in`, `MAX_TENANT_CLASH_DRAWS` (D-10);
-  `tests/scene.py:91`; `.importlinter` `tenancy-parts`, `tenancy-without-the-runner`; `layout_table.py`.
+  `tests/scene.py:110`; `.importlinter` `tenancy-parts`, `tenancy-without-the-runner`; `layout_table.py`.
+  `store_wiring.py` and `tenant_move.py` are not edited.
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-2.2a | `test_tenancy_stores.py:322`, `:338`, `test_tenant_dump.py:809` (logger) | green, logger `rdf_persistence.tenancy.services.tenancy` (the face's `log`, injected) |
+  | TC-2.2a | `test_tenancy_stores.py:369`, `:386`, `test_tenant_dump.py:1295` (logger) | green, logger `rdf_persistence.tenancy.services.tenancy` (the face's `log`, injected) |
   | TC-2.2b | `tests/unit/tenancy/`, `tests/unit/api/test_tenancy_double.py` | green, expected values unchanged |
-  | TC-2.2c | `tests/unit/events/test_relay.py:345`, `:439`, `:472` (instance patches of `tenancy.tenants`) | green: the relay calls the face |
+  | TC-2.2c | `tests/unit/events/test_relay.py:355`, `:448`, `:478` (instance patches of `tenancy.tenants`) | green: the relay calls the face |
 
   Accept: the general accept line. If `tenancy.py` measures over 300, its `CEILINGS` entry is
   lowered to the measured size, and task 2.5 carries DEC-17.
 - [ ] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
   rows), after 2.1,
-  parallel to 2.2 (disjoint files). Files: the six modules (new); the three faces; importers of
-  the chain and stamp names (D-10); `HEAVY`; `test_term_models.py:248`;
-  `test_removed_keywords_adversarial.py:52-53`; `.importlinter` `tenant-dump-parts`,
-  `runner-parts`, `migrations-parts`. Accept: the general accept line;
-  `test_migration_files.py:224` green.
+  parallel to 2.2 (disjoint files). Files: the five modules (new: `dump_checks`,
+  `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`); the three
+  faces (`tenant_archive.py` not edited, D-3); importers of the chain and stamp names (D-10);
+  `HEAVY`; `test_term_models.py:270`; `.importlinter` `tenant-dump-parts`, `runner-parts`,
+  `migrations-parts`. Accept: the general accept line; `test_migration_files.py:233` and
+  `test_tenant_dump.py:616`, `:722`, `:1021` (logger `…tenant_dump`) green.
 - [ ] 2.4 Close the move PR (lead): as "Each stage ends".
 - [ ] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
   `persistence/services/session_scope.py` (gains `SessionInvariants`);
   `collaboration/services/schema_sessions.py`; `tenant_sessions.py` (`TenantSessionOptions`);
-  `tenancy.py` (the signature); `rdf_persistence/__init__.py` (the root name, lazy map);
-  `public-surface.json`, `NAMES`; `HAND_WRITTEN`; `kit_wiring.py`; the nine construction sites and
-  four `**kwargs` forwarders of D-9; `howto/store-and-read.adoc:554`; `CHANGELOG.md` (`feat!` and
+  `tenancy.py` (the signature); `rdf_persistence/__init__.py` (the root name, the lazy map
+  `:347`, the `TYPE_CHECKING` import `:195`); `public-surface.json`, `NAMES`; `HAND_WRITTEN`; the
+  five construction sites that pass a session keyword and the four `**kwargs` forwarders D-9
+  lists by line (`kit_wiring.py:211` among them); `howto/store-and-read.adoc:598`; `CHANGELOG.md` (`feat!` and
   the migration note); `tests/unit/tenancy/test_tenancy_bundle.py` (new). Test first: the bundle
   test red (no `invariants` keyword).
 
@@ -149,7 +152,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-2.5e | `from rdf_persistence import SessionInvariants, TenantSessionOptions` | both import; `SessionInvariants.__module__` is `...persistence.services.session_scope` |
 
   If task 2.2 measured the face over 300 (DEC-17, D-3's A-1), this task also makes
-  `tenancy.records` public and drops its eleven delegates, their callers repointed (the builder
+  `tenancy.records` public and drops its eight public delegates (D-3's A-1), their callers repointed (the builder
   lists them with `ast-grep`), the CHANGELOG migration note covering both, and the face leaves
   `CEILINGS`.
 
@@ -162,7 +165,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   regenerates `python-api.adoc`; GitNexus impacts to the owner (DEC-14).
 - [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
 
-## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: B4; B10 merged; B5 merged.
+## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).
 
 - [ ] 3.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/iris/test_core_faces.py` (new): `Iris`, `AccessRules`,
   and the public functions of `schema_structure`, `schema`, `vocabulary`, `sparql`. Accept: green
@@ -170,7 +173,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 - [ ] 3.2 `iris.py` ([D-4](design.md#d-4), the iris rows), after 3.1. Files: the five modules (new); `iris.py`;
   importers of `IdSource`, `draw_id`, `check_iri_policy`, `effective_policy`, `policy_differences`,
   `iri_template_variables` (D-10); the patch target `test_iris_application_adversarial.py:250-353`;
-  `public-surface.json` (`IdSource`); `setup.cfg:21`; `.importlinter` `iris-parts`.
+  `public-surface.json` (`IdSource`); `iris._reserved` (`test_iris_policy.py:250`); `setup.cfg:21`;
+  `.importlinter` `iris-parts`.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -186,8 +190,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `ast-grep`); `checks/boundary.py`, `checks/hard.py`, `listing.py` import `AGGREGATE_ROOT` from
   `schema`; B10's `READING` (each new `schema_*` module the generator imports); `.importlinter`
   `schema-structure-parts`, `works-without-the-generate-extra` and its pin
-  `test_technical_split.py:465-469`; `.github/workflows/generator.yaml:18-19`; the `v.<factory>`
-  qualifiers (D-10); `public-surface.json` (`service_view`). The manifests regenerated.
+  `test_technical_split.py:590`; `.github/workflows/generator.yaml:18-24`; the `v.<factory>`
+  qualifiers (D-10, about twenty sites in `persistence/services/` and `migrations.py`, plus those
+  #921 and #923 add; the `commit_state.py` qualifier edit follows D-8's size rule);
+  `public-surface.json` (`service_view`). The manifests regenerated.
 
   | ID | Input | Expected |
   |---|---|---|
@@ -198,34 +204,43 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: the general accept line.
 - [ ] 3.4 `sparql.py`, `access.py` ([D-4](design.md#d-4), their rows), after 3.1, parallel to 3.2 and 3.3, in its
   own worktree with `make generate` (`sparql.py` is a manifest input after B10, D-13).
-  Files: the four modules (new, or B5's `policy_file.py` extended); the two faces; importers
-  (D-10: `sparql_patterns` and `sparql_check` users; `load_role_definitions` in 41 test files and
-  `uml/adapters/write.py:18`, `extensions/asciidoc.py:22`; `load_caller_access`; `_access_mapper`
-  in five test files becomes `access_mapper` from `caller_access`); B10's `LOADERS` gains
-  `policy_file`; `public-surface.json` (`load_caller_access`, `load_role_definitions`);
-  `.importlinter` `sparql-parts`, `access-parts`, `collaboration-layers`' access row.
-  Accept: the general accept line; `test_public_imports.py:34` green (`AccessRules` on the face).
+  Files: the four modules (new: `sparql_patterns`, `sparql_check`, `caller_access`,
+  `role_permissions`, as the re-drawn `access.py` row names them) and B5's `policy_file.py`
+  extended; the two faces; importers (D-10: `sparql_patterns` and `sparql_check` users;
+  `load_role_definitions`' deep importers (the builder's `ast-grep` list; about 20 test files
+  import it from the root `rdf_persistence`, which does not change) and
+  `rdf_persistence/__init__.py:149`, `:321`, none in the generator; `load_caller_access`; `_access_mapper` in five test files becomes `access_mapper`
+  from `caller_access`); `LOADERS` unchanged (it lists `policy_file` already, D-13);
+  `public-surface.json` (`load_caller_access`, `load_role_definitions`); `.importlinter`
+  `sparql-parts`, `access-parts`, `collaboration-layers`' access row. Before the brief: the
+  planner's re-drawn `access.py` row, re-gated (D-4's drift, D-14). Accept: the general accept line;
+  `tests/unit/testkit/test_public_imports.py` green (`AccessRules` on the face).
 - [ ] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
 
-## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: B4; B5; B6 stages 2–3; B14 stage 2.
+## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). In delivery on 2026-12-09 (D-14): `fix/reference-classes` (no PR yet; `write_guards.py` 461 → 533, `reference_collections.py`, `aggregates.py`, and the persistence and api files D-14 lists). Drift to re-draw at the start: the `write_guards.py` face (D-5).
 
 - [ ] 4.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_rule_faces.py` (new):
   `AggregateValidators`, `DeleteValidators`, `WriteTransformers`, `WriteGuards`,
   `ReferenceCollections`. Accept: green on `develop`.
 - [ ] 4.2 `aggregate_validators.py` ([D-5](design.md#d-5), its rows), after 4.1. Files: the five modules (new,
   `rule_types` among them); the face; `public-surface.json` (the rule types' module rows);
-  `rdf_persistence/__init__.py` lazy map; `write_guards.py:20`, `kit.py:48`, `aggregates.py:17`; the test importers of D-10 (the
+  `rdf_persistence/__init__.py` lazy map (`:342-345`) and its `TYPE_CHECKING` imports
+  (`:178-185`: the four rule types, `aggregate_rules`, `delete_rules`); the library importers of D-5
+  (`write_guards.py:19`, `kit.py:47`, `kit_wiring.py:38`, `kit_arguments.py:13`, `service.py:30`,
+  `api/services/aggregates.py:18`, `testkit/reader_conformance.py:14`); the test importers of D-10 (the
   `find_checks` names from `find_checks`); `.importlinter` `collaboration-rule-parts`;
   `layout_table.py`. Accept: the general accept line.
 - [ ] 4.3 `write_guards.py`, `reference_collections.py` ([D-5](design.md#d-5), their rows), after 4.2 (the guards
-  import `rule_runs`). Files: the five modules (new); the two faces; `router.py:76`,
-  `openapi.py:98` (`collection_shape`); `test_collaboration_collections.py:541`,
-  `test_collaboration_nesting_adversarial.py:12`; `HAND_WRITTEN` (`nesting_walk.py:CollectionCheck`);
-  `test_private_transaction_pieces.py:22`, `:26`; `ruff.toml:70`; `collaboration-layers` rows.
+  import `rule_runs`). Files: the five modules (new: `collection_guard`, `nesting_walk`,
+  `collection_shape`, `collection_reads`, `collection_cascade`); the two faces; the importers of `collection_classes` (`aggregate_routes.py:31`,
+  `route_assembly.py:32`, `reach_queries.py:16`, `openapi_components.py:39`);
+  `test_collaboration_collections.py:642`, `test_collaboration_nesting_adversarial.py:12`;
+  `test_private_transaction_pieces.py:24`, `:28`; `ruff.toml:77`; `collaboration-layers` rows.
+  `collection_check.py`, `collection_rules.py` and `HAND_WRITTEN` are not edited (D-10).
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-4.3a | `test_aggregate_validators.py:764` (patch of `write_guards.root_types`) | green |
+  | TC-4.3a | `test_aggregate_validators.py:798` (patch of `write_guards.root_types`) | green |
   | TC-4.3b | `tests/unit/collaboration/test_collaboration_collections.py`, `test_collaboration_nesting*.py`, `test_write_guards.py` | green, expected values unchanged |
 
   Accept: the general accept line.
@@ -248,28 +263,31 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: green; GitNexus impacts to the owner (DEC-14).
 - [ ] 4.6 Close the registry PR (lead).
 
-## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: B4; B5; B6 stage 3; B10.
+## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Open for task 5.5 only if the owner takes OQ-1 (a): #914. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift to re-draw at the start: the `discussion.py` face (D-6).
 
 - [ ] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
   `Workflows`, `Assignments`, `Discussion`, `Collaboration`, `MessageBus`, `load_workflow`,
   `command`. Accept: green on `develop`.
 - [ ] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
-  (new); the two faces; `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`);
-  `test_lazy_exports.py:72-75`; the state-function importers (D-10); `public-surface.json`;
-  `.importlinter` `workflow-parts`, `collaboration-layers`.
+  (new); the two faces; `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`,
+  `:351-352`) and its `TYPE_CHECKING` import (`:199`); `test_lazy_exports.py:92-95`; the state-function importers (D-10);
+  `public-surface.json`; `.importlinter` `workflow-parts`, `collaboration-layers`.
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-5.2a | `test_assignee_release_service.py:156-157` (the release logged) | green, logger `rdf_persistence.collaboration.services.assignments` |
-  | TC-5.2b | `test_private_transaction_pieces.py:55-60` | green: `release_unreadable` defined in `assignments.py`, called by `kit.py` |
+  | TC-5.2a | `test_assignee_release_service.py:159-160` (the release logged) | green, logger `rdf_persistence.collaboration.services.assignments` |
+  | TC-5.2b | `test_private_transaction_pieces.py:58-64` | green: `release_unreadable` defined in `assignments.py`, called by the kit's collaboration part (`kit_collaboration.py:96`) |
 
   Accept: the general accept line.
 - [ ] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
   after 5.1,
-  parallel to 5.2. Files: the four modules (new); the three faces; `Work`'s importers (eleven
-  lines, D-6) and lazy map; `test_discussion_visible.py:7`; `aggregate_activities.py:12`
-  (`moment_of`); `public-surface.json` (`Work`); `.importlinter` `bus-parts`,
-  `collaboration-layers`. Accept: the general accept line; `test_messagebus.py:434` green.
+  parallel to 5.2. Files: the three modules (new: `comment_visibility`, `referrer_reads`,
+  `bus_work`; plus what the re-drawn `discussion.py` row adds); the three faces; `Work`'s importers
+  (thirteen lines, D-6) and lazy map (`__init__.py:356`); `test_discussion_visible.py:9`;
+  `aggregate_activities.py:13` (`moment_of`); `public-surface.json` (`Work`); `.importlinter`
+  `bus-parts`, `collaboration-layers`. `binding.py` is not edited. Before the brief: the planner's
+  re-drawn `discussion.py` row, re-gated (D-6's drift, D-14). Accept: the general accept line;
+  `test_messagebus.py:461` green.
 - [ ] 5.4 Close the move PR (lead).
 - [ ] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
   worktree with `make generate` (`iris/domain/layout.py` is a manifest input after B10). Tier
@@ -277,7 +295,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `activity_reads.py` (new); `provenance.py`; `persistence/services/decoding.py`;
   `collaboration/services/aggregate_activities.py` (removed); `stored_triples.py:90`;
   `iris` part holding `_PROVISIONAL_PREFIX`; `discussion.py`, `messagebus.py`,
-  `file_removal.py:53`, B4's `commit_state.py` (`placed_activity`); the importers of D-8
+  `file_removal.py:53`, B4's `commit_state.py` (`placed_activity` `:283`; D-8's size rule); the
+  importers of D-8
   (`tests/integration/store/test_activity_cost.py:26` among them);
   `layout_table.py`; `.importlinter` (`collaboration-layers` loses `aggregate_activities`);
   `tests/unit/provenance/test_activity_mint.py` (new). Test first: the mint-site test red, naming
@@ -285,7 +304,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-5.5a | the mint-site test on the tree | pass after the change; before, it names `session.py` (or `commit_state.py`) and the `urn:uuid:` literals |
+  | TC-5.5a | the mint-site test on the tree | pass after the change; before, on `43228c953`, it names the `uuid4` calls outside its table, `commit_state.py:291` and `provenance.py:36`, and the `urn:uuid:` literals `provenance.py:31`, `iris.py:106`, `stored_triples.py:90` |
   | TC-5.5b | a planted `uuid.uuid4()` in a collaboration module | fails naming module and line |
   | TC-5.5c | a planted `"urn:uuid:"` literal outside `layout.py` | fails naming it |
   | TC-5.5d | `make check-architecture` | green: provenance imports neither persistence nor collaboration |
@@ -319,10 +338,28 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   name the new paths.
 - [x] **B10's `__getattr__` shim in `schema_structure.py`**: removed in 0.35.0 by
   `consumer-upgrade-fixes` task 1.3 (D-4, #869).
+- [ ] **Re-draw the `access.py` row at stage 3's start** (planner, D-4's drift). Why: on
+  `43228c953` the face keeps about 310 lines with every public body, over 300, and D-1's
+  fallback does not apply; `collaboration-for-clients` and `fine-grained-access` still plan edits
+  of `access.py`, so the row is drawn on the code stage 3 starts from, then re-gated (D-14).
+- [ ] **Re-draw the `discussion.py` row at stage 4b's start** (planner, D-6's drift). Why:
+  `model-extension` stage 1 added about 140 lines; with `comment_visibility` out the face keeps
+  about 400; `model-extension` stages 2 and 3 and `collaboration-for-clients` still plan edits.
+- [ ] **Re-draw the `write_guards.py` rows at stage 4a's start** (planner, D-5's drift). Why:
+  `fix/reference-classes` grows the module 461 → 533 (+15.6 %, past D-14's line).
+- [ ] **OQ-1 for the owner** (design.md, Open Questions): does task 5.5 wait for #914? Why:
+  `commit_state.py` is at 300 lines (318 with a ceiling after `fix/reference-classes`) and #914
+  reworks it; two different splits of one module otherwise. Recommended: (a), wait.
+- [ ] **Stale `ALLOWED` rows in `tests/unit/package/test_removed_keywords_adversarial.py:60-61`**:
+  they name `tenant_dump._Counted` and `_Budget`, which live in `tenant_archive.py` since B14
+  DD-7. Why: the rows exempt nothing (private names are skipped anyway); remove them in a small
+  fix outside a move PR (DEC-4).
+- [ ] **Re-check the line numbers at each stage's start** (D-14). Why: the 2026-12-09 re-check
+  updated the rows it touched; other `:NNN` references are still `e15eea4bd`'s.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · stage 1: [ ] 1.1 · [ ] 1.2 ∥ [ ] 1.3 · [ ] 1.4 · stage 2: [ ] 2.1 ·
+- [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [ ] 2.1 ·
   [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
   [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
   stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2

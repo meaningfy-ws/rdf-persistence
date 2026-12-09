@@ -37,7 +37,7 @@ one of them (F-P5-010). The re-check shows 12 of the 15 are toolkit slots alread
 covered by B10 and B5, and one is missing everywhere: the anchor of a comment inside its target
 (F-P5-007). What stays true is the general case: a consumer that wants its own field on a toolkit
 class it does not write (a comment's severity) has no way to add it, and the EA converter drops such
-a drawn link without a word (`link_slots.py:118-121`). Beside that, three things a W3C client would
+a drawn link without a word (`link_slots.py:118-121` at `9e2de5aa6`; `:119-122` on 2026-12-09). Beside that, three things a W3C client would
 read are missing or hidden: no Web Annotation selector, no read of an aggregate's PROV-O history
 (F-P5-012), no statement of which W3C terms the file metadata stands for (F-P4-007); and a compact
 IRI written through Python is stored as the IRI `<ex:a>` (F-P1A-015). B10 and B6 have just given the
@@ -133,10 +133,11 @@ vocabulary on top of them.
   `oa:Annotation` and comments stored before the extension read as the extension with its slots
   empty: no migration. Its slots take their own `slot_uri`; one equal to a slot IRI of the toolkit
   class is refused. Rejected: the extension's own class IRI (the mapper writes one type,
-  `mapper.py:251`, so stored comments would stop being Web Annotations).
+  `mapper.py:251` at `9e2de5aa6`, `:287` on 2026-12-09, so stored comments would stop being Web
+  Annotations).
 - **DEC-9** Only a toolkit class annotated `rp_extensible: true` may be extended; this EPIC marks
   `Comment` alone. Reason: activities already extend through the command (`activity_record` keeps a
-  consumer's subclass, `aggregate_activities.py:62-66`); `Workflow`, `Policy`, `Grant` and
+  consumer's subclass, `aggregate_activities.py:62-66` at `9e2de5aa6`, `:63-68` on 2026-12-09); `Workflow`, `Policy`, `Grant` and
   `RoleDefinition` are configuration in B10's annotations and B5's policy file, where an extra slot
   has no reader; `Principal` comes from the token. Rejected: every toolkit class (a promise the
   toolkit cannot keep for configuration classes).
@@ -192,20 +193,25 @@ vocabulary on top of them.
   `dcat`, `spdx`, `prov`.
 - `rdf_persistence/model/rp_core.yaml`: `RpAnnotation` gains `rp_extensible`, `rp_extends`.
 - `rdf_persistence/collaboration/services/discussion.py`: anchor checks and store; extension built
-  and decoded; `comment(..., anchor=, fields=)`; `Collaboration.comment` and new
-  `Collaboration.history`.
-- `rdf_persistence/persistence/services/session.py`: `Session.history(iri)` (a new SPARQL template).
+  and decoded; `comment(..., anchor=, fields=)`.
+- `rdf_persistence/collaboration/services/collaboration.py`: `Collaboration.comment(...,
+  anchor=, fields=)` and new `Collaboration.history`; its body and the files it touches
+  (`aggregate_activities.py`, `history_routes.py`) per design D-6.
+- `rdf_persistence/persistence/services/session.py`: `Session.history(iri)`, a delegate to
+  `outbox.py`'s `Outbox.history` and its new SPARQL template (design D-6).
 - `rdf_persistence/persistence/services/mapper.py`: `Mapper(..., expand_iri=)`;
   `api/entrypoints/kit.py` (or B6's `kit_wiring.py`) passes it.
-- `rdf_persistence/schema/services/schema_structure.py`: `extension_of`; `specificity.py`: a
-  declared extension is the leaf over its toolkit class.
+- `rdf_persistence/schema/services/schema_structure.py` (after `split-the-themes` stage 3, its
+  part `schema_families.py`; design D-19): `extension_of`; `specificity.py`: a declared extension
+  is the leaf over its toolkit class.
 - `rdf_persistence/api/`: B6's comment body and answer carry `anchor` and `fields`; new
-  `GET {member}/history` with a generated `HistoryPage` body.
+  `GET {member}/history` with a generated `HistoryPage` body, in a new `history_routes.py`.
 - `rdf_persistence_generation/`: new `checks/extension.py`; `extensions/shacl.py` (the extension's
   shape replaces its toolkit class's); `extensions/asciidoc.py` (mappings rendered);
   `uml/services/links/link_slots.py` and `model/rp_generation.yaml` (`ReportKind`
   `toolkit-link-not-generated`).
-- Docs: `user-manual/collaboration.adoc` (anchors, history), a new how-to
+- Docs (there is no `user-manual/` folder): `howto/discussion.adoc` and
+  `howto/serve-collaboration-routes.adoc` (anchors, history), `reference/http-api.adoc`, a new how-to
   `howto/extend-a-toolkit-class.adoc`, `howto/uml-to-linkml.adoc` (the new report kind), the
   reference pages (mappings), `questions.adoc`.
 
@@ -236,4 +242,6 @@ None.
 - **Backlog position:** tenth, after B6 and B10 (both on `develop` before stage 1: B6's comment
   routes and bodies, B10's reading interface), beside B13 and B14. Needs B4 and B5 merged (their
   moves of `session.py` and the access check are re-read in task 0.2). Consumed by B11 (an anchor
-  is a form field) and B17 (docs).
+  is a form field) and B17 (docs). Stage 1 delivered (#972); stages 2 and 3, deferred on
+  2026-12-06, are back on the owner's priority since 2026-12-09, stage 3 after
+  `split-the-themes` stage 3 (design D-12, D-19).
