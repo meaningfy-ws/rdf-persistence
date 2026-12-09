@@ -30,14 +30,14 @@ const BOOKS_ONLY = defineResources<paths>({
 });
 
 /** The toy's model with two groups, Details then Admin, and a property of each; Edition names the `label` viewer. */
-function grouped() {
+function grouped(viewer = "LabelViewer") {
   const property = (term: string, title: string, group: string, extra = "") =>
     `[ sh:path <${LIB}${term}> ; sh:name "${title}" ; sh:order 1 ; sh:datatype <${XSD_STRING}> ; sh:maxCount 1 ; sh:group lib:${group} ; ${extra} ]`;
   const shapes = [
     SHAPES,
     `lib:Admin rdfs:label "Admin" ; sh:order 2 .`,
     `lib:Details rdfs:label "Details" ; sh:order 1 .`,
-    `lib:Book sh:property ${property("shelfmark", "Shelfmark", "Admin")} , ${property("edition", "Edition", "Details", `<${SHUI}viewer> <${SHUI}LabelViewer>`)} .`,
+    `lib:Book sh:property ${property("shelfmark", "Shelfmark", "Admin")} , ${property("edition", "Edition", "Details", `<${SHUI}viewer> <${SHUI}${viewer}>`)} .`,
   ].join("\n");
   const context = JSON.parse(CONTEXT) as { "@context": Record<string, unknown> };
   for (const term of ["shelfmark", "edition"]) context["@context"][term] = { "@id": `${LIB}${term}` };
@@ -101,7 +101,7 @@ function mount(handlers: Record<string, Handler>, options: Options = {}) {
   const onDeleted = vi.fn();
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const client = createRpClient<paths>({ baseUrl: BASE, token: () => "tok", fetch: service.fetchFn });
-  const { container } = render(
+  const tree = () => (
     <QueryClientProvider client={queries}>
       <RpLayerProvider
         client={client}
@@ -113,9 +113,10 @@ function mount(handlers: Record<string, Handler>, options: Options = {}) {
       >
         <ResourceDetail className={className} id={id} onOpen={onOpen} onEdit={onEdit} onDeleted={onDeleted} />
       </RpLayerProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { ...service, container, onOpen, onEdit, onDeleted };
+  const { container, rerender } = render(tree());
+  return { ...service, container, onOpen, onEdit, onDeleted, rerenderAgain: () => rerender(tree()) };
 }
 
 const confirm = async () => {
@@ -149,6 +150,16 @@ describe("the fields", () => {
       { model: grouped(), renderers: { byViewer: { label: ({ value }) => <em data-testid="viewed">{String(value).toUpperCase()}</em> } } },
     );
     expect((await screen.findByTestId("viewed")).textContent).toBe("SECOND");
+  });
+
+  it("warns once of a viewer name the layer does not know and shows the value by its kind", async () => {
+    const { rerenderAgain } = mount({ [`GET ${BOOK_PATH}`]: read(BOOK) }, { model: grouped("MysteryViewer") });
+    expect((await screen.findByText("Second")).tagName, "the value by its kind").toBe("DD");
+    const warnings = () => vi.mocked(console.warn).mock.calls.filter(([text]) => String(text).includes("viewer"));
+    expect(warnings(), "one warning, naming the field and the viewer").toEqual([["edition: the viewer mystery is not one of the layer's; using the default"]]);
+    rerenderAgain();
+    expect((await screen.findByText("Second")).tagName, "the value still shows after a render").toBe("DD");
+    expect(warnings(), "a later render does not warn again").toHaveLength(1);
   });
 
   // TC-2.5-6

@@ -87,6 +87,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `rp_react/`, as a stray file and fails naming it (#1007). It looks one level deep in each folder
   that holds a recorded output, and leaves out bytecode, git-ignored files and a target's
   migrations folder. The test-session freshness guard does not stop on a stray file.
+- **A malformed item id no longer breaks a list** (#1019). `itemId` threw on a malformed
+  percent-escape and unmounted the whole list; it now keeps the raw segment. The toy web app
+  revokes the object URL of a scan's content when the page leaves it.
+- **An unknown viewer name warns, and unserved moves are not called closed** (#1023). A viewer name
+  that is neither registered nor one of the layer's now draws one console warning, as an unknown
+  editor does. When the service serves no moves, the workflow panel shows the history only,
+  without "No move is open to you."
+- **The reference picker waits for a pause in typing** (#1016). It sent one listing request per
+  keystroke and emptied its suggestions on each; it now asks after a 300 ms pause and keeps the
+  suggestions it shows until the next answer arrives.
 
 ## [0.41.0] - 2026-12-09
 

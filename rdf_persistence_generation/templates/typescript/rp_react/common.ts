@@ -70,6 +70,8 @@ export const VIEWER_KINDS: Record<string, FieldKind> = {
 
 export const knownEditor = (editor: string | undefined): editor is string => editor !== undefined && Object.hasOwn(EDITOR_KINDS, editor);
 
+export const knownViewer = (viewer: string | undefined): viewer is string => viewer !== undefined && Object.hasOwn(VIEWER_KINDS, viewer);
+
 /** The kind that decides the input: the editor's when it is known, and a plain URL for an unregistered target. */
 export function kindFor(field: Field, registered: boolean): FieldKind {
   const kind = knownEditor(field.editor) ? (EDITOR_KINDS[field.editor] as FieldKind) : field.kind;

@@ -1,7 +1,7 @@
 = The React layer
 :description: The public API of the generated React layer rp_react: the provider and its props, the registry, the hooks, the components, the shape reader and its types, and what the application owns.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _What does the React layer export, and what does my application still write?_
 
@@ -153,7 +153,7 @@ of the application, never refusals of the service.
 |Hook |What it gives
 
 |`useResourceList(className, options?: ListOptions): ListResult`
-|A page of the class's listing. `ListOptions` is `{ filters?: Record<string, string>; cursor?: string; limit?: number }`: each filter is sent as a query parameter as named (`genre`, or `label~` for "contains"). `ListResult` is `{ items: Item[]; nextCursor?: string; status: Status; problem?: Problem }`. An `Item` is `{ id: string }` plus the body's keys; its address id is the last segment of `id`, URI-decoded.
+|A page of the class's listing. `ListOptions` is `{ filters?: Record<string, string>; cursor?: string; limit?: number }`: each filter is sent as a query parameter as named (`genre`, or `label~` for "contains"). `ListResult` is `{ items: Item[]; nextCursor?: string; status: Status; problem?: Problem }`. An `Item` is `{ id: string }` plus the body's keys; its address id is the last segment of `id`, URI-decoded (a malformed escape keeps the raw segment).
 
 |`useResource(className, id: string \| undefined): ResourceResult`
 |One member: `body`, `version` (the `ETag`, to send as `If-Match`), `allowed` (a `Set` of the `Allowed-Actions`), `heldRoles` (the `Held-Roles`, a list), `status` and `problem`. Without an `id` it reads nothing. Two calls for the same member share one request.
@@ -255,8 +255,9 @@ Delete where the caller may.
 
 Each run of fields of one group is a `section` under an `h3` with the group's label; each field is
 a `dt` (its title) and a `dd`, with `data-testid="rp-field-<key>"`; a field with no value is left
-out. A viewer the application registered for the field's viewer name renders the value; otherwise
-a language-tagged text shows as `text (language)`, a part as "<count>: <labels>", a reference as a
+out. A viewer the application registered for the field's viewer name renders the value. A viewer
+name that is neither registered nor one of the layer's draws one console warning, and the default
+is used: a language-tagged text shows as `text (language)`, a part as "<count>: <labels>", a reference as a
 button named by the target's id (or the IRI as text when its class is not registered), and any
 other value as text. A workflow state shows as the service serves it, which may be a compact IRI
 such as `review:draft`.
@@ -334,7 +335,9 @@ The default input carries a `label` (its title) or, for several values, a `field
 the field's help, and its error, wired by `aria-describedby`, with `data-testid="rp-field-<key>"`.
 A single reference is a search box labelled with the field's title; a several-valued one is labelled
 "Search <title>". Typing lists the first ten items of the target class whose label contains the
-text, and a pick shows as its label with a Remove button.
+text, and a pick shows as its label with a Remove button. The search box asks the service only
+after a pause in typing (300 ms) and keeps the suggestions it shows until the next answer
+arrives.
 
 [cols="2,5",options="header"]
 |===
@@ -396,8 +399,8 @@ Both take `className` and `id`.
 `workflows.json`. Otherwise it renders a section named "Workflow": for each edge out of the
 member's state whose roles meet the caller's `Held-Roles`, a text area "Comment for <state>" and a
 button "Move to <state>" (the comment is required on a `comment_required` edge, optional on the
-others); "No move is open to you." when there is none, or when the service does not serve the
-moves; then a list named "History", oldest first, each move as "<from> → <to>, <time>" with its
+others); "No move is open to you." when the service serves the moves and there is none (when it
+does not serve them, the panel says nothing of moves and shows the history only); then a list named "History", oldest first, each move as "<from> → <to>, <time>" with its
 comment's text when the thread holds it. A refused move shows as in the form, with Reload on a stale
 version.
 

@@ -371,15 +371,15 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/common.ts",
-      "sha256": "2d299d4fe849551b7fa139ea97bd8baa8805104b5faa97811e1e9a970b9e348c"
+      "sha256": "1c7e5100f82ec3c9e61911778d26c2521215873ad240124da3b97d7a9c5a9ae9"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/detail.tsx",
-      "sha256": "5abeda1f491ec8a46dcb59a0822626fe792921d0210357d200b2a27cc2d3ced6"
+      "sha256": "c5bf85c9c0860f3efcb6accd1f41d854563f318ac9071cd213200349f650572f"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/fields.tsx",
-      "sha256": "189dd63851d7655395e750d931782d1a526bc41c6c198d7f5b568e2e8ed268f2"
+      "sha256": "6573696092c80ac52e851dc03a0ec877e197707c1e26d73a19ad22ba14d371e1"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/form.tsx",
@@ -407,7 +407,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/panels.tsx",
-      "sha256": "892e646a89c37a4fe1c20c173ebdc86777392a44246b6dcaeeaeeb09bf990624"
+      "sha256": "8d27b59c873df3cc5a587fbacf91de91bc356a9195a7f675fd72b68aa3c929d2"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/provider.tsx",
@@ -415,7 +415,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/routes.ts",
-      "sha256": "63bedcfe9104467adf327bb0e42ba8dba3984c38d24bfd8df237db3551382ae1"
+      "sha256": "67641d13d1da4799d060263072e80f090232d503886a8002bf3f18a4c540f13f"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/shapes.ts",
@@ -1005,15 +1005,15 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/common.ts",
-      "sha256": "74727449f95b168787d6e98abfb696451c1e72653ba6461f0881959e9b5a3712"
+      "sha256": "2659e0d244eac67e9c27cd9de7cd7d8847da3b32f69c6f238611349d9a7caf22"
     },
     {
       "path": "web/src/domain/generated/rp_react/detail.tsx",
-      "sha256": "d14947773df82c844efa405435da1a04c4785768f66c003758b4dcdde1097b51"
+      "sha256": "ddb8d10f4235ed479aa77eaf63493aa652b7b5368d9dcb40a28cb1c0590d91cb"
     },
     {
       "path": "web/src/domain/generated/rp_react/fields.tsx",
-      "sha256": "34e0a6f19003cc2d8d1039cff5c03c0434637e17723720a7b1763accbeae4815"
+      "sha256": "13b4b68ca20465e403f84203091c672edb1f644c8ad08ea5e3b057d7a5459aed"
     },
     {
       "path": "web/src/domain/generated/rp_react/form.tsx",
@@ -1041,7 +1041,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/panels.tsx",
-      "sha256": "f8fa83183e95208a88997fc57982316574330047087e7a1daf0a0a1d03d97818"
+      "sha256": "e1a05bedab42bb9eaf6801bf520b7db90f5da85f3a23e6a136ae973d8c3de56c"
     },
     {
       "path": "web/src/domain/generated/rp_react/provider.tsx",
@@ -1049,7 +1049,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/routes.ts",
-      "sha256": "8fe1e82ad4a671a8eb5451f2155af37e6cb557c0cbb3366a8de50c487548767b"
+      "sha256": "60f40b0e4c55eee740d82faa117f50f3e5b1521906ecb3ef50c3434b8f28d682"
     },
     {
       "path": "web/src/domain/generated/rp_react/shapes.ts",

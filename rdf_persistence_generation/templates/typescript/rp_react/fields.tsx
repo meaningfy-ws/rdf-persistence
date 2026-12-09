@@ -214,7 +214,13 @@ function Checkboxes({ field, items, emit, item }: ListProps) {
 
 /** The target's items whose label contains the text, the first ten. */
 function Suggestions({ target, text, onPick }: { target: string; text: string; onPick: (item: Item) => void }) {
-  const { items } = useResourceList(target, { filters: { "label~": text }, limit: 10 });
+  const { items: fetched, status } = useResourceList(target, { filters: { "label~": text }, limit: 10 });
+  // the previous suggestions stay on screen until the next request answers
+  const [settled, setSettled] = useState<Item[]>([]);
+  useEffect(() => {
+    if (status !== "loading") setSettled(fetched);
+  }, [status, fetched]);
+  const items = status === "loading" ? settled : fetched;
   return (
     <ul>
       {items.map((found) => (
@@ -228,9 +234,21 @@ function Suggestions({ target, text, onPick }: { target: string; text: string; o
   );
 }
 
+/** The pause in typing, in milliseconds, before the picker asks the service. */
+const SEARCH_PAUSE_MS = 300;
+
 /** A search box over the target's labels; the value is the id of the item picked, each pick shown by its label. */
 function RefSearch({ field, items, emit, attrs }: { field: Field; items: unknown[]; emit: (items: unknown[]) => void; attrs: Attrs }) {
   const [text, setText] = useState("");
+  const [term, setTerm] = useState("");
+  useEffect(() => {
+    if (text === "") {
+      setTerm("");
+      return undefined;
+    }
+    const timer = setTimeout(() => setTerm(text), SEARCH_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [text]);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const pick = (found: Item) => {
     setLabels((old) => ({ ...old, [found.id]: labelOf(found) }));
@@ -257,7 +275,7 @@ function RefSearch({ field, items, emit, attrs }: { field: Field; items: unknown
         </ul>
       )}
       <input {...attrs} type="text" value={text} onChange={(e) => setText(e.target.value)} />
-      {text !== "" && <Suggestions target={field.target as string} text={text} onPick={pick} />}
+      {term !== "" && <Suggestions target={field.target as string} text={term} onPick={pick} />}
     </>
   );
 }

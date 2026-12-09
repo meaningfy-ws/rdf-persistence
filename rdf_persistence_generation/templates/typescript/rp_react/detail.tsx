@@ -1,12 +1,12 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { createElement, useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ApiError } from "../rp_client";
 import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
-import { SILENT, asText, referenceId, refusalOf } from "./common";
+import { SILENT, asText, knownViewer, referenceId, refusalOf } from "./common";
 import type { Json } from "./common";
 import { useRemove, useResource } from "./hooks";
 import { useRegistered, useRenderers } from "./layer";
@@ -49,6 +49,10 @@ function Value({ field, value, onOpen }: { field: Field; value: unknown; onOpen:
   const target = field.kind === "reference" ? field.target : undefined;
   const registered = useRegistered(target);
   const viewer = field.viewer === undefined ? undefined : renderers.byViewer?.[field.viewer];
+  const unknown = field.viewer !== undefined && viewer === undefined && !knownViewer(field.viewer);
+  useEffect(() => {
+    if (unknown) console.warn(`${field.key}: the viewer ${field.viewer} is not one of the layer's; using the default`);
+  }, [unknown, field.key, field.viewer]);
   if (viewer !== undefined) return createElement(viewer, { field, value });
   const list = items(value);
   switch (field.kind) {

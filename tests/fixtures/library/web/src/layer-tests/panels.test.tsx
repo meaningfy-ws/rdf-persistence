@@ -299,6 +299,7 @@ describe("the history", () => {
     mount({ [`GET ${BOOK_PATH}`]: read("reviewer"), ...quiet, [`GET ${BOOK_PATH}/transitions`]: () => Response.json(HISTORY) }, { served: false });
     expect((await screen.findAllByText(/→/)).length).toBe(2);
     expect(screen.queryByRole("button", { name: /^Move to/ })).toBeNull();
+    expect(screen.queryByText("No move is open to you."), "no claim about moves that are not served").toBeNull();
   });
 });
 

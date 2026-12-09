@@ -134,6 +134,16 @@ describe("the rows", () => {
     expect(screen.queryAllByTestId(/^rp-row-/), "no rows").toHaveLength(0);
   });
 
+  it.each([
+    ["decodes an escaped id", "a%20b", "a b"],
+    ["keeps a malformed id raw and still renders the list", "%E0%A4%A", "%E0%A4%A"],
+  ])("%s", async (_name, segment, expected) => {
+    const { onOpen } = mount(ofItems([itemOf(segment, { label: "Odd" }), BOOKS[0]]));
+    expect(await screen.findByTestId("rp-row-b1"), "the other row renders").toBeTruthy();
+    await userEvent.click(within(screen.getByTestId(`rp-row-${expected}`)).getByText("Odd"));
+    expect(onOpen).toHaveBeenCalledWith("Book", expected);
+  });
+
   it("is busy while loading", async () => {
     mount(ofItems(BOOKS));
     expect(screen.getByRole("table", { busy: true }), "busy at first").toBeTruthy();
