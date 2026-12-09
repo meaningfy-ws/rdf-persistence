@@ -3693,6 +3693,7 @@ tests/unit/api/test_toolkit_wiring_adversarial.py::test_the_restore_gets_the_lim
 tests/unit/api/test_toy_key_adversarial.py::test_a_token_from_a_signer_with_another_key_is_a_401_even_under_the_same_kid,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_toy_key_adversarial.py::test_two_toy_services_share_the_key_but_not_state,capability,rp-testkit,,,medium,marker
 tests/unit/api/test_transactions_route.py::test_a_batch_is_one_activity_for_all_its_writes,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
+tests/unit/api/test_transactions_route.py::test_a_batch_naming_the_stored_file_class_is_refused_with_its_index,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_transactions_route.py::test_a_body_of_another_class_is_refused_with_its_index,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_transactions_route.py::test_a_body_that_is_no_batch_is_refused_without_an_index,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_transactions_route.py::test_a_body_too_large_is_refused_without_an_index,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
@@ -3717,6 +3718,7 @@ tests/unit/api/test_transactions_route.py::test_json_ld_and_json_operations_shar
 tests/unit/api/test_transactions_route.py::test_json_ld_without_a_context_is_refused_with_its_index,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_transactions_route.py::test_more_operations_than_max_roots_are_refused_whole,scenario,rp-service-api,Several aggregates are written in one transaction,too many operations,high,marker
 tests/unit/api/test_transactions_route.py::test_the_index_does_not_reach_the_next_request,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
+tests/unit/api/test_transactions_route.py::test_the_stored_file_class_is_looked_up_at_install_not_per_batch_or_operation,scenario,rp-service-api,A generic write reads the aggregate once,a batch of writes,high,marker
 tests/unit/api/test_transactions_route.py::test_the_tenant_root_cannot_be_named,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
 tests/unit/api/test_transactions_route.py::test_two_creates_with_the_same_key_are_a_key_conflict_naming_an_operation,requirement,rp-service-api,A key clash is a problem of its own type,,high,marker
 tests/unit/api/test_transactions_route.py::test_unlink_and_delete_in_one_batch_is_in_use,scenario,rp-service-api,Several aggregates are written in one transaction,unlink and delete in one batch,high,marker
