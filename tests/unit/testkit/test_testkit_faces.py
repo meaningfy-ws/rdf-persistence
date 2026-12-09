@@ -74,8 +74,12 @@ FAKE_FILE_STORE_FACE = {
 FAKE_IDENTITY_FACE = {
     **INSTRUMENTED_FACE,
     "OPERATIONS": ATTRIBUTE,
-    "__init__": ("method", (SELF, ("accounts", P, "()"), ("roles", K, "None"))),
+    "__init__": (
+        "method",
+        (SELF, ("accounts", P, "()"), ("roles", K, "None"), ("names", K, "None")),
+    ),
     "disable": ("async method", (SELF, *_req("account_id"))),
+    "display_names": ("async method", (SELF, *_req("account_ids"))),
     "enable": ("async method", (SELF, *_req("account_id"))),
     "find_by_email": ("async method", (SELF, *_req("email"))),
     "grant_global_role": ("async method", (SELF, *_req("account_id", "role"))),

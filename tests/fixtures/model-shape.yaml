@@ -231,6 +231,48 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: Assignable
+  slots:
+  - name: assignable_principal
+    required: true
+    multivalued: false
+    range: string
+  - name: assignable_roles
+    required: false
+    multivalued: true
+    range: string
+- class_name: AssignablePage
+  slots:
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: principals
+    required: true
+    multivalued: true
+    range: AssignablePrincipal
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
+- class_name: AssignablePrincipal
+  slots:
+  - name: display_name
+    required: false
+    multivalued: false
+    range: string
+  - name: principal
+    required: true
+    multivalued: false
+    range: Principal
+  - name: tenant_roles
+    required: false
+    multivalued: true
+    range: string
 - class_name: AssigneesRequest
   slots:
   - name: assigned_to
@@ -1963,6 +2005,16 @@
     required: true
     multivalued: false
     range: datetime
+- class_name: PersonName
+  slots:
+  - name: display_name
+    required: false
+    multivalued: false
+    range: string
+  - name: principal
+    required: true
+    multivalued: false
+    range: Principal
 - class_name: PlannedWrite
   slots:
   - name: planned_body
