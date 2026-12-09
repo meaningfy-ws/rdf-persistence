@@ -76,10 +76,13 @@ async def database(store) -> AsyncIterator[str]:
 
 @pytest.fixture(scope="module")
 def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
-    """The toy roles and a ``reviewer`` that reads and annotates."""
+    """The toy roles and an ``annotator`` that reads and annotates, with no assignment.
+
+    The toy's own ``reviewer`` is bound to an assignee and only annotates.
+    """
     path = tmp_path_factory.mktemp("roles") / "roles.yaml"
     path.write_text(
-        ROLES.read_text() + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+        ROLES.read_text() + "- {role: annotator, level: tenant, actions: [read, annotate]}\n"
     )
     return AccessRules(load_role_definitions(path))
 
@@ -270,7 +273,7 @@ async def test_e9_a_comment_on_the_author_goes_with_it(session, rules):
         session,
         rules,
         caller(principal=BOB),
-        held(role("reader", who=BOB), role("reviewer", who=BOB)),
+        held(role("reader", who=BOB), role("annotator", who=BOB)),
     )
     comment = await reviewer.comment(A1, "a note on the author")
     await session.remove(A1, await version_of(session, A1))
