@@ -144,6 +144,7 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
         cascades=is_collection,
         wholes=kit.wholes,
         write_set=kit.write_set,
+        collections=has_collections,
     )
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)

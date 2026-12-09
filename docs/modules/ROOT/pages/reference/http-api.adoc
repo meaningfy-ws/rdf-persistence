@@ -265,6 +265,15 @@ filterable slot, answers 400. A slot with a default (`ifabsent`) is never absent
 default is stored.
 |`id=<iri>` |Only the aggregates at these IRIs, absolute or compact; may be repeated, up to 50
 distinct. An IRI the caller may not read, or that names nothing, is not listed.
+|`held_by=<collection>` |Only the aggregates the collection holds, by name or by its rule, as its
+members route lists them for the caller; an absolute or compact IRI, given once. Only when the
+service has reference collections.
+|`not_held_by=<collection>` |Only the aggregates the collection does not hold; as `held_by`, and
+both may be given together.
+|`deep` |`true` widens `held_by` and `not_held_by` to the members of the collection's
+sub-collections; `false` by default. Not without one of them. A collection that names nothing, or
+that the caller can see nothing of, answers 404; one it may see but not read, 403; an IRI that is
+not a reference collection, 400. A `next_cursor` stays valid when the members change between pages.
 |`fields=<slot>,…` |Each item as a summary of these slots; empty (`fields=`) is the class's
 default summary; `created` and `modified` show when the aggregate was first and last committed
 (ISO 8601; no `modified` on one never changed). JSON or NDJSON only.
@@ -288,7 +297,8 @@ filter through references takes the family's slots on its first step only.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
 cannot be filtered or sorted on, and has no parameter in the OpenAPI document. Over HTTP, a slot
-named `fields` or `cursor` cannot be filtered on either: the name is read as the parameter. `?s=` (an empty
+named `id`, `fields`, `cursor`, `held_by`, `not_held_by` or `deep` cannot be filtered on either:
+the name is read as the parameter (`Session.find` still filters on it). `?s=` (an empty
 value) is an equality filter on the empty string, never absence; use `absent=s`.
 
 The items are the aggregates as the representation frames them. A listing of a class holds the

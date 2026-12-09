@@ -1,0 +1,206 @@
+"""A listing filters by the collections that hold its aggregates (listing-queries D-3; TC-11, TC-12).
+
+The route is the real one. The shelf is the spec's: ``X`` names book ``a``, holds ``b`` by its rule
+(genre poetry) and names the sub-shelf ``Y``, which names ``c``. The scene's own book, ``Dune``, is
+in no collection, so it is in every ``not_held_by`` page.
+"""
+
+import json
+from pathlib import Path
+from urllib.parse import urlencode
+
+import httpx
+import pytest
+
+from rdf_persistence import Page
+from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.media import NDJSON
+from rdf_persistence.testkit import fake_session
+from tests.fixtures.library.domain.generated.books import Genre
+from tests.scene import Scene
+from tests.toy import poetry, shelf
+from tests.toy_service import ToyService, assert_problem, body_of, dune_book, nesting_shelf
+from tests.unit.api.collection_members_library import Library
+from tests.unit.api.collections_schema import schema_without_collection_classes
+from tests.unit.collaboration.collaboration_data import cascade_put
+
+REQUIREMENT = "A listing filters by the collections that hold its aggregates"
+SCENE_BOOK = "Dune"
+BAD_QUERY = "bad-query"
+
+
+def spec(scenario: str | None = None):
+    return pytest.mark.spec(
+        "rp-service-api", REQUIREMENT, *([scenario] if scenario else []), confidence="medium"
+    )
+
+
+class Held:
+    """The scene with books ``a`` (fiction), ``b`` (poetry), ``c``, and the shelves ``X`` and ``Y``."""
+
+    def __init__(self, library: Library) -> None:
+        self.library, self.scene = library, library.scene
+        self.iris = library.iris
+
+    async def add_book(self, name: str, genre: Genre = Genre.FICTION) -> None:
+        book = dune_book(name).model_copy(update={"genre": genre})
+        self.iris[name] = await self.library.make("books", body_of(book))
+
+    async def add_shelf(self, name: str, *members: str, rule: bool = False) -> None:
+        body = nesting_shelf(name, [self.iris[m] for m in members])
+        if rule:
+            body = body.model_copy(update={"membership_rule": poetry()})
+        self.iris[name] = await self.library.make("shelves", body_of(body))
+
+    async def add_to(self, shelf_name: str, member: str) -> None:
+        """Put ``member`` in the shelf's ``has_part``, as ada."""
+        url = f"{self.scene.tenant}/shelves/{self.iris[shelf_name].rsplit('/', 1)[1]}"
+        headers = self.scene.headers("ada")
+        current = await self.scene.http.get(url, headers=headers)
+        body = current.json()
+        body["has_part"] = [*body.get("has_part", []), self.iris[member]]
+        put = await self.scene.http.put(
+            url, json=body, headers={**headers, "If-Match": current.headers["etag"]}
+        )
+        assert put.status_code == 200, put.text
+
+    async def get(
+        self, *query: tuple[str, str], who: str = "ada", **headers: str
+    ) -> httpx.Response:
+        """``GET books`` with the query pairs, ``held_by`` and the like given as a shelf's name or an IRI."""
+        pairs = [(k, self.iris.get(v, v)) for k, v in query]
+        url = f"{self.scene.tenant}/books?{urlencode(pairs)}"
+        return await self.scene.http.get(url, headers={**self.scene.headers(who), **headers})
+
+    async def labels(self, *query: tuple[str, str], who: str = "ada") -> tuple[list[str], int]:
+        answer = await self.get(*query, who=who)
+        assert answer.status_code == 200, answer.text
+        page = Page.model_validate(answer.json())
+        return [item["label"] for item in page.items], page.total
+
+
+@pytest.fixture
+async def held(scene: Scene) -> Held:
+    library = Held(Library(scene, {}))
+    for name, genre in (("a", Genre.FICTION), ("b", Genre.POETRY), ("c", Genre.FICTION)):
+        await library.add_book(name, genre)
+    await library.add_shelf("Y", "c")
+    await library.add_shelf("X", "a", "Y", rule=True)
+    return library
+
+
+@spec("not in a collection")
+async def test_not_held_by_keeps_the_books_the_shelf_does_not_hold(held: Held) -> None:
+    labels, total = await held.labels(("not_held_by", "X"), ("sort", "label"))
+    assert (labels, total) == ([SCENE_BOOK, "c"], 2), "the books X neither names nor holds by rule"
+
+
+@spec("held, sorted")
+async def test_held_by_keeps_the_named_and_the_ruled_books_in_the_order_asked(held: Held) -> None:
+    labels, total = await held.labels(("held_by", "X"), ("sort", "-label"))
+    assert (labels, total) == (["b", "a"], 2), "b by the rule and a by name, newest label first"
+
+
+@spec("with sub-collections")
+async def test_deep_reads_the_sub_collections_too(held: Held) -> None:
+    deep, _ = await held.labels(("not_held_by", "X"), ("deep", "true"))
+    shallow, _ = await held.labels(("not_held_by", "X"), ("deep", "false"), ("sort", "label"))
+    assert deep == [SCENE_BOOK], "with deep, c (named by Y) is held"
+    assert shallow == [SCENE_BOOK, "c"], "without it, c is not"
+
+
+@spec("a hidden member")
+async def test_a_member_the_caller_may_not_read_is_absent_under_both_filters(held: Held) -> None:
+    await held.add_book("h")
+    await held.add_shelf("Z", "a", "h")
+    await held.library.hide("h")  # rita may read Z, not h (RISK-5)
+    held_labels, held_total = await held.labels(("held_by", "Z"), who="rita")
+    rest, _ = await held.labels(("not_held_by", "Z"), who="rita")
+    assert (held_labels, held_total) == (["a"], 1), (
+        "held_by: a only, counted without the hidden one"
+    )
+    assert "h" not in rest, "not_held_by: the hidden member is no more there"
+    assert "a" not in rest, "and the visible member is out"
+
+
+@spec("a cursor across a change of membership")
+async def test_a_cursor_stays_valid_when_a_book_joins_the_shelf(held: Held) -> None:
+    query = (("fields", ""), ("not_held_by", "X"), ("limit", "1"))
+    first = Page.model_validate((await held.get(*query)).json())
+    assert first.next_cursor, "the not-held books are more than one"
+    await held.add_to("X", "c")
+    second = await held.get(*query, ("cursor", first.next_cursor))
+    assert second.status_code == 200, second.text
+
+
+@spec("not a collection")
+async def test_a_book_is_no_collection(held: Held) -> None:
+    assert_problem(await held.get(("held_by", "a")), 400, BAD_QUERY)
+
+
+@spec("an unknown collection")
+@pytest.mark.parametrize("name", ["names-nothing", "of-another-tenant"])
+async def test_a_collection_the_caller_can_see_nothing_of_is_not_found(
+    held: Held, name: str
+) -> None:
+    nothing = {
+        "names-nothing": str(
+            held.scene.service.kit.iris.mint_aggregate(held.scene.tenant_iri, "shelf", "shelves")
+        ),
+        "of-another-tenant": "https://example.org/elsewhere/shelves/x",
+    }[name]
+    assert_problem(await held.get(("held_by", nothing)), 404, "not-found")
+
+
+@spec()
+async def test_a_collection_the_caller_may_see_and_not_read_is_forbidden(held: Held) -> None:
+    await held.library.hide("X")
+    assert_problem(await held.get(("held_by", "X"), who="rita"), 403, "forbidden")
+
+
+@spec()
+async def test_an_empty_membership_holds_nothing(held: Held) -> None:
+    await held.add_shelf("E")
+    assert await held.labels(("held_by", "E")) == ([], 0), "an empty page, total 0"
+
+
+@spec()
+async def test_a_stored_rule_the_schema_no_longer_accepts_is_a_server_error(held: Held) -> None:
+    scene = held.scene
+    kit = scene.service.kit
+    bad = str(kit.iris.mint_aggregate(scene.tenant_iri, "shelf", "shelves"))
+    async with fake_session(
+        scene.service.store,
+        database=await kit.bucket_of(scene.tenant_iri),
+        tenant_iri=scene.tenant_iri,
+        principal=Principal(id="ada"),
+        iris=kit.iris,
+        guards=None,
+    ) as session:  # the write path would refuse this rule
+        await cascade_put(
+            session, shelf(bad).model_copy(update={"membership_rule": poetry("colour", "red")})
+        )
+    # StoredDataInvalid is a 500 whose problem is the generic one, as on the members route
+    assert_problem(await held.get(("held_by", bad)), 500, "internal-error")
+
+
+@spec()
+async def test_the_summary_and_the_stream_answer_the_resolved_plan(held: Held) -> None:
+    summary, _ = await held.labels(("fields", ""), ("held_by", "X"), ("sort", "label"))
+    streamed = await held.get(("held_by", "X"), Accept=NDJSON)
+    lines = [line for line in streamed.text.splitlines() if line]
+    assert summary == ["a", "b"], "the summary page"
+    assert streamed.status_code == 200, streamed.text
+    assert sorted(json.loads(line)["label"] for line in lines) == ["a", "b"], "the stream"
+
+
+@spec()
+async def test_a_schema_without_collections_refuses_held_by(tmp_path: Path) -> None:
+    toy = ToyService(schema=schema_without_collection_classes(tmp_path, imports=False))
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        answer = await http.get(
+            f"{scene.tenant}/books?{urlencode({'held_by': scene.book_iri})}",
+            headers=scene.headers("ada"),
+        )
+    assert_problem(answer, 400, BAD_QUERY)

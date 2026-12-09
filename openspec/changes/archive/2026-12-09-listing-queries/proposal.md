@@ -120,3 +120,9 @@ None.
 - The generated TypeScript and the OpenAPI goldens change (new parameters, repeatable equality).
 - The first consumer: drops its AND-of-repeats if any (DEC-1 migration note), and gains the three
   filters on the release after stage 2.
+
+As delivered: stage 1 in #962 (#879, #881), stage 2 in the stage 2 PR (#771). Stage 2 also added
+`api/entrypoints/listing_membership.py` (`held_plan`, D-3; `document_api.py` was at its size
+bound) and moved the hop loop to `persistence/services/any_of_patterns.py` (`nested_hops`, D-8).
+Not delivered, by the owner's choice (2026-12-07): a cap on a listing's resolved members, follow-up
+#963.

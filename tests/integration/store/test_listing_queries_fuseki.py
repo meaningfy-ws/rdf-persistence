@@ -1,5 +1,7 @@
 """The any-of filter and the stamp sort of a listing, as their SPARQL runs on a real Fuseki (listing-queries TC-13)."""
 
+import statistics
+import time
 import uuid
 from collections.abc import AsyncIterator
 
@@ -23,6 +25,7 @@ from tests.integration.store.sessions import BOOK, book, session_for, title
 from tests.toy import AUTHOR, TITLE, TOY_SCHEMA, WRITTEN_BY, author_iri
 
 ANY_OF = ("rp-service-api", "A listing filter takes any of several values of one slot")
+HELD_BY = ("rp-service-api", "A listing filters by the collections that hold its aggregates")
 STAMP_SORT = ("rp-service-api", "A listing sorts by an aggregate's creation and modification times")
 
 GENRE = URIRef("http://schema.org/genre")
@@ -193,6 +196,84 @@ async def test_sorting_by_modified_puts_a_changed_book_first_and_the_others_by_c
 async def test_a_keyset_walk_by_created_gives_each_book_once(shelf):
     pages = await read_pages(shelf, plan_of(ListProjection.SUMMARY, sort="-created", limit=1))
     assert numbers(pages) == [4, 3, 2, 1], "one book a page, newest first, none repeated or missing"
+
+
+@pytest.mark.spec(*HELD_BY)
+@pytest.mark.parametrize("projection", PROJECTIONS, ids=lambda p: p.value)
+@pytest.mark.parametrize(
+    ("held", "excluded", "expected"),
+    [
+        ([2, 4], None, [2, 4]),
+        (None, [2, 4], [1, 3]),
+        ([], None, []),
+    ],
+    ids=["held", "excluded", "held-none"],
+)
+async def test_held_and_excluded_iris_keep_or_drop_the_books_and_the_total_follows(
+    shelf, projection, held, excluded, expected
+):
+    plan = plan_of(projection).replaced(
+        held_iris=None if held is None else [book(n) for n in held],
+        excluded_iris=None if excluded is None else [book(n) for n in excluded],
+    )
+    page = await shelf.catalogue.page(plan)
+    assert numbers([page]) == expected, f"held {held}, excluded {excluded}"
+    assert page.total == len(expected), "the total counts the books kept"
+
+
+@pytest.mark.spec(*HELD_BY)
+async def test_held_iris_and_iris_together_list_only_the_books_in_both(shelf):
+    plan = plan_of(ListProjection.IRI).replaced(
+        held_iris=[book(n) for n in (1, 2, 4)], iris=[book(n) for n in (2, 3, 4)]
+    )
+    page = await shelf.catalogue.page(plan)
+    assert numbers([page]) == [2, 4], "held and asked for"
+    assert page.total == 2, "the total follows"
+
+
+@pytest.mark.spec(*HELD_BY)
+async def test_a_keyset_walk_over_the_held_books_gives_each_once_in_order(shelf):
+    plan = plan_of(ListProjection.SUMMARY, sort="-created", limit=1)
+    pages = await read_pages(shelf, plan.replaced(held_iris=[book(n) for n in (1, 2, 4)]))
+    assert numbers(pages) == [4, 2, 1], "one held book a page, newest first, none repeated"
+
+
+MANY = 1_000
+
+
+@pytest.mark.slow
+@pytest.mark.spec(*HELD_BY)
+@pytest.mark.parametrize("filter_name", ["held_iris", "excluded_iris"])
+async def test_a_thousand_iris_in_the_filter_list_every_book_once_and_the_page_time_is_printed(
+    empty, filter_name
+):
+    """RISK-1: the time per page of a long held or excluded list; printed, not asserted."""
+    async with empty.transaction() as transaction:
+        for n in range(1, MANY + 1):
+            await transaction.add_graph(
+                book(n), [(URIRef(book(n)), RDF.type, BOOK), *title(book(n), f"b{n}")]
+            )
+    listed = (
+        [book(n) for n in range(1, MANY + 1)]
+        if filter_name == "held_iris"
+        else [book(n) for n in range(MANY + 1, 2 * MANY + 1)]
+    )
+    plan = plan_of(ListProjection.SUMMARY).replaced(**{filter_name: listed})
+    pages, seconds = [], []
+    while True:
+        started = time.perf_counter()
+        page = await empty.catalogue.page(plan)
+        seconds.append(time.perf_counter() - started)
+        pages.append(page)
+        if page.next_after is None:
+            break
+        plan = plan.replaced(after=page.next_after)
+    print(
+        f"RISK-1 {filter_name}: n={MANY} pages={len(pages)} min={min(seconds):.3f}s "
+        f"median={statistics.median(seconds):.3f}s max={max(seconds):.3f}s total={sum(seconds):.3f}s"
+    )
+    assert numbers(pages) == list(range(1, MANY + 1)), "every book once, in order"
+    assert pages[0].total == MANY, "the total is right"
 
 
 @pytest.mark.spec(*STAMP_SORT)

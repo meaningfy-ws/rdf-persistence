@@ -229,6 +229,12 @@ export interface ListRequest {
   fields?: string[];
   /** The opaque position a summary listing resumes after, as an earlier page gave it. */
   cursor?: string;
+  /** The IRI of the collection whose members a listing keeps, expanded; absent: no restriction (listing-queries D-3). */
+  held_by?: string;
+  /** The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3). */
+  not_held_by?: string;
+  /** Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3). */
+  held_deep?: boolean;
 }
 
 /** A filter of a listing resolved against the slots of the listed type: the aggregate has this statement, or a statement whose text contains the value. The value is an IRI when it is a reference, else a literal of the datatype. */
@@ -283,6 +289,16 @@ export interface ListPlan {
   summary_stamps?: string[];
   /** The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7). */
   any_of?: Condition[];
+  /** The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3). */
+  held_by?: string;
+  /** The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3). */
+  not_held_by?: string;
+  /** Whether the membership filters count sub-collections, as the request gave it; fingerprinted (listing-queries D-3). */
+  held_deep?: boolean;
+  /** The IRIs of the aggregates the collection of held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3). */
+  held_iris?: string[];
+  /** The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3). */
+  excluded_iris?: string[];
 }
 
 /** One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one. */

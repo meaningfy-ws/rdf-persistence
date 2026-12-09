@@ -67,6 +67,17 @@ def _asked_roots(iris: list[str]) -> SparqlTerm:
     return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
 
 
+def _membership_parts(plan: ListPlan) -> list[SparqlTerm]:
+    """The patterns of the resolved membership: the roots held (none held keeps none), then the roots left out."""
+    held = [] if plan.held_iris is None else [_asked_roots(plan.held_iris)]
+    excluded = (
+        [fragment("FILTER (?root NOT IN ($left))", left=term_list(map(URIRef, plan.excluded_iris)))]
+        if plan.excluded_iris
+        else []
+    )
+    return [*held, *excluded]
+
+
 def _slot_sort_value(predicate: str) -> SparqlTerm:
     """The pattern that binds ``?value`` to the values of the slot ``predicate`` in the aggregate's graph."""
     return fragment(
@@ -119,7 +130,7 @@ def plan_terms(
     return v.listing_terms(
         registry,
         target=URIRef(plan.target),
-        patterns=join([*_condition_parts(plan), *asked]),
+        patterns=join([*_condition_parts(plan), *asked, *_membership_parts(plan)]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         order=order_by(*keys),
         limit=count(plan.limit if limit is None else limit),

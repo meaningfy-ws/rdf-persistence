@@ -276,6 +276,28 @@
           "description": "Whether the order is reversed.",
           "type": "boolean"
         },
+        "excluded_iris": {
+          "description": "The IRIs of the aggregates the collection of not_held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "held_by": {
+          "description": "The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3).",
+          "type": "string"
+        },
+        "held_deep": {
+          "description": "Whether the membership filters count sub-collections, as the request gave it; fingerprinted (listing-queries D-3).",
+          "type": "boolean"
+        },
+        "held_iris": {
+          "description": "The IRIs of the aggregates the collection of held_by holds for the caller; set by the API entrypoint, never fingerprinted (listing-queries D-3).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "hidden_graphs": {
           "description": "The IRIs of the graphs of the aggregates a listing leaves out.",
           "items": {
@@ -297,6 +319,10 @@
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
+        },
+        "not_held_by": {
+          "description": "The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3).",
+          "type": "string"
         },
         "offset": {
           "description": "The position of the page's first object in the whole listing.",
@@ -392,6 +418,14 @@
           },
           "type": "array"
         },
+        "held_by": {
+          "description": "The IRI of the collection whose members a listing keeps, expanded; absent: no restriction (listing-queries D-3).",
+          "type": "string"
+        },
+        "held_deep": {
+          "description": "Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3).",
+          "type": "boolean"
+        },
         "iris": {
           "description": "The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI.",
           "items": {
@@ -405,6 +439,10 @@
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
+        },
+        "not_held_by": {
+          "description": "The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3).",
+          "type": "string"
         },
         "offset": {
           "description": "The position of the page's first object in the whole listing.",

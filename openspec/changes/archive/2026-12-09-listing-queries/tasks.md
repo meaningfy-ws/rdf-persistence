@@ -75,23 +75,24 @@ and `cursor.py` with 1.2). Wave D: 1.4. Wave E: 1.5.
 
 Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.0 Stage start (lead). Stage 1 merged; branch `feat/listing-queries-2`; `make reindex`;
-  GitNexus impact on `http_list_request`, `DocumentApi.listing`, `plan_terms`.
-- [ ] 2.1 The models and the parameters (lead; [D-3](design.md#d-3-held-by-a-collection-dec-5-to-dec-7),
+- [x] 2.0 Stage start (lead). Stage 1 merged; branch `feat/listing-queries-2`; `make reindex-graph`
+  (graph only suffices); GitNexus impact on `http_list_request`, `DocumentApi.listing`,
+  `plan_terms` (design § Anchors re-read at 2.0, D-8, D-9).
+- [x] 2.1 The models and the parameters (a builder, alone in the stage worktree, P-0063; [D-3](design.md#d-3-held-by-a-collection-dec-5-to-dec-7),
   DEC-5, DEC-7). `rp_persistence_services.yaml`: `held_by`, `not_held_by`, `held_deep` on
   `ListRequest`; `plan_held_by`, `plan_not_held_by`, `plan_held_deep`, `held_iris`,
   `excluded_iris` on `ListPlan`. `list_parameters.py`: the three reserved names and their
   refusals. `make generate`, the refresh targets. Test first: TC-9. Accept: TC-9 passes; the
   regenerated diff adds exactly those eight slots.
-- [ ] 2.2 The plan, the query and the cursor (services; D-3, DEC-7). Files: `listing.py`
+- [x] 2.2 The plan, the query and the cursor (services; D-3, DEC-7). Files: `listing.py`
   (`plan` copies the three), `listing_query.py` (`plan_terms`), `cursor.py` (`fingerprint`).
   Test first: TC-10, TC-8 (membership part). Accept: they pass.
-- [ ] 2.3 The resolution and the route (entrypoints; D-3, DEC-6). Files:
+- [x] 2.3 The resolution and the route (entrypoints; D-3, DEC-6). Files:
   `api/entrypoints/listing_membership.py` (new, `held_plan(kit, caller, access, plan)`:
   `Gate.authorised`, then `kit.authorise` on the collection, then `kit.collaboration`),
   `document_api.py` (`listing` calls it), the listing's OpenAPI parts (the three parameters when `has_collections`). Test
   first: TC-11, TC-12. Accept: they pass.
-- [ ] 2.4 Stage 2 close (lead). TC-13's membership part and its timing of about 1,000 members
+- [x] 2.4 Stage 2 close (lead). TC-13's membership part and its timing of about 1,000 members
   (RISK-1): the time per page in the PR; above one second, a follow-up issue drafted for the
   owner. Goldens refreshed; the how-to gains the three parameters; CHANGELOG entry; the gates of
   1.5; review; PR. After merge: comment on #771, #879, #881 with the release that carries them.
@@ -102,11 +103,17 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 - Follow-up (stage 1 review F8, under the floor): lift the hop-nesting loop shared by
   `any_of_patterns` and `listing._path_patterns` into one helper beside `core.domain.sparql`
   `hop_patterns`, and move `split_any_of` back into `listing.py` once it is under its ceiling;
-  why: one place for the hop nesting, and the plan built in the listing module.
+  why: one place for the hop nesting, and the plan built in the listing module. (Stage 2 did the
+  first half, D-8: `any_of_patterns.nested_hops`; `split_any_of` stays.)
+- Follow-up #963 (stage 2 review S2-1; the owner chose a follow-up, 2026-12-07): a cap on a listing's resolved members
+  (`MAX_HELD`, a 400 above it); why: a collection of 100k aggregates makes a query of megabytes on
+  every page, and only 1,000 is measured.
+- Follow-up (stage 2 review S2-2 to S2-8, under the floor): the small test and tidy items listed in
+  design.md § Stage 2 review; why: none changes behaviour, each makes the code or tests clearer.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 2.0 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4
 
 ## Verification
 

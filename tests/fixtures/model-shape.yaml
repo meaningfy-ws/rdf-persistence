@@ -1495,6 +1495,14 @@
     required: false
     multivalued: false
     range: boolean
+  - name: excluded_iris
+    required: false
+    multivalued: true
+    range: string
+  - name: held_iris
+    required: false
+    multivalued: true
+    range: string
   - name: hidden_graphs
     required: false
     multivalued: true
@@ -1531,6 +1539,21 @@
     multivalued: true
     range: uri
     alias: targets
+  - name: plan_held_by
+    required: false
+    multivalued: false
+    range: string
+    alias: held_by
+  - name: plan_held_deep
+    required: false
+    multivalued: false
+    range: boolean
+    alias: held_deep
+  - name: plan_not_held_by
+    required: false
+    multivalued: false
+    range: string
+    alias: not_held_by
   - name: plan_projection
     required: false
     multivalued: false
@@ -1570,6 +1593,14 @@
     required: false
     multivalued: true
     range: Filter
+  - name: held_by
+    required: false
+    multivalued: false
+    range: string
+  - name: held_deep
+    required: false
+    multivalued: false
+    range: boolean
   - name: iris
     required: false
     multivalued: true
@@ -1578,6 +1609,10 @@
     required: true
     multivalued: false
     range: integer
+  - name: not_held_by
+    required: false
+    multivalued: false
+    range: string
   - name: offset
     required: true
     multivalued: false

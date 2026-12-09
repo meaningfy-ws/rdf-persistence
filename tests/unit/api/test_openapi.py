@@ -24,6 +24,7 @@ from rdf_persistence.core.domain.media import (
     REPRESENTATIONS,
     TURTLE,
 )
+from rdf_persistence.persistence.services.list_parameters import DEEP, HELD_BY, NOT_HELD_BY
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
 from rdf_persistence.schema.services.schema_structure import (
     holds_text,
@@ -341,8 +342,10 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
     paging = {"limit", "offset", "sort", "absent", "id", "fields", "cursor"}
-    assert queries == {*slots, *contains, *paging}, (
-        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor"
+    membership = {HELD_BY, NOT_HELD_BY, DEEP}
+    assert queries == {*slots, *contains, *paging, *membership}, (
+        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor, "
+        "and the membership ones (held_by, not_held_by, deep) while a served class is a reference collection"
     )
 
 
@@ -916,6 +919,27 @@ def test_member_page_is_no_component_of_a_schema_without_collection_classes(plai
     doc = ToyService(schema=plain_schema).app.openapi()
     assert "MemberPage" not in doc["components"]["schemas"], "no collection class, no member page"
     assert not [p for p in doc["paths"] if p.endswith("/members")], "and no members route"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filters by the collections that hold its aggregates",
+    confidence="medium",
+)
+def test_a_listing_declares_the_membership_filters_when_a_served_class_is_a_collection(
+    document, plain_schema
+) -> None:
+    def declared(doc: dict) -> dict[str, dict]:
+        op = operation(doc, f"{TENANT}/books", "get")
+        return {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+
+    held = declared(document)
+    for name in ("held_by", "not_held_by"):
+        assert held[name]["schema"] == {"type": "string", "format": "iri"}, f"{name} is one IRI"
+    assert held["deep"]["schema"] == {"type": "boolean", "default": False}, "deep defaults to false"
+    assert all(held[n]["description"] for n in ("held_by", "not_held_by", "deep")), "each is said"
+    plain = declared(ToyService(schema=plain_schema).app.openapi())
+    assert not {"held_by", "not_held_by", "deep"} & plain.keys(), "no collection, no filter"
 
 
 def test_the_tenant_listing_answers_a_page_of_tenant_summaries(document) -> None:

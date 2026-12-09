@@ -197,6 +197,54 @@ def test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_thei
     assert fingerprint(one) != fingerprint(plan_of()), "a listing with any_of is not one without"
 
 
+SHELF = "https://example.org/t1/shelf/a1"
+OTHER_SHELF = "https://example.org/t1/shelf/b2"
+HELD_BY = "A listing filters by the collections that hold its aggregates"
+
+
+@pytest.mark.spec("rp-service-api", HELD_BY)
+@pytest.mark.parametrize(
+    ("changes", "differs"),
+    [
+        ({"held_by": SHELF}, True),
+        ({"held_by": OTHER_SHELF}, True),
+        ({"not_held_by": SHELF}, True),
+        ({"held_deep": True}, True),
+        ({"held_deep": False}, False),
+        ({"held_iris": [ROOT]}, False),
+        ({"excluded_iris": [ROOT]}, False),
+        ({"held_by": SHELF, "held_iris": [ROOT], "excluded_iris": [ROOT + "x"]}, True),
+    ],
+    ids=[
+        "held-by",
+        "another-collection",
+        "not-held-by",
+        "deep",
+        "deep-false",
+        "held-iris",
+        "excluded-iris",
+        "held-by-with-its-resolution",
+    ],
+)
+def test_the_fingerprint_holds_the_membership_the_caller_asked_for_not_its_resolution(
+    changes, differs
+) -> None:
+    same = fingerprint(plan_of(**changes)) == fingerprint(plan_of())
+    assert same is not differs, (
+        "the asked membership is part of the listing; its resolved IRIs are not"
+    )
+
+
+@pytest.mark.spec("rp-service-api", HELD_BY)
+def test_the_fingerprint_of_a_membership_listing_tells_each_asked_part_apart() -> None:
+    held = plan_of(held_by=SHELF)
+    assert fingerprint(plan_of(held_by=OTHER_SHELF)) != fingerprint(held), "another collection"
+    assert fingerprint(plan_of(not_held_by=SHELF)) != fingerprint(held), "held is not not-held"
+    assert fingerprint(plan_of(held_by=SHELF, held_deep=True)) != fingerprint(held), "deep"
+    assert fingerprint(plan_of(held_by=SHELF, held_iris=[ROOT])) == fingerprint(held), "resolution"
+    assert fingerprint(plan_of(held_deep=False)) == "b47b4b39756494b9", "none set is as before"
+
+
 def test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position() -> None:
     position = KeysetPosition(after_key='"history"', after_root=ROOT)
     text = next_cursor(plan_of(), position)

@@ -106,6 +106,40 @@ B7 2.6 gave the full listing a keyset page and moved the keyset templates out of
   `Listings.plan` LOW (lower bound: 3 untyped call sites); `fingerprint` LOW; `checked_fields` LOW;
   `items_of` no production caller.
 
+## Anchors re-read at 2.0 (develop b552fd2cf)
+
+Stage 1 merged (#962). What stage 2 rests on, and the lead's decisions (the owner may overrule):
+
+- **Paths.** `http_list_request` (`list_parameters.py` l.150; `ID, FIELDS, CURSOR` l.21, `_absolute`
+  l.27, `_split` l.76) takes the three new reserved names. `DocumentApi.listing` (l.104) builds the
+  plan at l.123; `held_plan` goes right after it, before the stream, summary and full branches, so
+  all three answer the resolved plan. `has_collections` is computed once in
+  `route_assembly.py` l.194 and passed to `add_aggregate_routes`; the listing's query parameters
+  are declared through `catalogue_openapi.py` / `filter_openapi.py`. `fingerprint` (`cursor.py`
+  l.125) adds a key only when set (stage 1's rule): `held_by`, `not_held_by` when given,
+  `held_deep` only when true, `held_iris` and `excluded_iris` never.
+- **Impact at 2.0** (worktree index): `plan_terms` HIGH (2 direct: catalogue `page`, `walk`; as at
+  0.1, edited by addition only, inside the plan); `Listings.plan` LOW (lower bound: 3 untyped call
+  sites); `fingerprint`, `http_list_request`, `DocumentApi.listing`, `_asked_predicates`,
+  `_path_patterns` LOW.
+- **D-8 (new) Room in `listing.py`** (334, at its ceiling): the hop-nesting loop of F8 is lifted
+  into one helper, `nested_hops`, the public form of `any_of_patterns._nested` taking the hop
+  variables' prefix; `listing._path_patterns` calls it (prefix `{variable}_p{n}`), `any_of_patterns`
+  too (`{variable}_a{n}`). The query text does not move (`term_models_sparql.json`,
+  `test_listing.py` and `test_any_of_patterns.py` unchanged). Then 2.2 adds the three plan slots;
+  `listing.py` ends at or under 334 and its `CEILINGS` entry is set to its final count, never
+  raised. Not beside `core.domain.sparql.hop_patterns` as F8 proposed: that module is a manifest
+  input (`library_interface.READING`) and over the limit itself. `split_any_of` stays in
+  `any_of_patterns.py` (moving it back costs `listing.py` lines); F8's second half stays a
+  follow-up.
+- **D-9 (new) The scope guard reads no membership slot.** F1's rule is for a plan slot that names
+  predicates; `held_by`, `not_held_by`, `held_iris` and `excluded_iris` name aggregates, and the
+  members are already those the caller may read (`Collaboration.members`). A held listing still
+  enumerates the tenant (`require_listing`) and still gets the hidden graphs (`_hiding`), which
+  2.2 asserts in `test_guarded_catalogue_slots.py`; `_asked_predicates` is unchanged.
+- **2.1 is built by a builder**, alone in the stage worktree (P-0063, as 1.1 was); it runs
+  `make generate` there. The stage starts with `make reindex-graph`, not `make reindex`.
+
 ## D-1 Any of several values (DEC-1, DEC-2)
 
 (Where it happens is superseded by D-6 and D-7 in § Anchors: `http_list_request` groups, the plan
@@ -343,3 +377,46 @@ Under the floor (not fixed in stage 1): **F8** `any_of_patterns` repeats the hop
 `_term` of `listing.py`, and `split_any_of` builds the plan from a query module; D-7 chose the
 repetition to keep the HIGH symbols untouched. Follow-up: a shared nesting helper beside
 `hop_patterns` and `split_any_of` back in `listing.py` once it has room (tasks.md Open issues).
+
+## Delivery decisions (stage 2)
+
+Lead's decisions while delivering; the owner may overrule any. D-8 and D-9 (§ Anchors re-read at
+2.0) are this stage's: the hop loop moved to `any_of_patterns.nested_hops`, and the scope guard
+reads no membership slot. The owner confirmed D-9 (2026-12-07): the guard stays unchanged.
+
+- **The 404 comes from `Collaboration.members`**, not from a copy of the members route's
+  `_require_stored`: `kit.authorise` checks policy only; `members` raises `NotFound` for a
+  collection with no graph, the policy for one outside the tenant. TC-11 covers both.
+- **RISK-1 measured** (TC-13, Fuseki, 1,000 books, 50 per page, 20 pages): `held_iris` median
+  0.076 s per page (max 0.169 s), `excluded_iris` median 0.137 s (max 0.221 s); the query alone,
+  without the membership walk. Under one second: no follow-up issue.
+- **The served goldens carry 2.1's model slots**: 2.1 refreshed the snapshot but not the served
+  OpenAPI and TypeScript goldens; 2.3 refreshed them with its three parameters.
+
+### Stage 2 review (L1+L2, L3+L4+L5), findings
+
+No Critical finding; nothing fixed. Under the floor:
+
+- **S2-1 (L1, Warning)** the resolved members enter the query uncapped, re-resolved on each page:
+  a collection of 100k aggregates makes a query of megabytes. Accepted under RISK-1 (DEC-6): the
+  measured 1,000 is well under the threshold. A cap (`MAX_HELD`, a 400 above it) is a follow-up,
+  #963 (the owner's choice, 2026-12-07).
+- **S2-2 (L2, Warning)** "not in a collection" asserts `[Dune, c]`, total 2, where the spec's
+  scenario shows c only: the scene's own book is in no collection. Same behaviour; a comment or a
+  fixture without the book would mirror the spec.
+- **S2-3 (L2, Warning)** no route test gives `held_by` and `not_held_by` together (the spec allows
+  it); TC-10 builds both patterns, each alone.
+- **S2-4 (L4, Warning)** `DEEP_VALUES` is a mutable module dict; `Mapping` / `Final` would match.
+- **S2-5 (L1/L3, Note)** `except LookupError` in `listing_membership._members` wraps the
+  `members()` call too: an unrelated `KeyError` there would read as "no collections" (400). Narrow
+  it to the opening of the collaboration.
+- **S2-6 (L5, Note)** three local `query` parameter helpers in the OpenAPI assembly
+  (`held_parameters`, `lookup_parameters`, `aggregate_openapi`); one shared helper.
+- **S2-7 (L4, Notes)** `_membership` names two private functions in two modules; the
+  `list_parameters` docstring's first line is long; `aggregate_openapi.py` is at 295 of 300.
+- **S2-8 (tests)** `test_listing_membership.py` imports a helper from `test_collections_route.py`
+  and `test_guarded_catalogue_slots.py` imports `RecordingGuard` from `test_scope_guard.py`: test
+  modules importing test modules; a shared helper module is a follow-up.
+
+The review's other remarks checked and dismissed: `listing.py`'s ceiling of 331 is its real count
+(the module-size test passes); `http-api.adoc` already carries `:page-checked: 2026-12-07`.

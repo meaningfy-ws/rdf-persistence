@@ -392,6 +392,19 @@ def test_the_graphs_hidden_from_the_caller_are_in_the_plan(listings, view):
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters by the collections that hold its aggregates")
+def test_the_plan_carries_the_membership_asked_and_leaves_its_resolution_to_the_caller(
+    listings, view
+):
+    shelf = "https://example.org/t1/shelf/a1"
+    request = ListRequest(held_by=shelf, not_held_by=shelf + "x", held_deep=True)
+    plan = listings.plan(view.get_class("Book"), request)
+    assert (plan.held_by, plan.not_held_by, plan.held_deep) == (shelf, shelf + "x", True), (
+        "the plan carries the membership as asked"
+    )
+    assert (plan.held_iris, plan.excluded_iris) == (None, None), "resolving it is not the plan's"
+
+
 @pytest.mark.spec("rp-service-api", "Listings are filtered and paged", confidence="medium")
 def test_the_mapper_and_the_listing_hold_a_value_as_the_same_term(view):
     """One rule makes the term of a value: what the mapper writes, a filter on it matches."""

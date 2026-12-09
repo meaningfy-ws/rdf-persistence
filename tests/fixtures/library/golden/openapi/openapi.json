@@ -3430,6 +3430,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -6354,6 +6384,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -8407,6 +8467,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -10404,6 +10494,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -12362,6 +12482,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -14070,6 +14220,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -15801,6 +15981,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -17555,6 +17765,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -19275,6 +19515,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -21041,6 +21311,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -22797,6 +23097,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -24645,6 +24975,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -26568,6 +26928,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -28303,6 +28693,36 @@
             "$ref": "#/components/parameters/cursor"
           },
           {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -30036,6 +30456,36 @@
           },
           {
             "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "description": "Only the aggregates this collection holds, by name or by rule, that the caller may read.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "held_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates this collection does not hold. Both filters may be given.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "iri"
+            },
+            "name": "not_held_by",
+            "in": "query"
+          },
+          {
+            "description": "With `held_by` or `not_held_by`: also count the members of the sub-collections.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "name": "deep",
+            "in": "query"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -33962,6 +34412,14 @@
             "type": "array",
             "description": "The filters of a listing; all of them must hold."
           },
+          "held_by": {
+            "type": "string",
+            "description": "The IRI of the collection whose members a listing keeps, expanded; absent: no restriction (listing-queries D-3)."
+          },
+          "held_deep": {
+            "type": "boolean",
+            "description": "Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3)."
+          },
           "iris": {
             "items": {
               "type": "string",
@@ -33975,6 +34433,10 @@
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "not_held_by": {
+            "type": "string",
+            "description": "The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3)."
           },
           "offset": {
             "type": "integer",

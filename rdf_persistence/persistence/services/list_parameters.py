@@ -1,10 +1,12 @@
-"""The query parameters only an HTTP listing takes: ``id``, ``fields`` and ``cursor`` (D-9, D-19).
+"""The query parameters only an HTTP listing takes: ``id``, ``fields``, ``cursor``, ``held_by``, ``not_held_by`` and ``deep`` (D-9, D-19).
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
 ``schema_structure.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
 a slot of any of these names (RISK-7). ``cursor`` pages any aggregate listing, summary or full body
 (D-11, Q-18, typed-ts-client DD-11): it is read here as text; ``cursor.position_after`` checks it
-against the listing that gives it.
+against the listing that gives it. ``held_by`` and ``not_held_by`` name a collection (an IRI, given at
+most once) and ``deep`` (``true`` or ``false``) widens it to its sub-collections; they are only read
+here: the API entrypoint resolves the members (listing-queries D-3).
 """
 
 from collections.abc import Callable, Iterable
@@ -19,16 +21,18 @@ from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_VALU
 from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
-PARAMETERS = frozenset({ID, FIELDS, CURSOR})
+HELD_BY, NOT_HELD_BY, DEEP = "held_by", "not_held_by", "deep"
+DEEP_VALUES = {"true": True, "false": False}
+PARAMETERS = frozenset({ID, FIELDS, CURSOR, HELD_BY, NOT_HELD_BY, DEEP})
 # The most distinct IRIs one listing asks for: 50 percent-encoded IRIs stay under h11's request line.
 MAX_IRIS = MAX_VALUES
 
 
-def _absolute(value: str, expand_iri: Callable[[str], str]) -> str:
-    """``value`` as an absolute IRI, a compact one expanded; ``BadQuery`` when it is neither."""
+def _absolute(value: str, expand_iri: Callable[[str], str], name: str = ID) -> str:
+    """``value`` as an absolute IRI, a compact one expanded; ``BadQuery`` naming ``name`` when it is neither."""
     iri = expand_iri(value)
     if not is_absolute_iri(iri):
-        raise BadQuery(f"id takes an IRI, and {value!r} is not one")
+        raise BadQuery(f"{name} takes an IRI, and {value!r} is not one")
     return iri
 
 
@@ -72,23 +76,51 @@ def _fields(given: list[str]) -> list[str] | None:
 
 def _split(
     params: Iterable[tuple[str, str]],
-) -> tuple[list[str], list[str], list[str], list[tuple[str, str]]]:
-    """The ``id``, ``fields`` and ``cursor`` values and the other parameters, each refused as ``_refuse`` says."""
-    ids: list[str] = []
-    fields: list[str] = []
-    cursors: list[str] = []
+) -> tuple[dict[str, list[str]], list[tuple[str, str]]]:
+    """The values of each reserved name (``PARAMETERS``) and the other parameters, each refused as ``_refuse`` says."""
+    reserved: dict[str, list[str]] = {name: [] for name in PARAMETERS}
     rest: list[tuple[str, str]] = []
     for name, value in params:
         _refuse(name, value)
-        if name == ID:
-            ids.append(value)
-        elif name == FIELDS:
-            fields.append(value)
-        elif name == CURSOR:
-            cursors.append(value)
+        if name in reserved:
+            reserved[name].append(value)
         else:
             rest.append((name, value))
-    return ids, fields, cursors, rest
+    return reserved, rest
+
+
+def _once(name: str, given: list[str]) -> str | None:
+    """The one value of ``name``; ``None`` when it was not sent.
+
+    Raises:
+        BadQuery: ``name`` is given more than once.
+    """
+    if len(given) > 1:
+        raise BadQuery(f"{name} must be given once")
+    return given[0] if given else None
+
+
+def _membership(
+    reserved: dict[str, list[str]], expand_iri: Callable[[str], str]
+) -> tuple[str | None, str | None, bool | None]:
+    """The ``held_by`` and ``not_held_by`` IRIs and the ``deep`` flag; each ``None`` when it was not sent.
+
+    Raises:
+        BadQuery: One is given twice; a collection is not an IRI; ``deep`` is not ``true`` or
+            ``false``, or comes with neither ``held_by`` nor ``not_held_by``.
+    """
+    held = _once(HELD_BY, reserved[HELD_BY])
+    excluded = _once(NOT_HELD_BY, reserved[NOT_HELD_BY])
+    deep = _once(DEEP, reserved[DEEP])
+    if deep is not None and deep not in DEEP_VALUES:
+        raise BadQuery(f"{DEEP} is true or false, and {deep!r} is neither")
+    if deep is not None and held is None and excluded is None:
+        raise BadQuery(f"{DEEP} widens {HELD_BY} or {NOT_HELD_BY}: it cannot be given alone")
+    return (
+        None if held is None else _absolute(held, expand_iri, HELD_BY),
+        None if excluded is None else _absolute(excluded, expand_iri, NOT_HELD_BY),
+        None if deep is None else DEEP_VALUES[deep],
+    )
 
 
 def _cursor(given: list[str], rest: list[tuple[str, str]]) -> str | None:
@@ -150,24 +182,31 @@ def _equal_to_any(slot: str, values: set[str]) -> Filter:
 def http_list_request(
     params: Iterable[tuple[str, str]], expand_iri: Callable[[str], str]
 ) -> ListRequest:
-    """The listing an HTTP query string asks for: ``list_request`` of the rest, with the ``id`` IRIs and the ``fields``.
+    """The listing an HTTP query string asks for: ``list_request`` of the rest, with the ``id`` IRIs, the ``fields``
+    and the membership parameters (``held_by``, ``not_held_by``, ``deep``).
 
     ``expand_iri`` reads a compact IRI as the full one (``Documents.expand_iri``). The ``fields``
-    names are not checked against a class here (``summaries.checked_fields`` does).
+    names are not checked against a class here (``summaries.checked_fields`` does), nor is a
+    collection (the API entrypoint resolves it).
 
     Raises:
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
-            ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; a filter name has more than
+            ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; the
+            membership parameters are as ``_membership`` refuses; a filter name has more than
             ``MAX_VALUES`` distinct values (``_grouped``); or as ``list_request``.
 
     An equality parameter sent with several distinct values is one any-of filter (D-6).
     """
-    ids, fields, cursors, rest = _split(params)
-    asked = _fields(fields)
+    reserved, rest = _split(params)
+    asked = _fields(reserved[FIELDS])
     request = list_request(rest)
+    held_by, not_held_by, held_deep = _membership(reserved, expand_iri)
     return request.replaced(
         filters=_grouped(request.filters),
-        iris=_iris(ids, expand_iri),
+        iris=_iris(reserved[ID], expand_iri),
         fields=asked,
-        cursor=_cursor(cursors, rest),
+        cursor=_cursor(reserved[CURSOR], rest),
+        held_by=held_by,
+        not_held_by=not_held_by,
+        held_deep=held_deep,
     )
