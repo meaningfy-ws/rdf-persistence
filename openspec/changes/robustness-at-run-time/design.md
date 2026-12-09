@@ -276,7 +276,7 @@ in a thread, `GET /books` on another tenant answers within its usual time.
 | `rewrite` or `check_graphs` refuses | `Tenancy.restore` | `InvalidBody`, nothing created, as today | existing cases |
 | Replace of an aggregate of another class | `replace` | `NotFound` after one read, no update sent | TC-2.1e |
 | Stale `If-Match` | `replace` | `Conflict` from the guarded write, as today | TC-2.1d |
-| Aggregate removed between the read and the write | `replace` | `Conflict` (the version guard), as today | TC-2.1d |
+| Aggregate removed between the read and the write | `replace` | `NotFound` (the transaction's check of the stored graph), as today (DD-16) | TC-2.1d |
 | An old test-control path imported or run with `-m`, new distribution installed | shim | `FutureWarning` naming the new path; the same behaviour and exit code | TC-3.2a, TC-3.2b |
 | An old path, new distribution absent | shim | `ModuleNotFoundError` naming the install line | TC-3.2c |
 | `test-control/pyproject.toml` version or pin differs from `VERSION` | lockstep test | red | TC-3.3a |
@@ -422,6 +422,20 @@ DEC-6 and DEC-2 as written.
   compute the stored-file class once per batch, not once at install. `TenantApi.__init__` builds
   the `TransactionApi` once and delegates to it; `tenant_routes.py` joins task 2.2's files and
   TC-2.2a counts 0 calls across two batches.
+- **DD-15** (lead, task 2.1, 2026-12-09). With the read first, a replace of an aggregate that does
+  not exist answers `NotFound` even when its body is invalid too; before, a class with no
+  descendant parsed and validated first and answered `InvalidBody`. A class with a descendant
+  already answered `NotFound` first, so the order is now the same for every class. Accepted (a
+  missing target is the more basic error; nothing is written either way); pinned by TC-2.1i and
+  stated in the upgrade note. Three existing assertions counted the old reads of a family replace
+  (3) and now count 2, the effect TC-2.1a asks for (RISK-6, reviewed by the lead):
+  `test_subclass_under_parent_path.py` (one row) and `test_write_transformers_route.py` (two
+  rows). A replace of the tenant's root now calls `vet_root` (its own session, as before) while
+  the write's session is open; `make test-containers` checks it on a real store.
+- **DD-16** (lead, task 2.1, 2026-12-09). The error matrix said an aggregate removed between the
+  read and the write answers `Conflict`; the code answers `NotFound`, before and after this stage:
+  `Transaction.replace_graph` checks the stored graph and finds none. The matrix row and TC-2.1d
+  are corrected to what the code does; nothing is written either way.
 
 ### Stage 1 review findings (L2+L3, 10 findings)
 

@@ -152,11 +152,12 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.1a | replace of an aggregate whose class has a descendant and a write transformer | 1 session (today 3); 1 read of its graph before the update (today 2); 1 after |
   | TC-2.1b | replace of a class with no descendant and no transformer | 1 session; 1 read before; 1 after (unchanged) |
   | TC-2.1c | create of a class with a write transformer | 1 session (today 2) |
-  | TC-2.1d | replace with a stale `If-Match`; replace after another writer removed the aggregate between the read and the write | `Conflict`, nothing changed (as today) |
+  | TC-2.1d | replace with a stale `If-Match`; replace after another writer removed the aggregate between the read and the write | `Conflict`; `NotFound` (the transaction's own check, DD-16); nothing changed (as today) |
   | TC-2.1e | replace naming an aggregate of another class (the class has a descendant) | `NotFound` after one read; no update sent |
   | TC-2.1f | replace of the tenant root | `vet_root` runs; the answer as today |
   | TC-2.1g | a batch (`write_all`) of one create and two replaces, the class with a descendant and a write transformer (DD-13) | 1 session (today 7); each replaced aggregate read once in the planning pass |
   | TC-2.1h | replace under a guard with slot rules (DD-12) | 1 session; 1 read before the update (today 3); the hidden slots kept as today |
+  | TC-2.1i | replace with an invalid body, of an aggregate that does not exist; of one that does (a class with no descendant, DD-15) | `NotFound`; `InvalidBody` |
 
 - [ ] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
   `transaction_routes.py` (`TransactionApi.__init__`, `_written_class`); `tenant_routes.py`
