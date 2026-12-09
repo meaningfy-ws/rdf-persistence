@@ -29,6 +29,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   ranging over the tenant root. A target the same commit writes counts, in any order; one it
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
+### Deprecated
+- **`ServiceKit.authorise`** (#1010). It is synchronous and cannot read an aggregate's assignees, so
+  a role that holds only for assignees never counts and a caller using it refuses an assignee the
+  policy allows. It now warns with a `DeprecationWarning` and is removed in a later major release;
+  call `await kit.authorise_related(checked, iri, action)`, which takes the same arguments. The
+  toolkit's listing filter by collection membership already does.
+
 ### Added
 - **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
   how-to `howto/serve-collaboration-routes.adoc`). `POST` and `DELETE {member}/assignees/self` add

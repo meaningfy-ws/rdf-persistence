@@ -38,7 +38,11 @@ from tests.scene import Scene, ada_and_mia_are_members, ban_reading, use_roles
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_MIGRATIONS, TOY_SCHEMA, dune, toy_mapper
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
-pytestmark = pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI")
+pytestmark = [
+    pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI"),
+    # ``authorise`` is deprecated for ``authorise_related`` (#1010); the scenarios keep covering it.
+    pytest.mark.filterwarnings("ignore:.*authorise_related:DeprecationWarning"),
+]
 SPEC_SCENARIOS = {
     "a rule and the kit share one set of workflows": pytest.mark.spec(
         "rp-workflow",
