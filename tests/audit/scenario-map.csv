@@ -5610,6 +5610,8 @@ tests/unit/package/test_theme_contracts.py::test_the_domain_contract_covers_the_
 tests/unit/package/test_theme_contracts.py::test_the_removed_shim_check_matches_the_package_and_its_submodules_only,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_scratch_layout_itself_keeps_both_contracts,requirement,rp-package-boundaries,Themes import in one order,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_session_parts_list_is_pinned,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/package/test_theme_contracts.py::test_the_tenancy_and_migrations_parts_lists_are_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
+tests/unit/package/test_theme_contracts.py::test_the_tenancy_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
 tests/unit/package/test_theme_contracts.py::test_the_test_control_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
 tests/unit/package/test_theme_contracts.py::test_the_testkit_fakes_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
 tests/unit/package/test_theme_contracts.py::test_the_theme_contracts_name_every_turned_on_theme,requirement,rp-package-boundaries,Layers import downward only,,medium,marker

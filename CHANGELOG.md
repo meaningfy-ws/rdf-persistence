@@ -74,6 +74,22 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   review R-31). A refresh of a stale key set holds the lock every authenticated request waits on,
   and 0.41.0's connect retries made that wait about three times longer when the identity provider
   does not answer. Without `http=` the verifier no longer retries; pass `HttpSettings` to retry.
+- **Tenancy and migrations hold their face and parts** (`split-the-themes`, stage 2). `Tenancy`
+  keeps every public member, and each public name of `tenancy`, `tenant_dump`, `migration_runner`
+  and `migrations` stays importable from its module; nothing to migrate. The code moved to these
+  modules (under `rdf_persistence.tenancy.services`, unless named):
+  - `tenancy.<name>` → `tenant_routing.<name>` for `DEFAULT_STORE`, `store_name_in`;
+    `access_records.<name>` for `ASK_RECORDS`, `CONSTRUCT_RECORDS`, `RECORD_DESCRIPTION`;
+    `tenant_resources.MAX_TENANT_CLASH_DRAWS`; `tenant_roots.ID_SLOT`
+  - `Tenancy`'s bodies → the parts `TenantSessions`, `TenantRouting`, `AccessRecords`,
+    `ApplicationDatabase`, `TenantRoots`, `TenantResources`, `TenantLifecycle`, `TenantRestore`
+    (one module each, `tenant_sessions` … `tenant_restore`)
+  - `tenant_dump.FORMAT_VERSION` → `dump_checks.FORMAT_VERSION`, with the dump's checks
+  - `migration_runner`'s migration of one database → `database_migration.DatabaseMigration`
+  - `rdf_persistence.migrations.services.migrations.<name>` →
+    `rdf_persistence.migrations.services.migration_stamps.<name>` for `stamp_problems`, `stamps`,
+    `stamp_if_none`, `SELECT_STAMPS`, `INSERT_STAMP`; the grant steps → `grant_operations`; the
+    request's step operations → `step_operations`
 
 ### Fixed
 - A tenant restore no longer scans the restored data for application classes on the event loop,
