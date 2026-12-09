@@ -80,9 +80,12 @@ describe("the toy's served shapes", () => {
   });
 
   // TC-1.4-10
-  it("marks the workflow's state and assignee read-only", () => {
+  it("marks the workflow's state and assignee and the tracking fields read-only", () => {
     expect(fields.get("workflow_status")?.readOnly, "workflow_status").toBe(true);
     expect(fields.get("assigned_to")?.readOnly, "assigned_to").toBe(true);
+    for (const key of ["created", "modified", "creator", "contributor"]) {
+      expect(fields.get(key)?.readOnly, key).toBe(true);
+    }
     expect(fields.get("label")?.readOnly, "label").toBe(false);
   });
 });

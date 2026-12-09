@@ -183,7 +183,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
-      "sha256": "3a8938abfb6cace350b45b8fccf071405a499af364cdd91903157b1e045d4d74"
+      "sha256": "994fba3dc7c302ba4f19c5b4329b86e46773b7a4689ecfbfb6499cd8830fc974"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -717,7 +717,7 @@
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "f1b83b3767e3e8919669b5b21d4c042aeb71727903439090cecfe75e124f20dd"
+      "sha256": "ff8d3bc6da760d46402a17c13389440c914472fbbddcb009dea291a48402c160"
     },
     {
       "path": "web/src/services/generated/index.ts",

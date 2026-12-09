@@ -97,6 +97,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The reference picker waits for a pause in typing** (#1016). It sent one listing request per
   keystroke and emptied its suggestions on each; it now asks after a 300 ms pause and keeps the
   suggestions it shows until the next answer arrives.
+- **A create form no longer shows the tracking fields** (#1062). The shapes' form hints now mark
+  the bookkeeping slots (`created`, `modified`, `creator`, `contributor`) read-only, as the OpenAPI
+  components already did, so `ResourceForm` leaves them out of a create and shows them read-only on
+  an edit. Regenerate to get the new hints.
 
 ## [0.41.0] - 2026-12-09
 

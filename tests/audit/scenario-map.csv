@@ -664,7 +664,8 @@ tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_a_class_or_slot_without_m
 tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_byte_size_lists_dcat_byte_size_and_keeps_its_iri,scenario,rp-metamodel,The file metadata states its W3C equivalents,the byte size,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_tc_1_4_the_mappings_come_in_the_order_exact_close_broad_narrow_related,requirement,rp-generation,The reference lists the W3C mappings,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
-tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_derived_toolkit_filled_or_bookkeeping_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a bookkeeping slot,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_derived_toolkit_filled_or_bookkeeping_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_multivalued_reference_has_one_reference_hint,requirement,rp-generation,A reference names its target class in the shapes,,high,marker
 tests/generator/unit/test_ext_form_hints.py::test_a_reference_names_the_class_it_points_at_in_the_toy_shapes,scenario,rp-generation,A reference names its target class in the shapes,the sequel of a book,high,marker

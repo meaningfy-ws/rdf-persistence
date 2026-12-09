@@ -1527,8 +1527,9 @@ initial state and every transition labelled by its roles.
 `rp-generate` SHALL add to the shapes, for a slot in a LinkML slot group (`slot_group` naming a
 slot with `is_grouping_slot: true`), `sh:group` naming one `sh:PropertyGroup` per grouping slot,
 labelled with the grouping slot's title (or name) and ordered by its `rank` when it has one; for a
-slot the toolkit fills (annotated `toolkit_filled: true`) or derives (`rp_derived` on the class or
-an `is_a` ancestor), a read-only hint; and for a slot annotated `rp_editor` or `rp_viewer`, the
+slot the toolkit fills (annotated `toolkit_filled: true`), derives (`rp_derived` on the class or
+an `is_a` ancestor) or keeps for bookkeeping (annotated `bookkeeping: true`: `created`,
+`modified`, `creator`, `contributor`), a read-only hint; and for a slot annotated `rp_editor` or `rp_viewer`, the
 named editor or viewer. The terms SHALL be the SHACL 1.2 UI draft's where it defines one, else the
 toolkit's, fixed in one table the reference page shows. An editor or viewer name outside the table
 SHALL fail the run naming the slot and the allowed names, and so SHALL a slot group name that is
@@ -1544,6 +1545,11 @@ to.
 - **GIVEN** a served class whose `rp_derived` names `display_name`
 - **WHEN** the shapes are generated
 - **THEN** the `display_name` property carries the read-only hint
+
+#### Scenario: a bookkeeping slot
+- **GIVEN** a slot annotated `bookkeeping: true`
+- **WHEN** the shapes are generated
+- **THEN** its property shape carries `shui:readOnly true`
 
 #### Scenario: an editor and a viewer
 - **GIVEN** a slot annotated `rp_editor: textArea` and `rp_viewer: html`

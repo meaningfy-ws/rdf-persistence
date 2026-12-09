@@ -28,7 +28,7 @@ classes:
   Book:
     title: Book
     description: A book.
-    slots: [title, isbn, filled, plain, audit]
+    slots: [title, isbn, filled, plain, audit, stamp]
     annotations: {rp_derived: audit}
   Ebook:
     title: Ebook
@@ -64,6 +64,10 @@ slots:
   audit:
     title: Audit
     description: Derived by a write transformer.
+  stamp:
+    title: Stamp
+    description: Written by the session about a graph.
+    annotations: {bookkeeping: true}
 """
 S = "https://example.org/ns/s#"
 SHUI = "http://www.w3.org/ns/shacl-ui/"
@@ -159,17 +163,19 @@ def test_a_group_without_a_rank_has_no_order(hinted: Graph) -> None:
 
 
 @pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a bookkeeping slot")
 @pytest.mark.parametrize(
     ("klass", "slot", "read_only"),
     [
         ("Book", "audit", True),
         ("Book", "filled", True),
+        ("Book", "stamp", True),
         ("Book", "plain", False),
         ("Ebook", "audit", True),
     ],
-    ids=["derived", "toolkit-filled", "neither", "derived through an is_a ancestor"],
+    ids=["derived", "toolkit-filled", "bookkeeping", "neither", "derived through an is_a ancestor"],
 )
-def test_a_derived_or_toolkit_filled_slot_is_read_only(
+def test_a_derived_toolkit_filled_or_bookkeeping_slot_is_read_only(
     hinted: Graph, klass: str, slot: str, read_only: bool
 ) -> None:
     held = (prop_of(hinted, slot, klass), URIRef(f"{SHUI}readOnly"), Literal(True)) in hinted

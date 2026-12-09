@@ -219,7 +219,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
-      "sha256": "3a8938abfb6cace350b45b8fccf071405a499af364cdd91903157b1e045d4d74"
+      "sha256": "994fba3dc7c302ba4f19c5b4329b86e46773b7a4689ecfbfb6499cd8830fc974"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -929,7 +929,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "e6c03b6d1c2e51111d88d7d8eea18df692038cebef2433125111dff7c3f197ef"
+      "sha256": "78849922950f231b87801610fab31539bb7ff4b46c418f5f1136c320144bbd39"
     },
     {
       "path": "domain/generated/templates.py",
