@@ -23,6 +23,9 @@ typescript = "web/src/generated"
 toolkit-typescript = true
 typescript-client = true
 # end::typescript[]
+# tag::react[]
+react-layer = true
+# end::react[]
 
 [tool.check-example]
 key_file = "first-api-key.pem"

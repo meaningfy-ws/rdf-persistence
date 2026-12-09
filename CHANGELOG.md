@@ -38,6 +38,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   change between pages. The three names are now reserved over HTTP: a slot named `held_by`,
   `not_held_by` or `deep` can no longer be filtered on by an HTTP listing (`Session.find` still
   can). The OpenAPI document declares the three parameters when a served class is a collection.
+- **The first React tutorial ends on the React layer** (#1020; tutorial
+  `tutorials/first-react-app.adoc`, steps 7 to 9). The first-api example sets `react-layer = true`
+  and gains a second Vite entry, `web/layer.html` and `web/src/layer.tsx`, which mounts
+  `RpLayerProvider` with a `ResourceList` and a `ResourceForm` of `Book`; its `package.json` adds
+  the layer's pinned packages and `@types/n3`, and its `tsconfig.json` adds `DOM.Iterable`. The
+  how-to `howto/react-layer.adoc` points a project started from nothing to the tutorial for the
+  bundler, `index.html`, the packages and the first token.
 
 ### Changed
 - **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves

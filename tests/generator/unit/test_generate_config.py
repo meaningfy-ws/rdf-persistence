@@ -497,6 +497,7 @@ BEFORE_THE_KEY = {
             "typescript": "web/src/generated",
             "toolkit_typescript": True,
             "typescript_client": True,  # docs-client-side D-4: the first React page uses the typed client
+            "react_layer": True,  # #1020: the first React tutorial ends on the layer
             "migrations": "migrations",
         },
     ],

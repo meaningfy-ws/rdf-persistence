@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -16,8 +16,9 @@ xref:tutorials/first-api.adoc[Your first API].
 
 *How do I put a web page in front of the first API?*::
 Follow the React tutorial: you generate the TypeScript client from the same model, type the
-service's OpenAPI document, and build a React page that lists the books of one library and adds
-one. See xref:tutorials/first-react-app.adoc[Your first React page].
+service's OpenAPI document, build a React page that lists the books of one library and adds one,
+then generate the React layer and let it draw the same list and form. See
+xref:tutorials/first-react-app.adoc[Your first React page].
 
 *How do I get from a UML model to a service I can call?*::
 Follow the second tutorial: draw the smallest model a service needs in EA, convert and generate

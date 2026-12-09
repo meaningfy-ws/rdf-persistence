@@ -1,7 +1,7 @@
 = Build a React application on the layer
 :description: Generate the React layer, register the served classes, mount the provider, write the layout and the list, detail and form pages around its components, add a page of your own, and build and serve the app.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _How do I build a React application on the generated React layer?_
 
@@ -27,7 +27,15 @@ Step 1 below adds one key to that same entry.
 . A service that publishes its behaviour files, `/shapes.ttl`, `/context.jsonld` and
 `/workflows.json` (the default of `install_service`; xref:reference/http-api.adoc#routes[The
 routes]).
-. Node 20 or later, and a web project built with a bundler such as Vite.
+. Node 22 or later, and a web project built with a bundler such as Vite.
+
+This page starts where xref:tutorials/first-react-app.adoc[Your first React page] ends, and skips
+the set-up that tutorial walks through. Starting from nothing, take from the tutorial the Vite
+project and the proxy that forwards `/api` to the service (its step 2), the `index.html` page and
+the render call (steps 2 and 8), installing the packages (step 2), and the first token: the
+tutorial signs one with `sign_token.py` and passes it as `VITE_RP_TOKEN`, where a real application
+takes it from its sign-in. The tutorial's last two steps mount the provider with one list and one
+form; this page adds the rest.
 
 [#generate]
 == 1. Generate the layer
@@ -46,9 +54,15 @@ typescript-client = true
 react-layer = true
 ----
 
+The example's `pyproject.toml` has several entries, so each is an `\[[tool.rp-generate]]` entry of
+a list. The tutorial's single `[tool.rp-generate]` table is the same setting with one entry: the
+generator reads a table as a list of one, and the key goes in it the same way.
+
 Run `uv run rp-generate`. It writes the folder `rp_react/` into the entry's `typescript` folder,
 here `web/src/domain/generated/rp_react/`, beside `rp_client.ts`. Import the layer from that folder.
-The first line of each of its files names the versions it was tested with; install those. For this
+The head of each of its files names the versions it was tested with. A project that followed the
+tutorial already has those packages, the types of `n3` and the `tsconfig.json` setting below, so it
+skips the rest of this step but for the router. Any other project installs the packages; for this
 release they are:
 
 [source,shell]
@@ -57,7 +71,17 @@ npm install react@19.3.1 react-dom@19.3.1 react-hook-form@7.93.0 \
   @tanstack/react-query@5.108.6 n3@2.13.12 eventsource-parser@4.1.3 openapi-fetch@0.17.0
 ----
 
-The example also uses `react-router` for its pages; the layer itself needs no router.
+Its type check also needs the types of `n3` and the browser's iterable types: add
+`@types/n3@1.26.6` to the development dependencies and `"DOM.Iterable"` to `lib` in
+`tsconfig.json`.
+
+The example also uses a router for its pages, `react-router`; the layer itself needs none. Install
+the version the example runs on:
+
+[source,shell]
+----
+npm install react-router@8.5.3
+----
 
 [#register]
 == 2. Register the classes
