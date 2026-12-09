@@ -3,7 +3,7 @@ kind: rule
 id: P-0021
 type: default-with-exception
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: merging a PR while the owner has suspended GitHub CI (until the owner says CI is back)
@@ -15,5 +15,7 @@ source: 2026-11-24 'lets stop waiting for CIs in Github, lets rely on passing te
 added: 2026-11-24
 approved: 2026-11-24
 last_confirmed: 2026-11-24
+retired: 2026-12-09
+retired_reason: superseded by P-0068
 private: false
 ---

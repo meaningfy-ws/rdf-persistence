@@ -24,7 +24,7 @@ within a stage, never two at once. Tasks 1.2, 1.5 and 2.1 edit no input.
 
 **Module sizes.** `session.py` (680), `collaboration.py` (367), `discussion.py` (462) and
 `checks/hard.py` (678) are at their ceilings in `tests/unit/tooling/test_module_size.py`; a task
-that adds lines to one follows the owner's answer to [O-1](design.md#open-questions).
+that adds lines to one raises its ceiling by those lines, with the reason (O-1 (a), [D-20](design.md#d-20)).
 
 **Stage rule (no drift).** Every existing test stays green with its assertions unchanged, except
 the rows of "Tests moved or rewritten". A schema without an anchor, an extension or a mapping
@@ -199,9 +199,9 @@ by [D-12](design.md#d-12) on 2026-12-06). [D-6](design.md#d-6) gives the paths a
 `get_graph` and `stored_graph`); stage 1 of this change met (#972). None open. Rebases, not waits:
 `collaboration-for-clients` stage 2 and `split-the-themes` stage 4b edit `collaboration.py`
 (and 4b moves `aggregate_activities.py`), whichever merges second rebases (D-6, RISK-9); the
-open issue #914 reworks the session modules. The owner's answer to O-1 before the stage's first
-brief (2.1); to O-2 before task 2.3's brief (it changes 2.3 only). Until O-1 is answered, tasks
-2.1 to 2.4 read as under O-1 (a), the working assumption, not a decision.
+open issue #914 reworks the session modules. O-1 and O-2 are answered, each (a)
+([D-20](design.md#d-20), 2026-12-09): tasks 2.1 to 2.4 follow their (a) branches, and the history
+route is not declinable.
 
 Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
@@ -228,7 +228,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   (imports `rdf_persistence/model/rp_provenance`; `History` with `history_activities` and
   `history_next_offset`, D-6; own worktree, `make generate`), and, by O-1's answer (D-6, "Where the library body
   lives"):
-  - if (a), the working assumption: `aggregate_activities.py` **gains** `aggregate_history(...)`
+  - if (a), the owner's answer (D-20): `aggregate_activities.py` **gains** `aggregate_history(...)`
     (decoding, skip and `WARNING`, `_about`, the sort of `:39`, `history_next_offset`; about 40 lines, 90 →
     about 130, under 300); `collaboration.py` gains `Collaboration.history`, the checks and the
     call (its ceiling raised by those lines, with the reason). No new module, no contract edit.
@@ -297,7 +297,7 @@ comment body), B10 stage 1 (#839, `READING`), `class-hierarchy-parts` (archived 
 `most_specific`), stage 1 of this change (#972). Rebases, not waits: `collaboration-for-clients`
 stage 2 (`thread_routes.py`, `CommentRequest`, `discussion.py`) and `split-the-themes` stage 4b
 (`discussion.py`, `collaboration.py`), whichever merges second (D-9, RISK-9). Before the briefs:
-the owner's answer to O-1; the `most_specific` impact to the developer (D-9).
+the `most_specific` impact to the developer (D-9); O-1 is answered (a) (D-20).
 
 Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wave G: 3.7.
 
@@ -356,7 +356,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   Comment`, optional `severity`), which TC-3.4-3 to -8 and 3.5's feature test read (own worktree,
   `make generate`, the "Tests moved or rewritten" row of the toy's goldens). By O-1's answer (D-9,
   "Where the `fields` code lives"):
-  - if (a), the working assumption: new `collaboration/services/comment_fields.py`
+  - if (a), the owner's answer (D-20): new `collaboration/services/comment_fields.py`
     (`comment_class`, `with_fields`); `.importlinter` `collaboration-layers` gains it as a layer
     directly below `discussion | reference_collections | workflows | referrer_naming` and above
     `access.services.access`; its test file new `tests/unit/collaboration/test_comment_fields.py`
@@ -435,13 +435,10 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
 
 ## Open issues
 
-- [ ] O-1 (owner): the module size ceilings stages 2 and 3 meet (`session.py`, `collaboration.py`,
-  `discussion.py`, `checks/hard.py`, each at its ceiling); recommended (a), raise each with its
-  reason and keep the bodies in neighbours with room ([design.md#open-questions](design.md#open-questions)).
-  Answer before stage 2's briefs.
-- [ ] O-2 (owner): whether a consumer may decline the history route; recommended (a), not
-  declinable, as `referrers` ([design.md#open-questions](design.md#open-questions)). Answer before
-  task 2.3's brief.
+- [x] O-1 (owner): the module size ceilings stages 2 and 3 meet; answered (a) on 2026-12-09:
+  raise each by what the stage adds, new code in neighbouring files ([D-20](design.md#d-20)).
+- [x] O-2 (owner): whether a consumer may decline the history route; answered (a) on 2026-12-09:
+  it cannot be switched off ([D-20](design.md#d-20)).
 - [ ] Re-read stage 3's paths once `split-the-themes` stage 3 is merged: the `schema_*` part that
   holds `family` (named `schema_families.py` in its D-4), `hard.py`'s lines, `READING` (D-19,
   RISK-9); and stage 2's or 3's, whichever starts after `split-the-themes` stage 4b, for
@@ -475,8 +472,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
 
 Stage 1 → stage 2 → stage 3, one PR each into `develop`. Stage 1 is delivered (#972). Stages 2
 and 3 were deferred on 2026-12-06 (D-12) and are back on the owner's priority since 2026-12-09
-(D-19): stage 2 may start now (every wait met; O-1 answered before its first brief, O-2 before task
-2.3's); stage 3 starts after
+(D-19): stage 2 may start now (every wait met; O-1 and O-2 answered, D-20); stage 3 starts after
 `split-the-themes` stage 3, which starts once the issues #914 and #920 to #924 are closed (all
 open on 2026-12-09), and after stage 2.
 
