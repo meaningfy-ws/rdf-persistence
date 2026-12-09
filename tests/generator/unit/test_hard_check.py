@@ -995,6 +995,28 @@ def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
     )
 
 
+@pytest.mark.spec("rp-metamodel", "a limit that is not a positive integer")
+@pytest.mark.parametrize(
+    ("value", "refused"),
+    [("65536", False), ("1", False), ("0", True), ("-1", True), ("64k", True)],
+    ids=["TC-1.1a", "one", "zero", "negative", "suffix"],
+)
+def test_the_value_of_rp_max_file_bytes_is_a_positive_integer(
+    break_toy: Breaker, value: str, refused: bool
+) -> None:
+    """TC-1.1a, TC-1.1b (file-routes-per-class D-1): a limit is a positive integer, on a stored-file class."""
+    problems = _planted(
+        break_toy, "scans.yaml", SCAN_PATH, SCAN_PATH + f"      rp_max_file_bytes: {value}\n"
+    )
+    named = [p for p in problems if "rp_max_file_bytes" in p]
+    if not refused:
+        assert named == [], f"{value!r} is a positive integer: {named}"
+        return
+    assert len(named) == 1, f"one problem for {value!r}: {problems}"
+    assert f"[{HardRule.ANNOTATION.value}] Scan:" in named[0], f"the rule and the class: {named}"
+    assert f"{value!r}" in named[0], f"the value is named: {named}"
+
+
 @pytest.mark.spec(
     "rp-generation", "A class names the slots its writes derive", "a class named like a write form"
 )

@@ -103,11 +103,13 @@ SLOT_NAME_PATTERN = (
 SLOT_NAMES_PATTERN = (
     "^[a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*$"  # snake_case slot names, one space apart: rp_derived
 )
+POSITIVE_INTEGER_PATTERN = "^[1-9][0-9]*$"  # rp_max_file_bytes
 PATTERNED_ANNOTATIONS = (
     *SEGMENT_ANNOTATIONS,
     RpAnnotation.WORKFLOW,
     RpAnnotation.RP_DEPENDENT_ON,
     RpAnnotation.RP_DERIVED,
+    RpAnnotation.RP_MAX_FILE_BYTES,
 )
 # Read from the toolkit's own metamodel only (permissible values); `vocabulary.media_types` checks it at import.
 METAMODEL_ANNOTATIONS = (RpAnnotation.MEDIA_TYPE,)
@@ -257,6 +259,8 @@ def pattern_of(tag: Enum) -> str:
     """The pattern the value of a patterned annotation must match: slot names for ``rp_dependent_on`` and ``rp_derived``, else a URL segment."""
     if tag == RpAnnotation.RP_DERIVED:
         return SLOT_NAMES_PATTERN
+    if tag == RpAnnotation.RP_MAX_FILE_BYTES:
+        return POSITIVE_INTEGER_PATTERN
     return SLOT_NAME_PATTERN if tag == RpAnnotation.RP_DEPENDENT_ON else segment_pattern()
 
 

@@ -465,6 +465,7 @@
         "rp_summary",
         "rp_lookup",
         "rp_search",
+        "rp_max_file_bytes",
         "media_type"
       ],
       "title": "RpAnnotation",

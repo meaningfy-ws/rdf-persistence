@@ -2716,6 +2716,10 @@ enums:
           A dependent class's pointer slot is required, single-valued and ranges over a served root,
           and no cycle of dependence exists.
         meaning: rp:BoundaryRuleDependence
+      file_class:
+        title: File class
+        description: A file tag (`rp_max_file_bytes`) only sits on a class that is or derives from `StoredFile`.
+        meaning: rp:BoundaryRuleFileClass
   ReferenceRole:
     title: Reference role
     description: >-

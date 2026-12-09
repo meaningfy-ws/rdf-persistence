@@ -39,7 +39,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
 ## 1. Stage 1: adopt per class (#980.1, .2, .6; #948 lift)
 
-- [ ] 1.1 The tag `rp_max_file_bytes` ([D-1](design.md#d-1), [D-2](design.md#d-2)) *(manifest
+- [x] 1.1 The tag `rp_max_file_bytes` ([D-1](design.md#d-1), [D-2](design.md#d-2)) *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence/model/rp_core.yaml` (`RpAnnotation`
   gains `rp_max_file_bytes`, description starting `Class annotation`, a positive integer, on a
   class that is or derives from `StoredFile`); `rdf_persistence_generation/checks/hard.py`

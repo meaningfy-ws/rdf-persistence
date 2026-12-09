@@ -47,8 +47,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1059,  # +1 the restore's application-class scan off the loop (robustness-at-run-time full review E-1); +1 UnitOfWork's import (#862); was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
-    "rdf_persistence_generation/checks/boundary.py": 387,
-    "rdf_persistence_generation/checks/hard.py": 678,
+    "rdf_persistence_generation/checks/boundary.py": 389,  # +2 file-routes-per-class D-13: the import and the call (the plan said +1)
+    "rdf_persistence_generation/checks/hard.py": 682,  # +4 file-routes-per-class D-13
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/components.py": 348,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)

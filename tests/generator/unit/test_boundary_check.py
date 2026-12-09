@@ -150,6 +150,18 @@ FAULTS = (
         "Book",
         ("owner",),
     ),
+    Fault(  # the file-class rule; its own cases are in test_file_class_checks.py
+        BoundaryRule.FILE_CLASS,
+        (
+            Edit(
+                "books.yaml",
+                "      rp_path: books\n",
+                "      rp_path: books\n      rp_max_file_bytes: 1024\n",
+            ),
+        ),
+        "Book",
+        ("rp_max_file_bytes", "StoredFile"),
+    ),
 )
 
 PASSING = (

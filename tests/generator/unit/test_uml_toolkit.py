@@ -34,6 +34,7 @@ CLASS_ANNOTATIONS = {
     "rp_dependent_on",
     "rp_derived",
     "workflow",
+    "rp_max_file_bytes",
 }
 
 

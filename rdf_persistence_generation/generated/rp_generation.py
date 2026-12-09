@@ -173,6 +173,8 @@ class BoundaryRule(str, _Enum):
     "A target\u0027s modules are of one kind, derived from them, and its package sits in a folder that kind allows."
     DEPENDENCE = "dependence"
     "A dependent class\u0027s pointer slot is required, single-valued and ranges over a served root, and no cycle of dependence exists."
+    FILE_CLASS = "file_class"
+    "A file tag (`rp_max_file_bytes`) only sits on a class that is or derives from `StoredFile`."
 
 
 class ReferenceRole(str, _Enum):

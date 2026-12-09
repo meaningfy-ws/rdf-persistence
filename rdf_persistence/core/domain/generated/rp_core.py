@@ -89,6 +89,8 @@ class RpAnnotation(str, _Enum):
     "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked."
     RP_SEARCH = "rp_search"
     "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s search reads besides its lookup slots. A subclass inherits it."
+    RP_MAX_FILE_BYTES = "rp_max_file_bytes"
+    "Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the most bytes a file of the class may have. The service reads it at start-up."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 
