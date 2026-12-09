@@ -69,9 +69,10 @@ instructions are missing, route by the skills' descriptions and say so once.
    payload shape, forms, access, workflows) is model-derived *data*, read at start-up by generic
    code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the
    ODRL vocabulary. That data is still generated from LinkML, never written by hand: the first
-   sentence of this principle holds for both sides. Today routes and validation already follow it;
-   roles and workflows are the one known exception: configured, but not yet derived from the model
-   nor in a W3C form, until the backlog's B5 and B10 (`openspec/changes/README.md`). A new artefact names which side it is on.
+   sentence of this principle holds for both sides. Today routes, validation, roles and workflows
+   follow it: since B10 (`generator-boundary`) roles and workflows are derived from the model, from
+   the schema's `rp_policy` and `rp_workflows` annotations, though not yet in a W3C form. A new
+   artefact names which side it is on.
 3. **Generic only.** No consumer terms in the package, the tests or the architecture pages
    (`make check-docs`).
 4. **Tests first**, in their tier (`unit`, `feature`, `integration`, `e2e`), stamped by folder.
@@ -124,7 +125,8 @@ instructions are missing, route by the skills' descriptions and say so once.
   project), `ast-grep` for one code shape in many files, Grep for docs, YAML and the Makefile,
   GitNexus for blast radius. A HIGH or CRITICAL impact goes to the developer. Limits per role:
   [`develop/agents.adoc#tools`](docs/modules/ROOT/pages/develop/agents.adoc). GitNexus repo name:
-  `rdf-persistence`. GitNexus guidance lives in this file only: `CLAUDE.md` never carries a
+  `rdf-persistence`; that bare name resolves to the main checkout's index, so a session in a
+  worktree passes `repo=<worktree path>` to the GitNexus tools. GitNexus guidance lives in this file only: `CLAUDE.md` never carries a
   GitNexus block (the `gitnexus:start` markers or a GitNexus heading that `gitnexus analyze`
   writes), which `make check-bindings` enforces.
 - Edit in place (Edit or Serena), never with `sed -i` or a heredoc rewrite. Temporary files go in

@@ -263,7 +263,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: green; GitNexus impacts to the owner (DEC-14).
 - [ ] 4.6 Close the registry PR (lead).
 
-## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Open for task 5.5 only if the owner takes OQ-1 (a): #914. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift to re-draw at the start: the `discussion.py` face (D-6).
+## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Task 5.5 also waits for #914 (OQ-1 (a), owner 2026-12-09): met, #1060. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift to re-draw at the start: the `discussion.py` face (D-6).
 
 - [ ] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
   `Workflows`, `Assignments`, `Discussion`, `Collaboration`, `MessageBus`, `load_workflow`,
@@ -347,9 +347,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   about 400; `model-extension` stages 2 and 3 and `collaboration-for-clients` still plan edits.
 - [ ] **Re-draw the `write_guards.py` rows at stage 4a's start** (planner, D-5's drift). Why:
   `fix/reference-classes` grows the module 461 → 533 (+15.6 %, past D-14's line).
-- [ ] **OQ-1 for the owner** (design.md, Open Questions): does task 5.5 wait for #914? Why:
-  `commit_state.py` is at 300 lines (318 with a ceiling after `fix/reference-classes`) and #914
-  reworks it; two different splits of one module otherwise. Recommended: (a), wait.
+- [x] **OQ-1 for the owner** (design.md, Open Questions): does task 5.5 wait for #914? Answered
+  (a) on 2026-12-09: it waits; met, #914 merged in #1060.
 - [ ] **Stale `ALLOWED` rows in `tests/unit/package/test_removed_keywords_adversarial.py:60-61`**:
   they name `tenant_dump._Counted` and `_Budget`, which live in `tenant_archive.py` since B14
   DD-7. Why: the rows exempt nothing (private names are skipped anyway); remove them in a small

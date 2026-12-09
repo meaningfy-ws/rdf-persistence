@@ -579,7 +579,8 @@ refused naming `body_value`.
 ## Open Questions
 
 Q-23, Q-24, Q-B12-1 to Q-B12-3 answered by the developer, each (a) ([inputs/qa.md](inputs/qa.md)).
-Open since the re-read of 2026-12-09, for the owner (each a todo in `tasks.md` § Open issues):
+Open since the re-read of 2026-12-09, for the owner; both answered (a) the same day, recorded in
+[D-20](#d-20):
 
 **O-1. Module size ceilings for stages 2 and 3.** Stage 2 adds to `session.py` (680, at its
 ceiling) and `collaboration.py` (367, at its ceiling); stage 3 adds to `discussion.py` (462, at its
@@ -797,3 +798,19 @@ record of 2026-12-06; for stages 2 and 3 this decision supersedes it.
 - The stages keep their order: stage 2, then stage 3. Neither waits for the other in code (they
   share `collaboration.py` and `rp_api_entrypoints.yaml`, so the second rebases).
 - The appetite and the review set stay MEDIUM's (D-12).
+
+### D-20
+
+**O-1 and O-2 answered, each (a)** (the owner, 2026-12-09, about 20:30, relayed by the
+coordinator).
+
+- **O-1 (a):** each module size ceiling stages 2 and 3 meet (`session.py`, `collaboration.py`,
+  `discussion.py`, `checks/hard.py`) is raised by the lines the stage adds, with its reason, as
+  D-17 did; new code goes into neighbouring files where one has room (the history's body in
+  `aggregate_activities.py`, D-6; the `fields` check in a new
+  `collaboration/services/comment_fields.py`, D-9). The "(a)" branches of D-6, D-9 and tasks 2.2
+  and 3.4 are now the plan; their "(b) or (c)" branches are dropped. The splits stay with #914,
+  the open `discussion.py` issue and `split-the-themes` stage 4b.
+- **O-2 (a):** the history route cannot be switched off: it is not a family in
+  `declined_routes`, like `GET {member}/referrers`. Task 2.3 adds no decline test and no docs for
+  declining it.

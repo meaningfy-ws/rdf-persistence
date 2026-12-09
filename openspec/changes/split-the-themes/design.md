@@ -791,6 +791,8 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
 
 ## Open Questions
 
+- **OQ-1 answered (the owner, 2026-12-09, about 20:30): (a), task 5.5 waits for #914.** #914 is
+  merged (#1060), so the wait is met; task 5.5 edits `commit_state.py` as #914 left it.
 - **OQ-1 (owner, from the 2026-12-09 re-check): does task 5.5 also wait for #914?** Context: the
   owner put #914 before stage 3 only; task 5.5 (D-8, stage 4b's second PR) edits
   `Ledger.placed_activity` in `commit_state.py`, which measures 300 (the limit; 318 with a

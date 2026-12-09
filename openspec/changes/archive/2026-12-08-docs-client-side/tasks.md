@@ -119,6 +119,8 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
 - [x] 2.6 Lead: scenario-map row for T2; checker and L2+L3 pass against [D-4](design.md#d-4) to
   [D-6](design.md#d-6); `make check-all`; CHANGELOG; PR 2; then archive (rows 6 and 7 hold at once).
   Done: PR 2 is #1036 (DD-11; `make check-all` green, in its body); the archive is its own PR.
+- [x] Acceptance: accepted by the owner on 2026-12-09; the `AGENTS.md` principle 2 wording
+  (below) corrected the same day.
 
 ## Open issues (R-0012)
 
@@ -132,7 +134,7 @@ Wave A: 2.0. Wave B: 2.1, then 2.2. Wave C: 2.3 ∥ 2.4. Wave D: 2.5, 2.6 (lead)
 - [x] ~~AGENTS.md principle 2 still says roles and workflows are "not yet derived from the model";
   B10 generates them from the schema's annotations (DD-11). The owner decides the wording; AGENTS.md
   is outside this change's plan.~~ Moved at archive to B17's row in `openspec/changes/README.md`,
-  for the owner's decision.
+  for the owner's decision; corrected on 2026-12-09 with the owner's acceptance.
 - [x] ~~Rows 1 to 5 move with their pages if their changes rename them in delivery ([D-3](design.md#d-3)).~~
   Held by rules 2 and 3 of `check_pages_owed` on every PR; nothing is left to this change.
 - [x] ~~The leads of `typed-ts-client` (2.4), `mcp-surface` (2.4, 3.4), `generator-boundary` (3.4)
