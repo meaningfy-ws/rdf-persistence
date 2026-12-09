@@ -34,7 +34,6 @@ from rdf_persistence.api.entrypoints.negotiation import (
     request_media_type,
 )
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body
-from rdf_persistence.api.services.file_upload import file_limit
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE
 from rdf_persistence.schema.services.schema_structure import is_stored_file
@@ -73,11 +72,11 @@ class FileApi:
 
         Raises:
             UnsupportedMediaType: The body is not ``multipart/form-data``.
-            PayloadTooLarge: The body is over ``max_file_bytes`` plus ``max_body_bytes``.
+            PayloadTooLarge: The body is over the class's file limit plus ``max_body_bytes``.
         """
         content_type = request.headers.get(CONTENT_TYPE) or ""
         request_media_type(content_type, (MULTIPART,))
-        limit = file_limit(self._kit.settings) + self._kit.max_body_bytes
+        limit = self._kit.file_classes.limit_of(self._cls) + self._kit.max_body_bytes
         return content_type, await limited_body(request, limit)
 
     async def upload(

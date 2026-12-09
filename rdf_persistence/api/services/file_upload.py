@@ -28,7 +28,6 @@ from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
@@ -43,12 +42,6 @@ BYTE_SIZE = v.predicate("byte_size")
 SHA256 = v.predicate("sha256")
 UPLOADED = v.predicate("uploaded")
 UPLOADED_BY = v.predicate("uploaded_by")
-
-
-def file_limit(settings: ServiceSettings) -> int:
-    """The most bytes a file may hold: the setting ``max_file_bytes``, which ``ServiceSettings`` defaults."""
-    assert settings.max_file_bytes is not None, "ServiceSettings defaults it"
-    return settings.max_file_bytes
 
 
 class FileUpload:

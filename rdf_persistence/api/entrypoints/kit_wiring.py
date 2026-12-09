@@ -51,6 +51,7 @@ from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link
 from rdf_persistence.events.services.relay import Relay
 from rdf_persistence.files.domain.generated import rp_files
+from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
@@ -92,6 +93,7 @@ class KitParts:
     listings: Listings
     store: ToolkitStore
     files: FileStore
+    file_classes: FileClasses
     identity: Identity
     verifier: TokenVerifier
     iris: Iris
@@ -258,6 +260,7 @@ def wire(
         listings=listings,
         store=default_store,
         files=files,
+        file_classes=FileClasses(view, settings),
         identity=identity_or_none_wired(identity),
         verifier=verifier,
         iris=iris,

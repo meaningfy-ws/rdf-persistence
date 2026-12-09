@@ -2751,6 +2751,9 @@ tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_l
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_routes.py::test_tc_1_3e_a_declared_length_over_the_class_limit_is_refused_unread,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
+tests/unit/api/test_file_routes.py::test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_and_the_body_bound,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
+tests/unit/api/test_file_routes.py::test_tc_1_3g_a_class_without_a_tag_takes_a_one_mib_file,scenario,rp-file-store,A file class sets its own byte limit,no annotation keeps today's limit,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
@@ -2779,7 +2782,7 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_memb
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
-tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_goes_before_the_toolkits_first,requirement,rp-service-api,an equal consumer route,,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,requirement,rp-service-api,an equal consumer route,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,medium,marker
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker
@@ -4971,6 +4974,10 @@ tests/unit/events/test_relay_adversarial.py::test_the_system_database_is_listed_
 tests/unit/events/test_relay_adversarial.py::test_wake_from_inside_a_publish_makes_exactly_one_more_round,requirement,rp-events,"Events reach the bus at least once, in order per aggregate",,high,marker
 tests/unit/files/test_blob_keys.py::test_a_key_that_climbs_is_empty_or_holds_a_control_or_non_utf8_character_is_refused,capability,rp-tenancy,,,high,marker
 tests/unit/files/test_blob_keys.py::test_an_ordinary_key_is_returned_unchanged,capability,rp-tenancy,,,high,marker
+tests/unit/files/test_file_classes.py::test_tc_1_3a_a_class_limit_below_the_setting_is_the_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
+tests/unit/files/test_file_classes.py::test_tc_1_3b_a_class_limit_above_the_setting_is_capped_by_it,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
+tests/unit/files/test_file_classes.py::test_tc_1_3c_a_class_without_a_tag_takes_its_is_a_parent_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
+tests/unit/files/test_file_classes.py::test_tc_1_3d_a_class_with_no_tag_anywhere_takes_the_setting,scenario,rp-file-store,A file class sets its own byte limit,no annotation keeps today's limit,high,marker
 tests/unit/files/test_s3_file_store.py::test_a_blob_the_store_failed_to_delete_stops_the_bucket_delete,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_a_bucket_is_created_with_the_regions_location_constraint,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_a_bucket_name_boto_refuses_is_the_callers_error_not_an_outage,capability,rp-file-store,,,medium,marker

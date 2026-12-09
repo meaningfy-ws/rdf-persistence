@@ -67,7 +67,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   asks a version bump, the bump and its migration file go in this task); the served goldens
   (`make refresh-served-golden`, diff read). The toy's web app is not changed. Accept:
   `make check-generated` green; the golden diff adds only `CatalogueFile` and its routes.
-- [ ] 1.3 `FileClasses.limit_of` ([D-2](design.md#d-2)), after 1.1. Tier unit. Files:
+- [x] 1.3 `FileClasses.limit_of` ([D-2](design.md#d-2)), after 1.1. Tier unit. Files:
   `rdf_persistence/files/services/file_classes.py` (new; `FileClasses(view, settings)`,
   `limit_of(cls)`); `api/entrypoints/kit_wiring.py:wire` builds it (`parts.file_classes`),
   `kit.py` holds `kit.file_classes` (D-13); `api/services/file_upload.py:file_limit` removed and its

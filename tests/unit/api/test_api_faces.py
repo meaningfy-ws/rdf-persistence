@@ -380,6 +380,7 @@ SERVICE_KIT_ATTRIBUTES: dict[str, str] = {
     "listings": "Listings",
     "store": "ToolkitStore",
     "files": "FakeFileStore",
+    "file_classes": "FileClasses",
     "identity": "NoIdentity",
     "verifier": "JwksTokenVerifier",
     "iris": "Iris",

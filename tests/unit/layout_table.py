@@ -100,7 +100,7 @@ LAYOUT: tuple[Move, ...] = (
         "vocabulary",
     ),
     *_rows("files", "domain", "blob_keys"),
-    *_rows("files", "services", "files"),
+    *_rows("files", "services", "file_classes", "files"),
     *_rows("files", "adapters", "s3"),
     # domain-model-per-theme PD-9: a theme that owns domain concepts generates them into its own
     # `domain/generated/` (the package is created by `make generate`, beside a hand-written `__init__`).

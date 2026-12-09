@@ -141,6 +141,61 @@ async def test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused() -> None:
         assert (await send(scene, data=b"x" * LIMIT)).status_code == 201, "the limit itself fits"
 
 
+SMALL_BODY = 1000  # `max_body_bytes` for the catalogue tests: the route's bound is 65536 + 1000
+CATALOGUE_TYPE = "multipart/form-data; boundary=b"
+FILE_STORE = "A file class sets its own byte limit"
+
+
+async def post_catalogue(
+    scene: Scene, body: AsyncIterator[bytes], **headers: str
+) -> httpx.Response:
+    """A ``POST`` to ``catalogue-files`` whose body is the stream ``body``; ``headers`` are added."""
+    return await scene.http.post(
+        f"{scene.tenant}/catalogue-files",
+        content=body,
+        headers=scene.headers("ada", **{"Content-Type": CATALOGUE_TYPE}, **headers),
+    )
+
+
+@pytest.mark.spec("rp-file-store", FILE_STORE, "a per-class limit")
+async def test_tc_1_3e_a_declared_length_over_the_class_limit_is_refused_unread() -> None:
+    pulled: list[int] = []
+
+    async def body() -> AsyncIterator[bytes]:
+        pulled.append(1)
+        yield b"x" * 70_000
+
+    async with served(max_body_bytes=SMALL_BODY) as scene:
+        refused = await post_catalogue(scene, body(), **{"Content-Length": "70000"})
+        assert_problem(refused, 413, "payload-too-large")
+        assert pulled == [], "the body stream was never read"
+        assert await blobs(scene) == [], "nothing is stored"
+
+
+@pytest.mark.spec("rp-file-store", FILE_STORE, "a per-class limit")
+async def test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_and_the_body_bound() -> (
+    None
+):
+    async def body() -> AsyncIterator[bytes]:
+        for _ in range(100):
+            yield b"x" * SMALL_BODY
+
+    async with served(max_body_bytes=SMALL_BODY) as scene:
+        refused = await post_catalogue(scene, body())
+        assert "content-length" not in refused.request.headers, "the body went chunked"
+        assert_problem(refused, 413, "payload-too-large")
+        assert await blobs(scene) == [], "nothing is stored"
+        listing = await scene.http.get(
+            f"{scene.tenant}/catalogue-files", headers=scene.headers("ada")
+        )
+        assert listing.json()["total"] == 0, "no aggregate is stored"
+
+
+@pytest.mark.spec("rp-file-store", FILE_STORE, "no annotation keeps today's limit")
+async def test_tc_1_3g_a_class_without_a_tag_takes_a_one_mib_file(scene: Scene) -> None:
+    assert (await send(scene, data=b"x" * 1024 * 1024)).status_code == 201, "stored as before"
+
+
 async def test_tc_5_2d_a_refused_write_deletes_the_blob() -> None:
     async with served(
         aggregate_validators={"Scan": [always_held]}, refusal_problems=(HeldKeyProblem,)

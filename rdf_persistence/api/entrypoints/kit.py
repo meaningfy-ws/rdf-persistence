@@ -188,13 +188,13 @@ class ServiceKit:
         self.refusal_problems = parts.refusal_problems
         self.view = parts.view
         self.toolkit = parts.toolkit
-        # None at first, assignable: a handler's dependencies are often parts of this kit, so the bus
-        # is built after it (message-bus PD-17)
+        # None at first, assignable: a handler's dependencies are parts of this kit, so the bus is built after it (message-bus PD-17)
         self.bus: MessageBus | None = None
         self.chains = parts.chains
         self.listings = parts.listings
         self.store = parts.store
         self.files = parts.files
+        self.file_classes = parts.file_classes
         self.identity = parts.identity
         self.verifier = parts.verifier
         self.iris = parts.iris
