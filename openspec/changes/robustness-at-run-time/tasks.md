@@ -173,8 +173,10 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
 
 - [x] 2.3 Docs: `reference/upgrade-notes.adoc` (fewer store round trips per generic write; no
   answer changes). Accept: `make check-docs` green.
-- [ ] 2.4 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
-  PR `perf: read an aggregate once per generic write`.
+- [x] 2.4 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
+  PR `perf: read an aggregate once per generic write`. Done 2026-12-09: rebased on develop, two
+  unit expectations recorded on develop before the stage (the `completed` face, the replace's
+  reads) brought to it, `make check-all` and `make test-containers` green.
 
 ## 3. Stage 3: the test-control distribution (no dependency; may run before stage 2)
 
