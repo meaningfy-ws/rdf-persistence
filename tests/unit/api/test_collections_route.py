@@ -11,7 +11,6 @@ collects shelves (a rule over a member class that is not ``Book``). ``ada`` read
 (the reader) stands for Bob and is prohibited from reading what a test says.
 """
 
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,7 +33,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.testkit import fake_session
 from tests.scene import Scene, everyone_has_a_role
-from tests.toy import TOY_SCHEMA, graph_of, poetry
+from tests.toy import graph_of, poetry
 from tests.toy_service import (
     ToyService,
     assert_problem,
@@ -46,6 +45,7 @@ from tests.toy_service import (
 from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
     service_written_schema,
 )
+from tests.unit.api.collections_schema import schema_without_collection_classes
 from tests.unit.collaboration.collaboration_data import a_shelf, cascade_put
 
 pytestmark = pytest.mark.spec(
@@ -208,23 +208,6 @@ async def test_the_queries_of_a_request_grow_by_one_for_each_ruled_collection_of
 def test_a_service_written_class_has_the_route(service_written_schema: Path) -> None:  # noqa: F811
     paths = ToyService(schema=service_written_schema).app.openapi()["paths"]
     assert "/libraries/{t}/book-collections/{aggregate_id}/collections" in paths, "the route"
-
-
-IMPORT = "  - rdf_persistence/model/rp_collections\n"
-
-
-def schema_without_collection_classes(root: Path, *, imports: bool) -> Path:
-    """The toy library with no class that mixes in ``ReferenceCollection``; ``imports`` keeps the module imported."""
-    project = root / "library"
-    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
-    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
-    books = (project / "books.yaml").read_text()
-    assert IMPORT in books, "the fixture imports the collection module"
-    books = books.replace(", ReferenceCollection]", "]")
-    start, end = books.index("  BookCollection:\n"), books.index("  Display:\n")
-    books = books[:start] + books[end:]
-    (project / "books.yaml").write_text(books if imports else books.replace(IMPORT, ""))
-    return project / "library.yaml"
 
 
 @pytest.mark.spec(

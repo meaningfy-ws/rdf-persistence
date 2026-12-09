@@ -26,7 +26,7 @@ from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import BIBO, TOY_SCHEMA, book_iri, caller, dune, held, role, toy_mapper
 from tests.unit.persistence.dependent_helpers import opened
-from tests.unit.persistence.test_scope_guard import RecordingGuard
+from tests.unit.persistence.scope_guard_helpers import RecordingGuard
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")
 

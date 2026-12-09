@@ -21,7 +21,7 @@ from tests.scene import Scene
 from tests.toy import poetry, shelf
 from tests.toy_service import ToyService, assert_problem, body_of, dune_book, nesting_shelf
 from tests.unit.api.collection_members_library import Library
-from tests.unit.api.test_collections_route import schema_without_collection_classes
+from tests.unit.api.collections_schema import schema_without_collection_classes
 from tests.unit.collaboration.collaboration_data import cascade_put
 
 REQUIREMENT = "A listing filters by the collections that hold its aggregates"

@@ -24,6 +24,7 @@ from rdf_persistence.core.domain.media import (
     REPRESENTATIONS,
     TURTLE,
 )
+from rdf_persistence.persistence.services.list_parameters import DEEP, HELD_BY, NOT_HELD_BY
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
 from rdf_persistence.schema.services.schema_structure import (
     holds_text,
@@ -341,8 +342,10 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
     paging = {"limit", "offset", "sort", "absent", "id", "fields", "cursor"}
-    assert queries == {*slots, *contains, *paging}, (
-        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor"
+    membership = {HELD_BY, NOT_HELD_BY, DEEP}
+    assert queries == {*slots, *contains, *paging, *membership}, (
+        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor, "
+        "and the membership ones (held_by, not_held_by, deep) while a served class is a reference collection"
     )
 
 
