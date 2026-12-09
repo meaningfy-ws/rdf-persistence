@@ -528,3 +528,12 @@ Under the floor (todo in tasks.md Open issues):
   `replace` and `_plan` repeat one chain; the `rp.session` span now covers parse, SHACL and the
   transformers (longer spans); `write_all` opens its session before planning, so `TenantBehind`
   would precede a planning `InvalidBody` (unreachable past the route's tenant check).
+
+The checker met five of six items; the sixth, `make check-map CHANGE=robustness-at-run-time`, was
+red on stage 3's scenario "run by its new name" (R-14): its test now carries that scenario's marker
+too. Two more notes under the floor:
+
+- **R-27** (checker) Two tests of `test_write_round_trips.py` (the stale version, the invalid body)
+  are mapped to the scenario "an aggregate of another class", which they do not describe.
+- **R-28** (checker) `api.adoc` step 12 says a lone class is checked in step 7a "unless a write
+  transformer applies"; the code checks it only when a rule is selected for the body's class (R-23).

@@ -237,7 +237,7 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   `questions.adoc` if a question names the old paths. Accept: `make check-docs` green; `git grep
   'rdf_persistence.testkit.\(run_queue\|selection_data\|changed_tests\|wide_run\)'` finds only the
   shims, their tests, the upgrade note and archived changes.
-- [ ] 3.5 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
+- [x] 3.5 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
   PR `feat!: ship the test-control tools as their own distribution` (body: `BREAKING CHANGE:` the
   old paths warn now and go in the next minor release).
 
@@ -279,8 +279,8 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
   the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
   follow without guessing; the full review at the end of the EPIC re-reads them.
-- [ ] The stage-2 review findings under the floor, R-19 to R-26 (design.md, Stage 2 review
-  findings): derive `tenant`, `principal` and `guard` from the session in the write helpers; rename
+- [ ] The stage-2 review findings under the floor, R-19 to R-28 (design.md, Stage 2 review
+  findings; R-27 and R-28 from the checker: two scenario markers, `api.adoc` step 12's wording): derive `tenant`, `principal` and `guard` from the session in the write helpers; rename
   the edited read-count test of `test_subclass_under_parent_path.py`; test `_planning_read`'s
   slot-rules and no-read branches; narrow its transformer condition to the selected rules or
   record the batch's 404-first order; check TC-2.1f's answer body; split the batch path out of
