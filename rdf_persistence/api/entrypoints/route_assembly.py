@@ -274,7 +274,7 @@ def lift_fixed_routes(routes: list[BaseRoute], ours: Sequence[BaseRoute]) -> Non
     changed in place. Run it after ``refuse_shadowed``.
     """
     theirs = [(method, path) for (method, _), path in _route_keys(ours)]
-    first, last = routes.index(ours[0]), routes.index(ours[-1])
+    first, last = (next(i for i, route in enumerate(routes) if route is ours[k]) for k in (0, -1))
     lifted: list[BaseRoute] = []
     kept: list[BaseRoute] = []
     for route in routes[last + 1 :]:

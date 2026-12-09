@@ -155,7 +155,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   TC-1.5i is "a declined class has no document change"); `rp-file-store` "A file replacement
   takes one session" (TC-1.5g); `rp-service-api` "A consumer may decline the file routes of named
   classes", scenario "the consumer serves the declined class" (TC-1.5j).
-- [ ] 1.6 `lift_fixed_routes` by identity ([D-12](design.md#d-12)). Tier unit. Files:
+- [x] 1.6 `lift_fixed_routes` by identity ([D-12](design.md#d-12)). Tier unit. Files:
   `route_assembly.py:lift_fixed_routes`; `howto/serve-collaboration-routes.adoc` (a lifted route is
   the consumer's, outside the toolkit's gate, moved at start-up only). Tests:
   `tests/unit/api/test_fixed_sub_paths.py` (where the lift cases live). Test first: TC-1.6a red.

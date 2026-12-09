@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -432,3 +432,7 @@ async def assign_book(...):
   (xref:howto/workflow.adoc#own-move[Keep your own move]), and the same limits hold: an app never
   started is not checked, and a route registered *before* `install_service` is not refused but
   answers instead of the toolkit's.
+* A route of yours with a fixed segment where the toolkit's member route has `{aggregate_id}`
+  (say `{collection}/workflow`) is lifted ahead of that member route when the app starts, so it
+  answers instead of being read as an id. A lifted route stays your route: it is outside the
+  toolkit's access gate, so it checks its own caller, and it is moved only at start-up, never later.
