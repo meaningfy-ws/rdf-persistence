@@ -136,7 +136,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
 - [x] 2.0 Re-read `aggregates.py` and `transaction_routes.py` as B5 and B6 delivered them; fold any
   drift into D-4 and D-5 (RISK-4); `make reindex`; GitNexus impact on `Aggregates.replace`,
   `Aggregates.create`, `TransactionApi` (lead). Accept: D-4's sketch matches the code's names.
-- [ ] 2.1 One session per generic write ([D-4](design.md#d-4), DEC-3). Layer: services (API).
+- [x] 2.1 One session per generic write ([D-4](design.md#d-4), DEC-3). Layer: services (API).
   Files: `rdf_persistence/api/services/aggregates.py` (`replace`, `create`, `_replace_class`,
   `_transformed`, `_replace_triples`, `_completed`, `write_all`, `_plan`, DD-13);
   `rdf_persistence/persistence/services/session.py`
@@ -159,7 +159,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.1h | replace under a guard with slot rules (DD-12) | 1 session; 1 read before the update (today 3); the hidden slots kept as today |
   | TC-2.1i | replace with an invalid body, of an aggregate that does not exist; of one that does (a class with no descendant, DD-15) | `NotFound`; `InvalidBody` |
 
-- [ ] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
+- [x] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
   `transaction_routes.py` (`TransactionApi.__init__`, `_written_class`); `tenant_routes.py`
   (`TenantApi` builds its `TransactionApi` once, DD-14). Tests:
   `tests/unit/api/test_transactions_route.py` (unit). Test first: TC-2.2a red. Accept: the table
@@ -170,7 +170,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.2a | `stored_file_class` patched with a counting spy; a batch of 3 operations | 1 call, at route install; 0 per operation |
   | TC-2.2b | a batch naming the stored-file class's path | refused as today ("not written through the generic routes") |
 
-- [ ] 2.3 Docs: `reference/upgrade-notes.adoc` (fewer store round trips per generic write; no
+- [x] 2.3 Docs: `reference/upgrade-notes.adoc` (fewer store round trips per generic write; no
   answer changes). Accept: `make check-docs` green.
 - [ ] 2.4 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
   PR `perf: read an aggregate once per generic write`.
