@@ -163,6 +163,11 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: green; the face test changes only by `Tenancy.__init__`'s parameters (and DEC-17's
   `records`); `make docs-reference`
   regenerates `python-api.adoc`; GitNexus impacts to the owner (DEC-14).
+  - [ ] Todo (DD-4): the `Tenancy` face measures 461 after task 2.2; DEC-17's eight delegates are
+    about 35 lines, so 2.5 as written leaves it near 425, not under 300. Why: A-1 assumed a face
+    of 290 to 340. Before 2.5 starts, the owner decides how the face reaches 300 (for example a
+    builder for the parts, or more parts made public as `records` is), and the D-9 row is
+    re-drawn.
 - [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
 
 ## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).

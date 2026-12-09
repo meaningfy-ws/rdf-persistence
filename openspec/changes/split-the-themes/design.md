@@ -788,6 +788,44 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     `__all__`, `run_queue.Demand`, `run_queue.mem_available_mb`, `selection_data.DATA`, `SEED`,
     `SIDE_FILES`, `RED_SEED_MESSAGE`, `changed_tests.TESTMON` (the checker's list). Nothing in
     the repository imports them there, and the CHANGELOG names each new home.
+- **DD-4 Stage 2's move PR (tasks 2.1 to 2.4), on `develop` at `243652739`** (D-14). No drift:
+  the four modules measure as D-3 says (1,058, 340, 338, 543) and every mapped symbol of
+  `tenancy.py` is at its row's line. In delivery: none of the stage's files but
+  `tenant_routes.py` (U2's B14 stage 2, an importer of `DEFAULT_STORE`); task 2.5's
+  `session_scope.py` is #922's, so 2.5 waits for it. GitNexus impact: `Tenancy` HIGH,
+  `store_name_in`, `tenant_dump.py`, `migrations.py` MEDIUM, `migration_runner.py` LOW, all in
+  the plan (DEC-14, P-0064). The lead's decisions:
+  - **Every public name stays importable from its present module** (the stage's done criterion,
+    stronger than stage 1's N4). The face test of task 2.1 pins `Tenancy`'s members and every
+    public module-level name of the four modules, constants and logger names included; each face
+    re-exports what moved with `from x import NAME as NAME`. Importers are repointed to the new
+    homes (D-10) but for `tenant_routes.py`, left on the face so the PR does not touch U2's file.
+  - **`migrations.py`: `step_operations` instead of `migration_chains`.** D-3's order
+    `migration_chains > migrations` and the re-export of the chain names from the face make a
+    cycle. So the chain code stays on the face, and the request's step operations (`_operations`
+    … `_step_problem`, now `operations`, `step_problem`) move down to `step_operations.py`;
+    `migration_request` and `_request_problem` stay together for the X3 patch at
+    `test_migration_files.py:233`. Order: `migrations > step_operations | migration_stamps >
+    grant_operations`. The face measures 250 and leaves `CEILINGS`.
+  - **The `Tenancy` face measures 461** (D-3's A-1 estimated 290 to 340): the constructor that
+    builds eight parts (about 125 lines) and the re-exports (about 30). Its `CEILINGS` entry is
+    lowered to 461 and task 2.5 carries DEC-17 as A-1 says. DEC-17's eight delegates are about
+    35 lines, so 2.5 alone will not bring the face to 300: an open question for the owner
+    (tasks.md, todo under 2.5), not this PR.
+  - Beyond D-3's rows, as built: `TenantRoots.new_root` (builds and vets a new root, so the
+    lifecycle needs neither the root class nor the validators); `AccessRecords` takes a
+    `check_grants` callable built on the face (`run_validators` lives in `tenant_roots`, above
+    it); no `TenantRouting.store_of_name` (it would repeat `wired`); plain imports, not
+    `TYPE_CHECKING`; `_read`, `_records`, `_has_record` left the face (no outside caller).
+    `database_migration`'s `_name` became `migration_label`, `_not_forward` `not_forward` (the
+    face's in-memory migration uses both). `_nquads` and `_moved` stay private in
+    `tenant_restore` (a test patches `_nquads`).
+  - D-10 receivers beyond its rows: `test_tenancy.py:1191` (`made._roots._internal`),
+    `test_tenant_dump.py`'s patch of `rewrite` and `_nquads` on `tenant_restore`.
+  - `ruff.toml` carries the `PLR0913` debt of `tenancy.py` and `migration_runner.py` into the
+    seven parts that took their long signatures (coordinator told; D-9's bundle is the fix).
+  - Builders worked in two sub-worktrees without Serena (it serves one project; agents.adoc
+    `#serena-worktree`), with absolute paths, Read, Edit and `ast-grep`.
 
 ## Open Questions
 
