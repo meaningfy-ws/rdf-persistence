@@ -81,29 +81,20 @@ class Aggregates:
         if not self._documents.serves(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))):
             raise NotFound(f"no graph {graph_iri}")
 
-    async def _replace_class(
-        self,
-        tenant: str,
-        principal: Principal,
-        cls: ClassDefinition,
-        iri: str,
-        guard: ScopeGuard | None,
-    ) -> tuple[ClassDefinition, Stored | None]:
-        """The class a replace body is read as, the class the aggregate ``iri`` is stored as (DEC-2, DEC-3), and the graph read to find it.
+    def _replace_class(self, found: Stored, iri: str, cls: ClassDefinition) -> ClassDefinition:
+        """The class a replace body is read as, the class the aggregate ``iri`` is stored as (DEC-2, DEC-3).
 
-        A class without a descendant is its own stored class: no session is opened and no graph is
-        read (``None``).
+        ``found`` is the aggregate as the caller read it; nothing is read here. A class without a
+        descendant is its own stored class.
 
         Raises:
-            NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
+            NotFound: ``found`` is not of ``cls`` (a class derived from it will do).
         """
         if len(self._documents.family(cls)) == 1:
-            return cls, None
-        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            found = await session.stored_graph(iri)
+            return cls
         self._require_class(found, iri, cls)
         types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
-        return self._documents.stored_class(cls, types), found
+        return self._documents.stored_class(cls, types)
 
     def transforms(self, cls: ClassDefinition) -> bool:
         """Whether a write transformer applies to an aggregate of ``cls`` (the class, an ancestor or a descendant)."""
@@ -111,6 +102,7 @@ class Aggregates:
 
     async def _transformed(
         self,
+        session: Session,
         tenant: str,
         principal: Principal,
         cls: ClassDefinition,
@@ -119,16 +111,15 @@ class Aggregates:
         media_type: str,
         *,
         creating: bool,
-        guard: ScopeGuard | None,
         stored: Stored | None = None,
     ) -> tuple[bytes, str]:
         """The body and its media type after the write transformers of ``cls`` (PD-7, DEC-5 to DEC-7).
 
-        A class without a transformer is left as it is: nothing is read, no session opened. Else the
-        body is the plain JSON (a JSON-LD one framed first) and the answer is that body with the
-        derived slots set, as JSON. ``stored`` is the aggregate ``iri`` as the caller already read
-        it, already checked to be of ``cls``; the transformers' ``old`` is then decoded from it, not
-        read again.
+        Runs in the write's ``session``, which it does not open. A class without a transformer is
+        left as it is: nothing is read. Else the body is the plain JSON (a JSON-LD one framed first)
+        and the answer is that body with the derived slots set, as JSON. ``stored`` is the aggregate
+        ``iri`` as the caller already read it, already checked to be of ``cls``; the transformers'
+        ``old`` is then decoded from it, not read again.
         """
         transformers = self._transformers
         if transformers is None or not self.transforms(cls):
@@ -138,21 +129,20 @@ class Aggregates:
         rules = transformers.select(named.name)
         if not rules:
             return data, media_type
-        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            if creating:
-                old = None
-            elif stored is not None:
-                old = transformers.decode_stored(iri, stored)
-            else:
-                old = await self._stored_model(transformers, session, cls, iri)
-            body = await run_write_transformers(
-                rules,
-                old,
-                body,
-                principal,
-                transformers.reader(session, iri),
-                fields=self._documents.field_names(named) - {"id", "type"},
-            )
+        if creating:
+            old = None
+        elif stored is not None:
+            old = transformers.decode_stored(iri, stored)
+        else:
+            old = await self._stored_model(transformers, session, cls, iri)
+        body = await run_write_transformers(
+            rules,
+            old,
+            body,
+            principal,
+            transformers.reader(session, iri),
+            fields=self._documents.field_names(named) - {"id", "type"},
+        )
         return json.dumps(body).encode(), JSON
 
     async def _plain(
@@ -227,13 +217,13 @@ class Aggregates:
                 with parts beside their root, names a part (PD-7).
         """
         iri = self._new_iri(tenant, cls, rp_path)
-        data, media_type = await self._transformed(
-            tenant, principal, cls, iri, data, media_type, creating=True, guard=guard
-        )
-        triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
-        self._require_no_parts(cls, named)
-        self._documents.require_form(triples, represented_as)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            data, media_type = await self._transformed(
+                session, tenant, principal, cls, iri, data, media_type, creating=True
+            )
+            triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
+            self._require_no_parts(cls, named)
+            self._documents.require_form(triples, represented_as)
             await session.add_graph(iri, triples)
             return iri, await session.get_graph(iri)
 
@@ -268,18 +258,26 @@ class Aggregates:
             Forbidden: The body drops, re-mints or states a slot the caller may not read (D-5).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
-        kind, old = await self._replace_class(tenant, principal, cls, iri, guard)
-        data, media_type = await self._transformed(
-            tenant, principal, kind, iri, data, media_type, creating=False, guard=guard, stored=old
-        )
-        triples, named = await self._replace_triples(
-            tenant, principal, data, media_type, kind, iri, guard
-        )
-        self._documents.require_form(triples, represented_as)
-        if iri == tenant:
-            await self._tenancy.vet_root(tenant, triples, principal)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.stored_graph(iri)
+            kind = self._replace_class(found, iri, cls)
+            data, media_type = await self._transformed(
+                session,
+                tenant,
+                principal,
+                kind,
+                iri,
+                data,
+                media_type,
+                creating=False,
+                stored=found,
+            )
+            triples, named = await self._replace_triples(
+                session, tenant, data, media_type, kind, iri, guard, found
+            )
+            self._documents.require_form(triples, represented_as)
+            if iri == tenant:
+                await self._tenancy.vet_root(tenant, triples, principal)
             replacement = self._replacement(found, cls, named, iri, triples)
             await session.replace_graph(iri, replacement, if_version)
             return await session.get_graph(iri)
@@ -339,31 +337,30 @@ class Aggregates:
                 or rule refuses; nothing changed.
         """
         planned: list[_Planned] = []
-        for i, write in enumerate(writes):
-            at(i)
-            planned.append(await self._plan(tenant, principal, write, guard))
         done: list[PlannedWrite] = []
         committing = False
-        try:
-            async with (
-                self._tenancy.tenant_session(tenant, principal, guard=guard) as session,
-                session.transaction(readable=readable) as t,
-            ):
-                for i, step in enumerate(planned):
-                    at(i)
-                    done.append(await self._apply(session, t, step))
-                at(None)
-                committing = True
-        except Conflict as error:
-            if committing:
-                named = [i for i, step in enumerate(planned) if step.iri in error.iris]
-                if named:
-                    at(named[0])
-            raise
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            for i, write in enumerate(writes):
+                at(i)
+                planned.append(await self._plan(session, tenant, principal, write, guard))
+            try:
+                async with session.transaction(readable=readable) as t:
+                    for i, step in enumerate(planned):
+                        at(i)
+                        done.append(await self._apply(session, t, step))
+                    at(None)
+                    committing = True
+            except Conflict as error:
+                if committing:
+                    named = [i for i, step in enumerate(planned) if step.iri in error.iris]
+                    if named:
+                        at(named[0])
+                raise
         return done
 
     async def _plan(
         self,
+        session: Session,
         tenant: str,
         principal: Principal,
         write: PlannedWrite,
@@ -377,12 +374,10 @@ class Aggregates:
             iri = self._new_iri(tenant, cls, write.planned_rp_path)
         if write.planned_method == WriteMethod.DELETE:
             return _Planned(write, iri, cls, [], set())
-        kind, read = (
-            (cls, None)
-            if creating
-            else await self._replace_class(tenant, principal, cls, iri, guard)
-        )
+        read = None if creating else await self._planning_read(session, cls, iri, guard)
+        kind = cls if read is None else self._replace_class(read, iri, cls)
         body, media_type = await self._transformed(
+            session,
             tenant,
             principal,
             kind,
@@ -390,7 +385,6 @@ class Aggregates:
             (write.planned_body or "").encode(),
             write.planned_media_type or JSON,
             creating=creating,
-            guard=guard,
             stored=read,
         )
         if creating:
@@ -398,9 +392,21 @@ class Aggregates:
             self._require_no_parts(cls, named)
         else:
             triples, named = await self._replace_triples(
-                tenant, principal, body, media_type, kind, iri, guard
+                session, tenant, body, media_type, kind, iri, guard, read
             )
         return _Planned(write, iri, cls, triples, named)
+
+    async def _planning_read(
+        self, session: Session, cls: ClassDefinition, iri: str, guard: ScopeGuard | None
+    ) -> Stored | None:
+        """The aggregate ``iri`` as the planning of a replace needs it, else ``None`` (``_apply`` reads it to write).
+
+        A family, a write transformer or a guard with slot rules needs the stored graph (DD-13).
+        """
+        slots = guard is not None and guard.has_slot_rules
+        if len(self._documents.family(cls)) > 1 or self.transforms(cls) or slots:
+            return await session.stored_graph(iri)
+        return None
 
     async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
         """Collect one write in the transaction ``t``; answers it with its IRI and new version."""
@@ -478,15 +484,18 @@ class Aggregates:
 
     async def _replace_triples(
         self,
+        session: Session,
         tenant: str,
-        principal: Principal,
         data: bytes,
         media_type: str,
         cls: ClassDefinition,
         iri: str,
         guard: ScopeGuard | None,
+        stored: Stored | None,
     ) -> tuple[list[Triple], set[URIRef]]:
         """The triples a replace body gives: parsed, completed with what its caller may not read, then validated (D-5).
+
+        ``stored`` is the aggregate as the write read it in ``session``; a ``guard`` always has it.
 
         Raises:
             InvalidBody: See ``_triples``; the body names a part outside the caller's view; or the
@@ -497,20 +506,20 @@ class Aggregates:
         graph, named = await self._documents.parse(
             data, media_type, cls, iri, creating=False, tenant=tenant
         )
-        whole, added = await self._completed(tenant, principal, iri, graph, guard)
+        whole, added = await self._completed(session, iri, graph, guard, stored)
         return await self._validated(whole, completed=added), named
 
+    @staticmethod
     async def _completed(
-        self, tenant: str, principal: Principal, iri: str, graph: Graph, guard: ScopeGuard | None
+        session: Session, iri: str, graph: Graph, guard: ScopeGuard | None, stored: Stored | None
     ) -> tuple[Graph, bool]:
         """``graph``, a replace body, with the statements its caller may not read kept, and whether any was added (D-5).
 
-        System reach (``guard`` none) keeps nothing apart: no session is opened.
+        System reach (``guard`` none) keeps nothing apart. ``stored`` is not read again (DD-12).
         """
         if guard is None:
             return graph, False
-        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            whole = await session.completed(iri, graph)
+        whole = await session.completed(iri, graph, stored=stored)
         return whole, whole is not graph
 
     async def _validated(self, graph: Graph, *, completed: bool) -> list[Triple]:

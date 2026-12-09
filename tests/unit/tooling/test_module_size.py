@@ -26,7 +26,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/entrypoints/kit.py": 634,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2
     "rdf_persistence/api/entrypoints/problems.py": 410,
     "rdf_persistence/api/entrypoints/route_assembly.py": 303,  # +3 the assignable route mounted, collaboration-for-clients D-2
-    "rdf_persistence/api/services/aggregates.py": 529,  # +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
+    "rdf_persistence/api/services/aggregates.py": 538,  # +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2
@@ -43,7 +43,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/persistence/services/listing.py": 331,  # was 579; split by concern (#862); was 353, typed_values moved out, any_of added: listing-queries D-5; was 334, D-8 nested_hops
     "rdf_persistence/persistence/services/mapper.py": 490,  # was 677; UnitOfWork to unit_of_work (#862); +46 model-extension stage 1: expanded, expand_iri (D-5, D-17)
     "rdf_persistence/persistence/services/transaction.py": 322,  # was 297, develop 299; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
-    "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation
+    "rdf_persistence/persistence/services/session.py": 681,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

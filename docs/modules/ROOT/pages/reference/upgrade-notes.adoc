@@ -32,7 +32,8 @@ refusals and status codes do not change.
   opened up to four sessions and made up to three reads, when the class has a descendant, a write
   transformer applies and the caller has hidden slots. It still reads the aggregate once after the
   write, to answer. A weak or multi-tag `If-Match`, and a replace of the tenant's root, still open
-  their own session.
+  their own session. A replace of an aggregate that does not exist now answers 404 even when its
+  body is also invalid; before, a class with no descendant answered 422.
 * A create with a write transformer opens one session, where it opened two.
 * A batch of the transaction route plans and commits in one session. The route works out the
   stored-file class once, when it is installed, not for each operation.
