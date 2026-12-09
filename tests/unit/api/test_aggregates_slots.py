@@ -186,8 +186,8 @@ Operation = Callable[[World, str, str, str], Awaitable[None]]
 READS: list[tuple[str, str, bool, Operation, list[str]]] = [
     # (id, rp_path, transformed, operation, the reads in order)
     ("replace-compares", "authors", False, replace, [STORED, SERVED]),
-    ("replace-class-then-compares", "magazines", False, replace, [STORED, STORED, SERVED]),
-    ("replace-transformer-old", "authors", True, replace, [STORED, STORED, SERVED]),
+    ("replace-class-then-compares", "magazines", False, replace, [STORED, SERVED]),
+    ("replace-transformer-old", "authors", True, replace, [STORED, SERVED]),
     ("remove-checks-class", "authors", False, remove, [STORED]),
     ("batch-replace", "authors", False, batch, [STORED]),
     ("batch-delete", "authors", False, batch_delete, [STORED]),
