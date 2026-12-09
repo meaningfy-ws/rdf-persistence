@@ -360,6 +360,12 @@ All answered by the owner, 2026-12-08.
 - [x] **Q-3, #948's in-process write items.** Answer: fold into stage 3 (not the follow-up the
   planner recommended). Task 3.6 carries them; stage 3 grows by one unit task in two entrypoint
   modules and two test files, within the LARGE appetite.
+- [ ] **Re-gate before stage 1's first brief** (2026-12-09). The re-score after Q-1 to Q-3 gave
+  8.85/10 ([run 3](evidence/clarity-gate.md#run-3-2026-12-09-re-score-after-the-owners-answers)):
+  D-13 must say where the new code of `file_upload.py` and `route_assembly.py` goes (both near
+  300 lines, not in `CEILINGS`), and D-3 must name how the file routes reach `_decline_hint`
+  through `refuse_shadowed`. Revise those two and the four small gaps, then re-score; stage 1
+  starts only at 9/10 or above.
 
 ## Roadmap
 
