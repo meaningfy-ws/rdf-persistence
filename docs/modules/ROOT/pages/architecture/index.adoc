@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -243,7 +243,7 @@ class it names; an abstract class is refused.
 
 |Session and unit of work
 |built
-|`Session` (`persistence/services/session.py`) reads, pages and commits whole graphs of one tenant database for one principal. It is the face over parts in the same folder (`aggregate_reads.py`, `write_request.py`, `transaction.py`, `commit_request.py`, `commit_refusals.py`, `commit_state.py`, `outbox.py`, `loaded_graphs.py`, `stored_triples.py`, `find_filters.py`, `guard_port.py`), and every store call, listing and commit request passes through one `SessionScope` (`session_scope.py`). `UnitOfWork(session, mapper)` (`persistence/services/unit_of_work.py`) gives object-level `get`, `add`, `remove` and `commit`; there are no repositories beyond these two. Every commit is one guarded SPARQL update request, so the store applies all its changes or none and a change made on a stale version token raises `Conflict`: what a commit guarantees is in xref:architecture/commits.adoc[Commits and conflicts], and the request step by step in xref:architecture/data-flows.adoc#commit[Committing several aggregates at once].
+|`Session` (`persistence/services/session.py`) reads, pages and commits whole graphs of one tenant database for one principal. It is the face over parts in the same folder (`aggregate_reads.py`, `write_request.py`, `transaction.py`, `session_parts.py`, `commit_request.py`, `commit_refusals.py`, `commit_state.py`, `ledger_guards.py`, `outbox.py`, `loaded_graphs.py`, `stored_triples.py`, `find_filters.py`, `guard_port.py`), and every store call, listing and commit request passes through one `SessionScope` (`session_scope.py`). `UnitOfWork(session, mapper)` (`persistence/services/unit_of_work.py`) gives object-level `get`, `add`, `remove` and `commit`; there are no repositories beyond these two. Every commit is one guarded SPARQL update request, so the store applies all its changes or none and a change made on a stale version token raises `Conflict`: what a commit guarantees is in xref:architecture/commits.adoc[Commits and conflicts], and the request step by step in xref:architecture/data-flows.adoc#commit[Committing several aggregates at once].
 |N-1, N-2
 
 |Tenancy
@@ -587,7 +587,7 @@ same row import neither the other.
 |2 |`schema` | |`schema`, `schema_structure`, `served_structure`, `vocabulary`, `shacl`, `specificity` | |
 |3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part` | |
 |4 |`files` |`blob_keys`; `rp_files` (`generated/`) |`files` (port) |`s3` |
-|5 |`persistence` | |`store` (port), `session`, `mapper`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `catalogue`, `sparql_catalogue` |`sparql_protocol`, `fuseki` |
+|5 |`persistence` | |`store` (port), `scope_guard` (port), `guard_port` (port), `session`, `session_scope`, `aggregate_reads`, `key_reads`, `loaded_graphs`, `find_filters`, `transaction`, `session_parts`, `commit_state`, `ledger_guards`, `commit_request`, `commit_refusals`, `write_request`, `stored_triples`, `outbox`, `mapper`, `graph_writer`, `graph_reader`, `schema_lookup`, `generated_models`, `unit_of_work`, `part_class`, `listing`, `list_request`, `listing_query`, `listing_conditions`, `any_of_patterns`, `typed_values`, `keyset_query`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `search_query`, `catalogue` (port), `sparql_catalogue`, `catalogue_queries` |`sparql_protocol`, `fuseki` |
 |6 |`access` |`rp_access`, `rp_tenancy` (`generated/`) |`access`, `identity` (port), `tokens` (port) |`jwks`, `zitadel` |
 |6 |`migrations` | |`migrations` | |
 |7 |`tenancy` | |`tenancy`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_move`, `migration_runner`, `iri_policy_guard`, `grant_report` | |

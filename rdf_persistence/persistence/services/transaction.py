@@ -1,9 +1,7 @@
 """The transaction: aggregate writes collected in a ``Ledger``, sent as one request (PD-2 to PD-6)."""
 
-import logging
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -15,16 +13,11 @@ from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
-from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
-from rdf_persistence.persistence.services.cascade import Cascade
-from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
-from rdf_persistence.persistence.services.commit_request import CommitRequest
-from rdf_persistence.persistence.services.commit_state import Ledger, refuse_foreign
+from rdf_persistence.persistence.services.commit_state import refuse_foreign
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import GuardContext
-from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
-from rdf_persistence.persistence.services.referrers import Readable, readable_by
-from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
+from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.session_parts import SessionParts
 from rdf_persistence.persistence.services.stored_triples import payload_triples
 from rdf_persistence.persistence.services.unique_keys import claims_of
 from rdf_persistence.persistence.services.write_request import (
@@ -50,34 +43,24 @@ class Transaction:
     (PD-6).
     """
 
-    def __init__(  # noqa: PLR0913 - the session's parts, handed in, plus the served command and reach
+    def __init__(
         self,
-        scope: SessionScope,
-        rules: CommitRules,
-        reads: AggregateReads,
-        loaded: LoadedGraphs,
-        log: logging.Logger,
+        parts: SessionParts,
         session: "Session",
         served: Served | None = None,
         readable: Readable | None = None,
     ) -> None:
+        rules = parts.rules
         if served is not None and not (rules.record_activities or rules.on_commit):
             raise ValueError(
                 "a served command needs a session that records activities or has a hook"
             )
-        self._scope, self._rules, self._reads = scope, rules, reads
-        self._loaded, self._log, self._readable = loaded, log, readable
+        self._parts, self._readable = parts, readable
+        self._scope, self._rules, self._reads = parts.scope, rules, parts.reads
+        self._loaded = parts.loaded
         self._session = session  # only passed on: to the write guards and to the commit request
-        self._ledger = Ledger.of(scope, rules, served)
-        self._cascade = Cascade(
-            rules.dependence,
-            rules.max_roots,
-            scope.registry,
-            scope.may_read,
-            graph_of=scope.graph,
-            query=scope.rows,
-            asked=scope.asked,
-        )
+        self._ledger = parts.ledger(served)  # reads the clock
+        self._cascade = parts.cascade()
 
     def _end(self) -> None:
         """Refuse every later change: the block is over, so a change would be dropped."""
@@ -308,15 +291,9 @@ class Transaction:
         """
         if not self._ledger.roots:
             return
-        session, scope, rules = self._session, self._scope, self._rules
-        ledger, cascade = self._ledger, self._cascade
-        context = LogContext(step="commit", db_namespace=scope.database)
+        context = LogContext(step="commit", db_namespace=self._scope.database)
         with traced("rp.session.commit", context):
-            # the diagnosis reads in system reach: a refused part the caller may not read still counts (DD-31)
-            reads = AggregateReads(replace(scope, guard=None), rules, None)
-            readable = self._readable or readable_by(scope.checking)  # L1-W4
-            refusals = CommitRefusals(scope, rules, ledger, cascade, reads, readable)
-            request = CommitRequest(
-                scope, rules, ledger, cascade, refusals, session, self._log, self._remove_read
+            request = self._parts.request(
+                self._ledger, self._cascade, self._session, self._readable, self._remove_read
             )
             await request.send()

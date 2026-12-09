@@ -28,7 +28,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-from rdf_persistence.persistence.services.aggregate_reads import AggregateReads, Stored
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -44,7 +44,6 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.key_reads import KeyReads
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
 from rdf_persistence.persistence.services.outbox import Outbox
 from rdf_persistence.persistence.services.referrers import (
     DependentRecords,
@@ -52,6 +51,7 @@ from rdf_persistence.persistence.services.referrers import (
     RemovalRefusal,
 )
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.persistence.services.session_parts import SessionParts
 from rdf_persistence.persistence.services.session_scope import (
     Clock,
     CommitRules,
@@ -121,10 +121,10 @@ class Session:
             dependence=tuple(dependence),
             max_roots=(limits or LimitSettings()).max_roots,
         )
-        self._reads = AggregateReads(self._scope, self._rules, listings)
+        self._parts = SessionParts.of(self._scope, self._rules, listings, log)  # its log: DD-9
+        self._reads = self._parts.reads
         self._keys = KeyReads(self._scope, self._rules)
         self._outbox = Outbox(self._scope)
-        self._loaded = LoadedGraphs(self._scope, self._reads)
 
     @property
     def catalogue(self) -> Catalogue:
@@ -503,7 +503,7 @@ class Session:
                 how-to lists each); nothing is written.
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._loaded.load_graph(iri, data, rdf_format=rdf_format)
+        return await self._parts.loaded.load_graph(iri, data, rdf_format=rdf_format)
 
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
         """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
@@ -517,7 +517,7 @@ class Session:
             NotFound: ``graph_iri`` is not a graph loaded for the aggregate.
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._loaded.loaded_graph(iri, graph_iri)
+        return await self._parts.loaded.loaded_graph(iri, graph_iri)
 
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
         """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
@@ -530,7 +530,7 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._loaded.loaded_graphs(iri)
+        return await self._parts.loaded.loaded_graphs(iri)
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
         """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
@@ -601,8 +601,7 @@ class Session:
                 same commit names; nothing changed. ``readable`` is the callable ``removals`` asks
                 which referrers the caller may see (none: the session's full reach).
         """
-        parts = self._scope, self._rules, self._reads, self._loaded, log  # the module's log (DD-9)
-        transaction = Transaction(*parts, self, served, readable)
+        transaction = Transaction(self._parts, self, served, readable)
         try:
             yield transaction
             await transaction.commit()

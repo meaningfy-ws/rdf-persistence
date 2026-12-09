@@ -13,7 +13,7 @@ from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     count,
-    fill,
+    fill_terms,
     fragment,
     join,
     order_by,
@@ -96,12 +96,10 @@ def search_query(registry: URIRef, plan: SearchPlan) -> str:
         fragment("FILTER EXISTS $holds", holds=_holds(plan, rows, word))
         for word in plan.search_words
     )
-    return fill(
+    return fill_terms(
         _SEARCH,
-        registry=term(registry),
-        p_kind=term(v.REGISTRY_KIND),
+        v.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-        p_owned_by=term(v.REGISTRY_OWNED_BY),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         types=join(term(URIRef(iri)) for iri in plan.types or []),
         words=words,

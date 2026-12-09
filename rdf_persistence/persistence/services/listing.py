@@ -16,14 +16,7 @@ from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
-from rdf_persistence.core.domain.sparql import (
-    SparqlTerm,
-    contains_patterns,
-    join,
-    match_patterns,
-    no_value_patterns,
-)
-from rdf_persistence.persistence.services.any_of_patterns import nested_hops, split_any_of
+from rdf_persistence.persistence.services.any_of_patterns import split_any_of
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     Filter,
@@ -31,6 +24,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH, STAMPS
+from rdf_persistence.persistence.services.listing_conditions import (
+    condition_pairs,
+    condition_patterns,
+    make_condition,
+)
 from rdf_persistence.persistence.services.typed_values import refuse_lang_string, typed_value
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
@@ -44,80 +42,8 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence.schema.services.served_structure import holds_iri_value
 
-
-def _condition(
-    predicate: URIRef, value: URIRef | Literal, via: list[str] | None = None
-) -> Condition:
-    """The condition that the aggregate has ``predicate`` with ``value`` (through ``via``), as the plan keeps it."""
-    if isinstance(value, URIRef):
-        return Condition(predicate=str(predicate), value=str(value), reference=True, via=via)
-    datatype = str(value.datatype) if value.datatype else None
-    return Condition(predicate=str(predicate), value=str(value), datatype=datatype, via=via)
-
-
-def _term(condition: Condition) -> URIRef | Literal:
-    if condition.reference:
-        return URIRef(condition.value)
-    return Literal(
-        condition.value, datatype=URIRef(condition.datatype) if condition.datatype else None
-    )
-
-
-def condition_pairs(conditions: Iterable[Condition]) -> list[tuple[URIRef, URIRef | Literal]]:
-    """The ``(predicate, value)`` each condition of a plan asks for: equality conditions only; use ``condition_patterns``."""
-    return [(URIRef(c.predicate), _term(c)) for c in conditions]
-
-
-def _path_patterns(variable: str, n: int, condition: Condition, hidden: list[URIRef]) -> SparqlTerm:
-    """One path condition, the ``n``-th of its plan: its hops nested in one ``FILTER EXISTS`` (D-2).
-
-    Hop ``j`` (from 1) binds ``?{variable}_p{n}_{j}``; the condition's own statement is tested on the last.
-    """
-    via = [URIRef(predicate) for predicate in condition.via or []]
-    last = f"{variable}_p{n}_{len(via)}"
-    if condition.contains:
-        patterns = contains_patterns(
-            last, [(URIRef(condition.predicate), Literal(condition.value))]
-        )
-    else:
-        patterns = match_patterns(last, condition_pairs([condition]))
-    patterns = nested_hops(variable, f"{variable}_p{n}", via, hidden, patterns)
-    return SparqlTerm(f"FILTER EXISTS {{ {patterns} }}")
-
-
-def condition_patterns(
-    variable: str, conditions: Iterable[Condition], hidden: Iterable[str] = ()
-) -> SparqlTerm:
-    """The patterns that hold every condition of a plan on ``?variable``: the one renderer of conditions.
-
-    An equality condition is a ``?variable <predicate> <value> .`` triple pattern; a contains condition
-    is a ``FILTER EXISTS`` on a value of the predicate holding its text, ignoring case; an absent
-    condition is a ``FILTER NOT EXISTS`` on a value of the predicate (``no_value_patterns``). A condition
-    with a ``via`` crosses references: its hops nest in one ``FILTER EXISTS``, one row per root, and each
-    hop leaves out the ``hidden`` graphs; a condition set with no path never reads ``hidden``. The
-    listing, ``Session.matches`` and the commit guard all render through it, so they agree.
-    """
-    conditions = list(conditions)
-    hidden_graphs = [URIRef(graph) for graph in hidden]
-    paths = [c for c in conditions if c.via]
-    parts = [
-        _root_patterns(variable, [c for c in conditions if not c.via]),
-        *(_path_patterns(variable, n, c, hidden_graphs) for n, c in enumerate(paths)),
-    ]
-    return join(part for part in parts if part)
-
-
-def _root_patterns(variable: str, conditions: list[Condition]) -> SparqlTerm:
-    """The conditions on the listed aggregate itself: equal, then contains, then absent."""
-    equal = [c for c in conditions if not c.contains and not c.absent]
-    containing = [(URIRef(c.predicate), Literal(c.value)) for c in conditions if c.contains]
-    absent = [URIRef(c.predicate) for c in conditions if c.absent]
-    parts = [
-        match_patterns(variable, condition_pairs(equal)),
-        contains_patterns(variable, containing),
-        no_value_patterns(variable, absent),
-    ]
-    return join(part for part in parts if part)
+# the condition renderers live in ``listing_conditions``; they stay importable from here
+__all__ = ["Listings", "condition_pairs", "condition_patterns"]
 
 
 class Listings:
@@ -189,7 +115,7 @@ class Listings:
         if filter_.contains:
             return self._contains(current, slot, filter_.value, via=via)
         terms = self._typed(slot, filter_.any_of or [filter_.value], expand_iri)
-        condition = _condition(self._predicate(slot), terms[0], via=via)
+        condition = make_condition(self._predicate(slot), terms[0], via=via)
         if not filter_.any_of:
             return condition
         return condition.replaced(any_of=[str(t) for t in terms])

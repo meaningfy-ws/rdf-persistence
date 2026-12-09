@@ -92,6 +92,9 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/session_scope.py:CommitRules",
     # holds the state one transaction collects and the bookkeeping over it: behaviour, not data (D-5)
     "rdf_persistence/persistence/services/commit_state.py:Ledger",
+    # holds a Logger and the session's behaviour objects (reads, loaded graphs), and builds a
+    # transaction's ledger, cascade and commit request from them (#914)
+    "rdf_persistence/persistence/services/session_parts.py:SessionParts",
     # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
     # (safe-defaults-and-green-nightly D-2)
     "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",
@@ -102,7 +105,7 @@ HAND_WRITTEN = (
     "rdf_persistence/collaboration/services/collection_check.py:CollectionCheck",
     # holds an rdflib Graph, the read state the mapper carries down a walk
     # (delivery-tooling-fixes DEC-6, D-10)
-    "rdf_persistence/persistence/services/mapper.py:_Walk",
+    "rdf_persistence/persistence/services/graph_reader.py:_Walk",
     # stdlib only, so a consumer runs them without the toolkit's dependencies
     # (test_test_control_imports.py; test-queue-core-slots D-6): no generated model can be imported
     "rdf_persistence_test_control/queue_rule.py:Demand",

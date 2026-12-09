@@ -306,9 +306,11 @@ layers =
     rdf_persistence.access.services.access
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.session_parts
     rdf_persistence.persistence.services.commit_request
     rdf_persistence.persistence.services.commit_refusals
     rdf_persistence.persistence.services.commit_state
+    rdf_persistence.persistence.services.ledger_guards
     rdf_persistence.persistence.services.loaded_graphs
     rdf_persistence.persistence.services.aggregate_reads | rdf_persistence.persistence.services.outbox
     rdf_persistence.persistence.services.find_filters
@@ -319,6 +321,7 @@ layers =
     rdf_persistence.persistence.services.referrers
 ignore_imports =
     rdf_persistence.persistence.services.transaction -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_parts -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.commit_request -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.guard_port -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.session_scope -> rdf_persistence.persistence.services.session
@@ -329,9 +332,11 @@ type = forbidden
 source_modules =
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.session_parts
     rdf_persistence.persistence.services.commit_request
     rdf_persistence.persistence.services.commit_refusals
     rdf_persistence.persistence.services.commit_state
+    rdf_persistence.persistence.services.ledger_guards
     rdf_persistence.persistence.services.loaded_graphs
     rdf_persistence.persistence.services.aggregate_reads
     rdf_persistence.persistence.services.outbox
@@ -351,9 +356,11 @@ type = layers
 layers =
     rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.session_parts
     rdf_persistence.persistence.services.commit_request
     rdf_persistence.persistence.services.commit_refusals
     rdf_persistence.persistence.services.commit_state
+    rdf_persistence.persistence.services.ledger_guards
     rdf_persistence.persistence.services.loaded_graphs
     rdf_persistence.persistence.services.aggregate_reads | rdf_persistence.persistence.services.outbox
     rdf_persistence.persistence.services.find_filters
@@ -364,9 +371,29 @@ layers =
 exhaustive = false
 ignore_imports =
     rdf_persistence.persistence.services.transaction -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_parts -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.commit_request -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.guard_port -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.session_scope -> rdf_persistence.persistence.services.session
+
+[importlinter:contract:listing-and-mapper-parts]
+name = the listing query imports the listing, which imports the condition patterns, never the other way (#920)
+type = layers
+layers =
+    rdf_persistence.persistence.services.listing_query
+    rdf_persistence.persistence.services.listing
+    rdf_persistence.persistence.services.listing_conditions
+exhaustive = false
+
+[importlinter:contract:mapper-parts]
+name = the mapper imports its writer and reader, which import the schema lookup, which imports the generated models; never the other way (#920)
+type = layers
+layers =
+    rdf_persistence.persistence.services.mapper
+    rdf_persistence.persistence.services.graph_writer | rdf_persistence.persistence.services.graph_reader
+    rdf_persistence.persistence.services.schema_lookup
+    rdf_persistence.persistence.services.generated_models
+exhaustive = false
 
 [importlinter:contract:testkit-fakes-parts]
 name = the testkit's fakes face imports its parts, the parts import the shared instruments, never the other way (split-the-themes D-2)
