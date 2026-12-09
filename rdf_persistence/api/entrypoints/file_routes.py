@@ -189,15 +189,19 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     rp_path: str,
     *,
     stored_file: str | None,
-    declined: frozenset[str] = frozenset(),
-) -> None:
+    declined: bool = False,
+) -> list[tuple[str, str]]:
     """The upload, content, replace and delete routes of a class with the ``StoredFile`` mixin (D-7).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates. Nothing is
-    mounted for another class, or when ``declined`` (the consumer's ``declined_routes``) holds ``FAMILY`` (D-11).
+    mounted for another class, or when ``declined``: the consumer declined the ``FAMILY`` or this
+    class (D-11, file-routes-per-class D-3).
+
+    Returns the ``(method, path)`` of each route mounted, the path relative to ``router``; none when
+    nothing is mounted. ``install_service`` names them in the start-up error of a repeated route.
     """
-    if FAMILY in declined or not is_stored_file(kit.view, cls, stored_file=stored_file):
-        return
+    if declined or not is_stored_file(kit.view, cls, stored_file=stored_file):
+        return []
     files = FileApi(api, rp_path)
     docs = FileOpenApi(kit.view, cls, rp_path, kit.write_set)
     member = f"{collection}/{{aggregate_id}}"
@@ -231,3 +235,9 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     docs.content().add_to(router, f"{member}/content", HTTPMethod.GET, content)
     docs.replace().add_to(router, f"{member}/content", HTTPMethod.PUT, replace)
     docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)
+    return [
+        (HTTPMethod.POST.value, collection),
+        (HTTPMethod.GET.value, f"{member}/content"),
+        (HTTPMethod.PUT.value, f"{member}/content"),
+        (HTTPMethod.DELETE.value, member),
+    ]

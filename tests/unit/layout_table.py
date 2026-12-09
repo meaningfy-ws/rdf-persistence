@@ -309,6 +309,8 @@ LAYOUT: tuple[Move, ...] = (
             "search_routes",  # search D-6 (its fallback: catalogue_routes would pass 300)
             "catalogue_assembly",  # search D-6: lookup and search registered together, keeps route_assembly under 300
             "listing_membership",  # listing-queries D-3 (document_api was at its size bound)
+            "service_startup",  # file-routes-per-class D-13: _run_at_startup, keeps service under 300
+            "route_checks",  # file-routes-per-class D-13: the route checks, keeps route_assembly under 300
         ),
     ),
 )

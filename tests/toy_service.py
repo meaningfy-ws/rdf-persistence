@@ -250,6 +250,7 @@ class ToyService:
         signing_key: SigningKey | None = None,
         declined_moves: Iterable[str] = (),
         declined_routes: Iterable[str] = (),
+        declined_file_classes: Iterable[str] = (),
         rules: AccessRules | AccessPolicy | Path | None = None,
         publish_behaviour: bool = True,
     ) -> None:
@@ -305,6 +306,7 @@ class ToyService:
             refusal_problems=refusal_problems,
             declined_moves=declined_moves,
             declined_routes=declined_routes,
+            declined_file_classes=declined_file_classes,
             publish_behaviour=publish_behaviour,
         )
 

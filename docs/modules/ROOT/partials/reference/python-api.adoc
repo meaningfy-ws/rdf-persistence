@@ -767,6 +767,7 @@ install_service(
     refusal_problems: Iterable[type[BaseModel]] = (),
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
+    declined_file_classes: Iterable[str] = (),
     publish_behaviour: bool = True,
 ) -> ServiceKit
 ----
@@ -862,6 +863,14 @@ move first to serve your own on its path.
 ``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
 no OpenAPI operation. A repeated route of a family points at it in the start-up error.
 
+``declined_file_classes`` names the served root classes with the ``StoredFile`` mixin whose file
+routes (upload, content read, content replace, delete) the toolkit does not mount, so the consumer
+serves its own: no route and no OpenAPI operation for them, while the read, listing, referrers and
+collections routes stay, and every other file class keeps its file routes. A consumer route added
+after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
+naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
+declines the file routes of every class.
+
 ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
 public, beside the context; false mounts and describes neither.
 
@@ -883,6 +892,9 @@ Raises:
     ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
         the message names it.
     ValueError: ``declined_routes`` names a family other than the four; the message names it.
+    ValueError: ``declined_file_classes`` names a class that is no served root class with the
+        ``StoredFile`` mixin (the message names the first, sorted), or any class while
+        ``declined_routes`` holds ``files``.
     ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
         could not tell their own messages from the others'.
     ValueError: (at start-up) a route added after this call has the method and path (parameter

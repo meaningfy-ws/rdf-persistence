@@ -87,7 +87,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.3g | `POST` to `scans` of 1 MiB (no tag) | 201 as today |
 
   Spec: `rp-file-store` "A file class sets its own byte limit" (all three scenarios).
-- [ ] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
+- [x] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
   first the two moves of D-13, each behaviour-neutral, today's tests green after it:
   `api/entrypoints/service.py:_run_at_startup` to `api/entrypoints/service_startup.py` (new), with
   `LIFESPAN_STARTED` (`service.py` imports and re-exports it for `testkit/streams.py`), and
@@ -415,6 +415,11 @@ Kept here, not in `design.md`, which is at its byte budget.
 - **Stage 1, 2026-12-09.** Task 1.2's golden refresh also took `Assignable` into
   `served_typescript/rp_service.ts`, which develop's golden still lacked
   (`78e0096fc`, the assignable page).
+- **Stage 1, 2026-12-09.** Task 1.4's feature is `tests/feature/declined_file_classes.feature`
+  (with `tests/feature/test_declined_file_classes.py`), not under `tests/feature/api/`: the
+  repository keeps its feature files flat. `route_assembly.py` fell to 271 lines and left `CEILINGS`;
+  `declined_file_classes` follows `declined_routes` in both signatures; `python-api.adoc` was
+  regenerated (`make docs-reference`) for the new `install_service` docstring.
 
 ## Roadmap
 

@@ -12,7 +12,7 @@ from rdflib import Graph, URIRef
 
 from rdf_persistence import Action, Conflict, Grant, GrantSet, InvalidBody, UnknownRole
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
-from rdf_persistence.api.entrypoints import service as service_module
+from rdf_persistence.api.entrypoints import service_startup as service_module
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
 from rdf_persistence.collaboration.services.workflows import load_workflow
