@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-09
+
 ### Added
 - **Writes keep hidden slots and refuse frozen ones** (`fine-grained-access`, stage 2; how-to
   `howto/access.adoc`). A replace by a caller who may not read a protected slot keeps its stored
@@ -160,6 +162,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   ones; the read form keeps them. Not breaking: the service already refused a value in these
   slots with 422, so no working client sent one. A consumer that commits a client generated from
   the OpenAPI document regenerates it once.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.41.0).
 
 ## [0.40.0] - 2026-12-08
 
@@ -2528,7 +2532,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.40.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.37.0...v0.38.0
