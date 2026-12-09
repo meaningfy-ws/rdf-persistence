@@ -423,8 +423,28 @@ name = the tenancy never imports the runner, which imports the tenancy (PD-24.2,
 type = forbidden
 source_modules =
     rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenant_sessions
+    rdf_persistence.tenancy.services.tenant_routing
+    rdf_persistence.tenancy.services.access_records
+    rdf_persistence.tenancy.services.application_database
+    rdf_persistence.tenancy.services.tenant_roots
+    rdf_persistence.tenancy.services.tenant_resources
+    rdf_persistence.tenancy.services.tenant_lifecycle
+    rdf_persistence.tenancy.services.tenant_restore
 forbidden_modules =
     rdf_persistence.tenancy.services.migration_runner
+
+[importlinter:contract:tenancy-parts]
+name = the tenancy face imports its parts, each part imports the ones below it, never the other way (split-the-themes D-3)
+type = layers
+layers =
+    rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenant_lifecycle | rdf_persistence.tenancy.services.tenant_restore
+    rdf_persistence.tenancy.services.tenant_resources
+    rdf_persistence.tenancy.services.tenant_roots
+    rdf_persistence.tenancy.services.access_records | rdf_persistence.tenancy.services.application_database
+    rdf_persistence.tenancy.services.tenant_routing | rdf_persistence.tenancy.services.tenant_sessions
+exhaustive = false
 
 [importlinter:contract:event-bus-libraries-in-one-module]
 name = only the Redis adapter imports faststream, and nothing imports redis (aggregate-events PD-8)

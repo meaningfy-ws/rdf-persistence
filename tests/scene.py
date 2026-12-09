@@ -107,7 +107,7 @@ def use_roles(scene: Scene, definitions: list[RoleDefinition]) -> None:
     rules = AccessRules(definitions).with_iris(scene.service.kit.iris)
     scene.service.kit.policy = scene.service.kit.policy.with_rules(rules)
     # the kit gave the tenancy its rules at construction; a test that swaps the roles swaps them there too
-    scene.service.kit.tenancy._rules = rules
+    scene.service.kit.tenancy._access._rules = rules
 
 
 async def ada_and_mia_are_members(scene: Scene) -> str:

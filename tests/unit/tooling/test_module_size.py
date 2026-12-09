@@ -44,7 +44,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
-    "rdf_persistence/tenancy/services/tenancy.py": 1059,  # +1 the restore's application-class scan off the loop (robustness-at-run-time full review E-1); +1 UnitOfWork's import (#862); was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
+    "rdf_persistence/tenancy/services/tenancy.py": 461,  # was 1058; split-the-themes 2.2: the face keeps 31 public members, its constructor builds eight parts; task 2.5 carries DEC-17 (the access records become one public part and the face drops eight delegates)
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence_generation/checks/boundary.py": 389,  # +2 file-routes-per-class D-13: the import and the call (the plan said +1)
     "rdf_persistence_generation/checks/hard.py": 682,  # +4 file-routes-per-class D-13
