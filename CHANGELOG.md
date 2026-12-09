@@ -66,7 +66,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   public name stays importable from `mapper`, `listing` and `sparql_catalogue` (all under
   `rdf_persistence.persistence.services`); behaviour is unchanged. `SessionScope.rows` uses the
   shared `result_rows` (#922), and `search_query` fills its registry terms with
-  `v.registry_terms` (#923).
+  `v.registry_terms` (#923). `Transaction` takes the session's parts as one `SessionParts`
+  (`Transaction(parts, session, served=None, readable=None)`), which builds its ledger, cascade
+  and commit request, and the ledger's require, allow and absence guards move to `ledger_guards`;
+  `Ledger` keeps every method (#914).
 
 ### Fixed
 - The store collaboration and referenced-removal integration tests run again: their fixtures
