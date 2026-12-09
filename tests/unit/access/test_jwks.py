@@ -372,6 +372,39 @@ async def test_an_unknown_kid_during_an_outage_is_refused_not_unavailable(
     assert provider.calls == 1, "inside the cooldown the answer is immediate: 401, not 503"
 
 
+# --- connect retries (D-1, full review L1-B): the refresh holds the key lock -------------------
+
+
+def retries_built(monkeypatch: pytest.MonkeyPatch, **kwargs: object) -> list[int]:
+    """The ``retries`` of each retrying transport a verifier built without a transport makes."""
+    for name in ("http_proxy", "https_proxy", "all_proxy", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(name.upper(), raising=False)
+    real = httpx.AsyncHTTPTransport
+    built: list[int] = []
+
+    def factory(*args: object, **options: object) -> httpx.AsyncHTTPTransport:
+        if set(options) == {"retries"}:
+            built.append(options["retries"])  # type: ignore[arg-type]
+        return real(*args, **options)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(httpx, "AsyncHTTPTransport", factory)
+    JwksTokenVerifier(ISSUER, "aud", "roles", iris=DEFAULT_IRIS, **kwargs)  # type: ignore[arg-type]
+    return built
+
+
+async def test_a_verifier_without_settings_does_not_retry_a_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert retries_built(monkeypatch) == [0], "one attempt: the refresh holds the key lock"
+
+
+async def test_a_verifier_given_http_settings_keeps_their_attempts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert retries_built(monkeypatch, http=HttpSettings(max_attempts=3)) == [2], "three attempts"
+
+
 # --- the issuer (PD-28a) -------------------------------------------------------------------
 
 

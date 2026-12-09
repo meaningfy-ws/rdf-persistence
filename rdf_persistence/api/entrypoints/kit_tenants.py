@@ -80,8 +80,8 @@ class KitTenants:
         manifest, the archive's first member.
 
         Stop writes to the tenant for an exact copy: a blob deleted between the listing and its read is left out.
-        Writing to ``out`` blocks (a synchronous file or buffer): run the call off the request loop, or give it a
-        buffer and send that. Route it behind ``require(..., Action.ADMINISTER)``. See
+        ``out`` is a synchronous file or buffer: the call writes to it in worker threads, one step at a time, so
+        the request loop keeps answering. Route it behind ``require(..., Action.ADMINISTER)``. See
         ``rdf_persistence.tenancy.services.tenant_dump.dump``.
 
         Raises:

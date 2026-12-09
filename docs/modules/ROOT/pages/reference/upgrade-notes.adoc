@@ -303,7 +303,9 @@ whose `act` names an unlisted agent: it answers 403.
 
 *What changes, with no code of yours to change.*
 
-* `max_attempts` now covers every HTTP client, not only S3.
+* `max_attempts` now covers every HTTP client, not only S3. `JwksTokenVerifier` is the exception
+  by default: built without `http`, it makes one attempt, because a key refresh holds the lock
+  every authenticated request queues on; pass `http=HttpSettings(max_attempts=3)` to retry.
 * A refused connect is retried within 0.5 s.
 * A store that drops packets answers 503 after `max_attempts` x `connect_timeout_seconds` plus the
   back-off: 15.5 s at the defaults, where it was 5 s. A deployment that wants the old figure lowers
