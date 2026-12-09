@@ -87,6 +87,7 @@ class, and `max_file_bytes` is one setting.
 - `PUT {member}` for file classes (DEC-5).
 - The validator's file accessor.
 - A streaming `FileStore` port; the dump off the event loop.
+- The toolkit's routes found by identity; one shared in-process write, `write_planned` (Q-3).
 - The docs: the how-to's "Files" section and the reference rows.
 
 ## Capabilities

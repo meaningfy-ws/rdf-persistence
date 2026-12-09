@@ -21,7 +21,11 @@ checker per stage.
 413) are rewritten against `multipart_stream.parse_stream`, same tier (`unit`, `make test-unit`),
 same refusals proven. Task 1.5 replaces `FileApi.replace`'s `_require_stored` call: the
 "file route on an aggregate of another class" cases of `tests/unit/api/test_file_routes.py` stay
-and stay green (the 404 now comes from `FileUpload`). Nothing else moves.
+and stay green (the 404 now comes from `FileWrite`). `tests/unit/api/test_api_faces.py` pins the
+faces of `build_router`, `install_service` and `ServiceKit` (`BUILD_ROUTER_FACE`,
+`INSTALL_SERVICE_FACE`, `SERVICE_KIT_ATTRIBUTES`): a task that adds a parameter, changes a return,
+or adds a member or public attribute there (1.3, 1.4, 1.5, 2.3, 2.5) records it in that file in
+the same task. Nothing else moves.
 
 **Each stage starts** (lead): branch `feat/file-routes-per-class-<n>` from `develop`; re-read D-15
 (did `split-the-themes` or `robustness-at-run-time` land?) and re-anchor; `make reindex-graph`;
@@ -69,7 +73,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `kit.py` holds `kit.file_classes` (D-13); `api/services/file_upload.py:file_limit` removed and its
   two readers (`file_routes.py:80` `FileApi._multipart`, `kit_files.py:38` `KitFiles._uploads`)
   ask `limit_of`. Tests:
-  `tests/unit/files/test_file_classes.py` (new), `tests/unit/api/test_file_routes.py`.
+  `tests/unit/files/test_file_classes.py` (new), `tests/unit/api/test_file_routes.py`,
+  `tests/unit/api/test_api_faces.py` (`file_classes` in `SERVICE_KIT_ATTRIBUTES`).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -84,12 +89,14 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   Spec: `rp-file-store` "A file class sets its own byte limit" (all three scenarios).
 - [ ] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
   first the two moves of D-13, each behaviour-neutral, today's tests green after it:
-  `api/entrypoints/service.py:_run_at_startup` to `api/entrypoints/service_startup.py` (new), and
+  `api/entrypoints/service.py:_run_at_startup` to `api/entrypoints/service_startup.py` (new), with
+  `LIFESPAN_STARTED` (`service.py` imports and re-exports it for `testkit/streams.py`), and
   `route_assembly.py`'s `refuse_shadowed`, `_decline_hint`, `_FAMILY_SEGMENTS`, `_route_keys`
   (renamed `route_keys`) and `_GROUP_NAME` to `api/entrypoints/route_checks.py` (new), which
   imports nothing from `route_assembly.py` (no cycle); `route_assembly.py` imports `route_keys`
   from it for `lift_fixed_routes`; `service.py`'s import moved.
-  Then: `route_checks.py:checked_file_classes` (D-3's checks), called from `build_router`;
+  Then: `route_checks.py:checked_file_classes` (D-3's checks), called from `build_router`, which
+  takes `declined_file_classes` from `install_service`;
   `file_routes.py:add_file_routes` (`declined: bool` per class; returns the `(method, path)` pairs it
   mounts, router-relative, none when declined or not a file class);
   `aggregate_routes.py:add_aggregate_routes` (returns them); `build_router` (returns
@@ -101,7 +108,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   with declined_file_classes or declined_routes ('files')", checked before the family hints (a
   `…/content` pair would otherwise get only `declined_routes`); other hints as today. Tests:
   `tests/unit/api/test_declined_file_classes.py` (new), `tests/unit/api/test_service_kit.py`
-  (its `build_router` calls take `.router`),
+  (its `build_router` calls take `.router`), `tests/unit/api/test_api_faces.py`
+  (`BUILD_ROUTER_FACE`, `INSTALL_SERVICE_FACE`),
   `tests/feature/api/declined_file_classes.feature` and its module (new).
 
   | ID | Input | Expected |
@@ -126,7 +134,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   (D-13); `file_routes.py` (`FileApi.change`, the route; `replace` drops `_require_stored`);
   `file_openapi.py` (`change()`); served goldens refreshed by the lead. Tests:
   `tests/unit/api/test_file_document_change.py` (new); `tests/unit/api/test_file_upload.py`
-  (session count, a spy on `Tenancy.tenant_session` # X2).
+  (session count, a spy on `Tenancy.tenant_session` # X2); `tests/unit/api/test_api_faces.py`
+  (the `change_document` member of `ServiceKit`).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -197,7 +206,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `api/services/file_hooks.py` (new: `FileValidator`, `FileHooks`, the key checks); `service.py`
   argument; `file_upload.py` runs them before `put`; `rdf_persistence/__init__.py` lazy map and
   `public-surface.json` (`FileValidator`). Tests: `tests/unit/api/test_file_validators.py` (new);
-  the stage's feature file.
+  the stage's feature file; `tests/unit/api/test_api_faces.py` (`INSTALL_SERVICE_FACE`, and
+  `file_hooks` in `SERVICE_KIT_ATTRIBUTES`).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -225,7 +235,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 - [ ] 2.5 `after_commit` ([D-8](design.md#d-8)) *(manifest input: the model)*. Tier unit. Files:
   `model/technical/api/rp_api_entrypoints.yaml` (`FileCommit`, `FileChange`); `file_hooks.py`
   (`AfterCommit`); `kit_files.py` calls the hooks; `service.py` argument; lazy map,
-  `public-surface.json`. Tests: `tests/unit/api/test_after_commit.py` (new).
+  `public-surface.json`. Tests: `tests/unit/api/test_after_commit.py` (new);
+  `tests/unit/api/test_api_faces.py` (`INSTALL_SERVICE_FACE`).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -321,7 +332,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   restore routes release their buffers".
 - [ ] 3.5 Shared helpers ([D-12](design.md#d-12)). Tier unit. Files: `responses.py`,
   `file_routes.py`, `file_openapi.py`, `tenant_openapi.py`, `tenant_dump_routes.py`,
-  `file_removal.py`, `file_upload.py`, `route_assembly.py`. Tests: `test_file_routes.py`,
+  `file_removal.py`, `file_upload.py`, `route_checks.py` (`FILES`, `TENANT_DUMP`), `route_assembly.py`. Tests: `test_file_routes.py`,
   `test_tenant_dump_routes.py`, `tests/unit/access/test_tenant_restorer.py`.
 
   | ID | Input | Expected |
@@ -380,7 +391,9 @@ All answered by the owner, 2026-12-08.
 - [x] **Q-3, #948's in-process write items.** Answer: fold into stage 3 (not the follow-up the
   planner recommended). Task 3.6 carries them; stage 3 grows by one unit task in two entrypoint
   modules and two test files, within the LARGE appetite.
-- [ ] **Re-gate before stage 1's first brief** (2026-12-09). The re-score after Q-1 to Q-3 gave
+- [x] **Re-gate before stage 1's first brief** (2026-12-09). Done: run 3's gaps folded in; run 4
+  8.98/10, its gaps A to D folded in on the owner's decision, no third run
+  ([evidence](evidence/clarity-gate.md#run-4-2026-12-09-after-the-run-3-fold-in-214d5f311)). The re-score after Q-1 to Q-3 gave
   8.85/10 ([run 3](evidence/clarity-gate.md#run-3-2026-12-09-re-score-after-the-owners-answers)):
   D-13 must say where the new code of `file_upload.py` and `route_assembly.py` goes (both near
   300 lines, not in `CEILINGS`), and D-3 must name how the file routes reach `_decline_hint`

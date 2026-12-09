@@ -148,7 +148,7 @@ spool (404 before the answer starts), then the dump's `_chunks`.
 **Shared helpers** (#948). `content_disposition` and `CONTENT_DISPOSITION` in
 `api/entrypoints/responses.py` for both routes and both OpenAPI modules; `delete_blob(files, bucket,
 tenant, key, log)` in `file_removal.py` for `FileUpload`; `FILES`, `TENANT_DUMP` once in
-`route_assembly.py`; `lift_fixed_routes` by identity. Q-3: `kit_writes.py:write_planned(kit,
+`route_checks.py`; `lift_fixed_routes` by identity. Q-3: `kit_writes.py:write_planned(kit,
 authorised, caller, planned, *, at)`, the one `collaboration` block and `write_all` call, used by
 `KitWrites.write_all` and the transaction route.
 

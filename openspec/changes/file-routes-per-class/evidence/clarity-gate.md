@@ -124,3 +124,11 @@ the lift by identity). Checklist: item 1 fails on gap A; 2 to 13 pass. `design.m
 | B | D-12 and task 3.5 keep `FILES`, `TENANT_DUMP` once in `route_assembly.py`, but task 1.4 moves `_FAMILY_SEGMENTS` to `route_checks.py`, which imports nothing from it | no | D-12: once in `route_checks.py`, imported by `route_assembly.py` |
 | C | `LIFESPAN_STARTED` (`service.py:50`) is used by `_run_at_startup` and imported by `testkit/streams.py:20`; task 1.4's move does not say where it goes. Checked by the lead | no | it moves with `_run_at_startup`; `service.py` re-exports it |
 | D | tasks.md "Tests moved": "the 404 now comes from `FileUpload`"; under D-11 it is `FileWrite` | no | the word |
+
+**Owner's decision, 2026-12-09:** fold gaps A to D in and proceed without a third run (the
+recommended option, of: fold in and re-run; accept 8.98 as is; send back to a planner). Folded in:
+A, `test_api_faces.py` in "Tests moved or rewritten" and in the Files of 1.3, 1.4 (with
+`build_router` taking `declined_file_classes`), 1.5, 2.3, 2.5; B, `FILES`, `TENANT_DUMP` once in
+`route_checks.py` (D-12, task 3.5); C, `LIFESPAN_STARTED` moves with `_run_at_startup`, re-exported
+by `service.py` (task 1.4); D, `FileWrite`. The proposal note: What Changes names the identity
+lookup and `write_planned`. The PLAN is gated on this decision.
