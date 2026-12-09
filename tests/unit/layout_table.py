@@ -148,6 +148,7 @@ LAYOUT: tuple[Move, ...] = (
             "typed_values",
             "any_of_patterns",
             "key_reads",
+            "catalogue_queries",
         ),
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
