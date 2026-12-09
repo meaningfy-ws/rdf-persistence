@@ -60,7 +60,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   Accept: the table green; `RpAnnotation.RP_MAX_FILE_BYTES` generated. Spec: `rp-metamodel` "The
   metamodel declares the file-class tags", scenario "a limit that is not a positive integer" (the
   other two with task 2.1).
-- [ ] 1.2 The toy's `CatalogueFile` ([D-14](design.md#d-14)), after 1.1, lead *(manifest input)*.
+- [x] 1.2 The toy's `CatalogueFile` ([D-14](design.md#d-14)), after 1.1, lead *(manifest input)*.
   Files: `tests/fixtures/library/scans.yaml` (`CatalogueFile` with the mixins of `Scan`, `rp_path:
   catalogue-files`, `rp_max_file_bytes: 65536`); the toy's generated tree;
   `tests/fixtures/library/migrations/schema.lock.json` as the lock check asks (an added class; if it

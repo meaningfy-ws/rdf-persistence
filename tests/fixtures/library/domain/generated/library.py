@@ -129,7 +129,10 @@ from .library_tenant import (
     Charter,
     Library
 )
-from .scans import Scan
+from .scans import (
+    CatalogueFile,
+    Scan
+)
 from .templates import Template
 
 

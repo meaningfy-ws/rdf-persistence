@@ -695,7 +695,7 @@
     },
     {
       "path": "scans.yaml",
-      "sha256": "04ff04ce52931ba4580f2dac6d40a132cd7ebac08ce6a2fc565965ace0fa4f3b"
+      "sha256": "a8ed2cb99c8b158c30c73ffbaf7e9d78576d3ae69eae5b9d9b2a0a829ef83689"
     },
     {
       "path": "templates.yaml",
@@ -742,6 +742,10 @@
     {
       "path": "domain/generated/BookCollection.frame.jsonld",
       "sha256": "bd03cd02e61ee2a1c0d861ad43c88cba9d43869c635555b056d42e3d5f1bea6c"
+    },
+    {
+      "path": "domain/generated/CatalogueFile.frame.jsonld",
+      "sha256": "7c53a0b0738cbe288b188bb5e192ef41481475c8f63c5c24f2b1c0bef1021361"
     },
     {
       "path": "domain/generated/DeleteFile.frame.jsonld",
@@ -845,7 +849,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "1195f3dcd860070df6cc55e011f716243f49f63a2b09c448cf070521bccc0602"
+      "sha256": "2de84d545b2562fc9a1c839ad6c8dcf357aff25977f87a13ce79ed5a6cac81a1"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
@@ -869,7 +873,7 @@
     },
     {
       "path": "domain/generated/diagrams/scans.mmd",
-      "sha256": "51d26628ff4756e92b192653336fe180810ae573a14423d692eea8d2114a866d"
+      "sha256": "951fe12015e5606db7868b60517f9d9cffc92749f131468b129d01510eb81624"
     },
     {
       "path": "domain/generated/diagrams/templates.mmd",
@@ -901,7 +905,7 @@
     },
     {
       "path": "domain/generated/docs/scans.adoc",
-      "sha256": "fdcae54feafd6e16e850e163d0d75acebbe5177642b4fd4f2fbabaee8c3b6e34"
+      "sha256": "188b7f766cf2e3cea6f07de7322dcc2dce42b5e99d56a6c535e3b4ff84bb614f"
     },
     {
       "path": "domain/generated/docs/templates.adoc",
@@ -909,7 +913,7 @@
     },
     {
       "path": "domain/generated/library.py",
-      "sha256": "e2ee06fdc23fe6369d6abb7bec77884170ca0feb0eecd2787954b99458b7a55e"
+      "sha256": "4f802b0fc3c2f81c67d49c14e38230dd00e4fb4354251a1474df10f94a94d19b"
     },
     {
       "path": "domain/generated/library.roles.yaml",
@@ -925,15 +929,15 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "d55f050fa8ac22314afb37784f4c94698d064fc4b3c5edbfd55923b482991667"
+      "sha256": "78e351a24d4bad28c44b92bf07b2cfad7e8e4d6e9fe82e8b69ee431c25d4dcba"
     },
     {
       "path": "domain/generated/scans.py",
-      "sha256": "e022ad9f17e2124a5dae690f659c1bc806445b2cbd79fccec6589b85bacd025b"
+      "sha256": "ecc7785e35d9b6a2ea8879f200ebe2cd9308aa34d14892434ae3b3f8c7364666"
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "78849922950f231b87801610fab31539bb7ff4b46c418f5f1136c320144bbd39"
+      "sha256": "e144c10c4800bf545e4aaa60319f0258345722fc288d94054a0f6cc088b739a7"
     },
     {
       "path": "domain/generated/templates.py",
@@ -945,7 +949,7 @@
     },
     {
       "path": "migrations/schema.lock.json",
-      "sha256": "61c6837741ec75b006a5d1a2808dac8c9182946d7922db84c83c5ccb4aa98690"
+      "sha256": "1264a393d3d422484b710f9a124fc0cd501aa1d974d01505a9209cd4e6229ae7"
     },
     {
       "path": "web/src/domain/generated/audits.ts",
@@ -1073,7 +1077,7 @@
     },
     {
       "path": "web/src/domain/generated/scans.ts",
-      "sha256": "ee9db61707ca81041e510adb501870dc8193173fb2fe8544ffe6264cadeab3c3"
+      "sha256": "e841cb958cf28c4790230ab4d9e2e6817bf9eed89d34e69c3e185af0e3140877"
     },
     {
       "path": "web/src/domain/generated/templates.ts",

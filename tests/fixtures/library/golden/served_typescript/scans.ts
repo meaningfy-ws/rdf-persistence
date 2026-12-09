@@ -31,3 +31,33 @@ export interface Scan {
   /** The principal that uploaded the file. */
   uploaded_by?: string;
 }
+
+/** A library's catalogue as a stored file; an aggregate root with its own size limit. */
+export interface CatalogueFile {
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The name of the file as uploaded. */
+  file_name?: string;
+  /** The media type of the file. */
+  media_type?: string;
+  /** The size of the file in bytes. */
+  byte_size?: number;
+  /** The SHA-256 digest of the file, in lowercase hexadecimal. */
+  sha256?: string;
+  /** The time the file was uploaded. */
+  uploaded?: string;
+  /** The principal that uploaded the file. */
+  uploaded_by?: string;
+}
