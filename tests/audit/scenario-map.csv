@@ -7025,6 +7025,7 @@ tests/unit/tenancy/test_tenancy_adversarial.py::test_vet_root_ignores_the_label_
 tests/unit/tenancy/test_tenancy_adversarial.py::test_vet_root_on_an_unknown_tenant_is_not_found,requirement,rp-tenancy,A tenant has one label,,medium,marker
 tests/unit/tenancy/test_tenancy_adversarial.py::test_vet_root_refuses_a_language_tag_on_a_label,requirement,rp-service-api,A language tag is never dropped,,high,marker
 tests/unit/tenancy/test_tenancy_adversarial.py::test_vet_root_refuses_none_two_or_other_labels,scenario,rp-tenancy,A tenant has one label,the root cannot change the label,high,marker
+tests/unit/tenancy/test_tenancy_faces.py::test_a_face_keeps_its_members,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd12_a_create_cleanup_that_fails_too_is_logged_and_the_original_error_is_raised,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd12_a_create_that_fails_after_the_database_drops_it_and_the_bucket_it_made,requirement,rp-tenancy,Each tenant has its own database,,high,marker
 tests/unit/tenancy/test_tenancy_stores.py::test_pd14_a_create_that_conflicts_on_the_bucket_keeps_the_other_tenants_bucket_and_files,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
