@@ -21,4 +21,5 @@ times what it changed, and the answers stay as they were.
 
 ## The developer's decision
 
-Pending: demo or skip (who, why, date) goes here.
+Skip, accepted without a demo: the owner, 2026-12-09, in the lead's session ("i accept your
+recommendations, proceed"), on the recommendation above.
