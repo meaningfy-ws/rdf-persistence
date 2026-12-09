@@ -26,11 +26,14 @@ async def types_as_left(
     collected: Mapping[str, tuple[Triple, ...]],
     removed: Collection[str],
     read_heads: HeadsReader,
+    on_stored: Callable[[str], None] = lambda iri: None,
 ) -> dict[str, frozenset[str]]:
     """``iri -> classes`` of each of ``iris`` the commit leaves as an aggregate; the others are absent.
 
     A root the commit writes has the classes it writes, and is not read; a root it removes is absent;
     the rest are read in one batched read of ``read_heads`` (none when there is nothing to read).
+    ``on_stored(iri)`` is called for each root the commit relies on from the store, so the caller can
+    guard the commit on it still being there: a delete between this read and the commit is refused.
     """
     found: dict[str, frozenset[str]] = {}
     to_read: list[str] = []
@@ -42,4 +45,5 @@ async def types_as_left(
     if to_read:
         for head in await read_heads(to_read):
             found[str(head.head_iri)] = frozenset(head.head_types)
+            on_stored(str(head.head_iri))
     return found

@@ -334,7 +334,9 @@ class WriteGuards:
         if outside := session.not_aggregates(members):
             raise InvalidIri(f"not aggregate IRIs of the tenant: {outside}")
         accepted = accepted_members(self._mapper.view, check.name, collection)
-        types = await types_as_left(members, context.collected, context.removed, session.heads)
+        types = await types_as_left(
+            members, context.collected, context.removed, session.heads, context.require_present
+        )
         later = self._written_later(check, members, types)
         wrong = members_outside_types(accepted, [m for m in members if m not in later], types)
         if not wrong and collection.nests:
@@ -394,7 +396,13 @@ class WriteGuards:
             collection = check.collection
             held = collection.has_part or []
             asked = list(dict.fromkeys([*later, *(m for m in held if m in view.removed)]))
-            left = await types_as_left(asked, view.collected, view.removed, check.session.heads)
+            left = await types_as_left(
+                asked,
+                view.collected,
+                view.removed,
+                check.session.heads,
+                check.context.require_present,
+            )
             wrong = members_outside_types(accepted, asked, left)
             if not wrong and collection.nests:
                 own = self._mapper.view.get_uri(check.name, expand=True)

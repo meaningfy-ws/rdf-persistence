@@ -86,6 +86,7 @@ class Transaction:
             read_cache=ledger.read_cache,
             rely_on_absent=ledger.rely_on_absent,
             defer=ledger.defer,
+            require_present=ledger.require_present,
         )
 
     async def add_graph(
@@ -253,16 +254,24 @@ class Transaction:
         """Whether this transaction collected the removal of the root ``iri`` (read-only)."""
         return str(iri) in self._ledger.removed
 
+    def is_stale(self, iri: str) -> bool:
+        """Whether this transaction collected a change of ``iri`` read at a version it no longer has:
+        the commit refuses it with a ``Conflict``, which a check of the same change leaves to it (#708)."""
+        return self._ledger.read_at.get(self._ledger.scope.graph(iri)) == NEVER_STORED
+
     async def types_as_left(self, iris: Sequence[str]) -> dict[str, frozenset[str]]:
         """``iri -> classes`` of each of ``iris`` as this transaction would leave it (#932).
 
         A root this transaction adds or replaces has the classes it writes, one it removes is absent,
         the rest are read in one batched read as the session reads heads (a caller's guard hides
         what it may not read); an IRI no aggregate holds is absent. Read-only, for a verb that
-        checks a target the caller may write in the same commit.
+        checks a target the caller may write in the same commit. A root it reads from the store is
+        one the commit relies on: the commit is refused, naming it, if it is gone by then.
         """
         ledger = self._ledger
-        return await types_as_left(iris, ledger.collected, ledger.removed, self._session.heads)
+        return await types_as_left(
+            iris, ledger.collected, ledger.removed, self._session.heads, ledger.require_present
+        )
 
     def _require_open_of(self, session: "Session") -> None:
         """Refuse a transaction that is not of ``session`` or has ended: a caller's mistake.

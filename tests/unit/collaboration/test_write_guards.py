@@ -66,6 +66,7 @@ from tests.unit.collaboration.collaboration_data import (
     copy_schema,
     edit,
     guards,
+    nesting,
     save,
     version_of,
 )
@@ -222,6 +223,80 @@ async def test_a_member_the_same_commit_removes_does_not_count(removal_first):
         assert await version_of(session, book_iri(1)) == version, "the book is stored still"
         with pytest.raises(NotFound):
             await session.get_graph(shelf_iri(1))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class written by the same commit",
+)
+@pytest.mark.parametrize(
+    ("child", "refused"),
+    [
+        ({"member_class": "Author"}, True),
+        ({"member_class": "Book"}, False),
+        ({"member_class": "Book", "nests": True}, False),
+    ],
+    ids=["another member class", "the same member class", "the same, nesting"],
+)
+async def test_a_nested_collection_the_same_commit_writes_needs_the_member_class_of_its_holder(
+    child, refused
+):
+    holder, nested = (
+        nesting(shelf_iri(1), shelf_iri(2)),
+        shelf(shelf_iri(2)).model_copy(update=child),
+    )
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        if refused:
+            with pytest.raises(InvalidBody, match=shelf_iri(2)):
+                await save(session, holder, nested)
+            with pytest.raises(NotFound):
+                await session.get_graph(shelf_iri(1))
+        else:
+            await save(session, holder, nested)
+            assert await version_of(session, shelf_iri(1)), "the holder is stored"
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class written by the same commit",
+)
+async def test_a_nesting_collection_naming_a_member_of_the_wrong_class_written_later_is_refused():
+    holder = nesting(shelf_iri(1), book_iri(5))
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        with pytest.raises(InvalidBody, match=book_iri(5)):
+            await save(session, holder, Magazine(id=book_iri(5), label="Weekly"))
+        with pytest.raises(NotFound):
+            await session.get_graph(shelf_iri(1))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class written by the same commit",
+)
+@pytest.mark.parametrize("nests", [False, True], ids=["plain", "nesting"])
+async def test_a_collection_that_names_itself_is_refused(nests):
+    own = shelf(shelf_iri(1), nests=nests).model_copy(update={"has_part": [shelf_iri(1)]})
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        with pytest.raises(InvalidBody, match=shelf_iri(1)):
+            await save(session, own)
+        with pytest.raises(NotFound):
+            await session.get_graph(shelf_iri(1))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a collection written before the books it names in one commit",
+)
+async def test_a_context_built_by_hand_refuses_a_member_no_one_has_written_at_once():
+    triples = list(toy_mapper().to_triples(a_shelf(has_part=[book_iri(1)])))
+    context = GuardContext(collected={}, rely_on=lambda iri, version: None)  # defer is None
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        with pytest.raises(InvalidBody, match=book_iri(1)):
+            await guards().prepare(session, shelf_iri(1), triples, None, None, context=context)
 
 
 @pytest.mark.spec(

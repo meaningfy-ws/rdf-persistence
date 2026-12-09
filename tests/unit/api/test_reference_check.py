@@ -13,7 +13,7 @@ import pytest
 
 from rdf_persistence.api.services.document_scope import Reference, ReferenceSlot
 from rdf_persistence.api.services.reference_check import require_references
-from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.scene import Scene, ban_reading, problem_of
 from tests.toy import TENANT, book_iri, dune, toy_mapper
@@ -225,14 +225,14 @@ async def test_a_slot_over_the_tenant_root_accepts_the_root_only_and_reads_nothi
     store = FakeStore()
     async with fake_session(store, tenant_iri=TENANT) as session, session.transaction() as t:
         queries = len(store.sent("query"))
+        reference = [Reference("of", value, OF_LIBRARY)]
 
-        try:
-            await require_references(t, TENANT, [Reference("of", value, OF_LIBRARY)])
-            refused = False
-        except InvalidBody:
-            refused = True
+        if accepted:
+            await require_references(t, TENANT, reference)
+        else:
+            with pytest.raises(InvalidBody, match="of"):
+                await require_references(t, TENANT, reference)
 
-        assert refused is not accepted, f"{value} is {'accepted' if accepted else 'refused'}"
         assert len(store.sent("query")) == queries, "the store was not read"
 
 
@@ -259,3 +259,74 @@ async def test_a_commit_that_removes_the_aggregate_it_names_is_refused() -> None
 
             with pytest.raises(InvalidBody, match="sequel_of"):
                 await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "a transaction names an aggregate it removes")
+async def test_a_delete_between_the_check_and_the_commit_refuses_the_commit() -> None:
+    target, naming = book_iri(1), book_iri(2)
+    store = FakeStore()
+    async with (
+        fake_session(store, tenant_iri=TENANT) as first,
+        fake_session(store, tenant_iri=TENANT) as second,
+    ):
+        await first.add_graph(target, toy_mapper().to_triples(dune(target)))
+        _, _, version = await first.get_graph(target)
+        updates = 0
+
+        with pytest.raises(Conflict, match=target):
+            async with first.transaction() as t:
+                await t.add_graph(naming, toy_mapper().to_triples(dune(naming)))
+                await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
+                async with second.transaction() as other:  # the other request deletes the target
+                    await other.remove(target, version)
+                updates = len(store.sent("update"))
+
+        sent = store.sent("update")
+        assert len(sent) == updates + 1, "the commit is one request, with the guard in it"
+        assert target in sent[-1], "the guard on the target is in the commit's update"
+        assert not await second.heads([naming]), "nothing of the refused commit is stored"
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "the check on every write route")
+async def test_a_stale_replace_naming_no_stored_author_answers_409_not_422(scene: Scene) -> None:
+    put = {"Content-Type": "application/json"}
+    fresh = await scene.http.put(
+        scene.book,
+        content=json.dumps(DUNE_BODY),
+        headers=scene.headers("ada", **{"If-Match": scene.book_etag, **put}),
+    )
+    assert fresh.status_code == 200, fresh.text
+    body = {**DUNE_BODY, "written_by": missing(scene, "author")}
+
+    stale = await scene.http.put(
+        scene.book,
+        content=json.dumps(body),
+        headers=scene.headers("ada", **{"If-Match": scene.book_etag, **put}),
+    )
+
+    assert stale.status_code == 409, stale.text
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "the check on every write route")
+async def test_a_stale_replace_in_a_transaction_naming_no_stored_author_answers_409(
+    scene: Scene,
+) -> None:
+    put = {
+        "method": "PUT",
+        "rp_path": "books",
+        "id": scene.book.rsplit("/", 1)[1],
+        "body": {**DUNE_BODY, "written_by": missing(scene, "author")},
+    }
+
+    stale = await batch(scene, {**put, "if_match": '"not-the-version"'})
+
+    assert stale.status_code == 409, stale.text
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "the check on every write route")
+async def test_the_first_unmet_reference_is_named_whatever_the_order_given() -> None:
+    other = slot_of("a_slot", "Book")
+    refs = [Reference("z_slot", book_iri(1), SEQUEL_OF), Reference("a_slot", book_iri(2), other)]
+    async with fake_session(tenant_iri=TENANT) as session, session.transaction() as t:
+        with pytest.raises(InvalidBody, match="a_slot"):
+            await require_references(t, TENANT, refs)

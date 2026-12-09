@@ -110,11 +110,11 @@ class FileUpload:
         values = self._write.service_values(iri, principal, measured, name, media_type, key)
         write: Callable[[], Awaitable[tuple[Stored, set[str]]]]
         if if_version is None:
-            triples = await self._write.new_triples(tenant, cls, iri, document, values)
+            triples, references = await self._write.new_triples(tenant, cls, iri, document, values)
             self._documents.require_form(triples, represented_as)
 
             def write() -> Awaitable[tuple[Stored, set[str]]]:
-                return self._write.add(tenant, principal, iri, triples, guard=guard)
+                return self._write.add(tenant, principal, iri, triples, references, guard=guard)
 
         else:
             version = if_version

@@ -75,6 +75,9 @@ class GuardContext:
     # checks no absence guard and says so (it never passes silently)
     rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _unwired_absence_guard
     defer: Callable[[CommitCheck], None] | None = None
+    # ``require_present(iri)``: the commit fails, naming ``iri``, if that aggregate is gone when it is
+    # applied (PD-15); a context built by hand guards nothing, and a guard then relies on the read alone (#932)
+    require_present: Callable[[str], None] = lambda iri: None
 
 
 class WriteGuard(Protocol):

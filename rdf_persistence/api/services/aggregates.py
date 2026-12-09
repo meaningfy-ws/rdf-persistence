@@ -292,7 +292,7 @@ class Aggregates:
             replacement = self._replacement(found, cls, named, iri, triples)
             async with session.transaction() as t:  # the check and the write are one transaction
                 await t.replace_graph(iri, replacement, if_version)
-                if found[2] == if_version:  # a stale version is the commit's Conflict, first (#708)
+                if not t.is_stale(iri):  # a stale version is the commit's Conflict, first (#708)
                     await require_references(t, tenant, references)
             return await session.get_graph(iri)
 
@@ -359,14 +359,13 @@ class Aggregates:
                 planned.append(await self._plan(session, tenant, principal, write, guard))
             try:
                 async with session.transaction(readable=readable) as t:
-                    stale: set[str] = set()
                     for i, step in enumerate(planned):
                         at(i)
-                        done.append(await self._apply(session, t, step, stale))
+                        done.append(await self._apply(session, t, step))
                     # every write is collected: a target the batch removes does not count; a write
                     # whose version is stale is left to the commit's Conflict (#932, #708)
                     current = [
-                        (i, s.references) for i, s in enumerate(planned) if s.iri not in stale
+                        (i, s.references) for i, s in enumerate(planned) if not t.is_stale(s.iri)
                     ]
                     await require_batch_references(t, tenant, current, at)
                     at(None)
@@ -431,14 +430,8 @@ class Aggregates:
             return await session.stored_graph(iri)
         return None
 
-    async def _apply(
-        self, session: Session, t: "Transaction", step: "_Planned", stale: set[str]
-    ) -> PlannedWrite:
-        """Collect one write in the transaction ``t``; answers it with its IRI and new version.
-
-        ``stale`` gains the IRI of a replace whose version is not the stored one: the commit's
-        ``Conflict`` comes before that write's references are checked (#708).
-        """
+    async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
+        """Collect one write in the transaction ``t``; answers it with its IRI and new version."""
         write, iri = step.write, step.iri
         version: str | None = None
         if write.planned_method == WriteMethod.POST:
@@ -446,8 +439,6 @@ class Aggregates:
         else:
             found = await session.stored_graph(iri)
             expected = write.planned_version or ""
-            if found[2] != expected:
-                stale.add(iri)
             if write.planned_method == WriteMethod.PUT:
                 replacement = self._replacement(found, step.cls, step.named, iri, step.triples)
                 version = await t.replace_graph(iri, replacement, expected)

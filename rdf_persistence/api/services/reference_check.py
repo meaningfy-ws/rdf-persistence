@@ -23,6 +23,11 @@ def refusal(reference: Reference) -> InvalidBody:
     )
 
 
+def first_of(unmet: Sequence[Reference]) -> Reference:
+    """The reference a refusal names: the first by slot key, then value, whatever the order of the body."""
+    return min(unmet, key=lambda r: (r.key, r.value))
+
+
 async def unmet_references(
     transaction: Transaction, tenant: str, references: Iterable[Reference]
 ) -> list[Reference]:
@@ -54,7 +59,7 @@ async def require_references(
         InvalidBody: Naming the slot; the same text for a missing, another-class and unreadable target.
     """
     if unmet := await unmet_references(transaction, tenant, references):
-        raise refusal(unmet[0])
+        raise refusal(first_of(unmet))
 
 
 async def require_batch_references(
@@ -72,6 +77,6 @@ async def require_batch_references(
     """
     unmet = await unmet_references(transaction, tenant, (r for _, refs in writes for r in refs))
     for index, references in writes:
-        if failing := next((r for r in references if r in unmet), None):
+        if failing := [r for r in references if r in unmet]:
             at(index)
-            raise refusal(failing)
+            raise refusal(first_of(failing))

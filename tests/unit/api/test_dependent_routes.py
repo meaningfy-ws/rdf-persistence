@@ -117,6 +117,23 @@ async def test_a_replace_that_changes_the_audit_is_409_conflict(service, client)
     assert refused.json()["type"] == f"{PROBLEMS}conflict", "the type ends in problems/conflict"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A whole's delete removes its dependent parts",
+    "a part moved to another whole",
+)
+async def test_a_replace_naming_a_missing_audit_is_the_pointer_conflict_not_a_422(service, client):
+    # a pointer that differs from the stored one is refused first (PD-4), so the reference check
+    # never sees a missing whole on a replace: the whole of a stored part cannot be missing
+    lib = await audits(service, client)
+    r1 = await lib.created("audit-results", of_audit=await lib.created("audits"))
+
+    refused = await lib.replace(r1, "audit-results", of_audit=lib.missing("audits"))
+
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["type"] == f"{PROBLEMS}conflict", "the type ends in problems/conflict"
+
+
 async def test_a_replace_that_keeps_the_audit_is_accepted(service, client):
     lib = await audits(service, client)
     a1 = await lib.created("audits")

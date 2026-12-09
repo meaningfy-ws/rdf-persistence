@@ -215,6 +215,52 @@ async def test_tc_5_2f_a_put_replaces_the_bytes_and_deletes_the_old_blob(scene: 
     assert old not in await blobs(scene), "the old blob is deleted"
 
 
+def no_book(scene: Scene) -> str:
+    """An IRI the policy mints for the tenant that no aggregate holds."""
+    return str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "Book", "books"))
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A reference in a write body names a stored aggregate of its class",
+    "the check on every write route",
+)
+async def test_an_upload_naming_no_stored_book_is_refused_and_stores_nothing(scene: Scene) -> None:
+    refused = await send(scene, doc=document(scene, scan_of=no_book(scene)))
+
+    assert refused.status_code == 422, refused.text
+    assert "scan_of" in refused.json()["detail"], "the detail names the slot"
+    assert await blobs(scene) == [], "the bytes are deleted again"
+    listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
+    assert listing.json()["total"] == 0, "no aggregate was created"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A reference in a write body names a stored aggregate of its class",
+    "the check on every write route",
+)
+async def test_a_replacing_upload_naming_no_stored_book_is_refused_and_keeps_the_scan(
+    scene: Scene,
+) -> None:
+    created = await uploaded(scene)
+    url = f"{created.headers['location']}/content"
+
+    refused = await send(
+        scene,
+        "PUT",
+        url,
+        data=b"second",
+        doc=document(scene, scan_of=no_book(scene)),
+        **{"If-Match": created.headers["etag"]},
+    )
+
+    assert refused.status_code == 422, refused.text
+    assert "scan_of" in refused.json()["detail"], "the detail names the slot"
+    kept = await scene.http.get(created.headers["location"], headers=scene.headers("ada"))
+    assert kept.headers["etag"] == created.headers["etag"], "the scan is as it was"
+
+
 async def test_tc_5_2g_a_delete_removes_the_aggregate_and_its_blob(scene: Scene) -> None:
     created = await uploaded(scene)
     gone = await scene.http.delete(
