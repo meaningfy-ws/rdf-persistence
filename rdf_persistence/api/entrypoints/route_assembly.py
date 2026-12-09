@@ -7,7 +7,6 @@ module and the old cycle between the router and the routes cannot return (split-
 import json
 from collections.abc import Iterable, Sequence
 from http import HTTPMethod, HTTPStatus
-from typing import NamedTuple
 
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
@@ -150,11 +149,16 @@ def add_workflows_route(router: APIRouter, kit: ServiceKit, declined_moves: froz
     )
 
 
-class Assembly(NamedTuple):
-    """The router of the service, and the ``(method, path)`` of the file routes it mounts, relative to it."""
+class Assembly:
+    """The router of the service, and the ``(method, path)`` of the file routes it mounts, relative to it.
 
-    router: APIRouter
-    file_routes: frozenset[tuple[str, str]]
+    A plain class, not a ``NamedTuple``: the model guard refuses a hand-written record in ``entrypoints``.
+    """
+
+    __slots__ = ("file_routes", "router")
+
+    def __init__(self, router: APIRouter, file_routes: frozenset[tuple[str, str]]) -> None:
+        self.router, self.file_routes = router, file_routes
 
 
 def build_router(
