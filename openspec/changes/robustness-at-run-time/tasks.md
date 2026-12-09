@@ -145,7 +145,8 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   aggregate's graph). Test first: TC-2.1a red (3 sessions). Accept: the table green;
   `test_write_transformers_route.py`, `test_write_transformers_attacks.py`,
   `test_replace_internal_values.py`, `test_kit_aggregates_with.py`, `test_router.py` and the
-  feature files of writes green with assertions unchanged (RISK-6).
+  feature files of writes green with assertions unchanged (RISK-6), but for the three read counts
+  DD-15 names (3 → 2, the effect TC-2.1a asks for).
 
   | ID | Input | Expected |
   |---|---|---|
@@ -278,5 +279,12 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
   the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
   follow without guessing; the full review at the end of the EPIC re-reads them.
+- [ ] The stage-2 review findings under the floor, R-19 to R-26 (design.md, Stage 2 review
+  findings): derive `tenant`, `principal` and `guard` from the session in the write helpers; rename
+  the edited read-count test of `test_subclass_under_parent_path.py`; test `_planning_read`'s
+  slot-rules and no-read branches; narrow its transformer condition to the selected rules or
+  record the batch's 404-first order; check TC-2.1f's answer body; split the batch path out of
+  `aggregates.py`; the docstring and `is None` nits. Why: each works today but reads or proves less
+  than it should; the full review at the end of the EPIC re-reads them.
 - [ ] Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
   release with stage 3, if it runs the test-control tools. Why: RISK-8.

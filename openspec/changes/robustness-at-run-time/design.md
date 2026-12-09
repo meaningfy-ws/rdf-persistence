@@ -493,3 +493,38 @@ Under the floor (not fixed in this stage; one todo in Open issues):
   sets it (2).
 - **R-17** (cold reader) Problems 5 to 15 are in text this stage did not write (environment
   variables, exit codes, jargon, the ini example); they predate it.
+
+### Stage 2 review findings (L1+L2, L3+L4+L5)
+
+Two grouped runs (MEDIUM): L1+L2 found 1 Critical, 4 Warnings, 3 Suggestions; L3+L4+L5 found 0
+Critical, 3 Warnings, 6 Suggestions. Fixed in the one fix pass:
+
+- **R-18** (L1, Critical) For a class with no descendant and a write transformer, the stored
+  aggregate's class was no longer checked before the rules ran (`_replace_class` skips it for a
+  family of one, and `_transformed` decoded the read as `old`), so a rule could run on an aggregate
+  of another class and its error, or a 500, won over `NotFound`. `_transformed` checks the class
+  before it decodes `stored`.
+
+Under the floor (todo in tasks.md Open issues):
+
+- **R-19** (L5, Warning, downgraded) An existence oracle through DD-15's 404-before-422: not
+  reachable, since the PUT route's `may_modify` and the batch's `guard.decide` check the target
+  before `Aggregates.replace` runs; only a direct caller of the public `Aggregates.replace` could
+  tell. DD-15 stands.
+- **R-20** (L3, Warning) `_transformed` (nine parameters) and `_replace_triples` take `tenant`,
+  `principal` and `guard` beside a `session` that holds them.
+- **R-21** (L2, Warning) `test_subclass_under_parent_path.py`: after the 3 → 2 edit, the test's
+  name, row id and docstring still describe a family reading more than a lone class.
+- **R-22** (L2, Warning) `_planning_read`'s slot-rules branch in a batch, and its no-read branch
+  for a lone class, have no test of their own.
+- **R-23** (L1, Warning) In a batch, `_planning_read` fires on `transforms(cls)`, not on the
+  rules selected for the body's class, so a missing aggregate is refused at planning (its index)
+  where the commit pass refused it before; the 404-first order of DD-15, in a batch.
+- **R-24** (L2, Warning) TC-2.1f checks the 200 and one `vet_root` call, not the answer body.
+- **R-25** (L3, Suggestion) `aggregates.py` at 538 lines: split `write_all`, `_plan`,
+  `_planning_read`, `_apply` into their own module, in a change of its own.
+- **R-26** (Suggestions) `_replace_triples`' docstring ("a guard always has it") should say "a
+  guard with slot rules"; `Session.completed`'s `stored or …` reads clearer as `is None`;
+  `replace` and `_plan` repeat one chain; the `rp.session` span now covers parse, SHACL and the
+  transformers (longer spans); `write_all` opens its session before planning, so `TenantBehind`
+  would precede a planning `InvalidBody` (unreachable past the route's tenant check).
