@@ -10,7 +10,7 @@ from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import Conflict, NotFound, PersistenceError
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.migrations.services.migrations import stamp_if_none
+from rdf_persistence.migrations.services.migration_stamps import stamp_if_none
 from rdf_persistence.persistence.services.store import Store
 
 MAX_TENANT_CLASH_DRAWS = 5  # PD-5

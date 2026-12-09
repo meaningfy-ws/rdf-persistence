@@ -50,7 +50,7 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantSummary,
 )
 from rdf_persistence.tenancy.services.migration_runner import migrate_dataset
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy
+from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.tenancy.services.tenant_archive import (
     BLOBS,
     END,
@@ -71,6 +71,7 @@ from rdf_persistence.tenancy.services.tenant_archive import (
     _readable,
     _Writer,
 )
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 log = logging.getLogger(__name__)
 
