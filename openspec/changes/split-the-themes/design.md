@@ -826,6 +826,21 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     seven parts that took their long signatures (coordinator told; D-9's bundle is the fix).
   - Builders worked in two sub-worktrees without Serena (it serves one project; agents.adoc
     `#serena-worktree`), with absolute paths, Read, Edit and `ast-grep`.
+- **DD-5 Stage 2's review** (one L2+L3 pass, P-0005; `review L2+L3: critical=0 warning=3
+  note=6`). Taken into the fix pass, though below Critical, because it is D-10 work left
+  undone: W2, three library modules still imported moved names through the old faces
+  (`tenant_dump.py` `DEFAULT_STORE`, `tenant_resources.py` `stamp_if_none`, `tenant_restore.py`
+  `stamp_problems`); and N5, `migration_label`'s docstring. Under the floor:
+  - W1: `architecture/index.adoc`'s layer table does not name the new modules (nor
+    `store_wiring`, `tenant_archive` before them): task 6.1's docs pass.
+  - W3: the face's delegates keep only their first sentence (D-1.2), so `Raises:` sections live
+    on the parts; weighed with the 2.5 todo on the face's size.
+  - N1 (the face at 461, DD-4), N2 (`_add_root`, `_replace_root` have test callers only; D-3
+    keeps them), N3 (`GrantValidator`, `RootValidator` pinned as `Callable` only), N4 (the
+    second contract pin's lighter form; `tenancy-without-the-runner`'s source list unpinned),
+    N6 (tasks ticked at the close).
+  - Unexpected: an override of `get`, `store_of` or `tenant_session` on a `Tenancy` subclass no
+    longer reaches the parts' internal calls; none exists in the repository.
 
 ## Open Questions
 

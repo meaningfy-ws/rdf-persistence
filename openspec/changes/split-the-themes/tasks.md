@@ -126,7 +126,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 - [ ] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
   rows), after 2.1,
   parallel to 2.2 (disjoint files). Files: the five modules (new: `dump_checks`,
-  `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`); the three
+  `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`, which became
+  `step_operations` as built, DD-4); the three
   faces (`tenant_archive.py` not edited, D-3); importers of the chain and stamp names (D-10);
   `HEAVY`; `test_term_models.py:270`; `.importlinter` `tenant-dump-parts`, `runner-parts`,
   `migrations-parts`. Accept: the general accept line; `test_migration_files.py:233` and

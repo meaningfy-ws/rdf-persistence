@@ -139,6 +139,7 @@ def not_forward(version: str | None, migration: Migration, ordered: Sequence[str
 
 
 def migration_label(schema_id: str, migration: Migration) -> str:
+    """The name of ``migration`` of the schema ``schema_id``: its from and to version, then the schema."""
     return f"{migration.from_version}__{migration.to_version} of {schema_id}"
 
 

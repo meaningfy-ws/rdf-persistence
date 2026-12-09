@@ -12,7 +12,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.migrations.services.migrations import stamp_problems
+from rdf_persistence.migrations.services.migration_stamps import stamp_problems
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.tenancy.services.access_records import AccessRecords
 from rdf_persistence.tenancy.services.application_database import ApplicationDatabase
