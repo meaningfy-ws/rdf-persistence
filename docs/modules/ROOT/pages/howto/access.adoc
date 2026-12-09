@@ -237,7 +237,7 @@ loads the caller's access.
 
 |`kit.checked_session(caller, access)`
 |You already hold the `CallerAccess` (from `kit.require`, `kit.require_aggregate` or
-`kit.authorise`), so no second query is made.
+`kit.authorise_related`), so no second query is made.
 
 |`kit.guard(caller, access)`
 |You need the check itself: pass it as `guard=` to a service that takes one, or call
