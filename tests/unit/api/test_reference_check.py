@@ -261,7 +261,7 @@ async def test_a_commit_that_removes_the_aggregate_it_names_is_refused() -> None
                 await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
 
 
-@pytest.mark.spec("rp-service-api", SPEC, "a transaction names an aggregate it removes")
+@pytest.mark.spec("rp-service-api", SPEC, "a target removed by a concurrent commit")
 async def test_a_delete_between_the_check_and_the_commit_refuses_the_commit() -> None:
     target, naming = book_iri(1), book_iri(2)
     store = FakeStore()
