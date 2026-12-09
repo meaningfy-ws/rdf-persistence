@@ -92,7 +92,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   `Gate.authorised`, then `kit.authorise` on the collection, then `kit.collaboration`),
   `document_api.py` (`listing` calls it), the listing's OpenAPI parts (the three parameters when `has_collections`). Test
   first: TC-11, TC-12. Accept: they pass.
-- [ ] 2.4 Stage 2 close (lead). TC-13's membership part and its timing of about 1,000 members
+- [x] 2.4 Stage 2 close (lead). TC-13's membership part and its timing of about 1,000 members
   (RISK-1): the time per page in the PR; above one second, a follow-up issue drafted for the
   owner. Goldens refreshed; the how-to gains the three parameters; CHANGELOG entry; the gates of
   1.5; review; PR. After merge: comment on #771, #879, #881 with the release that carries them.
@@ -113,7 +113,7 @@ Wave A: 2.0, 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 2.0 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4
 
 ## Verification
 
