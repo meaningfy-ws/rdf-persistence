@@ -302,3 +302,13 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   three new routes; (4) the refusal-problem test finds a resource's create operation as "the one
   `POST` of its tag", and the take route is a second `POST` on the tag: the test finds the create
   by its path. One fixer, its own worktree (a generator input), then the unit lane again only.
+  That rerun (`make test-unit`, 12835 passed) found two more of the same kind, outside
+  `make check-all`'s unit selection: the shape snapshot lacked the four new classes, and
+  `FakeIdentity`'s recorded face lacked `display_names`; both recorded by the same fixer.
+- **DD-13 The container lane is red on develop, not by this stage.** `make test-containers`:
+  424 passed, 41 errors, all at setup in `tests/integration/store/test_collaboration.py` (33) and
+  `test_referenced_removal.py` (8): their `rules` fixture appends a tenant-level `reviewer` to the
+  toy's `library.roles.yaml`, which since `9a18fc792` (develop, before this stage's base) defines
+  one itself, assignee-bound; the policy file refuses the duplicate (`InvalidRoleDefinition`).
+  This stage touches neither file. The adapter it changed, `zitadel.py`, passes its integration
+  tests. Taken to the owner, not fixed here.
