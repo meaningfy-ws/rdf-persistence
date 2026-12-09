@@ -2775,6 +2775,8 @@ tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_v
 tests/unit/api/test_file_routes.py::test_tc_1_3e_a_declared_length_over_the_class_limit_is_refused_unread,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_and_the_body_bound,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3g_a_class_without_a_tag_takes_a_one_mib_file,scenario,rp-file-store,A file class sets its own byte limit,no annotation keeps today's limit,high,marker
+tests/unit/api/test_file_routes.py::test_tc_1_3h_a_file_part_over_the_class_limit_is_refused_with_the_body_inside_its_bound,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
+tests/unit/api/test_file_routes.py::test_tc_1_3i_a_file_part_over_the_setting_is_refused_though_the_class_limit_is_higher,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker

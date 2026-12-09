@@ -191,6 +191,40 @@ async def test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_
         assert listing.json()["total"] == 0, "no aggregate is stored"
 
 
+async def post_catalogue_file(scene: Scene, size: int) -> httpx.Response:
+    """A ``POST`` to ``catalogue-files`` of a ``file`` part of ``size`` bytes and a small document."""
+    return await send(
+        scene,
+        url=f"{scene.tenant}/catalogue-files",
+        data=b"x" * size,
+        doc={"label": "Catalogue", "description": "A catalogue file."},
+    )
+
+
+@pytest.mark.spec("rp-file-store", FILE_STORE, "a per-class limit")
+async def test_tc_1_3h_a_file_part_over_the_class_limit_is_refused_with_the_body_inside_its_bound() -> (
+    None
+):
+    async with served(
+        max_body_bytes=100_000
+    ) as scene:  # the body bound is 165536: only the part check refuses
+        refused = await post_catalogue_file(scene, 65_537)
+        assert_problem(refused, 413, "payload-too-large")
+        assert await blobs(scene) == [], "nothing is stored"
+
+
+@pytest.mark.spec("rp-file-store", FILE_STORE, "a class limit above the setting")
+async def test_tc_1_3i_a_file_part_over_the_setting_is_refused_though_the_class_limit_is_higher() -> (
+    None
+):
+    async with served(
+        max_file_bytes=LIMIT, max_body_bytes=100_000
+    ) as scene:  # the class tag is 65536
+        refused = await post_catalogue_file(scene, LIMIT + 1)
+        assert_problem(refused, 413, "payload-too-large")
+        assert await blobs(scene) == [], "nothing is stored"
+
+
 @pytest.mark.spec("rp-file-store", FILE_STORE, "no annotation keeps today's limit")
 async def test_tc_1_3g_a_class_without_a_tag_takes_a_one_mib_file(scene: Scene) -> None:
     assert (await send(scene, data=b"x" * 1024 * 1024)).status_code == 201, "stored as before"
