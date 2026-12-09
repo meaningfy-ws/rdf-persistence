@@ -26,7 +26,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/entrypoints/kit.py": 634,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2
     "rdf_persistence/api/entrypoints/problems.py": 410,
     "rdf_persistence/api/entrypoints/route_assembly.py": 303,  # +3 the assignable route mounted, collaboration-for-clients D-2
-    "rdf_persistence/api/services/aggregates.py": 538,  # +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
+    "rdf_persistence/api/services/aggregates.py": 539,  # +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2

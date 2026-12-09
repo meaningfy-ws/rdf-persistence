@@ -40,7 +40,7 @@ from tests.toy import TENANT, TOY_SCHEMA, book_iri, caller, dune, graph_of, held
 from tests.toy_service import principal_of
 from tests.unit.api.subclass_issue import Issue, store
 from tests.unit.api.tenant_requests import put_root
-from tests.unit.api.write_transformer_scene import scene_keyed
+from tests.unit.api.write_transformer_scene import SwitchableRule, scene_keyed, scene_with
 
 pytestmark = pytest.mark.spec("rp-service-api", "A generic write reads the aggregate once")
 
@@ -216,6 +216,45 @@ async def test_a_replace_naming_an_aggregate_of_another_class_is_not_found_after
         await replaced(scene, other, magazine(scene))
     assert reads_of(scene.service.store, scene.book_iri) - before == 1, "one read"
     assert len(scene.service.store.sent("update")) == updates, "no update was sent"
+
+
+@pytest.mark.spec("rp-service-api", TITLE, OTHER_CLASS)
+@pytest.mark.parametrize("batch", [False, True], ids=["replace", "batch"])
+async def test_a_lone_class_with_a_transformer_checks_the_stored_class_before_any_rule_runs(
+    batch: bool,
+) -> None:
+    """C1: the stored aggregate is a magazine, the route's class a lone class with a rule: NotFound, the rule not run."""
+    rule = SwitchableRule()
+    async with scene_with([rule]) as (scene, _):
+        other = await store(scene, "Magazine", {"label": "Winter"})
+        rule.calls.clear()
+        aggregates = scene.service.kit.aggregates
+        body = json.dumps({"id": other.iri, "label": "Dune", "description": "A planet."})
+        with pytest.raises(NotFound):
+            if batch:
+                put = PlannedWrite(
+                    planned_method=WriteMethod.PUT,
+                    planned_rp_path="books",
+                    planned_iri=other.iri,
+                    planned_version=other.version,
+                    planned_body=body,
+                )
+                await aggregates.write_all(
+                    scene.tenant_iri, who(), [put], at=lambda i: None, guard=None, readable=None
+                )
+            else:
+                book = scene.service.kit.view.get_class("Book")
+                await aggregates.replace(
+                    scene.tenant_iri,
+                    who(),
+                    book,
+                    other.iri,
+                    body.encode(),
+                    JSON,
+                    other.version,
+                    guard=None,
+                )
+        assert rule.calls == [], "the transformer rule did not run"
 
 
 @pytest.mark.spec("rp-service-api", TITLE, REPLACE)

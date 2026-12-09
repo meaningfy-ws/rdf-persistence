@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -475,7 +475,8 @@ aggregate stores: a create names none, a replace names none that the stored grap
 |Add back the stored values of the `internal` slots of the nodes the body still describes, from the
 graph read in step 7a (no second read). The aggregate must be of the route's class, and the body
 may name only parts it stores; for a class without descendants the class is checked here, not in
-step 7a.
+step 7a, unless a write transformer applies: then it is checked in step 7a, before a rule decodes
+`old`.
 |`Aggregates._replacement`: `Documents.internal_values`, on the `found` of `Session.stored_graph`
 |404, 422
 

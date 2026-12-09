@@ -118,8 +118,8 @@ class Aggregates:
         Runs in the write's ``session``, which it does not open. A class without a transformer is
         left as it is: nothing is read. Else the body is the plain JSON (a JSON-LD one framed first)
         and the answer is that body with the derived slots set, as JSON. ``stored`` is the aggregate
-        ``iri`` as the caller already read it, already checked to be of ``cls``; the transformers'
-        ``old`` is then decoded from it, not read again.
+        ``iri`` as the caller already read it; the transformers' ``old`` is then decoded from it, not
+        read again, once it is checked to be of ``cls``.
         """
         transformers = self._transformers
         if transformers is None or not self.transforms(cls):
@@ -132,6 +132,7 @@ class Aggregates:
         if creating:
             old = None
         elif stored is not None:
+            self._require_class(stored, iri, cls)  # a lone class is not checked before (D-4)
             old = transformers.decode_stored(iri, stored)
         else:
             old = await self._stored_model(transformers, session, cls, iri)
