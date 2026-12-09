@@ -812,6 +812,10 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     lowered to 461 and task 2.5 carries DEC-17 as A-1 says. DEC-17's eight delegates are about
     35 lines, so 2.5 alone will not bring the face to 300: an open question for the owner
     (tasks.md, todo under 2.5), not this PR.
+    **Answered (the owner, 2026-12-09): option (a).** The face reaches 300 by moving the
+    constructor's part-building into one function in a sibling wiring module beside
+    `store_wiring.py`; the public imports stay unchanged. It is task 2.5's work, not the move
+    PR's.
   - Beyond D-3's rows, as built: `TenantRoots.new_root` (builds and vets a new root, so the
     lifecycle needs neither the root class nor the validators); `AccessRecords` takes a
     `check_grants` callable built on the face (`run_validators` lives in `tenant_roots`, above
