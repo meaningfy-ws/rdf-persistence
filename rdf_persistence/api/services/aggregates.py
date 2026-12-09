@@ -292,7 +292,9 @@ class Aggregates:
             replacement = self._replacement(found, cls, named, iri, triples)
             async with session.transaction() as t:  # the check and the write are one transaction
                 await t.replace_graph(iri, replacement, if_version)
-                if not t.is_stale(iri):  # a stale version is the commit's Conflict, first (#708)
+                if not t.probe.is_stale(
+                    iri
+                ):  # a stale version is the commit's Conflict, first (#708)
                     await require_references(t, tenant, references)
             return await session.get_graph(iri)
 
@@ -362,11 +364,9 @@ class Aggregates:
                     for i, step in enumerate(planned):
                         at(i)
                         done.append(await self._apply(session, t, step))
-                    # every write is collected: a target the batch removes does not count; a write
-                    # whose version is stale is left to the commit's Conflict (#932, #708)
-                    current = [
-                        (i, s.references) for i, s in enumerate(planned) if not t.is_stale(s.iri)
-                    ]
+                    # all collected: a stale write is left to the commit's Conflict (#932, #708)
+                    stale = t.probe.is_stale
+                    current = [(i, s.references) for i, s in enumerate(planned) if not stale(s.iri)]
                     await require_batch_references(t, tenant, current, at)
                     at(None)
                     committing = True

@@ -230,6 +230,26 @@ async def test_a_member_the_same_commit_removes_does_not_count(removal_first):
     "A reference collection holds typed references it does not own",
     "a member of the wrong class written by the same commit",
 )
+async def test_a_member_the_same_commit_replaces_with_another_class_is_refused():
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, dune(book_iri(1)))
+        version = await version_of(session, book_iri(1))
+        shelf_triples = toy_mapper().to_triples(a_shelf(has_part=[book_iri(1)]))
+        magazine = toy_mapper().to_triples(Magazine(id=book_iri(1), label="Weekly"))
+        with pytest.raises(InvalidBody, match=book_iri(1)):
+            async with session.transaction() as t:
+                await t.add_graph(shelf_iri(1), shelf_triples)
+                await t.replace_graph(book_iri(1), magazine, version)
+        assert await version_of(session, book_iri(1)) == version, "the book is stored still"
+        with pytest.raises(NotFound):
+            await session.get_graph(shelf_iri(1))
+
+
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A reference collection holds typed references it does not own",
+    "a member of the wrong class written by the same commit",
+)
 @pytest.mark.parametrize(
     ("child", "refused"),
     [

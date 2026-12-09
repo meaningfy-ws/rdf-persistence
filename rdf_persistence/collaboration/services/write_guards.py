@@ -388,14 +388,14 @@ class WriteGuards:
     ) -> CommitCheck:
         """The check of the members the commit may write after the collection, run once it is whole (#1034).
 
-        It asks again for ``later`` and for any member the commit removes after all: the roots the commit
-        writes are read as written, the rest in one read, and none when nothing is left to read.
+        It asks again for ``later`` and for each member the commit writes or removes after all, in one read.
         """
 
         async def at_commit(view: CommitView) -> None:
             collection = check.collection
             held = collection.has_part or []
-            asked = list(dict.fromkeys([*later, *(m for m in held if m in view.removed)]))
+            changed = (m for m in held if m in view.removed or m in view.collected)
+            asked = list(dict.fromkeys([*later, *changed]))
             left = await types_as_left(
                 asked,
                 view.collected,

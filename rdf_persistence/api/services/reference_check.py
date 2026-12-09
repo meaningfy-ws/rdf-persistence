@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterable, Sequence
 
 from rdf_persistence.api.services.document_scope import Reference
 from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView
 from rdf_persistence.persistence.services.transaction import Transaction
 
 
@@ -29,17 +30,22 @@ def first_of(unmet: Sequence[Reference]) -> Reference:
 
 
 async def unmet_references(
-    transaction: Transaction, tenant: str, references: Iterable[Reference]
+    transaction: Transaction,
+    tenant: str,
+    references: Iterable[Reference],
+    at: Callable[[Reference], None] = lambda reference: None,
 ) -> list[Reference]:
     """The ``references`` whose value is no aggregate of its slot's class that ``transaction`` leaves.
 
     ``tenant`` is the tenant's IRI. One read of the store for all the distinct values, none when
-    each is the tenant root or is written by ``transaction``.
+    each is the tenant root or is written by ``transaction``. A target accepted from the store is
+    also checked at the commit, once the cascade has expanded what it removes: one the cascade
+    removes refuses the commit with the same text, after ``at(reference)`` (the reference's write).
     """
     references = list(references)
     to_read = list(dict.fromkeys(r.value for r in references if not r.slot.tenant_root))
-    left = await transaction.types_as_left(to_read)
-    return [
+    left = await transaction.probe.types_as_left(to_read)
+    unmet = [
         r
         for r in references
         if (
@@ -48,6 +54,21 @@ async def unmet_references(
             else not r.slot.accepted & left.get(r.value, set())
         )
     ]
+    refused = set(unmet)
+    if kept := [r for r in references if r not in refused and not r.slot.tenant_root]:
+        transaction.probe.defer(_not_removed(kept, at))
+    return unmet
+
+
+def _not_removed(references: Sequence[Reference], at: Callable[[Reference], None]) -> CommitCheck:
+    """The check, run at the commit, that no accepted target is in what the commit removes."""
+
+    async def check(view: CommitView) -> None:
+        if gone := [r for r in references if r.value in view.removed]:
+            at(first := first_of(gone))
+            raise refusal(first)
+
+    return check
 
 
 async def require_references(
@@ -75,7 +96,11 @@ async def require_batch_references(
     Raises:
         InvalidBody: As ``require_references``.
     """
-    unmet = await unmet_references(transaction, tenant, (r for _, refs in writes for r in refs))
+    index_of: dict[Reference, int] = {}  # the first write that names each reference
+    for index, references in writes:
+        for reference in references:
+            index_of.setdefault(reference, index)
+    unmet = set(await unmet_references(transaction, tenant, index_of, lambda r: at(index_of[r])))
     for index, references in writes:
         if failing := [r for r in references if r in unmet]:
             at(index)

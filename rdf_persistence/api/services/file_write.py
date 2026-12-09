@@ -117,7 +117,7 @@ class FileWrite:
             kept = [t for t in kept if t[1] != v.FILE_KEY]
             async with session.transaction() as tx:  # check and write: one transaction (#932)
                 await tx.replace_graph(iri, [*triples, *kept], if_version)
-                if not tx.is_stale(iri):  # a stale version is the commit's Conflict, first (#708)
+                if not tx.probe.is_stale(iri):  # a stale one is the commit's Conflict (#708)
                     await require_references(tx, tenant, references)
             return await session.get_graph(iri), old - await session.named_file_keys(old)
 

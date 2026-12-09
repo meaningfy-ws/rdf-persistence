@@ -202,7 +202,7 @@ class CommitRefusals:
         found = await self._versions_found()
         if any(found.get(graph) == token for graph, token in self._ledger.wrote.items()):
             return  # all or nothing: the commit applied, and a later writer changed some graph
-        await self._cascade.refuse_gone_wholes(found)
+        await self._cascade.refuse_gone_wholes(found, self._ledger.required)
         await self._cascade.refuse_late_parts(self._ledger.removed_graphs())
         reasons = self._reasons(found)
         if not reasons and (refusal := await self._refused_by_store()) is not None:

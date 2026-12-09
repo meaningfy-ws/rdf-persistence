@@ -9,6 +9,7 @@ session's type sets. It is behaviour over collected state, not a LinkML model: P
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from pydantic import BaseModel
 from rdflib import RDF, URIRef
@@ -17,7 +18,12 @@ from rdf_persistence.core.domain.exceptions import Conflict, InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import CommitMarker
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView, Node
+from rdf_persistence.persistence.services.guard_port import (
+    CommitCheck,
+    CommitView,
+    GuardContext,
+    Node,
+)
 from rdf_persistence.persistence.services.ledger_guards import LedgerGuards
 from rdf_persistence.persistence.services.referrers import referrer_links
 from rdf_persistence.persistence.services.session_scope import (
@@ -170,9 +176,21 @@ class Ledger(LedgerGuards):
 
     async def run_deferred(self) -> None:
         """Run each deferred check on the transaction as the commit leaves it; the first refusal raises."""
-        view = CommitView(collected=self.collected, removed=self.removed)
+        view = CommitView(collected=MappingProxyType(self.collected), removed=self.removed)
         for check in self.deferred:
             await check(view)
+
+    def guard_context(self) -> GuardContext:
+        """What the write guards may use while this transaction collects a change (PD-5)."""
+        return GuardContext(
+            collected=MappingProxyType(self.collected),
+            rely_on=self.rely_on,
+            removed=self.removed,
+            read_cache=self.read_cache,
+            rely_on_absent=self.rely_on_absent,
+            defer=self.defer,
+            require_present=self.require_present,
+        )
 
     def rely_on(self, iri: str, version: str) -> None:
         """Make the commit fail, naming ``iri``, if its graph no longer has ``version`` (PD-5).

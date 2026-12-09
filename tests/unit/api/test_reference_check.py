@@ -10,14 +10,29 @@ from typing import Any
 
 import httpx
 import pytest
+from rdflib import RDF, URIRef
 
 from rdf_persistence.api.services.document_scope import Reference, ReferenceSlot
-from rdf_persistence.api.services.reference_check import require_references
+from rdf_persistence.api.services.reference_check import (
+    require_batch_references,
+    require_references,
+)
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.scene import Scene, ban_reading, problem_of
 from tests.toy import TENANT, book_iri, dune, toy_mapper
 from tests.toy_service import DUNE_BODY
+from tests.unit.persistence.dependent_helpers import (
+    A1,
+    AUDIT,
+    R1,
+    RESULT,
+    iri,
+    is_stored,
+    new_store,
+    opened,
+    result,
+)
 
 SPEC = "A reference in a write body names a stored aggregate of its class"
 
@@ -285,6 +300,74 @@ async def test_a_delete_between_the_check_and_the_commit_refuses_the_commit() ->
         assert len(sent) == updates + 1, "the commit is one request, with the guard in it"
         assert target in sent[-1], "the guard on the target is in the commit's update"
         assert not await second.heads([naming]), "nothing of the refused commit is stored"
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "a target removed by a concurrent commit")
+async def test_a_delete_of_the_whole_a_part_names_between_check_and_commit_is_a_conflict() -> None:
+    store = await new_store()
+    slot = ReferenceSlot(
+        key="of_audit", range_name="Audit", accepted=frozenset({str(AUDIT)}), tenant_root=False
+    )
+    async with opened(store) as first, opened(store) as second:
+        version = await first.add_graph(A1, [(URIRef(A1), RDF.type, AUDIT)])
+
+        async def other_deletes() -> None:
+            await second.remove(A1, version)
+
+        with pytest.raises(Conflict, match=A1):
+            async with first.transaction() as t:
+                await t.add_graph(R1, result(R1, A1))
+                await require_references(t, TENANT, [Reference("of_audit", A1, slot)])
+                store.before_update = other_deletes
+
+
+RESULT_SLOT = ReferenceSlot(
+    key="result", range_name="Result", accepted=frozenset({str(RESULT)}), tenant_root=False
+)
+
+
+async def remove_a_whole_then(session: Any, numbers: list[int]) -> tuple[str, list[str]]:
+    """Store the audit ``A1`` and its result ``R1``: the version of ``A1``, and the IRIs of the
+    audits numbered ``numbers`` for a commit that removes ``A1`` (its result goes with it) to add."""
+    version = await session.add_graph(A1, [(URIRef(A1), RDF.type, AUDIT)])
+    await session.add_graph(R1, result(R1, A1))
+    return version, [iri("audits", n) for n in numbers]
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "a transaction names an aggregate it removes")
+async def test_a_target_only_the_cascade_of_the_commit_removes_is_refused_at_the_commit() -> None:
+    store = await new_store()
+    async with opened(store) as session:
+        version, (naming,) = await remove_a_whole_then(session, [2])
+
+        with pytest.raises(InvalidBody, match="result"):
+            async with session.transaction() as t:
+                await t.remove(A1, version)
+                await t.add_graph(naming, [(URIRef(naming), RDF.type, AUDIT)])
+                await require_references(t, TENANT, [Reference("result", R1, RESULT_SLOT)])
+
+        assert await is_stored(session, A1), "nothing of the refused commit was applied"
+
+
+@pytest.mark.spec("rp-service-api", SPEC, "a transaction names an aggregate it removes")
+async def test_the_refusal_at_the_commit_names_the_write_of_the_batch_that_names_the_target() -> (
+    None
+):
+    store = await new_store()
+    seen: list[int | None] = []
+    async with opened(store) as session:
+        version, (first, second) = await remove_a_whole_then(session, [2, 3])
+
+        with pytest.raises(InvalidBody, match="result"):
+            async with session.transaction() as t:
+                await t.remove(A1, version)
+                await t.add_graph(first, [(URIRef(first), RDF.type, AUDIT)])
+                await t.add_graph(second, [(URIRef(second), RDF.type, AUDIT)])
+                writes = [(0, []), (1, [Reference("result", R1, RESULT_SLOT)])]
+                await require_batch_references(t, TENANT, writes, seen.append)
+                seen.append(None)
+
+        assert seen[-1] == 1, "the index of the write that names the target is the last one set"
 
 
 @pytest.mark.spec("rp-service-api", SPEC, "the check on every write route")
