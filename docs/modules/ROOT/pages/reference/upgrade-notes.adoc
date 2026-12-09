@@ -23,8 +23,9 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   (a class derived from it is fine), an aggregate the caller may not read, or, in a slot ranging
   over the tenant root, the tenant's access-record IRI (#932). The detail is the same for the
   first three, so it tells nothing of whether the aggregate exists. A target the same commit writes
-  counts, in any order; one it removes does not. Each write that carries references costs one
-  store query.
+  counts, in any order; one it removes does not. The document body of a file upload is checked
+  the same way. A target a concurrent commit deletes before the write commits makes it answer 409
+  `conflict`. Each write that carries references costs one store query.
 * A dependent part whose whole is missing answers 422 `invalid-body` naming the pointer slot, no
   longer 404 `not-found`. A client that treated that 404 as "the whole is gone" reads the 422
   instead, and the OpenAPI document lists the 422 on the create and replace routes of a dependent

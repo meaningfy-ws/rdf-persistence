@@ -60,7 +60,9 @@ aggregate template mints for its own tenant
 slot whose range is an aggregate class of the tenant databases is an aggregate IRI of the same tenant,
 stored as an aggregate of the slot's class or a derived one, or written by the same commit (in any
 order; one the commit removes does not count). One batched read serves all the distinct values of a
-body or a batch, inside the transaction. A slot ranging over the tenant root takes the tenant root's
+body or a batch, inside the transaction; the document body of a file upload is checked the same
+way, and a target a concurrent commit deletes before the write commits makes it answer 409
+(`Conflict`). A slot ranging over the tenant root takes the tenant root's
 IRI only (no read). A reference to an application aggregate is not checked
 (xref:howto/application-data.adoc#references[references])
 |Create, replace and the transaction routes (`Documents.parse`; `api/services/reference_check.py`;

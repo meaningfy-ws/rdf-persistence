@@ -1765,7 +1765,10 @@ it. The check SHALL run at the write, inside the transaction, as one batched rea
 reference values of the body. A target written by the same commit SHALL count as stored, in any
 order within the commit, and SHALL be checked the same way (class, tenant, nesting); a target the
 same commit removes SHALL NOT count. A slot whose range is the tenant root SHALL accept the tenant
-root's IRI only, never the tenant's access-record IRI. A value that names no stored aggregate, one
+root's IRI only, never the tenant's access-record IRI. The upload routes of a file aggregate SHALL
+check its document body the same way. A target read from the store SHALL still be present when the
+commit lands: a target removed by a concurrent commit between the check and the commit SHALL make
+the commit answer 409 `conflict`, and nothing SHALL be stored. A value that names no stored aggregate, one
 of another class and one the caller may not read SHALL answer the same 422 with the same `detail`
 text, so that the answer reveals no existence.
 
@@ -1808,9 +1811,14 @@ text, so that the answer reveals no existence.
 - **WHEN** one transaction deletes that author and creates a book whose `written_by` names it
 - **THEN** the answer is 422 `invalid-body` naming `written_by`, and nothing is written
 
+#### Scenario: a target removed by a concurrent commit
+- **GIVEN** a stored author
+- **WHEN** a client's write names that author and another commit deletes the author after the check and before the write commits
+- **THEN** the write answers 409 `conflict` and nothing of it is stored
+
 #### Scenario: the check on every write route
 - **GIVEN** a reference to no stored aggregate
-- **WHEN** it is sent on a create, on a replace and in a transaction operation
+- **WHEN** it is sent on a create, on a replace, in a transaction operation and in the document body of a file upload
 - **THEN** each answers 422 `invalid-body` naming the slot, and nothing is stored
 
 ### Requirement: Concurrent requests never fail on the JSON-LD processor
