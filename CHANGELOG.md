@@ -33,6 +33,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves
   every page, without names, and logs one warning per page; add the method to show names.
 
+### Fixed
+- The store collaboration and referenced-removal integration tests run again: their fixtures
+  added a tenant `reviewer` role that the toy roles file now defines itself, so loading the roles
+  failed. The fixtures' role is now `annotator`, with the same actions (#1038).
+
 ## [0.41.0] - 2026-12-09
 
 ### Added

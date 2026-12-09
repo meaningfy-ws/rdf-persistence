@@ -74,10 +74,13 @@ async def database(store) -> AsyncIterator[str]:
 
 @pytest.fixture(scope="module")
 def rules(tmp_path_factory: pytest.TempPathFactory) -> AccessRules:
-    """The toy roles and a ``reviewer`` that reads and annotates."""
+    """The toy roles and an ``annotator`` that reads and annotates, with no assignment.
+
+    The toy's own ``reviewer`` is bound to an assignee and only annotates.
+    """
     path = tmp_path_factory.mktemp("roles") / "roles.yaml"
     path.write_text(
-        ROLES.read_text() + "- {role: reviewer, level: tenant, actions: [read, annotate]}\n"
+        ROLES.read_text() + "- {role: annotator, level: tenant, actions: [read, annotate]}\n"
     )
     return AccessRules(load_role_definitions(path))
 
@@ -542,7 +545,7 @@ async def test_the_collections_of_a_book_among_fifty_rule_shelves(session, colla
 
 def as_reviewer(collaboration, who: str = BOB):
     return collaboration(
-        caller(principal=who), held(role("reader", who=who), role("reviewer", who=who))
+        caller(principal=who), held(role("reader", who=who), role("annotator", who=who))
     )
 
 
@@ -584,7 +587,7 @@ async def test_a_comment_leaves_its_target_untouched(session, collaboration):  #
 async def test_a_comment_for_librarians_is_not_in_a_readers_thread(session, collaboration):  # TC-52
     await put_book(session, B1)
     c = await as_reviewer(collaboration, ADA).comment(B1, "for librarians", audience=["librarian"])
-    librarian = collaboration(caller(principal=ADA), held(role("librarian"), role("reviewer")))
+    librarian = collaboration(caller(principal=ADA), held(role("librarian"), role("annotator")))
     assert await as_reviewer(collaboration).thread(B1) == [], "bob, a reader, sees nothing"
     assert [x.id for x in await librarian.thread(B1)] == [c], "ada, a librarian, sees it"
 
