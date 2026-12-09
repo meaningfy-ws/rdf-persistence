@@ -995,7 +995,11 @@ def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
     )
 
 
-@pytest.mark.spec("rp-metamodel", "a limit that is not a positive integer")
+@pytest.mark.spec(
+    "rp-metamodel",
+    "The metamodel declares the file-class tags",
+    "a limit that is not a positive integer",
+)
 @pytest.mark.parametrize(
     ("value", "refused"),
     [("65536", False), ("1", False), ("0", True), ("-1", True), ("64k", True)],

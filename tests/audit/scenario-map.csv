@@ -873,7 +873,7 @@ tests/generator/unit/test_extension_register.py::test_every_extension_module_has
 tests/generator/unit/test_extension_register.py::test_every_extension_row_names_an_existing_module,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_extension_register.py::test_every_template_folder_in_the_register_exists,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_extension_register.py::test_the_register_is_parsed,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_file_class_checks.py::test_rp_max_file_bytes_is_only_for_a_class_that_is_or_derives_from_stored_file,requirement,rp-metamodel,a file tag on a class that keeps no file,,high,marker
+tests/generator/unit/test_file_class_checks.py::test_rp_max_file_bytes_is_only_for_a_class_that_is_or_derives_from_stored_file,scenario,rp-metamodel,The metamodel declares the file-class tags,a file tag on a class that keeps no file,high,marker
 tests/generator/unit/test_freshness.py::test_a_change_to_the_service_schema_makes_a_typescript_target_stale,scenario,rp-generation,TypeScript targets get the service's types,the service schema changes,high,marker
 tests/generator/unit/test_freshness.py::test_a_changed_linkml_version_is_stale,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_freshness.py::test_a_consumer_generated_before_the_template_line_changed_is_stale_and_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",a consumer's generated code before it regenerates,high,marker
@@ -1086,7 +1086,7 @@ tests/generator/unit/test_hard_check.py::test_the_toolkits_seven_targets_pass_th
 tests/generator/unit/test_hard_check.py::test_the_toy_library_passes,requirement,rp-generation,"Generation fails on missing IRIs, labels or definitions",,high,marker
 tests/generator/unit/test_hard_check.py::test_the_toy_with_migrations_and_a_quoted_version_passes,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
 tests/generator/unit/test_hard_check.py::test_the_value_of_rp_dependent_on_is_a_snake_case_slot_name,requirement,rp-generation,A dependent class points at its whole with a single slot,,medium,marker
-tests/generator/unit/test_hard_check.py::test_the_value_of_rp_max_file_bytes_is_a_positive_integer,requirement,rp-metamodel,a limit that is not a positive integer,,high,marker
+tests/generator/unit/test_hard_check.py::test_the_value_of_rp_max_file_bytes_is_a_positive_integer,scenario,rp-metamodel,The metamodel declares the file-class tags,a limit that is not a positive integer,high,marker
 tests/generator/unit/test_hard_check.py::test_two_classes_with_one_explicit_type_are_refused_naming_both,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
 tests/generator/unit/test_hard_check.py::test_two_slots_on_one_iri_are_named_with_their_modules_and_the_iri_and_nothing_is_written,scenario,rp-generation,Two slots do not share one IRI,an application slot on the toolkit's membership predicate,high,marker
 tests/generator/unit/test_library_interface.py::test_a_module_the_interface_names_must_exist,scenario,rp-package-boundaries,The generator imports the library only across its interface,a renamed library module,high,marker
@@ -2806,7 +2806,7 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_memb
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
-tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,requirement,rp-service-api,an equal consumer route,,high,marker
+tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,scenario,rp-service-api,The toolkit finds its own routes by identity,an equal consumer route,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,medium,marker
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker

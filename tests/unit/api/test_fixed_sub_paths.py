@@ -70,7 +70,9 @@ async def test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggreg
     assert member.status_code == httpx.codes.OK, "the toolkit's member route still reads the book"
 
 
-@pytest.mark.spec("rp-service-api", "an equal consumer route")
+@pytest.mark.spec(
+    "rp-service-api", "The toolkit finds its own routes by identity", "an equal consumer route"
+)
 def test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first() -> None:
     first = Route(MEMBER, own, methods=["GET"])
     last = Route("/libraries/{t}/other", own, methods=["GET"])

@@ -11,7 +11,11 @@ RULE = f"[{BoundaryRule.FILE_CLASS.value}]"
 TAG = "      rp_max_file_bytes: 1024\n"
 
 
-@pytest.mark.spec("rp-metamodel", "a file tag on a class that keeps no file")
+@pytest.mark.spec(
+    "rp-metamodel",
+    "The metamodel declares the file-class tags",
+    "a file tag on a class that keeps no file",
+)
 @pytest.mark.parametrize(
     ("module", "path", "element", "refused"),
     [
