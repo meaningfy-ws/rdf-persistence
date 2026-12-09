@@ -400,6 +400,22 @@ All answered by the owner, 2026-12-08.
   through `refuse_shadowed`. Revise those two and the four small gaps, then re-score; stage 1
   starts only at 9/10 or above.
 
+## Delivery decisions
+
+Kept here, not in `design.md`, which is at its byte budget.
+
+- **Stage 1, 2026-12-09.** `boundary.py` grew +2 in task 1.1 (the import of `file_class_problems`
+  as well as the call), not +1: its ceiling is 389, not 388.
+- **Stage 1, 2026-12-09.** `route_assembly.py` is in `CEILINGS` (303, `collaboration-for-clients`
+  D-2), not "not in `CEILINGS`" as D-13 says; task 1.6 kept it at 303, and task 1.4's move still
+  makes the room D-13 counts on.
+- **Stage 1, 2026-12-09.** Builders work in their own worktrees without Serena (a worktree is its
+  own Serena project, and only the lead's is activated); they read and edit with Read, Edit and
+  ast-grep.
+- **Stage 1, 2026-12-09.** Task 1.2's golden refresh also took `Assignable` into
+  `served_typescript/rp_service.ts`, which develop's golden still lacked
+  (`78e0096fc`, the assignable page).
+
 ## Roadmap
 
 stage 1: 1.1 · 1.2 · (1.3 ∥ 1.6) · 1.4 · 1.5 · 1.7 · 1.8 —
