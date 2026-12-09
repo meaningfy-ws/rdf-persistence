@@ -40,8 +40,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/migrations/services/migrations.py": 543,
-    "rdf_persistence/persistence/services/transaction.py": 322,  # was 297, develop 299; +23 model-extension stage 1: collected_triples, removes, _require_open_of (D-14, D-17)
-    "rdf_persistence/persistence/services/session.py": 681,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
+    "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,

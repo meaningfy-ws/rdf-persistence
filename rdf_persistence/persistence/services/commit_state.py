@@ -1,7 +1,8 @@
 """What one transaction has collected, and the bookkeeping over it (split-the-session D-1).
 
-A ``Ledger`` holds the changes, guards and operations of one transaction and the claims, reliances
-and allowances its write guards make; ``refuse_foreign`` checks a root's classes against the
+A ``Ledger`` holds the changes, guards and operations of one transaction and the claims and
+reliances its write guards make (its require and allow methods are ``LedgerGuards``'s, in
+``ledger_guards``); ``refuse_foreign`` checks a root's classes against the
 session's type sets. It is behaviour over collected state, not a LinkML model: P-0007 covers data.
 """
 
@@ -13,21 +14,11 @@ from pydantic import BaseModel
 from rdflib import RDF, URIRef
 
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidIri
-from rdf_persistence.core.domain.generated.rp_core import CommitMarker, RegistryKind
-from rdf_persistence.core.domain.sparql import (
-    SparqlTerm,
-    Triple,
-    count,
-    fragment,
-    fragment_terms,
-    match_patterns,
-    term,
-    term_list,
-)
+from rdf_persistence.core.domain.generated.rp_core import CommitMarker
+from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import Node
-from rdf_persistence.persistence.services.listing import condition_patterns
+from rdf_persistence.persistence.services.ledger_guards import LedgerGuards
 from rdf_persistence.persistence.services.referrers import referrer_links
 from rdf_persistence.persistence.services.session_scope import (
     CommitRules,
@@ -36,15 +27,8 @@ from rdf_persistence.persistence.services.session_scope import (
 )
 from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
-from rdf_persistence.persistence.services.write_request import (
-    MATCH_GUARD,
-    NO_HOLDER,
-    PRESENT,
-    at_version,
-    changed_text,
-)
+from rdf_persistence.persistence.services.write_request import at_version, changed_text
 from rdf_persistence.provenance.services.provenance import Change, Served
-from rdf_persistence.schema.services import vocabulary as v
 
 
 def refuse_foreign(rules: CommitRules, iri: str, triples: Iterable[Triple]) -> list[Triple]:
@@ -62,7 +46,7 @@ def refuse_foreign(rules: CommitRules, iri: str, triples: Iterable[Triple]) -> l
 
 
 @dataclass
-class Ledger:
+class Ledger(LedgerGuards):
     """The state one transaction collects, and the methods that keep and read it.
 
     ``scope`` and ``rules`` are the session's; ``served`` is the command the commit serves, if
@@ -174,33 +158,6 @@ class Ledger:
         """The roots this transaction removes, as of now: the readers' and the commit's one view."""
         return frozenset(self.removed_graphs().values())
 
-    def require_open(self) -> None:
-        if self.ended:
-            raise RuntimeError("the transaction has ended; a change now would be dropped")
-
-    def rely_on_absent(self, class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
-        """Make the commit fail, naming no root, if a graph this transaction does not write holds a
-        root of ``class_iri`` stating every ``(predicate, object)`` of ``statements`` (PD-12)."""
-        self.require_open()
-        self.absences.append((class_iri, tuple(statements)))
-
-    def absence_guards(self) -> list[SparqlTerm]:
-        """One guard per ``rely_on_absent``, each with its own index in its variables, none of
-        them matching a graph of ``roots`` (adds, replaces and removes)."""
-        written = term_list(sorted(self.roots))
-        return [
-            fragment_terms(
-                NO_HOLDER,
-                v.registry_terms(self.scope.registry),
-                n=count(n),
-                cls=term(URIRef(class_iri)),
-                statements=match_patterns(f"holder{n}", statements),
-                aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-                written=written,
-            )
-            for n, (class_iri, statements) in enumerate(self.absences)
-        ]
-
     def rely_on(self, iri: str, version: str) -> None:
         """Make the commit fail, naming ``iri``, if its graph no longer has ``version`` (PD-5).
 
@@ -233,52 +190,6 @@ class Ledger:
     @property
     def marker_iri(self) -> URIRef:
         return URIRef(self.marker.id)
-
-    def require_present(self, iri: str) -> None:
-        """Guard the commit on the aggregate ``iri`` still having a version when the request is
-        applied; a commit refused for it names ``iri`` (PD-15). It collects no change.
-
-        Do not use it on a graph the same transaction removes: the guards are checked when the
-        request starts, before any of its operations, so the guard holds and tells nothing."""
-        self.require_open()
-        graph = self.scope.graph(iri)
-        number = count(len(self.guards))
-        self.guards.append(
-            fragment(PRESENT, graph=term(graph), p_version=term(v.VERSION), n=number)
-        )
-        self.required[graph] = str(iri)
-
-    def allow_state(self, iri: str, state_iri: str) -> None:
-        """Let this transaction set the state of the aggregate ``iri`` to ``state_iri``: the one
-        thing a plain write may not do, which only a transition does (PD-15, PD-19). It collects
-        no change."""
-        self.require_open()
-        self.allowed[str(iri)] = str(state_iri)
-
-    def allow_assignees(self, iri: str, principals: Iterable[str]) -> None:
-        """Let this transaction leave exactly the set ``principals`` as the assignees of the
-        aggregate ``iri`` (empty included): the one thing a plain write may not do, which only an
-        assignment or a clearing transition does (workflow-assignees D-2). It collects no change."""
-        self.require_open()
-        self.allowed_assignees[str(iri)] = frozenset(str(p) for p in principals)
-
-    def require_match(self, iri: str, class_iri: str, conditions: Sequence[Condition]) -> None:
-        """Guard the commit on ``iri`` being of exactly ``class_iri`` and holding every condition
-        when the request is applied (the test of ``Session.matches``). It collects no change and
-        names no one if it fails (PD-15)."""
-        self.require_open()
-        number = count(len(self.guards))
-        patterns = condition_patterns(f"root{number}", conditions)
-        self.guards.append(
-            fragment(
-                MATCH_GUARD,
-                graph=term(self.scope.graph(iri)),
-                type=term(URIRef(class_iri)),
-                patterns=patterns,
-                iri=term(URIRef(iri)),
-                n=number,
-            )
-        )
 
     def placed_activity(self) -> str:
         """The IRI this commit's activity has under the IRI policy: computed on first use, kept for

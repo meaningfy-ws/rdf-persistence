@@ -202,11 +202,7 @@ TRANSACTION_FACE = {
         "method",
         (
             SELF,
-            ("scope", P, REQ),
-            ("rules", P, REQ),
-            ("reads", P, REQ),
-            ("loaded", P, REQ),
-            ("log", P, REQ),
+            ("parts", P, REQ),
             ("session", P, REQ),
             ("served", P, "None"),
             ("readable", P, "None"),

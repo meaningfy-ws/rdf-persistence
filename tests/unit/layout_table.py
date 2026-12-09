@@ -138,6 +138,8 @@ LAYOUT: tuple[Move, ...] = (
             "outbox",
             "loaded_graphs",
             "commit_state",
+            "ledger_guards",
+            "session_parts",
             "commit_refusals",
             "commit_request",
             "transaction",

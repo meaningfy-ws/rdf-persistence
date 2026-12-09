@@ -475,9 +475,11 @@ SERVICES = "rdf_persistence.persistence.services"
 SESSION_PARTS_ORDER = [
     f"{SERVICES}.session",
     f"{SERVICES}.transaction",
+    f"{SERVICES}.session_parts",
     f"{SERVICES}.commit_request",
     f"{SERVICES}.commit_refusals",
     f"{SERVICES}.commit_state",
+    f"{SERVICES}.ledger_guards",
     f"{SERVICES}.loaded_graphs",
     f"{SERVICES}.aggregate_reads | {SERVICES}.outbox",
     f"{SERVICES}.find_filters",
