@@ -198,6 +198,7 @@ tests/feature/test_file_routes.py::test_a_file_over_the_limit_is_refused,scenari
 tests/feature/test_file_routes.py::test_a_file_route_on_an_aggregate_of_another_class,scenario,rp-service-api,The router serves a file's content,a file route on an aggregate of another class,high,marker
 tests/feature/test_file_routes.py::test_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
 tests/feature/test_file_routes.py::test_the_client_may_not_set_the_digest,scenario,rp-service-api,The router serves a file's content,the client may not set the digest,high,marker
+tests/feature/test_file_routes.py::test_the_title_of_a_scan_is_changed,scenario,rp-service-api,A file's document is changed without its bytes,the title of a scan is changed,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_consumer_registers_two_refusal_classes_that_bring_a_definition_named_status,scenario,rp-service-api,A consumer rule refuses a write with its own problem,two registered classes share an equal definition,high,marker; part
 tests/feature/test_floor_behaviour_fixes.py::test_a_refusal_class_takes_a_name_fastapi_already_uses,scenario,rp-service-api,A consumer rule refuses a write with its own problem,a name FastAPI uses,high,marker
 tests/feature/test_floor_behaviour_fixes.py::test_a_root_added_in_the_commit_that_removes_the_author_it_links_to,scenario,rp-reverse-references,A class may refuse deletion while referenced,an untyped root added in the same commit,high,marker; part
@@ -2558,9 +2559,11 @@ tests/unit/api/test_declined_file_classes.py::test_a_class_declined_with_the_fil
 tests/unit/api/test_declined_file_classes.py::test_a_consumer_file_route_on_a_class_not_declined_stops_the_start_naming_both_keywords,scenario,rp-service-api,A consumer may decline the file routes of named classes,the consumer serves the declined class,high,marker
 tests/unit/api/test_declined_file_classes.py::test_a_consumer_route_on_a_declined_class_serves_and_the_service_starts,scenario,rp-service-api,A consumer may decline the file routes of named classes,the consumer serves the declined class,high,marker
 tests/unit/api/test_declined_file_classes.py::test_a_consumer_route_on_another_file_class_than_the_declined_one_stops_the_start,scenario,rp-service-api,A consumer may decline the file routes of named classes,the consumer serves the declined class,high,marker
-tests/unit/api/test_declined_file_classes.py::test_a_declined_class_has_no_file_route_and_no_operation_and_the_other_has_all_four,scenario,rp-service-api,A consumer may decline the file routes of named classes,"one class declined, the others served",high,marker
+tests/unit/api/test_declined_file_classes.py::test_a_declined_class_has_no_file_route_and_no_operation_and_the_other_has_all_five,scenario,rp-service-api,A consumer may decline the file routes of named classes,"one class declined, the others served",high,marker
 tests/unit/api/test_declined_file_classes.py::test_a_name_that_is_no_file_class_stops_the_service_naming_it,scenario,rp-service-api,A consumer may decline the file routes of named classes,a name that is no file class,high,marker
 tests/unit/api/test_declined_file_classes.py::test_reading_a_declined_class_still_answers,scenario,rp-service-api,A consumer may decline the file routes of named classes,"one class declined, the others served",high,marker
+tests/unit/api/test_declined_file_classes.py::test_tc_1_5i_a_declined_class_has_no_document_change_and_the_other_class_has_one,scenario,rp-service-api,A file's document is changed without its bytes,a declined class has no document change,high,marker
+tests/unit/api/test_declined_file_classes.py::test_tc_1_5j_a_consumer_put_on_a_declined_member_is_served,scenario,rp-service-api,A consumer may decline the file routes of named classes,the consumer serves the declined class,high,marker
 tests/unit/api/test_declined_routes.py::test_a_consumers_assignees_route_without_the_decline_stops_the_start,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_assignees_family_leaves_the_path_to_the_consumers_own_route,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
 tests/unit/api/test_declined_routes.py::test_a_declined_family_has_no_route_and_no_operation,requirement,rp-service-api,A consumer may decline a family of toolkit routes,,high,marker
@@ -2758,6 +2761,15 @@ tests/unit/api/test_events_route.py::test_an_id_that_cannot_anchor_a_resume_send
 tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/api/test_file_document_change.py::test_a_reader_may_not_change_a_document,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5a_the_title_changes_and_the_bytes_and_service_values_stay,scenario,rp-service-api,A file's document is changed without its bytes,the title of a scan is changed,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5b_a_stale_version_is_409_and_none_is_428,scenario,rp-service-api,A file's document is changed without its bytes,a stale document change,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5c_a_document_naming_the_digest_is_refused_by_name,scenario,rp-service-api,A file's document is changed without its bytes,the digest may not be replaced,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5d_a_body_that_is_not_json_is_415,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5e_an_aggregate_of_another_class_is_404_and_unchanged,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5f_an_aggregate_validator_refusal_is_422_and_changes_nothing,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5h_the_loaded_graph_of_the_aggregate_stays_registered,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_document_change.py::test_tc_1_5k_scans_have_a_document_change_and_a_content_replace_and_books_the_generic_replace,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3e_a_declared_length_over_the_class_limit_is_refused_unread,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
@@ -2783,6 +2795,7 @@ tests/unit/api/test_file_upload.py::test_a_file_part_without_a_type_or_name_is_a
 tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker

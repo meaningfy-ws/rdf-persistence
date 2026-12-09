@@ -459,6 +459,30 @@ class ServiceKit:
             guard=guard,
         )
 
+    async def change_document(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        if_version: str,
+        *,
+        represented_as: str = JSON,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``."""
+        return await self._files.change_document(
+            tenant,
+            principal,
+            cls,
+            iri,
+            document,
+            if_version,
+            represented_as=represented_as,
+            guard=guard,
+        )
+
     async def content(
         self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
     ) -> tuple[bytes, str, str | None, str]:

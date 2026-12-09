@@ -1,7 +1,8 @@
-"""The file routes of a class with the ``StoredFile`` mixin: upload, content, replace and delete (split-the-api-kit D-7, D-9).
+"""The file routes of a class with the ``StoredFile`` mixin: upload, content, replace, document change and delete (split-the-api-kit D-7, D-9; file-routes-per-class D-4).
 
 ``POST …/{rp_path}`` takes a ``multipart/form-data`` body, a ``file`` part and a ``document`` part;
-``GET …/{aggregate_id}/content`` answers the stored bytes, ``PUT`` the same body replaces them, and
+``GET …/{aggregate_id}/content`` answers the stored bytes, ``PUT`` the same body replaces them,
+``PUT …/{aggregate_id}`` takes the document alone as JSON and keeps the bytes, and
 ``DELETE …/{aggregate_id}`` removes the aggregate with the blobs only it names. A file class is
 written by the service, so the generic create, replace and delete are not mounted for it: these take
 their place. The member routes check the route's class first, through the ``DocumentApi`` they are
@@ -35,7 +36,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
 )
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body
 from rdf_persistence.api.services.multipart_upload import MULTIPART
-from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE
+from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
 from rdf_persistence.schema.services.schema_structure import is_stored_file
 
 if TYPE_CHECKING:
@@ -128,12 +129,10 @@ class FileApi:
         """Replace the file and the document of the aggregate ``checked`` names, if ``If-Match`` is current; answers the document, 200.
 
         Raises:
-            NotFound: Nothing of the route's class is stored at the IRI.
+            NotFound: Nothing of the route's class is stored at the IRI (after the body is read).
         """
         access, iri = checked.caller_access, checked.checked_target
         media_type = accepted_media_type(request.headers.get(ACCEPT))
-        async with self._kit.collaboration(checked) as collaboration:
-            await self._documents._require_stored(collaboration.session, iri)
         expected = await matched_version(
             request.headers.get(IF_MATCH), self._documents._version_of(caller, access, iri)
         )
@@ -148,6 +147,34 @@ class FileApi:
             represented_as=media_type,
             replacing=iri,
             if_version=expected,
+            guard=self._kit.guard(caller, access),
+        )
+        return await self._documents._response(read, iri, media_type)
+
+    async def change(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """Change the document of the aggregate ``checked`` names, keeping its bytes, if ``If-Match`` is current; answers the document, 200.
+
+        Raises:
+            UnsupportedMediaType: The body is not ``application/json``.
+            PayloadTooLarge: The body is over ``max_body_bytes``.
+            NotFound: Nothing of the route's class is stored at the IRI (after the body is read).
+        """
+        access, iri = checked.caller_access, checked.checked_target
+        media_type = accepted_media_type(request.headers.get(ACCEPT))
+        request_media_type(request.headers.get(CONTENT_TYPE), (JSON,))
+        expected = await matched_version(
+            request.headers.get(IF_MATCH), self._documents._version_of(caller, access, iri)
+        )
+        read = await self._kit.change_document(
+            access.tenant,
+            caller.principal,
+            self._cls,
+            iri,
+            await limited_body(request, self._kit.max_body_bytes),
+            expected,
+            represented_as=media_type,
             guard=self._kit.guard(caller, access),
         )
         return await self._documents._response(read, iri, media_type)
@@ -191,7 +218,7 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     stored_file: str | None,
     declined: bool = False,
 ) -> list[tuple[str, str]]:
-    """The upload, content, replace and delete routes of a class with the ``StoredFile`` mixin (D-7).
+    """The upload, content, replace, document change and delete routes of a class with the ``StoredFile`` mixin (D-7).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates. Nothing is
     mounted for another class, or when ``declined``: the consumer declined the ``FAMILY`` or this
@@ -226,6 +253,11 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     ) -> Response:
         return await files.replace(request, caller, checked)
 
+    async def change(
+        request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_modify
+    ) -> Response:
+        return await files.change(request, caller, checked)
+
     async def remove(
         request: Request, caller: VerifiedCaller = as_caller, checked: Authorised = may_delete
     ) -> Response:
@@ -234,10 +266,12 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     docs.upload().add_to(router, collection, HTTPMethod.POST, upload)
     docs.content().add_to(router, f"{member}/content", HTTPMethod.GET, content)
     docs.replace().add_to(router, f"{member}/content", HTTPMethod.PUT, replace)
+    docs.change().add_to(router, member, HTTPMethod.PUT, change)
     docs.remove().add_to(router, member, HTTPMethod.DELETE, remove)
     return [
         (HTTPMethod.POST.value, collection),
         (HTTPMethod.GET.value, f"{member}/content"),
         (HTTPMethod.PUT.value, f"{member}/content"),
+        (HTTPMethod.PUT.value, member),
         (HTTPMethod.DELETE.value, member),
     ]

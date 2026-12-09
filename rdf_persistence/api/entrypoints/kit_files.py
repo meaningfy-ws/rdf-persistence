@@ -85,6 +85,42 @@ class KitFiles:
             guard=guard,
         )
 
+    async def change_document(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        if_version: str,
+        *,
+        represented_as: str = JSON,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """Replace the document of the file aggregate ``iri`` at ``if_version`` with the JSON ``document``, keeping its bytes and the values the service set (``file_name``, ``media_type``, ``byte_size``, ``sha256``, ``uploaded``, ``uploaded_by``, ``file_key``) and its loaded graphs.
+
+        The aggregate is read, checked as a ``cls`` and written in one session checked for ``guard``
+        (``None``: system reach); the aggregate validators run, no file validator does. The caller
+        bounds the body (``limited_body``). Answers what was stored.
+
+        Raises:
+            InvalidBody: The document is not valid JSON of the class, names a slot the service sets,
+                or the aggregate is not valid.
+            NotFound: ``iri`` is not an aggregate of ``cls``.
+            Conflict: ``iri`` is not at ``if_version``; nothing changed.
+        """
+        # no bytes are read or stored, so no file limit applies: 0 is never compared
+        return await self._uploads(0).change_document(
+            tenant,
+            Principal(id=principal),
+            cls,
+            iri,
+            document,
+            if_version,
+            represented_as=represented_as,
+            guard=guard,
+        )
+
     async def content(
         self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
     ) -> tuple[bytes, str, str | None, str]:

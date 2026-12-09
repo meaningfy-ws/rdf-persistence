@@ -122,7 +122,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.4f | `GET …/scans/{id}` with `Scan` declined | 200 (read stays) |
 
   Spec: `rp-service-api` "A consumer may decline the file routes of named classes".
-- [ ] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
+- [x] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
   owner amended it, Q-2), after 1.4 (it shares `file_routes.py`, `route_assembly.py`). Tier unit
   and feature. Files: first (D-13, behaviour-neutral, today's tests green after it)
   `api/services/file_upload.py`'s write session (`_triples`, `_write`, `_stored_class`,
@@ -420,6 +420,11 @@ Kept here, not in `design.md`, which is at its byte budget.
   repository keeps its feature files flat. `route_assembly.py` fell to 271 lines and left `CEILINGS`;
   `declined_file_classes` follows `declined_routes` in both signatures; `python-api.adoc` was
   regenerated (`make docs-reference`) for the new `install_service` docstring.
+- **Stage 1, 2026-12-09.** Task 1.5's one-session bytes replace puts the new blob before the session
+  that checks the class and writes: a replace refused there (404, 422) deletes the blob through the
+  failure path that already undoes a refused write, so nothing stays changed; an upload keeps its
+  order (parse, put, write). The lead chose it over a put inside the open session (a callback), as
+  D-11 accepts "404 after the body is read". `kit.py`'s ceiling is 658 (+24, the delegate).
 
 ## Roadmap
 

@@ -15,10 +15,11 @@ CATALOGUE_MEMBER = f"{CATALOGUE}/{{aggregate_id}}"
 
 
 def file_operations(toy: ToyService, collection: str) -> set[tuple[str, str]]:
-    """``(method, path)`` of the upload, content read, content replace and delete operations of the document."""
+    """``(method, path)`` of the upload, content read, content replace, document change and delete operations of the document."""
     member = f"{collection}/{{aggregate_id}}"
     wanted = {
         ("post", collection),
+        ("put", member),
         ("get", f"{member}/content"),
         ("put", f"{member}/content"),
         ("delete", member),
@@ -28,10 +29,11 @@ def file_operations(toy: ToyService, collection: str) -> set[tuple[str, str]]:
 
 
 def toolkit_routes(toy: ToyService, collection: str) -> set[tuple[str, str]]:
-    """``(method, path)`` of the upload, content read, content replace and delete routes the app mounts."""
+    """``(method, path)`` of the upload, content read, content replace, document change and delete routes the app mounts."""
     member = f"{collection}/{{aggregate_id}}"
     wanted = {
         ("POST", collection),
+        ("PUT", member),
         ("GET", f"{member}/content"),
         ("PUT", f"{member}/content"),
         ("DELETE", member),
@@ -50,12 +52,25 @@ async def start(app: FastAPI) -> None:
 
 
 @pytest.mark.spec("rp-service-api", REQUIREMENT, "one class declined, the others served")
-def test_a_declined_class_has_no_file_route_and_no_operation_and_the_other_has_all_four() -> None:
+def test_a_declined_class_has_no_file_route_and_no_operation_and_the_other_has_all_five() -> None:
     toy = ToyService(declined_file_classes={"Scan"})
     assert toolkit_routes(toy, SCANS) == set(), "no route of the declined class"
     assert file_operations(toy, SCANS) == set(), "no operation of the declined class"
-    assert len(toolkit_routes(toy, CATALOGUE)) == 4, "the other file class keeps its routes"
-    assert len(file_operations(toy, CATALOGUE)) == 4, "and its operations"
+    assert len(toolkit_routes(toy, CATALOGUE)) == 5, "the other file class keeps its routes"
+    assert len(file_operations(toy, CATALOGUE)) == 5, "and its operations"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A file's document is changed without its bytes",
+    "a declined class has no document change",
+)
+def test_tc_1_5i_a_declined_class_has_no_document_change_and_the_other_class_has_one() -> None:
+    toy = ToyService(declined_file_classes={"Scan"})
+    assert ("PUT", SCAN_MEMBER) not in toolkit_routes(toy, SCANS), "no route on a member of scans"
+    assert ("put", SCAN_MEMBER) not in file_operations(toy, SCANS), "no operation on scans"
+    assert ("PUT", CATALOGUE_MEMBER) in toolkit_routes(toy, CATALOGUE), "catalogue-files has it"
+    assert ("put", CATALOGUE_MEMBER) in file_operations(toy, CATALOGUE), "and its operation"
 
 
 @pytest.mark.spec("rp-service-api", REQUIREMENT, "a name that is no file class")
@@ -97,7 +112,17 @@ CLASHES = [
     pytest.param("GET", "/libraries/{t}/scans/{x}/content", f"{SCAN_MEMBER}/content", id="content"),
     pytest.param("PUT", "/libraries/{t}/scans/{x}/content", f"{SCAN_MEMBER}/content", id="replace"),
     pytest.param("DELETE", "/libraries/{t}/scans/{x}", SCAN_MEMBER, id="delete"),
+    pytest.param("PUT", "/libraries/{t}/scans/{x}", SCAN_MEMBER, id="document-change"),
 ]
+
+
+@pytest.mark.spec("rp-service-api", REQUIREMENT, "the consumer serves the declined class")
+async def test_tc_1_5j_a_consumer_put_on_a_declined_member_is_served() -> None:
+    toy = ToyService(declined_file_classes={"Scan"})
+    toy.app.add_api_route("/libraries/{t}/scans/{x}", own, methods=["PUT"])
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        answer = await http.put("/libraries/t1/scans/s1")
+    assert answer.json() == {"mine": True}, "the consumer's route answers"
 
 
 @pytest.mark.spec("rp-service-api", REQUIREMENT, "the consumer serves the declined class")

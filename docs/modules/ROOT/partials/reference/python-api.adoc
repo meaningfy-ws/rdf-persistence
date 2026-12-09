@@ -1137,6 +1137,8 @@ restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> Tenant
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
 upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes, *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
+# Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``.
+change_document(tenant: str, principal: str, cls: ClassDefinition, iri: str, document: bytes, if_version: str, *, represented_as: str = 'application/json', guard: ScopeGuard | None) -> tuple[Graph, URIRef, str]
 # The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
 content(tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None) -> tuple[bytes, str, str | None, str]
 # The lookup service over the kit's current rules (a test may swap them).

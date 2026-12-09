@@ -31,3 +31,11 @@ Feature: A librarian keeps scanned files over REST
     When the librarian posts a scan of b1 whose document holds a sha256
     Then the answer is 422 naming sha256
     And no scan and no blob is stored
+
+  # spec: rp-service-api / A file's document is changed without its bytes / the title of a scan is changed
+  Scenario: The title of a scan is changed
+    Given a book b1 in a tenant
+    And a scan of b1 is stored
+    When the librarian puts the scan's document with a new title and its ETag
+    Then the answer is 200
+    And the scan has the new title, with its digest and its content unchanged

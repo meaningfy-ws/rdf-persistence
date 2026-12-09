@@ -1,5 +1,8 @@
 """The parsing of an upload and its file-name rule, at unit level (split-the-api-kit D-9 steps 1 and 2)."""
 
+import json
+from typing import Any
+
 import pytest
 
 from rdf_persistence.api.services.multipart_upload import (
@@ -11,6 +14,9 @@ from rdf_persistence.api.services.multipart_upload import (
 )
 from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
 from rdf_persistence.schema.services.vocabulary import metamodel
+from tests.toy_service import principal_of
+from tests.unit.api.test_file_routes import BOUNDARY as ROUTE_BOUNDARY
+from tests.unit.api.test_file_routes import document, raw_body, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
@@ -143,6 +149,53 @@ def test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name(sl
 @pytest.mark.parametrize("document", [b'{"label": "Dune"}', b"[1]", b"not json"])
 def test_a_document_without_such_a_slot_is_left_to_the_parser(document: bytes) -> None:
     refuse_service_slots(document)
+
+
+@pytest.mark.spec(
+    "rp-file-store", "A file replacement takes one session", "one session per replacement"
+)
+async def test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene)
+        kit, cls = scene.service.kit, scene.service.kit.documents.aggregates["scans"]
+        iri, who = created.json()["id"], principal_of("ada")
+        async with kit.session(scene.tenant_iri, who) as session:
+            version = (await session.get_graph(iri))[2]
+        opened: list[str] = []
+        real = kit.tenancy.tenant_session
+
+        def spy(*args: Any, **kwargs: Any) -> Any:
+            if args[1].id == who:  # the event relay's own sessions are the toolkit's
+                opened.append("session")
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(kit.tenancy, "tenant_session", spy)
+        form = f"multipart/form-data; boundary={ROUTE_BOUNDARY}"
+        _, replaced = await kit.upload(
+            scene.tenant_iri,
+            who,
+            cls,
+            "scans",
+            form,
+            raw_body(scene),
+            replacing=iri,
+            if_version=version,
+            guard=None,
+        )
+        assert opened == ["session"], "the bytes replacement opened one session"
+        opened.clear()
+        await kit.change_document(
+            scene.tenant_iri,
+            who,
+            cls,
+            iri,
+            json.dumps(document(scene, label="Again")).encode(),
+            replaced[2],
+            guard=None,
+        )
+        assert opened == ["session"], "the document change opened one session"
 
 
 def test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal() -> None:

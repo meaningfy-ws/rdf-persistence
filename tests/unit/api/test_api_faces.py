@@ -148,6 +148,20 @@ SERVICE_KIT_FACE = {
     ),
     "checked_session": ("method", (SELF, ("caller", P, REQ), ("access", P, REQ))),
     "collaboration": ("async context manager", (SELF, ("authorised", P, REQ))),
+    "change_document": (
+        "async method",
+        (
+            SELF,
+            ("tenant", P, REQ),
+            ("principal", P, REQ),
+            ("cls", P, REQ),
+            ("iri", P, REQ),
+            ("document", P, REQ),
+            ("if_version", P, REQ),
+            ("represented_as", K, "'application/json'"),
+            ("guard", K, REQ),
+        ),
+    ),
     "dump_tenant": ("async method", (SELF, ("tenant", P, REQ), ("out", P, REQ))),
     "content": (
         "async method",
