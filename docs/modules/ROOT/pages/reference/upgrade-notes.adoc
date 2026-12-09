@@ -25,6 +25,23 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
   `invalidations` on a root that is an activity; the service already refused them. Regenerate a
   client you built from the OpenAPI document.
 
+*What changes, with nothing to do.* A generic write makes fewer store round trips. Answers,
+refusals and status codes do not change.
+
+* A replace opens one tenant session and reads the aggregate once before the write. Before, it
+  opened up to four sessions and made up to three reads, when the class has a descendant, a write
+  transformer applies and the caller has hidden slots. It still reads the aggregate once after the
+  write, to answer. A weak or multi-tag `If-Match`, and a replace of the tenant's root, still open
+  their own session. A replace of an aggregate that does not exist now answers 404 even when its
+  body is also invalid; before, a class with no descendant answered 422.
+* A create with a write transformer opens one session, where it opened two.
+* A batch of the transaction route plans and commits in one session. The route works out the
+  stored-file class once, when it is installed, not for each operation.
+* If your own tests count sessions or store queries (a spy on `Tenancy.tenant_session`, the
+  queries a fake store received), they now see fewer; lower the expected count.
+* `Session.completed` takes an optional keyword `stored`, the graph already read. Existing calls
+  work unchanged.
+
 [#v0-40-0]
 == 0.40.0
 

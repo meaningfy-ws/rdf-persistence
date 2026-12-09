@@ -61,6 +61,7 @@ class TenantApi:
     def __init__(self, kit: ServiceKit) -> None:
         self._kit = kit
         self._root = DocumentApi(kit, kit.documents.tenant_root)
+        self._transactions = TransactionApi(kit)
 
     async def create(self, request: Request, caller: VerifiedCaller) -> Response:
         body = await read_model(request, TenantCreate, self._kit.max_body_bytes)
@@ -92,7 +93,7 @@ class TenantApi:
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
     ) -> Response:
         """The transaction route, which the tenant route set registers (``TransactionApi.transactions``)."""
-        return await TransactionApi(self._kit).transactions(request, caller, access)
+        return await self._transactions.transactions(request, caller, access)
 
     async def listing(self, request: Request, caller: VerifiedCaller) -> Response:
         """One page of the tenants the caller may read, ordered by IRI.

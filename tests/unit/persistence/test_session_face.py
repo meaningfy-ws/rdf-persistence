@@ -128,7 +128,7 @@ SESSION_FACE = {
     ),
     "assignees": ("async method", (SELF, ("root", P, REQ))),
     "catalogue": ("property", ()),
-    "completed": ("async method", (SELF, ("iri", P, REQ), ("body", P, REQ))),
+    "completed": ("async method", (SELF, ("iri", P, REQ), ("body", P, REQ), ("stored", K, "None"))),
     "dependence": ("property", ()),
     "find": ("async method", (SELF, ("cls", P, REQ), ("equals", VK, REQ))),
     "find_graphs": (

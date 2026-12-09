@@ -134,28 +134,33 @@ mid-blobs closes the generator before the tar is closed. The other checks (`_ref
 task uses what is delivered.
 
 ```python
-async def replace(self, tenant, principal, cls, iri, data, media_type, if_version, represented_as=JSON, *, guard=None):
+async def replace(self, tenant, principal, cls, iri, data, media_type, if_version, represented_as=JSON, *, guard):
     async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-        found = await session.get_graph(iri)                 # the one read before the write; NotFound as today
+        found = await session.stored_graph(iri)              # the one read before the write (system reach); NotFound as today
         kind = self._replace_class(cls, iri, found)          # no I/O now: family of 1 -> cls; else _require_class, stored_class
-        data, media_type = await self._transformed(session, cls=kind, iri=iri, data=data,
-                                                   media_type=media_type, creating=False, stored=found)
-        triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
+        data, media_type = await self._transformed(session, tenant, principal, kind, iri, data,
+                                                   media_type, creating=False, stored=found)
+        triples, named = await self._replace_triples(session, tenant, data, media_type, kind, iri,
+                                                     guard, stored=found)   # completion reads nothing more
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)   # its own session, as today
         replacement = self._replacement(found, cls, named, iri, triples)
         await session.replace_graph(iri, replacement, if_version)
-        return await session.get_graph(iri)                  # the answer, as today
+        return await session.get_graph(iri)                  # the answer (the caller's view), as today
 ```
 
 `create` opens the session first and passes it to `_transformed(session, …, creating=True)`.
 `_transformed` takes the session instead of opening one; with no transformer it returns at once as
 today. `_stored_model` (the read when no `stored` is given) stays for the callers that pass none.
-Today, when the class has no descendant, the class is not checked before the write (`:96-97`); that
-stays. Sessions per generic replace: 1 (today up to 3); reads of the aggregate before the write: 1
-(today up to 2); a weak or multi-tag `If-Match` still reads the version in `_version_reader`'s own
-session (unchanged, B6 owns `router.py`'s face).
+`_completed` takes the session instead of opening one and passes `stored=found` on to
+`Session.completed`, which gains the keyword `stored: Stored | None = None`: given, it is used in
+place of its own `stored_graph` read; the order of its checks (`require_read` first, then
+`require_commit`, then the guard's completion) is unchanged (DD-12). Today, when the class has no
+descendant, the class is not checked before the write; that stays (`_replacement` checks it on
+`found`). Sessions per generic replace: 1 (today up to 4: class, transformers, completion, write);
+reads of the aggregate before the write: 1 (today up to 3); a weak or multi-tag `If-Match` still
+reads the version in `_version_reader`'s own session (unchanged, B6 owns the route's face).
 
 ### D-5
 
@@ -271,7 +276,7 @@ in a thread, `GET /books` on another tenant answers within its usual time.
 | `rewrite` or `check_graphs` refuses | `Tenancy.restore` | `InvalidBody`, nothing created, as today | existing cases |
 | Replace of an aggregate of another class | `replace` | `NotFound` after one read, no update sent | TC-2.1e |
 | Stale `If-Match` | `replace` | `Conflict` from the guarded write, as today | TC-2.1d |
-| Aggregate removed between the read and the write | `replace` | `Conflict` (the version guard), as today | TC-2.1d |
+| Aggregate removed between the read and the write | `replace` | `NotFound` (the transaction's check of the stored graph), as today (DD-16) | TC-2.1d |
 | An old test-control path imported or run with `-m`, new distribution installed | shim | `FutureWarning` naming the new path; the same behaviour and exit code | TC-3.2a, TC-3.2b |
 | An old path, new distribution absent | shim | `ModuleNotFoundError` naming the install line | TC-3.2c |
 | `test-control/pyproject.toml` version or pin differs from `VERSION` | lockstep test | red | TC-3.3a |
@@ -390,6 +395,48 @@ DEC-6 and DEC-2 as written.
   dependency as `editable = "."` with no specifier). D-7's fallback is not applied: the `==` pin
   stays, and TC-3.3e does not apply.
 
+- **DD-12** (lead, task 2.0, 2026-12-09). The re-read of `aggregates.py` and
+  `transaction_routes.py` at develop `0de546780` (RISK-4) found three drifts from D-4, folded into
+  its sketch: the read before the write is `Session.stored_graph` (the toolkit's own read, hidden
+  slots left in), not `get_graph`; a replace body goes through `_replace_triples`, whose
+  `_completed` opens a fourth session and, under a guard with slot rules, reads the aggregate a
+  third time in `Session.completed`; `_replace_class` returns `(kind, found)` and opens its own
+  session. DEC-3's "the stored graph read once" covers the completion's read too, so
+  `Session.completed` gains an optional `stored` (its one caller is `_completed`), and
+  `rdf_persistence/persistence/services/session.py` joins task 2.1's files. D-5 matches the code
+  as delivered (`transaction_routes.py:145`). The #932 fix (in flight) wraps the same writes in
+  `session.transaction()` and makes `_triples` and `_replace_triples` return the body's
+  references too: whichever merges second re-anchors, the session shape of D-4 holds either way.
+- **DD-13** (lead, task 2.0, 2026-12-09). `write_all`'s planning pass (`_plan`) calls the same
+  helpers (`_replace_class`, `_transformed`, `_replace_triples`), so their new `session` parameter
+  reaches it: `write_all` opens its tenant session once, before the planning pass, and both passes
+  (plan, then `session.transaction`) use it. Sessions per batch: 1 (today up to 3 per replaced
+  write in the plan, plus 1); the planning pass reads each replaced aggregate once, the commit
+  pass's `stored_graph` in `_apply` stays (it reads inside the transaction, so a write in the same
+  batch is seen). Every `at(i)` call and every refusal stays as today. GitNexus impact at
+  `0de546780`: `_written_class` LOW, `_transformed` LOW (callers `create`, `replace`, `_plan`),
+  `Session.completed` one caller; `replace` and `create` unresolved by the index (receiver typing),
+  their public signatures unchanged.
+- **DD-14** (lead, task 2.2, 2026-12-09). The builder found that `TenantApi.transactions`
+  (`tenant_routes.py`) builds a `TransactionApi` per request, so D-5's `__init__` alone would
+  compute the stored-file class once per batch, not once at install. `TenantApi.__init__` builds
+  the `TransactionApi` once and delegates to it; `tenant_routes.py` joins task 2.2's files and
+  TC-2.2a counts 0 calls across two batches.
+- **DD-15** (lead, task 2.1, 2026-12-09). With the read first, a replace of an aggregate that does
+  not exist answers `NotFound` even when its body is invalid too; before, a class with no
+  descendant parsed and validated first and answered `InvalidBody`. A class with a descendant
+  already answered `NotFound` first, so the order is now the same for every class. Accepted (a
+  missing target is the more basic error; nothing is written either way); pinned by TC-2.1i and
+  stated in the upgrade note. Three existing assertions counted the old reads of a family replace
+  (3) and now count 2, the effect TC-2.1a asks for (RISK-6, reviewed by the lead):
+  `test_subclass_under_parent_path.py` (one row) and `test_write_transformers_route.py` (two
+  rows). A replace of the tenant's root now calls `vet_root` (its own session, as before) while
+  the write's session is open; `make test-containers` checks it on a real store.
+- **DD-16** (lead, task 2.1, 2026-12-09). The error matrix said an aggregate removed between the
+  read and the write answers `Conflict`; the code answers `NotFound`, before and after this stage:
+  `Transaction.replace_graph` checks the stored graph and finds none. The matrix row and TC-2.1d
+  are corrected to what the code does; nothing is written either way.
+
 ### Stage 1 review findings (L2+L3, 10 findings)
 
 The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
@@ -446,3 +493,47 @@ Under the floor (not fixed in this stage; one todo in Open issues):
   sets it (2).
 - **R-17** (cold reader) Problems 5 to 15 are in text this stage did not write (environment
   variables, exit codes, jargon, the ini example); they predate it.
+
+### Stage 2 review findings (L1+L2, L3+L4+L5)
+
+Two grouped runs (MEDIUM): L1+L2 found 1 Critical, 4 Warnings, 3 Suggestions; L3+L4+L5 found 0
+Critical, 3 Warnings, 6 Suggestions. Fixed in the one fix pass:
+
+- **R-18** (L1, Critical) For a class with no descendant and a write transformer, the stored
+  aggregate's class was no longer checked before the rules ran (`_replace_class` skips it for a
+  family of one, and `_transformed` decoded the read as `old`), so a rule could run on an aggregate
+  of another class and its error, or a 500, won over `NotFound`. `_transformed` checks the class
+  before it decodes `stored`.
+
+Under the floor (todo in tasks.md Open issues):
+
+- **R-19** (L5, Warning, downgraded) An existence oracle through DD-15's 404-before-422: not
+  reachable, since the PUT route's `may_modify` and the batch's `guard.decide` check the target
+  before `Aggregates.replace` runs; only a direct caller of the public `Aggregates.replace` could
+  tell. DD-15 stands.
+- **R-20** (L3, Warning) `_transformed` (nine parameters) and `_replace_triples` take `tenant`,
+  `principal` and `guard` beside a `session` that holds them.
+- **R-21** (L2, Warning) `test_subclass_under_parent_path.py`: after the 3 → 2 edit, the test's
+  name, row id and docstring still describe a family reading more than a lone class.
+- **R-22** (L2, Warning) `_planning_read`'s slot-rules branch in a batch, and its no-read branch
+  for a lone class, have no test of their own.
+- **R-23** (L1, Warning) In a batch, `_planning_read` fires on `transforms(cls)`, not on the
+  rules selected for the body's class, so a missing aggregate is refused at planning (its index)
+  where the commit pass refused it before; the 404-first order of DD-15, in a batch.
+- **R-24** (L2, Warning) TC-2.1f checks the 200 and one `vet_root` call, not the answer body.
+- **R-25** (L3, Suggestion) `aggregates.py` at 538 lines: split `write_all`, `_plan`,
+  `_planning_read`, `_apply` into their own module, in a change of its own.
+- **R-26** (Suggestions) `_replace_triples`' docstring ("a guard always has it") should say "a
+  guard with slot rules"; `Session.completed`'s `stored or …` reads clearer as `is None`;
+  `replace` and `_plan` repeat one chain; the `rp.session` span now covers parse, SHACL and the
+  transformers (longer spans); `write_all` opens its session before planning, so `TenantBehind`
+  would precede a planning `InvalidBody` (unreachable past the route's tenant check).
+
+The checker met five of six items; the sixth, `make check-map CHANGE=robustness-at-run-time`, was
+red on stage 3's scenario "run by its new name" (R-14): its test now carries that scenario's marker
+too. Two more notes under the floor:
+
+- **R-27** (checker) Two tests of `test_write_round_trips.py` (the stale version, the invalid body)
+  are mapped to the scenario "an aggregate of another class", which they do not describe.
+- **R-28** (checker) `api.adoc` step 12 says a lone class is checked in step 7a "unless a write
+  transformer applies"; the code checks it only when a rule is selected for the body's class (R-23).

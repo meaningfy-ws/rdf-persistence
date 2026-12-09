@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -367,11 +367,14 @@ sequenceDiagram
     G->>G: AccessRules.require
     G->>R: Authorised (principal, CallerAccess, aggregate IRI)
     R->>R: negotiate, If-Match, read body (size limit)
+    R->>Se: open the session, stored_graph
+    Se->>St: CONSTRUCT the aggregate (the one read)
     R->>D: parse (node cap, context, strict checks)
     D->>D: validate (SHACL)
-    R->>Se: get_graph, replace_graph if v7
+    R->>Se: replace_graph if v7
     Se->>St: update + ASK
     Se-->>R: v8
+    R->>Se: get_graph
     R-->>Cl: 200, ETag v8
 ....
 
@@ -423,6 +426,16 @@ it outgrows the limit.
 |`negotiation.py`, `request_media_type`; `router.py`, `limited_body`; both in `DocumentApi._body` (`document_api.py`)
 |415, 413
 
+|7a
+|Open the one session of the write, on the tenant's database, and read the stored aggregate once,
+before the body is parsed: a missing aggregate is refused here. That one read serves the rest of the
+write: the check that the aggregate is of the route's class (for a class with descendants, which
+also gives the class the body is read as), the `old` value of the write transformers, the
+completion of the slots the caller may not read (between the parse and the validation) and the
+`internal` values added back in step 12. The session stays open for the commit and the answer.
+|`Aggregates.replace`: `Tenancy.tenant_session`, `Session.stored_graph`, `_replace_class`
+|404
+
 |8
 |Parse the JSON, and count its objects and list values against `max_document_nodes` (10 000 by
 default).
@@ -459,10 +472,13 @@ aggregate stores: a create names none, a replace names none that the stored grap
 |422
 
 |12
-|Open a session on the tenant's database, read the stored graph, and add back the stored values
-of the `internal` slots of the nodes the body still describes.
-|`Aggregates.replace`: `Tenancy.tenant_session`, `Session.get_graph`, `Documents.internal_values`
-|404
+|Add back the stored values of the `internal` slots of the nodes the body still describes, from the
+graph read in step 7a (no second read). The aggregate must be of the route's class, and the body
+may name only parts it stores; for a class without descendants the class is checked here, not in
+step 7a, unless a write transformer applies: then it is checked in step 7a, before a rule decodes
+`old`.
+|`Aggregates._replacement`: `Documents.internal_values`, on the `found` of `Session.stored_graph`
+|404, 422
 
 |13
 |Commit: a one-change `Transaction` sends one SPARQL update request (`request_text`) of `;`-joined
@@ -476,7 +492,7 @@ xref:architecture/data-flows.adoc#commit[Committing several aggregates at once])
 |409; 500 if the store refuses the text
 
 |14
-|Read the aggregate back and answer it in the negotiated type: framed JSON (with the context's
+|In the same session, read the aggregate back and answer it in the negotiated type: framed JSON (with the context's
 `Link` header) or JSON-LD, or one of the five RDF forms (<<representations>>); the bookkeeping and `internal` values left out. The `ETag`
 is the new version token, in quotes; `Vary: Accept` is set.
 |`Session.get_graph`; `api/entrypoints/responses.py`, `document_response`, with `negotiation.py`,
@@ -486,7 +502,14 @@ is the new version token, in quotes; `Vary: Accept` is set.
 
 A `POST` takes the same path without step 6, with `modify` on the tenant instead of on the
 aggregate in step 4, a minted IRI in step 10 (a body that names an `id` is refused) and
-`Session.add_graph` in step 13; it answers 201 with a `Location`.
+`Session.add_graph` in step 13; it answers 201 with a `Location`. It opens its session at step 7a
+too, but reads nothing there (no aggregate is stored yet) and has no step 12.
+
+A batch on the transaction route (`Aggregates.write_all`) opens one session for the whole request,
+before it plans the first write. Planning a replace reads the stored aggregate once, through
+`Session.stored_graph`, only when the class has descendants, a write transformer applies or the
+caller's guard has slot rules; the commit then reads each replaced aggregate again, inside the
+transaction (`_apply`), so a write earlier in the same batch is seen.
 
 [#anatomy-listing]
 === A listing and a lookup

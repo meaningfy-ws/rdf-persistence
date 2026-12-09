@@ -53,6 +53,7 @@ class TransactionApi:
 
     def __init__(self, kit: ServiceKit) -> None:
         self._kit = kit
+        self._stored_file = stored_file_class(kit.view)  # the view never changes after the kit
 
     async def transactions(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
@@ -141,9 +142,7 @@ class TransactionApi:
         """
         kit = self._kit
         cls = kit.documents.aggregates.get(operation.rp_path)
-        if cls is None or is_service_written(
-            kit.view, cls, stored_file=stored_file_class(kit.view)
-        ):
+        if cls is None or is_service_written(kit.view, cls, stored_file=self._stored_file):
             raise InvalidBody(f"{operation.rp_path} is not written through the generic routes")
         creating, deleting = (
             operation.method == WriteMethod.POST,

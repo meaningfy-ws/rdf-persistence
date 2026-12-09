@@ -47,6 +47,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   bundler, `index.html`, the packages and the first token.
 
 ### Changed
+- **A generic write takes fewer store round trips** (`robustness-at-run-time`, stage 2). A replace
+  opens one tenant session and reads the stored aggregate once before the write (was up to four
+  sessions and three reads); a create with a write transformer opens one session (was two); a
+  batch on the transaction route opens one session for the whole request (was seven for the
+  measured batch). The stored-file class is looked up once when the routes are installed, not per
+  batch, and `TenantApi` builds its `TransactionApi` once.
+- **A replace of a missing aggregate answers 404 before 422** (`robustness-at-run-time` DD-15;
+  upgrade note in `reference/upgrade-notes.adoc`). The stored aggregate is read before the body is
+  parsed, so a replace naming an aggregate that does not exist, or one of another class, is refused
+  as not found even when its body is also invalid.
 - **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves
   every page, without names, and logs one warning per page; add the method to show names.
 

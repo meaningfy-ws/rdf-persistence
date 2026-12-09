@@ -18,6 +18,7 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.api.entrypoints import transaction_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     WriteBatch,
@@ -33,6 +34,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.schema.services.schema_structure import stored_file_class
 from tests.events_follow import reshape_grants
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import Scene
@@ -40,6 +42,7 @@ from tests.toy_service import (
     A_UUID,
     DUNE_BODY,
     HELD,
+    SCAN_BODY,
     ToyService,
     assert_problem,
     body_of,
@@ -407,6 +410,40 @@ async def test_more_operations_than_max_roots_are_refused_whole(small: Library) 
         f"{small.scene.tenant}/books", headers=small.scene.headers("ada")
     )
     assert listing.json()["total"] == 2, "no book was created: the scene's and b1"
+
+
+# --- the stored-file class is looked up once, not once per operation (D-5, task 2.2) -------------
+@pytest.mark.spec("rp-service-api", "A generic write reads the aggregate once", "a batch of writes")
+async def test_the_stored_file_class_is_looked_up_at_install_not_per_batch_or_operation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[object] = []
+
+    def counting(view):
+        calls.append(view)
+        return stored_file_class(view)
+
+    monkeypatch.setattr(transaction_routes, "stored_file_class", counting)  # X2
+    async with serving() as scene:
+        installed = len(calls)
+
+        first = await send(scene, book(), book(), book())
+        second = await send(scene, book(), book(), book())
+
+        assert (first.status_code, second.status_code) == (200, 200), (
+            f"the batches: {first.text} {second.text}"
+        )
+        assert installed == 1, f"lookups when the route was installed: {installed}"
+        assert len(calls) == installed, f"lookups across two batches of 3: {len(calls) - installed}"
+
+
+async def test_a_batch_naming_the_stored_file_class_is_refused_with_its_index(
+    library: Library,
+) -> None:
+    answer = await library.send(book(), op(POST, "scans", body=SCAN_BODY))
+
+    refused(answer, 422, "invalid-body", "1")
+    assert "not written through the generic routes" in answer.text, f"the reason: {answer.text}"
 
 
 # --- the batch rows of the error matrix not covered by a scenario ------------------------------

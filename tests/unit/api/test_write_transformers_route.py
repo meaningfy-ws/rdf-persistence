@@ -454,4 +454,5 @@ async def test_a_family_replace_with_a_transformer_reads_the_stored_graph_as_wit
         response = await stored.put({"label": "Spring"})
         assert response.status_code == 200, response.text
         assert len(seen.calls) == int(keyed), "the transformer ran once, or not at all"
-        assert stored_graph_reads(scene, stored.iri) - before == 3, "reads of the stored graph"
+        # one before the update, one to answer (robustness-at-run-time TC-2.1a)
+        assert stored_graph_reads(scene, stored.iri) - before == 2, "reads of the stored graph"

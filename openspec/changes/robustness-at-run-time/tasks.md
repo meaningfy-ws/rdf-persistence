@@ -133,29 +133,36 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
 
 ## 2. Stage 2: fewer round trips per write (after B5 stage 2 and B6 stage 3)
 
-- [ ] 2.0 Re-read `aggregates.py` and `transaction_routes.py` as B5 and B6 delivered them; fold any
+- [x] 2.0 Re-read `aggregates.py` and `transaction_routes.py` as B5 and B6 delivered them; fold any
   drift into D-4 and D-5 (RISK-4); `make reindex`; GitNexus impact on `Aggregates.replace`,
   `Aggregates.create`, `TransactionApi` (lead). Accept: D-4's sketch matches the code's names.
-- [ ] 2.1 One session per generic write ([D-4](design.md#d-4), DEC-3). Layer: services (API).
+- [x] 2.1 One session per generic write ([D-4](design.md#d-4), DEC-3). Layer: services (API).
   Files: `rdf_persistence/api/services/aggregates.py` (`replace`, `create`, `_replace_class`,
-  `_transformed`). Tests: `tests/unit/api/test_write_round_trips.py` (new, unit; a spy on
+  `_transformed`, `_replace_triples`, `_completed`, `write_all`, `_plan`, DD-13);
+  `rdf_persistence/persistence/services/session.py`
+  (`completed` gains `stored`, DD-12). Tests: `tests/unit/api/test_write_round_trips.py` (new, unit; a spy on
   `Tenancy.tenant_session` counting entries, the fake store's `sent("query")` filtered on the
   aggregate's graph). Test first: TC-2.1a red (3 sessions). Accept: the table green;
   `test_write_transformers_route.py`, `test_write_transformers_attacks.py`,
   `test_replace_internal_values.py`, `test_kit_aggregates_with.py`, `test_router.py` and the
-  feature files of writes green with assertions unchanged (RISK-6).
+  feature files of writes green with assertions unchanged (RISK-6), but for the three read counts
+  DD-15 names (3 → 2, the effect TC-2.1a asks for).
 
   | ID | Input | Expected |
   |---|---|---|
   | TC-2.1a | replace of an aggregate whose class has a descendant and a write transformer | 1 session (today 3); 1 read of its graph before the update (today 2); 1 after |
   | TC-2.1b | replace of a class with no descendant and no transformer | 1 session; 1 read before; 1 after (unchanged) |
   | TC-2.1c | create of a class with a write transformer | 1 session (today 2) |
-  | TC-2.1d | replace with a stale `If-Match`; replace after another writer removed the aggregate between the read and the write | `Conflict`, nothing changed (as today) |
+  | TC-2.1d | replace with a stale `If-Match`; replace after another writer removed the aggregate between the read and the write | `Conflict`; `NotFound` (the transaction's own check, DD-16); nothing changed (as today) |
   | TC-2.1e | replace naming an aggregate of another class (the class has a descendant) | `NotFound` after one read; no update sent |
   | TC-2.1f | replace of the tenant root | `vet_root` runs; the answer as today |
+  | TC-2.1g | a batch (`write_all`) of one create and two replaces, the class with a descendant and a write transformer (DD-13) | 1 session (today 7); each replaced aggregate read once in the planning pass |
+  | TC-2.1h | replace under a guard with slot rules (DD-12) | 1 session; 1 read before the update (today 3); the hidden slots kept as today |
+  | TC-2.1i | replace with an invalid body, of an aggregate that does not exist; of one that does (a class with no descendant, DD-15) | `NotFound`; `InvalidBody` |
 
-- [ ] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
-  `transaction_routes.py` (B6; `router.py:650`, `:758-769` today). Tests:
+- [x] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
+  `transaction_routes.py` (`TransactionApi.__init__`, `_written_class`); `tenant_routes.py`
+  (`TenantApi` builds its `TransactionApi` once, DD-14). Tests:
   `tests/unit/api/test_transactions_route.py` (unit). Test first: TC-2.2a red. Accept: the table
   green; the file's existing tests green unchanged.
 
@@ -164,10 +171,12 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.2a | `stored_file_class` patched with a counting spy; a batch of 3 operations | 1 call, at route install; 0 per operation |
   | TC-2.2b | a batch naming the stored-file class's path | refused as today ("not written through the generic routes") |
 
-- [ ] 2.3 Docs: `reference/upgrade-notes.adoc` (fewer store round trips per generic write; no
+- [x] 2.3 Docs: `reference/upgrade-notes.adoc` (fewer store round trips per generic write; no
   answer changes). Accept: `make check-docs` green.
-- [ ] 2.4 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
-  PR `perf: read an aggregate once per generic write`.
+- [x] 2.4 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
+  PR `perf: read an aggregate once per generic write`. Done 2026-12-09: rebased on develop, two
+  unit expectations recorded on develop before the stage (the `completed` face, the replace's
+  reads) brought to it, `make check-all` and `make test-containers` green.
 
 ## 3. Stage 3: the test-control distribution (no dependency; may run before stage 2)
 
@@ -230,7 +239,7 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   `questions.adoc` if a question names the old paths. Accept: `make check-docs` green; `git grep
   'rdf_persistence.testkit.\(run_queue\|selection_data\|changed_tests\|wide_run\)'` finds only the
   shims, their tests, the upgrade note and archived changes.
-- [ ] 3.5 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
+- [x] 3.5 Stage close (lead): `make check-all`; review set for MEDIUM; checker; scenario-map rows;
   PR `feat!: ship the test-control tools as their own distribution` (body: `BREAKING CHANGE:` the
   old paths warn now and go in the next minor release).
 
@@ -272,5 +281,12 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
   the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
   follow without guessing; the full review at the end of the EPIC re-reads them.
+- [ ] The stage-2 review findings under the floor, R-19 to R-28 (design.md, Stage 2 review
+  findings; R-27 and R-28 from the checker: two scenario markers, `api.adoc` step 12's wording): derive `tenant`, `principal` and `guard` from the session in the write helpers; rename
+  the edited read-count test of `test_subclass_under_parent_path.py`; test `_planning_read`'s
+  slot-rules and no-read branches; narrow its transformer condition to the selected rules or
+  record the batch's 404-first order; check TC-2.1f's answer body; split the batch path out of
+  `aggregates.py`; the docstring and `is None` nits. Why: each works today but reads or proves less
+  than it should; the full review at the end of the EPIC re-reads them.
 - [ ] Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
   release with stage 3, if it runs the test-control tools. Why: RISK-8.

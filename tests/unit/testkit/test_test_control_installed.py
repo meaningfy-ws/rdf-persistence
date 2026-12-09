@@ -28,6 +28,11 @@ def _run_module(module: str, args: list[str], cwd: Path) -> subprocess.Completed
     "A project queues and selects its tests with the testkit",
     "run from outside the repository",
 )
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test-control tools are their own distribution",
+    "run by its new name",
+)
 def test_run_queue_prints_a_worker_count_by_module_name(tmp_path: Path) -> None:
     done = _run_module("rdf_persistence_test_control.run_queue", ["--workers"], tmp_path)
 

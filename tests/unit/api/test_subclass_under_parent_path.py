@@ -329,7 +329,8 @@ async def test_a_replace_of_an_unknown_magazine_is_not_found_whatever_its_body(
 
 @pytest.mark.parametrize(
     ("route", "reads"),
-    [("books", 2), ("magazines", 3)],  # a replace's own reads, and a family's one more
+    # one read before the update and one to answer, for a family too (robustness-at-run-time TC-2.1a)
+    [("books", 2), ("magazines", 2)],
     ids=["no-descendant-no-class-read", "descendant-reads-the-stored-class"],
 )
 async def test_a_replace_opens_a_class_read_session_only_for_a_family(

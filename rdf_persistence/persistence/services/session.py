@@ -201,13 +201,14 @@ class Session:
         """
         return await self._reads.get_graph(iri)
 
-    async def completed(self, iri: str, body: Graph) -> Graph:
+    async def completed(self, iri: str, body: Graph, *, stored: Stored | None = None) -> Graph:
         """``body``, a replace of the aggregate ``iri``, with the stored statements the caller may not read kept (D-5).
 
         ``body`` itself comes back for a session without a guard, inside a trusted block, or under a
         policy with no slot rules. Else, in this order: the caller must read ``iri`` (an outsider gets
-        ``NotFound`` before any slot is mentioned), the stored graph is read (none stored is a create),
-        the caller must be allowed that change, then the guard completes the body.
+        ``NotFound`` before any slot is mentioned), the stored graph is read (none stored is a create;
+        ``stored``, the caller's own read of it, spares the read, DD-12), the caller must be allowed
+        that change, then the guard completes the body.
 
         Raises:
             NotFound: The caller may not see the aggregate.
@@ -219,12 +220,12 @@ class Session:
             return body
         guard.require_read(iri)
         try:
-            stored: Graph | None = (await self.stored_graph(iri))[0]
+            old: Graph | None = (stored or await self.stored_graph(iri))[0]
         except NotFound:
-            stored = None
-        kind = ChangeKind.CREATED if stored is None else ChangeKind.REPLACED
+            old = None
+        kind = ChangeKind.CREATED if old is None else ChangeKind.REPLACED
         await guard.require_commit([CommitChange(root=iri, kind=kind)])
-        return guard.completed(iri, body, stored)
+        return guard.completed(iri, body, old)
 
     async def page(self, plan: ListPlan) -> Graph:
         """The triples of the aggregates of one page of a listing, and the size of the whole listing.
