@@ -245,48 +245,54 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
 
 ## Open issues
 
-- [ ] Streaming the quads of a dump and a restore: the `Store` port's `export_quads` and
+- [x] Moved to #1051 (owner, 2026-12-09): Streaming the quads of a dump and a restore: the `Store` port's `export_quads` and
   `import_quads` take whole bytes, and a restore migrates the dataset in memory. Why: memory per
   dump or restore is the tenant's size (`howto/dump-restore.adoc`); the port change belongs with
   `second-store`'s `dataset_quads` capability.
-- [ ] Live events over several processes of one deployment (Q-B14-1 (b), if the developer wants
+- [x] Moved to #1056 (owner, 2026-12-09): Live events over several processes of one deployment (Q-B14-1 (b), if the developer wants
   it): a relay lease and a hub fed from the bus. Why: today one process per deployment
   (`howto/event-driven.adoc` § Limits of the relay).
-- [ ] Find why one `POST /books` of 1,000 chapters takes 110 to 131 s on the toy service, against
+- [x] Moved to #1052 (owner, 2026-12-09): Find why one `POST /books` of 1,000 chapters takes 110 to 131 s on the toy service, against
   about 1.3 s at 100 chapters, with SHACL under 1 % of it (task 1.1, DD-4). Why: the cost grows
   far faster than the size, and DEC-4's rules, read at 100 chapters, do not see it; the fake
   store's own parsing may be the cause, so measure against Fuseki before opening a change.
-- [ ] The stage-1 review findings under the floor, R-1, R-2 and R-6 to R-10 (design.md, Stage 1
+- [x] Moved to #1057 (owner, 2026-12-09): The stage-1 review findings under the floor, R-1, R-2 and R-6 to R-10 (design.md, Stage 1
   review findings): sharpen TC-1.4c, TC-1.4d and TC-1.5f, move TC-1.2c to
   `tests/integration/network/`, mark the perf test's patches `# X2`, fold TC-1.4b, split the
   stream `Then`. Why: each test passes today but proves less than its row says, or breaks a
   testing-checklist rule; the full review at the end of the EPIC re-reads them.
-- [ ] Split `rdf_persistence/tenancy/services/tenancy.py` (1,070 lines) and bring its ceiling in
+- [x] Moved to #1054 (owner, 2026-12-09): Split `rdf_persistence/tenancy/services/tenancy.py` (1,070 lines) and bring its ceiling in
   `tests/unit/tooling/test_module_size.py` back down (DD-7). Why: stage 1 raised it by 23 lines,
   against module-size-and-layers' rule that a listed module may not grow. Not split here, on
   the developer's word: split-the-session (B4)'s later stages reorganise that area, so the split
   waits for them.
-- [ ] A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
+- [x] Moved to #1052 (owner, 2026-12-09): A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
   the figure is in `evidence/measurements.md`.
-- [ ] Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4
+- [x] Moved to #1053 (owner, 2026-12-09): Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4
   once stage 1 merges: the dump writes into B6's spooled buffer from a worker thread. The restore
   half stays B6's: its route still copies the request body into the buffer on the event loop,
   spilling to disk past 16 MiB (B6 D-10). Why: B6's todo names both.
-- [ ] In the minor release after the one that ships stage 3: delete the four shims, their
+- [x] Moved to #1055 (owner, 2026-12-09): In the minor release after the one that ships stage 3: delete the four shims, their
   `ignore_imports` in `.importlinter`, the `rdf_persistence` entry of `TOOL_MODULES` and
   `test_test_control_shims.py`; note it in the upgrade notes. Why: DEC-9 gives one release of
   warnings.
-- [ ] The stage-3 review findings under the floor, R-12, R-13 and R-16, R-17 (design.md, Stage 3
+- [x] Moved to #1057 (owner, 2026-12-09): The stage-3 review findings under the floor, R-12, R-13 and R-16, R-17 (design.md, Stage 3
   review findings): the docstring space, a text test for the release check steps, and a docs pass
   on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
   the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
   follow without guessing; the full review at the end of the EPIC re-reads them.
-- [ ] The stage-2 review findings under the floor, R-19 to R-28 (design.md, Stage 2 review
+- [x] Moved to #1057 (owner, 2026-12-09): The stage-2 review findings under the floor, R-19 to R-28 (design.md, Stage 2 review
   findings; R-27 and R-28 from the checker: two scenario markers, `api.adoc` step 12's wording): derive `tenant`, `principal` and `guard` from the session in the write helpers; rename
   the edited read-count test of `test_subclass_under_parent_path.py`; test `_planning_read`'s
   slot-rules and no-read branches; narrow its transformer condition to the selected rules or
   record the batch's 404-first order; check TC-2.1f's answer body; split the batch path out of
   `aggregates.py`; the docstring and `is None` nits. Why: each works today but reads or proves less
   than it should; the full review at the end of the EPIC re-reads them.
-- [ ] Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
+- [x] Moved to #1057 (owner, 2026-12-09): The full review's findings under the floor, R-32 to R-38 (design.md, The epic's full
+  review): name `tenant_archive`'s shared helpers public; one refusal helper for the archive
+  budget; carry the root validator's read into the write's session or record it outside D-4; an
+  import contract for `rdf_persistence_test_control`; the restore upload off the loop and a
+  loop-timing restore test; pin httpx's proxy detection in a test; the `INSTALL_LINE` tag. Why:
+  each works today but reads or proves less than it should.
+- [x] Passed to the coordinator for the consumer's coordinator (P-0065), 2026-12-09: Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
   release with stage 3, if it runs the test-control tools. Why: RISK-8.
