@@ -847,7 +847,7 @@ async def test_tc15b2_the_scan_for_application_classes_runs_once_off_the_loop(wo
         threads.append(threading.get_ident())
         return real(self, data)
 
-    monkeypatch.setattr(Tenancy, "_refuse_application_objects", spying)
+    monkeypatch.setattr(Tenancy, "_refuse_application_objects", spying)  # X2
     await restored(world, await dumped(world))
     assert len(threads) == 1, "the scan ran once"
     assert threading.get_ident() not in threads, "the scan of the whole dataset is off the loop"
