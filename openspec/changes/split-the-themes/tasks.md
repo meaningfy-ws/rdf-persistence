@@ -107,10 +107,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: all met on `43228c953` (B4 #849; B14 stage 1 #831; B5 stage 2 #883; B6 #943). D-14's in-delivery rule: #922 (`session_scope.py`, task 2.5) and #923 (`migrations.py`, task 2.3).
 
-- [ ] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
+- [x] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
   of `Tenancy`, the `tenant_dump`, `migration_runner` and `migrations` module functions. Accept:
   green on `develop`.
-- [ ] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
+- [x] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
   `tenancy.py`; importers of `DEFAULT_STORE`, `store_name_in`, `MAX_TENANT_CLASH_DRAWS` (D-10);
   `tests/scene.py:110`; `.importlinter` `tenancy-parts`, `tenancy-without-the-runner`; `layout_table.py`.
   `store_wiring.py` and `tenant_move.py` are not edited.
@@ -123,7 +123,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
   Accept: the general accept line. If `tenancy.py` measures over 300, its `CEILINGS` entry is
   lowered to the measured size, and task 2.5 carries DEC-17.
-- [ ] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
+- [x] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
   rows), after 2.1,
   parallel to 2.2 (disjoint files). Files: the five modules (new: `dump_checks`,
   `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`, which became
