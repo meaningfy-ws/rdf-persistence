@@ -59,6 +59,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   as not found even when its body is also invalid.
 - **`Identity` gains `display_names`.** A consumer's own identity adapter without it still serves
   every page, without names, and logs one warning per page; add the method to show names.
+- **The mapper, the listings and the SPARQL catalogue are split further by concern** (#920,
+  #921). `Mapper` delegates to `graph_writer`, `graph_reader` and `schema_lookup`, and
+  `GeneratedModels` and `generated_models_of` live in `generated_models`; the condition patterns
+  move to `listing_conditions`; the catalogue's query texts move to `catalogue_queries`. Every
+  public name stays importable from `mapper`, `listing` and `sparql_catalogue` (all under
+  `rdf_persistence.persistence.services`); behaviour is unchanged. `SessionScope.rows` uses the
+  shared `result_rows` (#922), and `search_query` fills its registry terms with
+  `v.registry_terms` (#923).
 
 ### Fixed
 - The store collaboration and referenced-removal integration tests run again: their fixtures
