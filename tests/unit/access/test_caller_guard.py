@@ -213,6 +213,25 @@ async def test_a_plain_grant_reads_no_assignees():
     assert assignees.calls == 0, "a caller whose grant needs no relation costs no read"
 
 
+@pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
+@pytest.mark.parametrize(
+    ("action", "reads"),
+    [
+        (Action.READ, 0),  # a relation role never grants read, so the check reads no assignee
+        (Action.MODIFY, 1),  # the relation role may grant it: the assignees are read, once
+    ],
+)
+async def test_a_decision_reads_the_assignees_only_for_an_action_a_relation_role_may_grant(
+    action, reads
+):
+    assignees = Assignees(ADA)
+    guard = CallerGuard(
+        POLICY, caller(), held(role("reader"), role("reviewer")), assignees=assignees
+    )
+    await guard.decide(action, B1)  # the reader reads; the assigned reviewer modifies
+    assert assignees.calls == reads, f"{action.value} costs {reads} assignee read(s)"
+
+
 @pytest.mark.spec("rp-access", "Access is checked below every surface")
 async def test_the_trusted_mark_is_task_local():
     """TC-2.2-6: a task started outside the block is not trusted."""

@@ -89,7 +89,8 @@ class CallerGuard(GuardSlots):
     async def decide(self, action: Action, iri: str) -> None:
         """Return if the caller may take ``action`` on the aggregate ``iri``, a relation role counting for an assignee only (D-9).
 
-        The root's assignees are read only when a grant of the caller names a relation role.
+        The root's assignees are read only when a grant of the caller names a relation role, and never
+        for ``read``: a relation role does not grant it, so the check makes no read.
 
         Raises:
             NotFound: The aggregate is outside the caller's grants.
@@ -98,7 +99,7 @@ class CallerGuard(GuardSlots):
         if self._access is None:
             self._policy.decide_application(self._caller, action)
             return
-        relations = await self._relations(iri)
+        relations = frozenset() if action == Action.READ else await self._relations(iri)
         self._policy.decide(self._caller, self._access, iri, action, relations=relations)
 
     async def held(self, iri: str) -> tuple[list[Action], set[str]]:

@@ -2160,6 +2160,7 @@ tests/unit/access/test_access_rules.py::test_every_rule_of_the_check_has_a_case_
 tests/unit/access/test_access_rules.py::test_the_actions_listed_are_those_the_routes_on_the_target_allow,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
 tests/unit/access/test_access_tenant_creation.py::test_a_caller_creates_a_tenant_exactly_when_a_role_or_star_is_listed,requirement,rp-access,Creating a tenant is closed until the consumer names who may,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_cascaded_part_follows_the_whole_unless_prohibited,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_decision_reads_the_assignees_only_for_an_action_a_relation_role_may_grant,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_listing_asks_a_read_on_the_tenant,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_plain_grant_reads_no_assignees,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_caller_guard.py::test_a_reader_may_not_create,requirement,rp-access,Access is checked below every surface,,high,marker
