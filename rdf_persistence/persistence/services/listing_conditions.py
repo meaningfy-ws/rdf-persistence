@@ -86,22 +86,13 @@ def _joined(*parts: SparqlTerm) -> SparqlTerm:
     return join(part for part in parts if part)
 
 
-def _equal_pairs(conditions: list[Condition]) -> list[tuple[URIRef, URIRef | Literal]]:
-    return condition_pairs(c for c in conditions if not c.contains and not c.absent)
-
-
-def _containing_pairs(conditions: list[Condition]) -> list[tuple[URIRef, Literal]]:
-    return [(URIRef(c.predicate), Literal(c.value)) for c in conditions if c.contains]
-
-
-def _absent_predicates(conditions: list[Condition]) -> list[URIRef]:
-    return [URIRef(c.predicate) for c in conditions if c.absent]
-
-
 def _root_patterns(variable: str, conditions: list[Condition]) -> SparqlTerm:
     """The conditions on the listed aggregate itself: equal, then contains, then absent."""
+    equal = condition_pairs(c for c in conditions if not c.contains and not c.absent)
+    containing = [(URIRef(c.predicate), Literal(c.value)) for c in conditions if c.contains]
+    absent = [URIRef(c.predicate) for c in conditions if c.absent]
     return _joined(
-        match_patterns(variable, _equal_pairs(conditions)),
-        contains_patterns(variable, _containing_pairs(conditions)),
-        no_value_patterns(variable, _absent_predicates(conditions)),
+        match_patterns(variable, equal),
+        contains_patterns(variable, containing),
+        no_value_patterns(variable, absent),
     )

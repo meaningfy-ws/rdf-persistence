@@ -115,7 +115,7 @@ class SparqlCatalogue:
     async def _bodies(self, plan: ListPlan) -> CataloguePage:
         """The page of roots, the whole listing's size, and each root's whole graph: the body projection.
 
-        One SELECT reads the keyed roots of the page and the counts (``BODY_PAGE``), a second the
+        One SELECT reads the keyed roots of the page and the counts (``body_query``), a second the
         graphs (``_graphs``, without the hidden ones). The page is a keyset page, as
         ``keyset_split`` says.
 
@@ -124,7 +124,7 @@ class SparqlCatalogue:
         repeating nothing (RISK-12). So a short page does not end a walk; only a page without
         ``next_after`` does.
         """
-        rows = await self._rows(q.keyset_query(self._registry, q.BODY_PAGE, plan))
+        rows = await self._rows(q.body_query(self._registry, plan))
         roots, offset, total, after = keyset_split(rows, keys_of(rows), plan)
         return CataloguePage(await self._graphs(roots, plan), offset, total, after)
 

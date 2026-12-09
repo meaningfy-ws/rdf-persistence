@@ -42,7 +42,7 @@ from rdf_persistence.schema.services import vocabulary as v
 _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER BY $order"
 # The summary of a page: its roots' types and summary predicates, the size of the whole listing and, past
 # a position, the matches up to it (each one row with no root).
-# The page roots' graphs are those `_GRAPHS_OF` reads: the aggregate graphs each owns, but the hidden.
+# Read by `summary_query`. The page roots' graphs are the aggregate graphs each owns, but the hidden.
 _SUMMARY = (
     "SELECT DISTINCT ?total ?before ?root ?key ?root_key ?type ?p ?o WHERE { { %(count)s } %(before)s "
     "UNION { { %(page)s } "
@@ -50,11 +50,11 @@ _SUMMARY = (
     "FILTER (?graph NOT IN ($hidden)) "
     "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } }$stamps } } } ORDER BY $order"
 )
-# The stamps of the page roots' graphs, about the graph itself (`_tracking_triples`); rendered only when asked.
+# The stamps of the page roots' graphs, about the graph itself; `summary_query` renders them only when asked.
 _STAMPS = " UNION { ?graph ?p ?o VALUES ?p { %s } }"
 # The keyed roots of a body page, the size of the whole listing and, past a position, the matches up to
-# it (each one row with no root); the graphs are read after it (`_GRAPHS_OF`).
-BODY_PAGE = (
+# it (each one row with no root). Read by `body_query`; `graphs_query` reads the graphs after it.
+_BODY_PAGE = (
     "SELECT DISTINCT ?total ?before ?root ?key ?root_key WHERE { { %(count)s } %(before)s "
     "UNION { %(page)s } } ORDER BY $order"
 )
@@ -121,7 +121,7 @@ def walk_query(registry: URIRef, plan: ListPlan, after: KeysetPosition | None) -
 def summary_query(registry: URIRef, plan: ListPlan) -> str:
     """The keyset query of a summary page: one root more than ``plan.limit``, past ``plan.after``."""
     stamps = join(term(URIRef(p)) for p in plan.summary_stamps or [])
-    return keyset_query(
+    return _keyset_query(
         registry,
         _SUMMARY,
         plan,
@@ -130,7 +130,12 @@ def summary_query(registry: URIRef, plan: ListPlan) -> str:
     )
 
 
-def keyset_query(registry: URIRef, template: str, plan: ListPlan, **extra: SparqlTerm) -> str:
+def body_query(registry: URIRef, plan: ListPlan) -> str:
+    """The keyset query of a body page: one root more than ``plan.limit``, past ``plan.after``."""
+    return _keyset_query(registry, _BODY_PAGE, plan)
+
+
+def _keyset_query(registry: URIRef, template: str, plan: ListPlan, **extra: SparqlTerm) -> str:
     """``template`` filled for a keyset page: one root more than ``plan.limit``, past ``plan.after``.
 
     ``template`` takes ``%(count)s`` (the count), ``%(before)s`` (the count of the matches before

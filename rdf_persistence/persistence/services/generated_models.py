@@ -1,8 +1,9 @@
 """The generated classes of some modules, found by the name of the schema class they come from.
 
-``Mapper`` takes a ``GeneratedModels``; ``generated_models`` (in ``mapper``, the public face's home)
-and ``generated_models_of`` build one. ``mapper`` re-exports ``GeneratedModels`` and
-``generated_models_of``, their old home.
+``Mapper`` takes a ``GeneratedModels``; ``generated_models_of`` builds one here. Its public sibling
+``generated_models`` is defined in ``mapper`` and not here, only because the public-surface guard
+(``tests/unit/package/test_public_surface.py``) requires that public name to be defined in
+``mapper``. ``mapper`` re-exports ``GeneratedModels`` and ``generated_models_of``, their old home.
 """
 
 import importlib
