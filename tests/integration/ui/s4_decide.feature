@@ -3,7 +3,7 @@ Feature: An assigned reviewer decides on a book
   I want to assign a reviewer and send the book to review
   So that only the assigned reviewer can accept it or send it back
 
-  # spec: rp-react-layer / The layer is proved story by story on a real app / a librarian puts a book through review
+  # spec: rp-react-layer / The layer is proved story by story on a real app
   Scenario: The librarian assigns a reviewer and moves the book to review
     Given a book "Dune"
     When the librarian assigns reviewer A on the Assignees page
@@ -20,7 +20,7 @@ Feature: An assigned reviewer decides on a book
     And reviewer B has no move
     And the page is accessible
 
-  # spec: rp-react-layer / The layer is proved story by story on a real app / a librarian puts a book through review
+  # spec: rp-react-layer / The layer is proved story by story on a real app
   Scenario: The assigned reviewer accepts the book
     Given a book "Dune" assigned to reviewer A and in review
     When reviewer A opens the book

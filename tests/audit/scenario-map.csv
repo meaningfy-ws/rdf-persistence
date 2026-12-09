@@ -1283,6 +1283,7 @@ tests/generator/unit/test_react_layer_config_adversarial.py::test_a_session_star
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_deleted_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_a_file_added_to_the_layer,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_an_edited_layer_file,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_config_adversarial.py::test_check_reports_only_content_as_stray,scenario,rp-generation,Stale or edited generated output is detected,a file added by hand to a generated folder,high,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_the_key_is_judged_per_entry,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a_recorded_output_and_the_index_leaves_it_out,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
 tests/generator/unit/test_react_layer_config_adversarial.py::test_two_projects_write_the_same_layer_bytes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
@@ -1334,6 +1335,7 @@ tests/generator/unit/test_served_module_not_input.py::test_the_served_module_is_
 tests/generator/unit/test_shapes.py::test_the_metamodel_shapes_judge_the_access_record,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_shapes.py::test_the_toy_shapes_judge_the_instance,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_shapes.py::test_the_toy_shapes_judge_the_library_access_record,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
+tests/generator/unit/test_strays.py::test_stray_files_names_only_what_the_generator_may_not_leave,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_domain_class_pointing_at_a_technical_class_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_domain_module_importing_a_technical_one_is_refused,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_technical_exemption_adversarial.py::test_a_misspelt_kind_does_not_exempt_the_class,capability,rp-generation,,,medium,marker
@@ -1834,12 +1836,14 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_react_layer.py::test_a_field_added_to_the_model_shows_an_input,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/client/test_react_layer.py::test_a_reader_is_offered_neither_edit_nor_delete,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
+tests/integration/client/test_react_layer.py::test_a_vitest_test_that_does_not_exist_fails_the_narrow_run,none,,,,none,tooling; marker
+tests/integration/client/test_react_layer.py::test_an_edit_keeps_what_the_form_does_not_show,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
 tests/integration/client/test_react_layer.py::test_the_component_tests_pass,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
-tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Forms keep the service's rules,an edit keeps what the form does not show,high,marker
-tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
-tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
-tests/integration/client/test_react_layer.py::test_the_component_tests_pass,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
+tests/integration/client/test_react_layer.py::test_the_toys_book_is_read_in_the_models_order,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/client/test_react_layer.py::test_two_terms_for_one_property_are_refused,scenario,rp-react-layer,The layer reads the model from the service,two terms for one property,high,marker
 tests/integration/client/test_toy_server.py::test_a_server_that_never_starts_fails_naming_the_port,none,,,,none,tooling; marker
 tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_once_naming_the_error,none,,,,none,tooling; marker
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
@@ -2073,24 +2077,25 @@ tests/integration/ui/test_lane.py::test_an_image_without_alt_fails_the_accessibi
 tests/integration/ui/test_lane.py::test_the_built_page_answers_at_the_app_root_and_at_any_deep_path,none,,,,none,tooling; marker
 tests/integration/ui/test_lane.py::test_the_container_lane_selection_collects_nothing_of_this_folder,none,,,,none,tooling; marker
 tests/integration/ui/test_lane.py::test_the_toys_routes_answer_beside_the_page,none,,,,none,tooling; marker
-tests/integration/ui/test_s1_screens.py::test_a_book_is_created_with_a_sequel_picked_by_typing,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
-tests/integration/ui/test_s1_screens.py::test_a_book_is_edited_and_deleted,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_review_story.py::test_a_librarian_puts_a_book_through_review,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_created_with_a_sequel_picked_by_typing,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
+tests/integration/ui/test_s1_screens.py::test_a_book_is_edited_and_deleted,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/ui/test_s1_screens.py::test_an_author_two_books_name_is_not_deleted,scenario,rp-react-layer,Screens show only what the caller may do,a referenced author is deleted,high,marker
-tests/integration/ui/test_s1_screens.py::test_each_registered_class_has_a_list,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_each_registered_class_has_a_list,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/ui/test_s1_screens.py::test_the_generic_pages_name_no_class_of_the_toy,none,,,,none,tooling; marker
-tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registered_classes,scenario,rp-react-layer,The layer reads the model from the service,the toy's book,high,marker
+tests/integration/ui/test_s1_screens.py::test_the_navigation_lists_the_registered_classes,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/ui/test_s2_submit.py::test_a_book_with_no_label_is_refused,scenario,rp-react-layer,Forms keep the service's rules,a required value is missing,high,marker
-tests/integration/ui/test_s2_submit.py::test_a_scan_of_a_new_book_is_uploaded,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s2_submit.py::test_a_scan_of_a_new_book_is_uploaded,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
 tests/integration/ui/test_s2_submit.py::test_two_pages_edit_one_book,scenario,rp-react-layer,Forms keep the service's rules,Outline of the answers a save may get,high,marker
-tests/integration/ui/test_s3_discuss.py::test_a_reviewer_comments_and_the_librarian_replies,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s3_discuss.py::test_a_reviewer_comments_and_the_librarian_replies,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
 tests/integration/ui/test_s4_decide.py::test_only_the_assigned_reviewer_has_a_move,scenario,rp-react-layer,Screens show only what the caller may do,an assigned and an unassigned reviewer,high,marker
-tests/integration/ui/test_s4_decide.py::test_the_assigned_reviewer_accepts_the_book,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
-tests/integration/ui/test_s4_decide.py::test_the_assignees_save_is_open_when_the_user_types_before_the_read_lands,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
-tests/integration/ui/test_s4_decide.py::test_the_librarian_assigns_a_reviewer_and_moves_the_book_to_review,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
-tests/integration/ui/test_s5_live.py::test_the_reviewer_accepts_a_book_the_librarian_has_open,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
-tests/integration/ui/test_s6_history.py::test_an_administrator_exports_the_library,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_assigned_reviewer_accepts_the_book,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_assignees_save_is_open_when_the_user_types_before_the_read_lands,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
+tests/integration/ui/test_s4_decide.py::test_the_librarian_assigns_a_reviewer_and_moves_the_book_to_review,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
+tests/integration/ui/test_s5_live.py::test_the_reviewer_accepts_a_book_the_librarian_has_open,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
+tests/integration/ui/test_s6_history.py::test_an_administrator_exports_the_library,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
 tests/integration/ui/test_s6_history.py::test_books_are_found_by_a_word_of_their_label,scenario,rp-react-layer,"Lists page, filter and open through the service",a filtered second page,high,marker
-tests/integration/ui/test_s6_history.py::test_the_history_lists_both_moves_oldest_first,scenario,rp-react-layer,The layer is proved story by story on a real app,a librarian puts a book through review,high,marker
+tests/integration/ui/test_s6_history.py::test_the_history_lists_both_moves_oldest_first,requirement,rp-react-layer,The layer is proved story by story on a real app,,high,marker
 tests/perf/store/test_batch_class_reads_cost.py::test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound,capability,rp-service-api,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_lookup_across_every_class_keeps_its_first_median,capability,rp-catalogue,,,medium,marker
 tests/perf/store/test_catalogue_budgets.py::test_a_search_across_every_class_keeps_its_first_median,scenario,rp-catalogue,Search meets its budget,a two-word search on the fixture,high,marker

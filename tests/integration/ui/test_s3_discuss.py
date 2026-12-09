@@ -14,12 +14,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from tests.integration.ui.a11y import assert_accessible
 from tests.integration.ui.conftest import LIBRARIAN, REVIEWER_A, Library
+from tests.integration.ui.steps import discussion
 
-pytestmark = pytest.mark.spec(
-    "rp-react-layer",
-    "The layer is proved story by story on a real app",
-    "a librarian puts a book through review",
-)
+pytestmark = pytest.mark.spec("rp-react-layer", "The layer is proved story by story on a real app")
 
 scenarios("s3_discuss.feature")
 
@@ -45,10 +42,6 @@ class Run:
 @pytest.fixture
 def run(library: Library, open_app: Callable[..., Page]) -> Run:
     return Run(library, open_app)
-
-
-def discussion(page: Page):
-    return page.get_by_role("region", name="Discussion", exact=True)
 
 
 @given(parsers.parse('a book "{label}" assigned to reviewer A'))

@@ -85,7 +85,8 @@ schema closure, a template or an extension) has changed since, or when a generat
 from what was generated. The check SHALL run in `make check-quality`, at the start of every test
 session and in CI. Its message SHALL end with a hint naming the command that regenerates: the
 `regenerate-command` of each stale `[tool.rp-generate]` entry, or `rp-generate` for an entry that
-sets none.
+sets none. `--check` SHALL also fail, naming it, on a file in a generated folder that the generator
+did not write (a stray file); the test-session guard SHALL NOT stop on one.
 
 #### Scenario: a schema changed without regenerating
 - **WHEN** a slot is added to the toy schema and `rp-generate` is not run
@@ -94,6 +95,10 @@ sets none.
 #### Scenario: a generated file edited by hand
 - **WHEN** a line of a generated class file is changed by hand
 - **THEN** `make check-quality` fails and names that file
+
+#### Scenario: a file added by hand to a generated folder
+- **WHEN** a file is added by hand beside the generated layer files
+- **THEN** `rp-generate --check` fails and names it, and the test session still starts
 
 #### Scenario: a model change is acknowledged
 - **WHEN** a slot is added to the toy schema and the code is regenerated

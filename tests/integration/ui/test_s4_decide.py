@@ -14,12 +14,11 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from tests.integration.ui.a11y import assert_accessible
 from tests.integration.ui.conftest import LIBRARIAN, REVIEWER_A, REVIEWER_B, Library
+from tests.integration.ui.steps import assign_reviewer_a
 from tests.toy_service import principal_of
 
 REQUIREMENT = "The layer is proved story by story on a real app"
-pytestmark = pytest.mark.spec(
-    "rp-react-layer", REQUIREMENT, "a librarian puts a book through review"
-)
+pytestmark = pytest.mark.spec("rp-react-layer", REQUIREMENT)
 SPEC_SCENARIOS = {
     "Only the assigned reviewer has a move": pytest.mark.spec(
         "rp-react-layer",
@@ -83,12 +82,7 @@ def _in_review(run: Run, label: str) -> None:
 @when("the librarian assigns reviewer A on the Assignees page")
 def _assign(run: Run) -> None:
     page = run.open_app(LIBRARIAN, f"{run.library.path.lstrip('/')}/books/{run.book}")
-    page.get_by_role("link", name="Assignees", exact=True).click()
-    expect(page.get_by_role("heading", level=1, name="Assignees", exact=True)).to_be_visible()
-    page.get_by_label("Assignees (one principal per line)").fill(principal_of(REVIEWER_A))
-    page.get_by_role("button", name="Save", exact=True).click()
-    expect(page.get_by_role("status")).to_have_text("Saved")
-    assert_accessible(page)
+    assign_reviewer_a(page)
     run.pages[LIBRARIAN] = page
 
 

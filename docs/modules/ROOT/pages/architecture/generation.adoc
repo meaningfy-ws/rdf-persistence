@@ -1,7 +1,7 @@
 = Model to code: the generation workflow
 :description: How an application's own LinkML model becomes typed, persistable code with rdf-persistence.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 An application using rdf-persistence writes its domain once, in LinkML. A deterministic, build-time
 toolchain turns it into domain classes and shapes; at run time the toolkit reads the same schema to
@@ -857,7 +857,9 @@ output, sorted by path, with paths relative to the `pyproject.toml`.
 `rp-generate --check` writes nothing: it runs lint, the checks and the lock check, then recomputes
 the hashes. A changed input or a different `linkml` version means *stale*; a changed output means
 *edited by hand*. Either exits 1, naming the files and the command that fixes them. Without the
-`generate` extra, only the hashes are compared.
+`generate` extra, only the hashes are compared. It also reports each stray file, one the generator
+did not write, one level deep in each generated folder (a folder holding a recorded output), leaving
+out bytecode, git-ignored files and the `migrations` folder; the pytest session check does not.
 
 `rp-generate` does not trust its own inputs: manifest paths must be relative POSIX paths without
 `..` and hashes 64 hex digits; a run removes a listed file only if it lies under the project and

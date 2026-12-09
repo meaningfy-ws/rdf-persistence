@@ -16,6 +16,7 @@ from rdf_persistence_generation.generated.rp_generation import CheckProblem, Gen
 from rdf_persistence_generation.manifest import fix_hint, freshness_report, stale_targets
 from rdf_persistence_generation.pipeline import Step, generate
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.strays import stray_files
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
 LINKML_PACKAGE = "linkml"  # the top-level package the `generate` extra installs
@@ -61,10 +62,12 @@ def _pipeline_steps() -> tuple[Step, ...] | None:
 def _freshness(targets: list[GenerationTarget], base: Path) -> list[CheckProblem]:
     """The manifest comparison of a check (PD-26), with the command that fixes what it finds."""
     stale = stale_targets(targets, base)
+    strays = stray_files(targets, base)  # --check only: the pytest guard ignores them
     if not stale:
-        return []
+        return strays
     return [
         *freshness_report(stale),
+        *strays,
         CheckProblem(message=fix_hint(target for target, _ in stale)),
     ]
 

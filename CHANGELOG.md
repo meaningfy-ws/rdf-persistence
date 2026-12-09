@@ -64,6 +64,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - The store collaboration and referenced-removal integration tests run again: their fixtures
   added a tenant `reviewer` role that the toy roles file now defines itself, so loading the roles
   failed. The fixtures' role is now `annotator`, with the same actions (#1038).
+- `rp-generate --check` reports a file added by hand to a generated folder, for example in
+  `rp_react/`, as a stray file and fails naming it (#1007). It looks one level deep in each folder
+  that holds a recorded output, and leaves out bytecode, git-ignored files and a target's
+  migrations folder. The test-session freshness guard does not stop on a stray file.
 
 ## [0.41.0] - 2026-12-09
 

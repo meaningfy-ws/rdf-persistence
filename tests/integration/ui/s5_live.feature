@@ -3,7 +3,7 @@ Feature: A change by someone else shows on an open page
   I want the page to follow the reviewer's decision
   So that I never act on a book that has already moved
 
-  # spec: rp-react-layer / The layer is proved story by story on a real app / a librarian puts a book through review
+  # spec: rp-react-layer / The layer is proved story by story on a real app
   Scenario: The reviewer accepts a book the librarian has open
     Given a book "Dune" assigned to the reviewer
     And the librarian has the book open

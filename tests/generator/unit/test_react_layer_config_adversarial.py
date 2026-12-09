@@ -15,6 +15,7 @@ import pytest
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import ConfigError
+from rdf_persistence_generation.manifest import stale_targets
 from rdf_persistence_generation.testkit import freshness
 
 from .golden import PYPROJECT, SCHEMA, check, project
@@ -162,11 +163,6 @@ def test_check_reports_a_deleted_layer_file(
     assert "rp_react/index.ts" in err, "the report names the file"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="--check compares recorded outputs only: a stray file added to rp_react/ (or any "
-    "generated folder) is not reported; the same for every generated folder, so not a 1.2 regression",
-)
 def test_check_reports_a_file_added_to_the_layer(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -176,6 +172,32 @@ def test_check_reports_a_file_added_to_the_layer(
     code, err = check(pyproject, capsys)
     assert code == 1, "an added file in a generated folder fails the check"
     assert "extra.ts" in err, "the report names the file"
+    assert "stray file: " in err, "the line says what it is"
+    assert "delete it" in err, "the line says what to do"
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a file added by hand to a generated folder",
+)
+@pytest.mark.parametrize(
+    ("name", "reported"),
+    [("extra.ts", True), ("index.cpython-312.pyc", False)],
+    ids=["a stray file", "bytecode"],
+)
+def test_check_reports_only_content_as_stray(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str, reported: bool
+) -> None:
+    """A clean folder passes; bytecode in it is not content; the pytest guard never stops on a stray."""
+    pyproject = _generated(tmp_path)
+    assert check(pyproject, capsys)[0] == 0, "a clean generated folder reports no stray"
+    (tmp_path / LAYER / name).write_text("x\n", encoding="utf-8")
+    code, err = check(pyproject, capsys)
+    assert (code == 1) is reported, f"{name}: reported={reported}"
+    assert ("stray file" in err) is reported, f"{name}: the report matches"
+    targets = read_targets(pyproject)
+    assert stale_targets(targets, pyproject.parent) == [], "the guard sees fresh generated code"
 
 
 @pytest.mark.spec(

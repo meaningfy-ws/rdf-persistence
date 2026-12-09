@@ -18,7 +18,7 @@ from tests.integration.ui.a11y import assert_accessible
 from tests.integration.ui.conftest import LIBRARIAN, Library
 
 REQUIREMENT = "The layer reads the model from the service"
-pytestmark = pytest.mark.spec("rp-react-layer", REQUIREMENT, "the toy's book")
+pytestmark = pytest.mark.spec("rp-react-layer", REQUIREMENT)
 SPEC_SCENARIOS = {
     "An author two books name is not deleted": pytest.mark.spec(
         "rp-react-layer",
