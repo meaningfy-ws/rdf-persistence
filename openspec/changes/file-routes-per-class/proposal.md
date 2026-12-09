@@ -98,13 +98,17 @@ None.
 ### Modified Capabilities
 
 - `rp-file-store`: per-class limits, checks, the graph load and the streaming port.
-- `rp-service-api`: the per-class decline and the document-only change.
+- `rp-service-api`: the per-class decline and the document-only change; the toolkit's routes found
+  by identity; the kit's in-process write shared with the transaction route (Q-3); the dump's file
+  name and the dump and restore buffers.
 - `rp-metamodel`: the three annotations.
 - `rp-catalogue`: a read stopped early (#948, folded into stage 3 by the owner, 2026-12-08, Q-3).
 
 ## Impact
 
 Code: `api/entrypoints/file_routes.py` and `kit_files.py`; `api/services/file_upload.py` and
-`multipart_upload.py`; the `FileStore` port and its adapters; the generator's annotation checks.
+`multipart_upload.py`; the `FileStore` port and its adapters; the generator's annotation checks;
+`api/entrypoints/kit_writes.py` and `transaction_routes.py` (Q-3); the tenant dump and restore
+routes. (Capabilities and Impact brought up to Q-3 on 2026-12-09; the bet is unchanged.)
 For the consumer, it adopts the family for the classes it wants (#980's "done when").
 Position: after `split-the-themes` is decided, or it rebases on it; it does not wait for it.

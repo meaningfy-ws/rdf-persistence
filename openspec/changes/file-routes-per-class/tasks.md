@@ -83,11 +83,25 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   Spec: `rp-file-store` "A file class sets its own byte limit" (all three scenarios).
 - [ ] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
-  first `api/entrypoints/service.py:_run_at_startup` moved to `api/entrypoints/service_startup.py`
-  (new; D-13), then `install_service` (argument and docstring), `route_assembly.py:build_router`
-  (the check, `_decline_hint`), `aggregate_routes.py:add_aggregate_routes`,
-  `file_routes.py:add_file_routes` (`declined: bool` per class). Tests:
-  `tests/unit/api/test_declined_file_classes.py` (new),
+  first the two moves of D-13, each behaviour-neutral, today's tests green after it:
+  `api/entrypoints/service.py:_run_at_startup` to `api/entrypoints/service_startup.py` (new), and
+  `route_assembly.py`'s `refuse_shadowed`, `_decline_hint`, `_FAMILY_SEGMENTS`, `_route_keys`
+  (renamed `route_keys`) and `_GROUP_NAME` to `api/entrypoints/route_checks.py` (new), which
+  imports nothing from `route_assembly.py` (no cycle); `route_assembly.py` imports `route_keys`
+  from it for `lift_fixed_routes`; `service.py`'s import moved.
+  Then: `route_checks.py:checked_file_classes` (D-3's checks), called from `build_router`;
+  `file_routes.py:add_file_routes` (`declined: bool` per class; returns the `(method, path)` pairs it
+  mounts, router-relative, none when declined or not a file class);
+  `aggregate_routes.py:add_aggregate_routes` (returns them); `build_router` (returns
+  `Assembly(router, file_routes)`, a `NamedTuple` in `route_assembly.py`);
+  `install_service` (argument and docstring; uses `.router`, prefixes the pairs with `prefix`,
+  passes them to `_run_at_startup(app, kit, ours, file_routes)`);
+  `service_startup.py:_run_at_startup` → `refuse_shadowed(routes, ours, file_routes)` →
+  `_decline_hint(method, toolkit_path, file_routes)`: a pair in `file_routes` gets "; decline it
+  with declined_file_classes or declined_routes ('files')", checked before the family hints (a
+  `…/content` pair would otherwise get only `declined_routes`); other hints as today. Tests:
+  `tests/unit/api/test_declined_file_classes.py` (new), `tests/unit/api/test_service_kit.py`
+  (its `build_router` calls take `.router`),
   `tests/feature/api/declined_file_classes.feature` and its module (new).
 
   | ID | Input | Expected |
@@ -102,8 +116,13 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   Spec: `rp-service-api` "A consumer may decline the file routes of named classes".
 - [ ] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
   owner amended it, Q-2), after 1.4 (it shares `file_routes.py`, `route_assembly.py`). Tier unit
-  and feature. Files: `api/services/file_upload.py` (`change_document`; `replace`
-  in one session); `api/entrypoints/kit_files.py` (`change_document`); `kit.py` delegate
+  and feature. Files: first (D-13, behaviour-neutral, today's tests green after it)
+  `api/services/file_upload.py`'s write session (`_triples`, `_write`, `_stored_class`,
+  `_require_replaceable`, `_service_values`) moved to `api/services/file_write.py:FileWrite` (new),
+  built by `FileUpload` from its own collaborators, `FileUpload` delegating; then `file_write.py`
+  (`change_document`; the replace's class check and write in one session) and `file_upload.py`
+  (`change_document` delegating; `upload` calls the one-session write);
+  `api/entrypoints/kit_files.py` (`change_document`); `kit.py` delegate
   (D-13); `file_routes.py` (`FileApi.change`, the route; `replace` drops `_require_stored`);
   `file_openapi.py` (`change()`); served goldens refreshed by the lead. Tests:
   `tests/unit/api/test_file_document_change.py` (new); `tests/unit/api/test_file_upload.py`
@@ -191,7 +210,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   Spec: `rp-file-store` "A file validator sees the bytes before they are stored".
 - [ ] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
-  `file_upload.py` (`_write` loads and registers). Tests: `tests/unit/api/test_file_graph_load.py`
+  `file_write.py` (`_write` loads and registers; D-13). Tests: `tests/unit/api/test_file_graph_load.py`
   (new).
 
   | ID | Input | Expected |
@@ -322,6 +341,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `readable=c.readable_referrers`; `KitWrites.write_all` calls it with `at=lambda _: None`);
   `api/entrypoints/transaction_routes.py:TransactionApi.transactions` (calls it with `at=mark`;
   `.importlinter` unchanged, `make check-architecture` green); `tests/unit/api/test_kit_write_all.py`;
+  `tests/unit/api/test_transactions_route.py` (TC-3.6a's route half);
   `tests/unit/api/test_kit_aggregates_with.py` (TC-5.7a's test gains its scenario marker; it stays
   in this file). Test first: TC-3.6b red (two matches today). TC-3.6a covers an untested branch of
   today's code and is expected green before the refactor and after it; if it fails with
@@ -330,7 +350,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-3.6a | `kit.write_all` with a `PUT` of a book the caller may not read; the same operation on `POST …/rp-transactions` | `NotFound`; the route 404; the book unchanged |
+  | TC-3.6a | `kit.write_all` with a `PUT` of a book outside the caller's grants (no Prohibition on it: a Prohibition is `Forbidden` on both paths); the same operation on `POST …/rp-transactions` | `NotFound` (`test_kit_write_all.py`); the route 404 (`test_transactions_route.py`); the book unchanged |
   | TC-3.6b | `ast-grep run -p '$K.aggregates.write_all($$$)' --lang python rdf_persistence/api/entrypoints/` | one match, in `write_planned` |
   | TC-3.6c | today's `test_kit_write_all.py` and `test_transactions_route.py` cases | unchanged and green |
   | TC-3.6d | TC-5.7a's test (`aclosing`, break after the first book) | its scenario marker; green |

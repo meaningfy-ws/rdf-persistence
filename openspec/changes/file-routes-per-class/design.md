@@ -1,5 +1,5 @@
 > Derives from: EPIC `file-routes-per-class`, DEC-1 to DEC-6 ([proposal.md](proposal.md#key-decisions));
-> #980, #753, #947, #948 (`inputs/issues/`). Its own decisions: D-1 to D-15.
+> #980, #753, #947, #948 (`inputs/issues/`); its own: D-1 to D-15.
 
 ## Context
 
@@ -9,14 +9,14 @@ Anchors on `develop` 875155c58 (Q-2, Q-3 rows: 42ae138eb); paths under `rdf_pers
 |---|---|
 | `api/entrypoints/file_routes.py:add_file_routes` (`:183`) | mounts upload, content, replace, delete per `StoredFile` class unless `FAMILY in declined` (`:200`) |
 | `file_routes.py:FileApi._multipart` (`:80`), `kit_files.py:KitFiles._uploads` (`:38`) | the two readers of `file_limit(settings)` |
-| `file_routes.py:FileApi.replace` (`:126`) | `_require_stored` (a session), `matched_version(..., _version_of(...))` (`:138`, a session when `If-Match` is `*` or a list), then `kit.upload(replacing=)` |
-| `api/entrypoints/aggregate_routes.py:add_aggregate_routes` (`:162-179`) | a file class (service-written) never gets the generic `POST`, `PUT {member}` (`:178`), `DELETE`; `file_routes.py:233` puts `…/content`: `PUT {member}` is free (Q-2) |
+| `file_routes.py:FileApi.replace` (`:126`) | `_require_stored` (a session), `matched_version` (`:138`; a session for `If-Match` `*` or a list), then `kit.upload(replacing=)` |
+| `api/entrypoints/aggregate_routes.py:add_aggregate_routes` (`:162-179`) | a (service-written) file class gets no generic `POST`, `PUT {member}` (`:178`), `DELETE`; `PUT {member}` is free (Q-2) |
 | `kit_writes.py:KitWrites.write_all` (`:69`), `transaction_routes.py:TransactionApi.transactions` (`:87`); `tests/unit/api/test_kit_write_all.py:94`, `test_kit_aggregates_with.py:133` | two copies of the `kit.aggregates.write_all` call (#948); TC-5.8c tests `Forbidden` only; TC-5.7a maps to no scenario |
 | `api/entrypoints/route_assembly.py:build_router` (`:154`) | `declined_moves` checked, `ValueError` naming the first unknown (`:173`): D-3's pattern; `_decline_hint` (`:236`); `lift_fixed_routes` uses `routes.index` (`:273`, equality) |
-| `api/entrypoints/service.py` | 300 lines, not in `CEILINGS` |
+| `api/entrypoints/service.py` | 300 lines, not in `CEILINGS`; `build_router` (`:250`), then `_run_at_startup` → `refuse_shadowed(routes, ours)` (`:275`) |
 | `api/services/file_upload.py:FileUpload.upload` (`:78`) | parse in a thread, `files.put`, `_write`; `except Exception` deletes the blob (not on `CancelledError`); a replace opens two sessions (`_stored_class` `:228`, `_write` `:171`) |
 | `api/services/multipart_upload.py:parse_multipart` (`:62`) | stdlib `email` parser over the whole body: about 8.5 times the file (split-the-api-kit DD-26) |
-| `tenancy/services/tenant_dump.py:dump` (`:79-145`) | **seed out of date:** the archive is written in a thread (`robustness-at-run-time` 1.4); of #947's first item only the restore copy is left (`tenant_dump_routes.py:101`) |
+| `tenancy/services/tenant_dump.py:dump` (`:79-145`) | **seed stale:** the archive is already threaded; of #947's first item only the restore copy is left (`tenant_dump_routes.py:101`) |
 | `files/services/files.py:FileStore` (`:12`) | `put(bytes)`, `get() -> bytes`; adapters `files/adapters/s3.py` (`:169`, `:174`), `testkit/fake_ports.py:FakeFileStore` |
 | `collaboration/services/aggregate_validators.py:_Reader` (`:303`) | one reader for the three registries (`WriteTransformers.reader` `:539`); no file access (#753) |
 | `persistence/services/session.py:Session.load_graph` (`:491`) | the graph is put before the commit with a load marker; `replace_graph(loaded_graphs=[g])` registers it and empties those left out |
@@ -59,15 +59,17 @@ goes; its two readers ask `kit.file_classes.limit_of(cls)`.
 **Decline per class** (DEC-2). `declined_file_classes`: each name a served root class that
 `is_stored_file`, else `ValueError` naming the first unknown, sorted; any name while
 `declined_routes` holds `files` is `ValueError`. A declined class gets none of the file routes
-(four in stage 1, five once D-4's `PUT {member}` exists) nor their operations; read, list, referrers
-and collections stay. `_decline_hint` names both keywords on each file route path
-`build_router` gives it.
+(four before task 1.5, five after: D-4's `PUT {member}`) nor their operations; read, list,
+referrers and collections stay. **Hint:** `add_file_routes` returns its `(method, path)` pairs
+(none if declined) via `add_aggregate_routes`; `build_router` returns `Assembly(router,
+file_routes)`; `install_service` prefixes them, `_run_at_startup` passes them to
+`refuse_shadowed(routes, ours, file_routes)`: a pair in the set gets both keywords.
 
 ### D-4
 
 **Document-only change** (DEC-5, owner Q-2). `PUT {member}`, gate `Action.MODIFY`, `application/json`
-(else 415), the `document` part's JSON, bounded by `max_body_bytes`, `If-Match` required (428).
-`FileUpload` reads the stored graph, 404 unless of the route's class, parses the document against
+(else 415), the body is the document JSON (as an upload's `document` part), at most `max_body_bytes`, `If-Match` required (428).
+`FileWrite` (D-13) reads the stored graph, 404 unless of the route's class, parses the document against
 the stored class, keeps every `SERVICE_SLOTS` value, `file_key` and the loaded graphs, runs the
 aggregate validators, writes at the version. No file validator, no graph load. 200, the document,
 the new `ETag`. `KitFiles.change_document` and a `ServiceKit` delegate serve consumer routes.
@@ -76,8 +78,8 @@ the new `ETag`. `KitFiles.change_document` and a `ServiceKit` delegate serve con
 
 **Media type from the extension.** With `rp_media_type_from_extension: true` on the chain, the
 stored `media_type` comes from the last suffix, lower-cased, and the part's `Content-Type` is
-ignored. Table: each `RdfFormat` media type under the suffixes rdflib's `SUFFIX_FORMAT_MAP` gives
-its format, less `json` and `xml` (`ttl`, `nt`, `rdf`, `owl`, `jsonld`, `json-ld`; P-0041); then a
+ignored. Table: the `RdfFormat` media types under `ttl`, `nt`, `rdf`, `owl`, `jsonld`, `json-ld`
+(rdflib's `SUFFIX_FORMAT_MAP` less `json`, `xml`; P-0041); then a
 private `mimetypes.MimeTypes()` (built-in table, no host file); else `application/octet-stream`.
 
 ### D-6
@@ -139,17 +141,16 @@ spool (404 before the answer starts), then the dump's `_chunks`.
 | dump never sent | `StreamingResponse(..., background=BackgroundTask(buffer.close))` |
 | restore copy | `anyio.to_thread.run_sync(buffer.write, chunk)` |
 | `chosen` dict | `store=store` as a keyword, `str \| None` |
-| both replaces | `FileUpload` reads, checks the class, writes in one session; the route drops `_require_stored`, keeps `matched_version` (a read only for `*` or a list); 404 after the body is read |
+| both replaces | `FileWrite` reads, checks the class, writes in one session; the route drops `_require_stored`, keeps `matched_version`; 404 after the body is read |
 
 ### D-12
 
 **Shared helpers** (#948). `content_disposition` and `CONTENT_DISPOSITION` in
 `api/entrypoints/responses.py` for both routes and both OpenAPI modules; `delete_blob(files, bucket,
 tenant, key, log)` in `file_removal.py` for `FileUpload`; `FILES`, `TENANT_DUMP` once in
-`route_assembly.py`; `lift_fixed_routes` by identity. Tests: the overtaken dump's 409, a base64
-part, `tenant_restorer_roles=[]`. Q-3: `kit_writes.py:write_planned(kit, authorised, caller,
-planned, *, at)`, the one `collaboration` block and `write_all` call, used by `KitWrites.write_all`
-and the transaction route; a `NotFound` test (TC-5.8c), a scenario for TC-5.7a.
+`route_assembly.py`; `lift_fixed_routes` by identity. Q-3: `kit_writes.py:write_planned(kit,
+authorised, caller, planned, *, at)`, the one `collaboration` block and `write_all` call, used by
+`KitWrites.write_all` and the transaction route.
 
 ### D-13
 
@@ -159,6 +160,9 @@ and the transaction route; a `NotFound` test (TC-5.8c), a scenario for TC-5.7a.
 (+4 in 1.1: the pattern constant, the `PATTERNED` row, the `pattern_of` branch; +2 in 2.1),
 `boundary.py` 387 (+1 in 1.1), `kit.py` 629 (attribute and delegate), `session.py` 680 (`database`),
 `aggregate_validators.py` 694 (the delegate). `kit_wiring.py` (294) gets at most 6 lines.
+Split first, no ceiling (tasks name what moves): `file_upload.py` (293) gives its write session to
+`api/services/file_write.py` (new, task 1.5), `route_assembly.py` (299) its route checks to
+`api/entrypoints/route_checks.py` (new, task 1.4).
 
 ### D-14
 
@@ -169,16 +173,10 @@ stage 2. The lead runs `make generate`, `make refresh-served-golden`, reads the 
 ### D-15
 
 **Ordering with `split-the-themes`.** No wait; if it merges first, this change rebases and
-re-anchors these symbols (its D-4, D-5, D-7, [design.md](../split-the-themes/design.md#d-4)):
-
-| Old | New (in the old module's folder) |
-|---|---|
-| `schema/services/schema_structure.py:annotation` (`:72`, task 1.3; a `READING` module, read only) | `schema_annotations.py` |
-| `schema_structure.py:is_stored_file` (task 1.4) | `schema_roots.py` |
-| `aggregate_validators.py:AggregateReader` (2.6) | `rule_types.py` |
-| `aggregate_validators.py:_Reader` (2.6) | `aggregate_reader.py:Reader` |
-| `aggregate_validators.py:WriteTransformers` (2.6) | `write_transformers.py` |
-| `AggregateValidators.reader`, `DeleteValidators.reader` (2.6) | `rule_registry.py:RootRuleRegistry.reader` |
+re-anchors these symbols (its D-4, D-5, D-7, [design.md](../split-the-themes/design.md#d-4)), old →
+new in the old module's folder:
+- `schema/services/schema_structure.py:annotation` (`:72`, 1.3; `READING`, read only) → `schema_annotations.py`; its `is_stored_file` (1.4) → `schema_roots.py`;
+- in `aggregate_validators.py` (2.6): `AggregateReader` → `rule_types.py`; `_Reader` → `aggregate_reader.py:Reader`; `WriteTransformers` → `write_transformers.py`; `AggregateValidators.reader`, `DeleteValidators.reader` → `rule_registry.py:RootRuleRegistry.reader`.
 
 If this change merges first, `split-the-themes` moves `file_content` with `_Reader`.
 `robustness-at-run-time` task 2.1 edits `aggregates.py` near task 2.6: the second to land rebases.
@@ -191,12 +189,11 @@ graph load, write (D-11), the blob deleted on any failure · old blob deleted ·
 
 Retry: an upload mints an IRI each time; a retried `PUT` is 409 (`If-Match`).
 
-**Example 1.** `declined_file_classes={"Scan"}`, `max_file_bytes=33554432`. `POST …/scans` is the
+**Example 1.** `declined_file_classes={"Scan"}`, `max_file_bytes` 32 MiB. `POST …/scans` is the
 consumer's; `POST …/catalogue-files` with `Content-Length: 70000` is 413 unread (limit 65536).
 
 **Example 2.** `PUT …/catalogue-files/c1/content` with `cat.ttl` as `application/octet-stream`:
 stored `text/turtle`, loaded into `…/c1/content/<uuid>`, the earlier graph emptied in the commit.
-`cat.pdf`: 415, nothing put.
 
 **Example 3** (#753). A rule on `Report` reads `await reader.file_content(new.source)` and raises
 `InvalidBody("column 'isbn' is not in the header")`: 422, nothing written.
@@ -206,12 +203,10 @@ stored `text/turtle`, loaded into `…/c1/content/<uuid>`, the earlier graph emp
 | Don't | Do instead | Why |
 |---|---|---|
 | put, then validate | validate, then put | a refusal leaves a blob |
-| class tag above `max_file_bytes` | `min` | the setting is the memory cap |
 | `load_graph` after the commit | in the write session | a stale graph |
 | `mimetypes.guess_type` | private `MimeTypes()`, `RdfFormat` | reads host files |
 | `except Exception` around put-then-write | `BaseException`, shielded delete | a cancel leaks the blob |
 | read the stream, then parse | parse into a spool | today's 8.5 times |
-| hooks inside the session | after it closes | holds the transaction |
 
 ## Error matrix
 
@@ -240,9 +235,9 @@ Fallback: the sweep for a left graph or blob, the relay for a lost hook.
   upgrade note.
 - **RISK-3** A refused graph load leaves a graph for the sweep. Accepted (split-the-api-kit RISK-7).
 - **RISK-4** A hook is lost on a crash after the commit. Accepted by DEC-3.
-- **RISK-5** A replace on another class reads the body before its 404. Bounded by the limit.
+- **RISK-5** A replace on another class reads the body before its 404, at most the limit.
 - **RISK-6** The toy's second class changes the served goldens: the lead reads it.
-- **RISK-7** Another lands first: D-15.
+- **RISK-7** Another lands first (D-15).
 
 ## Open Questions
 

@@ -32,8 +32,8 @@ SHALL be served; one on a file path the toolkit serves SHALL stop the start-up n
 ### Requirement: A file's document is changed without its bytes
 
 For every served file class whose file routes are not declined, the router SHALL serve `PUT
-/{tenant_segment}/{t}/{rp_path}/{id}` to a caller who may `modify` the aggregate, a JSON body holding the document as the `document` part of an
-upload does, with a required `If-Match` (DEC-5); no other route SHALL take that method and path,
+/{tenant_segment}/{t}/{rp_path}/{id}` to a caller who may `modify` the aggregate, a JSON body that is the document itself, as the
+`document` part of an upload holds it, with a required `If-Match` (DEC-5); no other route SHALL take that method and path,
 the generic replace being never served on a file class. It SHALL replace the aggregate's document, keep the
 stored bytes and the values the service set (`file_name`, `media_type`, `byte_size`, `sha256`,
 `uploaded`, `uploaded_by`, `file_key`) and the loaded graphs, run the aggregate validators, and answer
@@ -78,7 +78,7 @@ replace or delete in `write_all` of an aggregate the caller may not see SHALL ra
 the transaction route answers `404` for it, and SHALL change nothing.
 
 #### Scenario: a replace of an aggregate the caller cannot see
-- **GIVEN** a book the caller may not read
+- **GIVEN** a book outside the caller's grants, with no Prohibition on it
 - **WHEN** a consumer's code replaces it through `write_all` for that caller
 - **THEN** it raises `NotFound`, as the transaction route answers 404 for the same operation, and the book is unchanged
 
