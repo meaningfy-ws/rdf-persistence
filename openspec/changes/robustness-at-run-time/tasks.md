@@ -133,12 +133,14 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
 
 ## 2. Stage 2: fewer round trips per write (after B5 stage 2 and B6 stage 3)
 
-- [ ] 2.0 Re-read `aggregates.py` and `transaction_routes.py` as B5 and B6 delivered them; fold any
+- [x] 2.0 Re-read `aggregates.py` and `transaction_routes.py` as B5 and B6 delivered them; fold any
   drift into D-4 and D-5 (RISK-4); `make reindex`; GitNexus impact on `Aggregates.replace`,
   `Aggregates.create`, `TransactionApi` (lead). Accept: D-4's sketch matches the code's names.
 - [ ] 2.1 One session per generic write ([D-4](design.md#d-4), DEC-3). Layer: services (API).
   Files: `rdf_persistence/api/services/aggregates.py` (`replace`, `create`, `_replace_class`,
-  `_transformed`). Tests: `tests/unit/api/test_write_round_trips.py` (new, unit; a spy on
+  `_transformed`, `_replace_triples`, `_completed`, `write_all`, `_plan`, DD-13);
+  `rdf_persistence/persistence/services/session.py`
+  (`completed` gains `stored`, DD-12). Tests: `tests/unit/api/test_write_round_trips.py` (new, unit; a spy on
   `Tenancy.tenant_session` counting entries, the fake store's `sent("query")` filtered on the
   aggregate's graph). Test first: TC-2.1a red (3 sessions). Accept: the table green;
   `test_write_transformers_route.py`, `test_write_transformers_attacks.py`,
@@ -153,6 +155,8 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.1d | replace with a stale `If-Match`; replace after another writer removed the aggregate between the read and the write | `Conflict`, nothing changed (as today) |
   | TC-2.1e | replace naming an aggregate of another class (the class has a descendant) | `NotFound` after one read; no update sent |
   | TC-2.1f | replace of the tenant root | `vet_root` runs; the answer as today |
+  | TC-2.1g | a batch (`write_all`) of one create and two replaces, the class with a descendant and a write transformer (DD-13) | 1 session (today 7); each replaced aggregate read once in the planning pass |
+  | TC-2.1h | replace under a guard with slot rules (DD-12) | 1 session; 1 read before the update (today 3); the hidden slots kept as today |
 
 - [ ] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
   `transaction_routes.py` (B6; `router.py:650`, `:758-769` today). Tests:

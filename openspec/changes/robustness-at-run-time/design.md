@@ -134,28 +134,33 @@ mid-blobs closes the generator before the tar is closed. The other checks (`_ref
 task uses what is delivered.
 
 ```python
-async def replace(self, tenant, principal, cls, iri, data, media_type, if_version, represented_as=JSON, *, guard=None):
+async def replace(self, tenant, principal, cls, iri, data, media_type, if_version, represented_as=JSON, *, guard):
     async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-        found = await session.get_graph(iri)                 # the one read before the write; NotFound as today
+        found = await session.stored_graph(iri)              # the one read before the write (system reach); NotFound as today
         kind = self._replace_class(cls, iri, found)          # no I/O now: family of 1 -> cls; else _require_class, stored_class
-        data, media_type = await self._transformed(session, cls=kind, iri=iri, data=data,
-                                                   media_type=media_type, creating=False, stored=found)
-        triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
+        data, media_type = await self._transformed(session, tenant, principal, kind, iri, data,
+                                                   media_type, creating=False, stored=found)
+        triples, named = await self._replace_triples(session, tenant, data, media_type, kind, iri,
+                                                     guard, stored=found)   # completion reads nothing more
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)   # its own session, as today
         replacement = self._replacement(found, cls, named, iri, triples)
         await session.replace_graph(iri, replacement, if_version)
-        return await session.get_graph(iri)                  # the answer, as today
+        return await session.get_graph(iri)                  # the answer (the caller's view), as today
 ```
 
 `create` opens the session first and passes it to `_transformed(session, …, creating=True)`.
 `_transformed` takes the session instead of opening one; with no transformer it returns at once as
 today. `_stored_model` (the read when no `stored` is given) stays for the callers that pass none.
-Today, when the class has no descendant, the class is not checked before the write (`:96-97`); that
-stays. Sessions per generic replace: 1 (today up to 3); reads of the aggregate before the write: 1
-(today up to 2); a weak or multi-tag `If-Match` still reads the version in `_version_reader`'s own
-session (unchanged, B6 owns `router.py`'s face).
+`_completed` takes the session instead of opening one and passes `stored=found` on to
+`Session.completed`, which gains the keyword `stored: Stored | None = None`: given, it is used in
+place of its own `stored_graph` read; the order of its checks (`require_read` first, then
+`require_commit`, then the guard's completion) is unchanged (DD-12). Today, when the class has no
+descendant, the class is not checked before the write; that stays (`_replacement` checks it on
+`found`). Sessions per generic replace: 1 (today up to 4: class, transformers, completion, write);
+reads of the aggregate before the write: 1 (today up to 3); a weak or multi-tag `If-Match` still
+reads the version in `_version_reader`'s own session (unchanged, B6 owns the route's face).
 
 ### D-5
 
@@ -389,6 +394,29 @@ DEC-6 and DEC-2 as written.
   hand to 0.32.0, as release-please would; `uv lock --check` exited 0 (uv records the workspace
   dependency as `editable = "."` with no specifier). D-7's fallback is not applied: the `==` pin
   stays, and TC-3.3e does not apply.
+
+- **DD-12** (lead, task 2.0, 2026-12-09). The re-read of `aggregates.py` and
+  `transaction_routes.py` at develop `0de546780` (RISK-4) found three drifts from D-4, folded into
+  its sketch: the read before the write is `Session.stored_graph` (the toolkit's own read, hidden
+  slots left in), not `get_graph`; a replace body goes through `_replace_triples`, whose
+  `_completed` opens a fourth session and, under a guard with slot rules, reads the aggregate a
+  third time in `Session.completed`; `_replace_class` returns `(kind, found)` and opens its own
+  session. DEC-3's "the stored graph read once" covers the completion's read too, so
+  `Session.completed` gains an optional `stored` (its one caller is `_completed`), and
+  `rdf_persistence/persistence/services/session.py` joins task 2.1's files. D-5 matches the code
+  as delivered (`transaction_routes.py:145`). The #932 fix (in flight) wraps the same writes in
+  `session.transaction()` and makes `_triples` and `_replace_triples` return the body's
+  references too: whichever merges second re-anchors, the session shape of D-4 holds either way.
+- **DD-13** (lead, task 2.0, 2026-12-09). `write_all`'s planning pass (`_plan`) calls the same
+  helpers (`_replace_class`, `_transformed`, `_replace_triples`), so their new `session` parameter
+  reaches it: `write_all` opens its tenant session once, before the planning pass, and both passes
+  (plan, then `session.transaction`) use it. Sessions per batch: 1 (today up to 3 per replaced
+  write in the plan, plus 1); the planning pass reads each replaced aggregate once, the commit
+  pass's `stored_graph` in `_apply` stays (it reads inside the transaction, so a write in the same
+  batch is seen). Every `at(i)` call and every refusal stays as today. GitNexus impact at
+  `0de546780`: `_written_class` LOW, `_transformed` LOW (callers `create`, `replace`, `_plan`),
+  `Session.completed` one caller; `replace` and `create` unresolved by the index (receiver typing),
+  their public signatures unchanged.
 
 ### Stage 1 review findings (L2+L3, 10 findings)
 
