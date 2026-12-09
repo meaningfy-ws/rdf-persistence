@@ -100,7 +100,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `file_routes.py:add_file_routes` (`declined: bool` per class; returns the `(method, path)` pairs it
   mounts, router-relative, none when declined or not a file class);
   `aggregate_routes.py:add_aggregate_routes` (returns them); `build_router` (returns
-  `Assembly(router, file_routes)`, a `NamedTuple` in `route_assembly.py`);
+  `Assembly(router, file_routes)`, a plain class in `route_assembly.py`, since the model guard
+  refuses a `NamedTuple` in `entrypoints`);
   `install_service` (argument and docstring; uses `.router`, prefixes the pairs with `prefix`,
   passes them to `_run_at_startup(app, kit, ours, file_routes)`);
   `service_startup.py:_run_at_startup` → `refuse_shadowed(routes, ours, file_routes)` →
