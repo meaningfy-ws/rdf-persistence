@@ -46,7 +46,7 @@ from rdf_persistence.events.adapters.generated.settings.rp_events_settings impor
 from rdf_persistence.events.services.event_hub import CLOSED
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.migrations.services.generated.rp_migrations_services import Migration
-from rdf_persistence.migrations.services.migrations import stamps
+from rdf_persistence.migrations.services.migration_stamps import stamps
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

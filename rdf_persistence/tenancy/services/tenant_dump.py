@@ -28,18 +28,23 @@ from rdflib import Dataset, URIRef
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
-from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, InvalidIri, NotFound
+from rdf_persistence.core.domain.exceptions import Conflict, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.services.yaml_files import shown
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.services.iris import Iris, effective_policy, policy_differences
-from rdf_persistence.migrations.services.migrations import SchemaChain, stamps, versions
+from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.migrations.services.migration_stamps import stamps
+from rdf_persistence.migrations.services.migrations import SchemaChain
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.tenancy.services.dump_checks import (
+    FORMAT_VERSION,
+    check_manifest,
+    check_stamp_agrees,
+)
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
     TenantSummary,
@@ -66,11 +71,8 @@ from rdf_persistence.tenancy.services.tenant_archive import (
     _readable,
     _Writer,
 )
-from rdf_persistence.tenancy.services.tenant_move import glued_templates
 
 log = logging.getLogger(__name__)
-
-FORMAT_VERSION = 1
 
 
 # -- dump (PD-7) ------------------------------------------------------------------------------------
@@ -266,9 +268,9 @@ def _head(
         head.tar = tarfile.open(fileobj=_Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
     head.members = members = iter(head.tar)
     head.manifest = manifest = _manifest(head.tar, members, budget, manifest_cap)
-    _check_manifest(manifest, view, iris, chains=chains)
+    check_manifest(manifest, view, iris, chains=chains)
     head.parsed = parsed = _parsed(head.tar, _member(members, GRAPHS), budget)
-    _check_stamp_agrees(manifest, parsed, view, stamps_graph)
+    check_stamp_agrees(manifest, parsed, view, stamps_graph)
 
 
 def _migrated(parsed: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIRef) -> None:
@@ -278,63 +280,3 @@ def _migrated(parsed: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIR
     for plumbing in v.RELAY_PLUMBING:
         for s, p, o, _graph in list(parsed.quads((None, plumbing, None, None))):
             parsed.remove((s, p, o))  # a triple, not a quad: dropped from every graph
-
-
-def _check_schema(manifest: TenantDump, view: SchemaView, chains: Sequence[SchemaChain]) -> None:
-    """The dump's schema is the service's and its version is one of the chain's (PD-15)."""
-    own = view.schema.id
-    if manifest.schema_id != own:
-        raise InvalidBody(
-            f"the dump is of schema {shown(manifest.schema_id)}, this service has {own}"
-        )
-    chain = dict(chains)[str(own)]
-    if manifest.schema_version not in versions(chain):
-        known = ", ".join(repr(version) for version in versions(chain))
-        raise InvalidBody(
-            f"the dump is of schema {own} version {shown(manifest.schema_version)}, which this service does not have: its versions are {known}"
-        )
-
-
-def _check_stamp_agrees(
-    manifest: TenantDump, parsed: Dataset, view: SchemaView, stamps_graph: URIRef
-) -> None:
-    """The manifest's version is the dump's own stamp of the consumer's schema (PD-25.9).
-
-    A missing or doubled stamp is left to ``migrate_dataset``, which names it.
-    """
-    held = set(
-        parsed.graph(stamps_graph).objects(URIRef(str(view.schema.id)), v.DATA_SCHEMA_VERSION)
-    )
-    if len(held) == 1 and (stamp := str(next(iter(held)))) != manifest.schema_version:
-        raise InvalidBody(
-            f"the manifest says version {shown(manifest.schema_version)}, the dump's stamp of {view.schema.id} is {shown(stamp)}"
-        )
-
-
-def _check_manifest(
-    manifest: TenantDump, view: SchemaView, iris: Iris, *, chains: Sequence[SchemaChain]
-) -> None:
-    """PD-5, first half: what the manifest alone tells (the service's policy and schema against the dump's)."""
-    if manifest.format_version != FORMAT_VERSION:
-        raise InvalidBody(
-            f"the dump has format version {manifest.format_version}, this service reads {FORMAT_VERSION}"
-        )
-    _check_schema(manifest, view, chains)
-    # an older dump has no application_template or activity_template: each reads as the default, as a recorded policy does (PD-11, PD-8)
-    dumped_policy = effective_policy(manifest.iri_policy, iris.settings)
-    if differing := policy_differences(dumped_policy, iris.effective_policy):
-        raise InvalidBody(
-            f"the dump was made under another IRI policy: {', '.join(differing)} differ"
-        )
-    if glued := glued_templates(iris.effective_policy):
-        raise InvalidBody(
-            f"the IRI policy puts the tenant id next to a letter, a digit or a variable in {', '.join(glued)}, so a dump cannot be moved to a new tenant"
-        )
-    try:
-        consistent = iris.tenant_id_of(manifest.source_tenant) == manifest.source_tenant_id
-    except InvalidIri:
-        consistent = False
-    if not consistent:
-        raise InvalidBody(
-            f"{manifest.source_tenant} is not a tenant with id {manifest.source_tenant_id}"
-        )

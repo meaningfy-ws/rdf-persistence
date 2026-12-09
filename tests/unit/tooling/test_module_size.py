@@ -39,14 +39,11 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/iris/services/iris.py": 800,  # +15 account_of and the issuer and sub groups, collaboration-for-clients D-4
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
-    "rdf_persistence/migrations/services/migrations.py": 543,
     "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
     "rdf_persistence/schema/services/schema.py": 335,
     "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,
-    "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 461,  # was 1058; split-the-themes 2.2: the face keeps 31 public members, its constructor builds eight parts; task 2.5 carries DEC-17 (the access records become one public part and the face drops eight delegates)
-    "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence_generation/checks/boundary.py": 387,
     "rdf_persistence_generation/checks/hard.py": 678,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,

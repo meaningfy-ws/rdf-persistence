@@ -9,7 +9,8 @@ from fastapi import FastAPI
 from rdf_persistence.api.entrypoints.service import install_service
 from rdf_persistence.core.domain.exceptions import InvalidMigration
 from rdf_persistence.migrations.services.generated.rp_migrations_services import Migration
-from rdf_persistence.migrations.services.migrations import stamps, versions
+from rdf_persistence.migrations.services.migration_stamps import stamps
+from rdf_persistence.migrations.services.migrations import versions
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.vocabulary import metamodel
 from rdf_persistence.testkit import FakeStore

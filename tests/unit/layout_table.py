@@ -159,7 +159,16 @@ LAYOUT: tuple[Move, ...] = (
         ),
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
-    *_rows("migrations", "services", "migrations"),
+    *_rows(
+        "migrations",
+        "services",
+        "migrations",
+        created=(
+            "migration_stamps",  # split-the-themes D-3
+            "grant_operations",  # split-the-themes D-3
+            "step_operations",  # split-the-themes D-3
+        ),
+    ),
     *_rows("access", "domain", created=("generated", "relations")),
     *_rows(
         "access",
@@ -194,6 +203,8 @@ LAYOUT: tuple[Move, ...] = (
         "iri_policy_guard",
         "tenant_move",
         created=(
+            "dump_checks",  # split-the-themes D-3
+            "database_migration",  # split-the-themes D-3
             "tenant_archive",  # robustness-at-run-time DD-7
             "store_wiring",  # enforcement-in-the-core 2.3
             "tenant_sessions",  # split-the-themes D-3
