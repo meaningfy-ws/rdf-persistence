@@ -159,7 +159,8 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-2.1h | replace under a guard with slot rules (DD-12) | 1 session; 1 read before the update (today 3); the hidden slots kept as today |
 
 - [ ] 2.2 The stored-file class once ([D-5](design.md#d-5)). Layer: entrypoints. Files:
-  `transaction_routes.py` (B6; `router.py:650`, `:758-769` today). Tests:
+  `transaction_routes.py` (`TransactionApi.__init__`, `_written_class`); `tenant_routes.py`
+  (`TenantApi` builds its `TransactionApi` once, DD-14). Tests:
   `tests/unit/api/test_transactions_route.py` (unit). Test first: TC-2.2a red. Accept: the table
   green; the file's existing tests green unchanged.
 

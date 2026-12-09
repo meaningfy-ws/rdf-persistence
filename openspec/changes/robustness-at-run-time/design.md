@@ -417,6 +417,11 @@ DEC-6 and DEC-2 as written.
   `0de546780`: `_written_class` LOW, `_transformed` LOW (callers `create`, `replace`, `_plan`),
   `Session.completed` one caller; `replace` and `create` unresolved by the index (receiver typing),
   their public signatures unchanged.
+- **DD-14** (lead, task 2.2, 2026-12-09). The builder found that `TenantApi.transactions`
+  (`tenant_routes.py`) builds a `TransactionApi` per request, so D-5's `__init__` alone would
+  compute the stored-file class once per batch, not once at install. `TenantApi.__init__` builds
+  the `TransactionApi` once and delegates to it; `tenant_routes.py` joins task 2.2's files and
+  TC-2.2a counts 0 calls across two batches.
 
 ### Stage 1 review findings (L2+L3, 10 findings)
 
