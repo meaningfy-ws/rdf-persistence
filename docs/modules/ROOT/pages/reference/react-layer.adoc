@@ -1,7 +1,7 @@
 = The React layer
 :description: The public API of the generated React layer rp_react: the provider and its props, the registry, the hooks, the components, the shape reader and its types, and what the application owns.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _What does the React layer export, and what does my application still write?_
 

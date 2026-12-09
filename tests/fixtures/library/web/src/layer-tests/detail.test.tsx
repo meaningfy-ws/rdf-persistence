@@ -101,7 +101,7 @@ function mount(handlers: Record<string, Handler>, options: Options = {}) {
   const onDeleted = vi.fn();
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const client = createRpClient<paths>({ baseUrl: BASE, token: () => "tok", fetch: service.fetchFn });
-  const { container } = render(
+  const tree = () => (
     <QueryClientProvider client={queries}>
       <RpLayerProvider
         client={client}
@@ -113,9 +113,10 @@ function mount(handlers: Record<string, Handler>, options: Options = {}) {
       >
         <ResourceDetail className={className} id={id} onOpen={onOpen} onEdit={onEdit} onDeleted={onDeleted} />
       </RpLayerProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { ...service, container, onOpen, onEdit, onDeleted };
+  const { container, rerender } = render(tree());
+  return { ...service, container, onOpen, onEdit, onDeleted, rerenderAgain: () => rerender(tree()) };
 }
 
 const confirm = async () => {
@@ -152,10 +153,13 @@ describe("the fields", () => {
   });
 
   it("warns once of a viewer name the layer does not know and shows the value by its kind", async () => {
-    mount({ [`GET ${BOOK_PATH}`]: read(BOOK) }, { model: grouped("MysteryViewer") });
+    const { rerenderAgain } = mount({ [`GET ${BOOK_PATH}`]: read(BOOK) }, { model: grouped("MysteryViewer") });
     expect((await screen.findByText("Second")).tagName, "the value by its kind").toBe("DD");
-    const warned = vi.mocked(console.warn).mock.calls.filter(([text]) => String(text).includes("viewer"));
-    expect(warned, "one warning, naming the field and the viewer").toEqual([["edition: the viewer mystery is not one of the layer's; using the default"]]);
+    const warnings = () => vi.mocked(console.warn).mock.calls.filter(([text]) => String(text).includes("viewer"));
+    expect(warnings(), "one warning, naming the field and the viewer").toEqual([["edition: the viewer mystery is not one of the layer's; using the default"]]);
+    rerenderAgain();
+    expect((await screen.findByText("Second")).tagName, "the value still shows after a render").toBe("DD");
+    expect(warnings(), "a later render does not warn again").toHaveLength(1);
   });
 
   // TC-2.5-6
