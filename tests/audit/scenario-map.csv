@@ -2207,6 +2207,8 @@ tests/unit/access/test_jwks.py::test_a_refresh_for_an_unknown_kid_that_fails_is_
 tests/unit/access/test_jwks.py::test_a_token_outside_the_instance_algorithms_is_refused_before_any_key_fetch,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,high,marker
 tests/unit/access/test_jwks.py::test_a_token_whose_alg_is_not_a_string_is_refused,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,high,marker
 tests/unit/access/test_jwks.py::test_a_transport_error_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
+tests/unit/access/test_jwks.py::test_a_verifier_given_http_settings_keeps_their_attempts,requirement,rp-identity,Every request carries a valid token,,medium,marker
+tests/unit/access/test_jwks.py::test_a_verifier_without_settings_does_not_retry_a_connection,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_verifier_without_the_iri_policy_is_refused,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_zero_leeway_refuses_a_token_expiring_now,requirement,rp-identity,The token verifier follows the provider's signing algorithm,,high,marker
 tests/unit/access/test_jwks.py::test_an_algorithm_the_installed_pyjwt_does_not_implement_is_refused_at_construction,scenario,rp-settings,Deployment values are generated settings with today's defaults,an asymmetric algorithm the installed library lacks,high,marker
@@ -2489,6 +2491,7 @@ tests/unit/api/test_cascade_delete_route.py::test_the_cascade_needs_the_current_
 tests/unit/api/test_cascade_delete_route.py::test_the_tenant_root_api_built_without_cascades_still_serves,requirement,rp-service-api,A collection is deleted with its members on request,,medium,marker
 tests/unit/api/test_catalogue_routes.py::test_a_client_that_went_away_is_not_sent_the_next_page,requirement,rp-catalogue,The stream gives every match,,high,marker
 tests/unit/api/test_catalogue_routes.py::test_a_line_separator_in_a_label_is_escaped_and_reads_back_equal,scenario,rp-catalogue,The stream gives every match,a label holds a line separator,high,marker
+tests/unit/api/test_catalogue_routes.py::test_a_next_line_character_in_a_label_is_escaped_and_reads_back_equal,scenario,rp-catalogue,The stream gives every match,a label holds a line separator,high,marker
 tests/unit/api/test_catalogue_routes.py::test_a_store_failure_after_a_line_aborts_the_stream_and_is_logged,scenario,rp-catalogue,The stream gives every match,the store fails mid-stream,high,marker
 tests/unit/api/test_catalogue_routes.py::test_an_aggregate_listing_is_served_as_json_json_ld_or_ndjson_and_a_summary_one_not_as_json_ld,scenario,rp-service-api,"Plain JSON by default, RDF serialisations on request",a listing in NDJSON,high,marker
 tests/unit/api/test_catalogue_routes.py::test_other_characters_are_written_as_before,requirement,rp-catalogue,The stream gives every match,,high,marker
@@ -7089,6 +7092,7 @@ tests/unit/tenancy/test_tenant_dump.py::test_tc14d_a_cancelled_dump_waits_for_th
 tests/unit/tenancy/test_tenant_dump.py::test_tc15_a_tenant_being_deleted_is_a_conflict_and_writes_nothing,scenario,rp-tenancy,Dumping a tenant needs it active,a tenant being deleted,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_tc15_an_unknown_tenant_is_not_found_and_writes_nothing,requirement,rp-tenancy,Dumping a tenant needs it active,,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_tc15a_no_read_of_the_archive_happens_on_the_event_loops_thread,scenario,rp-tenancy,Dump and restore keep the service answering,the archive is read off the event loop,high,marker
+tests/unit/tenancy/test_tenant_dump.py::test_tc15b2_the_scan_for_application_classes_runs_once_off_the_loop,requirement,rp-tenancy,Dump and restore keep the service answering,,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop,scenario,rp-tenancy,Dump and restore keep the service answering,the archive is read off the event loop,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_tc15c_the_blobs_are_put_on_the_loop_in_archive_order_one_held_at_a_time,requirement,rp-tenancy,Dump and restore keep the service answering,,high,marker
 tests/unit/tenancy/test_tenant_dump.py::test_tc15d_a_cancelled_restore_waits_for_the_head_then_closes_the_tar,scenario,rp-tenancy,Dump and restore keep the service answering,a restore cancelled while it reads,high,marker

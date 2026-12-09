@@ -70,8 +70,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   (`Transaction(parts, session, served=None, readable=None)`), which builds its ledger, cascade
   and commit request, and the ledger's require, allow and absence guards move to `ledger_guards`;
   `Ledger` keeps every method (#914).
+- **`JwksTokenVerifier` makes one connection attempt by default** (`robustness-at-run-time` full
+  review R-31). A refresh of a stale key set holds the lock every authenticated request waits on,
+  and 0.41.0's connect retries made that wait about three times longer when the identity provider
+  does not answer. Without `http=` the verifier no longer retries; pass `HttpSettings` to retry.
 
 ### Fixed
+- A tenant restore no longer scans the restored data for application classes on the event loop,
+  so a large restore does not stall other requests (`robustness-at-run-time` R-29).
+- NDJSON stream lines also escape U+0085 (NEL), on which Python's `str.splitlines` splits a line,
+  besides U+2028 and U+2029 (`robustness-at-run-time` R-30).
 - The store collaboration and referenced-removal integration tests run again: their fixtures
   added a tenant `reviewer` role that the toy roles file now defines itself, so loading the roles
   failed. The fixtures' role is now `annotator`, with the same actions (#1038).

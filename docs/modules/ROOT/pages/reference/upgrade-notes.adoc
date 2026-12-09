@@ -303,7 +303,9 @@ whose `act` names an unlisted agent: it answers 403.
 
 *What changes, with no code of yours to change.*
 
-* `max_attempts` now covers every HTTP client, not only S3.
+* `max_attempts` now covers every HTTP client, not only S3. `JwksTokenVerifier` is the exception
+  by default: built without `http`, it makes one attempt, because a key refresh holds the lock
+  every authenticated request queues on; pass `http=HttpSettings(max_attempts=3)` to retry.
 * A refused connect is retried within 0.5 s.
 * A store that drops packets answers 503 after `max_attempts` x `connect_timeout_seconds` plus the
   back-off: 15.5 s at the defaults, where it was 5 s. A deployment that wants the old figure lowers
@@ -311,7 +313,7 @@ whose `act` names an unlisted agent: it answers 403.
 * Requests through an environment proxy, and to a `NO_PROXY` host while proxies are set, are not
   retried. With `ALL_PROXY` set, the Fuseki, JWKS and Zitadel clients do not retry a connection.
 * Dump and restore read and write the archive in worker threads, so the service keeps answering.
-* A streamed NDJSON line writes U+2028 and U+2029 inside a string as JSON escapes (a backslash,
+* A streamed NDJSON line writes U+0085, U+2028 and U+2029 inside a string as JSON escapes (a backslash,
   `u` and the four hex digits), not as the raw characters. Any JSON parser reads the same value;
   a reader that split a line on them no longer does.
 

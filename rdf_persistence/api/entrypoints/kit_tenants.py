@@ -80,8 +80,8 @@ class KitTenants:
         manifest, the archive's first member.
 
         Stop writes to the tenant for an exact copy: a blob deleted between the listing and its read is left out.
-        Writing to ``out`` blocks (a synchronous file or buffer): run the call off the request loop, or give it a
-        buffer and send that. Route it behind ``require(..., Action.ADMINISTER)``. See
+        ``out`` is a synchronous file or buffer: the call writes to it in worker threads, one step at a time, so
+        the request loop keeps answering. Route it behind ``require(..., Action.ADMINISTER)``. See
         ``rdf_persistence.tenancy.services.tenant_dump.dump``.
 
         Raises:
@@ -108,8 +108,8 @@ class KitTenants:
         of the aggregates and their transition records are restored as they were dumped. Nothing is created if it is refused,
         and nothing is left if the restore fails. There is no tenant yet, so ``require`` cannot guard it: verify the
         caller with ``gate.caller``, check it with ``require_tenant_creator``, and pass
-        ``caller.principal`` as ``creator``. Reading ``src`` blocks (a synchronous file or buffer): run the call off
-        the request loop. See ``rdf_persistence.tenancy.services.tenant_dump.restore``.
+        ``caller.principal`` as ``creator``. ``src`` is a synchronous file or buffer: the call reads it in worker
+        threads, one step at a time, so the request loop keeps answering. See ``rdf_persistence.tenancy.services.tenant_dump.restore``.
 
         Raises:
             InvalidBody: The archive is not a dump this service can restore, or is larger than

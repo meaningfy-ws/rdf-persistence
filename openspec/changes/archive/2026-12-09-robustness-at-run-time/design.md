@@ -537,3 +537,45 @@ too. Two more notes under the floor:
   are mapped to the scenario "an aggregate of another class", which they do not describe.
 - **R-28** (checker) `api.adoc` step 12 says a lone class is checked in step 7a "unless a write
   transformer applies"; the code checks it only when a rule is selected for the body's class (R-23).
+
+### The epic's full review (L1, L2, L3 single, L4 with L5)
+
+Run on 2026-12-09 after stage 2 merged (P-0005), over the three stages' merges (#831, #841,
+#1048), each lens told not to re-raise R-1 to R-28. No lens found a Critical: L1 2 Warnings; L2 1
+Warning, 2 Suggestions; L3 3 Suggestions; L4+L5 3 Warnings, 3 Suggestions. The lead checked each
+raised one against the code. Fixed in one fix pass:
+
+- **R-29** (L2, Warning) `Tenancy.restore` ran `_refuse_application_objects` on the event loop: a
+  scan of every typed subject of the restored tenant, so a large legal restore stalled other
+  requests, against stage 1's requirement. D-3 said the checks "read one graph each", true of the
+  other two only. The scan runs in a worker thread, and the thread-recording test of the restore
+  covers it.
+- **R-30** (L1, Warning) NDJSON lines escaped U+2028 and U+2029 but not U+0085 (NEL), on which
+  Python's `str.splitlines()` also splits: D-2's own reason. `_ndjson_line` escapes all three.
+- **R-31** (L1, Warning; the owner chose the fix, 2026-12-09) With D-1's retries, a refresh of a
+  stale key set holds the JWKS client's lock for up to about 31 s (about 10 s before) when the
+  identity provider does not answer, and every authenticated request waited on it. The owner
+  chose (2026-12-09), of two forms, that the JWKS verifier makes one connection attempt by
+  default (`max_attempts=1` when no `HttpSettings` is passed), so the wait is what it was before
+  D-1; a deployment that passes its own settings keeps its retries. Not chosen: answering with the
+  held keys while a refresh is in flight, which would accept keys past their TTL during an outage.
+
+Under the floor (todo in tasks.md Open issues):
+
+- **R-32** (L4, L3, Warning) `tenant_dump` imports 13 underscore-named helpers of
+  `tenant_archive` (D-3's split): the module's interface is named private.
+- **R-33** (L4, Warning) `tenant_dump.restore`'s docstring and `kit_tenants.restore_tenant`'s:
+  check each sentence on threads against stage 1 (the builder of R-29 reworded what was stale).
+- **R-34** (L5, Warning) `_Budget.charge` and `_Counted.read` build the same refusal text; one
+  helper.
+- **R-35** (L3, Suggestion) A replace of the tenant root with a root validator opens a second
+  session and reads the root again in `vet_root`: D-4's "one session, one read" holds without
+  root validators. No wrong answer (`replace_graph` still checks the version).
+- **R-36** (L3, Suggestion) No import contract stops `rdf_persistence_test_control` from importing
+  more of `rdf_persistence` than `testkit.generated`.
+- **R-37** (L2, Suggestion) The restore route copies the upload into its spooled buffer on the
+  event loop (B6's RISK-11, its restore half), and no test restores a large tenant while timing
+  the loop (would have caught R-29).
+- **R-38** (L4, L5, Suggestions) `Session.completed`'s `stored or …` (R-26 again); `_http.py`
+  re-implements httpx's proxy detection, so pin that behaviour in a test; `_moved.INSTALL_LINE`
+  names a tag that a development checkout may not have.

@@ -83,7 +83,9 @@ class JwksTokenVerifier(HttpAdapter):
         on ``exp`` and ``nbf`` (``leeway_seconds``, within 0 to 300 by the settings model), and the key
         cache's lifetime and refresh cooldown; ``ValueError`` for a cooldown longer than the TTL, or an algorithm list that is empty or holds
         ``none``, an ``HS*`` name (any case) or a name PyJWT does not implement. ``http`` sets the client's
-        timeouts. Each defaults to a fresh default instance.
+        timeouts and attempts. ``jwks`` defaults to a fresh default instance; ``http`` to the defaults of
+        ``HttpSettings`` but one attempt, with no connect retry: a key refresh holds the lock every
+        authenticated request queues on, so retries would lengthen that wait. Pass ``http`` to retry.
         """
         jwks = jwks or JwksSettings()
         for name, value in (
@@ -106,7 +108,7 @@ class JwksTokenVerifier(HttpAdapter):
                 f"the refresh cooldown ({self._cooldown} s) must not be longer than the key cache "
                 f"TTL ({self._ttl} s): every token would be refused for the difference"
             )
-        super().__init__(transport=transport, http=http)
+        super().__init__(transport=transport, http=http or HttpSettings(max_attempts=1))
         self._issuer = issuer
         self._iris = iris
         self._audience = audience

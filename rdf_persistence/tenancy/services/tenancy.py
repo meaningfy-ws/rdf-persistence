@@ -620,7 +620,8 @@ class Tenancy:
             self._iris,
         )
         self._refuse_other_stamps(data)
-        self._refuse_application_objects(data)
+        # the scan visits every typed subject of the dataset: a worker thread, not the loop
+        await anyio.to_thread.run_sync(self._refuse_application_objects, data)
         label = self._vet_restored_root(tenant, data.graph(self._iris.meta(tenant)), creator)
         name = self._iris.resource_name(tenant)
         record = self._new_record(tenant, name, label, creator, store)
