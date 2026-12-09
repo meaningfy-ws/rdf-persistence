@@ -110,7 +110,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
   `test_assignable_route.py` (sorted and paged, E11 to E13, names from `FakeIdentity`, none with
   `NoIdentity`, one port call per page, declined `assignees` and a schema with no assignable
   workflow have no route, no `email` key in the JSON).
-- [ ] 1.5 Close stage 1 (lead and a writer). `howto/serve-collaboration-routes.adoc` (§ Assignees:
+- [x] 1.5 Close stage 1 (lead and a writer). `howto/serve-collaboration-routes.adoc` (§ Assignees:
   "Take or drop the work", "List who may be assigned"; § Decline a family; RISK-3's note),
   `reference/http-api.adoc`, their `:page-checked:`; extend `tests/client/run/assignees.test.ts`
   (take, drop, assignable, typed from the regenerated OpenAPI); the TypeScript and OpenAPI
