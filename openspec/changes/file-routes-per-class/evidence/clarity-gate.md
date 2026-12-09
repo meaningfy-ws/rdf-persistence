@@ -99,3 +99,28 @@ first brief until the PLAN is revised and re-gated.
 
 Outside the PLAN: `proposal.md` What Changes, Capabilities and Impact miss what Q-3 added
 (`kit_writes.py`, `transaction_routes.py`, the identity lookup, the dump name, the buffers).
+
+## Run 4, 2026-12-09: after the run 3 fold-in (214d5f311)
+
+run 4, 2026-12-09, 8.98/10, fail (a fresh reviewer; run 3's gaps and the text edited since,
+every criterion scored over the whole PLAN). The re-gate's second run: below 9, the gaps go to the
+owner as one question round (`epic-planning` step 8).
+
+| Criterion | Weight | Run 4 |
+|---|---|---|
+| Actionability | 0.25 | 9 |
+| Specificity | 0.20 | 9 |
+| Consistency | 0.15 | 8.5 |
+| Structure | 0.15 | 9 |
+| Disambiguation | 0.15 | 9 |
+| Reference clarity | 0.10 | 9.5 |
+
+Run 3's gaps 1 to 6 closed; its proposal note partly (What Changes still omits `write_planned` and
+the lift by identity). Checklist: item 1 fails on gap A; 2 to 13 pass. `design.md` 16,373 bytes.
+
+| # | Gap | Blocking | Smallest fix |
+|---|---|---|---|
+| A | `tests/unit/api/test_api_faces.py` pins the faces of `build_router`, `install_service` and `ServiceKit` (`SERVICE_KIT_ATTRIBUTES`); tasks 1.3, 1.4, 1.5, 2.3, 2.5 change them and none names the file, so it turns red first in the lead's `make check-all`. Present since run 1. Checked by the lead | yes | one line under "Tests moved or rewritten" and the file in those five Files lists |
+| B | D-12 and task 3.5 keep `FILES`, `TENANT_DUMP` once in `route_assembly.py`, but task 1.4 moves `_FAMILY_SEGMENTS` to `route_checks.py`, which imports nothing from it | no | D-12: once in `route_checks.py`, imported by `route_assembly.py` |
+| C | `LIFESPAN_STARTED` (`service.py:50`) is used by `_run_at_startup` and imported by `testkit/streams.py:20`; task 1.4's move does not say where it goes. Checked by the lead | no | it moves with `_run_at_startup`; `service.py` re-exports it |
+| D | tasks.md "Tests moved": "the 404 now comes from `FileUpload`"; under D-11 it is `FileWrite` | no | the word |
