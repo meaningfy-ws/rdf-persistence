@@ -89,8 +89,30 @@ describe("the rows", () => {
     expect(await screen.findByTestId("rp-row-b1")).toBeTruthy();
     const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
     expect(headers, "the first four single-valued simple fields in form order").toEqual(["ISBN", "Publication date", "Genre", "Label"]);
+    expect(headers.join(" "), "the read-only stamps are never a default column").not.toMatch(/created|modified/i);
     expect(screen.getAllByTestId(/^rp-row-/).map((row) => row.dataset.testid), "one row each").toEqual(["rp-row-b1", "rp-row-b2", "rp-row-b3"]);
     expect(within(screen.getByTestId("rp-row-b2")).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["222", "1815-12-23", "poetry", "Emma"]);
+  });
+
+  it("asks for the shown columns by name, so the stamps come back and show", async () => {
+    const stamped = BOOKS.map((book) => ({ ...book, created: "2026-01-02T03:04:05Z", modified: "2026-02-03T04:05:06Z" }));
+    const { queries } = mount(ofItems(stamped), { columns: ["label", "created", "modified"] });
+    const row = await screen.findByTestId("rp-row-b1");
+    expect(queries.at(-1)?.getAll("fields"), "one comma-separated value").toEqual(["label,created,modified"]);
+    expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Dune", "2026-01-02T03:04:05Z", "2026-02-03T04:05:06Z"]);
+  });
+
+  it("leaves a read-only column other than a stamp out of fields, which the service would refuse", async () => {
+    const { queries } = mount(ofItems(BOOKS), { columns: ["label", "created", "creator"] });
+    await screen.findByTestId("rp-row-b1");
+    expect(screen.getAllByRole("columnheader"), "creator is still a shown column").toHaveLength(3);
+    expect(queries.at(-1)?.getAll("fields"), "creator is not asked for").toEqual(["label,created"]);
+  });
+
+  it("sends no fields when no shown column is a stamp", async () => {
+    const { queries } = mount(ofItems(BOOKS));
+    await screen.findByTestId("rp-row-b1");
+    expect(queries.at(-1)?.has("fields"), "the listing stays a plain one").toBe(false);
   });
 
   it("shows a reference column as the id in a button, and text when there is no id", async () => {

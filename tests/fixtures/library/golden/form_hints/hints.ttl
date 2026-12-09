@@ -10,6 +10,9 @@
     rdfs:label "Identity" ;
     sh:order 1 .
 
+[] sh:path <https://example.org/ns/s#stamp> ;
+    ns1:readOnly true .
+
 [] sh:path <https://example.org/ns/s#audit> ;
     ns1:readOnly true .
 
@@ -24,6 +27,9 @@
     sh:path <https://example.org/ns/s#title> ;
     ns1:editor ns1:TextAreaEditor ;
     ns1:viewer ns1:HTMLViewer .
+
+[] sh:path <https://example.org/ns/s#stamp> ;
+    ns1:readOnly true .
 
 [] sh:path <https://example.org/ns/s#audit> ;
     ns1:readOnly true .

@@ -45,6 +45,8 @@ export interface ListOptions {
   filters?: Record<string, string>;
   cursor?: string;
   limit?: number;
+  /** The slot names each item shows (a summary listing); none sends no `fields`, and the items are plain documents. */
+  fields?: string[];
 }
 
 interface Page {
@@ -64,11 +66,14 @@ const NO_ITEMS: Item[] = [];
 export function useResourceList(className: string, options: ListOptions = {}): ListResult {
   const layer = useLayer();
   const path = fillPath(useRoutes(className).collection, layer.params);
-  const { filters = {}, cursor, limit } = options;
+  const { filters = {}, cursor, limit, fields } = options;
+  const asked = fields === undefined || fields.length === 0 ? undefined : fields.join(","); // the service takes `fields` once, comma-separated
   const query = useQuery({
-    queryKey: ["rp", className, "list", filters, cursor, limit, layer.params],
+    queryKey: ["rp", className, "list", filters, cursor, limit, asked, layer.params],
     queryFn: () =>
-      layer.guard(async () => answer<Page>(await layer.client.GET(path, { params: { query: { ...filters, cursor, limit } } }))),
+      layer.guard(async () =>
+        answer<Page>(await layer.client.GET(path, { params: { query: { ...filters, cursor, limit, ...(asked === undefined ? {} : { fields: asked }) } } })),
+      ),
   });
   const result: ListResult = { items: query.data?.items ?? NO_ITEMS, status: toStatus(query.status) };
   if (query.data?.next_cursor !== undefined) result.nextCursor = query.data.next_cursor;

@@ -1,7 +1,7 @@
 """The form hints of the shapes (DEC-9, D-10): group, read-only, editor, viewer and reference of each property shape.
 
 A reference slot also gets ``rp:references``, the IRI of the class it points at (react-layer DEC-13), and the
-read-only hint covers the state and assignee slots of a class under a workflow as well as the derived and internal slots.
+read-only hint covers the state and assignee slots of a class under a workflow as well as the derived, internal and bookkeeping slots.
 
 The hints are non-validating: pyshacl ignores them. A UI reads them to lay out a form. ``sh:group``,
 ``sh:PropertyGroup`` and ``sh:order`` are SHACL core; the other terms are those of SHACL 1.2 UI
@@ -17,6 +17,7 @@ from rdflib.term import Node
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
     derived_slots,
+    is_bookkeeping,
     is_held,
     is_internal,
     workflow_name_of,
@@ -101,7 +102,7 @@ def add_form_hints(g: Graph, sv: SchemaView) -> None:
             group = _add_group(g, sv, cls, slot)
             if group is not None:
                 g.add((prop, SH.group, group))
-            if slot.name in read_only or is_internal(slot):
+            if slot.name in read_only or is_internal(slot) or is_bookkeeping(slot):
                 g.add((prop, READ_ONLY, Literal(True)))
             _add_reference(g, sv, prop, slot)
             _add_editor_and_viewer(g, prop, slot)

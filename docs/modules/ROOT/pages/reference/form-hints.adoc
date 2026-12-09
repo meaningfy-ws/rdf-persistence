@@ -1,7 +1,7 @@
 = The form hints of the shapes
 :description: The hints the generated SHACL shapes carry for a form (group, read-only, reference, editor, viewer), the table of terms, how the React layer reads them, how to ask for them in the LinkML schema, and the rule that checks them.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _Which form hints do the generated shapes carry, and how do I ask for an editor?_
 
@@ -23,7 +23,7 @@ holds.
 |===
 |Hint |When |Triples
 |group |The slot has `slot_group: g` and the slot `g` is `is_grouping_slot: true` |`<prop> sh:group <G>`; once per group, `<G> a sh:PropertyGroup ; rdfs:label <title of g, else its name> ; sh:order <rank of g>` (no `sh:order` when `g` has no `rank`)
-|read-only |The slot is derived (a write transformer fills it), is annotated `toolkit_filled: true` or `internal: true`, or is the state slot (`workflow_status`) or the assignee slot (`assigned_to`) of a class under a workflow: the class or an `is_a` ancestor carries the `workflow` annotation, and the `UnderWorkflow` mixin alone does not count |`<prop> shui:readOnly true`
+|read-only |The slot is derived (a write transformer fills it), is annotated `toolkit_filled: true`, `internal: true` or `bookkeeping: true` (`created`, `modified`, `creator`, `contributor`), or is the state slot (`workflow_status`) or the assignee slot (`assigned_to`) of a class under a workflow: the class or an `is_a` ancestor carries the `workflow` annotation, and the `UnderWorkflow` mixin alone does not count |`<prop> shui:readOnly true`
 |reference |The slot's range is a class and the slot is neither `owned: true` nor inlined: the value is the IRI of another aggregate |`<prop> rp:references <IRI of the range class>`
 |editor |The slot is annotated `rp_editor: <name>` |`<prop> shui:editor <term of name>`
 |viewer |The slot is annotated `rp_viewer: <name>` |`<prop> shui:viewer <term of name>`

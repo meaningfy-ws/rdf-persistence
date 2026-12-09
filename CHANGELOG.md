@@ -97,6 +97,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The reference picker waits for a pause in typing** (#1016). It sent one listing request per
   keystroke and emptied its suggestions on each; it now asks after a 300 ms pause and keeps the
   suggestions it shows until the next answer arrives.
+- **A create form no longer shows the tracking fields** (#1062). The shapes' form hints now mark
+  the bookkeeping slots (`created`, `modified`, `creator`, `contributor`) read-only, as the OpenAPI
+  components already did, so `ResourceForm` leaves them out of a create and shows them read-only on
+  an edit. Regenerate to get the new hints.
+- **A list's Created and Modified columns show the commit times** (#1061). A plain listing leaves
+  the graph stamps out, so these columns were always empty. A `ResourceList` that shows `created`
+  or `modified` now asks for its shown columns with `fields`, and the service adds the stamps; any
+  other list sends the same request as before. `useResourceList` takes `fields`. The stamps show only when named in `columns`; in that mode a read-only column is left
+  out of `fields` and shows empty.
 
 ## [0.41.0] - 2026-12-09
 

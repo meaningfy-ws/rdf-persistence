@@ -38,6 +38,8 @@ export interface ResourceListProps {
 const DEFAULT_LIMIT = 20;
 const DEFAULT_COLUMNS = 4;
 const SIMPLE: FieldKind[] = ["text", "choice", "date", "datetime", "boolean", "integer", "decimal"];
+/** The graph stamps a listing shows only when asked; these mirror the service's `STAMPS`. */
+const STAMPS = ["created", "modified"];
 const FILTER = "f.";
 const CURSOR = "c";
 
@@ -144,11 +146,24 @@ export function ResourceList({ className, state, onState, onOpen, filters = NO_F
   const behaviour = useBehaviour();
   const fields = useMemo(() => behaviour.forms.get(className)?.fields ?? [], [behaviour.forms, className]);
   const cursor = state.cursors.at(-1);
-  const page = useResourceList(className, { filters: state.filters, ...(cursor === undefined ? {} : { cursor }), limit });
   const shown = useMemo(
     () => (columns === undefined ? defaultColumns(fields) : columns.flatMap((key) => fields.filter((field) => field.key === key))),
     [columns, fields],
   );
+  // A plain listing leaves the graph stamps out; they come back only when `fields` names them. `fields` also
+  // narrows what the service accepts, so it is sent only for a stamp column, with the keys of the shown columns
+  // it takes: the service refuses a bookkeeping or internal slot, read-only in the shapes. The cost: a derived
+  // (read-only) column is left out too, so it shows empty in this mode.
+  const keys = useMemo(() => {
+    if (!shown.some((field) => STAMPS.includes(field.key))) return undefined;
+    return shown.filter((field) => !field.readOnly || STAMPS.includes(field.key)).map((field) => field.key);
+  }, [shown]);
+  const page = useResourceList(className, {
+    filters: state.filters,
+    ...(cursor === undefined ? {} : { cursor }),
+    limit,
+    ...(keys === undefined ? {} : { fields: keys }),
+  });
   const open = (event: KeyboardEvent, id: string) => {
     if (event.key === "Enter" && event.target === event.currentTarget) onOpen(className, id);
   };

@@ -219,7 +219,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
-      "sha256": "3a8938abfb6cace350b45b8fccf071405a499af364cdd91903157b1e045d4d74"
+      "sha256": "994fba3dc7c302ba4f19c5b4329b86e46773b7a4689ecfbfb6499cd8830fc974"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -387,7 +387,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/hooks.ts",
-      "sha256": "a8e613b6503260e7560b39f9e279a1c16a835e122b849f125d8e441d344ea579"
+      "sha256": "84c5cf8dd8d34ef56f346caf0b369d59c99f91b51f396ad9b71840e8c99ad5d3"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/index.ts",
@@ -399,7 +399,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/list.tsx",
-      "sha256": "3ec37a65069a920032cc78cf45b8f5e3b5adfc3e3041f1789afa81e6652a0a6c"
+      "sha256": "7b702aaabb641bd7467aed43cbc7cdd797a8705a7ad82155f90d8ffe40e166ea"
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/rp_react/live.ts",
@@ -929,7 +929,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "e6c03b6d1c2e51111d88d7d8eea18df692038cebef2433125111dff7c3f197ef"
+      "sha256": "78849922950f231b87801610fab31539bb7ff4b46c418f5f1136c320144bbd39"
     },
     {
       "path": "domain/generated/templates.py",
@@ -1021,7 +1021,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/hooks.ts",
-      "sha256": "6a09f79962e8c492c4e0eb643daa30e38f64e538ad1e68591d3adb561b69a2a2"
+      "sha256": "ad7ab93cb29abf71294ed0bda70d75fb1e62576ee9360c441f5b7a1894a68fbb"
     },
     {
       "path": "web/src/domain/generated/rp_react/index.ts",
@@ -1033,7 +1033,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_react/list.tsx",
-      "sha256": "ced6fab1f4c1f7c5357646e6a5eff1e901b379e9a5969a1f8c1ecc432ec9637e"
+      "sha256": "34f959682f42aa773be867e549ff96f8bb009246c545405ed9bfe82b9fbc6fb3"
     },
     {
       "path": "web/src/domain/generated/rp_react/live.ts",
