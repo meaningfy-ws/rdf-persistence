@@ -172,7 +172,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `reference/http-api.adoc` (the `PUT {member}` row of a file class); `reference/settings.adoc` (`max_file_bytes` is the cap);
   `howto/model.adoc` and `reference/uml-conventions.adoc` (the tag); `:page-checked:` moved.
   Accept: `make check-docs` green.
-- [ ] 1.8 Close stage 1 (lead): as "Each stage ends"; PR `feat: adopt the file routes class by class`.
+- [x] 1.8 Close stage 1 (lead): as "Each stage ends"; PR `feat: adopt the file routes class by class`.
 
 ## 2. Stage 2: checks and effects (#980.3, .4, .5; #753)
 
