@@ -2762,6 +2762,7 @@ tests/unit/api/test_events_route.py::test_an_id_that_cannot_anchor_a_resume_send
 tests/unit/api/test_events_route.py::test_no_token_is_a_401_problem,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_events_route.py::test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit,capability,rp-events,,,medium,marker
 tests/unit/api/test_events_route.py::test_the_follower_of_another_tenant_hears_nothing,requirement,rp-events,Server-sent events respect access,,high,marker
+tests/unit/api/test_file_document_change.py::test_a_document_naming_no_stored_book_is_refused_and_changes_nothing,scenario,rp-service-api,A reference in a write body names a stored aggregate of its class,the check on every write route,high,marker
 tests/unit/api/test_file_document_change.py::test_a_reader_may_not_change_a_document,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5a_the_title_changes_and_the_bytes_and_service_values_stay,scenario,rp-service-api,A file's document is changed without its bytes,the title of a scan is changed,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5b_a_stale_version_is_409_and_none_is_428,scenario,rp-service-api,A file's document is changed without its bytes,a stale document change,high,marker

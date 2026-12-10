@@ -189,3 +189,22 @@ async def test_a_reader_may_not_change_a_document(scene: Scene) -> None:
         scene, url, document(scene), who="rita", **{"If-Match": created.headers["etag"]}
     )
     assert_problem(refused, 403, "forbidden")
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A reference in a write body names a stored aggregate of its class",
+    "the check on every write route",
+)
+async def test_a_document_naming_no_stored_book_is_refused_and_changes_nothing(
+    scene: Scene,
+) -> None:
+    created, url = await stored(scene)
+    no_book = str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "Book", "books"))
+    refused = await change(
+        scene, url, document(scene, scan_of=no_book), **{"If-Match": created.headers["etag"]}
+    )
+    assert_problem(refused, 422, "invalid-body")
+    assert "scan_of" in refused.json()["detail"], "the detail names the slot"
+    after = await scene.http.get(url, headers=scene.headers("ada"))
+    assert after.headers["etag"] == created.headers["etag"], "nothing changed"
