@@ -1,18 +1,16 @@
 """The assembly of the service's router: the context route, then the tenant, prefix, events, lookup and aggregate routes.
 
-Only ``service.py`` imports this module, so ``router.py`` imports no route module and the old cycle
-between the router and the routes cannot return (split-the-api-kit D-3).
+Only ``service.py`` and ``service_startup.py`` import this module, so ``router.py`` imports no route
+module and the old cycle between the router and the routes cannot return (split-the-api-kit D-3).
 """
 
 import json
-import re
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Sequence
 from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
-from fastapi.routing import iter_route_contexts
-from starlette.routing import BaseRoute, compile_path
+from starlette.routing import BaseRoute
 
 from rdf_persistence.api.entrypoints.aggregate_routes import add_aggregate_routes
 from rdf_persistence.api.entrypoints.assignable_routes import add_assignable_route
@@ -24,6 +22,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
+from rdf_persistence.api.entrypoints.route_checks import checked_file_classes, route_keys
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
@@ -51,8 +50,6 @@ FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
 """The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
 
 TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
-
-_GROUP_NAME = re.compile(r"\(\?P<\w+>")
 
 
 def checked_families(declined_routes: Iterable[str]) -> frozenset[str]:
@@ -152,20 +149,35 @@ def add_workflows_route(router: APIRouter, kit: ServiceKit, declined_moves: froz
     )
 
 
+class Assembly:
+    """The router of the service, and the ``(method, path)`` of the file routes it mounts, relative to it.
+
+    A plain class, not a ``NamedTuple``: the model guard refuses a hand-written record in ``entrypoints``.
+    """
+
+    __slots__ = ("file_routes", "router")
+
+    def __init__(self, router: APIRouter, file_routes: frozenset[tuple[str, str]]) -> None:
+        self.router, self.file_routes = router, file_routes
+
+
 def build_router(
     kit: ServiceKit,
     declined_moves: frozenset[str] = frozenset(),
     declined_routes: frozenset[str] = frozenset(),
+    declined_file_classes: frozenset[str] = frozenset(),
     publish_behaviour: bool = True,
-) -> APIRouter:
+) -> Assembly:
     """The router of the service: the context, the tenant routes, and the routes of each aggregate type.
 
     ``declined_moves`` are the served root classes under a workflow whose move ``POST`` is not
     mounted; a name that is none of them raises ``ValueError``. ``declined_routes`` are the families
     of ``FAMILIES`` the consumer serves itself (checked by ``checked_families``); each family is
-    mounted unless declined. ``publish_behaviour`` mounts the shapes and workflows routes beside
-    the context.
+    mounted unless declined. ``declined_file_classes`` are the served file classes whose file routes
+    are not mounted (checked by ``checked_file_classes``). ``publish_behaviour`` mounts the shapes
+    and workflows routes beside the context.
     """
+    declined_files = checked_file_classes(kit, declined_file_classes, declined_routes)
     movable = {
         cls.name
         for cls in kit.documents.aggregates.values()
@@ -195,55 +207,27 @@ def build_router(
     has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
     # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
     discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
+    file_routes: set[tuple[str, str]] = set()
     for rp_path, cls in kit.documents.aggregates.items():
-        add_aggregate_routes(
-            router,
-            kit,
-            gate,
-            rp_path,
-            cls,
-            stored_file=stored_file,
-            has_collections=has_collections,
-            declined_moves=declined_moves,
-            declined_routes=declined_routes,
+        file_routes.update(
+            add_aggregate_routes(
+                router,
+                kit,
+                gate,
+                rp_path,
+                cls,
+                stored_file=stored_file,
+                has_collections=has_collections,
+                declined_moves=declined_moves,
+                declined_routes=declined_routes,
+                declined_file_classes=declined_files,
+            )
         )
         if discussed:
             api = DocumentApi(kit, cls, cascades=cls.name in collections)
             member = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}/{{aggregate_id}}"
             add_thread_routes(router, gate, api, member, rp_path)
-    return router
-
-
-# the last path segment of a route of each declinable family; a family's task adds its own
-_FAMILY_SEGMENTS = {
-    "comments": "comments",
-    "assignees": "assignees",
-    "assignments": "assignees",
-    "self": "assignees",
-    "rp-assignable": "assignees",
-    "content": "files",
-    "dump": "tenant-dump",
-    "restore": "tenant-dump",
-}
-
-
-def _route_keys(routes: Sequence[BaseRoute]) -> Iterator[tuple[tuple[str, str], str]]:
-    """``((method, compiled path), full path)`` of each route of ``routes``, mounts and routes with no method left out."""
-    for context in iter_route_contexts(routes):
-        if context.path is None or context.methods is None:
-            continue
-        pattern = _GROUP_NAME.sub("(", compile_path(context.path)[0].pattern)
-        for method in sorted(context.methods):
-            yield (method, pattern), context.path
-
-
-def _decline_hint(method: str, toolkit_path: str) -> str:
-    """How to serve a route of one's own on a toolkit route's path: the keyword that declines it, if there is one."""
-    if method == HTTPMethod.POST and toolkit_path.endswith("/transitions"):
-        return "; decline it with declined_moves"
-    if family := _FAMILY_SEGMENTS.get(toolkit_path.rsplit("/", 1)[-1]):
-        return f"; decline it with declined_routes ({family!r})"
-    return ""
+    return Assembly(router, frozenset(file_routes))
 
 
 def _is_param(segment: str) -> bool:
@@ -273,8 +257,8 @@ def lift_fixed_routes(routes: list[BaseRoute], ours: Sequence[BaseRoute]) -> Non
     toolkit's route has a parameter. The lifted routes keep their relative order; ``routes`` is
     changed in place. Run it after ``refuse_shadowed``.
     """
-    theirs = [(method, path) for (method, _), path in _route_keys(ours)]
-    first, last = routes.index(ours[0]), routes.index(ours[-1])
+    theirs = [(method, path) for (method, _), path in route_keys(ours)]
+    first, last = (next(i for i, route in enumerate(routes) if route is ours[k]) for k in (0, -1))
     lifted: list[BaseRoute] = []
     kept: list[BaseRoute] = []
     for route in routes[last + 1 :]:
@@ -286,18 +270,6 @@ def _lifts(route: BaseRoute, theirs: Sequence[tuple[str, str]]) -> bool:
     """Whether ``route`` has a method and path more specific than one of the toolkit's ``(method, path)``."""
     return any(
         method == toolkit_method and _more_specific(path, toolkit_path)
-        for (method, _), path in _route_keys([route])
+        for (method, _), path in route_keys([route])
         for toolkit_method, toolkit_path in theirs
     )
-
-
-def refuse_shadowed(routes: Sequence[BaseRoute], ours: Sequence[BaseRoute]) -> None:
-    """Refuse a route after the toolkit's whose method and path repeat one of the toolkit's: it is never reached (DEC-3, DEC-4)."""
-    last = next(i for i, route in enumerate(routes) if route is ours[-1])
-    mine = dict(_route_keys(ours))
-    for key, path in _route_keys(routes[last + 1 :]):
-        if key in mine:
-            raise ValueError(
-                f"{key[0]} {path} repeats {mine[key]}, which the toolkit serves; "
-                f"a route added after install_service is never reached{_decline_hint(key[0], mine[key])}"
-            )

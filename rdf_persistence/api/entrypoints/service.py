@@ -1,16 +1,12 @@
 """``install_service``: mounts the generic router on a consumer's FastAPI app (PD-13)."""
 
-import asyncio
-from collections.abc import AsyncIterator, Collection, Iterable, Mapping, Sequence
-from contextlib import asynccontextmanager
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 from types import ModuleType
-from typing import Any
 
 from fastapi import FastAPI
 from pydantic import BaseModel
-from starlette.routing import BaseRoute
 
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.identity import Identity
@@ -21,11 +17,10 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import T
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
 from rdf_persistence.api.entrypoints.problems import install_problem_handlers
-from rdf_persistence.api.entrypoints.route_assembly import (
-    build_router,
-    checked_families,
-    lift_fixed_routes,
-    refuse_shadowed,
+from rdf_persistence.api.entrypoints.route_assembly import build_router, checked_families
+from rdf_persistence.api.entrypoints.service_startup import (
+    LIFESPAN_STARTED,
+    _run_at_startup,
 )
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
@@ -41,14 +36,9 @@ from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSett
 from rdf_persistence.iris.services.iris import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.services.store import Store
-from rdf_persistence.tenancy.services.grant_report import report_grants
-from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
-from rdf_persistence.tenancy.services.migration_runner import migrate_shared, migrate_tenants
-from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
 
-LIFESPAN_STARTED = "rp_lifespan_started"
-"""The ``app.state`` attribute that is true while the lifespan the toolkit installs runs (PD-3)."""
+__all__ = ["LIFESPAN_STARTED", "install_service", "require_same_principals"]
 
 
 def install_service(
@@ -78,6 +68,7 @@ def install_service(
     refusal_problems: Iterable[type[BaseModel]] = (),
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
+    declined_file_classes: Iterable[str] = (),
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -170,6 +161,14 @@ def install_service(
     ``comments``, ``assignees``, ``files`` and ``tenant-dump``: a declined family has no route and
     no OpenAPI operation. A repeated route of a family points at it in the start-up error.
 
+    ``declined_file_classes`` names the served root classes with the ``StoredFile`` mixin whose file
+    routes (upload, content read, content replace, delete) the toolkit does not mount, so the consumer
+    serves its own: no route and no OpenAPI operation for them, while the read, listing, referrers and
+    collections routes stay, and every other file class keeps its file routes. A consumer route added
+    after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
+    naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
+    declines the file routes of every class.
+
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
 
@@ -191,6 +190,9 @@ def install_service(
         ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
             the message names it.
         ValueError: ``declined_routes`` names a family other than the four; the message names it.
+        ValueError: ``declined_file_classes`` names a class that is no served root class with the
+            ``StoredFile`` mixin (the message names the first, sorted), or any class while
+            ``declined_routes`` holds ``files``.
         ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
             could not tell their own messages from the others'.
         ValueError: (at start-up) a route added after this call has the method and path (parameter
@@ -247,11 +249,19 @@ def install_service(
         refusal_problems=kit.refusal_problems,
     )
     first = len(app.router.routes)
-    router = build_router(kit, frozenset(declined_moves), declined, publish_behaviour)
-    app.include_router(router, prefix=prefix)
+    assembly = build_router(
+        kit,
+        frozenset(declined_moves),
+        declined,
+        frozenset(declined_file_classes),
+        publish_behaviour,
+    )
+    app.include_router(assembly.router, prefix=prefix)
     ours = app.router.routes[first:]
     install_openapi(app, kit, publish_behaviour)
-    _run_at_startup(app, kit, ours)
+    _run_at_startup(
+        app, kit, ours, frozenset((method, prefix + path) for method, path in assembly.file_routes)
+    )
     return kit
 
 
@@ -264,37 +274,3 @@ def require_same_principals(kit: ServiceKit, verifier: TokenVerifier) -> None:
             f"the verifier mints principals by {theirs!r}, the settings say {ours!r}: "
             "build the verifier with iris=Iris(settings)"
         )
-
-
-def _run_at_startup(app: FastAPI, kit: ServiceKit, ours: Sequence[BaseRoute]) -> None:
-    """Make the app's lifespan refuse a shadowed route, create the system database, guard the IRI policy, create the application database, migrate the shared databases, sweep and migrate the tenants (PD-9), then run the app's own."""
-    inner = app.router.lifespan_context
-
-    @asynccontextmanager
-    async def lifespan(scope_app: FastAPI) -> AsyncIterator[Any]:
-        refuse_shadowed(app.router.routes, ours)
-        lift_fixed_routes(app.router.routes, ours)
-        await kit.tenancy.ensure_system_database()
-        await guard_iri_policy(kit.store, kit.tenancy, kit.settings)
-        await kit.tenancy.ensure_application_database()
-        regranted = await migrate_shared(kit.tenancy, kit.store, kit.chains)
-        await report_grants(kit.tenancy, kit.policy.rules)
-        await sweep(kit.tenancy, kit.store, kit.files, kit.settings)
-        await migrate_tenants(kit.tenancy, kit.store, kit.chains)
-        if regranted:
-            await kit.release_assignees_everywhere()
-        if kit.event_bus is not None:
-            await kit.event_bus.start(kit.receive)
-        relay = asyncio.create_task(kit.relay.run())
-        try:
-            async with inner(scope_app) as state:
-                setattr(scope_app.state, LIFESPAN_STARTED, True)
-                yield state
-        finally:
-            setattr(scope_app.state, LIFESPAN_STARTED, False)
-            relay.cancel()
-            await asyncio.gather(relay, return_exceptions=True)
-            if kit.event_bus is not None:
-                await kit.event_bus.close()
-
-    app.router.lifespan_context = lifespan

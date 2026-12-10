@@ -1,0 +1,201 @@
+"""The write session of a stored file's aggregate: the document's triples, the values the service sets and the write (file-routes-per-class D-4, D-11, D-13).
+
+``FileUpload`` builds one ``FileWrite`` from its own collaborators and delegates to it. A new
+aggregate is parsed and checked before its bytes are put, then added; a replacement and a
+document-only change read the stored aggregate, check its class, validate and write in one tenant
+session.
+"""
+
+from collections.abc import Callable
+from typing import cast
+
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from rdflib import RDF, Graph, Literal, URIRef
+
+from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
+from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
+from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.persistence.services.session_scope import Clock, utc_now
+from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.tenancy.services.tenancy import Tenancy
+
+FILE_NAME = v.predicate("file_name")
+MEDIA_TYPE = v.predicate("media_type")
+BYTE_SIZE = v.predicate("byte_size")
+SHA256 = v.predicate("sha256")
+UPLOADED = v.predicate("uploaded")
+UPLOADED_BY = v.predicate("uploaded_by")
+
+
+class FileWrite:
+    """Reads, checks and writes the aggregate of a stored file in the tenant's session."""
+
+    def __init__(self, documents: Documents, tenancy: Tenancy, *, now: Clock = utc_now) -> None:
+        self._documents = documents
+        self._tenancy = tenancy
+        self._now = now
+
+    async def new_triples(
+        self, tenant: str, cls: ClassDefinition, iri: str, document: bytes, values: list[Triple]
+    ) -> list[Triple]:
+        """The validated triples of the new aggregate ``iri``: its ``document`` and the service's ``values``.
+
+        Raises:
+            InvalidBody: The aggregate is not valid, or it names its parts.
+        """
+        graph, named = await self._parsed(tenant, cls, iri, document, values, creating=True)
+        if named:
+            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
+        return graph
+
+    async def add(
+        self,
+        tenant: str,
+        principal: Principal,
+        iri: str,
+        triples: list[Triple],
+        *,
+        guard: ScopeGuard | None,
+    ) -> tuple[Stored, set[str]]:
+        """Add the new aggregate ``iri`` in a session checked for ``guard``; answers what was stored and no blob left over (as ``replace`` does)."""
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            await session.add_graph(iri, triples)
+            return await session.get_graph(iri), set()
+
+    async def replace(  # noqa: PLR0913 - the aggregate's place, what to write and the caller's guard
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        values: Callable[[Graph], list[Triple]],
+        *,
+        if_version: str,
+        represented_as: str,
+        guard: ScopeGuard | None,
+    ) -> tuple[Stored, set[str]]:
+        """Replace the aggregate ``iri`` at ``if_version`` by ``document`` and the service's ``values`` (given the stored graph), in one session checked for ``guard``.
+
+        The session reads the stored aggregate, checks its class, parses and validates the document
+        against the stored class, then writes. Answers what was stored and the blobs the replaced
+        aggregate named that no graph names now.
+
+        Raises:
+            NotFound: The aggregate has no graph or is not of ``cls``.
+            InvalidBody: The aggregate is not valid, or the document names a part it lacks.
+            NotAcceptable: The aggregate has no form in ``represented_as``.
+            Conflict: The aggregate is not at ``if_version``; nothing changed.
+        """
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            found = await session.stored_graph(iri)
+            kind = self._stored_class(found, cls, iri)
+            triples, named = await self._parsed(
+                tenant, kind, iri, document, values(found[0]), creating=False
+            )
+            if foreign := named - set(found[0].subjects()):
+                raise InvalidBody(f"{min(foreign)} is not a part of the aggregate {iri}")
+            self._documents.require_form(triples, represented_as)
+            old = {str(k) for k in found[0].objects(predicate=v.FILE_KEY)}
+            kept = self._documents.internal_values(found[0], triples)
+            kept = [t for t in kept if t[1] != v.FILE_KEY]
+            await session.replace_graph(iri, [*triples, *kept], if_version)
+            return await session.get_graph(iri), old - await session.named_file_keys(old)
+
+    async def change_document(  # noqa: PLR0913 - the aggregate's place, the document and the caller's guard
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        if_version: str,
+        *,
+        represented_as: str,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """Replace the document of the aggregate ``iri`` at ``if_version``, keeping its bytes and every value the service set, in one session.
+
+        Raises:
+            NotFound: The aggregate has no graph or is not of ``cls``.
+            InvalidBody: The aggregate is not valid.
+            Conflict: The aggregate is not at ``if_version``; nothing changed.
+        """
+        stored, _ = await self.replace(
+            tenant,
+            principal,
+            cls,
+            iri,
+            document,
+            lambda found: self._kept_values(found, iri),
+            if_version=if_version,
+            represented_as=represented_as,
+            guard=guard,
+        )
+        return stored
+
+    async def _parsed(  # noqa: PLR0913 - the aggregate's place, the document and the service's values
+        self,
+        tenant: str,
+        kind: ClassDefinition,
+        iri: str,
+        document: bytes,
+        values: list[Triple],
+        *,
+        creating: bool,
+    ) -> tuple[list[Triple], set[URIRef]]:
+        """The validated triples of the ``document`` read as ``kind`` with the service's ``values``, and the subjects it names."""
+        graph, named = await self._documents.parse(
+            document, JSON, kind, iri, creating=creating, tenant=tenant
+        )
+        for triple in values:
+            graph.add(triple)
+        await self._documents.validate(graph)
+        return cast(list[Triple], list(graph)), named
+
+    def _stored_class(self, found: Stored, cls: ClassDefinition, iri: str) -> ClassDefinition:
+        """The class the stored aggregate ``found`` is, of ``cls`` or a class derived from it.
+
+        Raises:
+            NotFound: ``found`` is not of ``cls`` or a class derived from it.
+        """
+        types = [str(t) for t in found[0].objects(URIRef(iri), RDF.type)]
+        if not self._documents.serves(cls, types):
+            raise NotFound(f"no graph {found[1]}")
+        return self._documents.stored_class(cls, types)
+
+    @staticmethod
+    def _kept_values(stored: Graph, iri: str) -> list[Triple]:
+        """The statements the service made about the aggregate ``iri``, as ``stored`` holds them: the slots it sets and the file key."""
+        root = URIRef(iri)
+        kept = [*(v.predicate(slot) for slot in SERVICE_SLOTS), v.FILE_KEY]
+        return cast(list[Triple], [(root, p, o) for p in kept for o in stored.objects(root, p)])
+
+    def service_values(  # noqa: PLR0913 - the six values the service sets
+        self,
+        iri: str,
+        principal: Principal,
+        measured: tuple[int, str],
+        name: str | None,
+        media_type: str,
+        key: str,
+    ) -> list[Triple]:
+        """The statements the service makes about the file's aggregate: size, digest, time, uploader, type, key and name."""
+        root = URIRef(iri)
+        size, digest = measured
+        values: list[Triple] = [
+            (root, BYTE_SIZE, Literal(size)),
+            (root, SHA256, Literal(digest)),
+            (root, UPLOADED, Literal(self._now())),
+            (root, UPLOADED_BY, URIRef(principal.id)),
+            (root, MEDIA_TYPE, Literal(media_type)),
+            (root, v.FILE_KEY, Literal(key)),
+        ]
+        if name is not None:
+            values.append((root, FILE_NAME, Literal(name)))
+        return values

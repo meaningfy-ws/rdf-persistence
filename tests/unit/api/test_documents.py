@@ -145,6 +145,7 @@ def test_the_aggregate_types_are_the_roots_with_a_path_in_the_tenant_database(
         "authors",
         "book-collections",
         "books",
+        "catalogue-files",
         "displays",
         "loans",
         "magazines",

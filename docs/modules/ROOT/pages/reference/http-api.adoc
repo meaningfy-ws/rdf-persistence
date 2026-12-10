@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _How does a front end or another system call the service?_
 
@@ -67,10 +67,11 @@ an `rp_path` has these routes.
 | |`DELETE` |remove the caller from its assignees, as the `POST`; a caller not assigned writes nothing |`read` on it; the assignment decides
 |`{prefix}/{tenant_segment}/{t}/rp-assignable` |`GET` |one page of the principals granted on the tenant itself who may read it, sorted by principal, as an `AssignablePage`, JSON only (<<listings>>); 400 for a query key other than `limit` and `offset`. Mounted when a served class follows an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignable[List who may be assigned]) |`read` on the tenant
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignments` |`GET` |one page of the changes of its assignees, oldest first, as an `AssignmentPage`, JSON only; on every class under a workflow, unless `declined_routes` names `assignees` |`read` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}` |`POST` |on a class with `StoredFile`, in place of the generic create: upload a file, a `multipart/form-data` body of a `file` and a `document` part; 201 with `Location` and `ETag`; unless `declined_routes` names `files` (xref:howto/serve-collaboration-routes.adoc#files[Files]) |`modify` on the tenant
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/content` |`GET` |the file's stored bytes, with its media type, `nosniff` and a `Content-Disposition` of `attachment`; unless `declined_routes` names `files` |`read` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}` |`POST` |on a class with `StoredFile`, in place of the generic create: upload a file, a `multipart/form-data` body of a `file` and a `document` part; 201 with `Location` and `ETag`, the file at most the class's limit (`rp_max_file_bytes`, under the setting `max_file_bytes`; 413 over it); unless `declined_routes` names `files` or `declined_file_classes` names the class (xref:howto/serve-collaboration-routes.adoc#files[Files]) |`modify` on the tenant
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/content` |`GET` |the file's stored bytes, with its media type, `nosniff` and a `Content-Disposition` of `attachment`; unless `declined_routes` names `files` or `declined_file_classes` names the class |`read` on it
 | |`PUT` |replace the file and the document, with `If-Match` and the multipart body of an upload |`modify` on it
-|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`DELETE` |on a class with `StoredFile`: remove it and the blobs only it names, with `If-Match`; 204 |`delete` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`PUT` |on a class with `StoredFile`: change the document and keep the bytes and the values the service set, with `If-Match` and an `application/json` body (415 otherwise) of at most `max_body_bytes` (xref:howto/serve-collaboration-routes.adoc#change-document[Change the document alone]); 200 with the aggregate and a new `ETag` |`modify` on it
+| |`DELETE` |on a class with `StoredFile`: remove it and the blobs only it names, with `If-Match`; 204. The file routes of a class are not mounted when `declined_routes` names `files` or `declined_file_classes` names the class |`delete` on it
 |`{prefix}/{tenant_segment}/{t}/dump` |`GET` |the tenant as one `application/gzip` archive; unless `declined_routes` names `tenant-dump` (xref:howto/serve-collaboration-routes.adoc#tenant-dump[Dump and restore a tenant]) |`administer`
 |`{prefix}/{tenant_segment}/restore` |`POST` |restore an archive as a new tenant, with the caller as creator, on the wired store `?store=` names; 201 with the `TenantSummary` |a token with a global role listed in the service setting `tenant_restorer_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection`; `?deep=true` adds the members of the collections it holds, each collection once, and for a collection that nests enters its sub-collections without listing them (`deep` is `true` or `false`, once; `false` when absent) (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it

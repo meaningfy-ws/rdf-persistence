@@ -686,6 +686,9 @@
       "BookCollection": {
          "@id": "BookCollection"
       },
+      "CatalogueFile": {
+         "@id": "CatalogueFile"
+      },
       "Chapter": {
          "@id": "bibo:Chapter"
       },

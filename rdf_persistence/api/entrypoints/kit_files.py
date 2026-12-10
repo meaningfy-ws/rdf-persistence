@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.api.services import file_removal
-from rdf_persistence.api.services.file_upload import FileUpload, file_limit
+from rdf_persistence.api.services.file_upload import FileUpload
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
@@ -27,7 +27,8 @@ class KitFiles:
         self._kit = kit
         self._log = log
 
-    def _uploads(self) -> FileUpload:
+    def _uploads(self, file_limit: int) -> FileUpload:
+        """The upload service, bounding a file at ``file_limit`` bytes."""
         kit = self._kit
         return FileUpload(
             kit.documents,
@@ -35,7 +36,7 @@ class KitFiles:
             kit.files,
             kit.iris,
             self._log,
-            max_file_bytes=file_limit(kit.settings),
+            max_file_bytes=file_limit,
             max_document_bytes=kit.max_body_bytes,
         )
 
@@ -61,7 +62,7 @@ class KitFiles:
         are put in the tenant's bucket, then the aggregate is written in a session checked for
         ``guard`` (``None``: system reach); a refused write deletes the bytes, and a replacement
         deletes the old blob once committed. Answers the IRI and what was stored. The caller bounds
-        the body (``limited_body``); the parts are bounded again by ``max_file_bytes`` and ``max_body_bytes``.
+        the body (``limited_body``); the parts are bounded again by the class's file limit and ``max_body_bytes``.
 
         Raises:
             InvalidBody: The body is not valid multipart, a part is missing or another is there, the
@@ -71,7 +72,7 @@ class KitFiles:
             Conflict: ``replacing`` is not at ``if_version``; nothing changed.
             StoreUnavailable: The object store failed; nothing was created.
         """
-        return await self._uploads().upload(
+        return await self._uploads(self._kit.file_classes.limit_of(cls)).upload(
             tenant,
             Principal(id=principal),
             cls,
@@ -81,6 +82,42 @@ class KitFiles:
             represented_as=represented_as,
             replacing=replacing,
             if_version=if_version,
+            guard=guard,
+        )
+
+    async def change_document(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        if_version: str,
+        *,
+        represented_as: str = JSON,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """Replace the document of the file aggregate ``iri`` at ``if_version`` with the JSON ``document``, keeping its bytes and the values the service set (``file_name``, ``media_type``, ``byte_size``, ``sha256``, ``uploaded``, ``uploaded_by``, ``file_key``) and its loaded graphs.
+
+        The aggregate is read, checked as a ``cls`` and written in one session checked for ``guard``
+        (``None``: system reach); the aggregate validators run, no file validator does. The caller
+        bounds the body (``limited_body``). Answers what was stored.
+
+        Raises:
+            InvalidBody: The document is not valid JSON of the class, names a slot the service sets,
+                or the aggregate is not valid.
+            NotFound: ``iri`` is not an aggregate of ``cls``.
+            Conflict: ``iri`` is not at ``if_version``; nothing changed.
+        """
+        # no bytes are read or stored, so no file limit applies: 0 is never compared
+        return await self._uploads(0).change_document(
+            tenant,
+            Principal(id=principal),
+            cls,
+            iri,
+            document,
+            if_version,
+            represented_as=represented_as,
             guard=guard,
         )
 
@@ -94,7 +131,8 @@ class KitFiles:
         Raises:
             NotFound: The aggregate does not exist, or its blob is missing.
         """
-        return await self._uploads().content(tenant, Principal(id=principal), iri, guard=guard)
+        # reading stores nothing, so no file limit applies: 0 is never compared
+        return await self._uploads(0).content(tenant, Principal(id=principal), iri, guard=guard)
 
     async def remove_with_files(
         self,

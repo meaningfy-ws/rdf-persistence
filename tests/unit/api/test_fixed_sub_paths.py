@@ -4,7 +4,9 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.routing import iter_route_contexts
+from starlette.routing import BaseRoute, Route
 
+from rdf_persistence.api.entrypoints.route_assembly import lift_fixed_routes
 from tests.toy_service import ToyService, made
 
 pytestmark = pytest.mark.spec(
@@ -66,6 +68,23 @@ async def test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggreg
         member = await http.get(book, headers=headers)
     assert fixed.json() == {"mine": True}, "the consumer's handler answers the fixed path"
     assert member.status_code == httpx.codes.OK, "the toolkit's member route still reads the book"
+
+
+@pytest.mark.spec(
+    "rp-service-api", "The toolkit finds its own routes by identity", "an equal consumer route"
+)
+def test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first() -> None:
+    first = Route(MEMBER, own, methods=["GET"])
+    last = Route("/libraries/{t}/other", own, methods=["GET"])
+    equal = Route(MEMBER, own, methods=["GET"])
+    fixed = Route(FIXED, own, methods=["GET"])
+    assert equal == first, "the consumer's route is equal to the toolkit's first"
+    assert equal is not first, "but it is another object"
+    routes: list[BaseRoute] = [equal, first, last, fixed]
+    lift_fixed_routes(routes, [first, last])
+    assert [id(r) for r in routes] == [id(r) for r in (equal, fixed, first, last)], (
+        "the lifted route goes before the toolkit's own first route; the equal consumer route stays"
+    )
 
 
 async def test_a_route_repeating_a_toolkit_route_still_stops_the_start() -> None:

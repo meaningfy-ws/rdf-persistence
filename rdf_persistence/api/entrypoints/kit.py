@@ -188,13 +188,13 @@ class ServiceKit:
         self.refusal_problems = parts.refusal_problems
         self.view = parts.view
         self.toolkit = parts.toolkit
-        # None at first, assignable: a handler's dependencies are often parts of this kit, so the bus
-        # is built after it (message-bus PD-17)
+        # None at first, assignable: a handler's dependencies are parts of this kit, so the bus is built after it (message-bus PD-17)
         self.bus: MessageBus | None = None
         self.chains = parts.chains
         self.listings = parts.listings
         self.store = parts.store
         self.files = parts.files
+        self.file_classes = parts.file_classes
         self.identity = parts.identity
         self.verifier = parts.verifier
         self.iris = parts.iris
@@ -456,6 +456,30 @@ class ServiceKit:
             represented_as=represented_as,
             replacing=replacing,
             if_version=if_version,
+            guard=guard,
+        )
+
+    async def change_document(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        iri: str,
+        document: bytes,
+        if_version: str,
+        *,
+        represented_as: str = JSON,
+        guard: ScopeGuard | None,
+    ) -> Stored:
+        """Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``."""
+        return await self._files.change_document(
+            tenant,
+            principal,
+            cls,
+            iri,
+            document,
+            if_version,
+            represented_as=represented_as,
             guard=guard,
         )
 

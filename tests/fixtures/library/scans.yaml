@@ -28,6 +28,15 @@ classes:
     annotations:
       rp_path: scans
       database: tenant
+  CatalogueFile:
+    title: Catalogue file
+    description: A library's catalogue as a stored file; an aggregate root with its own size limit.
+    class_uri: lib:CatalogueFile
+    mixins: [AggregateRoot, Described, Tracked, StoredFile]
+    annotations:
+      rp_path: catalogue-files
+      rp_max_file_bytes: 65536
+      database: tenant
 
 slots:
   scan_of:

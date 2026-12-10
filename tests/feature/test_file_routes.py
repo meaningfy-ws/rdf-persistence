@@ -25,6 +25,11 @@ SPEC_SCENARIOS = {
     "The client may not set the digest": pytest.mark.spec(
         "rp-service-api", REQUIREMENT, "the client may not set the digest"
     ),
+    "The title of a scan is changed": pytest.mark.spec(
+        "rp-service-api",
+        "A file's document is changed without its bytes",
+        "the title of a scan is changed",
+    ),
 }
 
 scenarios("file_routes.feature")
@@ -42,6 +47,7 @@ class Run:
         self.toy: ToyService
         self.scene: Scene
         self.answer: httpx.Response
+        self.stored_scan: httpx.Response
         self.sent = b""
 
     def do[T](self, step: Awaitable[T]) -> T:
@@ -121,6 +127,26 @@ def _delete_other(run: Run) -> None:
     run.answer = run.do(delete())
 
 
+@given("a scan of b1 is stored")
+def _stored_scan(run: Run) -> None:
+    run.sent = b"%PDF-1.7 a scan"
+    run.stored_scan = run.do(run.post(run.sent))
+    assert run.stored_scan.status_code == 201, run.stored_scan.text
+
+
+@when("the librarian puts the scan's document with a new title and its ETag")
+def _change_title(run: Run) -> None:
+    scene, scan = run.scene, run.stored_scan
+    document = {"label": "Dune, rescanned", "description": "A scan.", "scan_of": scene.book_iri}
+
+    async def change() -> httpx.Response:
+        async with run.toy.client() as http:
+            headers = scene.headers(LIBRARIAN, **{"If-Match": scan.headers["etag"]})
+            return await http.put(scan.headers["location"], json=document, headers=headers)
+
+    run.answer = run.do(change())
+
+
 @then(parsers.parse("the answer is {status:d}"))
 def _status(run: Run, status: int) -> None:
     assert run.answer.status_code == status, run.answer.text
@@ -150,6 +176,21 @@ def _content(run: Run) -> None:
     assert read_back.content == run.sent, "the same bytes"
     assert read_back.headers["content-type"] == PDF, "the stored media type"
     assert read_back.headers["x-content-type-options"] == "nosniff", "the browser may not sniff"
+
+
+@then("the scan has the new title, with its digest and its content unchanged")
+def _retitled(run: Run) -> None:
+    body = run.answer.json()
+    assert body["label"] == "Dune, rescanned", "the title is the new one"
+    assert body["sha256"] == hashlib.sha256(run.sent).hexdigest(), "the digest is the bytes'"
+    assert run.answer.headers["etag"] != run.stored_scan.headers["etag"], "the version moved"
+
+    async def read() -> httpx.Response:
+        async with run.toy.client() as http:
+            url = f"{run.stored_scan.headers['location']}/content"
+            return await http.get(url, headers=run.scene.headers(LIBRARIAN))
+
+    assert run.do(read()).content == run.sent, "the same bytes"
 
 
 @then("b1 is unchanged")

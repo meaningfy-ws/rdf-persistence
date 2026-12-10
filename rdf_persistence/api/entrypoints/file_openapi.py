@@ -23,6 +23,7 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
 from rdf_persistence.api.entrypoints.route_docs import (
     EXPECTED_VERSION,
     RouteDocs,
+    body,
     document_media,
     ref,
     route_options,
@@ -37,6 +38,10 @@ DISPOSITION = "Content-Disposition"
 UPLOAD_NOTE = (
     "The body holds a `file` part and a `document` part, the JSON of the class's other slots. "
     "The service sets the file's name, media type, size, digest, upload time and uploader."
+)
+CHANGE_NOTE = (
+    "The body is the document, as an upload's `document` part holds it. The file's bytes and the "
+    "values the service set stay as they are."
 )
 
 
@@ -66,7 +71,9 @@ class FileOpenApi:
         self._schema = (
             ref(cls.name) if len(kinds) == 1 else Schema(anyOf=[ref(k.name) for k in kinds])
         )
-        self._body = _multipart_body(create_body(view, cls, kinds, set(write_set)))
+        document = create_body(view, cls, kinds, set(write_set))
+        self._body = _multipart_body(document)
+        self._document = body(document)
 
     def upload(self) -> RouteDocs:
         """``POST …/{rp_path}``: create a file aggregate from a multipart body."""
@@ -117,6 +124,25 @@ class FileOpenApi:
             kinds,
             parameters=[EXPECTED_VERSION],
             request=self._body,
+        )
+
+    def change(self) -> RouteDocs:
+        """``PUT …/{aggregate_id}``: change the document, keeping the file's bytes."""
+        kinds = (
+            *WRITES,
+            problems.KEY_CONFLICT,
+            problems.NOT_ACCEPTABLE,
+            *BODY,
+            problems.PRECONDITION_REQUIRED,
+        )
+        return route_options(
+            f"Change the document of a {self._cls.name}",
+            self._tag,
+            (HTTPStatus.OK, success(document_media(self._schema), versioned=True)),
+            kinds,
+            parameters=[EXPECTED_VERSION],
+            request=self._document,
+            description=CHANGE_NOTE,
         )
 
     def remove(self) -> RouteDocs:

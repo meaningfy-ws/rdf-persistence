@@ -1,7 +1,7 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-09
 :page-aliases: user-manual/serve.adoc
 
 _How do I serve it over HTTP?_
@@ -100,9 +100,10 @@ answers 503 too, because it writes the tenant's root. A dump and the live sweep 
 other tenants are served. See xref:howto/migrate.adoc#startup[Change a schema that has stored data].
 
 For a class with the `StoredFile` mixin the toolkit serves the file routes itself: upload
-(`POST {collection}`), the bytes (`GET {member}/content`), replace (`PUT {member}/content`) and
+(`POST {collection}`), the bytes (`GET {member}/content`), replace (`PUT {member}/content`), document change (`PUT {member}`) and
 delete (`DELETE {member}`), as xref:howto/serve-collaboration-routes.adoc#files[Files] describes.
-Pass `declined_routes={"files"}` to keep the earlier behaviour: the toolkit then serves no bytes,
+Pass `declined_file_classes` to decline them for named classes only, or
+`declined_routes={"files"}` to keep the earlier behaviour for all: the toolkit then serves no bytes,
 the generic writes of a file class answer 405, and the routes for the bytes and the record are
 yours, as in xref:howto/files.adoc[Keep files].
 

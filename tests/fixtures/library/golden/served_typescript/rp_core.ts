@@ -51,6 +51,8 @@ export type RpAnnotation =
   | "rp_lookup"
   /** Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's search reads besides its lookup slots. A subclass inherits it. */
   | "rp_search"
+  /** Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the most bytes a file of the class may have. The service reads it at start-up. */
+  | "rp_max_file_bytes"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 

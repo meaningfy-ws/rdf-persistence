@@ -39,7 +39,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
 ## 1. Stage 1: adopt per class (#980.1, .2, .6; #948 lift)
 
-- [ ] 1.1 The tag `rp_max_file_bytes` ([D-1](design.md#d-1), [D-2](design.md#d-2)) *(manifest
+- [x] 1.1 The tag `rp_max_file_bytes` ([D-1](design.md#d-1), [D-2](design.md#d-2)) *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence/model/rp_core.yaml` (`RpAnnotation`
   gains `rp_max_file_bytes`, description starting `Class annotation`, a positive integer, on a
   class that is or derives from `StoredFile`); `rdf_persistence_generation/checks/hard.py`
@@ -60,14 +60,14 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   Accept: the table green; `RpAnnotation.RP_MAX_FILE_BYTES` generated. Spec: `rp-metamodel` "The
   metamodel declares the file-class tags", scenario "a limit that is not a positive integer" (the
   other two with task 2.1).
-- [ ] 1.2 The toy's `CatalogueFile` ([D-14](design.md#d-14)), after 1.1, lead *(manifest input)*.
+- [x] 1.2 The toy's `CatalogueFile` ([D-14](design.md#d-14)), after 1.1, lead *(manifest input)*.
   Files: `tests/fixtures/library/scans.yaml` (`CatalogueFile` with the mixins of `Scan`, `rp_path:
   catalogue-files`, `rp_max_file_bytes: 65536`); the toy's generated tree;
   `tests/fixtures/library/migrations/schema.lock.json` as the lock check asks (an added class; if it
   asks a version bump, the bump and its migration file go in this task); the served goldens
   (`make refresh-served-golden`, diff read). The toy's web app is not changed. Accept:
   `make check-generated` green; the golden diff adds only `CatalogueFile` and its routes.
-- [ ] 1.3 `FileClasses.limit_of` ([D-2](design.md#d-2)), after 1.1. Tier unit. Files:
+- [x] 1.3 `FileClasses.limit_of` ([D-2](design.md#d-2)), after 1.1. Tier unit. Files:
   `rdf_persistence/files/services/file_classes.py` (new; `FileClasses(view, settings)`,
   `limit_of(cls)`); `api/entrypoints/kit_wiring.py:wire` builds it (`parts.file_classes`),
   `kit.py` holds `kit.file_classes` (D-13); `api/services/file_upload.py:file_limit` removed and its
@@ -87,7 +87,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.3g | `POST` to `scans` of 1 MiB (no tag) | 201 as today |
 
   Spec: `rp-file-store` "A file class sets its own byte limit" (all three scenarios).
-- [ ] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
+- [x] 1.4 `declined_file_classes` ([D-3](design.md#d-3)), after 1.2. Tier unit and feature. Files:
   first the two moves of D-13, each behaviour-neutral, today's tests green after it:
   `api/entrypoints/service.py:_run_at_startup` to `api/entrypoints/service_startup.py` (new), with
   `LIFESPAN_STARTED` (`service.py` imports and re-exports it for `testkit/streams.py`), and
@@ -100,7 +100,8 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `file_routes.py:add_file_routes` (`declined: bool` per class; returns the `(method, path)` pairs it
   mounts, router-relative, none when declined or not a file class);
   `aggregate_routes.py:add_aggregate_routes` (returns them); `build_router` (returns
-  `Assembly(router, file_routes)`, a `NamedTuple` in `route_assembly.py`);
+  `Assembly(router, file_routes)`, a plain class in `route_assembly.py`, since the model guard
+  refuses a `NamedTuple` in `entrypoints`);
   `install_service` (argument and docstring; uses `.router`, prefixes the pairs with `prefix`,
   passes them to `_run_at_startup(app, kit, ours, file_routes)`);
   `service_startup.py:_run_at_startup` → `refuse_shadowed(routes, ours, file_routes)` →
@@ -122,7 +123,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.4f | `GET …/scans/{id}` with `Scan` declined | 200 (read stays) |
 
   Spec: `rp-service-api` "A consumer may decline the file routes of named classes".
-- [ ] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
+- [x] 1.5 `PUT {member}` ([D-4](design.md#d-4), [D-11](design.md#d-11) one session; DEC-5 as the
   owner amended it, Q-2), after 1.4 (it shares `file_routes.py`, `route_assembly.py`). Tier unit
   and feature. Files: first (D-13, behaviour-neutral, today's tests green after it)
   `api/services/file_upload.py`'s write session (`_triples`, `_write`, `_stored_class`,
@@ -155,7 +156,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   TC-1.5i is "a declined class has no document change"); `rp-file-store` "A file replacement
   takes one session" (TC-1.5g); `rp-service-api` "A consumer may decline the file routes of named
   classes", scenario "the consumer serves the declined class" (TC-1.5j).
-- [ ] 1.6 `lift_fixed_routes` by identity ([D-12](design.md#d-12)). Tier unit. Files:
+- [x] 1.6 `lift_fixed_routes` by identity ([D-12](design.md#d-12)). Tier unit. Files:
   `route_assembly.py:lift_fixed_routes`; `howto/serve-collaboration-routes.adoc` (a lifted route is
   the consumer's, outside the toolkit's gate, moved at start-up only). Tests:
   `tests/unit/api/test_fixed_sub_paths.py` (where the lift cases live). Test first: TC-1.6a red.
@@ -166,12 +167,12 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-1.6b | today's lift cases | unchanged |
 
   Spec: `rp-service-api` "The toolkit finds its own routes by identity".
-- [ ] 1.7 Docs, after 1.3 to 1.6. Files: `howto/serve-collaboration-routes.adoc` § Files (decline
+- [x] 1.7 Docs, after 1.3 to 1.6. Files: `howto/serve-collaboration-routes.adoc` § Files (decline
   per class, per-class limit, `PUT {member}`) and § Decline a family; `howto/files.adoc`;
   `reference/http-api.adoc` (the `PUT {member}` row of a file class); `reference/settings.adoc` (`max_file_bytes` is the cap);
   `howto/model.adoc` and `reference/uml-conventions.adoc` (the tag); `:page-checked:` moved.
   Accept: `make check-docs` green.
-- [ ] 1.8 Close stage 1 (lead): as "Each stage ends"; PR `feat: adopt the file routes class by class`.
+- [x] 1.8 Close stage 1 (lead): as "Each stage ends"; PR `feat: adopt the file routes class by class`.
 
 ## 2. Stage 2: checks and effects (#980.3, .4, .5; #753)
 
@@ -399,6 +400,54 @@ All answered by the owner, 2026-12-08.
   300 lines, not in `CEILINGS`), and D-3 must name how the file routes reach `_decline_hint`
   through `refuse_shadowed`. Revise those two and the four small gaps, then re-score; stage 1
   starts only at 9/10 or above.
+
+## Delivery decisions
+
+Kept here, not in `design.md`, which is at its byte budget.
+
+- **Stage 1, 2026-12-09.** `boundary.py` grew +2 in task 1.1 (the import of `file_class_problems`
+  as well as the call), not +1: its ceiling is 389, not 388.
+- **Stage 1, 2026-12-09.** `route_assembly.py` is in `CEILINGS` (303, `collaboration-for-clients`
+  D-2), not "not in `CEILINGS`" as D-13 says; task 1.6 kept it at 303, and task 1.4's move still
+  makes the room D-13 counts on.
+- **Stage 1, 2026-12-09.** Builders work in their own worktrees without Serena (a worktree is its
+  own Serena project, and only the lead's is activated); they read and edit with Read, Edit and
+  ast-grep.
+- **Stage 1, 2026-12-09.** Task 1.2's golden refresh also took `Assignable` into
+  `served_typescript/rp_service.ts`, which develop's golden still lacked
+  (`78e0096fc`, the assignable page).
+- **Stage 1, 2026-12-09.** Task 1.4's feature is `tests/feature/declined_file_classes.feature`
+  (with `tests/feature/test_declined_file_classes.py`), not under `tests/feature/api/`: the
+  repository keeps its feature files flat. `route_assembly.py` fell to 271 lines and left `CEILINGS`;
+  `declined_file_classes` follows `declined_routes` in both signatures; `python-api.adoc` was
+  regenerated (`make docs-reference`) for the new `install_service` docstring.
+- **Stage 1, 2026-12-09.** Task 1.5's one-session bytes replace puts the new blob before the session
+  that checks the class and writes: a replace refused there (404, 422) deletes the blob through the
+  failure path that already undoes a refused write, so nothing stays changed; an upload keeps its
+  order (parse, put, write). The lead chose it over a put inside the open session (a callback), as
+  D-11 accepts "404 after the body is read". `kit.py`'s ceiling is 658 (+24, the delegate).
+- **Stage 1 review (L2+L3), 2026-12-09.** No Critical. The lead promoted L2-1 and L2-2 (no test of
+  a `file` part over the class limit, nor of a file between a class tag and a lower setting) to the
+  fix pass: TC-1.3h, TC-1.3i. Under the floor, not fixed: L2-3 (TC-1.3f does not count the chunks
+  pulled), L2-4 (the hint with a non-empty `prefix` untested), L3-1 (`KitFiles` passes a limit of 0
+  where no bytes are written), L3-3 (`service.py` imports the private `_run_at_startup`), L3-4 (a
+  bare string as `declined_file_classes` is iterated by character, as `declined_moves` is), L3-5
+  (`lift_fixed_routes` would raise `RuntimeError`, unreachable). L3-2 and the cancelled replace go
+  to the todos below.
+- **Stage 1 check, 2026-12-09.** Pass on 1.1 to 1.7. The first run found three `spec` markers
+  naming a scenario where the requirement goes, fixed in `6337275b2`; the second run confirmed the
+  fix, found the CHANGELOG entry missing (W-1, added in 1.8) and noted that TC-1.1c's scenario sits
+  under task 2.1 in this file while the test already covers it (harmless). `make check-map
+  CHANGE=file-routes-per-class` lists 26 uncovered scenarios, all of stages 2 and 3.
+
+### Todos from stage 1
+
+- [ ] **Stage 2 or 3: the limit on a bytes replace.** A replace is bounded by the route class's
+  `limit_of`, not by the stored class's: a derived class with a lower `rp_max_file_bytes` is not
+  held to it on replace (review L3-2). Decide which applies and test it; the spec is silent.
+- [ ] **Task 3.x (D-11 cancelled upload): cover `FileWrite.replace` too.** The bytes replace puts
+  the blob before its session; a `CancelledError` there passes `except Exception` and leaks the
+  blob. D-11's shielded delete must cover the replace path, not only `upload`.
 
 ## Roadmap
 

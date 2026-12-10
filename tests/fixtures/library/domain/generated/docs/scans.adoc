@@ -2,6 +2,16 @@
 
 Scanned copies of books; a scan is an aggregate root that keeps a stored file.
 
+[#lib_CatalogueFile]
+== CatalogueFile
+
+A library's catalogue as a stored file; an aggregate root with its own size limit.
+
+[horizontal]
+IRI:: `lib:CatalogueFile`
+Mixins:: `AggregateRoot`, `Described`, `Tracked`, `StoredFile`
+Aggregate role:: root; path `catalogue-files`
+
 [#lib_Scan]
 == Scan
 

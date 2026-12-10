@@ -152,9 +152,9 @@ is the application's to call through the typed client.
 *Service-written roots.* A root annotated `rp_writes: service`, and every root that includes
 `StoredFile`, gets the listing and the read but not the generic `POST`, `PUT` and `DELETE`: the
 record and the bytes of a file must change together, which only a route that writes both in a session
-can do. For a `StoredFile` class the toolkit mounts those routes itself (upload, content, replace and
+can do. For a `StoredFile` class the toolkit mounts those routes itself (upload, content, replace, document change and
 delete, xref:howto/serve-collaboration-routes.adoc#files[Files]); a consumer that declines the
-`files` family, and any other `rp_writes: service` root, has no write route until it serves its own
+`files` family or names the class in `declined_file_classes`, and any other `rp_writes: service` root, has no write route until it serves its own
 (xref:howto/serve.adoc#the-composition-root[the composition root] shows the kit calls). A route that is not mounted is also absent from
 the OpenAPI document, and the framework answers 405 with `Allow: GET`. There is no way to opt the
 generic routes back in. See xref:howto/files.adoc[Keep files]. The annotation's other value, `rp_writes: toolkit`

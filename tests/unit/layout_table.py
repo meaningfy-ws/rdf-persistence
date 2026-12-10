@@ -100,7 +100,7 @@ LAYOUT: tuple[Move, ...] = (
         "vocabulary",
     ),
     *_rows("files", "domain", "blob_keys"),
-    *_rows("files", "services", "files"),
+    *_rows("files", "services", "file_classes", "files"),
     *_rows("files", "adapters", "s3"),
     # domain-model-per-theme PD-9: a theme that owns domain concepts generates them into its own
     # `domain/generated/` (the package is created by `make generate`, beside a hand-written `__init__`).
@@ -249,6 +249,7 @@ LAYOUT: tuple[Move, ...] = (
             "plain_bodies",  # split-the-api-kit D-1
             "paging",  # split-the-api-kit DD-20
             "file_upload",  # split-the-api-kit D-9
+            "file_write",  # file-routes-per-class D-13
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
         ),
     ),
@@ -309,6 +310,8 @@ LAYOUT: tuple[Move, ...] = (
             "search_routes",  # search D-6 (its fallback: catalogue_routes would pass 300)
             "catalogue_assembly",  # search D-6: lookup and search registered together, keeps route_assembly under 300
             "listing_membership",  # listing-queries D-3 (document_api was at its size bound)
+            "service_startup",  # file-routes-per-class D-13: _run_at_startup, keeps service under 300
+            "route_checks",  # file-routes-per-class D-13: the route checks, keeps route_assembly under 300
         ),
     ),
 )

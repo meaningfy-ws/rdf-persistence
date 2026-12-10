@@ -239,6 +239,7 @@ IRI:: `rp:RpAnnotation`
 |`rp_summary` |`rp:AnnotationSummary` |Slot annotation, `true` on a slot, or on its `slot_usage` in a class, that a summary of the class carries. A subclass inherits it. A class that marks none has as summary slots its identifier and its label slots. The slot must be one the class's listing takes.
 |`rp_lookup` |`rp:AnnotationLookup` |Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked.
 |`rp_search` |`rp:AnnotationSearch` |Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's search reads besides its lookup slots. A subclass inherits it.
+|`rp_max_file_bytes` |`rp:AnnotationMaxFileBytes` |Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the most bytes a file of the class may have. The service reads it at start-up.
 |`media_type` |`rp:AnnotationMediaType` |Permissible value annotation: the IANA media type of a serialisation.
 |===
 

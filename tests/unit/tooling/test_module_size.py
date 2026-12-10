@@ -23,9 +23,8 @@ LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 476,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896; +7 grantable, #977
-    "rdf_persistence/api/entrypoints/kit.py": 634,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2
+    "rdf_persistence/api/entrypoints/kit.py": 658,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2; +24 change_document, file-routes-per-class D-13
     "rdf_persistence/api/entrypoints/problems.py": 410,
-    "rdf_persistence/api/entrypoints/route_assembly.py": 303,  # +3 the assignable route mounted, collaboration-for-clients D-2
     "rdf_persistence/api/services/aggregates.py": 539,  # +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 310,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
@@ -47,8 +46,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1059,  # +1 the restore's application-class scan off the loop (robustness-at-run-time full review E-1); +1 UnitOfWork's import (#862); was 1072 (+23 robustness-at-run-time DD-7; +2 generator-boundary DD-5); store checks to store_wiring, enforcement-in-the-core 2.3, DD-29
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
-    "rdf_persistence_generation/checks/boundary.py": 387,
-    "rdf_persistence_generation/checks/hard.py": 678,
+    "rdf_persistence_generation/checks/boundary.py": 389,  # +2 file-routes-per-class D-13: the import and the call (the plan said +1)
+    "rdf_persistence_generation/checks/hard.py": 682,  # +4 file-routes-per-class D-13
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/components.py": 348,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)

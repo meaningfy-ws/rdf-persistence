@@ -134,6 +134,21 @@ ROUTES = [
     (f"{TENANT}/books/{{aggregate_id}}/assignees/self", "delete", SELF_CHANGE),
     (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     (f"{TENANT}/rp-assignable", "get", THREAD),  # the assignable principals: JSON only, a bad query
+    # the toy's second file class (file-routes-per-class D-14), with the file routes of the scans below
+    *aggregate_routes("catalogue-files", written=False),
+    (f"{TENANT}/catalogue-files", "post", {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}),
+    (f"{TENANT}/catalogue-files/{{aggregate_id}}", "delete", {204, 401, 403, 404, 409, 428, 503}),
+    (
+        f"{TENANT}/catalogue-files/{{aggregate_id}}",
+        "put",
+        {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503},
+    ),
+    (f"{TENANT}/catalogue-files/{{aggregate_id}}/content", "get", {200, 401, 403, 404, 503}),
+    (
+        f"{TENANT}/catalogue-files/{{aggregate_id}}/content",
+        "put",
+        {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503},
+    ),
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),
@@ -143,6 +158,12 @@ ROUTES = [
     # the file routes of a StoredFile class (split-the-api-kit D-7): an upload, its content and its delete
     (f"{TENANT}/scans", "post", {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}),
     (f"{TENANT}/scans/{{aggregate_id}}", "delete", {204, 401, 403, 404, 409, 428, 503}),
+    # the document change (file-routes-per-class D-4): the member's `put`, answered as a replace is
+    (
+        f"{TENANT}/scans/{{aggregate_id}}",
+        "put",
+        {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503},
+    ),
     (f"{TENANT}/scans/{{aggregate_id}}/content", "get", {200, 401, 403, 404, 503}),
     (
         f"{TENANT}/scans/{{aggregate_id}}/content",
@@ -1377,8 +1398,15 @@ def test_a_registered_refusal_problem_is_a_component(refusing_document) -> None:
     assert "holder" in held["required"], "the extra field is required"
 
 
-def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
-    """The path of the ``method`` operation tagged ``tag`` in ``document``; none is a failure."""
+FILE_TAGS = {"scans", "catalogue-files"}  # the toy's stored-file classes, by path
+
+
+def tagged_writes(document: dict, tag: str, method: str) -> list[str]:
+    """The paths of the ``method`` operations tagged ``tag`` in ``document``; none is a failure.
+
+    A file class has two ``put``: the document change at the member and the bytes replace at its
+    content (file-routes-per-class D-4); every one of them is a write the test covers.
+    """
     found = [
         path
         for path, methods in document["paths"].items()
@@ -1389,8 +1417,11 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
             ("/transitions", "/comments", "/assignees")
         )  # a move, a comment and an assignment are no generic write
     ]
-    assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
-    return found[0], method
+    assert found, f"{tag} has a {method} operation, found none"
+    assert len(found) == (2 if method == "put" and tag in FILE_TAGS else 1), (
+        f"{tag} has the {method} operations it serves, found {found}"
+    )
+    return found
 
 
 @pytest.mark.spec(
@@ -1407,10 +1438,10 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
 def test_a_generic_write_answers_the_refusal_problem_too(
     refusing_document, document, aggregate: str, method: str, status: str
 ) -> None:  # TC-1
-    path, _ = tagged_write(document, aggregate, method)
-    former = problem_schema(operation(document, path, method)["responses"][status])
-    answered = problem_schema(operation(refusing_document, path, method)["responses"][status])
-    assert answered == widened(former), f"{method} {path} {status} is a union with the former"
+    for path in tagged_writes(document, aggregate, method):
+        former = problem_schema(operation(document, path, method)["responses"][status])
+        answered = problem_schema(operation(refusing_document, path, method)["responses"][status])
+        assert answered == widened(former), f"{method} {path} {status} is a union with the former"
 
 
 @pytest.mark.spec(

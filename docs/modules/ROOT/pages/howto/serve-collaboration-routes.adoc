@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-09
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -286,8 +286,10 @@ are those of the comments above.
 
 A class with the `StoredFile` mixin (import `rdf_persistence/model/rp_files` in the schema and list
 `StoredFile` under the class's `mixins`) holds a file with its aggregate. The service writes such a class
-itself, so the generic create, replace and delete are not mounted for it; these four routes take
-their place. In the toy library, `{collection}` is `/libraries/{t}/scans`.
+itself, so the generic create, replace and delete are not mounted for it; these five routes take
+their place. In the toy library, `{collection}` is `/libraries/{t}/scans`. The routes are per
+class: a service can decline them for one file class and keep them for the others
+(<<decline-file-class>>).
 
 [cols="2,1,3",options="header"]
 |===
@@ -295,10 +297,11 @@ their place. In the toy library, `{collection}` is `/libraries/{t}/scans`.
 |`POST {collection}` |`modify` on the tenant, as a generic create |Stores a new file aggregate; `201` with the aggregate, a `Location` and its `ETag`.
 |`GET {member}/content` |`read` on the aggregate |Answers the stored bytes, `200`, with the `ETag`.
 |`PUT {member}/content` |`modify` on the aggregate, `If-Match` |Replaces the file and the document; `200` with the aggregate.
+|`PUT {member}` |`modify` on the aggregate, `If-Match` |Changes the document and keeps the bytes; `200` with the aggregate (<<change-document>>).
 |`DELETE {member}` |`delete` on the aggregate, `If-Match` |Removes the aggregate and the blobs only it names; `204`.
 |===
 
-Each of the three member routes answers `404`, reading and changing nothing, when what is stored at
+Each of the four member routes answers `404`, reading and changing nothing, when what is stored at
 the IRI is not of the route's class (or a class derived from it). A caller who can see nothing of the
 aggregate gets `404`, as for a read.
 
@@ -333,8 +336,9 @@ that holds one is refused with `422` naming it, and nothing is stored. The `file
 shapes, the form, the write transformers and the aggregate validators. The bytes go to the tenant's
 bucket before the write; a refused write deletes them again.
 
-`PUT` needs the `ETag` you read in `If-Match`; the answer is the aggregate as a read gives it
-(`Accept` as for a read).
+`PUT {member}/content` needs the `ETag` you read in `If-Match`; the answer is the aggregate as a
+read gives it (`Accept` as for a read). The document change takes the same header and gives the
+same answer, but with a JSON body (<<change-document>>).
 
 [cols="1,3",options="header"]
 |===
@@ -343,16 +347,69 @@ bucket before the write; a refused write deletes them again.
 |`404` |The caller sees nothing of the aggregate, nothing of the route's class is stored at the IRI, or the file's blob is missing (content).
 |`406` |`Accept` names no form the aggregate has.
 |`409` |The `If-Match` version is stale, or a key is already taken.
-|`413` |The `file` part is larger than `max_file_bytes`, the `document` part larger than `max_body_bytes` (1 MiB by default), or the body larger than both together.
-|`415` |The body is not `multipart/form-data`.
-|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, or the file name holds a control character or is longer than 255 bytes in UTF-8.
+|`413` |The `file` part is larger than the class's file limit, the `document` part larger than `max_body_bytes` (1 MiB by default), or the body larger than both together. On `PUT {member}`, the body is larger than `max_body_bytes`.
+|`415` |The body is not `multipart/form-data` (on `PUT {member}`: not `application/json`).
+|`422` |The body is not valid multipart, does not hold exactly the two parts, the `document` is not valid for the class or names a slot the service sets, or the file name holds a control character or is longer than 255 bytes in UTF-8. On `PUT {member}`: the body is not a valid document of the class or names a slot the service sets.
 |`428` |`If-Match` is missing (`PUT`, `DELETE`).
 |===
 
-`max_file_bytes` is a setting of `ServiceSettings`, 32 MiB by default
-(xref:reference/settings.adoc[The settings]); a larger file is refused before anything is stored.
-An upload holds about 8.5 times the file in memory while it is parsed, so size the limit to the
-memory you give the service.
+[#file-limit]
+==== The limit of a file
+
+A file of a class may hold at most its *file limit*, and a larger one is refused with `413` before
+anything is stored. The limit is the smaller of two numbers:
+
+* the class's own bound, the class annotation `rp_max_file_bytes`, a positive integer, on a class
+  that is or derives from `StoredFile`. The nearest one up the `is_a` chain counts, so a subclass
+  inherits it and may set its own; a mixin's does not count. The toy library's `CatalogueFile`
+  sets `rp_max_file_bytes: 65536`, and its `Scan` sets none.
+* the setting `max_file_bytes` of `ServiceSettings`, 32 MiB by default
+  (xref:reference/settings.adoc[The settings]). It is the cap: a class's bound above it is lowered
+  to it, and a class with no bound has it as its limit.
+
+[source,yaml]
+----
+  CatalogueFile:
+    mixins: [AggregateRoot, Described, Tracked, StoredFile]
+    annotations:
+      rp_path: catalogue-files
+      rp_max_file_bytes: 65536       # at most 64 KiB, or max_file_bytes if that is smaller
+----
+
+`rp-generate` refuses the annotation on a class that is not a `StoredFile` (the problem names the
+class and the tag, under the rule `file_class`) and a value that is not a positive integer.
+
+The route bounds the whole body by the file limit plus `max_body_bytes`, and answers `413` over it.
+An upload holds about 8.5 times the file in memory while it is parsed, so size `max_file_bytes` to
+the memory you give the service: it stays the bound on memory whatever a class asks.
+
+[#change-document]
+=== Change the document alone
+
+`PUT {member}` changes the document of a file aggregate and keeps its bytes, so a label or a
+reference can change without sending the file again. It takes `application/json` (`415` otherwise):
+the document, as the JSON of the `document` part of an upload, at most `max_body_bytes`. `If-Match`
+is required (`428` without it, `409` when the version is stale) and the caller needs `modify` on the
+aggregate.
+
+[source,http]
+----
+PUT /libraries/L/scans/S
+Content-Type: application/json
+If-Match: "<the ETag you read>"
+
+{"label": "Deed of 1904, rescanned", "scan_of": "https://example.org/library/libraries/L/books/B"}
+----
+
+The service keeps the values it set: `sha256`, `byte_size`, `file_key`, `media_type`, `file_name`,
+`uploaded` and `uploaded_by`. A body that names one of them is refused with `422`, as for an upload.
+The aggregate is checked as a generic replace checks it, with the aggregate validators; no file is
+read, so no file limit applies. The answer is `200` with the aggregate as a read gives it and its new
+`ETag`.
+
+A route of your own can do the same with `kit.change_document(tenant, principal, cls, iri,
+document, if_version, guard=...)`, which answers what was stored. A file replace and a document
+change each run in one tenant session, so the check of the version and the write are one step.
 
 === Read the content and delete
 
@@ -418,8 +475,8 @@ async def assign_book(...):
   other name stops `install_service` with `ValueError`, naming it, before anything is created.
 * A declined family has no route and no operation in the OpenAPI document, on every class:
   `comments` takes both comment routes, `assignees` takes `PUT …/assignees`, `POST` and
-  `DELETE …/assignees/self`, `GET …/assignments` and the tenant's `GET /{tenant_segment}/{t}/rp-assignable`, `files` takes the four file routes (a file class then has no write route
-  until you serve one) and `tenant-dump` takes the dump and the restore. Serve the history too if
+  `DELETE …/assignees/self`, `GET …/assignments` and the tenant's `GET /{tenant_segment}/{t}/rp-assignable`, `files` takes the five file routes of every file class (a file class then has no write route
+  until you serve one; to decline them for named classes only, see <<decline-file-class>>) and `tenant-dump` takes the dump and the restore. Serve the history too if
   your clients need it. A path no route of yours serves answers `404`, or `405` where another
   route owns the path (`/{tenant_segment}/restore` reads as a tenant id). So with `files` declined,
   `{member}/content` answers `404` (or `405`), while the generic `POST {collection}`, `PUT {member}`
@@ -432,3 +489,33 @@ async def assign_book(...):
   (xref:howto/workflow.adoc#own-move[Keep your own move]), and the same limits hold: an app never
   started is not checked, and a route registered *before* `install_service` is not refused but
   answers instead of the toolkit's.
+* A route of yours with a fixed segment where the toolkit's member route has `{aggregate_id}`
+  (say `{collection}/workflow`) is lifted ahead of that member route when the app starts, so it
+  answers instead of being read as an id. A lifted route stays your route: it is outside the
+  toolkit's access gate, so it checks its own caller, and it is moved only at start-up, never later.
+
+[#decline-file-class]
+=== Decline the file routes of one class
+
+The `files` family takes the file routes of every file class. When one class must serve its own
+(an upload that scans the bytes first, say) and the others keep the toolkit's, name that class:
+
+[source,python]
+----
+kit = install_service(app, ..., declined_file_classes={"CatalogueFile"})
+----
+
+* `declined_file_classes` takes the names of served root classes that are or derive from
+  `StoredFile`. For each, the toolkit mounts no upload (`POST {collection}`), content read
+  (`GET {member}/content`), content replace (`PUT {member}/content`), document change
+  (`PUT {member}`) or delete (`DELETE {member}`), and the OpenAPI document describes none of them.
+  The read (`GET {member}`), the listing, the referrers and the collections routes stay, and every
+  other file class keeps its five file routes. As with a declined family, the service still writes
+  the class itself, so the generic create, replace and delete are not mounted for it either.
+* A name that is no such class stops `install_service` with `ValueError`, naming the first
+  (sorted), before anything is created. So does any name while `declined_routes` holds `files`:
+  the family already declines every class, so name one or the other.
+* Forget to decline, and the service does not start, as for a family: a route added after
+  `install_service` that repeats a file route the toolkit mounted stops the start with
+  `ValueError`. The message names both paths and says to decline the route with
+  `declined_file_classes` or `declined_routes` (`files`).

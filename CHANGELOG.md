@@ -45,8 +45,29 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the layer's pinned packages and `@types/n3`, and its `tsconfig.json` adds `DOM.Iterable`. The
   how-to `howto/react-layer.adoc` points a project started from nothing to the tutorial for the
   bundler, `index.html`, the packages and the first token.
+- **A file class sets its own byte limit** (`file-routes-per-class`, stage 1; how-to
+  `howto/files.adoc`). The class annotation `rp_max_file_bytes` (a positive integer, on a class
+  that is or derives from `StoredFile`; the generator refuses it elsewhere) bounds one upload of
+  that class, and a class without it takes the one of its `is_a` parent, else the `max_file_bytes`
+  setting, which stays the cap. `FileClasses.limit_of(cls)` answers it and `ServiceKit.file_classes`
+  holds it; an upload over the limit answers 413 before its body is read.
+- **A consumer can decline the file routes of named classes.** `install_service` takes
+  `declined_file_classes`: the upload, content read, content replace, delete and document change of
+  each named class are not mounted, and the other file classes keep theirs. A name that is not a
+  file class, or the option together with `declined_routes={"files"}`, is a `ValueError`. A
+  consumer route that takes a declined route's place is served; one that clashes with a mounted
+  file route fails at start-up and the message names `declined_file_classes`. `build_router` now
+  returns `Assembly(router, file_routes)`.
+- **A file's document is changed without its bytes.** `PUT {member}` on a file class takes the
+  document and its `ETag`, keeps `sha256`, `byte_size`, `file_key`, `media_type`, `file_name` and
+  the upload fields, and answers the new `ETag`; a document naming `sha256` is refused with 422.
+  `ServiceKit.change_document` serves it.
 
 ### Changed
+- **A file replacement takes one session.** A bytes replace opens one tenant session, where it
+  opened two, and checks the stored class and writes inside it.
+- **`lift_fixed_routes` finds the toolkit's own routes by identity**, not by equality, so a
+  consumer route equal to the toolkit's first route no longer moves the splice point.
 - **A generic write takes fewer store round trips** (`robustness-at-run-time`, stage 2). A replace
   opens one tenant session and reads the stored aggregate once before the write (was up to four
   sessions and three reads); a create with a write transformer opens one session (was two); a
