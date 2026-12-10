@@ -8,7 +8,6 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -20,7 +19,10 @@ from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY, SHAPES_FILE, TYPE_KEY
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services import jsonld
-from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import TermMap
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import (
+    ReferenceSlot,
+    TermMap,
+)
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -87,34 +89,13 @@ def _holds_tenant_reference(view: SchemaView, slot: SlotDefinition) -> bool:
     return is_root and database_of(view, target) == DatabaseKind.TENANT
 
 
-@dataclass(frozen=True)
-class ReferenceSlot:
-    """A slot that refers to a tenant aggregate: its JSON name and what its values may be (#884, #932).
-
-    ``accepted`` holds the IRIs of the range class and of the classes derived from it (``family``);
-    ``tenant_root`` says the range is the tenant root, whose one value is the tenant's own IRI.
-    """
-
-    key: str
-    range_name: str
-    accepted: frozenset[str]
-    tenant_root: bool
-
-
-class Reference(NamedTuple):
-    """One value of a reference slot in a body: the slot's JSON name, the IRI named, and the slot."""
-
-    key: str
-    value: str
-    slot: ReferenceSlot
-
-
 def _reference_slot(view: SchemaView, key: str, slot: SlotDefinition) -> ReferenceSlot:
+    """The slot's ``accepted`` holds the IRIs of its range class and of the classes derived from it (``family``)."""
     target = view.get_class(str(slot.range))
     return ReferenceSlot(
         key=key,
         range_name=str(slot.range),
-        accepted=frozenset(str(class_iri(view, kind)) for kind in family(view, str(slot.range))),
+        accepted=sorted(str(class_iri(view, kind)) for kind in family(view, str(slot.range))),
         tenant_root=is_tenant_root(target),
     )
 

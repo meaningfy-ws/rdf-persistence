@@ -12,7 +12,6 @@ from typing import cast
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, Graph, Literal, URIRef
 
-from rdf_persistence.api.services.document_scope import Reference
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
 from rdf_persistence.api.services.reference_check import require_references
@@ -21,6 +20,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v

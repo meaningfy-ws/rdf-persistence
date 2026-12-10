@@ -13,7 +13,7 @@ from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.api.services.document_classes import DocumentClasses
 from rdf_persistence.api.services.document_render import Renderer
-from rdf_persistence.api.services.document_scope import PLAIN_ID, DocumentScope, Reference
+from rdf_persistence.api.services.document_scope import PLAIN_ID, DocumentScope
 from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.exceptions import InvalidBody
@@ -21,6 +21,7 @@ from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
 )
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.schema.services.served_structure import (
     refuse_internal,
     refuse_toolkit_filled,
@@ -94,12 +95,14 @@ class BodyParser:
         """
         references = self._scope.references
         found = {
-            Reference(slot.key, str(value), slot): None
+            (slot.key, str(value), slot.range_name): Reference(
+                key=slot.key, value=str(value), slot=slot
+            )
             for subject, kind in graph.subject_objects(RDF.type)
             for predicate, slot in references.get(kind, {}).items()
             for value in graph.objects(subject, predicate)
         }
-        return list(found)
+        return list(found.values())
 
     async def _parsed(
         self,

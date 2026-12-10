@@ -10,10 +10,17 @@ A slot whose range is the tenant root takes the tenant's own IRI only, which nee
 
 from collections.abc import Callable, Iterable, Sequence
 
-from rdf_persistence.api.services.document_scope import Reference
 from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView
 from rdf_persistence.persistence.services.transaction import Transaction
+
+_Identity = tuple[str, str, str]
+
+
+def _identity(reference: Reference) -> _Identity:
+    """What makes two references one: a generated model is not hashable, so this is the key to set and dict them by."""
+    return reference.key, reference.value, reference.slot.range_name
 
 
 def refusal(reference: Reference) -> InvalidBody:
@@ -27,6 +34,14 @@ def refusal(reference: Reference) -> InvalidBody:
 def first_of(unmet: Sequence[Reference]) -> Reference:
     """The reference a refusal names: the first by slot key, then value, whatever the order of the body."""
     return min(unmet, key=lambda r: (r.key, r.value))
+
+
+def _is_unmet(reference: Reference, tenant: str, left: dict[str, frozenset[str]]) -> bool:
+    """True when the value is no tenant root, or no aggregate of an accepted class, the commit leaves."""
+    slot = reference.slot
+    if slot.tenant_root:
+        return reference.value != tenant
+    return not set(slot.accepted or ()) & left.get(reference.value, frozenset())
 
 
 async def unmet_references(
@@ -45,17 +60,9 @@ async def unmet_references(
     references = list(references)
     to_read = list(dict.fromkeys(r.value for r in references if not r.slot.tenant_root))
     left = await transaction.probe.types_as_left(to_read)
-    unmet = [
-        r
-        for r in references
-        if (
-            r.value != tenant
-            if r.slot.tenant_root
-            else not r.slot.accepted & left.get(r.value, set())
-        )
-    ]
-    refused = set(unmet)
-    if kept := [r for r in references if r not in refused and not r.slot.tenant_root]:
+    unmet = [r for r in references if _is_unmet(r, tenant, left)]
+    refused = {_identity(r) for r in unmet}
+    if kept := [r for r in references if _identity(r) not in refused and not r.slot.tenant_root]:
         transaction.probe.defer(_not_removed(kept, at))
     return unmet
 
@@ -96,12 +103,19 @@ async def require_batch_references(
     Raises:
         InvalidBody: As ``require_references``.
     """
-    index_of: dict[Reference, int] = {}  # the first write that names each reference
+    named: dict[_Identity, Reference] = {}  # each distinct reference
+    index_of: dict[_Identity, int] = {}  # the first write that names it
     for index, references in writes:
         for reference in references:
-            index_of.setdefault(reference, index)
-    unmet = set(await unmet_references(transaction, tenant, index_of, lambda r: at(index_of[r])))
+            named.setdefault(_identity(reference), reference)
+            index_of.setdefault(_identity(reference), index)
+    unmet = {
+        _identity(r)
+        for r in await unmet_references(
+            transaction, tenant, named.values(), lambda r: at(index_of[_identity(r)])
+        )
+    }
     for index, references in writes:
-        if failing := [r for r in references if r in unmet]:
+        if failing := [r for r in references if _identity(r) in unmet]:
             at(index)
             raise refusal(first_of(failing))

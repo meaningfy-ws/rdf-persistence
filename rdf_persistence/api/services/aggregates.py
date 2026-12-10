@@ -14,7 +14,6 @@ from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.services.body_completion import not_a_part_message
-from rdf_persistence.api.services.document_scope import Reference
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.reference_check import (
     require_batch_references,
@@ -30,6 +29,7 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
     WriteMethod,

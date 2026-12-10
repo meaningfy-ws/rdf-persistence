@@ -6,11 +6,21 @@
       "schema": "http://schema.org/",
       "shex": "http://www.w3.org/ns/shex#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "accepted": {
+         "@container": "@set",
+         "@id": "accepted"
+      },
       "iri": {
          "@id": "iri"
       },
+      "key": {
+         "@id": "key"
+      },
       "predicate": {
          "@id": "predicate"
+      },
+      "range_name": {
+         "@id": "range_name"
       },
       "referrer": {
          "@id": "referrer"
@@ -18,8 +28,15 @@
       "referrer_class": {
          "@id": "referrer_class"
       },
+      "slot": {
+         "@type": "@id",
+         "@id": "slot"
+      },
       "subject_class": {
          "@id": "subject_class"
+      },
+      "tenant_root": {
+         "@id": "tenant_root"
       },
       "term": "@id",
       "term_definitions": {
@@ -30,11 +47,20 @@
       "usable_as_prefix": {
          "@id": "usable_as_prefix"
       },
+      "value": {
+         "@id": "value"
+      },
       "vocab": {
          "@id": "vocab"
       },
       "@version": 1.1,
       "type": "@type",
+      "Reference": {
+         "@id": "Reference"
+      },
+      "ReferenceSlot": {
+         "@id": "ReferenceSlot"
+      },
       "ReferrerRow": {
          "@id": "ReferrerRow"
       },

@@ -12,12 +12,15 @@ import httpx
 import pytest
 from rdflib import RDF, URIRef
 
-from rdf_persistence.api.services.document_scope import Reference, ReferenceSlot
 from rdf_persistence.api.services.reference_check import (
     require_batch_references,
     require_references,
 )
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import (
+    Reference,
+    ReferenceSlot,
+)
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.scene import Scene, ban_reading, problem_of
 from tests.toy import TENANT, book_iri, dune, toy_mapper
@@ -219,13 +222,15 @@ async def test_a_body_of_three_references_reads_the_store_as_often_as_a_body_of_
 
 def slot_of(key: str, class_name: str) -> ReferenceSlot:
     own = toy_mapper().view.get_uri(class_name, expand=True)
-    return ReferenceSlot(
-        key=key, range_name=class_name, accepted=frozenset({own}), tenant_root=False
-    )
+    return ReferenceSlot(key=key, range_name=class_name, accepted=[own], tenant_root=False)
+
+
+def reference(key: str, value: str, slot: ReferenceSlot) -> Reference:
+    return Reference(key=key, value=value, slot=slot)
 
 
 SEQUEL_OF = slot_of("sequel_of", "Book")
-OF_LIBRARY = ReferenceSlot(key="of", range_name="Library", accepted=frozenset(), tenant_root=True)
+OF_LIBRARY = ReferenceSlot(key="of", range_name="Library", accepted=[], tenant_root=True)
 
 
 @pytest.mark.spec("rp-service-api", SPEC, "the access record's IRI in a slot over the tenant root")
@@ -240,13 +245,13 @@ async def test_a_slot_over_the_tenant_root_accepts_the_root_only_and_reads_nothi
     store = FakeStore()
     async with fake_session(store, tenant_iri=TENANT) as session, session.transaction() as t:
         queries = len(store.sent("query"))
-        reference = [Reference("of", value, OF_LIBRARY)]
+        named = [reference("of", value, OF_LIBRARY)]
 
         if accepted:
-            await require_references(t, TENANT, reference)
+            await require_references(t, TENANT, named)
         else:
             with pytest.raises(InvalidBody, match="of"):
-                await require_references(t, TENANT, reference)
+                await require_references(t, TENANT, named)
 
         assert len(store.sent("query")) == queries, "the store was not read"
 
@@ -260,7 +265,7 @@ async def test_a_commit_names_an_aggregate_it_writes_in_either_order(target_firs
         for iri in writes:
             await t.add_graph(iri, toy_mapper().to_triples(dune(iri)))
 
-        await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
+        await require_references(t, TENANT, [reference("sequel_of", target, SEQUEL_OF)])
 
 
 @pytest.mark.spec("rp-service-api", SPEC, "a transaction names an aggregate it removes")
@@ -273,7 +278,7 @@ async def test_a_commit_that_removes_the_aggregate_it_names_is_refused() -> None
             await t.remove(target, version)
 
             with pytest.raises(InvalidBody, match="sequel_of"):
-                await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
+                await require_references(t, TENANT, [reference("sequel_of", target, SEQUEL_OF)])
 
 
 @pytest.mark.spec("rp-service-api", SPEC, "a target removed by a concurrent commit")
@@ -291,7 +296,7 @@ async def test_a_delete_between_the_check_and_the_commit_refuses_the_commit() ->
         with pytest.raises(Conflict, match=target):
             async with first.transaction() as t:
                 await t.add_graph(naming, toy_mapper().to_triples(dune(naming)))
-                await require_references(t, TENANT, [Reference("sequel_of", target, SEQUEL_OF)])
+                await require_references(t, TENANT, [reference("sequel_of", target, SEQUEL_OF)])
                 async with second.transaction() as other:  # the other request deletes the target
                     await other.remove(target, version)
                 updates = len(store.sent("update"))
@@ -306,7 +311,7 @@ async def test_a_delete_between_the_check_and_the_commit_refuses_the_commit() ->
 async def test_a_delete_of_the_whole_a_part_names_between_check_and_commit_is_a_conflict() -> None:
     store = await new_store()
     slot = ReferenceSlot(
-        key="of_audit", range_name="Audit", accepted=frozenset({str(AUDIT)}), tenant_root=False
+        key="of_audit", range_name="Audit", accepted=[str(AUDIT)], tenant_root=False
     )
     async with opened(store) as first, opened(store) as second:
         version = await first.add_graph(A1, [(URIRef(A1), RDF.type, AUDIT)])
@@ -317,12 +322,12 @@ async def test_a_delete_of_the_whole_a_part_names_between_check_and_commit_is_a_
         with pytest.raises(Conflict, match=A1):
             async with first.transaction() as t:
                 await t.add_graph(R1, result(R1, A1))
-                await require_references(t, TENANT, [Reference("of_audit", A1, slot)])
+                await require_references(t, TENANT, [reference("of_audit", A1, slot)])
                 store.before_update = other_deletes
 
 
 RESULT_SLOT = ReferenceSlot(
-    key="result", range_name="Result", accepted=frozenset({str(RESULT)}), tenant_root=False
+    key="result", range_name="Result", accepted=[str(RESULT)], tenant_root=False
 )
 
 
@@ -344,7 +349,7 @@ async def test_a_target_only_the_cascade_of_the_commit_removes_is_refused_at_the
             async with session.transaction() as t:
                 await t.remove(A1, version)
                 await t.add_graph(naming, [(URIRef(naming), RDF.type, AUDIT)])
-                await require_references(t, TENANT, [Reference("result", R1, RESULT_SLOT)])
+                await require_references(t, TENANT, [reference("result", R1, RESULT_SLOT)])
 
         assert await is_stored(session, A1), "nothing of the refused commit was applied"
 
@@ -363,7 +368,7 @@ async def test_the_refusal_at_the_commit_names_the_write_of_the_batch_that_names
                 await t.remove(A1, version)
                 await t.add_graph(first, [(URIRef(first), RDF.type, AUDIT)])
                 await t.add_graph(second, [(URIRef(second), RDF.type, AUDIT)])
-                writes = [(0, []), (1, [Reference("result", R1, RESULT_SLOT)])]
+                writes = [(0, []), (1, [reference("result", R1, RESULT_SLOT)])]
                 await require_batch_references(t, TENANT, writes, seen.append)
                 seen.append(None)
 
@@ -409,7 +414,7 @@ async def test_a_stale_replace_in_a_transaction_naming_no_stored_author_answers_
 @pytest.mark.spec("rp-service-api", SPEC, "the check on every write route")
 async def test_the_first_unmet_reference_is_named_whatever_the_order_given() -> None:
     other = slot_of("a_slot", "Book")
-    refs = [Reference("z_slot", book_iri(1), SEQUEL_OF), Reference("a_slot", book_iri(2), other)]
+    refs = [reference("z_slot", book_iri(1), SEQUEL_OF), reference("a_slot", book_iri(2), other)]
     async with fake_session(tenant_iri=TENANT) as session, session.transaction() as t:
         with pytest.raises(InvalidBody, match="a_slot"):
             await require_references(t, TENANT, refs)
