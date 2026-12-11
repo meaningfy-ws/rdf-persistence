@@ -214,6 +214,7 @@ TRANSACTION_FACE = {
     ),
     "collected_triples": ("method", (SELF, ("iri", P, REQ))),
     "commit": ("async method", (SELF,)),
+    "probe": ("property", ()),  # #932: what a verb that checks a target of the same commit may ask
     "remove": ("async method", (SELF, ("iri", P, REQ), ("if_version", P, REQ))),
     "removes": ("method", (SELF, ("iri", P, REQ))),
     "replace_graph": (

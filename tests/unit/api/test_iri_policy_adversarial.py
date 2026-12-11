@@ -13,6 +13,7 @@ from rdf_persistence.core.domain.exceptions import (
     InvalidGrant,
     InvalidIri,
 )
+from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit import FakeStore
@@ -288,9 +289,18 @@ def shelf(tenant_id: str) -> str:
 
 
 async def test_a_reference_to_an_aggregate_of_the_same_tenant_is_stored(aggregates):
-    iri = await create(aggregates, shelved(shelf("p4x8k2m")))
+    held, _ = await aggregates.create(
+        TENANT,
+        ADA,
+        DOCUMENTS.aggregates["shelves"],
+        "shelves",
+        json.dumps({"label": "Shelf", "description": "A shelf.", "member_class": "Book"}).encode(),
+        JSON,
+        guard=None,
+    )  # a reference names a stored aggregate (#932): the shelf is created first
+    iri = await create(aggregates, shelved(held))
     graph = (await aggregates.read(TENANT, ADA, iri, BOOK_CLASS, guard=None))[0]
-    assert URIRef(shelf("p4x8k2m")) in set(graph.objects(URIRef(iri), None)), "the shelf is stored"
+    assert URIRef(held) in set(graph.objects(URIRef(iri), None)), "the shelf is stored"
 
 
 @pytest.mark.parametrize(

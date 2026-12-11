@@ -88,6 +88,9 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/testkit/conformance.py:Conformance",
     # holds a callable, the rely_on of the transaction a write guard is handed (nested-collections PD-5)
     "rdf_persistence/persistence/services/guard_port.py:GuardContext",
+    # holds the rdflib triples of every add and replace of a transaction, what a deferred check reads
+    # at the commit (#1034)
+    "rdf_persistence/persistence/services/guard_port.py:CommitView",
     "rdf_persistence/persistence/services/session_scope.py:SessionScope",
     "rdf_persistence/persistence/services/session_scope.py:CommitRules",
     # holds the state one transaction collects and the bookkeeping over it: behaviour, not data (D-5)

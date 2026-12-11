@@ -23,7 +23,6 @@ from rdf_persistence.core.domain.exceptions import (
     Conflict,
     Forbidden,
     InUse,
-    InvalidBody,
     InvalidIri,
 )
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
@@ -637,14 +636,13 @@ async def test_a_collection_that_is_not_an_aggregate_of_the_tenant_is_an_invalid
     "A reference collection holds typed references it does not own",
     confidence="medium",
 )
-async def test_a_shelf_and_its_new_books_in_one_commit_is_refused(guarded):  # D-6
+async def test_a_shelf_and_its_new_books_in_one_commit_are_stored(guarded):  # #1034
     work = UnitOfWork(guarded, toy_mapper())
     work.add(dune(B1, chapters=1))
     work.add(a_shelf(S1, has_part=[B1]))
-    with pytest.raises(InvalidBody, match=B1):
-        await work.commit()
-    assert not await cascade_stored(guarded, S1), "the shelf is not stored"
-    assert not await cascade_stored(guarded, B1), "nor is the book: all or nothing"
+    await work.commit()
+    assert await cascade_stored(guarded, S1), "the shelf is stored"
+    assert await cascade_stored(guarded, B1), "and the book it names, written by the same commit"
 
 
 @pytest.mark.spec("rp-reference-collections", confidence="medium")

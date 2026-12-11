@@ -14,11 +14,13 @@ from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.multipart_upload import SERVICE_SLOTS
+from rdf_persistence.api.services.reference_check import require_references
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
@@ -42,29 +44,38 @@ class FileWrite:
 
     async def new_triples(
         self, tenant: str, cls: ClassDefinition, iri: str, document: bytes, values: list[Triple]
-    ) -> list[Triple]:
-        """The validated triples of the new aggregate ``iri``: its ``document`` and the service's ``values``.
+    ) -> tuple[list[Triple], list[Reference]]:
+        """The validated triples of the new aggregate ``iri`` (its ``document`` and the service's ``values``) and the references the document gives.
 
         Raises:
             InvalidBody: The aggregate is not valid, or it names its parts.
         """
-        graph, named = await self._parsed(tenant, cls, iri, document, values, creating=True)
+        graph, named, references = await self._parsed(
+            tenant, cls, iri, document, values, creating=True
+        )
         if named:
             raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
-        return graph
+        return graph, references
 
-    async def add(
+    async def add(  # noqa: PLR0913 - the aggregate's place, what to write and the caller's guard
         self,
         tenant: str,
         principal: Principal,
         iri: str,
         triples: list[Triple],
+        references: list[Reference],
         *,
         guard: ScopeGuard | None,
     ) -> tuple[Stored, set[str]]:
-        """Add the new aggregate ``iri`` in a session checked for ``guard``; answers what was stored and no blob left over (as ``replace`` does)."""
+        """Add the new aggregate ``iri`` in a session checked for ``guard``, its ``references`` checked in the same transaction; answers what was stored and no blob left over (as ``replace`` does).
+
+        Raises:
+            InvalidBody: A reference names no aggregate of its slot's class the tenant holds (#932).
+        """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
-            await session.add_graph(iri, triples)
+            async with session.transaction() as tx:  # check and write: one transaction (#932)
+                await tx.add_graph(iri, triples)
+                await require_references(tx, tenant, references)
             return await session.get_graph(iri), set()
 
     async def replace(  # noqa: PLR0913 - the aggregate's place, what to write and the caller's guard
@@ -95,7 +106,7 @@ class FileWrite:
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.stored_graph(iri)
             kind = self._stored_class(found, cls, iri)
-            triples, named = await self._parsed(
+            triples, named, references = await self._parsed(
                 tenant, kind, iri, document, values(found[0]), creating=False
             )
             if foreign := named - set(found[0].subjects()):
@@ -104,7 +115,10 @@ class FileWrite:
             old = {str(k) for k in found[0].objects(predicate=v.FILE_KEY)}
             kept = self._documents.internal_values(found[0], triples)
             kept = [t for t in kept if t[1] != v.FILE_KEY]
-            await session.replace_graph(iri, [*triples, *kept], if_version)
+            async with session.transaction() as tx:  # check and write: one transaction (#932)
+                await tx.replace_graph(iri, [*triples, *kept], if_version)
+                if not tx.probe.is_stale(iri):  # a stale one is the commit's Conflict (#708)
+                    await require_references(tx, tenant, references)
             return await session.get_graph(iri), old - await session.named_file_keys(old)
 
     async def change_document(  # noqa: PLR0913 - the aggregate's place, the document and the caller's guard
@@ -148,15 +162,16 @@ class FileWrite:
         values: list[Triple],
         *,
         creating: bool,
-    ) -> tuple[list[Triple], set[URIRef]]:
-        """The validated triples of the ``document`` read as ``kind`` with the service's ``values``, and the subjects it names."""
+    ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
+        """The validated triples of the ``document`` read as ``kind`` with the service's ``values``, the subjects it names and the references it gives."""
         graph, named = await self._documents.parse(
             document, JSON, kind, iri, creating=creating, tenant=tenant
         )
+        references = self._documents.references_in(graph)
         for triple in values:
             graph.add(triple)
         await self._documents.validate(graph)
-        return cast(list[Triple], list(graph)), named
+        return cast(list[Triple], list(graph)), named, references
 
     def _stored_class(self, found: Stored, cls: ClassDefinition, iri: str) -> ClassDefinition:
         """The class the stored aggregate ``found`` is, of ``cls`` or a class derived from it.

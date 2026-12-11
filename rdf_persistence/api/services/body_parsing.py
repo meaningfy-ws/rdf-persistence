@@ -21,6 +21,7 @@ from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
 )
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.schema.services.served_structure import (
     refuse_internal,
     refuse_toolkit_filled,
@@ -80,14 +81,28 @@ class BodyParser:
 
     def _require_own_references(self, graph: Graph, tenant: str) -> None:
         """Every value of a slot that refers to a tenant aggregate names an aggregate of ``tenant`` (#884)."""
-        references, iris = self._scope.references, self._scope.iris
-        for subject, kind in graph.subject_objects(RDF.type):
-            for predicate, key in references.get(kind, {}).items():
-                for value in graph.objects(subject, predicate):
-                    if not iris.is_aggregate(tenant, str(value)):
-                        raise InvalidBody(
-                            f"{key} names {value}, which is no aggregate of this tenant"
-                        )
+        for reference in self.references_in(graph):
+            if not self._scope.iris.is_aggregate(tenant, reference.value):
+                raise InvalidBody(
+                    f"{reference.key} names {reference.value}, which is no aggregate of this tenant"
+                )
+
+    def references_in(self, graph: Graph) -> list[Reference]:
+        """The distinct values the slots of ``graph`` that refer to a tenant aggregate hold, with their slot (#932).
+
+        The caller checks them against what the commit leaves (``reference_check``): the shape is
+        checked by ``parse``, which is why a value of another tenant never gets that far.
+        """
+        references = self._scope.references
+        found = {
+            (slot.key, str(value), slot.range_name): Reference(
+                key=slot.key, value=str(value), slot=slot
+            )
+            for subject, kind in graph.subject_objects(RDF.type)
+            for predicate, slot in references.get(kind, {}).items()
+            for value in graph.objects(subject, predicate)
+        }
+        return list(found.values())
 
     async def _parsed(
         self,

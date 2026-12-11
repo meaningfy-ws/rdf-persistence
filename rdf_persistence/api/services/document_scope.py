@@ -19,7 +19,10 @@ from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY, SHAPES_FILE, TYPE_KEY
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services import jsonld
-from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import TermMap
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import (
+    ReferenceSlot,
+    TermMap,
+)
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -86,16 +89,27 @@ def _holds_tenant_reference(view: SchemaView, slot: SlotDefinition) -> bool:
     return is_root and database_of(view, target) == DatabaseKind.TENANT
 
 
+def _reference_slot(view: SchemaView, key: str, slot: SlotDefinition) -> ReferenceSlot:
+    """The slot's ``accepted`` holds the IRIs of its range class and of the classes derived from it (``family``)."""
+    target = view.get_class(str(slot.range))
+    return ReferenceSlot(
+        key=key,
+        range_name=str(slot.range),
+        accepted=sorted(str(class_iri(view, kind)) for kind in family(view, str(slot.range))),
+        tenant_root=is_tenant_root(target),
+    )
+
+
 def reference_predicates(
     view: SchemaView, slots: dict[str, dict[str, SlotDefinition]]
-) -> dict[Node, dict[Node, str]]:
-    """By class IRI, the predicates of its slots that refer to a tenant aggregate, and their JSON names (#884).
+) -> dict[Node, dict[Node, ReferenceSlot]]:
+    """By class IRI, the predicates of its slots that refer to a tenant aggregate, with their range (#884, #932).
 
     A reference to an application aggregate is not here: tenant data may refer to one (application-data §6).
     """
     return {
         class_iri(view, cls): {
-            URIRef(view.get_uri(slot, expand=True)): key
+            URIRef(view.get_uri(slot, expand=True)): _reference_slot(view, key, slot)
             for key, slot in slots[str(name)].items()
             if not is_internal(slot) and _holds_tenant_reference(view, slot)
         }
@@ -143,7 +157,7 @@ class DocumentScope:
     family: dict[str, set[URIRef]]
     internal: dict[Node, str]
     parts: dict[Node, set[URIRef]]
-    references: dict[Node, dict[Node, str]]
+    references: dict[Node, dict[Node, ReferenceSlot]]
     slot_iris: dict[str, frozenset[Node]]  # by class name, its induced slots' predicates (#785)
     slot_keys: dict[Node, str]  # by predicate, the JSON name of a slot stored under it
     terms: TermMap

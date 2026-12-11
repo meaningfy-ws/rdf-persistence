@@ -27,6 +27,7 @@ from rdf_persistence.api.services.part_settling import PartSettler
 from rdf_persistence.api.services.plain_bodies import PlainBodies
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -162,6 +163,10 @@ class Documents:
         return await self._parser.parse(
             data, media_type, cls, iri, creating=creating, tenant=tenant
         )
+
+    def references_in(self, graph: Graph) -> list[Reference]:
+        """The distinct values of the slots of ``graph`` that refer to a tenant aggregate, with their slot (#932)."""
+        return self._parser.references_in(graph)
 
     async def framed_body(
         self,

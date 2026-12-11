@@ -37,7 +37,14 @@ from tests.toy import (
     shelf_iri,
     toy_mapper,
 )
-from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
+from tests.toy_service import (
+    DUNE_BODY,
+    TENANT_BODY,
+    ToyService,
+    body_of,
+    nesting_shelf,
+    principal_of,
+)
 
 pytestmark = pytest.mark.spec(
     "rp-reverse-references", "A session lists the referrers of a resource"
@@ -555,7 +562,11 @@ async def made_tenant(service: ToyService, who: str = "ada") -> tuple[str, str, 
         path = made.headers["location"]
         tenant_id = path.rsplit("/", 1)[1]
         tenant = service.kit.tenant_iri(tenant_id)
-        shelf = f"{tenant}/shelves/6f1c0c1e-0000-4000-8000-000000000001"
+        made_shelf = await client.post(
+            f"{path}/shelves", json=body_of(nesting_shelf()), headers=headers
+        )
+        assert made_shelf.status_code == 201, made_shelf.text
+        shelf = str(made_shelf.json()["id"])  # a body names only a stored aggregate (#932)
         book = await client.post(
             f"{path}/books", json={**DUNE_BODY, "shelf": shelf}, headers=headers
         )

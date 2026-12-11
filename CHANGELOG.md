@@ -10,6 +10,25 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **A write body's reference names a stored aggregate of its slot's class** (#932; how-to
+  `howto/store-and-read.adoc#dependent-parts`, rule `reference/rules-and-checks.adoc`). On create,
+  replace and the transaction routes, a value of a slot whose range is a tenant aggregate class that
+  names no stored aggregate, an aggregate of another class (a class derived from the range is
+  fine) or one the caller may not read answers 422 `invalid-body` naming the slot, with the same
+  detail for all three, so the answer is no existence oracle; nothing is stored. The slot's tenant
+  root takes the tenant root's IRI only, no longer the tenant's access-record IRI. A dependent part
+  whose whole is missing answers 422 `invalid-body` naming the pointer slot, no longer 404
+  `not-found` (the whole is a value of the body, not the target of the URL); the OpenAPI document
+  is unchanged, as it already listed the 422 on create and replace, so there is nothing to
+  regenerate. The document body of a file upload is checked too. A target a concurrent commit
+  deletes between the check and the commit makes the write answer 409 `conflict`, also for the
+  whole of a dependent part. Pre-1.0: a minor bump. Cost: a write that carries references costs
+  one batched store read (per transaction batch), plus one presence guard per distinct stored
+  target inside the commit's existing guarded update, which adds no query; none for a slot
+  ranging over the tenant root. A target the same commit writes counts, in any order; one it
+  removes, directly or through the cascade of a delete, does not (upgrade notes).
+
 ### Added
 - **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
   how-to `howto/serve-collaboration-routes.adoc`). `POST` and `DELETE {member}/assignees/self` add
@@ -101,6 +120,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   so a large restore does not stall other requests (`robustness-at-run-time` R-29).
 - NDJSON stream lines also escape U+0085 (NEL), on which Python's `str.splitlines` splits a line,
   besides U+2028 and U+2029 (`robustness-at-run-time` R-30).
+- **One commit may add aggregates and a reference collection naming them** (#1034). A collection
+  written in the same commit as its members, before or after them, was refused as naming aggregates
+  that are not stored. A member now counts when it is stored or the commit writes it, whatever the
+  order, and checked the same way (class, tenant, nesting); a member of the wrong class is still
+  refused, and a stored member the same commit removes no longer counts.
 - The store collaboration and referenced-removal integration tests run again: their fixtures
   added a tenant `reviewer` role that the toy roles file now defines itself, so loading the roles
   failed. The fixtures' role is now `annotator`, with the same actions (#1038).

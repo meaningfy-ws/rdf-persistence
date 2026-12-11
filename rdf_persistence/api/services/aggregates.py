@@ -15,6 +15,10 @@ from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.services.body_completion import not_a_part_message
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.reference_check import (
+    require_batch_references,
+    require_references,
+)
 from rdf_persistence.collaboration.services.aggregate_validators import (
     WriteTransformers,
     run_write_transformers,
@@ -25,6 +29,7 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
     WriteMethod,
@@ -45,6 +50,7 @@ class _Planned(NamedTuple):
     cls: ClassDefinition
     triples: list[Triple]
     named: set[URIRef]
+    references: list[Reference]  # the body's own, checked once the batch is collected (#932)
 
 
 class Aggregates:
@@ -222,10 +228,14 @@ class Aggregates:
             data, media_type = await self._transformed(
                 session, tenant, principal, cls, iri, data, media_type, creating=True
             )
-            triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
+            triples, named, references = await self._triples(
+                tenant, data, media_type, cls, iri, creating=True
+            )
             self._require_no_parts(cls, named)
             self._documents.require_form(triples, represented_as)
-            await session.add_graph(iri, triples)
+            async with session.transaction() as t:  # the check and the write are one transaction
+                await t.add_graph(iri, triples)
+                await require_references(t, tenant, references)
             return iri, await session.get_graph(iri)
 
     async def replace(
@@ -273,14 +283,19 @@ class Aggregates:
                 creating=False,
                 stored=found,
             )
-            triples, named = await self._replace_triples(
+            triples, named, references = await self._replace_triples(
                 session, tenant, data, media_type, kind, iri, guard, found
             )
             self._documents.require_form(triples, represented_as)
             if iri == tenant:
                 await self._tenancy.vet_root(tenant, triples, principal)
             replacement = self._replacement(found, cls, named, iri, triples)
-            await session.replace_graph(iri, replacement, if_version)
+            async with session.transaction() as t:  # the check and the write are one transaction
+                await t.replace_graph(iri, replacement, if_version)
+                if not t.probe.is_stale(
+                    iri
+                ):  # a stale version is the commit's Conflict, first (#708)
+                    await require_references(t, tenant, references)
             return await session.get_graph(iri)
 
     async def remove(
@@ -349,6 +364,10 @@ class Aggregates:
                     for i, step in enumerate(planned):
                         at(i)
                         done.append(await self._apply(session, t, step))
+                    # all collected: a stale write is left to the commit's Conflict (#932, #708)
+                    stale = t.probe.is_stale
+                    current = [(i, s.references) for i, s in enumerate(planned) if not stale(s.iri)]
+                    await require_batch_references(t, tenant, current, at)
                     at(None)
                     committing = True
             except Conflict as error:
@@ -374,7 +393,7 @@ class Aggregates:
         if creating:
             iri = self._new_iri(tenant, cls, write.planned_rp_path)
         if write.planned_method == WriteMethod.DELETE:
-            return _Planned(write, iri, cls, [], set())
+            return _Planned(write, iri, cls, [], set(), [])
         read = None if creating else await self._planning_read(session, cls, iri, guard)
         kind = cls if read is None else self._replace_class(read, iri, cls)
         body, media_type = await self._transformed(
@@ -389,13 +408,15 @@ class Aggregates:
             stored=read,
         )
         if creating:
-            triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=True)
+            triples, named, refs = await self._triples(
+                tenant, body, media_type, kind, iri, creating=True
+            )
             self._require_no_parts(cls, named)
         else:
-            triples, named = await self._replace_triples(
+            triples, named, refs = await self._replace_triples(
                 session, tenant, body, media_type, kind, iri, guard, read
             )
-        return _Planned(write, iri, cls, triples, named)
+        return _Planned(write, iri, cls, triples, named, refs)
 
     async def _planning_read(
         self, session: Session, cls: ClassDefinition, iri: str, guard: ScopeGuard | None
@@ -476,12 +497,13 @@ class Aggregates:
         iri: str,
         *,
         creating: bool,
-    ) -> tuple[list[Triple], set[URIRef]]:
-        """The validated triples of the body, rooted at ``iri``, and the subjects it names (see ``Documents.parse``)."""
+    ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
+        """The validated triples of the body, rooted at ``iri``, the subjects it names (see ``Documents.parse``) and its references (#932)."""
         graph, named = await self._documents.parse(
             data, media_type, cls, iri, creating=creating, tenant=tenant
         )
-        return await self._validated(graph, completed=False), named
+        triples = await self._validated(graph, completed=False)
+        return triples, named, self._documents.references_in(graph)
 
     async def _replace_triples(
         self,
@@ -493,10 +515,11 @@ class Aggregates:
         iri: str,
         guard: ScopeGuard | None,
         stored: Stored | None,
-    ) -> tuple[list[Triple], set[URIRef]]:
+    ) -> tuple[list[Triple], set[URIRef], list[Reference]]:
         """The triples a replace body gives: parsed, completed with what its caller may not read, then validated (D-5).
 
         ``stored`` is the aggregate as the write read it in ``session``; a ``guard`` always has it.
+        With the references of the body as sent: the statements added to complete it are no body's.
 
         Raises:
             InvalidBody: See ``_triples``; the body names a part outside the caller's view; or the
@@ -508,7 +531,8 @@ class Aggregates:
             data, media_type, cls, iri, creating=False, tenant=tenant
         )
         whole, added = await self._completed(session, iri, graph, guard, stored)
-        return await self._validated(whole, completed=added), named
+        triples = await self._validated(whole, completed=added)
+        return triples, named, self._documents.references_in(graph)
 
     @staticmethod
     async def _completed(

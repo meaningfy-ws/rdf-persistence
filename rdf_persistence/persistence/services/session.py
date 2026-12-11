@@ -279,7 +279,7 @@ class Session:
     async def heads(self, iris: Sequence[str]) -> list[AggregateHead]:
         """The IRI, types and version of each of ``iris`` that is a registered aggregate, in IRI order.
 
-        An IRI with no stored aggregate has no head; no IRIs send no query. No access is checked.
+        No IRIs send no query. An IRI with no stored aggregate, or that the read guard hides, has no head.
 
         Raises:
             DatabaseGone: The tenant database does not exist.

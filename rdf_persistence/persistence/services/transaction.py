@@ -2,7 +2,6 @@
 
 import uuid
 from collections.abc import Iterable, Sequence
-from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from rdflib import URIRef
@@ -14,8 +13,8 @@ from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.commit_state import refuse_foreign
+from rdf_persistence.persistence.services.commit_types import CommitProbe
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
-from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session_parts import SessionParts
 from rdf_persistence.persistence.services.stored_triples import payload_triples
@@ -58,7 +57,7 @@ class Transaction:
         self._parts, self._readable = parts, readable
         self._scope, self._rules, self._reads = parts.scope, rules, parts.reads
         self._loaded = parts.loaded
-        self._session = session  # only passed on: to the write guards and to the commit request
+        self._session = session  # passed on to the write guards and the commit request; reads heads
         self._ledger = parts.ledger(served)  # reads the clock
         self._cascade = parts.cascade()
 
@@ -74,17 +73,6 @@ class Transaction:
     def _rely_on(self, iri: str, version: str) -> None:
         """Make the commit fail, naming ``iri``, if its graph no longer has ``version`` (PD-5)."""
         self._ledger.rely_on(iri, version)
-
-    def _context(self) -> GuardContext:
-        """What the write guards may use while this transaction collects a change (PD-5)."""
-        ledger = self._ledger
-        return GuardContext(
-            collected=MappingProxyType(ledger.collected),
-            rely_on=self._rely_on,
-            removed=ledger.removed,
-            read_cache=ledger.read_cache,
-            rely_on_absent=ledger.rely_on_absent,
-        )
 
     async def add_graph(
         self, iri: str, triples: Iterable[Triple], loaded_graphs: Sequence[URIRef] = ()
@@ -106,7 +94,7 @@ class Transaction:
                 None,
                 ledger.allowed.get(str(iri)),
                 allowed_assignees=ledger.allowed_assignees.get(str(iri)),
-                context=self._context(),
+                context=ledger.guard_context(),
             )
         self._cascade.note_part(iri, triples)
         key_claims = claims_of(self._rules.keys, iri, triples)
@@ -152,7 +140,7 @@ class Transaction:
                 stored,
                 ledger.allowed.get(str(iri)),
                 allowed_assignees=ledger.allowed_assignees.get(str(iri)),
-                context=self._context(),
+                context=ledger.guard_context(),
             )
         if (link := self._cascade.note_part(iri, triples)) is not None:
             await self._keep_pointer(iri, link)
@@ -224,7 +212,7 @@ class Transaction:
         session, ledger = self._session, self._ledger
         if self._rules.guards is not None:
             await self._rules.guards.prepare_remove(
-                session, iri, if_version, context=self._context()
+                session, iri, if_version, context=ledger.guard_context()
             )
         parts = remove_parts(
             graph,
@@ -250,6 +238,11 @@ class Transaction:
     def removes(self, iri: str) -> bool:
         """Whether this transaction collected the removal of the root ``iri`` (read-only)."""
         return str(iri) in self._ledger.removed
+
+    @property
+    def probe(self) -> CommitProbe:
+        """What a verb that checks a target the caller may write in the same commit may ask (#932)."""
+        return CommitProbe(self._ledger, self._session.heads)
 
     def _require_open_of(self, session: "Session") -> None:
         """Refuse a transaction that is not of ``session`` or has ended: a caller's mistake.
