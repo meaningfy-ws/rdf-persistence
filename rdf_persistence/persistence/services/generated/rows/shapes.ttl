@@ -3,62 +3,65 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+rp:Reference a sh:NodeShape ;
+	rdfs:comment "One value of a reference slot in a body, with the slot's JSON name, the IRI named, and the slot (#932)." ;
+	rdfs:label "Reference" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n6 ;
+	sh:property _:c14n15 , _:c14n18 , _:c14n3 ;
+	sh:targetClass rp:Reference .
+rp:ReferenceSlot a sh:NodeShape ;
+	rdfs:comment "A slot that refers to a tenant aggregate: its JSON name and what its values may be (#884, #932)." ;
+	rdfs:label "Reference slot" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n10 ;
+	sh:property _:c14n0 , _:c14n11 , _:c14n5 , _:c14n7 ;
+	sh:targetClass rp:ReferenceSlot .
 rp:ReferrerRow a sh:NodeShape ;
 	rdfs:comment "One link to a resource, as the store holds it: the referrer, its class, the class of the subject when it is a part, and the predicate, all IRIs; the schema names are the caller's to find." ;
 	rdfs:label "Referrer row" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n4 ;
-	sh:property _:c14n10 , _:c14n5 , _:c14n7 , _:c14n8 ;
+	sh:ignoredProperties _:c14n9 ;
+	sh:property _:c14n12 , _:c14n14 , _:c14n16 , _:c14n19 ;
 	sh:targetClass rp:ReferrerRow .
 rp:TermDefinition a sh:NodeShape ;
 	rdfs:comment "What a JSON-LD context makes of one term, as pyld processes it." ;
 	rdfs:label "Term definition" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n6 ;
+	sh:ignoredProperties _:c14n13 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n1 , _:c14n2 ;
+	sh:property _:c14n2 , _:c14n4 ;
 	sh:targetClass rp:TermDefinition .
 rp:TermMap a sh:NodeShape ;
 	rdfs:comment "What a JSON-LD context maps, read once from pyld, so a request expands an IRI without calling it." ;
 	rdfs:label "Term map" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n3 ;
-	sh:property _:c14n0 , _:c14n9 ;
+	sh:ignoredProperties _:c14n8 ;
+	sh:property _:c14n1 , _:c14n17 ;
 	sh:targetClass rp:TermMap .
-_:c14n0 sh:description "The terms of the context, each keyed by its term." ;
+_:c14n0 sh:datatype xsd:boolean ;
+	sh:description "Whether the range is the tenant root, whose one value is the tenant's own IRI." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Tenant root" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:tenant_root .
+_:c14n1 sh:description "The terms of the context, each keyed by its term." ;
 	sh:minCount 1 ;
 	sh:name "Term definitions" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path rp:term_definitions .
-_:c14n1 sh:datatype xsd:boolean ;
-	sh:description "Whether the term may start a compact IRI (`term:suffix`), as pyld marks it." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Usable as prefix" ;
+_:c14n10 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n11 sh:datatype xsd:string ;
+	sh:description "The IRIs of the range class and of the classes derived from it, which a value may be of." ;
+	sh:name "Accepted" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
-	sh:path rp:usable_as_prefix .
-_:c14n10 sh:datatype xsd:string ;
-	sh:description "The IRI of a class of the referrer; a root of several classes gives one row per class." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Referrer class" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 1 ;
-	sh:path rp:referrer_class .
-_:c14n2 sh:datatype xsd:string ;
-	sh:description "The IRI the term maps to; absent for a term the context maps to null." ;
-	sh:maxCount 1 ;
-	sh:name "IRI" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 1 ;
-	sh:path rp:iri .
-_:c14n3 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n4 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n5 sh:datatype xsd:string ;
+	sh:path rp:accepted .
+_:c14n12 sh:datatype xsd:string ;
 	sh:description "The IRI of the aggregate root that holds the link." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -66,9 +69,9 @@ _:c14n5 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:referrer .
-_:c14n6 rdf:first rdf:type ;
+_:c14n13 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n7 sh:datatype xsd:string ;
+_:c14n14 sh:datatype xsd:string ;
 	sh:description "The IRI of the predicate that links to the resource." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -76,17 +79,85 @@ _:c14n7 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:predicate .
-_:c14n8 sh:datatype xsd:string ;
+_:c14n15 sh:datatype xsd:string ;
+	sh:description "The IRI a body names." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Value" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:value .
+_:c14n16 sh:datatype xsd:string ;
 	sh:description "The IRI of the class of the statement's subject when that is a part of the referrer; absent when the subject is the referrer itself." ;
 	sh:maxCount 1 ;
 	sh:name "Subject class" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:subject_class .
-_:c14n9 sh:datatype xsd:string ;
+_:c14n17 sh:datatype xsd:string ;
 	sh:description "The context's `@vocab`, which expands a key no term maps; absent when it has none." ;
 	sh:maxCount 1 ;
 	sh:name "Vocab" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:vocab .
+_:c14n18 sh:description "The reference slot that holds a value." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Slot" ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 2 ;
+	sh:path rp:slot .
+_:c14n19 sh:datatype xsd:string ;
+	sh:description "The IRI of a class of the referrer; a root of several classes gives one row per class." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Referrer class" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:referrer_class .
+_:c14n2 sh:datatype xsd:boolean ;
+	sh:description "Whether the term may start a compact IRI (`term:suffix`), as pyld marks it." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Usable as prefix" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:usable_as_prefix .
+_:c14n3 sh:datatype xsd:string ;
+	sh:description "The JSON name of a slot of the model." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Key" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:key .
+_:c14n4 sh:datatype xsd:string ;
+	sh:description "The IRI the term maps to; absent for a term the context maps to null." ;
+	sh:maxCount 1 ;
+	sh:name "IRI" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:iri .
+_:c14n5 sh:datatype xsd:string ;
+	sh:description "The JSON name of a slot of the model." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Key" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:key .
+_:c14n6 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n7 sh:datatype xsd:string ;
+	sh:description "The name of the class a reference slot ranges over." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Range name" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:range_name .
+_:c14n8 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n9 rdf:first rdf:type ;
+	rdf:rest rdf:nil .

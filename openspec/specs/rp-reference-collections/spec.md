@@ -12,7 +12,9 @@ The metamodel SHALL provide a reference collection class (a `dcmitype:Collection
 application uses as an aggregate root or mixes into one. A collection SHALL name the class of its
 members and SHALL hold references (`dct:hasPart`) to aggregates of the same tenant, never their
 triples. Saving a collection with a member of another class, or with an IRI the IRI policy does
-not mint for the tenant, SHALL be refused and nothing SHALL be stored.
+not mint for the tenant, SHALL be refused and nothing SHALL be stored. A member SHALL count when it
+is stored or written by the same commit, in any order within the commit, and SHALL be checked the
+same way; a member the same commit removes SHALL NOT count.
 
 #### Scenario: a shelf of books
 - **WHEN** a session saves a collection of class `Book` naming two stored books
@@ -21,6 +23,18 @@ not mint for the tenant, SHALL be refused and nothing SHALL be stored.
 #### Scenario: a member of the wrong class
 - **WHEN** a session saves a collection of class `Book` naming a shelf
 - **THEN** the save is refused as invalid and the collection is not stored
+
+#### Scenario: a collection written after the books it names in one commit
+- **WHEN** one commit writes two new books and then a collection of class `Book` naming them
+- **THEN** the commit succeeds and reading the collection returns both IRIs
+
+#### Scenario: a collection written before the books it names in one commit
+- **WHEN** one commit writes a collection of class `Book` naming two books and then writes those new books
+- **THEN** the commit succeeds and reading the collection returns both IRIs
+
+#### Scenario: a member of the wrong class written by the same commit
+- **WHEN** one commit writes a shelf and a collection of class `Book` naming it
+- **THEN** the commit is refused as invalid and nothing is stored
 
 ### Requirement: Membership can be given by a stored rule
 

@@ -23,9 +23,10 @@ CALLERS = {
     },
     "_require_match": {"collaboration/services/reference_collections.py"},
     "_require_present": {"collaboration/services/discussion.py"},
-    # ``_rely_on`` is handed out as ``GuardContext.rely_on``, built only in ``Transaction._context``
-    # and ``ReferenceCollections.delete_cascade`` relies on the nested collections it read (DEC-2)
-    "_rely_on": {DEFINED_IN, "collaboration/services/reference_collections.py"},
+    # ``GuardContext.rely_on`` is the ledger's own (``Ledger.guard_context``), so the transaction no
+    # longer calls ``_rely_on``; ``ReferenceCollections.delete_cascade`` relies on the nested
+    # collections it read (DEC-2)
+    "_rely_on": {"collaboration/services/reference_collections.py"},
 }
 
 

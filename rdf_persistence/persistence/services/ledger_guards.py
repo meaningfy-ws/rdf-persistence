@@ -75,6 +75,8 @@ class LedgerGuards:
         request starts, before any of its operations, so the guard holds and tells nothing."""
         self.require_open()
         graph = self.scope.graph(iri)
+        if graph in self.required:  # once is enough: a name relied on twice adds no second guard
+            return
         number = count(len(self.guards))
         self.guards.append(
             fragment(PRESENT, graph=term(graph), p_version=term(v.VERSION), n=number)

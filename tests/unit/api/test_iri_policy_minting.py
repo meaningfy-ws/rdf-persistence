@@ -6,6 +6,7 @@ Under the flat policy a root, its parts and its loaded graphs sit beside each ot
 
 import json
 import re
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 import pytest
@@ -85,6 +86,17 @@ class RecordingSession:
 
     def __init__(self) -> None:
         self.added: dict[str, list] = {}
+        self.probe = self  # the transaction's probe, for the reference check (#932)
+
+    @asynccontextmanager
+    async def transaction(self):
+        yield self
+
+    async def types_as_left(self, iris):
+        return {}  # ponytail: no body here names a reference, so nothing is read
+
+    def defer(self, check):
+        pass
 
     async def add_graph(self, iri, triples):
         self.added[iri] = list(triples)

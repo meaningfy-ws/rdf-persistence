@@ -59,8 +59,25 @@ class TermMap(ConfiguredBaseModel):
     vocab: _Optional[str] = _Field(default=None, title="Vocab", description="The context\u0027s `@vocab`, which expands a key no term maps; absent when it has none.")
 
 
+class ReferenceSlot(ConfiguredBaseModel):
+    "A slot that refers to a tenant aggregate: its JSON name and what its values may be (#884, #932)."
+    key: str = _Field(default=..., title="Key", description="The JSON name of a slot of the model.")
+    range_name: str = _Field(default=..., title="Range name", description="The name of the class a reference slot ranges over.")
+    accepted: _Optional[list[str]] = _Field(default=None, title="Accepted", description="The IRIs of the range class and of the classes derived from it, which a value may be of.")
+    tenant_root: bool = _Field(default=..., title="Tenant root", description="Whether the range is the tenant root, whose one value is the tenant\u0027s own IRI.")
+
+
+class Reference(ConfiguredBaseModel):
+    "One value of a reference slot in a body, with the slot\u0027s JSON name, the IRI named, and the slot (#932)."
+    key: str = _Field(default=..., title="Key", description="The JSON name of a slot of the model.")
+    value: str = _Field(default=..., title="Value", description="The IRI a body names.")
+    slot: ReferenceSlot = _Field(default=..., title="Slot", description="The reference slot that holds a value.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 ReferrerRow.model_rebuild()
 TermDefinition.model_rebuild()
 TermMap.model_rebuild()
+ReferenceSlot.model_rebuild()
+Reference.model_rebuild()

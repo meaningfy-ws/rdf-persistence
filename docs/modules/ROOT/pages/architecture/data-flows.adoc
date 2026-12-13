@@ -700,7 +700,8 @@ by hand, outside a transaction, checks no absence guard: its `rely_on_absent` ra
 rules. The first is for a root whose
 class mixes in `ReferenceCollection`: its member class is a served aggregate root (`InvalidBody`),
 every member is an aggregate IRI of the tenant (`InvalidIri`) and a stored aggregate of that class
-(`InvalidBody`), and its rule is one a listing of that class accepts (`InvalidBody`). When the
+(`InvalidBody`; a member the same commit writes counts, in any order, and one it removes does not),
+and its rule is one a listing of that class accepts (`InvalidBody`). When the
 collection has `nests: true`, a member may be a collection of exactly the same class and member
 class, and its member class must not itself be a collection class (`InvalidBody`). The rule also refuses a cycle
 (`InvalidBody`, naming it): it walks the nested collections from the new members, over the stored

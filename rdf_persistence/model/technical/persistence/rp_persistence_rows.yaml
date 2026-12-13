@@ -67,6 +67,36 @@ slots:
     title: Vocab
     description: The context's `@vocab`, which expands a key no term maps; absent when it has none.
     range: string
+  key:
+    title: Key
+    description: The JSON name of a slot of the model.
+    range: string
+    required: true
+  range_name:
+    title: Range name
+    description: The name of the class a reference slot ranges over.
+    range: string
+    required: true
+  accepted:
+    title: Accepted
+    description: The IRIs of the range class and of the classes derived from it, which a value may be of.
+    range: string
+    multivalued: true
+  tenant_root:
+    title: Tenant root
+    description: Whether the range is the tenant root, whose one value is the tenant's own IRI.
+    range: boolean
+    required: true
+  value:
+    title: Value
+    description: The IRI a body names.
+    range: string
+    required: true
+  slot:
+    title: Slot
+    description: The reference slot that holds a value.
+    range: ReferenceSlot
+    required: true
 
 classes:
   ReferrerRow:
@@ -93,3 +123,20 @@ classes:
     slots:
       - term_definitions
       - vocab
+  ReferenceSlot:
+    title: Reference slot
+    description: >-
+      A slot that refers to a tenant aggregate: its JSON name and what its values may be (#884, #932).
+    slots:
+      - key
+      - range_name
+      - accepted
+      - tenant_root
+  Reference:
+    title: Reference
+    description: >-
+      One value of a reference slot in a body, with the slot's JSON name, the IRI named, and the slot (#932).
+    slots:
+      - key
+      - value
+      - slot

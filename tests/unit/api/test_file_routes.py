@@ -12,10 +12,12 @@ import pytest
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
+from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.logs import records_of
 from tests.scene import Scene
-from tests.toy import TOY_SCHEMA
+from tests.toy import TOY_SCHEMA, toy_mapper
 from tests.toy_service import always_held, assert_problem, principal_of
 from tests.unit.api.file_scene import (
     BOUNDARY,
@@ -213,6 +215,52 @@ async def test_tc_5_2f_a_put_replaces_the_bytes_and_deletes_the_old_blob(scene: 
     assert old not in await blobs(scene), "the old blob is deleted"
 
 
+def no_book(scene: Scene) -> str:
+    """An IRI the policy mints for the tenant that no aggregate holds."""
+    return str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "Book", "books"))
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A reference in a write body names a stored aggregate of its class",
+    "the check on every write route",
+)
+async def test_an_upload_naming_no_stored_book_is_refused_and_stores_nothing(scene: Scene) -> None:
+    refused = await send(scene, doc=document(scene, scan_of=no_book(scene)))
+
+    assert refused.status_code == 422, refused.text
+    assert "scan_of" in refused.json()["detail"], "the detail names the slot"
+    assert await blobs(scene) == [], "the bytes are deleted again"
+    listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
+    assert listing.json()["total"] == 0, "no aggregate was created"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A reference in a write body names a stored aggregate of its class",
+    "the check on every write route",
+)
+async def test_a_replacing_upload_naming_no_stored_book_is_refused_and_keeps_the_scan(
+    scene: Scene,
+) -> None:
+    created = await uploaded(scene)
+    url = f"{created.headers['location']}/content"
+
+    refused = await send(
+        scene,
+        "PUT",
+        url,
+        data=b"second",
+        doc=document(scene, scan_of=no_book(scene)),
+        **{"If-Match": created.headers["etag"]},
+    )
+
+    assert refused.status_code == 422, refused.text
+    assert "scan_of" in refused.json()["detail"], "the detail names the slot"
+    kept = await scene.http.get(created.headers["location"], headers=scene.headers("ada"))
+    assert kept.headers["etag"] == created.headers["etag"], "the scan is as it was"
+
+
 async def test_tc_5_2g_a_delete_removes_the_aggregate_and_its_blob(scene: Scene) -> None:
     created = await uploaded(scene)
     gone = await scene.http.delete(
@@ -313,13 +361,13 @@ async def test_tc_5_2o_a_delete_of_a_referred_scan_names_the_readable_referrers(
     async with served(schema=refusing_schema) as scene:
         created = await uploaded(scene)
         scan_iri = created.json()["id"]
-        book = (await scene.http.get(scene.book, headers=scene.headers("ada"))).json()
-        refer = await scene.http.put(
-            scene.book,
-            json={**book, "sequel_of": scan_iri},
-            headers=scene.headers("ada", **{"If-Match": scene.book_etag}),
-        )
-        assert refer.status_code == 200, refer.text
+        # no slot ranges over a scan, and a body may name only what its slot's class holds (#932):
+        # the book names the scan through a session, as data a consumer's code wrote
+        async with scene.service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
+            work = UnitOfWork(session, toy_mapper())
+            book = await work.get(Book, scene.book_iri)
+            work.add(book.model_copy(update={"sequel_of": scan_iri}))
+            await work.commit()
         refused = await scene.http.delete(
             created.headers["location"],
             headers=scene.headers("ada", **{"If-Match": created.headers["etag"]}),

@@ -71,6 +71,7 @@ DOCUMENTS_FACE = {
         ),
     ),
     "plain_body": ("method", (SELF, ("data", P, REQ))),
+    "references_in": ("method", (SELF, ("graph", P, REQ))),
     "render": (
         "async method",
         (SELF, ("stored", P, REQ), ("graph_iri", P, REQ), ("cls", P, REQ), ("media_type", P, REQ)),

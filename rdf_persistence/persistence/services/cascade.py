@@ -257,11 +257,16 @@ class Cascade:
         if self._links:
             self._unlated = {root: self._cascaded.get(root, root) for root in removed}
 
-    async def refuse_gone_wholes(self, found: dict[URIRef, str | None]) -> None:
+    async def refuse_gone_wholes(
+        self, found: dict[URIRef, str | None], present: Collection[URIRef] = ()
+    ) -> None:
         """A whole a part relies on that has no version now, or is of no whole class, is
-        ``NotFound``: a retry cannot succeed (PD-11)."""
+        ``NotFound``: a retry cannot succeed (PD-11). A whole in ``present`` has a presence guard
+        in the commit, so its loss is that guard's ``Conflict`` (#932)."""
         holding: set[str] | None = None  # asked once, for all the wholes, when first needed
         for graph, (_, whole) in sorted(self._wholes.items(), key=lambda item: item[1][1]):
+            if graph in present:
+                continue
             if found.get(graph) is None:
                 raise NotFound(f"{whole} does not exist or is not of a class a part may depend on")
             if holding is None:

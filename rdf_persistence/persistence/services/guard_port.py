@@ -5,7 +5,7 @@ that check a change before it is collected; they sit below the session so a guar
 without importing the session (split-the-session D-1, D-7).
 """
 
-from collections.abc import Callable, Mapping, MutableMapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol
 
@@ -36,6 +36,17 @@ def _unwired_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, No
 
 
 @dataclass(frozen=True)
+class CommitView:
+    """What the commit writes and removes, once every change of the transaction is collected (#1034)."""
+
+    collected: Mapping[str, tuple[Triple, ...]]  # root IRI -> triples of each add and replace
+    removed: frozenset[str]  # root IRIs the commit removes
+
+
+CommitCheck = Callable[[CommitView], Awaitable[None]]  # raises to refuse the commit
+
+
+@dataclass(frozen=True)
 class GuardContext:
     """What a write guard may use of the transaction collecting the change.
 
@@ -48,7 +59,10 @@ class GuardContext:
     root, if when the request starts a graph the transaction does not write holds a root of that
     class stating every ``(predicate, object)`` of ``statements``. A context built outside a
     transaction checks no absence guard: its ``rely_on_absent`` raises ``RuntimeError`` rather than
-    pass silently; use the context the transaction hands the guard.
+    pass silently; use the context the transaction hands the guard. ``defer(check)`` has the commit
+    run ``check`` on the whole transaction before it is sent, for a guard whose answer depends on
+    changes collected after its own (#1034); a context built by hand has none (``None``), and a guard
+    then decides at once.
     """
 
     collected: Mapping[str, tuple[Triple, ...]]  # root IRI -> triples collected before this change
@@ -60,6 +74,10 @@ class GuardContext:
     # (class IRI, statements) -> None; last, with a default that raises: a context built by hand
     # checks no absence guard and says so (it never passes silently)
     rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _unwired_absence_guard
+    defer: Callable[[CommitCheck], None] | None = None
+    # ``require_present(iri)``: the commit fails, naming ``iri``, if that aggregate is gone when it is
+    # applied (PD-15); a context built by hand guards nothing, and a guard then relies on the read alone (#932)
+    require_present: Callable[[str], None] = lambda iri: None
 
 
 class WriteGuard(Protocol):

@@ -55,7 +55,7 @@ async def test_the_guard_fails_a_commit_when_a_stored_graph_matches(store):
         with pytest.raises(Conflict) as lost:
             async with session.transaction() as t:
                 await t.add_graph(O1, audit(O1, OTHER))
-                t._context().rely_on_absent(str(AUDIT), FLAGGED)
+                t._ledger.guard_context().rely_on_absent(str(AUDIT), FLAGGED)
         assert "lost a race" in str(lost.value), "the text is the race's, with no cause found"
         assert lost.value.iris == (), "no root is named"
         assert not await is_stored(session, O1), "nothing was written"
@@ -74,7 +74,7 @@ async def test_the_guard_passes_when_no_stored_graph_matches(store, stored, stat
         await session.add_graph(A1, stored)
         async with session.transaction() as t:
             await t.add_graph(O1, audit(O1, OTHER))
-            t._context().rely_on_absent(str(AUDIT), statements)
+            t._ledger.guard_context().rely_on_absent(str(AUDIT), statements)
         assert await is_stored(session, O1), "the commit went through"
 
 
@@ -86,7 +86,7 @@ async def test_the_guard_passes_when_the_matching_graph_is_one_the_transaction_w
         version = await session.add_graph(A1, flagged(A1))
         async with session.transaction() as t:
             await t.replace_graph(A1, audit(A1), version)
-            t._context().rely_on_absent(str(AUDIT), FLAGGED)
+            t._ledger.guard_context().rely_on_absent(str(AUDIT), FLAGGED)
         assert await is_stored(session, A1), "the replace went through"
 
 
@@ -105,7 +105,7 @@ async def test_two_absence_guards_of_one_commit_do_not_join(store):
         with pytest.raises(Conflict):
             async with session.transaction() as t:
                 await t.replace_graph(A1, audit(A1), version)
-                context = t._context()
+                context = t._ledger.guard_context()
                 context.rely_on_absent(str(AUDIT), FLAGGED)
                 context.rely_on_absent(str(OTHER), [(MARK, Literal(True))])
         assert (await session.get_graph(A1))[2] == version, "nothing was written"
@@ -113,7 +113,9 @@ async def test_two_absence_guards_of_one_commit_do_not_join(store):
 
 async def test_a_transaction_passes_its_own_absence_guard_not_the_default(store):
     async with opened(store) as session, session.transaction() as t:
-        assert t._context().rely_on_absent != _unwired_absence_guard, "the default would fail"
+        assert t._ledger.guard_context().rely_on_absent != _unwired_absence_guard, (
+            "the default would fail"
+        )
 
 
 @pytest.mark.spec(

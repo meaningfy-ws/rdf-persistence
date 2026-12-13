@@ -111,13 +111,22 @@ async def test_a_replace_that_adds_no_nested_shelf_adds_no_guard():
         await save(session, nesting(Y))
         await save(session, nesting(X, Y), nesting(Z))
         added = []
-        for saved in (nesting(X, Y).model_copy(update={"label": "Renamed"}), nesting(Z, Y)):
+        renames = (
+            nesting(Z).model_copy(update={"label": "Renamed"}),
+            nesting(X, Y).model_copy(update={"label": "Renamed"}),
+            nesting(Z, Y),
+        )
+        for saved in renames:
             async with session.transaction() as t:
                 before = len(t._guards)
                 await replace_in(session, t, saved)
                 added.append(len(t._guards) - before)
-        renamed, nested = added
-        assert renamed == 1, "a rename is guarded by its own replace only"
+        empty, renamed, nested = added
+        assert empty == 1, "a rename of a shelf with no member is guarded by its own replace only"
+        assert renamed == 2, (
+            "a rename of a shelf with a stored member is guarded by its own replace and by the "
+            "presence of that member, which the member-class check read from the store (#932)"
+        )
         assert nested > renamed, "a nested shelf added is guarded by what the walk read"
 
 
