@@ -132,7 +132,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `HEAVY`; `test_term_models.py:270`; `.importlinter` `tenant-dump-parts`, `runner-parts`,
   `migrations-parts`. Accept: the general accept line; `test_migration_files.py:233` and
   `test_tenant_dump.py:616`, `:722`, `:1021` (logger `…tenant_dump`) green.
-- [ ] 2.4 Close the move PR (lead): as "Each stage ends".
+- [x] 2.4 Close the move PR (lead): as "Each stage ends".
 - [ ] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
   `persistence/services/session_scope.py` (gains `SessionInvariants`);
   `collaboration/services/schema_sessions.py`; `tenant_sessions.py` (`TenantSessionOptions`);
@@ -366,8 +366,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [ ] 2.1 ·
-  [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
+- [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [x] 2.1 ·
+  [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
   [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
   stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
 
