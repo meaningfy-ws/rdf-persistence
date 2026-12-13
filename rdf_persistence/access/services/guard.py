@@ -15,11 +15,11 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
-from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.commit_slots import CommitSlots, StoredReader
 from rdf_persistence.access.services.guard_slots import GuardSlots
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import traced
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -89,7 +89,8 @@ class CallerGuard(GuardSlots):
     async def decide(self, action: Action, iri: str) -> None:
         """Return if the caller may take ``action`` on the aggregate ``iri``, a relation role counting for an assignee only (D-9).
 
-        The root's assignees are read only when a grant of the caller names a relation role.
+        The root's assignees are read only when a grant of the caller names a relation role, and never
+        for ``read``: a relation role does not grant it, so the check makes no read.
 
         Raises:
             NotFound: The aggregate is outside the caller's grants.
@@ -98,7 +99,7 @@ class CallerGuard(GuardSlots):
         if self._access is None:
             self._policy.decide_application(self._caller, action)
             return
-        relations = await self._relations(iri)
+        relations = frozenset() if action == Action.READ else await self._relations(iri)
         self._policy.decide(self._caller, self._access, iri, action, relations=relations)
 
     async def held(self, iri: str) -> tuple[list[Action], set[str]]:
@@ -217,12 +218,4 @@ class CallerGuard(GuardSlots):
         there and is assigned (D-9)."""
         if self._access is None or self._assignees is None:
             return frozenset()
-        try:
-            if not self._policy.holds_relation_role(self._caller, self._access, root):
-                return frozenset()
-        except NotFound:
-            return frozenset()
-        try:
-            return relations_for(self._caller.principal, await self._assignees(root))
-        except (NotFound, Forbidden):  # a root the reader may not see: not assigned
-            return frozenset()
+        return await relations_to(self._policy, self._caller, self._access, root, self._assignees)

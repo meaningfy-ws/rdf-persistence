@@ -21,8 +21,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
-from rdf_persistence.access.domain.relations import relations_for
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.relations import relations_to
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Anchor,
     Comment,
@@ -38,7 +38,6 @@ from rdf_persistence.collaboration.services.toolkit_writes import (
     trusted_transaction,
 )
 from rdf_persistence.core.domain.exceptions import (
-    Forbidden,
     InvalidBody,
     InvalidIri,
     NotFound,
@@ -259,12 +258,9 @@ class Discussion:
 
     async def _relations(self, iri: str) -> frozenset[RelationCondition]:
         """The relations the caller has to ``iri``: read only when a grant of the caller names a relation role (D-9)."""
-        try:
-            if not self._policy.holds_relation_role(self._caller, self._access, iri):
-                return frozenset()
-            return relations_for(self._caller.principal, await self._session.assignees(iri))
-        except (NotFound, Forbidden):  # an aggregate the caller may not see: not assigned
-            return frozenset()
+        return await relations_to(
+            self._policy, self._caller, self._access, iri, self._session.assignees
+        )
 
     def _require_joinable(
         self, transaction: Transaction | None, command: PostComment | None

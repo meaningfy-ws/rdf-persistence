@@ -130,6 +130,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `rdf_persistence.migrations.services.migration_stamps.<name>` for `stamp_problems`, `stamps`,
     `stamp_if_none`, `SELECT_STAMPS`, `INSERT_STAMP`; the grant steps → `grant_operations`; the
     request's step operations → `step_operations`
+- **The roles a caller holds on an aggregate** (`roles_held`, behind the Held-Roles header) now
+  count a relation role from the same assignee read the access gate uses, so they no longer leave
+  it out when a slot rule hides the assignees slot from the caller (#1021).
+
+### Deprecated
+- **`ServiceKit.authorise`** (#1010). It is synchronous and cannot read an aggregate's assignees, so
+  a role that holds only for assignees never counts and a caller using it refuses an assignee the
+  policy allows. It now warns with a `DeprecationWarning` and is removed in a later major release;
+  call `await kit.authorise_related(checked, iri, action)`, which takes the same arguments. The
+  toolkit's listing filter by collection membership already does.
 
 ### Fixed
 - A tenant restore no longer scans the restored data for application classes on the event loop,

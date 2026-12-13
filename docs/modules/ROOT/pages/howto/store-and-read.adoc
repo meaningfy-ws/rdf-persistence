@@ -552,18 +552,22 @@ referrer aggregate in `hidden_count`.
 
 *Acting on further aggregates in one request.* A route that works on several aggregates of one tenant
 (a batch) checks the first with `kit.require` or `kit.require_aggregate`, and each further one with
-`kit.authorise(checked, iri, action)`. It reads no store and verifies no token: it uses the principal,
+`await kit.authorise_related(checked, iri, action)`. It verifies no token: it uses the principal,
 the global roles and the access that `checked` already holds, and answers an `Authorised` whose
 `checked_target` is the IRI. It raises `NotFound` for an IRI outside the tenant or one the caller
 sees nothing of, and `Forbidden` for a prohibition or a missing permission. An authorisation from
 `kit.require_application` is refused with a `ValueError`. The access is the snapshot of `checked`, so a
-grant revoked during the request still counts until the request ends:
+grant revoked during the request still counts until the request ends. It reads the aggregate's
+assignees only when a grant of the caller names a role held for assignees, so such a role counts for an
+assignee. The synchronous `kit.authorise` does the same without that read, so it never counts such a
+role and refuses an assignee the policy allows: it is deprecated, warns with a `DeprecationWarning`,
+and is removed in a later major release; call `authorise_related` instead:
 
 [source,python]
 ----
 checked = await kit.require(authorization, tenant_id, Action.READ)
 for iri in book_iris:
-    member = kit.authorise(checked, iri, Action.READ)   # NotFound or Forbidden stops the batch
+    member = await kit.authorise_related(checked, iri, Action.READ)   # NotFound or Forbidden stops the batch
     async with kit.collaboration(member) as collaboration:
         ...
 ----
