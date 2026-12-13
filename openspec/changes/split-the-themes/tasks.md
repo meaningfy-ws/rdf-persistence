@@ -107,10 +107,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: all met on `43228c953` (B4 #849; B14 stage 1 #831; B5 stage 2 #883; B6 #943). D-14's in-delivery rule: #922 (`session_scope.py`, task 2.5) and #923 (`migrations.py`, task 2.3).
 
-- [ ] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
+- [x] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
   of `Tenancy`, the `tenant_dump`, `migration_runner` and `migrations` module functions. Accept:
   green on `develop`.
-- [ ] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
+- [x] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
   `tenancy.py`; importers of `DEFAULT_STORE`, `store_name_in`, `MAX_TENANT_CLASH_DRAWS` (D-10);
   `tests/scene.py:110`; `.importlinter` `tenancy-parts`, `tenancy-without-the-runner`; `layout_table.py`.
   `store_wiring.py` and `tenant_move.py` are not edited.
@@ -123,15 +123,16 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
   Accept: the general accept line. If `tenancy.py` measures over 300, its `CEILINGS` entry is
   lowered to the measured size, and task 2.5 carries DEC-17.
-- [ ] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
+- [x] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
   rows), after 2.1,
   parallel to 2.2 (disjoint files). Files: the five modules (new: `dump_checks`,
-  `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`); the three
+  `database_migration`, `migration_stamps`, `grant_operations`, `migration_chains`, which became
+  `step_operations` as built, DD-4); the three
   faces (`tenant_archive.py` not edited, D-3); importers of the chain and stamp names (D-10);
   `HEAVY`; `test_term_models.py:270`; `.importlinter` `tenant-dump-parts`, `runner-parts`,
   `migrations-parts`. Accept: the general accept line; `test_migration_files.py:233` and
   `test_tenant_dump.py:616`, `:722`, `:1021` (logger `…tenant_dump`) green.
-- [ ] 2.4 Close the move PR (lead): as "Each stage ends".
+- [x] 2.4 Close the move PR (lead): as "Each stage ends".
 - [ ] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
   `persistence/services/session_scope.py` (gains `SessionInvariants`);
   `collaboration/services/schema_sessions.py`; `tenant_sessions.py` (`TenantSessionOptions`);
@@ -163,6 +164,13 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: green; the face test changes only by `Tenancy.__init__`'s parameters (and DEC-17's
   `records`); `make docs-reference`
   regenerates `python-api.adoc`; GitNexus impacts to the owner (DEC-14).
+  - [ ] Todo (DD-4, decided by the owner, 2026-12-09, option (a)): the `Tenancy` face measures 461
+    after task 2.2; DEC-17's eight delegates are about 35 lines, so 2.5 as written leaves it near
+    425, not under 300. Why: A-1 assumed a face of 290 to 340. Decision: move the constructor's
+    part-building into one function in a sibling wiring module beside `store_wiring.py`, with
+    public imports unchanged, so the face reaches 300 with DEC-17's delegates dropped. 2.5 does
+    this, not the move PR; its builder re-draws the D-9 row and lists the new module in the
+    files above.
 - [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
 
 ## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).
@@ -358,8 +366,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [ ] 2.1 ·
-  [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
+- [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [x] 2.1 ·
+  [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
   [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
   stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
 

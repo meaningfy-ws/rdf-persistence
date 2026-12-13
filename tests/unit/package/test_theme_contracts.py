@@ -625,6 +625,57 @@ def test_the_test_control_parts_list_is_pinned(old, new, named):  # L1
     assert all(named in problem for problem in problems), problems
 
 
+# --- split-the-themes stage 2: the parts of the tenancy import downwards only (D-3) ---
+
+TENANCY_PARTS = "tenancy-parts"
+TENANCY = "rdf_persistence.tenancy.services"
+TENANCY_ORDER = [
+    f"{TENANCY}.tenancy",
+    f"{TENANCY}.tenant_lifecycle | {TENANCY}.tenant_restore",
+    f"{TENANCY}.tenant_resources",
+    f"{TENANCY}.tenant_roots",
+    f"{TENANCY}.access_records | {TENANCY}.application_database",
+    f"{TENANCY}.tenant_routing | {TENANCY}.tenant_sessions",
+]
+
+
+def _tenancy_parts_problems(text: str) -> list[str]:
+    """What differs in ``tenancy-parts`` from the order of D-3."""
+    contract = _contracts(text).get(TENANCY_PARTS)
+    if contract is None:
+        return [f"no contract {TENANCY_PARTS}"]
+    if contract.get("layers") != TENANCY_ORDER:
+        return [f"layers are {contract.get('layers')}, not {TENANCY_ORDER}"]
+    return []
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "A theme module's concerns live in parts behind its face"
+)
+@pytest.mark.parametrize(
+    ("old", "new", "named"),
+    [
+        pytest.param("", "", None, id="the real list"),
+        pytest.param(
+            f"layers =\n    {TENANCY_ORDER[0]}\n    {TENANCY_ORDER[1]}\n",
+            f"layers =\n    {TENANCY_ORDER[1]}\n    {TENANCY_ORDER[0]}\n",
+            "layers are",
+            id="swapped",
+        ),
+    ],
+)
+def test_the_tenancy_parts_list_is_pinned(old, new, named):  # L1
+    text = _config_text()
+    if old:
+        assert old in text, f"{old!r} is not in .importlinter"
+        text = text.replace(old, new, 1)
+
+    problems = _tenancy_parts_problems(text)
+
+    assert len(problems) == (named is not None), problems
+    assert all(named in problem for problem in problems), problems
+
+
 WAITING_PAIR = "    rdf_persistence.core.adapters.x -> rdf_persistence.core.services.x\n"
 
 
@@ -640,3 +691,40 @@ def test_no_layer_contract_keeps_a_waiting_list(contract, planted):  # L6
     ignored = "ignore_imports" in _contracts(text)[contract]
 
     assert ignored == planted, f"{contract} ignore_imports present: {ignored}"
+
+
+TENANCY_SERVICES = "rdf_persistence.tenancy.services"
+MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
+TENANCY_PARTS_ORDERS = {
+    "tenant-dump-parts": [
+        f"{TENANCY_SERVICES}.tenant_dump",
+        f"{TENANCY_SERVICES}.tenant_archive | {TENANCY_SERVICES}.dump_checks",
+    ],
+    "runner-parts": [
+        f"{TENANCY_SERVICES}.migration_runner",
+        f"{TENANCY_SERVICES}.database_migration",
+    ],
+    "migrations-parts": [
+        f"{MIGRATIONS_SERVICES}.migrations",
+        f"{MIGRATIONS_SERVICES}.step_operations | {MIGRATIONS_SERVICES}.migration_stamps",
+        f"{MIGRATIONS_SERVICES}.grant_operations",
+    ],
+}
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "A theme module's concerns live in parts behind its face"
+)
+@pytest.mark.parametrize("contract", list(TENANCY_PARTS_ORDERS))
+@pytest.mark.parametrize("reversed_", [False, True], ids=["the real list", "reversed"])
+def test_the_tenancy_and_migrations_parts_lists_are_pinned(contract, reversed_):  # L1
+    text = _config_text()
+    expected = TENANCY_PARTS_ORDERS[contract]
+    if reversed_:
+        old = "".join(f"    {layer}\n" for layer in expected)
+        assert old in text, f"{old!r} is not in .importlinter"
+        text = text.replace(old, "".join(f"    {layer}\n" for layer in reversed(expected)), 1)
+
+    layers = _contracts(text).get(contract, {}).get("layers")
+
+    assert (layers == expected) == (not reversed_), f"{contract}: layers are {layers}"

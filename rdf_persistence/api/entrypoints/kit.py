@@ -69,11 +69,8 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
     TenantSummary,
 )
-from rdf_persistence.tenancy.services.tenancy import (
-    DEFAULT_STORE,
-    GrantValidator,
-    RootValidator,
-)
+from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 log = logging.getLogger(__name__)
 

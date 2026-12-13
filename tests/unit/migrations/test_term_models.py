@@ -27,7 +27,12 @@ from rdf_persistence.core.domain.sparql import (
     term,
     term_list,
 )
-from rdf_persistence.migrations.services import migrations
+from rdf_persistence.migrations.services import (
+    grant_operations,
+    migration_stamps,
+    migrations,
+    step_operations,
+)
 from rdf_persistence.migrations.services.generated.rp_migrations_services import (
     Migration,
     MigrationStep,
@@ -268,6 +273,9 @@ def _placeholder_dicts(module: ModuleType) -> list[int]:
         loaded_graphs,
         listing_query_module,
         migrations,
+        grant_operations,
+        migration_stamps,
+        step_operations,
     ],
 )
 def test_no_dict_literal_is_keyed_by_a_templates_placeholders(module):
@@ -362,9 +370,9 @@ def test_no_stale_class_from_or_schema_placeholder_remains_in_a_migrated_templat
         "listing_query.COUNT": listing_query_module.COUNT,
         "listing_query.PAGE_BY_IRI": listing_query_module.PAGE_BY_IRI,
         "listing_query.PAGE_BY_SLOT": listing_query_module.PAGE_BY_SLOT,
-        "migrations._STEP": migrations._STEP,
-        "migrations._ROTATION": migrations._ROTATION,
-        "migrations._STAMP_MOVE": migrations._STAMP_MOVE,
+        "migrations._STEP": step_operations._STEP,
+        "migrations._ROTATION": step_operations._ROTATION,
+        "migrations._STAMP_MOVE": step_operations._STAMP_MOVE,
         "write_request.REPLACE": write_request.REPLACE,
         "write_request.REMOVE": write_request.REMOVE,
         "write_request._DROP_DEPENDENT_RECORDS": write_request._DROP_DEPENDENT_RECORDS,

@@ -15,7 +15,7 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantDump,
     TenantSummary,
 )
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit

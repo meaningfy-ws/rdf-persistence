@@ -32,12 +32,8 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     Migration,
     RoleRename,
 )
-from rdf_persistence.migrations.services.migrations import (
-    Chain,
-    migration_request,
-    stamp_if_none,
-    stamps,
-)
+from rdf_persistence.migrations.services.migration_stamps import stamp_if_none, stamps
+from rdf_persistence.migrations.services.migrations import Chain, migration_request
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import LABEL

@@ -30,12 +30,8 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     MigrationStep,
     RoleRename,
 )
-from rdf_persistence.migrations.services.migrations import (
-    Chain,
-    migration_request,
-    stamp_if_none,
-    stamps,
-)
+from rdf_persistence.migrations.services.migration_stamps import stamp_if_none, stamps
+from rdf_persistence.migrations.services.migrations import Chain, migration_request
 from rdf_persistence.migrations.services.migrations import chain_of as chain_of_schema
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.schema.services import vocabulary as v
