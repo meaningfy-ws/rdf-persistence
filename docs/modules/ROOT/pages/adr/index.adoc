@@ -91,6 +91,10 @@ A record names the earlier decision it supersedes, narrows or widens.
 |xref:adr/adr-018-metamodel-revision.adoc[ADR-018]
 |The metamodel revision of 2026-11-05: default vocabularies, mandatory labels, an access module of its own, artefacts in the package that uses them. Moved from the model-to-code page.
 |Accepted (developer, 2026-11-05)
+
+|xref:adr/adr-019-rdf-is-data.adoc[ADR-019]
+|What is, or can be, RDF is stored in the triple store as data; only non-RDF content is kept as files.
+|Accepted (developer, 2026-11-28)
 |===
 
 ADR-006 to ADR-018 were recorded from the decision log of 2026-11-05. Their date is the day the

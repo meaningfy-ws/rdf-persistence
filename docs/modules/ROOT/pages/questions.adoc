@@ -576,6 +576,10 @@ access), models that always carry IRIs, labels and definitions enforced by a har
 model in a module of its own, and every generated artefact in the package that uses it. See
 xref:adr/adr-018-metamodel-revision.adoc[ADR-018].
 
+*Where does an application keep its content, in the store or in files?*::
+What is, or can be, RDF goes in the triple store as data; only non-RDF content stays as files. See
+xref:adr/adr-019-rdf-is-data.adoc[ADR-019].
+
 *Where are decisions recorded?*::
 Decisions in force are the xref:adr/index.adoc[architecture decision records]; ADR-006 to ADR-018
 are those of the xref:architecture/open-decisions.adoc[decision log of 2026-11-05], now an archive

@@ -109,6 +109,7 @@
 ** xref:adr/adr-016-epics-planned-here.adoc[ADR-016: Work planned in this repository]
 ** xref:adr/adr-017-linkml-single-source.adoc[ADR-017: LinkML is the single source]
 ** xref:adr/adr-018-metamodel-revision.adoc[ADR-018: Metamodel revision of 2026-11-05]
+** xref:adr/adr-019-rdf-is-data.adoc[ADR-019: What is RDF is stored as data]
 
 .Archive
 * xref:architecture/open-decisions.adoc[Decision log of 2026-11-05]
