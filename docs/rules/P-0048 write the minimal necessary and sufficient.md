@@ -3,7 +3,7 @@ kind: rule
 id: P-0048
 type: procedure
 strength: hard
-status: active
+status: dropped
 scope:
   - activity:coding
 when: writing the tests of a task
@@ -14,5 +14,7 @@ source: "2026-11-28: 'do we have any rule anywjere stating thatw e cerate the mi
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by develop/testing.adoc (moved)
 private: false
 ---

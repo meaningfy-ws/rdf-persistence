@@ -3,7 +3,7 @@ kind: rule
 id: P-0045
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: a subagent or the lead runs a gate (make test-changed check-quality, make check-all, make test-seed or any make test lane)
@@ -14,5 +14,7 @@ source: "2026-11-28: test-time-cuts DEC-6, signed off by the developer"
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by AGENTS.md (run in the background, wait for the notice)
 private: false
 ---

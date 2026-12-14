@@ -3,7 +3,7 @@ kind: rule
 id: P-0058
 type: escalation
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: a PR changes only docs or openspec/ (a docs page, a spec, an archive, a hand-over)
@@ -14,5 +14,7 @@ source: "2026-12-05 'Skip cis, just merge admin' and 'Skip ci'; card approved: '
 added: 2026-12-05
 approved: 2026-12-05
 last_confirmed: 2026-12-05
+retired: 2026-12-14
+retired_reason: merged into P-0013
 private: false
 ---

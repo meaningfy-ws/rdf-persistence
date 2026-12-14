@@ -97,6 +97,7 @@ anything else runs.
   table, plus a test that every rule in the catalogue has a row. Where one case stands for a
   class of inputs, a comment on that case says so in one form: `# Class: <what the class is>` for
   one class, `# Classes: <the classes>` for several, naming the case that stands for the others.
+  Write no case that repeats a class or a behaviour already proven at a lower tier.
 . Goldens are regenerated only by a make target. Turtle is compared by meaning, other formats by
   exact text, and the file set must match exactly.
 . Hypothesis tests cover invariants (round-trip, order independence, bounds); CI runs them

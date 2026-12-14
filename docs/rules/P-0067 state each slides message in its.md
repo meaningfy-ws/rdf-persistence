@@ -3,7 +3,7 @@ kind: rule
 id: P-0067
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:writing
 when: writing a slide deck
@@ -14,5 +14,7 @@ source: 2026-12-08 'use as many diagrams as possible, the text is better cut dow
 added: 2026-12-08
 approved: 2026-12-08
 last_confirmed: 2026-12-08
+retired: 2026-12-14
+retired_reason: covered by executive-communication
 private: false
 ---

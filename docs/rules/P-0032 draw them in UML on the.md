@@ -3,7 +3,7 @@ kind: rule
 id: P-0032
 type: trigger
 strength: default
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: modelling access and workflows
@@ -13,5 +13,7 @@ source: "2026-11-28 adopted from the first consumer's P-0016 (#437, aggregate-co
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by reference/uml-conventions.adoc (role and workflow sections)
 private: false
 ---
