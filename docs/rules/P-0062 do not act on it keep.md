@@ -3,7 +3,7 @@ kind: rule
 id: P-0062
 type: constraint
 strength: hard
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: a session has made a recommendation or proposal the owner has not answered
@@ -14,5 +14,7 @@ source: 2026-12-05 'i accept and agree most of the time with the recommendations
 added: 2026-12-05
 approved: 2026-12-05
 last_confirmed: 2026-12-05
+retired: 2026-12-14
+retired_reason: "the owner chose vault rule R-0027: act on the recommendation and record it as decided"
 private: false
 ---
