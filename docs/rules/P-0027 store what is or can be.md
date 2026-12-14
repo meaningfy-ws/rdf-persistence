@@ -3,7 +3,7 @@ kind: rule
 id: P-0027
 type: constraint
 strength: default
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: deciding where an application stores content
@@ -13,5 +13,7 @@ source: "2026-11-28 adopted from the first consumer's P-0009 (#437, aggregate-co
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: moved into adr/adr-019-rdf-is-data.adoc
 private: false
 ---
