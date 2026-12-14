@@ -3,7 +3,7 @@ kind: rule
 id: P-0023
 type: preference
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: a make test-seed run passed on the commit the lead is gating
@@ -14,5 +14,7 @@ source: 2026-11-25 'yes stop test-unit, use the seed'
 added: 2026-11-25
 approved: 2026-11-25
 last_confirmed: 2026-11-25
+retired: 2026-12-14
+retired_reason: merged into P-0049
 private: false
 ---

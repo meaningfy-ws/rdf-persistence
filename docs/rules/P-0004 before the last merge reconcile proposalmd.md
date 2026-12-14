@@ -3,7 +3,7 @@ kind: rule
 id: P-0004
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: delivering the last stage of an EPIC
@@ -13,5 +13,7 @@ source: "2026-11-14/15: 'reconcile the deviations of epic implementation and epi
 added: 2026-11-15
 approved: 2026-11-15
 last_confirmed: 2026-11-15
+retired: 2026-12-14
+retired_reason: merged into P-0060
 private: false
 ---

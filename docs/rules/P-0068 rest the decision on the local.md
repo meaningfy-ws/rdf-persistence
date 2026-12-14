@@ -3,7 +3,7 @@ kind: rule
 id: P-0068
 type: preference
 strength: default
-status: active
+status: dropped
 scope:
   - repo:rdf-persistence
 when: deciding whether a PR may merge
@@ -15,5 +15,7 @@ source: "2026-12-09 the owner: 'ignore the CI, use only local tests'"
 added: 2026-12-09
 approved: 2026-12-09
 last_confirmed: 2026-12-09
+retired: 2026-12-14
+retired_reason: merged into P-0013
 private: false
 ---

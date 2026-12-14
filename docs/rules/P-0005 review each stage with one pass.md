@@ -3,7 +3,7 @@ kind: rule
 id: P-0005
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: delivering an EPIC of appetite MEDIUM or above
@@ -13,5 +13,7 @@ source: "2026-11-15: '>Medium apeptites shall get one such L1-L5 reviwes at the 
 added: 2026-11-15
 approved: 2026-11-15
 last_confirmed: 2026-11-15
+retired: 2026-12-14
+retired_reason: covered by meaningfy-code-review and develop/agents.adoc
 private: false
 ---

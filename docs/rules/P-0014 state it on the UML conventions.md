@@ -3,7 +3,7 @@ kind: rule
 id: P-0014
 type: trigger
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: rdf-persistence adds or relies on a UML modelling convention of its own
@@ -13,5 +13,7 @@ source: 2026-11-20 'if there are any conventions that emanate from the rdf-persi
 added: 2026-11-20
 approved: 2026-11-20
 last_confirmed: 2026-11-20
+retired: 2026-12-14
+retired_reason: merged into P-0031
 private: false
 ---

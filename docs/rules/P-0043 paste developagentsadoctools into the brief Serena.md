@@ -3,7 +3,7 @@ kind: rule
 id: P-0043
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
   - activity:review
@@ -15,5 +15,7 @@ source: "2026-11-28: 'whyis teh attacker using grep and not ast grep and serena?
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: "covered by develop/agents.adoc#tools and the global code-tools rule"
 private: false
 ---

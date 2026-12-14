@@ -3,7 +3,7 @@ kind: rule
 id: P-0018
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: briefing a builder or fixer subagent that works in a worktree
@@ -13,5 +13,7 @@ source: "2026-11-21: 'Give builders the absolute worktree path for every edit, S
 added: 2026-11-22
 approved: 2026-11-22
 last_confirmed: 2026-11-22
+retired: 2026-12-14
+retired_reason: merged into P-0017
 private: false
 ---

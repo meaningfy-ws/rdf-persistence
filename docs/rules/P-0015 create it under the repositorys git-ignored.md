@@ -3,7 +3,7 @@ kind: rule
 id: P-0015
 type: preference
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: creating a git worktree for a change or a builder
@@ -16,5 +16,7 @@ source: 2026-11-20 'can you change the worktree into the .worktree subfolder'
 added: 2026-11-20
 approved: 2026-11-20
 last_confirmed: 2026-11-20
+retired: 2026-12-14
+retired_reason: merged into P-0017
 private: false
 ---
