@@ -3,7 +3,7 @@ kind: rule
 id: P-0009
 type: constraint
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: a value could vary per deployment (timeout, TTL, limit, URL)
@@ -13,5 +13,7 @@ source: 2026-11-16 'only what could be a variable must move to that __init__.py 
 added: 2026-11-17
 approved: 2026-11-17
 last_confirmed: 2026-11-17
+retired: 2026-12-14
+retired_reason: covered by cosmic-python
 private: false
 ---

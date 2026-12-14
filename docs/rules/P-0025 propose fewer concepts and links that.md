@@ -3,7 +3,7 @@ kind: rule
 id: P-0025
 type: trigger
 strength: default
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: asked to make a model more elegant
@@ -13,5 +13,7 @@ source: "2026-11-28 adopted from the first consumer's P-0007 (#437, aggregate-co
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by generic habit, not worth a rule
 private: false
 ---

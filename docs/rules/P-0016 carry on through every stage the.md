@@ -3,7 +3,7 @@ kind: rule
 id: P-0016
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: delivering an EPIC with more than one stage
@@ -13,5 +13,7 @@ source: "2026-11-22 'The epic continues to its end, but each stage merge ends th
 added: 2026-11-21
 approved: 2026-11-21
 last_confirmed: 2026-11-21
+retired: 2026-12-14
+retired_reason: covered by guardrails and epic-delivery
 private: false
 ---

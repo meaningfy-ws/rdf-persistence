@@ -3,7 +3,7 @@ kind: rule
 id: P-0047
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: the lead briefs a task that edits a file listed under inputs of an rp-manifest.json (the generator package, rdf_persistence/schema/services/schema.py, schema_structure.py)
@@ -14,5 +14,7 @@ source: "2026-11-28: 'Worth knowing for future briefs: editing schema_structure.
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by the AGENTS.md builder guards
 private: false
 ---

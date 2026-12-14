@@ -3,7 +3,7 @@ kind: rule
 id: P-0019
 type: constraint
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: delivering a gated PLAN and it proves wrong
@@ -13,5 +13,7 @@ source: "2026-11-21: 'The PLAN is gated; do not re-plan. If it proves wrong, sto
 added: 2026-11-22
 approved: 2026-11-22
 last_confirmed: 2026-11-22
+retired: 2026-12-14
+retired_reason: covered by vault rules R-0014 and R-0027
 private: false
 ---

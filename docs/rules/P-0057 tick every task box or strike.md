@@ -3,7 +3,7 @@ kind: rule
 id: P-0057
 type: trigger
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: archiving a change
@@ -13,5 +13,7 @@ source: "2026-12-04 record-rules-and-decisions Q-B2-2, the owner, as written: ci
 added: 2026-12-04
 approved: 2026-12-04
 last_confirmed: 2026-12-04
+retired: 2026-12-14
+retired_reason: covered by epic-delivery stage-loop
 private: false
 ---

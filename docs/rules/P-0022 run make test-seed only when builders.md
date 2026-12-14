@@ -3,7 +3,7 @@ kind: rule
 id: P-0022
 type: procedure
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: the lead starts a stage or session in a worktree
@@ -13,5 +13,7 @@ source: "2026-11-25: 'is there anythign iu caould adjust in the whoel repo instr
 added: 2026-11-25
 approved: 2026-11-25
 last_confirmed: 2026-11-25
+retired: 2026-12-14
+retired_reason: merged into P-0049
 private: false
 ---

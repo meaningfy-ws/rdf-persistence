@@ -3,7 +3,7 @@ kind: rule
 id: P-0059
 type: preference
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: splitting a module or class that is too large
@@ -14,5 +14,7 @@ source: 2026-12-05 'It must follow the cosmic python architecture. It has to be 
 added: 2026-12-05
 approved: 2026-12-05
 last_confirmed: 2026-12-05
+retired: 2026-12-14
+retired_reason: covered by cosmic-python
 private: false
 ---

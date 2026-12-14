@@ -162,7 +162,7 @@ Run `rp-uml2linkml --check`: it converts, writes nothing and exits 1 on any prob
 line. See xref:howto/uml-to-linkml.adoc#check-model[Check the model].
 
 *Where are the modelling rules?*::
-In the adopted `activity:modelling` rules, P-0025 to P-0040 in `docs/rules/`, and in the guide, which
+In the adopted `activity:modelling` rules in `docs/rules/`, and in the guide, which
 holds the terms, the deletion test, the two kinds of diagram and the redrawing steps. See
 xref:howto/uml-to-linkml.adoc#aggregates[Aggregates, transactions and queries] and
 xref:reference/uml-conventions.adoc#conventions[the conventions `--check` fails on].

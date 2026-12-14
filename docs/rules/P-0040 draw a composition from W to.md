@@ -3,7 +3,7 @@ kind: rule
 id: P-0040
 type: constraint
 strength: hard
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: deciding whether a class X is a part of a class W
@@ -13,5 +13,7 @@ source: "2026-11-28 adopted from #437 B and the first consumer's S8-15 (#437, ag
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by reference/uml-conventions.adoc
 private: false
 ---

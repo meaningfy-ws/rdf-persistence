@@ -3,7 +3,7 @@ kind: rule
 id: P-0036
 type: constraint
 strength: hard
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: a model artefact is needed
@@ -13,5 +13,7 @@ source: "2026-11-28 adopted from the first consumer's developer guide (#437, agg
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by AGENTS.md principle 2
 private: false
 ---
