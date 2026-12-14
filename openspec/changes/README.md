@@ -131,7 +131,7 @@ questions (each change's `inputs/qa.md`).
   (#241, #245 part 1, #247); and #226 and #200 (#251). #249 and #251 were each green, but merged
   together they left the rows target stale on `develop`; #255 regenerated it (P-0003). The
   consumer moves its lock from `v0.8.0` to `v0.8.1` and regenerates.
-- **Worktrees** go in `.worktrees/` (P-0015), never beside the repository; a stage PR merges on green
+- **Worktrees** go in `.worktrees/` (P-0017), never beside the repository; a stage PR merges on green
   CI without waiting for the developer (P-0013).
 
 Open follow-ups, each under the floor of its review: #125 (`aggregate-events`), #189

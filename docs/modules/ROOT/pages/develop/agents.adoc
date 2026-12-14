@@ -211,7 +211,7 @@ back to `make test-fast` by itself when it cannot map a change to tests
 task. It runs every unit and feature test not marked `slow`, queued (time: see the
 xref:develop/index.adoc#how-long-the-checks-take[durations table])
 |`make test-seed` |lead |Only for a session that runs `make test-changed`, never at an epic
-stage's start (P-0022, P-0049). It records which code each test executes, for `make test-changed`;
+stage's start (P-0049). It records which code each test executes, for `make test-changed`;
 run it again after `uv sync`
 |`make check-quality` |builder |Once per task, with `make lint` (≈ 1 min); it holds `make check-architecture`,
 `make clean-code` and `make check-docs`
@@ -239,7 +239,7 @@ Here four adjustments override it for any work, measured on a large stage (2026-
   from more than one lens, mostly L3, L4 and L5 together; L1, L2 and L3 each found something the
   others did not. The one exception is the stage pass below.
 * *For MEDIUM and above, the full review runs once* (developer, 2026-11-15, widened from LARGE on
-  2026-11-19, rule P-0005), at the end of the epic or of a series of stages; each stage gets one
+  2026-11-19), at the end of the epic or of a series of stages; each stage gets one
   pass of L2 and L3 together, which still catches spec and structure drift while it is cheap to
   fix. An epic of one stage gets both on the same PR.
 * *The checker reads the lead's `make check-all` result* and checks the briefs and decisions against
@@ -290,10 +290,10 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
   `CLAUDE.md` or `.claude/skills/`.
 [#record]
 * *Keep the record readable* (developer, 2026-12-04, `record-rules-and-decisions` DEC-9): cite a
-  decision as `<change-id> DEC-n` (P-0055); a change that reverses or narrows an earlier decision
+  decision as `<change-id> DEC-n`; a change that reverses or narrows an earlier decision
   names it and adds its row to the
   xref:architecture/index.adoc#superseded-decisions[superseded decisions table] (P-0056); before
-  an archive, every task box is ticked or struck with the reason (P-0057). Archived changes are
+  an archive, every task box is ticked or struck with the reason. Archived changes are
   never edited.
 * *Durations from ordinary runs:* the
   xref:develop/index.adoc#how-long-the-checks-take[durations table] stays honest without the cost

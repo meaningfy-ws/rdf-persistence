@@ -359,7 +359,7 @@ Two more guards cut the time of a run:
   written only costs the shortcut. `make check-freshness` always runs the full check.
 
 *The seed.* `make test-seed` feeds `make test-changed` only, so a session runs it only when it
-will run `make test-changed`, never at an epic stage's start (P-0022, P-0049), and again after
+will run `make test-changed`, never at an epic stage's start (P-0049), and again after
 `uv sync`. Until the seed lands, `make test-changed` uses the folder rules.
 The seed runs every unit and feature test once, slow tests included and without coverage, and
 records what each one executed. Its data replaces the old data in one step, and only when the run

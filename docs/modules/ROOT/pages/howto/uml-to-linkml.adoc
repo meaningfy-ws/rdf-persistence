@@ -57,11 +57,10 @@ APIs, and neither is drawn in the class model or converted.
 The model states its aggregates with compositions
 (xref:reference/uml-conventions.adoc#composition[a composition]): a whole composes each part, beside
 the association that carries the property. The roots follow; nothing marks them. The rules for a
-model are the adopted `activity:modelling` rules of this repository, P-0025 to P-0040. Each is a
+model are the adopted `activity:modelling` rules of this repository. Each is a
 plain Markdown file in `docs/rules/` (`P-00NN <title>.md`) whose `when`, `do` and `because` lines
-state the rule: open it in the repository. For example P-0029 (state each fact once), P-0036 (generate every artefact from the
-UML, never edit it), P-0038 (fix the converter here, not in the application) and P-0040 (the
-deletion test, below). The conventions the converter checks are on the
+state the rule: open it in the repository. For example P-0029 (state each fact once) and P-0038
+(fix the converter here, not in the application). The conventions the converter checks are on the
 xref:reference/uml-conventions.adoc[conventions page].
 
 [#deletion-test]
@@ -75,8 +74,7 @@ In the library, delete a `Book` and its `Chapter` objects go with it, and no `Ch
 without a `Book`: `Chapter` is a part, drawn `Book *-- Chapter`. A `Reader` and a `Book` outlive
 each other: both are roots, and the `Reader`'s `borrows` is a pointer to the `Book`, which is a root
 because no composition makes it a part. A graph loaded for an aggregate is deleted with it but kept
-apart: that is an xref:reference/uml-conventions.adoc#own-graph[«own graph» composition]. The
-deletion test is rule P-0040.
+apart: that is an xref:reference/uml-conventions.adoc#own-graph[«own graph» composition].
 
 [#generated-own-graph]
 === A part stored apart, as a generated class

@@ -21,8 +21,7 @@ By the Meaningfy method (`meaningfy-core`, `meaningfy-building`), routed by your
 instructions; if they are missing, route by the skills' descriptions and say so once.
 
 - **Spine: `openspec/`.** EPIC ≡ `changes/<id>/proposal.md`; PLAN ≡ `design.md` + `tasks.md`,
-  clarity-gated ≥ 9/10, `tasks.md` citing its EPIC id on line 1. Drive with `/opsx:*`. superpowers
-  artifacts land in the spine, never `docs/superpowers/`.
+  clarity-gated ≥ 9/10, `tasks.md` citing its EPIC id on line 1. Drive with `/opsx:*`.
 - **Consumer needs are planned here** (D-12): the consumer's change names the toolkit change id,
   and the toolkit change names the need it serves.
 - **Delivery** follows `epic-delivery`; tests follow
@@ -88,15 +87,14 @@ instructions; if they are missing, route by the skills' descriptions and say so 
 - **Small changes outside an EPIC** skip the stage loop (no reindex, no builders): narrow checks
   while editing, GitNexus `impact` only for a symbol other code uses, `make check-all` once before
   the PR. A change to generated schema files still needs `make generate` first.
-- **Code tools:** Serena for symbols (a worktree is its own Serena project), `ast-grep` for one
-  shape in many files, Grep for docs, YAML and the Makefile, GitNexus for blast radius (HIGH or
-  CRITICAL goes to the developer). GitNexus repo name `rdf-persistence` resolves to the main
-  checkout; in a worktree pass `repo=<worktree path>`. GitNexus guidance lives in this file only:
-  `CLAUDE.md` never carries a GitNexus block (`make check-bindings`). Limits per role:
+- **Code tools:** a worktree is its own Serena project. A HIGH or CRITICAL GitNexus impact goes to
+  the developer. GitNexus repo name `rdf-persistence` resolves to the main checkout; in a worktree
+  pass `repo=<worktree path>`. GitNexus guidance lives in this file only: `CLAUDE.md` never
+  carries a GitNexus block (`make check-bindings`). Limits per role:
   [`develop/agents.adoc#tools`](docs/modules/ROOT/pages/develop/agents.adoc).
 - Edit in place (Edit or Serena), never `sed -i`. Temporary files go in `temp/`.
-- Branch off `develop`, open the PR into it, never commit to it. Commits follow
-  `meaningfy-git-workflow`; trace line `Refs: <change-id> <task> PD-24` or `Refs: #<issue>`.
+- Branch off `develop`, open the PR into it, never commit to it. Trace line
+  `Refs: <change-id> <task> PD-24` or `Refs: #<issue>`.
 - A new docs page adds its question to `questions.adoc`. Every page carries `:page-quadrant:` and,
   but for archive pages, `:page-checked:` (date last checked against the code; whoever changes its
   claims moves it, [`develop/agents.adoc#revised`](docs/modules/ROOT/pages/develop/agents.adoc)).

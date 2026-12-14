@@ -449,7 +449,7 @@ statement. The archived changes keep their text; this table is the record.
 
 |`agent-test-control` DEC-5
 |The lead seeds the selection data once per worktree at stage start.
-|Narrowed by rules P-0022 and P-0049
+|Narrowed by rule P-0049
 |The seed runs only for a session that runs `make test-changed`; an epic stage runs none.
 
 |`aggregate-validators` DEC-2, `aggregate-guards` no-go "no query API on the reader"
