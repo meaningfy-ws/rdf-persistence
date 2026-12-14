@@ -413,8 +413,8 @@ _Which choices shape everything else?_
 
 _Which earlier decisions no longer hold, and what holds now?_
 
-A later change reversed or narrowed each decision below, in most cases without naming it (rule
-P-0056 now asks a change to name what it reverses). Decisions are cited as `<change-id> DEC-n`
+A later change reversed or narrowed each decision below, in most cases without naming it (a change
+now names what it reverses, xref:develop/agents.adoc#record[the record]). Decisions are cited as `<change-id> DEC-n`
 (`record-rules-and-decisions` DEC-2); a decision that had no id is cited by its change and the
 statement. The archived changes keep their text; this table is the record.
 

@@ -292,9 +292,15 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
 * *Keep the record readable* (developer, 2026-12-04, `record-rules-and-decisions` DEC-9): cite a
   decision as `<change-id> DEC-n`; a change that reverses or narrows an earlier decision
   names it and adds its row to the
-  xref:architecture/index.adoc#superseded-decisions[superseded decisions table] (P-0056); before
+  xref:architecture/index.adoc#superseded-decisions[superseded decisions table]; before
   an archive, every task box is ticked or struck with the reason. Archived changes are
   never edited.
+* *Several gated EPICs at once* (developer): deliver them in parallel, one session per EPIC, each
+  started from a self-contained prompt the lead writes ready to paste, stating the merge order and
+  the rebase steps.
+* *Wide reading* (developer, 2026-12-04): a team member may use read-only helper agents beyond the
+  plan's agent cap; helpers write only notes in the member's temp folder, and the member owns the
+  output and its evidence.
 * *Durations from ordinary runs:* the
   xref:develop/index.adoc#how-long-the-checks-take[durations table] stays honest without the cost
   of profiling.

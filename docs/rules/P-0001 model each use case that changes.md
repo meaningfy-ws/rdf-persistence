@@ -3,7 +3,7 @@ kind: rule
 id: P-0001
 type: constraint
 strength: hard
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: modelling a domain whose application reacts to or requests changes
@@ -13,5 +13,7 @@ source: "2026-11-13: 'we must model also actions/events side by side with the mo
 added: 2026-11-13
 approved: 2026-11-13
 last_confirmed: 2026-11-13
+retired: 2026-12-14
+retired_reason: covered by reference/uml-conventions.adoc (moved)
 private: false
 ---

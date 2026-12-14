@@ -637,6 +637,8 @@ with a line such as
 (the other bounds are not compared).
 * `dct:identifier` is the exception: it makes a new slot `identifier`
 (`slot_uri: dcterms:identifier`), because `id` is the resource's IRI and stays so.
+* A term of an external vocabulary: check the term and its namespace against the published
+specification first, or mixed vocabulary versions go unnoticed.
 
 [mermaid]
 ....
@@ -909,7 +911,8 @@ the converter adds no import.
 Each package that holds a class or enumeration becomes one module `<root-name>_<package>.yaml`
 (`rare-books` → `app_rare_books`; a nested package `library/rare-books` →
 `app_library__rare_books`), and the root schema `<root-name>.yaml` imports them all. Classes
-directly in the `--package` package go to `<root-name>_main`.
+directly in the `--package` package go to `<root-name>_main`. Keep the packages small and thematic,
+one per module, and reshuffle one that mixes themes.
 
 Two packages whose classes refer to each other give two modules that import each other: a package is
 never merged into another. `rp-generate` writes the Python of such modules so that they load
@@ -1280,6 +1283,13 @@ transition tagged `clears_assignees = false`, like `requested -> approved`, writ
 A diagram that the toolkit would refuse stops the run, naming the element (<<fails>>). As for the
 roles, the converter then dumps the staged annotation and loads each workflow with the toolkit's
 `load_workflow`; if that refuses one, the run exits 1 with the loader's message and moves nothing.
+
+=== A use case that changes state
+
+Model each use case that changes state as an optional `Activity` subclass: data only, preferably
+specialising a standard toolkit command. Put it in a sibling module `<domain>_activities.yaml` that
+imports the static module; the static module never imports it, so the stored model stays free of
+process concerns. Model no event classes: the events are the toolkit's fixed PROV set.
 
 [#fails]
 == What fails

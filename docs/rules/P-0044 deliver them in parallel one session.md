@@ -3,7 +3,7 @@ kind: rule
 id: P-0044
 type: preference
 strength: default
-status: active
+status: dropped
 scope:
   - activity:coding
 when: several gated EPICs are ready to deliver at once
@@ -13,5 +13,7 @@ source: "2026-11-27: 'can teh delivery be done in paralle? give the parallel ses
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-14
+retired_reason: covered by develop/agents.adoc (moved)
 private: false
 ---

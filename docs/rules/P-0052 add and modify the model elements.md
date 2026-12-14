@@ -3,7 +3,7 @@ kind: rule
 id: P-0052
 type: preference
 strength: soft
-status: active
+status: dropped
 scope:
   - activity:modelling
 when: a model is co-authored with the owner in Enterprise Architect
@@ -13,5 +13,7 @@ source: 2026-12-03 'I like EA models and I like to coautor them and revise them 
 added: 2026-12-03
 approved: 2026-12-03
 last_confirmed: 2026-12-03
+retired: 2026-12-14
+retired_reason: merged into P-0053
 private: false
 ---
