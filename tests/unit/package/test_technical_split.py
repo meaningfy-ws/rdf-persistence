@@ -327,6 +327,8 @@ SKIPPED_PARTS = {
     "openspec",
     "generated",
     "audit",
+    ".worktrees",  # other checkouts (.worktrees/, .claude/worktrees/) test their own files
+    "worktrees",
 }
 
 
