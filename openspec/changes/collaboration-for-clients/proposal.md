@@ -3,6 +3,9 @@
 
 # EPIC: Collaboration a client can use without its own routes
 
+> **Status 2026-12-18 (portfolio review):** stage 1 (assignees) is delivered (#1038). Stage 2
+> (threads: #978, #979) is next and waits for nothing. `react-layer-follow-ups` starts after it.
+
 > Shaped 2026-12-08 by the coordinator from the consumer's issues #976, #978, #979 and the rest of
 > #950, on the owner's instruction "work on work shaping and planning for these issues" and "continue
 > without questions". Every DEC below is the coordinator's choice; the owner may overrule any of them

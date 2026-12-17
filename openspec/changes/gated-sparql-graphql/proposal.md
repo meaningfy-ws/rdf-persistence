@@ -9,6 +9,11 @@
 
 # EPIC: Gated SPARQL, and GraphQL on the same policy
 
+> **Status 2026-12-18 (portfolio review):** PLAN gated (9.0), not started. Its waits are met:
+> `enforcement-in-the-core` and `split-the-api-kit` are archived, and `mcp-surface` stages 1 and 2
+> merged (#965, #993). It is placed after `mcp-surface` stage 3, so that one surface is finished
+> before the next opens. Decided by the lead on the owner's delegation, 2026-12-18.
+
 **Golden-thread parents:** backlog EPIC **B9** of the toolkit critical review
 (`openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md`, § Backlog,
 row 9), answering F-P5-002 (critical; its SPARQL and GraphQL parts, MCP is B8) and F-P4-013

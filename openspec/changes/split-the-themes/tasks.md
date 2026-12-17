@@ -337,6 +337,12 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## Open issues
 
+- [ ] **#863, a `catalogue` through `Tenancy`** (portfolio review, 2026-12-18): decide at task 2.5's
+  start whether the bundle carries an optional `catalogue` on `Tenancy` and `open_schema_session`.
+  Why: 2.5 already breaks `Tenancy`'s constructor (DEC-12), so the consumer changes that call
+  once, not twice. The review's recommendation: carry it, default unchanged.
+- [ ] **#1054, `tenancy.py`** (portfolio review, 2026-12-18): the same work as #820. After #1072
+  the module is 461 lines (it was 1,047). Close #1054 with #820 when its ceiling leaves `CEILINGS`.
 - [ ] **`themes-follow-features`**: shape it after stages 4a and 4b (DEC-6); its seed is in this PR.
 - [ ] **`toolkit_records`**: `mint_iri` and `decode_typed` are shared by `discussion`,
   `transitions`, `prefixes`; a module of their own when the theme move settles their home.

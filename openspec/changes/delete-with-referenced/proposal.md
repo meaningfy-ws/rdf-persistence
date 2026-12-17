@@ -4,6 +4,9 @@
 
 # EPIC: A dependent goes with a root it references
 
+> **Status 2026-12-18 (portfolio review):** PLAN gated (9.15, pass), stage 1 not started. Its wait
+> is met: #932 is closed. Ready to deliver.
+
 > Shaped 2026-12-08 by the coordinator from #967. Every DEC is the coordinator's choice; the owner
 > may overrule any at the PLAN's sign-off. Not planned: the PLAN is derived in its own session.
 

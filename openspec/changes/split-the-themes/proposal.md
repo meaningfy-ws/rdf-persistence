@@ -7,6 +7,11 @@
 
 # EPIC: Split the themes
 
+> **Status 2026-12-18 (portfolio review):** stage 1 (#870) and the moves of stage 2 (#1072) are
+> delivered. Next: task 2.5, the bundle (**BREAKING** `Tenancy` constructor), then stage 3, whose
+> wait is met (#914, #920 to #924 closed, #1060). Stages 4a and 4b wait for nothing else. Issues
+> #1054 and #863 are this change's (`tasks.md` § Open issues).
+
 **Golden-thread parents:** `module-size-and-layers` DEC-7, follow-ups **F4** (#819), **F5** (#820),
 **F6** (#821) and **F7** (#822); `split-the-session` (B4) DEC-2 to DEC-5, whose pattern this change
 reuses, and its open issues F4 and F5, which name the redesigns; the toolkit critical review's

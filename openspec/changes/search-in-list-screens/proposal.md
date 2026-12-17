@@ -4,6 +4,10 @@
 
 # EPIC: A list screen with a search box keeps its count and its sort
 
+> **Status 2026-12-18 (portfolio review):** PLAN gated (9.33, pass), not started. Its wait is met:
+> `listing-queries` stage 2 merged (#1045) and the change is archived (2026-12-09). Ready to
+> deliver.
+
 > Shaped 2026-12-08 by the coordinator from #992 and #880. Every DEC is the coordinator's choice;
 > the owner may overrule any at the PLAN's sign-off. Not planned: the PLAN is derived in its own
 > session. A new change rather than a stage 3 of `search`: that change is built and waits only for

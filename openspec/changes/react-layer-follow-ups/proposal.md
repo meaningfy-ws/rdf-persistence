@@ -4,6 +4,10 @@
 
 # EPIC: The React layer's follow-ups, so app pages stop working around it
 
+> **Status 2026-12-18 (portfolio review):** EPIC only, no PLAN yet. It still waits for
+> `collaboration-for-clients` stage 2 (#1008 needs the thread's authors and roles). The fix sessions
+> beside it are merged (#1065, #1066, #1074).
+
 > Shaped 2026-12-08 by the shaping lead from #1008, #1009, #1011, #1012, #1015, #1017, #1018 and
 > #1022 (`README.md` W10-5). Every DEC was the lead's choice, open to the owner's overrule; the
 > owner confirmed all nine and answered Q-1 to Q-6 on their recommendations (2026-12-08). Not
