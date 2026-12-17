@@ -10,7 +10,9 @@
     "meaningfy-core@meaningfy-skillery": true,
     "meaningfy-building@meaningfy-skillery": true,
     "meaningfy-architecture@meaningfy-skillery": true,
+    "meaningfy-navigator@meaningfy-skillery": true,
     "ponytail@ponytail": true,
-    "superpowers@claude-plugins-official": false
+    "superpowers@claude-plugins-official": false,
+    "commit-commands@claude-plugins-official": false
   }
 }
