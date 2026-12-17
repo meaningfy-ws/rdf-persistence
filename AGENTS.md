@@ -1,7 +1,4 @@
-<!-- meaningfy-template-version: 3.0.0 -->
-<!-- CANONICAL, CLI-agnostic agent instruction file (Claude Code reads it through the @AGENTS.md
-     import in CLAUDE.md). Edit THIS file. Keep it to what the project is, how it is developed and
-     its principles; explanations go in docs/. -->
+<!-- meaningfy-template-version: 3.1.0 -->
 
 # RDF Persistence
 
@@ -11,28 +8,37 @@ API; the library stores the aggregates in triple stores (transactions, tenancy, 
 control). First consumer: MWBv2, a separate repository that depends on this one, never the reverse:
 generic goes here, consumer-specific goes there.
 
-Library, Python 3.12, uv, package `rdf_persistence/`, default branch `develop`, version in
-`VERSION`. Orientation: `openspec/config.yaml` `context:`. Truth: `rp-*` capabilities in
-`openspec/specs/`. Docs: `docs/` (Antora), start with `questions.adoc`.
+The company standard lives in your global instructions and the installed skills; this file holds
+only what is specific to this repository. A request that conflicts with the standard: flag it first.
+
+## Project specifics
+
+- **Archetype:** library. Python 3.12, uv, version in `VERSION`, default branch `develop`.
+- **Packages:** `rdf_persistence/` (the library and service kit) and `rdf_persistence_generation/`
+  (the generator), one wheel. Model: the LinkML schemas, `make generate`.
+- **Orientation:** `openspec/config.yaml` `context:`. Truth: `rp-*` capabilities in
+  `openspec/specs/`. Docs: `docs/` (Antora), start with `questions.adoc`.
+- **GitNexus repo name:** `rdf-persistence` (the main checkout); in a worktree pass
+  `repo=<worktree path>`.
+- **UI tests:** Playwright (Python) via pytest-playwright; components: Vitest.
 
 ## How it is developed
 
-By the Meaningfy method (`meaningfy-core`, `meaningfy-building`), routed by your global
-instructions; if they are missing, route by the skills' descriptions and say so once.
+The global routing applies. Added here: code layers → **cosmic-python**; minimal code →
+**ponytail**; the LinkML schemas → **linkml-engineering**.
 
-- **Spine: `openspec/`.** EPIC ≡ `changes/<id>/proposal.md`; PLAN ≡ `design.md` + `tasks.md`,
-  clarity-gated ≥ 9/10, `tasks.md` citing its EPIC id on line 1. Drive with `/opsx:*`.
+- **Spine: `openspec/`** (schema `meaningfy`). EPIC ≡ `changes/<id>/proposal.md`; PLAN ≡
+  `design.md` + `tasks.md`, clarity-gated ≥ 9/10, `tasks.md` citing its EPIC id on line 1. Drive
+  with `/opsx:*`.
 - **Consumer needs are planned here** (D-12): the consumer's change names the toolkit change id,
   and the toolkit change names the need it serves.
-- **Delivery** follows `epic-delivery`; tests follow
+- **Delivery** → **epic-delivery**; tests follow
   [`develop/testing.adoc`](docs/modules/ROOT/pages/develop/testing.adoc); the lead reads
   [`develop/agents.adoc`](docs/modules/ROOT/pages/develop/agents.adoc) (briefs, gates, review set,
   tools per role, re-indexing) at the start of an epic session.
-- **UI tests:** Playwright (Python) via pytest-playwright; components: Vitest.
-- **Rules** for agents are in `docs/rules/`: the lead loads them with the rulebook skill; a
-  subagent never does, its brief carries them (`rules.py load --activity <a> --brief`). Change
-  them only through the rulebook, by pull request. Preferences go to the rulebook, never to the
-  CLI's memory.
+- **Rules** for agents are in `docs/rules/`, owned by **rulebook**: a subagent never loads them,
+  its brief carries them (`rules.py load --activity <a> --brief`). Preferences go to the rulebook,
+  never to the CLI's memory; project state goes to the spine and the docs.
 
 ## Principles
 
@@ -40,8 +46,8 @@ instructions; if they are missing, route by the skills' descriptions and say so 
    adapter never imports a service or entrypoint. Entrypoints import no adapter code except an
    adapters layer's generated models and `core.adapters.telemetry`; a consumer's composition root
    wires the adapters. `domain` imports no I/O, web, token or validation library. `testkit` sits
-   outside the layers. The generator is a sibling package, `rdf_persistence_generation/`, in the
-   same wheel; the library never imports it. `make check-architecture` enforces it.
+   outside the layers. The library never imports the generator. `make check-architecture`
+   enforces it.
 2. **LinkML is the single source.** Every model artefact is generated from the schemas; never
    write or edit one by hand. Change the schema, run `make generate`; where a stock generator
    falls short, extend it in `rdf_persistence_generation/` with its own test. Data goes through
@@ -56,13 +62,14 @@ instructions; if they are missing, route by the skills' descriptions and say so 
    (`generator-boundary`). A new artefact names which side it is on.
 3. **Generic only.** No consumer terms in the package, tests or architecture pages
    (`make check-docs`).
-4. **Tests first**, in their tier (`unit`, `feature`, `integration`, `e2e`), stamped by folder.
+4. **Test tiers** `unit`, `feature`, `integration`, `e2e`, stamped by folder.
 
 ## Working here
 
 - Run everything through `make` (Python through uv); never bare `python` or `pytest`, except
-  `uv run pytest <file>`. A gate prints its result, not its log; run a long command once in the
-  background and wait for its notice.
+  `uv run pytest <file>`. A gate prints its result, not its log; the `no-poll-loops` and
+  `quiet-tools` mods of `meaningfy-core` hold that. Run a long command once in the background and
+  wait for its notice.
 
   | Gate | Who, when | Command |
   |---|---|---|
@@ -87,13 +94,13 @@ instructions; if they are missing, route by the skills' descriptions and say so 
 - **Small changes outside an EPIC** skip the stage loop (no reindex, no builders): narrow checks
   while editing, GitNexus `impact` only for a symbol other code uses, `make check-all` once before
   the PR. A change to generated schema files still needs `make generate` first.
-- **Code tools:** a worktree is its own Serena project. A HIGH or CRITICAL GitNexus impact goes to
-  the developer. GitNexus repo name `rdf-persistence` resolves to the main checkout; in a worktree
-  pass `repo=<worktree path>`. GitNexus guidance lives in this file only: `CLAUDE.md` never
+- **Code tools:** Serena for symbols (a worktree is its own Serena project), `ast-grep` for one
+  shape in many files, Grep for docs, YAML and the Makefile, GitNexus for blast radius (HIGH or
+  CRITICAL goes to the developer). GitNexus guidance lives in this file only: `CLAUDE.md` never
   carries a GitNexus block (`make check-bindings`). Limits per role:
   [`develop/agents.adoc#tools`](docs/modules/ROOT/pages/develop/agents.adoc).
 - Edit in place (Edit or Serena), never `sed -i`. Temporary files go in `temp/`.
-- Branch off `develop`, open the PR into it, never commit to it. Trace line
+- Branch off `develop`, open the PR into it, never commit to it. Commit trace line
   `Refs: <change-id> <task> PD-24` or `Refs: #<issue>`.
 - A new docs page adds its question to `questions.adoc`. Every page carries `:page-quadrant:` and,
   but for archive pages, `:page-checked:` (date last checked against the code; whoever changes its

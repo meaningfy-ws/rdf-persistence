@@ -5,5 +5,12 @@
     "pr": "",
     "sessionUrl": false
   },
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "enabledPlugins": {
+    "meaningfy-core@meaningfy-skillery": true,
+    "meaningfy-building@meaningfy-skillery": true,
+    "meaningfy-architecture@meaningfy-skillery": true,
+    "ponytail@ponytail": true,
+    "superpowers@claude-plugins-official": false
+  }
 }
