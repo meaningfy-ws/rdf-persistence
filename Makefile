@@ -331,9 +331,8 @@ check-guards: ## The structural guards (module size, layout table, theme contrac
 	@ uv run pytest $(GUARD_TESTS) -m "unit $(NOT_QUARANTINE)" -x
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Structural guards passed$(END_BUILD_PRINT)"
 
-check-spec: ## Validate the OpenSpec spine (pinned CLI, strict)
-# shortcut: validates on 1.13.2 because 2.4.1 strict rejects requirement text over 500 characters; move to 2.4.1 when docs/openspec-2.4-requirement-length lands
-	@ npx -y @fission-ai/openspec@1.13.2 validate --all --strict
+check-spec: ## Validate the OpenSpec spine (pinned CLI, strict; the long requirements in openspec/long-requirements.txt pass)
+	@ { npx -y @fission-ai/openspec@2.4.1 validate --all --strict --json 2>/dev/null || true; } | python3 -I docs/tools/check_spec.py
 
 test: ## Run the generator's tests and the library's feature and unit tests, shortest lane first, each with its coverage floor
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running unit and feature tests$(END_BUILD_PRINT)"

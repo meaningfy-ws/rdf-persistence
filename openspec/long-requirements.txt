@@ -1,0 +1,246 @@
+change:client-for-servers:rp-generation/spec.md:A TypeScript target may hold the client runtime
+change:client-for-servers:rp-testkit/spec.md:The testkit serves an application on a loopback port
+change:client-for-servers:rp-typescript-client/spec.md:A consumer fakes the service with a fake typed by its paths
+change:client-for-servers:rp-typescript-client/spec.md:A server may ask the client for a refusal instead of a network error or a call without a token
+change:collaboration-for-clients:rp-discussion/spec.md:A thread page carries what a screen needs to render it and its composer
+change:collaboration-for-clients:rp-identity/spec.md:Accounts are administered through the identity port
+change:collaboration-for-clients:rp-service-api/spec.md:The router serves a thread by its target's IRI
+change:collaboration-for-clients:rp-service-api/spec.md:The router serves taking and dropping an aggregate
+change:collaboration-for-clients:rp-service-api/spec.md:The router serves the principals a tenant may assign
+change:collaboration-for-clients:rp-workflow/spec.md:A tenant lists the principals who may be assigned
+change:delete-with-referenced:rp-metamodel/spec.md:A dependent's reference slot may go with the root it names
+change:delete-with-referenced:rp-reverse-references/spec.md:A marked dependent goes with the root it references
+change:delete-with-referenced:rp-service-api/spec.md:The generic delete takes the marked dependents along
+change:docs-generated-reference:rp-developer-checks/spec.md:Every docs link resolves to a page and an anchor
+change:docs-generated-reference:rp-developer-checks/spec.md:The docs carry an index for agents
+change:docs-generated-reference:rp-developer-checks/spec.md:The generated reference is fresh
+change:docs-generated-reference:rp-service-api/spec.md:Each operation of the OpenAPI document states what the caller needs
+change:file-routes-per-class:rp-catalogue/spec.md:Aggregates are read by slot value
+change:file-routes-per-class:rp-file-store/spec.md:A callback runs after a file commit
+change:file-routes-per-class:rp-file-store/spec.md:A file class sets its own byte limit
+change:file-routes-per-class:rp-file-store/spec.md:A file class takes the media type from the extension
+change:file-routes-per-class:rp-file-store/spec.md:A file validator sees the bytes before they are stored
+change:file-routes-per-class:rp-file-store/spec.md:An RDF file class loads its bytes as the aggregate's graph
+change:file-routes-per-class:rp-service-api/spec.md:A consumer may decline the file routes of named classes
+change:file-routes-per-class:rp-service-api/spec.md:A file's document is changed without its bytes
+change:gated-sparql-graphql:rp-graphql-surface/spec.md:A read-only GraphQL endpoint serves the schema's aggregates
+change:gated-sparql-graphql:rp-sparql-surface/spec.md:A gated SPARQL endpoint answers from the graphs the caller may read
+change:ldes-view:rp-events/spec.md:A tenant's history can be harvested as a Linked Data Event Stream
+change:mcp-surface:rp-mcp-surface/spec.md:Every MCP call is checked as REST checks it
+change:mcp-surface:rp-mcp-surface/spec.md:The MCP surface is a protected resource that acts through an agent
+change:model-extension:rp-aggregate-store/spec.md:A compact IRI in an IRI slot is expanded on write
+change:model-extension:rp-discussion/spec.md:A comment may be anchored to part of its target
+change:model-extension:rp-generation/spec.md:A declared extension of a toolkit class is checked
+change:model-extension:rp-metamodel/spec.md:The metamodel holds the Web Annotation anchor
+change:model-extension:rp-service-api/spec.md:An aggregate's history is served in PROV-O
+change:search-in-list-screens:rp-service-api/spec.md:A listing matches a text in any of several string slots
+change:search:rp-catalogue/spec.md:Search finds aggregates by the words in their text
+change:search:rp-metamodel/spec.md:A class marks its search slots
+change:search:rp-service-api/spec.md:The router serves a search across types
+change:split-the-themes:rp-developer-checks/spec.md:A module holds at most 300 lines
+change:split-the-themes:rp-messages/spec.md:An activity id is minted in one place
+change:split-the-themes:rp-package-boundaries/spec.md:A theme module's concerns live in parts behind its face
+change:split-the-themes:rp-tenancy/spec.md:Tenancy is built from the session invariants and one options bundle
+spec:rp-access:A caller learns the roles it holds on an aggregate
+spec:rp-access:Access is checked below every surface
+spec:rp-access:Application data is decided by global roles
+spec:rp-access:Creating a tenant is closed until the consumer names who may
+spec:rp-aggregate-store:A commit has a size limit and an explicit batch mode
+spec:rp-aggregate-store:A dependent part is written only while its whole exists
+spec:rp-aggregate-store:A session finds aggregates by slot values
+spec:rp-aggregate-store:A session opened from the schema enforces the schema's invariants
+spec:rp-aggregate-store:A value maps to and from a graph
+spec:rp-aggregate-store:An aggregate's slots map to and from its graph
+spec:rp-aggregate-store:An owned part is read as the class it is stored as
+spec:rp-aggregate-store:Deleting a whole deletes its dependent parts
+spec:rp-aggregate-store:RDF files load into a graph of their own
+spec:rp-aggregate-store:Several aggregates of one tenant commit atomically
+spec:rp-aggregate-store:Stale writes are refused
+spec:rp-aggregate-store:The unit of work removes roots and exposes version tokens
+spec:rp-aggregate-store:Unique keys hold across the aggregates of a tenant
+spec:rp-catalogue:A cursor walks a listing without repeating or skipping
+spec:rp-catalogue:A summary carries an aggregate's identity and its summary slots
+spec:rp-catalogue:Aggregates are read by slot value
+spec:rp-catalogue:Lookup finds aggregates across types by text
+spec:rp-catalogue:The reads meet their targets
+spec:rp-catalogue:The stream gives every match
+spec:rp-developer-checks:A change cannot be archived without the pages it owes
+spec:rp-developer-checks:A module holds at most 300 lines
+spec:rp-developer-checks:A test cannot hang the checks
+spec:rp-developer-checks:CI runs the static checks and the tests in parallel jobs, without containers
+spec:rp-developer-checks:Every docs include resolves
+spec:rp-developer-checks:Every docs link resolves to a page and an anchor
+spec:rp-developer-checks:Every test is mapped to what it serves
+spec:rp-developer-checks:Relative links in the living specs resolve
+spec:rp-developer-checks:Shards are balanced on durations the nightly keeps fresh
+spec:rp-developer-checks:The first tutorial's example runs as the page shows it, at the PR and at its pinned release
+spec:rp-developer-checks:The lead seeds a worktree with the testkit's seed
+spec:rp-developer-checks:The scenario map is in step with the suite and the specs
+spec:rp-developer-checks:The tests of the changed files run on their own
+spec:rp-developer-checks:The toy-library example runs as its tutorial shows it
+spec:rp-discussion:A comment can be posted on any aggregate
+spec:rp-discussion:A thread shows only what the caller's roles may see
+spec:rp-events:Server-sent events respect access
+spec:rp-generation:A class names the slots its writes derive
+spec:rp-generation:A consumer class extends a toolkit technical class the package exports
+spec:rp-generation:A decimal number has one form in JSON and TypeScript
+spec:rp-generation:A dependent class points at its whole with a single slot
+spec:rp-generation:A generation run parses each schema file once and never serves a stale parse
+spec:rp-generation:A module another target writes as TypeScript is imported, not copied
+spec:rp-generation:A module of another target is imported, not generated again
+spec:rp-generation:A module's class reference is generated as an includable AsciiDoc fragment
+spec:rp-generation:A slot can default to an instance of its class
+spec:rp-generation:A slot can hold language-tagged strings
+spec:rp-generation:A slot over a class family is typed as its concrete classes
+spec:rp-generation:A subclass that narrows an inherited slot generates code that type-checks
+spec:rp-generation:A target's kind is derived from its modules
+spec:rp-generation:A unique key across aggregates is declared with its scope
+spec:rp-generation:A value module generates never-stored domain values
+spec:rp-generation:Each domain module is generated in its theme
+spec:rp-generation:Modules of one target that import each other generate Python that loads
+spec:rp-generation:One IRI names one element across a project's targets
+spec:rp-generation:Roles and workflows are generated from the model
+spec:rp-generation:Stale or edited generated output is detected
+spec:rp-generation:Technical models are generated apart from domain models
+spec:rp-generation:The TypeScript names the family of a served class
+spec:rp-generation:The components follow the LinkML types
+spec:rp-generation:The identifier keeps its JSON-LD term
+spec:rp-generation:The metamodel declares where its generated classes are imported from
+spec:rp-generation:The reference shows a class's workflow and the roles from the model
+spec:rp-generation:The shapes carry form hints
+spec:rp-generation:The toolkit's TypeScript has one owner in a project
+spec:rp-generation:TypeScript targets get the service's types
+spec:rp-identity:The token verifier follows the provider's signing algorithm
+spec:rp-iri-policy:Activities follow the activity template
+spec:rp-iri-policy:Each kind of IRI follows its configured template
+spec:rp-iri-policy:Only IRIs the policy would mint are accepted
+spec:rp-iri-policy:Policies are checked when settings are made
+spec:rp-iri-policy:The activity template is checked
+spec:rp-iri-policy:The application space has its own IRI
+spec:rp-iri-policy:Without a policy, IRIs are today's
+spec:rp-messages:A command's record carries only its own statements
+spec:rp-messages:Every commit records one activity with its PROV events
+spec:rp-messages:One message per commit reaches observers along the class hierarchy
+spec:rp-messages:The toolkit fills the provenance of a command
+spec:rp-metamodel:A class marks its summary and lookup slots
+spec:rp-metamodel:A root may depend on another root
+spec:rp-observability:Log records carry a constant message and conventional attributes
+spec:rp-observability:Store calls are traced with database conventions
+spec:rp-observability:The toolkit's own work is traced
+spec:rp-package-boundaries:A session's concerns live in their own modules behind one face
+spec:rp-package-boundaries:Layers import downward only
+spec:rp-package-boundaries:The API kit's concerns live in their own modules behind their faces
+spec:rp-package-boundaries:The generator imports the library only across its interface
+spec:rp-prefix-registry:A collaboration reads the tenant's prefix mapping
+spec:rp-reference-collections:A collaboration lists the collections a resource belongs to
+spec:rp-reference-collections:A collection may nest collections of its own kind
+spec:rp-reference-collections:A reference collection holds typed references it does not own
+spec:rp-reference-collections:Deleting a collection keeps its members unless a cascade is asked for
+spec:rp-reference-collections:Membership can be given by a stored rule
+spec:rp-release:The version lives in one file and the release matches the tag
+spec:rp-reverse-references:A class may refuse deletion while referenced
+spec:rp-reverse-references:A session lists the referrers of a resource
+spec:rp-reverse-references:Referrers the caller may not read are counted, not listed
+spec:rp-schema-migrations:A migration renames or drops a role in the stored grants
+spec:rp-schema-migrations:A project that re-seeds may reset the lock at an unchanged version
+spec:rp-schema-migrations:Each database records the schema version its data follows
+spec:rp-schema-migrations:Migrations run once, in order, and leave a tenant usable
+spec:rp-service-api:A batch operation carries a JSON-LD body
+spec:rp-service-api:A collection is deleted with its members on request
+spec:rp-service-api:A consumer authorises a further aggregate by IRI
+spec:rp-service-api:A consumer derives slots on the generic writes
+spec:rp-service-api:A consumer enforces its own rules on the writes of any root
+spec:rp-service-api:A consumer may decline a family of toolkit routes
+spec:rp-service-api:A consumer refuses the delete of a root
+spec:rp-service-api:A consumer rule finds the aggregates that hold a value
+spec:rp-service-api:A consumer rule learns that a hidden aggregate refers to the root it guards
+spec:rp-service-api:A consumer rule reads an aggregate its root references
+spec:rp-service-api:A consumer rule refuses a write with its own problem
+spec:rp-service-api:A create or replace body asks only what the client sends
+spec:rp-service-api:A delete refused while referenced is a problem of its own type
+spec:rp-service-api:A generic write reads the aggregate once
+spec:rp-service-api:A language tag is never dropped
+spec:rp-service-api:A listing answers summaries on request
+spec:rp-service-api:A listing filter reads a compact IRI as a body does
+spec:rp-service-api:A listing filter takes any of several values of one slot
+spec:rp-service-api:A listing filters by the collections that hold its aggregates
+spec:rp-service-api:A listing filters through references
+spec:rp-service-api:A listing pages by cursor
+spec:rp-service-api:A listing sorts by an aggregate's creation and modification times
+spec:rp-service-api:A listing streams every match as NDJSON
+spec:rp-service-api:A listing takes any of several IRIs
+spec:rp-service-api:A plain JSON part is typed by the class it names
+spec:rp-service-api:A read body goes back unchanged
+spec:rp-service-api:A reference in a write body names a stored aggregate of its class
+spec:rp-service-api:A route serves its class's subclasses as themselves
+spec:rp-service-api:A whole's delete removes its dependent parts
+spec:rp-service-api:A write body is a bounded JSON object that sets no internal slot
+spec:rp-service-api:Concurrent requests never fail on the JSON-LD processor
+spec:rp-service-api:Every surface reads and writes through a checked session
+spec:rp-service-api:Listings are filtered and paged
+spec:rp-service-api:Listings filter by a case-insensitive substring
+spec:rp-service-api:One generic router serves every aggregate type
+spec:rp-service-api:Plain JSON by default, RDF serialisations on request
+spec:rp-service-api:Reads tell the caller what it may do
+spec:rp-service-api:Services built from one schema file share one parse
+spec:rp-service-api:Several aggregates are written in one transaction
+spec:rp-service-api:The contract is published
+spec:rp-service-api:The router dumps and restores a tenant
+spec:rp-service-api:The router moves an aggregate along its workflow
+spec:rp-service-api:The router serves a collection's members
+spec:rp-service-api:The router serves a file's content
+spec:rp-service-api:The router serves a lookup across types
+spec:rp-service-api:The router serves a tenant's prefix declarations
+spec:rp-service-api:The router serves an aggregate's moves
+spec:rp-service-api:The router serves an aggregate's referrers
+spec:rp-service-api:The router serves an aggregate's thread
+spec:rp-service-api:The router serves the assignees of an aggregate under an assignable workflow
+spec:rp-service-api:The router serves the collections that hold an aggregate
+spec:rp-service-api:Trusted code acts as a principal without a token
+spec:rp-settings:Deployment values are generated settings with today's defaults
+spec:rp-tenancy:A restore refuses a dump it cannot trust
+spec:rp-tenancy:A tenant can be dumped and restored into a new tenant
+spec:rp-tenancy:Orphans inside a live tenant are removed
+spec:rp-tenancy:The application keeps its own aggregates outside any tenant
+spec:rp-testkit:A container session removes the stacks of dead runs
+spec:rp-testkit:A fallback path counts only if it changed since the seed
+spec:rp-testkit:A project queues and selects its tests with the testkit
+spec:rp-testkit:A rule is unit-tested with the testkit's reader
+spec:rp-testkit:A test prohibits one aggregate for one principal
+spec:rp-testkit:A test signer's key can be kept in a file
+spec:rp-testkit:A waiting helper can bound one probe call
+spec:rp-testkit:A worktree reuses a green seed of its commit
+spec:rp-testkit:The generator's test helpers live with the generator
+spec:rp-testkit:The model guards are public names of the testkit
+spec:rp-testkit:The planner runs what a project's classifier selects, the same way every time
+spec:rp-testkit:The seed swaps its data in only when its run completed
+spec:rp-testkit:The test queue shares a machine's core slots among one user's runs
+spec:rp-testkit:The test-control tools are their own distribution
+spec:rp-testkit:The testkit stops a wide run on one process outside make
+spec:rp-testkit:The testkit's reader answers whether a hidden aggregate refers to the root
+spec:rp-typescript-client:The client's types and the generated types agree
+spec:rp-uml-import:A UML class model converts to toolkit-conformant LinkML
+spec:rp-uml-import:A converted schema names the package it is generated into
+spec:rp-uml-import:A drawn workflow carries its assignee settings
+spec:rp-uml-import:A part stored in its own graph
+spec:rp-uml-import:A redrawn role keeps its own cardinality bounds
+spec:rp-uml-import:Aggregates are drawn as compositions
+spec:rp-uml-import:An «own graph» composition to a generated part converts to a dependent root
+spec:rp-uml-import:Pointers target roots
+spec:rp-uml-import:Role definitions drawn in UML convert to the schema's policy
+spec:rp-uml-import:Roots are derived from the compositions
+spec:rp-uml-import:The conventions check
+spec:rp-uml-import:The drift check compares a fresh conversion with the committed files
+spec:rp-uml-import:The model is read without change and the output is written whole or visibly not
+spec:rp-uml-import:The toolkit is reused, not redefined
+spec:rp-uml-import:Workflows drawn as state machines convert to the schema's workflows
+spec:rp-workflow:A service takes workflows already loaded
+spec:rp-workflow:A workflow is defined in a file and validated
+spec:rp-workflow:An assignable workflow gives its aggregates assignees
+spec:rp-workflow:An assignee may read the aggregate
+spec:rp-workflow:Every assignment change is recorded as provenance
+spec:rp-workflow:Every transition is recorded as provenance
+spec:rp-workflow:Losing read access releases an assignment
+spec:rp-workflow:Only defined and permitted transitions happen
+spec:rp-workflow:The toolkit owns the current state of an aggregate under a workflow
+spec:rp-workflow:Whoever may modify an aggregate sets its assignees; a mover takes it for itself
