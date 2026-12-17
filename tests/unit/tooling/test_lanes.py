@@ -268,11 +268,11 @@ def test_the_container_lanes_still_collect_the_generators_e2e_folder(lane: str) 
     confidence="medium",
 )
 def test_the_ci_generator_job_sets_up_node_before_it_runs_the_lane() -> None:
-    """generator-package DEC-9, TC-55: the integration tier runs tsc, which needs Node 20."""
+    """generator-package DEC-9, TC-55: the integration tier runs tsc, which needs Node 22."""
     job = _ci_job("test-generator")
 
     assert "uses: actions/setup-node@v4" in job, "the generator job has no Node"
-    assert re.search(r'node-version:\s*"?20"?', job), "the generator job must set up Node 20"
+    assert re.search(r'node-version:\s*"?22"?', job), "the generator job must set up Node 22"
     assert "run: make test-generator" in job, "the generator job must run its lane"
     assert job.index("actions/setup-node") < job.index("run: make test-generator"), (
         "Node must be set up before the lane runs"
@@ -1007,20 +1007,20 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
     ],
     ids=["TC-1.5-1-client", "TC-1.5-2-types", "TC-3.1-3-ui"],
 )
-def test_the_jobs_that_run_node_tools_set_up_node_20_first(job: str, command: str) -> None:
-    """typed-ts-client D-7: the client job and the types job set up Node 20 before their target."""
+def test_the_jobs_that_run_node_tools_set_up_node_22_first(job: str, command: str) -> None:
+    """typed-ts-client D-7: the client job and the types job set up Node 22 before their target."""
     ci = _workflow("ci.yaml")
     match = re.search(rf"^  {job}:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
     assert match, f"ci.yaml has no job {job}"
     steps = re.split(r"^      - ", match.group(1), flags=re.MULTILINE)[1:]
     setup = [
-        i for i, s in enumerate(steps) if "actions/setup-node" in s and 'node-version: "20"' in s
+        i for i, s in enumerate(steps) if "actions/setup-node" in s and 'node-version: "22"' in s
     ]
     run = [i for i, s in enumerate(steps) if f"run: {command}" in s]
 
-    assert setup, f"job {job} sets up no Node 20"
+    assert setup, f"job {job} sets up no Node 22"
     assert run, f"job {job} does not run {command}"
-    assert setup[0] < run[0], f"job {job} must set up Node 20 before {command}"
+    assert setup[0] < run[0], f"job {job} must set up Node 22 before {command}"
 
 
 @pytest.mark.spec(

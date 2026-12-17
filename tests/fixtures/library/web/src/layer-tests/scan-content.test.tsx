@@ -42,7 +42,8 @@ function fakeService() {
     if (path === CONTENT_PATH) {
       contentAsked();
       await gate;
-      return new Response(new Blob(["scan bytes"]), { headers: { "Content-Type": "application/pdf" } });
+      // a string body: Node 22's Response cannot read jsdom's Blob, which has no stream()
+      return new Response("scan bytes", { headers: { "Content-Type": "application/pdf" } });
     }
     if (path === "/libraries/t1/scans/s1") return Response.json({ file_name: "dune.pdf" }, { headers: { ETag: '"v1"', "Allowed-Actions": "read" } });
     return new Response("not found", { status: 404 });

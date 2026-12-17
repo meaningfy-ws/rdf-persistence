@@ -7992,6 +7992,12 @@ tests/unit/tooling/test_check_example.py::test_the_example_configures_its_key_fi
 tests/unit/tooling/test_check_example.py::test_the_web_step_runs_in_web_after_generate_only_for_an_example_with_a_web_project,scenario,rp-developer-checks,The client tutorial's example typechecks against its generated client,an example without a web project,high,marker
 tests/unit/tooling/test_check_example.py::test_the_web_step_runs_in_web_after_generate_only_for_an_example_with_a_web_project,scenario,rp-developer-checks,The client tutorial's example typechecks against its generated client,the client changes under the tutorial,high,marker
 tests/unit/tooling/test_check_example.py::test_tree_mode_fails_when_the_source_line_cannot_be_matched,requirement,rp-developer-checks,"The first tutorial's example runs as the page shows it, at the PR and at its pinned release",,high,marker
+tests/unit/tooling/test_check_spec.py::test_a_long_requirement_in_the_baseline_passes,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_check_spec.py::test_a_long_requirement_not_in_the_baseline_fails,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_check_spec.py::test_a_long_requirement_of_a_change_is_keyed_by_its_file_and_name,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_check_spec.py::test_a_long_requirement_of_a_spec_is_keyed_by_its_name,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_check_spec.py::test_an_information_note_passes,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_check_spec.py::test_any_other_finding_fails_whatever_the_baseline,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_ci_workflows.py::test_a_durations_upload_runs_even_when_the_shard_fails,scenario,rp-developer-checks,Shards are balanced on durations the nightly keeps fresh,a failed shard,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_a_feature_shard_uploads_the_coverage_file_the_lane_writes,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,marker
 tests/unit/tooling/test_ci_workflows.py::test_a_run_step_that_is_not_a_make_target_is_named,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,medium,marker
@@ -8094,7 +8100,7 @@ tests/unit/tooling/test_lanes.py::test_the_generator_job_hands_its_coverage_to_t
 tests/unit/tooling/test_lanes.py::test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only,scenario,rp-developer-checks,The fast lane leaves out slow tests,the generator lane,high,marker
 tests/unit/tooling/test_lanes.py::test_the_ignores_of_the_changed_module_are_those_of_the_unit_lane,requirement,rp-developer-checks,The tests of the changed files run on their own,,medium,marker
-tests/unit/tooling/test_lanes.py::test_the_jobs_that_run_node_tools_set_up_node_20_first,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
+tests/unit/tooling/test_lanes.py::test_the_jobs_that_run_node_tools_set_up_node_22_first,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_lanes_without_containers_ignore_the_generators_e2e_folder,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_library_lanes_leave_the_generators_tests_to_their_own_lane,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,high,marker
 tests/unit/tooling/test_lanes.py::test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the nightly pinned example,high,marker
