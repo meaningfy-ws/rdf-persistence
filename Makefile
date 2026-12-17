@@ -332,6 +332,7 @@ check-guards: ## The structural guards (module size, layout table, theme contrac
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Structural guards passed$(END_BUILD_PRINT)"
 
 check-spec: ## Validate the OpenSpec spine (pinned CLI, strict)
+# shortcut: validates on 1.13.2 because 2.4.1 strict rejects requirement text over 500 characters; move to 2.4.1 when docs/openspec-2.4-requirement-length lands
 	@ npx -y @fission-ai/openspec@1.13.2 validate --all --strict
 
 test: ## Run the generator's tests and the library's feature and unit tests, shortest lane first, each with its coverage floor
