@@ -249,7 +249,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - run: make test-generator STORE_DURATIONS=generator
 
       - name: Upload the generator's durations

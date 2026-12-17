@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-17
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -19,7 +19,7 @@ _What makes a test acceptable here?_
 . Nothing outside the container and e2e tests touches the network (`testkit.no_network`). The
   exception in `tests/integration/network/` talks to a loopback server the test starts itself
   (a real listener on 127.0.0.1): it needs no container, and `make test-containers` runs it.
-  The tests of the typed TypeScript client in `tests/integration/client/` need Node 20, not a
+  The tests of the typed TypeScript client in `tests/integration/client/` need Node 22, not a
   container: they carry the `client` marker, `make test-containers` leaves them out, and
   `make test-client` runs them (CI's `client` job). A module-scoped fixture serves the toy over its
   fakes on a loopback socket (uvicorn in a thread of the test), and the test runs the compiled
@@ -59,7 +59,7 @@ entry.
 
 The generator lane runs the generator's unit, feature and integration tiers, the `slow` tests
 included, and starts no container. The integration tier generates a library and runs `tsc` on the
-generated TypeScript, so the lane needs Node 20 on the path; the nightly job `test-generator` sets it
+generated TypeScript, so the lane needs Node 22 on the path; the nightly job `test-generator` sets it
 up with `actions/setup-node` before it runs `make test-generator`. The generator's end-to-end tier
 serves a freshly generated library on Fuseki, so it runs in `make test-containers`, which also
 runs the generator's integration tests, never in CI.
