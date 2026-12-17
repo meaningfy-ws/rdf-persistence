@@ -61,6 +61,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |===
 |Target |Use it to
 |`make install` |Install every dependency group and extra (`uv sync --all-extras`)
+|`make worktree-setup` |Prepare a new worktree, as Orca's repo setup command: `make install` in it, so its tests run its own code
 |`make generate` |Regenerate every `\[[tool.rp-generate]]` entry of this repository and the toy library
 |`make check-freshness` |Run `rp-generate --check` on both projects: lint, checks, and the manifest comparison
 |`make check-generated` |Regenerate from scratch and fail if anything differs from what is committed
