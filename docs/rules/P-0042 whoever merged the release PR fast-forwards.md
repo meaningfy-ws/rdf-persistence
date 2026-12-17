@@ -3,7 +3,7 @@ kind: rule
 id: P-0042
 type: constraint
 strength: default
-status: active
+status: dropped
 scope:
   - activity:delivery
 when: a release is cut (release-please tags vX.Y.Z on develop)
@@ -13,5 +13,7 @@ source: "2026-11-28: the owner chose 'Keep it manual' for moving main forward at
 added: 2026-11-28
 approved: 2026-11-28
 last_confirmed: 2026-11-28
+retired: 2026-12-17
+retired_reason: covered by the release steps in develop/index.adoc; groomed 2026-12-17
 private: false
 ---
