@@ -42,7 +42,8 @@ At v0.40.0 an app page that does anything the layer does not must work around it
   reconnects with backoff; one refusal component; the state's name in the detail.
   It succeeds when each issue's "Done when" passes as a Vitest component test and the existing
   conflict and live tests (`form`, `detail`, `panels`, `live`) stay green unchanged; it fails if any
-  of them is edited to pass.
+  of them is edited to pass. (DEC-4 supersedes this for `live.test.ts:118,137`, owner 2026-12-09:
+  design.md § Tests moved or rewritten.)
 - **Stage 2: the panels** (#1008, #1009, #1011). Comment metadata and the composer's audience;
   labels for references and referrers; a file download from the detail. Starts after
   `collaboration-for-clients` stage 2 merges. It succeeds when each issue's "Done when" passes as a
