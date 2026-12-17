@@ -1,6 +1,6 @@
 """The React layer's component tests, run by Vitest over the toy's generated ``rp_react/`` (react-layer D-3, D-10).
 
-Needs Node 20 and ``make web-deps``; ``make test-client`` runs this folder.
+Needs Node 22 and ``make web-deps``; ``make test-client`` runs this folder.
 """
 
 import re
@@ -34,7 +34,7 @@ def run_vitest(path: str | None = None, only: tuple[str, str] | None = None) -> 
             timeout=TIMEOUT,
         )
     except FileNotFoundError:
-        pytest.fail("npx is not on PATH: install Node 20 or later to run the component tests")
+        pytest.fail("npx is not on PATH: install Node 22 or later to run the component tests")
     output = done.stdout + done.stderr
     assert done.returncode == 0, f"the component tests failed:\n{output}"
     return output
@@ -46,7 +46,7 @@ def run_one_vitest_test(file: str, name: str) -> None:
     ``-t`` matches a substring and a name that matches nothing exits 0, so the verbose lines
     (``✓ file > suite > title 3ms``) are read: the title is the last segment, less the duration.
     """
-    output = run_vitest(only=(file, name))
+    output = re.sub(r"\x1b\[[0-9;]*m", "", run_vitest(only=(file, name)))  # Vitest colours on CI
     titles = [
         re.sub(r"\s+\d+ms$", "", line.lstrip()[1:].strip()).split(" > ")[-1]
         for line in output.splitlines()
@@ -125,5 +125,5 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("PATH", str(tmp_path))
-    with pytest.raises(pytest.fail.Exception, match="install Node 20"):
+    with pytest.raises(pytest.fail.Exception, match="install Node 22"):
         run_vitest(path=str(tmp_path))
