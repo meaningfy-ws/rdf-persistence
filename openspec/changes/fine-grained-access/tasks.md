@@ -275,6 +275,13 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 
 ## Open issues
 
+- [ ] **#752, a root class's writes limited to a role** (portfolio review, 2026-12-18): check it
+  against the slot rules of stages 1 and 2 (0.41.0). If a rule that names every slot of a class
+  states it, answer the issue with a how-to; if not, it is a class-level rule on the same policy
+  and is shaped with stage 3 or as a small change. Not checked by the review.
+- [ ] **#742, a key conflict discloses a hidden holder** (portfolio review, 2026-12-18): a
+  question for the owner. Either `rp-access` says a tenant-scoped unique key is an accepted
+  disclosure, or the scenario changes. No code until the owner answers.
 - [ ] Triple-level access: needs a way to name statements (RDF-star, reification); only when a
   consumer asks (DEC-8).
 - [ ] Roles that flow through relationships in OpenFGA (seed Q-7): the reason OpenFGA was kept;

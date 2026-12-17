@@ -8,6 +8,10 @@
 
 # EPIC: The MCP surface
 
+> **Status 2026-12-18 (portfolio review):** stages 1 and 2 are delivered (#965, #993). Stage 3
+> (writes, deletes and the audit) is next and waits for nothing: `enforcement-in-the-core`,
+> `split-the-session` and `split-the-api-kit` are archived. `gated-sparql-graphql` starts after it.
+
 **Golden-thread parents:** backlog EPIC **B8** of the toolkit critical review
 (`openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md`, § Backlog,
 row 7), answering F-P5-002 (critical; its MCP part, SPARQL is B9), F-P4-001, F-P4-002 and F-P4-003;

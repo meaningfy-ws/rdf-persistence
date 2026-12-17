@@ -8,6 +8,10 @@
 
 # EPIC: Search by the words in an aggregate's text
 
+> **Status 2026-12-18 (portfolio review):** both stages are merged (stage 2 as #968, released in
+> 0.40.0). Only the close of stage 2 (task 2.4) and the archive (task 3.1) remain: an archive
+> request to `spec-stewardship`. `search-in-list-screens` builds on it.
+
 **Golden-thread parents:** backlog EPIC **B13** of the toolkit critical review
 (`openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md`, § Backlog,
 row 11), answering F-P5-008 (medium), F-P4-022 (low) and F-P1A-019 (medium), and Q-22; the

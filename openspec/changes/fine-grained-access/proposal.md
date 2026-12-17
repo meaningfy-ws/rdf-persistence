@@ -6,6 +6,12 @@
 
 # EPIC: Fine-grained access: property-level access on the one policy, then OpenFGA
 
+> **Status 2026-12-18 (portfolio review):** stages 1 and 2 are delivered (#930, #994), so the
+> lines below that say it has not started are out of date. Stage 3 (OpenFGA as a role source) is
+> parked in the deferred pool: no consumer asks for it. It resumes when a consumer needs roles
+> derived from relations. Decided by the lead on the owner's delegation, 2026-12-18 ("take
+> decisions yourself"). Issues #752 and #742 are assessed here (`tasks.md` § Open issues).
+
 > **Re-shaped 2026-12-05** (a logged event, not a silent edit). The first shape (2026-11-06) put
 > OpenFGA first and the property checks in the REST code (`router.py`, `listing.py`,
 > `documents.py`). The toolkit critical review's B5 (`enforcement-in-the-core`) has since put one

@@ -382,6 +382,68 @@ of that change is the lead's choice, open to the owner's overrule at its PLAN's 
 | W10-6 | the first React tutorial ends on the layer | outside an EPIC | #1020 | after `docs-client-side` s2 | not started |
 | W10-7 | deferred pool | – | #1006 (a structured list of refused fields in a 422) | an API contract change, shaped when a consumer asks | deferred |
 
+### The portfolio review (2026-12-18)
+
+All fifteen open EPICs and the 63 open issues were reviewed together (`epic-portfolio-review`),
+from a facts report first. The owner delegated the decisions ("take decisions yourself", 2026-12-18),
+so each move below is the lead's and the owner may overrule it. The order is in
+`openspec/roadmap.yaml`. For an open change, the State column here replaces the one in the tables
+above.
+
+**Where each open EPIC stands** (facts: ticked tasks and merged PRs, not header text):
+
+| Group | Id | State | Next |
+|---|---|---|---|
+| Structure first (owner, 2026-12-09) | `split-the-themes` | stage 1 (#870) and stage 2's moves (#1072) delivered | task 2.5, the **BREAKING** bundle; then stage 3 (waits met); 4a and 4b |
+| | `model-extension` | stage 1 delivered (#972) | stage 2 now; stage 3 after `split-the-themes` stage 3 |
+| Finishing what has started | `docs-generated-reference` | stage 1 delivered (#825); stage 2 built on its branch, no PR | open the stage 2 PR |
+| | `search` | both stages merged (#968) | close task 2.4 and archive (`spec-stewardship`) |
+| | `collaboration-for-clients` | stage 1 delivered (#1038) | stage 2 (threads) |
+| | `file-routes-per-class` | stage 1 delivered (#1067) | stages 2 and 3 |
+| | `mcp-surface` | stages 1 and 2 delivered (#965, #993) | stage 3 (writes, deletes, the audit) |
+| From the consumer's issues | `search-in-list-screens` | gated 9.33, waits met | deliver |
+| | `delete-with-referenced` | gated 9.15, waits met (#932 closed) | deliver |
+| | `client-for-servers` | PLAN written, 0 of 10 | after the fix session W11-1 |
+| | `react-layer-follow-ups` | EPIC only | derive the PLAN; after `collaboration-for-clients` stage 2 |
+| The review's backlog | `gated-sparql-graphql` | gated 9.0, not started | after `mcp-surface` stage 3 |
+| Deferred pool | `fine-grained-access` | stages 1 and 2 delivered (#930, #994) | stage 3 (OpenFGA) parked until a consumer needs it |
+| | `ldes-view`, `second-store` | EPIC only, low priority (owner, 2026-11-30) | unchanged; `second-store` takes #1051 |
+
+**Moves** (decided by the lead on the owner's delegation, 2026-12-18):
+
+| Move | What | Why |
+|---|---|---|
+| defer | `fine-grained-access` stage 3 goes to the deferred pool | property-level access is delivered; no consumer asks for OpenFGA |
+| roadmap move | `gated-sparql-graphql` starts after `mcp-surface` stage 3, not beside it | finish one surface before the next; both use the same read calls and error vocabulary |
+| absorb | #863 and #1054 into `split-the-themes`; #1053 into `file-routes-per-class` (its task 3.4); #1051 into `second-store`; #752 and #742 into `fine-grained-access` | each reads that change's contract; a merge is a cut, so nothing else moved |
+| new EPIC candidate | `public-faces` (#860, #946, #782) | one face for the library, one for the service kit |
+| new EPIC candidate | `generator-layers` (#818, #629, #695, #698 item 1) | F3 of `module-size-and-layers`, never opened |
+| new EPIC candidate | `performance-assessment` (#1052, #971, #963, #252, #125) | the owner's second step of 2026-12-09 had no owner |
+| new EPIC candidate | `review-floor-sweep-two` (#1057, #949, #692, #969, #1050, #698 item 2) | the floors since `review-floor-sweep` |
+
+No two open EPICs were merged: the review found no duplicate mechanism between them, only stale
+waits. A new candidate is a seed (`inputs/seed.md`), as `themes-follow-features` is; each is
+shaped in its own session (`epic-planning`).
+
+**Issues outside an EPIC:**
+
+| # | Home | Issues | Position |
+|---|---|---|---|
+| W11-1 | fix session "generated contract fixes" | #1046, #1058, #1059 | now; before `client-for-servers` stage 1 (the same generated client) |
+| W11-2 | fix session "docs and examples tooling" | #749, #750, #751 | any time |
+| W11-3 | release chore | #1055 (remove the test-control shims) | with 0.42.0, whose release PR #1041 is open |
+| – | trigger-gated pool | #1006, #950 (item 2), #489, #497, #515, #235, #1056 | each when its trigger fires |
+| – | rolling, no EPIC | #1073 (the token cost of agent sessions) | process, not the product |
+
+Every other open issue is owned by the open EPIC that names it in the tables above.
+
+**Status corrections applied:** each open proposal now opens with a dated status line. The rows of
+B8, B9 and `fine-grained-access` above said "not started"; W9-1 said "not started" (merged as
+#1026); W10-1 and W10-4 are merged (#1065, #1066, #1074); the #932 fix and `listing-queries` are
+done, so nothing waits on them. The facts report also lists text inside designs that names an
+archived change as open (PF-3); the status lines answer those, and the design text is left as it
+was written.
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0

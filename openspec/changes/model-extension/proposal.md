@@ -7,6 +7,10 @@
 
 # EPIC: Model extension and W3C vocabularies
 
+> **Status 2026-12-18 (portfolio review):** stage 1 is delivered (#972). Stage 2 (the history) may
+> start now. Stage 3 starts after `split-the-themes` stage 3, whose own wait is met: the refactors
+> #914 and #920 to #924 are closed (#1060).
+
 **Golden-thread parents:** backlog EPIC **B12** of the toolkit critical review
 (`openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md`, § Backlog,
 row 10), answering F-P5-010, F-P5-007 (with F-P4-008), F-P5-012 (with F-P4-009), F-P4-007 and the

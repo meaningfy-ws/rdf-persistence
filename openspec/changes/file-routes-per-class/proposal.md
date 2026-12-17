@@ -3,6 +3,10 @@
 
 # EPIC: File routes a consumer can adopt class by class
 
+> **Status 2026-12-18 (portfolio review):** stage 1 is delivered (#1067). Stages 2 and 3 are open
+> and wait for nothing. Issue #1053 (the restore upload off the event loop) is this change's: task
+> 3.4 already covers it. `robustness-at-run-time`, named in the design, is archived (2026-12-09).
+
 > Shaped 2026-12-08 by the coordinator from #980 (the consumer's six gaps), with #753, #947 and #948
 > folded in because they change the same file code. Every DEC is the coordinator's choice; the owner
 > may overrule any at the PLAN's sign-off. Not planned: the PLAN is derived in its own session.

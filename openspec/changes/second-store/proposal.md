@@ -5,6 +5,11 @@
 
 # EPIC: A second store product behind the Store port
 
+> **Status 2026-12-18 (portfolio review):** unchanged: low priority, EPIC only, in the deferred
+> pool. It takes issue #1051 (stream the quads of a tenant dump and restore) as an input of its
+> shaping: the `Store` port change belongs with this EPIC's `dataset_quads` capability. Every
+> change this text names as a dependency is archived.
+
 > **Priority (2026-11-30): low**, set by the developer. Not planned until the developer raises it.
 >
 > Shaped 2026-11-06 from the v1 future list; reshaped 2026-11-12 (open questions answered by the

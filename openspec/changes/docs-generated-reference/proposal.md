@@ -9,6 +9,11 @@
 
 # EPIC: Docs: generated reference and docs for agents
 
+> **Status 2026-12-18 (portfolio review):** stage 1 is delivered (#825). Stage 2 is built on the
+> branch `feat/docs-generated-reference-2` (ten commits, no PR open) and waits for its merge turn;
+> its PR is the next step. Every change this text waits for is archived: `docs-first-hour`,
+> `enforcement-in-the-core`, `split-the-api-kit`, `docs-client-side`.
+
 > Shaped 2026-12-05 by a planner of the lead's shaping session. Q-1 to Q-6 were answered by the owner
 > on 2026-12-05, each as recommended ([inputs/qa.md](inputs/qa.md)): DEC-1, DEC-4 to DEC-7, DEC-9.
 

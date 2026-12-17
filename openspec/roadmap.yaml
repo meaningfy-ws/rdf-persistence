@@ -1,0 +1,117 @@
+# The roadmap: order and grouping only. Positions, scores and dates are derived from the change
+# folders and never typed here. Schema: roadmap/1 (skillery `roadmap-schema.yaml`).
+# Ordered by the portfolio review of 2026-12-18 (openspec/changes/README.md, § The portfolio
+# review); the owner delegated the order and may overrule it. Groups run in priority order.
+schema: roadmap/1
+repository: meaningfy-ws/rdf-persistence
+groups:
+  - id: structure
+    title: Structure first (owner, 2026-12-09)
+    kind: epics
+  - id: finishing
+    title: Finishing what has started
+    kind: epics
+  - id: consumer
+    title: New EPICs from the consumer's issues
+    kind: epics
+  - id: fixes
+    title: Fix sessions and chores, outside an EPIC
+    kind: issues
+  - id: to-shape
+    title: EPIC candidates to shape (seeds)
+    kind: issues
+  - id: backlog
+    title: The review's backlog, not started
+    kind: epics
+  - id: pool
+    title: Deferred pool
+    kind: epics
+  - id: triggers
+    title: Trigger-gated issues
+    kind: issues
+issues:
+  - {id: generated-contract-fixes-1046, number: 1046, group: fixes, title: "W11-1: the unique-key validator's unreachable branch"}
+  - {id: generated-contract-fixes-1058, number: 1058, group: fixes, title: "W11-1: generated TypeScript keeps exactly_one_of"}
+  - {id: generated-contract-fixes-1059, number: 1059, group: fixes, title: "W11-1: reference-path filters declared as query parameters"}
+  - {id: release-chore-1055, number: 1055, group: fixes, title: "W11-3: remove the test-control shims, with 0.42.0"}
+  - {id: docs-tooling-749, number: 749, group: fixes, title: "W11-2: the getting-started example on a current tag"}
+  - {id: docs-tooling-750, number: 750, group: fixes, title: "W11-2: make build-docs from a linked worktree"}
+  - {id: docs-tooling-751, number: 751, group: fixes, title: "W11-2: export the testkit's token issuer"}
+  - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
+  - {id: public-faces, group: to-shape, title: "Shape public-faces: one face for the library, one for the service kit (#860, #946, #782)"}
+  - {id: generator-layers, group: to-shape, title: "Shape generator-layers: four layers and module splits for the generator (#818, #629, #695, #698)"}
+  - {id: performance-assessment, group: to-shape, title: "Shape performance-assessment: measure under load, then fix (#1052, #971, #963, #252, #125)"}
+  - {id: review-floor-sweep-two, group: to-shape, title: "Shape review-floor-sweep-two: the review floors since 2026-12-02 (#1057, #949, #692, #969, #1050)"}
+  - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features, after split-the-themes stages 4a and 4b"}
+  - {id: refused-fields-1006, number: 1006, group: triggers, title: "Name each refused field in a 422 problem"}
+  - {id: deferred-collaboration-950, number: 950, group: triggers, title: "Routes for the sweep and application data, if a story asks"}
+  - {id: membership-operators-489, number: 489, group: triggers, title: "Membership rules beyond equality"}
+  - {id: members-page-types-497, number: 497, group: triggers, title: "Type the items of a members page in the OpenAPI document"}
+  - {id: in-use-guard-515, number: 515, group: triggers, title: "The in-use guard sees a batch's pending writes"}
+  - {id: member-class-race-235, number: 235, group: triggers, title: "Nested collections: the member-class race"}
+  - {id: events-several-processes-1056, number: 1056, group: triggers, title: "Live events over several processes of one deployment"}
+initiatives:
+  - id: structure
+    title: Clean, maintainable code
+    group: structure
+    epics:
+      - id: split-the-themes
+        summary: Split the twenty-two big modules into themes; next the breaking Tenancy bundle, then stage 3.
+        starts_after: []
+      - id: model-extension
+        summary: A declared extension of a toolkit class, and W3C vocabularies; stage 3 waits for split-the-themes stage 3.
+        starts_after: []
+  - id: finishing
+    title: Stages left on started EPICs
+    group: finishing
+    epics:
+      - id: docs-generated-reference
+        summary: Docs generated as a reference, and docs for agents; stage 2 is built and needs its PR.
+        starts_after: []
+      - id: search
+        summary: Search by the words in an aggregate's text; delivered, to archive.
+        starts_after: []
+      - id: collaboration-for-clients
+        summary: Collaboration a client can use without its own routes; stage 2, threads.
+        starts_after: []
+      - id: file-routes-per-class
+        summary: File routes a consumer can adopt class by class; stages 2 and 3.
+        starts_after: []
+      - id: mcp-surface
+        summary: The MCP surface; stage 3, writes, deletes and the audit.
+        starts_after: []
+  - id: consumer
+    title: The consumer's asks
+    group: consumer
+    epics:
+      - id: search-in-list-screens
+        summary: A list screen with a search box keeps its count and its sort.
+        starts_after: []
+      - id: delete-with-referenced
+        summary: A dependent goes with a root it references.
+        starts_after: []
+      - id: client-for-servers
+        summary: The typed client in servers and in consumer tests; after the generated contract fixes.
+        starts_after: []
+      - id: react-layer-follow-ups
+        summary: The React layer's follow-ups, so app pages stop working around it.
+        starts_after: [collaboration-for-clients]
+  - id: surfaces
+    title: Further surfaces and stores
+    group: backlog
+    epics:
+      - id: gated-sparql-graphql
+        summary: Gated SPARQL, and GraphQL on the same policy.
+        starts_after: [mcp-surface]
+      - id: fine-grained-access
+        group: pool
+        summary: Property-level access is delivered; stage 3, OpenFGA as a role source, is parked.
+        starts_after: []
+      - id: ldes-view
+        group: pool
+        summary: A Linked Data Event Stream view of a tenant's history.
+        starts_after: []
+      - id: second-store
+        group: pool
+        summary: A second store product behind the Store port; takes the streamed dump and restore (#1051).
+        starts_after: []

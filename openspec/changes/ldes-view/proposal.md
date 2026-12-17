@@ -9,6 +9,10 @@
 
 # EPIC: A Linked Data Event Stream view of a tenant's history
 
+> **Status 2026-12-18 (portfolio review):** unchanged: low priority, EPIC only, in the deferred
+> pool. Every change the position note below names is archived, so its modules go to the events
+> theme and its setting to the generated settings.
+
 > **Priority (2026-11-30): low**, set by the developer. Not planned until the developer raises it.
 >
 > Shaped 2026-11-17 by the leader from the manual-revision-notes initiative (improvement H-1,
