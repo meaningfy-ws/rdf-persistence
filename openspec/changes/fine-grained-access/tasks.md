@@ -276,9 +276,12 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 ## Open issues
 
 - [ ] **#752, a root class's writes limited to a role** (portfolio review, 2026-12-18): check it
-  against the slot rules of stages 1 and 2 (0.41.0). If a rule that names every slot of a class
-  states it, answer the issue with a how-to; if not, it is a class-level rule on the same policy
-  and is shaped with stage 3 or as a small change. Not checked by the review.
+  the slot rules of stages 1 and 2 answer it in part. `howto/access.adoc` § Protect a slot: a
+  protected required slot means "only a modifier can create the aggregate", so one `slots` entry
+  with `modifier_roles` limits who creates a class. They do not limit a change to the class's
+  other slots unless each is named, and they say nothing of delete. So a class-level rule on the
+  same policy is still missing: a small change of its own when the consumer asks again, not part
+  of stage 3 (read from the how-to, not tested).
 - [ ] **#742, a key conflict discloses a hidden holder** (portfolio review, 2026-12-18): a
   question for the owner. Either `rp-access` says a tenant-scoped unique key is an accepted
   disclosure, or the scenario changes. No code until the owner answers.

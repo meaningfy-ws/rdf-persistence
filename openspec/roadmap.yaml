@@ -17,6 +17,9 @@ groups:
   - id: fixes
     title: Fix sessions and chores, outside an EPIC
     kind: issues
+  - id: clean-code-next
+    title: Clean code next, then the performance assessment (shaped 2026-12-18)
+    kind: epics
   - id: to-shape
     title: EPIC candidates to shape (seeds)
     kind: issues
@@ -38,10 +41,7 @@ issues:
   - {id: docs-tooling-750, number: 750, group: fixes, title: "W11-2: make build-docs from a linked worktree"}
   - {id: docs-tooling-751, number: 751, group: fixes, title: "W11-2: export the testkit's token issuer"}
   - {id: agent-token-cost, number: 1073, group: fixes, title: "Rolling: lower the token cost of agent sessions"}
-  - {id: public-faces, group: to-shape, title: "Shape public-faces: one face for the library, one for the service kit (#860, #946, #782)"}
-  - {id: generator-layers, group: to-shape, title: "Shape generator-layers: four layers and module splits for the generator (#818, #629, #695, #698)"}
-  - {id: performance-assessment, group: to-shape, title: "Shape performance-assessment: measure under load, then fix (#1052, #971, #963, #252, #125)"}
-  - {id: review-floor-sweep-two, group: to-shape, title: "Shape review-floor-sweep-two: the review floors since 2026-12-02 (#1057, #949, #692, #969, #1050)"}
+  - {id: relay-terms-1050, number: 1050, group: fixes, title: "Fold the outbox's relay keyword sets into a term model, after split-the-themes task 3.3"}
   - {id: themes-follow-features, group: to-shape, title: "Shape themes-follow-features, after split-the-themes stages 4a and 4b"}
   - {id: refused-fields-1006, number: 1006, group: triggers, title: "Name each refused field in a 422 problem"}
   - {id: deferred-collaboration-950, number: 950, group: triggers, title: "Routes for the sweep and application data, if a story asks"}
@@ -96,6 +96,22 @@ initiatives:
       - id: react-layer-follow-ups
         summary: The React layer's follow-ups, so app pages stop working around it.
         starts_after: [collaboration-for-clients]
+  - id: clean-code-next
+    title: Clean code from the open issues, then performance
+    group: clean-code-next
+    epics:
+      - id: review-floor-sweep-two
+        summary: The review floors since 2026-12-02, 31 items that still hold (#1057, #949, #692, #969, #698).
+        starts_after: []
+      - id: generator-layers
+        summary: Four layers and eight module splits for the generator (#818, #629, #695, #698).
+        starts_after: []
+      - id: public-faces
+        summary: One face for the library, one for the service kit, and a shorter install_service (#860, #946, #782).
+        starts_after: [split-the-themes]
+      - id: performance-assessment
+        summary: A load profile on Fuseki and a ranked list, then at most three fixes (#1052, #971, #963, #252, #125).
+        starts_after: [split-the-themes]
   - id: surfaces
     title: Further surfaces and stores
     group: backlog

@@ -416,14 +416,18 @@ above.
 | defer | `fine-grained-access` stage 3 goes to the deferred pool | property-level access is delivered; no consumer asks for OpenFGA |
 | roadmap move | `gated-sparql-graphql` starts after `mcp-surface` stage 3, not beside it | finish one surface before the next; both use the same read calls and error vocabulary |
 | absorb | #863 and #1054 into `split-the-themes`; #1053 into `file-routes-per-class` (its task 3.4); #1051 into `second-store`; #752 and #742 into `fine-grained-access` | each reads that change's contract; a merge is a cut, so nothing else moved |
-| new EPIC candidate | `public-faces` (#860, #946, #782) | one face for the library, one for the service kit |
-| new EPIC candidate | `generator-layers` (#818, #629, #695, #698 item 1) | F3 of `module-size-and-layers`, never opened |
-| new EPIC candidate | `performance-assessment` (#1052, #971, #963, #252, #125) | the owner's second step of 2026-12-09 had no owner |
-| new EPIC candidate | `review-floor-sweep-two` (#1057, #949, #692, #969, #1050, #698 item 2) | the floors since `review-floor-sweep` |
+| new EPIC | `public-faces`, MEDIUM, 3 stages (#860, #946, #782) | one face for the library, one for the service kit; after `split-the-themes` |
+| new EPIC | `generator-layers`, LARGE, 4 stages (#818; parts of #629 and #695; #698 item 1) | F3 of `module-size-and-layers`, never opened; eight modules over the size guard today |
+| new EPIC | `performance-assessment`, MEDIUM, 2 stages (#1052, #971, #963, #252, #125) | the owner's second step of 2026-12-09 had no owner; after `split-the-themes` |
+| new EPIC | `review-floor-sweep-two`, MEDIUM, 3 stages (#1057, #949, #692, #969, #698 item 2) | the floors since `review-floor-sweep`; its triage found 31 of 49 items still true |
 
 No two open EPICs were merged: the review found no duplicate mechanism between them, only stale
-waits. A new candidate is a seed (`inputs/seed.md`), as `themes-follow-features` is; each is
-shaped in its own session (`epic-planning`).
+waits. The four new EPICs were shaped the same day, one planner each, with the owner away: every
+DEC is the planner's choice, listed with its options under each proposal's open questions for the
+owner's overrule at the PLAN's sign-off. None has a PLAN; each PLAN is derived in its own session
+(`epic-planning`). What their triage left out: #1050 waits for `split-the-themes` task 3.3 and is
+then a small refactor of its own; the rest of #629, #695, #946 and #949 stays in those issues,
+named under each proposal's No-gos. `themes-follow-features` stays a seed.
 
 **Issues outside an EPIC:**
 
