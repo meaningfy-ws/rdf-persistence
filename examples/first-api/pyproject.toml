@@ -9,7 +9,7 @@ dependencies = ["rdf-persistence", "uvicorn"]
 dev = ["rdf-persistence[generate]"]
 
 [tool.uv.sources]
-rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", tag = "v0.41.0" }  # x-release-please-version
+rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", tag = "v0.42.0" }  # x-release-please-version
 # end::project[]
 
 # tag::generate[]
