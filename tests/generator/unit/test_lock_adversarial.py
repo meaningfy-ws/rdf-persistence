@@ -21,7 +21,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     LockRule,
     SchemaLock,
 )
-from rdf_persistence_generation.lock import changes, described, draft
+from rdf_persistence_generation.lock.changes import changes, described
+from rdf_persistence_generation.lock.draft import draft
 
 from .golden import ROOT_SCHEMA, Breaker
 from .lock_helpers import (
