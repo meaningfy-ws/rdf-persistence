@@ -151,7 +151,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
-      "sha256": "b15c03a2766bafe936ac7f3cceca6cf1a134df266c847e4f926f01be35ced406"
+      "sha256": "c44eeb2abe98bfee490303cee00035195d7839adfb1551235cdbbedeeb382518"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
@@ -263,7 +263,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/unique_keys_validator.py.jinja",
-      "sha256": "c523508daf5685a375ee49beb05e57c26bb92a29825f9adf1e637d8df0cee260"
+      "sha256": "7aaa105aab27056082731a42e08d3488b77350ed6f2ae67bac5cc7e4d88178bd"
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/validator.py.jinja",
