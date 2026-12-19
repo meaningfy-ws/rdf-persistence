@@ -192,7 +192,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         ReferrerList,
     )
     from rdf_persistence.collaboration.services.schema_sessions import (
-        SessionInvariants,
         open_schema_session,
         schema_invariants,
     )
@@ -225,6 +224,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.persistence.services.listing import Listings
     from rdf_persistence.persistence.services.mapper import Mapper, generated_models, new_part
     from rdf_persistence.persistence.services.session import Session, open_session
+    from rdf_persistence.persistence.services.session_scope import SessionInvariants
     from rdf_persistence.persistence.services.store import Store
     from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
     from rdf_persistence.schema.services.schema import load_schema, service_view
@@ -235,6 +235,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.tenancy.services.sweep import sweep
     from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator, Tenancy
+    from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
     from rdf_persistence.tenancy.services.tenant_sweep import sweep_tenant
 
 __version__ = version("rdf-persistence")
@@ -344,9 +345,10 @@ _LAZY_MODULES = {
     "DeleteValidator": f"{_COLLABORATION}.aggregate_validators",
     "WriteTransformer": f"{_COLLABORATION}.aggregate_validators",
     **dict.fromkeys(
-        ("SessionInvariants", "open_schema_session", "schema_invariants"),
-        f"{_COLLABORATION}.schema_sessions",
+        ("open_schema_session", "schema_invariants"), f"{_COLLABORATION}.schema_sessions"
     ),
+    "SessionInvariants": f"{_PERSISTENCE}.session_scope",
+    "TenantSessionOptions": f"{_TENANCY}.tenant_sessions",
     "Workflows": f"{_COLLABORATION}.workflows",
     "state_iri": f"{_COLLABORATION}.workflows",
     "state_name": f"{_COLLABORATION}.workflows",
@@ -510,6 +512,7 @@ __all__ = [
     "TenantDump",
     "TenantGone",
     "TenantLabelled",
+    "TenantSessionOptions",
     "TenantState",
     "TenantSweepReport",
     "TenantSummary",

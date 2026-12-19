@@ -160,7 +160,7 @@ async def test_tc_5_3e_a_store_that_is_not_wired_is_refused_before_the_body_is_r
 async def test_tc_5_3f_a_tenant_being_deleted_is_not_dumped(scene: Scene) -> None:
     """The gate answers first: a tenant being deleted is not visible (404); ``dump_tenant``'s 409 is the race behind it."""
     scene.service.files.on("delete_bucket", StoreUnavailable("the object store is down"))
-    _, version = await scene.service.kit.tenancy.get(scene.tenant_iri)
+    _, version = await scene.service.kit.tenancy.records.get(scene.tenant_iri)
     with pytest.raises(StoreUnavailable):
         await scene.service.kit.tenancy.delete(scene.tenant_iri, version)
     assert_problem(await dump_of(scene), 404, "not-found")

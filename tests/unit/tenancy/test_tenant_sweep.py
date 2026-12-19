@@ -319,7 +319,7 @@ async def test_tc13_a_young_root_load_is_kept(world):
 )
 async def test_tc02_a_rename_keeps_the_roots_loaded_graph(world):
     kept, _ = await root_world(world)
-    _, record_version = await world.tenancy.get(world.tenant)
+    _, record_version = await world.tenancy.records.get(world.tenant)
     await world.tenancy.rename(world.tenant, "Ghent Central", record_version, CREATOR)
     assert await root_loads(world) == [kept], "the rename leaves the root load registered"
     assert await world.holds(kept), "the rename keeps the root load"
@@ -328,7 +328,7 @@ async def test_tc02_a_rename_keeps_the_roots_loaded_graph(world):
 @pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
 async def test_another_tenants_graphs_and_blobs_are_untouched(world):
     other = (await world.tenancy.create("Bruges", library_slots(), CREATOR)).id
-    access, _ = await world.tenancy.get(other)
+    access, _ = await world.tenancy.records.get(other)
     async with open_session(
         world.store,
         database=access.database_name,
@@ -547,7 +547,7 @@ async def test_a_tenant_that_is_not_there_is_not_found(world):
     "rp-tenancy", "Orphans inside a live tenant are removed", "a tenant being deleted is not swept"
 )
 async def test_a_tenant_being_deleted_is_refused_and_nothing_is_read(world):
-    _, version = await world.tenancy.get(world.tenant)
+    _, version = await world.tenancy.records.get(world.tenant)
     world.store.on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(world.tenant, version)

@@ -126,13 +126,13 @@ async def root_graph(store, tenant: str) -> Graph:
 async def test_an_active_tenant_is_left_unchanged(tenancy, store, files, kept):
     name = IRIS.resource_name(kept.id)
     await files.put(name, "scan.pdf", b"%PDF")
-    before = (await root_graph(store, kept.id), await tenancy.get(kept.id))
+    before = (await root_graph(store, kept.id), await tenancy.records.get(kept.id))
     await store.create_dataset(ORPHAN)
     await sweep(tenancy, store, files, SETTINGS)
-    assert await tenancy.tenants() == [kept], "the active tenant is still listed"
+    assert await tenancy.records.tenants() == [kept], "the active tenant is still listed"
     assert name in await store.list_datasets(), "the active tenant keeps its database"
     assert await files.list_buckets("lib-t-") == [name], "the active tenant keeps its bucket"
-    after = (await root_graph(store, kept.id), await tenancy.get(kept.id))
+    after = (await root_graph(store, kept.id), await tenancy.records.get(kept.id))
     assert len(before[0]) > 0, "the root object was there to compare"
     assert_isomorphic(after[0], before[0])
     assert after[1][1] == before[1][1], "the access record is at the same version"
@@ -208,12 +208,12 @@ async def test_a_name_without_the_tenant_prefix_is_never_touched(tenancy, store,
 @pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
 async def test_a_tenant_whose_deletion_stopped_is_finished(tenancy, store, files):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     store.on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await tenancy.delete(summary.id, version)
     await sweep(tenancy, store, files, SETTINGS)
-    assert await tenancy.tenants() == [], "record"
+    assert await tenancy.records.tenants() == [], "record"
     assert await store.list_datasets() == ["lib-system"], "database"
     assert await files.list_buckets("") == [], "bucket"
 
@@ -293,7 +293,7 @@ async def two():
 async def make_deleting(two, label: str, store: str) -> str:
     """A tenant on ``store`` whose deletion stopped at the drop; answers its database name."""
     summary = await two.tenancy.create(label, library_slots(), CREATOR, store=store)
-    _, version = await two.tenancy.get(summary.id)
+    _, version = await two.tenancy.records.get(summary.id)
     two.tenancy.stores()[store].on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await two.tenancy.delete(summary.id, version)
@@ -372,7 +372,9 @@ async def test_tc24_a_deletion_is_finished_on_the_store_of_the_tenant(two):
     before = list(await two.d.list_datasets())
     await sweep(two.tenancy, two.d, two.files, SETTINGS)
     assert deleting not in await two.a.list_datasets(), "dropped from A"
-    assert [t.id for t in await two.tenancy.tenants()] == [two.tenant.id], "its record is gone"
+    assert [t.id for t in await two.tenancy.records.tenants()] == [two.tenant.id], (
+        "its record is gone"
+    )
     assert await two.d.list_datasets() == before, "D is as it was"
     assert two.d.sent("drop_dataset") == [], "D was sent no drop"
 

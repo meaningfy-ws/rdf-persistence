@@ -173,7 +173,7 @@ class FileUpload:
         write: Callable[[], Awaitable[tuple[Stored, set[str]]]],
     ) -> Stored:
         """Put the bytes under ``key`` in the tenant's bucket, then ``write``; a failed write deletes them, a committed one the blobs it left."""
-        access, _ = await self._tenancy.get(tenant)
+        access, _ = await self._tenancy.records.get(tenant)
         bucket = access.database_name
         await self._files.put(bucket, key, content)
         try:
@@ -194,7 +194,7 @@ class FileUpload:
             NotFound: The aggregate has no graph, or its blob is missing ("the file's content is
                 missing", logged).
         """
-        access, _ = await self._tenancy.get(tenant)
+        access, _ = await self._tenancy.records.get(tenant)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             graph, _, version = await session.get_graph(iri)
         root = URIRef(iri)

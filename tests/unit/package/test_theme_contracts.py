@@ -631,6 +631,7 @@ TENANCY_PARTS = "tenancy-parts"
 TENANCY = "rdf_persistence.tenancy.services"
 TENANCY_ORDER = [
     f"{TENANCY}.tenancy",
+    f"{TENANCY}.tenancy_wiring",
     f"{TENANCY}.tenant_lifecycle | {TENANCY}.tenant_restore",
     f"{TENANCY}.tenant_resources",
     f"{TENANCY}.tenant_roots",

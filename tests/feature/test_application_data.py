@@ -149,7 +149,7 @@ def _an_aggregate(run: Run) -> None:
 )
 def _list_and_read(run: Run) -> None:
     async def ask_tenant() -> None:
-        record, _ = await run.kit.tenancy.get(run.tenant)
+        record, _ = await run.kit.tenancy.records.get(run.tenant)
         asked = await run.store.query(
             record.database_name, f"ASK {{ GRAPH <{graph_iri(run.template_iri)}> {{ ?s ?p ?o }} }}"
         )

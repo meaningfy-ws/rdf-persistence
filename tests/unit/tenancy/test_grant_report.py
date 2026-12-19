@@ -64,8 +64,8 @@ def _reported(caplog: pytest.LogCaptureFixture, message: str) -> list[logging.Lo
 @pytest.mark.spec("rp-access", "Start-up reports grants that name undefined roles", "a stale grant")
 async def test_a_role_the_definitions_lack_is_reported_with_its_tenant_and_pair(caplog):
     tenancy, tenant = await _tenancy_with_one_tenant()
-    _, version = await tenancy.get(tenant)
-    await tenancy.set_grants(
+    _, version = await tenancy.records.get(tenant)
+    await tenancy.records.set_grants(
         tenant,
         GrantSet(grants=[_role("librarian", ADA, tenant), _role("reader", BOB, tenant)]),
         version,
@@ -102,8 +102,8 @@ async def test_a_tenant_no_grant_administers_is_reported_and_one_that_is_adminis
 ):
     tenancy, tenant = await _tenancy_with_one_tenant()
     if grants is not None:
-        _, version = await tenancy.get(tenant)
-        await tenancy.set_grants(
+        _, version = await tenancy.records.get(tenant)
+        await tenancy.records.set_grants(
             tenant,
             GrantSet(grants=[_role(role, who, tenant) for role, who in grants]),
             version,
@@ -141,7 +141,7 @@ async def test_a_failed_read_is_logged_at_error_and_never_raised(caplog, error):
     async def fail() -> list:
         raise error
 
-    broken = SimpleNamespace(access_records=fail)
+    broken = SimpleNamespace(records=SimpleNamespace(access_records=fail))
 
     with caplog.at_level(logging.WARNING):
         await report_grants(broken, toy_rules())  # type: ignore[arg-type]

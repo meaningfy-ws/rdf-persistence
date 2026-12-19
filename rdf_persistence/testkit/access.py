@@ -27,7 +27,7 @@ async def prohibit(
         NotFound: The tenant has no access record.
         ValueError: ``target`` is neither the tenant nor one of its aggregates; nothing changed.
     """
-    record, version = await kit.tenancy.get(tenant)
+    record, version = await kit.tenancy.records.get(tenant)
     ban = Prohibition(assignee=principal, target=_scope(kit, tenant, target), action=action)
     held = [*(record.prohibitions or [])]
     if ban in held:

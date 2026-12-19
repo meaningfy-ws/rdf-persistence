@@ -179,10 +179,12 @@ async def test_tc234_a_guard_and_may_read_together_are_refused(world, opener):
 
 
 async def test_tc237_a_rename_through_a_refusing_guard_leaves_the_label(world):
-    record, version = await world.tenancy.get(world.tenant)
+    record, version = await world.tenancy.records.get(world.tenant)
     with pytest.raises(Forbidden):
         await world.tenancy.rename(world.tenant, "New", version, CREATOR, guard=world.guard)
-    assert (await world.tenancy.get(world.tenant))[0].label == record.label, "label unchanged"
+    assert (await world.tenancy.records.get(world.tenant))[0].label == record.label, (
+        "label unchanged"
+    )
 
 
 async def test_tc238_the_assignees_reader_reads_the_root_in_one_query(world):

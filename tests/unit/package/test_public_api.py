@@ -50,6 +50,7 @@ INDEXED_NAMES = [
     "SessionInvariants",
     "Listings",
     "Tenancy",
+    "TenantSessionOptions",
     "GrantValidator",
     "RootValidator",
     "sweep",
