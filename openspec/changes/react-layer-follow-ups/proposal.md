@@ -9,9 +9,8 @@
 > beside it are merged (#1065, #1066, #1074).
 
 > **Order 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the
-> EPIC starts after `client-for-servers`, which moves `rp_react/` (DEC-1), so it lands on the moved
-> templates and does not rebase. Only stage 2 waits for `collaboration-for-clients` stage 2; stage 1
-> does not. This revises the order of 2026-12-08 in DEC-1.
+> EPIC starts after `client-for-servers`, which moves the generated `rp_react/` copy (DEC-1). Only stage 2
+> waits, for `collaboration-for-clients` to be delivered; stage 1 does not. This revises the order of 2026-12-08 in DEC-1.
 
 > Shaped 2026-12-08 by the shaping lead from #1008, #1009, #1011, #1012, #1015, #1017, #1018 and
 > #1022 (`README.md` W10-5). Every DEC was the lead's choice, open to the owner's overrule; the
@@ -54,7 +53,7 @@ At v0.40.0 an app page that does anything the layer does not must work around it
   of them is edited to pass.
 - **Stage 2: the panels** (#1008, #1009, #1011). Comment metadata and the composer's audience;
   labels for references and referrers; a file download from the detail. Starts after
-  `collaboration-for-clients` stage 2 merges. It succeeds when each issue's "Done when" passes as a
+  `collaboration-for-clients` is delivered. It succeeds when each issue's "Done when" passes as a
   Vitest component test, including the fallbacks (no label, no author name, no `content` route).
 
 The whole change is the templates under `rp_react/`, their Vitest component tests, the generator

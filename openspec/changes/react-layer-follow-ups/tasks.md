@@ -1,7 +1,7 @@
 > Derives from: EPIC `react-layer-follow-ups` (proposal.md), DEC-1 to DEC-13; design D-1 to D-12.
 
 MEDIUM, two stages. Starts after `client-for-servers` (roadmap). Stage 2 starts after
-`collaboration-for-clients` stage 2 merges (owner decision, 2026-12-19, proposal).
+`collaboration-for-clients` is delivered (owner decision, 2026-12-19, `evidence/decisions-log.md`).
 
 **Every builder task.** Every task but the lead's edits a file of `T`
 (`rdf_persistence_generation/templates/typescript/rp_react/`), a generator input listed in
@@ -79,7 +79,7 @@ re-runs it at each stage start).
 
 ## 2. Stage 2: the panels (#1008, #1009, #1011)
 
-- [ ] 2.0 **Stage start (lead).** `collaboration-for-clients` stage 2 merged; branch
+- [ ] 2.0 **Stage start (lead).** `collaboration-for-clients` delivered; branch
   `feat/react-layer-follow-ups-2`; `make generate`; confirm in the toy's `rp_service.ts` that
   `ThreadPage` has `authors` (`PersonName`: `principal`, `display_name`), `audience_roles`,
   `caller_roles` (D-11, RISK-3); `make reindex-graph`; `impact` on `useSubList`, `ResourceDetail`.

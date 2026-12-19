@@ -105,7 +105,7 @@ initiatives:
         summary: The typed client in servers and in consumer tests; after the generated contract fixes.
         starts_after: []
       - id: react-layer-follow-ups
-        summary: The React layer's follow-ups, so app pages stop working around it; its stage 2 also waits for collaboration-for-clients stage 2.
+        summary: The React layer's follow-ups, so app pages stop working around it; its stage 2 also waits for collaboration-for-clients to be delivered.
         starts_after: [client-for-servers]
   - id: clean-code-next
     title: Clean code from the open issues, then performance
