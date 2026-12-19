@@ -202,16 +202,21 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4.
 
 ## 3. Stage 3: OpenFGA as a role source
 
+**Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): never
+started, so this change ends at stage 2. The tasks below are kept word for word, without their
+checkboxes, for the seed `openspec/changes/openfga-role-source/inputs/seed.md`, which also holds
+the requirement that left the delta.
+
 Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 
-- [ ] 3.1 Spike (lead or one builder, no production code): with `openfga/openfga` in a container,
+- 3.1 Spike (lead or one builder, no production code): with `openfga/openfga` in a container,
   check `openfga-sdk`'s async client for `BatchCheck`, `ListObjects`, `Read` (paged, whole store),
   `Write` and delete, `ListStores` by name, `CreateStore`, `DeleteStore`,
   `ReadAuthorizationModels`; the strongest read consistency option; the id form of
   [D-7](design.md#d-7) and the server's id length limit; the `ListObjects` maximum and deadline.
   Accept: findings and the pinned SDK and image versions recorded as a delivery decision in
   `design.md`; a mismatch with D-7 re-plans 3.2 to 3.5 before their briefs (RISK-8).
-- [ ] 3.2 The `RoleSource` port ([D-7](design.md#d-7), DEC-10). Layer: access services. Files: new
+- 3.2 The `RoleSource` port ([D-7](design.md#d-7), DEC-10). Layer: access services. Files: new
   `access/services/role_source.py` (`RoleSource`, `RecordRoleSource`); `core/domain/exceptions.py`
   (`AccessEngineUnavailable`); `api/entrypoints/problems.py` (503, no detail); the kit's access
   loading (B5's `Gate.tenant_access`) asks the source; `tenancy/services/tenancy.py`: `set_grants`
@@ -232,7 +237,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   | TC-3.2-8 | tenant deletion | `drop` called |
   | TC-3.2-9 | `AccessEngineUnavailable` through REST | 503, empty detail |
 
-- [ ] 3.3 The OpenFGA adapter and settings ([D-7](design.md#d-7), DEC-10, DEC-11), after 3.2.
+- 3.3 The OpenFGA adapter and settings ([D-7](design.md#d-7), DEC-10, DEC-11), after 3.2.
   Layer: adapter, technical model (generated). Files: new `access/adapters/openfga.py`
   (`OpenFgaRoleSource`: the model derived from the roles, the ids, the store per tenant, `grants`,
   `revoke_absent`, `rebuild` with its version re-check, `drop`); `rp_api_settings.yaml` and its
@@ -250,11 +255,11 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   | TC-3.3-5 | tenant IRI | store name `rp-<sha256 hex>` |
   | TC-3.3-6 | `ListObjects` answer of exactly the maximum (fake answer) | the grants returned, `rp.access.truncated` logged |
 
-- [ ] 3.4 `ServiceKit.resync_roles()` ([D-7](design.md#d-7)), after 3.5. Layer: entrypoints. Files:
+- 3.4 `ServiceKit.resync_roles()` ([D-7](design.md#d-7)), after 3.5. Layer: entrypoints. Files:
   `api/entrypoints/kit.py`; tests in its own file `tests/integration/access/test_openfga_resync.py`
   (new, the 3.5 fixture). Accept: after tuples are deleted by hand from a tenant's store, one call
   restores the matrix's answers.
-- [ ] 3.5 Parity and sync against a real OpenFGA ([D-7](design.md#d-7), spec "An alternative role
+- 3.5 Parity and sync against a real OpenFGA ([D-7](design.md#d-7), spec "An alternative role
   source agrees"), after 3.3. Layer: integration. Files: `testkit/containers/compose.yaml`
   (`openfga`, pinned image), `testkit/containers/fixtures.py` (`openfga` fixture, the `redis`
   pattern), `tests/integration/access/test_openfga_parity.py` (new). Accept: the 90 cells of the
@@ -263,15 +268,16 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
   count at the next decision; two concurrent `set_grants` end with the store equal to the last
   stored record; a new tenant's creator holds its role at once; a deleted tenant's store is gone;
   OpenFGA stopped → 503 on the next request; `make test-containers` green.
-- [ ] 3.6 Docs and close (lead): `user-manual/access.adoc` (the role source, one store per tenant,
+- 3.6 Docs and close (lead): `user-manual/access.adoc` (the role source, one store per tenant,
   settings, `resync_roles`, the limits of RISK-6), `architecture/access-control.adoc` (OpenFGA built: the
   role-source split); scenario-map rows; `make check-all` and `make test-containers`; review set; PR
   (`feat: let OpenFGA supply the caller's roles`).
 
 ## 4. After merge
 
-- [ ] 4.1 `openspec/changes/README.md`: row 14 updated (re-shaped, depends on B5 stage 2) at this
-  PR's merge by the coordinator; at the EPIC's end, archive through `spec-stewardship`.
+- [x] 4.1 `openspec/changes/README.md`: row 14 updated (re-shaped, depends on B5 stage 2) at this
+  PR's merge by the coordinator; at the EPIC's end, archive through `spec-stewardship`. Archived
+  2026-12-19 after the cut of stage 3.
 
 ## Open issues
 
@@ -318,7 +324,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.5. Wave E: 3.4. Wave F: 3.6.
 
 ## Roadmap
 
-[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.5 · [ ] 3.4 · [ ] 3.6 · [ ] 4.1
+[x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] 2.4 · stage 3 cut (2026-12-19) · [x] 4.1
 
 ## Verification
 

@@ -227,8 +227,8 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   engine, and must keep DEC-6 (no lag) or re-open it with the developer.
 - [ ] Vector search (DEC-1, F-P4-022): a further Catalogue operation with its own plan, when a
   story needs semantic search; needs an embedding model choice.
-- [ ] An MCP `search` tool on B8's read group (DEC-11): one tool calling `kit.search`, when the
-  developer wants assistants to search.
+- [x] An MCP `search` tool on B8's read group (DEC-11): recorded once, in `mcp-surface`'s
+  `tasks.md` § Open issues (economy pass, 2026-12-19); not built.
 - [ ] Search of owned parts' text (DEC-4): when a story needs words inside parts.
 - [ ] B6 (`split-the-api-kit`) moves search with lookup: if search merges first, B6's task 2.3
   (`kit_lookup.py`) takes `ServiceKit.search` and `searches`, and its stage 3 the search route

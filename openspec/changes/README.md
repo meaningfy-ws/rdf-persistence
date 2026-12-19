@@ -448,6 +448,28 @@ done, so nothing waits on them. The facts report also lists text inside designs 
 archived change as open (PF-3); the status lines answer those, and the design text is left as it
 was written.
 
+### The economy pass (2026-12-19)
+
+A second read of the same portfolio for cost, from each change's open tasks. The owner decided on
+2026-12-19: "apply the recommended cuts and order changes, where unsure do nothing". Where a row
+here differs from the tables above, this one holds.
+
+| Move | Change | Before | After | Where the cut part lives |
+|---|---|---|---|---|
+| cut | `generator-layers` | LARGE, 4 stages | MEDIUM, 2 stages: the splits of the eight oversized modules | the layers and the move of 36 modules stay on #818; the feature test split on #695; the `dump.py` item on #629 |
+| cut | `public-faces` | MEDIUM, 3 stages | SMALL, 2 stages: the two faces, the default for `rules` | the keyword bundles and the router items stay on #946 |
+| cut | `performance-assessment` | MEDIUM, 2 stages | SMALL, 1 stage: the assessment | each finding is an issue with its figure; a fix is a change of its own |
+| cut | `review-floor-sweep-two` | MEDIUM, 3 stages, 31 items | SMALL, 1 stage, 14 items: 6 tests, 8 small refactors (`inputs/cut-2026-12-19.md`) | #969 is a fix of its own, now; 16 items are fixed on touch and stay on their issues |
+| cut, archive | `fine-grained-access` | LARGE, stage 3 parked | archived with stages 1 and 2 | stage 3 is the seed `openfga-role-source`; #752 and #742 are roadmap rows |
+| order | `react-layer-follow-ups` | after `collaboration-for-clients` | after `client-for-servers`, which moves its templates; only its stage 2 waits for `collaboration-for-clients` stage 2 | – |
+| order | `performance-assessment` | after `split-the-themes` | starts after none: it changes no production code | – |
+| order | `search-in-list-screens`, `delete-with-referenced` | separate sessions | one session, back to back | – |
+
+Not applied, the owner's call: parking stage 2 (GraphQL) of `gated-sparql-graphql`; moving tasks
+4.5 (the keyed registry) and 5.5 (the provenance home) of `split-the-themes` out to issues; shipping
+#782 before `split-the-themes`. No two EPICs were merged. The todo "an MCP `search` tool" stood in
+two changes and now stands in `mcp-surface` only.
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0

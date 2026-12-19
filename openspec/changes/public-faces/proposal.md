@@ -10,9 +10,14 @@
 > owner may overrule it at the PLAN's sign-off (see Open questions). Not planned: the PLAN is
 > derived in its own session.
 
+> **Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the two
+> bundles for nine keywords of `install_service` and `ServiceKit` (DEC-4) and the router stage
+> (DEC-6) are out. The two faces (DEC-1, DEC-2, DEC-3) and the default for `rules` (DEC-5) stay,
+> as two stages. The cut items stay on #946, which this change does not close.
+
 **Golden-thread parent:** `rp-package-boundaries` ("Consumers use the public API only"),
-`rp-service-api` (`install_service`, the router's routes), `rp-access` (`creator_role` and the
-role definitions); toolkit critical review findings F-P0-004, F-P1A-007, F-P1B-003, F-P7-012;
+`rp-service-api` (`install_service`'s `rules`), `rp-access` (`creator_role` and the
+role definitions); toolkit critical review findings F-P0-004, F-P1A-007, F-P7-012;
 `split-the-api-kit` DEC-3, DEC-10, DEC-11 (archived); `generator-boundary` (archived, it decided
 what the schema configures).
 
@@ -20,15 +25,14 @@ what the schema configures).
 
 ## Appetite
 
-**MEDIUM** (3 stages). One capability, the public surface of the package, cut in two faces, plus
-the composition root that uses it: the faces and the lists that declare them (stage 1), the
-signature of `install_service` and `ServiceKit` with a default for `rules` (stage 2), the router's
-one mount site and its public helpers (stage 3). Neighbours are touched lightly: the testkit's
-two `api` imports, the guards of the public names, the tutorial and the how-tos that build a
-composition root. Not SMALL: two stages change a public signature and every composition root
-changes with them. Not LARGE: no boundary moves between themes, no module splits and nothing
-migrates but the callers of the moved names. The stages follow the wait of `split-the-themes` in
-whole (DEC-8).
+**SMALL** (2 stages). One capability, the public surface of the package, cut in two faces, plus
+a default for `rules`: the faces and the lists that declare them (stage 1), the optional `rules`
+of `install_service` (stage 2). Neighbours are touched lightly: the testkit's two `api` imports,
+the guards of the public names, the tutorial and the how-tos that build a composition root. It was
+MEDIUM with three stages; the owner cut the bundles (a signature change every composition root
+would follow) and the router stage, so no public signature changes and only the callers of the
+moved names migrate. Not LARGE: no boundary moves between themes and no module splits. The stages
+follow the wait of `split-the-themes` in whole (DEC-8).
 
 ## Why
 
@@ -42,15 +46,17 @@ whole (DEC-8).
 - **The root's three lists are kept by hand (#946, F-P7-012).** The `TYPE_CHECKING` block,
   `_LAZY_MODULES` and `__all__` say each name three times; the guards (`test_public_api.py`,
   `test_public_surface.py`) check them against one another after the fact.
-- **A composition root has 26 keywords (#946, F-P1B-003).** `install_service` takes 26 after
-  `app` (the issue says 23; later changes added more) and `ServiceKit` 20. Eleven of them are the
-  consumer's rules and declined routes. The files carry a `PLR0913` entry in `ruff.toml`.
+- **A composition root has 26 keywords (#946, F-P1B-003), not this EPIC's any more.**
+  `install_service` takes 26 after `app` (the issue says 23; later changes added more) and
+  `ServiceKit` 20. Eleven of them are the consumer's rules and declined routes. The files carry a
+  `PLR0913` entry in `ruff.toml`. The owner cut the bundles (DEC-4); the item stays on #946.
 - **A first project needs a roles concept it may not want (#782).** `rules` is required. The
   tutorial (`tutorials/first-api.adoc`, step 4) has the reader write an `rp_policy` annotation and
   regenerate before the first call, for one role.
-- **The router's interface is private names (#946).** Five route modules import `_last_segment`,
-  `_media_type_of`, `_version_reader` and `_operation_marker` from `router.py`. Thread routes and
-  assignee routes are mounted from two sites, each with its own `DocumentApi` of the same class.
+- **The router's interface is private names (#946), not this EPIC's any more.** Five route
+  modules import `_last_segment`, `_media_type_of`, `_version_reader` and `_operation_marker` from
+  `router.py`. Thread routes and assignee routes are mounted from two sites, each with its own
+  `DocumentApi` of the same class. The owner cut the router stage (DEC-6); the items stay on #946.
 
 Already done, so out of scope: the roles file is no longer written by hand (`generator-boundary`
 generates `library.roles.yaml` from the schema's `rp_policy`); "after B10 decides what is
@@ -59,7 +65,7 @@ the code's (`inputs/code-facts.md`).
 
 ## Solution outline
 
-The first consumer builds one composition root and changes it once, for stages 1 and 2 together
+The first consumer builds one composition root and changes it once, for the two stages together
 (one CHANGELOG migration note, one release; assumed, DEC-8).
 
 - **Stage 1: two faces** (#860, the lists of #946). The library's names stay at the top of
@@ -71,15 +77,11 @@ The first consumer builds one composition root and changes it once, for stages 1
   (DEC-3). A contract test holds both faces. It succeeds when `make check-architecture` and the
   public-name tests pass, no name of the service kit is importable from the root, and a grep of
   `testkit/` for `rdf_persistence.api` finds nothing; it fails if a guard is loosened to pass.
-- **Stage 2: the composition root** (#946 keywords, #782). `install_service` and `ServiceKit` take
-  two bundles in place of nine keywords (DEC-4), and `install_service` takes `rules` optionally
-  (DEC-5). It succeeds when a first project serves with no roles file and no `rules`, the tutorial
-  loses its role step, and every existing test of a hook passes through its bundle with the same
-  expected values.
-- **Stage 3: the router** (#946, the router items). One mount site for the member routes, one
-  `DocumentApi` per class; the helpers the route modules share become public names of their own
-  module (DEC-6). It succeeds when the routes and the OpenAPI document are byte-equal before and
-  after (the existing contract tests, unedited).
+- **Stage 2: the default for `rules`** (#782). `install_service` takes `rules` optionally
+  (DEC-5). It succeeds when a first project serves with no roles file and no `rules`, and the
+  tutorial loses its role step.
+
+Cut, not in the stages: the two bundles (DEC-4) and the router (DEC-6); see No-gos.
 
 ## Key decisions
 
@@ -101,18 +103,9 @@ The first consumer builds one composition root and changes it once, for stages 1
   assumed home); the testkit's `ServiceKit` type comes from the service face as a string
   annotation under `TYPE_CHECKING` only if `.importlinter` allows it, else it takes a Protocol of
   the two members it uses (the PLAN decides after reading the contract).
-- **DEC-4: two bundles for nine keywords.** `ConsumerRules` (`grant_validators`, `root_validators`,
-  `aggregate_validators`, `delete_validators`, `write_transformers`, `refusal_problems`) and
-  `Declined` (`moves`, `routes`, `file_classes`); frozen, defaults empty, names assumed (the PLAN
-  fixes them). Ports (`store`, `files`, `identity`, `verifier`, `bus`, `stores`, `event_bus`),
-  `workflows` and the values (`settings`, `toolkit`, `prefix`, `migrations`, `id_source`,
-  `publish_behaviour`) stay keywords. **BREAKING**, hard, no shim: the old keywords raise
-  `TypeError`, as `split-the-themes` DEC-12 does for `Tenancy` (`rp-package-boundaries` D-26
-  precedent). The CHANGELOG gives before and after. The count goes from 26 to 18 for
-  `install_service`; the `PLR0913` entry stays, as 18 is still above the limit, and its removal is
-  not this EPIC's aim.
-  - Rejected: bundling the ports as well (a bundle of unrelated things); a shim for one release
-    (see Open questions).
+- **DEC-4: two bundles for nine keywords.** **Cut 2026-12-19 (owner):** a breaking change that
+  leaves 18 keywords, still above the lint limit, with no new behaviour. The keywords of
+  `install_service` and `ServiceKit` stay as they are; the item stays on #946.
 - **DEC-5: `rules` defaults from `settings.creator_role` (#782).** `rules=None` builds an
   `AccessRules` of one `RoleDefinition` at tenant level for `settings.creator_role` holding every
   member of `Action` (five today; the issue says four, the code has `annotate` too), so the
@@ -123,18 +116,16 @@ The first consumer builds one composition root and changes it once, for stages 1
   `ServiceKit` stays explicit.
   - Rejected: keep it required and explain in the error (the first hour still carries the extra
     step); the default on `ServiceKit` too (nothing asks for it).
-- **DEC-6: the router's helpers are public in a module named for them.** The four private helpers
-  of `router.py` move to one module of `api/entrypoints` under public names; `openapi.py`'s
-  docstring names its two missing parts (`filter_openapi`, `route_doc_constants`). The thread
-  routes mount from `aggregate_routes` beside the assignee routes with the same `DocumentApi`;
-  `route_assembly.py` stops building the second. The `DocumentApi` members the route modules call
-  become public. No route, status or document changes.
-- **DEC-7: what #946 gives this EPIC, and what it keeps.** Taken: the keywords (DEC-4), the name
-  lists (DEC-2), the router's shared helpers and the one mount site (DEC-6). Not taken, named
-  under No-gos; #946 stays open for them, its taken boxes ticked when this EPIC archives.
+- **DEC-6: the router's helpers are public in a module named for them.** **Cut 2026-12-19
+  (owner):** an internal refactor whose routes and OpenAPI document are byte-equal before and
+  after. The one mount site, one `DocumentApi` per class and the public shared helpers stay on
+  #946.
+- **DEC-7: what #946 gives this EPIC, and what it keeps.** Taken: the name lists (DEC-2). Not
+  taken: the keywords (DEC-4), the router items (DEC-6) and the items named under No-gos; #946
+  stays open for them, its taken box ticked when this EPIC archives.
 - **DEC-8: waits and release.** Starts after `split-the-themes` in whole, because its task 2.5
   breaks `Tenancy`'s constructor and edits the root lists and the kit's construction, and its
-  stage 3 changes the module rows of the root names. Stages 1 and 2 ship in one release, with
+  stage 3 changes the module rows of the root names. Both stages ship in one release, with
   one migration note, so a composition root changes once. `mcp-surface` stage 3 and later
   changes that add a root name or an `install_service` keyword do not block it: the second to land
   rebases, and adds its name to the table (assumed; the PLAN checks what is in flight).
@@ -155,27 +146,28 @@ The first consumer builds one composition root and changes it once, for stages 1
   same files, which is why DEC-8 waits.
 - **A default that grants too much.** The default names the creator role only. The warning line
   and the docs say it is for a first project.
-- **The bundle's reach.** Two bundles of values and rules, not a configuration object that grows;
-  a new keyword needs its own reason.
 
 ## No-gos
 
-- No new name beyond the two bundles and the default's helper; no rename of a name that stays.
+- No new name beyond the default's helper; no rename of a name that stays.
 - No deprecation alias at the old root for a moved name (DEC-1, `rp-package-boundaries` D-26).
-- No change to a route, a status, a problem or the OpenAPI document (stage 3 is a move).
+- No change to a route, a status, a problem or the OpenAPI document.
+- Cut 2026-12-19 by the owner, left open on #946: the two bundles for nine keywords of
+  `install_service` and `ServiceKit` (DEC-4), and the router (DEC-6: one mount site, one
+  `DocumentApi` per class, the shared helpers made public).
 - Not taken from #946, left open there: the entrypoints' deep imports (route the existing
   handlers through `api/services`, F-P1B-008); the parts of `Documents` talking through public
   names and the parameter objects for `Documents.parse` and `BodyParser.parse`; `component_roots`
   per mounted family. Each is its own piece of work; this EPIC is the composition root and the
   faces.
-- No grouping of ports or of `workflows`, and no `rules` default on `ServiceKit`.
+- No grouping of keywords, of ports or of `workflows`, and no `rules` default on `ServiceKit`.
 - No removal of the `PLR0913` entries; no new size guard on the faces.
 - No consumer term in package code, tests or pages.
 
 ## Open questions (for the owner)
 
 The owner is away and delegated these; each took the recommended option. Overrule at the PLAN's
-sign-off.
+sign-off. Q-3 and Q-6 of the first shaping are settled by the cut and kept as headings only.
 
 - **Q-1 (DEC-1): where the service kit's face lives.** (a) `rdf_persistence.api`, the theme
   package, **recommended**: it exists, passes the architecture contract, and the rule is by
@@ -186,10 +178,8 @@ sign-off.
   D-26 and `split-the-themes` DEC-12 chose, and the first consumer changes one import line per
   name. (b) aliases that warn for one release: kinder, but a second list to keep and delete, and
   the root stays mixed for that release.
-- **Q-3 (DEC-4): how the hooks are grouped.** (a) two bundles, rules and declined routes,
-  **recommended**: each is one concept. (b) one bundle of the eleven: shorter, but mixes a mapping
-  of callables with a list of route names. (c) leave the keywords and only document them: no
-  breaking change, and the 26 stay.
+- **Q-3 (DEC-4): how the hooks are grouped.** Settled 2026-12-19 by the owner's cut: the keywords
+  stay, no bundle.
 - **Q-4 (DEC-5, the seed's question): #782's default.** (a) the default from `creator_role`, with
   a start-up warning, **recommended**: it removes a step from the first hour and grants nothing
   the creator did not already get by the setting. (b) keep `rules` required and say why in the
@@ -198,9 +188,8 @@ sign-off.
   rule is that EPICs wait on EPICs, and both edit the root lists and the kit. (b) after its stage 3
   only: earlier, but the PLAN could not say so (no task names another EPIC's stage), so the
   roadmap needs a split of that change first.
-- **Q-6 (DEC-7): the share of #946.** (a) the keywords, the lists and the router items,
-  **recommended**: they share one signature change and one set of files. (b) all eight boxes:
-  larger than MEDIUM and mixes the `Documents` parts, which nothing here needs.
+- **Q-6 (DEC-7): the share of #946.** Settled 2026-12-19 by the owner's cut: the name lists only;
+  the keywords and the router items stay on #946.
 
 ## What Changes
 
@@ -209,14 +198,14 @@ sign-off.
   `limited_body`, `expected_version`, `matched_version`, `settings_from_env`, `remove_with_files`,
   the API's generated models and `SseSettings`, `ToolkitSettings`. The testkit imports no `api`
   module (DEC-3).
-- **BREAKING** `install_service` and `ServiceKit` take `ConsumerRules` and `Declined` in place of
-  nine keywords (DEC-4).
 - `install_service`'s `rules` is optional: the creator role holds every action on its tenant
-  (DEC-5).
-- The router's shared helpers are public, and the member routes mount from one site (DEC-6).
+  (DEC-5). Not breaking: a caller that passes `rules` is unchanged.
 - The lists of names derive from one table per face; the public-name guards, the lazy-import test
   and a face contract test follow (DEC-2).
-- `CHANGELOG.md`: before and after for each moved name and each moved keyword.
+- `CHANGELOG.md`: before and after for each moved name.
+
+Still BREAKING after the cut: only the first item, the move of the service kit's names off the
+root, hard and with no alias (Q-2). The keywords and the router do not change.
 
 ## Capabilities
 
@@ -228,20 +217,17 @@ sign-off.
 
 - `rp-package-boundaries`: MODIFIED "Consumers use the public API only"; ADDED "The service kit
   has its own face".
-- `rp-service-api`: ADDED "A consumer's rules and declined routes are two bundles"; ADDED "The
-  access rules default from the creator role". The PLAN also rewrites each requirement of this
-  capability that names a moved keyword (`aggregate_validators`, `delete_validators`,
-  `write_transformers`, `refusal_problems`, `declined_moves`, `declined_routes`,
-  `declined_file_classes`, grant and root validators) in its own delta.
+- `rp-service-api`: ADDED "The access rules default from the creator role". No requirement that
+  names a keyword changes.
 
 ## Impact
 
 `rdf_persistence/__init__.py`, `rdf_persistence/api/__init__.py`,
-`rdf_persistence/api/entrypoints/{service,kit,kit_wiring,kit_arguments,kit_files,router,
-aggregate_routes,route_assembly,thread_routes,document_api,file_routes,tenant_routes,
-tenant_dump_routes,transaction_routes,openapi}.py`, `testkit/{streams,access}.py`, the module
+`rdf_persistence/api/entrypoints/service.py` (the `rules` default),
+`testkit/{streams,access}.py`, the module
 that takes `LIFESPAN_STARTED`, `tests/unit/package/`, `tests/fixtures/public-surface.json`,
-`.importlinter`, `ruff.toml` (only if a file leaves the debt list), `examples/first-api/`,
+`.importlinter`, `examples/first-api/`,
 `tutorials/first-api.adoc`, the how-tos that build a composition root (`howto/serve.adoc`,
 `howto/test.adoc`, `howto/tenants.adoc`), `reference/python-api.adoc`, `CHANGELOG.md`. The first
-consumer: one composition root changes, an import line per moved name and the nine keywords.
+consumer: one composition root changes, an import line per moved name. Not touched: the router
+modules, the kit's keyword files and `ruff.toml` (cut with DEC-4 and DEC-6).
