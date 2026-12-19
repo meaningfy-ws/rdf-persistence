@@ -2,7 +2,7 @@
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
 :page-aliases: user-manual/store-and-read.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-19
 
 _How do I store and read an aggregate?_
 
@@ -709,6 +709,38 @@ await import_books(kit, mapper, tenant, principal, rows)   # skips what is store
 ----
 
 [#dependent-parts]
+[#file-content]
+== Read a stored file in a rule
+
+An aggregate validator, a delete validator or a write transformer (xref:howto/access.adoc[Access]) gets
+a reader. `await reader.file_content(iri)` answers with the bytes of the file the aggregate at `iri`
+keeps, so a rule can check a write against a stored file, for example that a CSV's header names the
+column a book refers to:
+
+[source,python]
+----
+from rdf_persistence import AggregateReader, InvalidBody, Principal
+
+async def scan_names_isbn(
+    old: Book | None, new: Book, who: Principal, reader: AggregateReader
+) -> None:
+    for iri in await reader.find(Scan, scan_of=new.id):
+        content = await reader.file_content(iri)
+        if content is not None and b"isbn" not in content.split(b"\n", 1)[0]:
+            raise InvalidBody("the scan of this book has no isbn column")
+----
+
+* It answers `None` when there is no aggregate at `iri` that the writer may read, when this
+  transaction removed it, or when it keeps no file (a book, for one).
+* A file whose stored `byte_size` is over the limit of its class raises `PayloadTooLarge` naming the
+  IRI, and its bytes are not read. A blob the file store lacks raises `NotFound`.
+* The file's aggregate is relied on as any aggregate a rule reads is: if another writer changes it
+  before the commit, the commit answers `409`.
+* A reader built without a file store raises `RuntimeError` on `file_content`. The one the toolkit
+  gives a rule has one.
+* To test a rule, seed the bytes: `FakeAggregateReader(..., files={iri: b"..."})`
+  (xref:howto/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`]).
+
 == Store a part apart from its whole
 
 _An audit has results, and each result has findings. Each is stored in its own graph. How do I write

@@ -266,7 +266,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.6g | `FakeAggregateReader` through `reader_conformance` | passes the new cases |
 
   Spec: `rp-file-store` "An aggregate validator reads a stored file".
-- [ ] 2.7 Docs, after 2.2 to 2.6. Files: `howto/serve-collaboration-routes.adoc` § Files
+- [x] 2.7 Docs, after 2.2 to 2.6. Files: `howto/serve-collaboration-routes.adoc` § Files
   (validators, extension, graph load, `after_commit`, at most once); `howto/event-driven.adoc` (the
   relay as the path for durable work after a file commit); `howto/files.adoc`;
   `howto/store-and-read.adoc` (the reader's `file_content`); the tag rows. Accept:
