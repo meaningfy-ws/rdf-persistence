@@ -7,7 +7,7 @@ import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation import steps
-from rdf_persistence_generation.checks.boundary import (
+from rdf_persistence_generation.checks.boundary.folders import (
     derived_kind,
     kind_folder_problems,
     mixed_kind_problems,

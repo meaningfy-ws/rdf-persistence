@@ -709,3 +709,14 @@ layers =
     keys | marks
     annotations
 exhaustive = true
+
+[importlinter:contract:generator-boundary-order]
+name = the parts of checks/boundary keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.checks.boundary
+layers =
+    check
+    references | holding | folders
+    kinds
+exhaustive = true
