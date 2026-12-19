@@ -63,6 +63,12 @@ initiatives:
       - id: split-the-themes
         summary: Split the twenty-two big modules into themes; next the breaking Tenancy bundle, then stage 3.
         starts_after: []
+      - id: generator-layers
+        summary: The generator's eight oversized modules split, in two stages; the layers stay on #818 (#695, #698).
+        starts_after: []
+      - id: review-floor-sweep-two
+        summary: The review floors since 2026-12-02, cut to 6 tests and 8 small refactors in one PR (#1057, #949, #692, #698).
+        starts_after: []
       - id: model-extension
         summary: A declared extension of a toolkit class, and W3C vocabularies; stage 3 waits for split-the-themes stage 3.
         starts_after: []
@@ -105,12 +111,6 @@ initiatives:
     title: Clean code from the open issues, then performance
     group: clean-code-next
     epics:
-      - id: review-floor-sweep-two
-        summary: The review floors since 2026-12-02, cut to 6 tests and 8 small refactors in one PR (#1057, #949, #692, #698).
-        starts_after: []
-      - id: generator-layers
-        summary: The generator's eight oversized modules split, in two stages; the layers stay on #818 (#695, #698).
-        starts_after: []
       - id: public-faces
         summary: One face for the library, one for the service kit, and a default for rules (#860, #782); the rest of #946 stays there.
         starts_after: [split-the-themes]

@@ -464,6 +464,7 @@ here differs from the tables above, this one holds.
 | order | `react-layer-follow-ups` | after `collaboration-for-clients` | after `client-for-servers`, which moves its templates; only its stage 2 waits for `collaboration-for-clients` stage 2 | – |
 | order | `performance-assessment` | after `split-the-themes` | starts after none: it changes no production code | – |
 | order | `search-in-list-screens`, `delete-with-referenced` | separate sessions | one session, back to back | – |
+| order | `generator-layers`, `review-floor-sweep-two` | fifth group, clean code next | first group, beside `split-the-themes` (owner, 2026-12-19: "move generator-layers and review-floor-sweep-two up beside split-the-themes") | – |
 
 Not applied, the owner's call: parking stage 2 (GraphQL) of `gated-sparql-graphql`; moving tasks
 4.5 (the keyed registry) and 5.5 (the provenance home) of `split-the-themes` out to issues; shipping
