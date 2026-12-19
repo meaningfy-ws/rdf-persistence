@@ -850,6 +850,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_union_member_of_another_modu
 tests/generator/unit/test_ext_typescript.py::test_a_write_form_asks_only_what_the_client_sends,scenario,rp-generation,A class names the slots its writes derive,a part's identifier,high,marker
 tests/generator/unit/test_ext_typescript.py::test_a_write_form_nested_across_modules_is_imported,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_write_interface_leaves_out_the_toolkit_filled_slots,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_typescript.py::test_an_any_of_class_is_a_union_that_does_not_bar_the_other_slot,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_enum_is_a_union_of_its_values,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_exactly_one_of_class_is_a_union_of_its_branches,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_inlined_class_range_names_its_interface,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
