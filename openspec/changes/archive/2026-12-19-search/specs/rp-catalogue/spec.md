@@ -23,24 +23,26 @@ same items, order, totals, filters, refusals and access.
 
 ### Requirement: Search finds aggregates by the words in their text
 
-The Catalogue SHALL find, for a text split on white space into at most 8 distinct words (compared
-ignoring case), the aggregates of the served types (or of the types asked, each with its family)
-whose search slots (capability `rp-metamodel`) hold every word: each word SHALL be contained,
-ignoring case, in some value of some search slot of the aggregate's root, not necessarily the same
-value for every word. When a language tag is given, only values tagged with that language or a
-sub-tag of it, and untagged values, SHALL be read; without it, values in every language SHALL be
-read. It SHALL answer per aggregate its `iri`, `type`, `rp_path`, `id` and `label`, as the lookup
-does, ordered first the aggregates whose label slots hold every word, then the others, each group
-by the item's lowest label value ignoring case and then by IRI. It SHALL answer at most `limit`
-items (1 to 200, 20 when not given) after `offset` (0 or more, `offset + limit` at most 1,000), and
-`next_offset` when a further match follows. A search SHALL see every commit that returned before
-it started, and SHALL read one tenant only.
+The Catalogue SHALL find, for a text of at most 8 distinct words split on white space, the
+aggregates of the served types (or of the types asked, each with its family) whose search slots
+(capability `rp-metamodel`) hold every word: each word contained, ignoring case, in some value of
+some search slot of the root, not necessarily the same value for every word. It SHALL answer per
+aggregate its `iri`, `type`, `rp_path`, `id` and `label`, as the lookup does, and read one tenant
+only.
 
 #### Scenario: every word is required
 - **GIVEN** a book labelled "Dune" whose description, a search slot, is "The desert planet", and a
   book labelled "Desert"
 - **WHEN** a reader searches "dune desert"
 - **THEN** only "Dune" is answered
+
+### Requirement: Search reads by language, orders and pages
+
+A search given a language tag SHALL read only values tagged with it or a sub-tag, and untagged
+values; without one, every language. It SHALL order first the aggregates whose label slots hold
+every word, then the others, each group by the item's lowest label value ignoring case, then by
+IRI. It SHALL answer at most `limit` items (1 to 200, 20 by default) after `offset` (`offset +
+limit` at most 1,000), with `next_offset` when a further match follows.
 
 #### Scenario: labels holding every word come first
 - **GIVEN** a book labelled "Desert Planet", and a book labelled "Dune" whose description is "The
@@ -58,6 +60,10 @@ it started, and SHALL read one tenant only.
 - **WHEN** a reader searches "desert" with `limit=2` at offsets 0, 2 and 4
 - **THEN** the pages hold two, two and one books, in one order, the first two with `next_offset`
   2 and 4 and the last without it
+
+### Requirement: Search sees every commit that returned
+
+A search SHALL see every commit that returned before it started.
 
 #### Scenario: a search right after a write
 - **GIVEN** a book whose description is replaced by "The desert planet", the commit returned

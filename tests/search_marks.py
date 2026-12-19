@@ -9,9 +9,10 @@ from rdf_persistence.testkit import search_conformance as c
 
 REQUIREMENT = "Search finds aggregates by the words in their text"
 EVERY_WORD = pytest.mark.spec("rp-catalogue", REQUIREMENT, "every word is required")
-LABELS_FIRST = pytest.mark.spec("rp-catalogue", REQUIREMENT, "labels holding every word come first")
-LANGUAGE = pytest.mark.spec("rp-catalogue", REQUIREMENT, "a language narrows the values read")
-PAGED = pytest.mark.spec("rp-catalogue", REQUIREMENT, "paged within the window")
+ORDERED = "Search reads by language, orders and pages"
+LABELS_FIRST = pytest.mark.spec("rp-catalogue", ORDERED, "labels holding every word come first")
+LANGUAGE = pytest.mark.spec("rp-catalogue", ORDERED, "a language narrows the values read")
+PAGED = pytest.mark.spec("rp-catalogue", ORDERED, "paged within the window")
 HIDDEN = pytest.mark.spec(
     "rp-catalogue", "Search leaves out what the caller may not read", "a hidden book in the search"
 )

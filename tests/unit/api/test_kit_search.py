@@ -46,7 +46,7 @@ async def test_the_kit_answers_the_items_the_route_answers_and_the_next_offset_w
     assert first.next_offset == 1, "the guide follows"
 
 
-@pytest.mark.spec("rp-service-api", "The router serves a search across types", "a window too deep")
+@pytest.mark.spec("rp-service-api", "The search route refuses a bad query", "a window too deep")
 async def test_the_kit_refuses_a_bad_window_and_takes_no_positional_integers(scene) -> None:
     with pytest.raises(BadQuery):
         await searched(scene, "desert", offset=990, limit=20)

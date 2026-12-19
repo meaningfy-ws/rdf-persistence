@@ -66,7 +66,7 @@ SEARCH_ADDS = pytest.mark.spec(
     "a mark adds a search slot to the lookup slots",
 )
 SEARCH_REFUSED = pytest.mark.spec(
-    "rp-metamodel", "A class marks its search slots", "a date marked as a search slot"
+    "rp-metamodel", "Generation refuses a misplaced search mark", "a date marked as a search slot"
 )
 
 

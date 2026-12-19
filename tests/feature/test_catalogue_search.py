@@ -28,19 +28,22 @@ from tests.unit.api.listing_shelf import Shelf
 
 ROUTE = "The router serves a search across types"
 FINDS = "Search finds aggregates by the words in their text"
+FRESH = "Search sees every commit that returned"
+REFUSES = "The search route refuses a bad query"
+JSON_ONLY = "The search route answers JSON, and only to a caller with a grant"
 HIDES = "Search leaves out what the caller may not read"
 SPEC_SCENARIOS = {
     "A search answers the book and then the pamphlet with their wire keys": pytest.mark.spec(
         "rp-service-api", ROUTE, "a search across books and pamphlets"
     ),
     "A page that reaches past the first 1,000 matches is refused": pytest.mark.spec(
-        "rp-service-api", ROUTE, "a window too deep"
+        "rp-service-api", REFUSES, "a window too deep"
     ),
     "A language that is no tag is refused": pytest.mark.spec(
-        "rp-service-api", ROUTE, "not a language tag"
+        "rp-service-api", REFUSES, "not a language tag"
     ),
     "A request outside the route's rules is refused": pytest.mark.spec("rp-service-api", ROUTE),
-    "A search is JSON only": pytest.mark.spec("rp-service-api", ROUTE, "JSON only"),
+    "A search is JSON only": pytest.mark.spec("rp-service-api", JSON_ONLY, "JSON only"),
     "A tenant whose database is gone or a store that is down is answered as a listing is": (
         pytest.mark.spec("rp-service-api", ROUTE)
     ),
@@ -53,7 +56,7 @@ SPEC_SCENARIOS = {
         "rp-catalogue", HIDES, "another tenant's book"
     ),
     "A description replaced is found at once": pytest.mark.spec(
-        "rp-catalogue", FINDS, "a search right after a write"
+        "rp-catalogue", FRESH, "a search right after a write"
     ),
 }
 
