@@ -20,8 +20,9 @@ refresh, when the page runs it, is unchanged and still refetches on the write's 
 ### Requirement: Live refresh recovers from a lost stream
 
 The live stream SHALL reconnect with a growing delay up to a ceiling while the page is open, end on
-a 401, and refresh the reads once after a reconnect that followed a failure; a clean end of stream
-SHALL reconnect at once with `Last-Event-ID` and no refresh (DEC-4).
+a 401, and refresh the reads once after a reconnect that followed a failure; a clean end of a stream
+that delivered at least one chunk SHALL reconnect at once with `Last-Event-ID` and no refresh, and a
+clean end that delivered nothing SHALL count as a failure (DEC-4, DEC-12).
 
 #### Scenario: the service comes back
 - **GIVEN** the stream failed three times in a row

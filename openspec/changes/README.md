@@ -471,6 +471,23 @@ Not applied, the owner's call: parking stage 2 (GraphQL) of `gated-sparql-graphq
 #782 before `split-the-themes`. No two EPICs were merged. The todo "an MCP `search` tool" stood in
 two changes and now stands in `mcp-surface` only.
 
+### PLANs derived (2026-12-19)
+
+Owner's words: "derive the PLANs for generator-layers and review-floor-sweep-two … is there any
+other epic that has not plan, if so do it now". Five EPICs gained `design.md`, `tasks.md` and
+`evidence/clarity-gate.md`, each planned by its own planner and read by a fresh gate reader:
+
+| EPIC | Gate | Left for the owner |
+|---|---|---|
+| `generator-layers` | 8.6, then 9.0 (lead, gaps only) | DEC-13 to DEC-17; Q-2; the spec scenario with no test |
+| `review-floor-sweep-two` | 8.9, accepted | S11 here or in `split-the-themes`; two test rows beyond the six |
+| `public-faces` | 8.5, then 9.0 (lead, gaps only) | appetite (the reader says MEDIUM); DEC-9, a break for consumers |
+| `performance-assessment` | 8.9, accepted | DEC-11 to DEC-14; the Fuseki heap (Q-7) |
+| `react-layer-follow-ups` | 8.7, then 9.0 (lead, gaps only) | DEC-10 to DEC-13; stage 2 waits on a stage |
+
+In all five the invariants are the planner's proposals and await the owner's confirmation.
+`ldes-view` and `second-store` stay without a PLAN (low priority, owner, 2026-11-30).
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0

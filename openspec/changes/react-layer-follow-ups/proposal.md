@@ -4,7 +4,7 @@
 
 # EPIC: The React layer's follow-ups, so app pages stop working around it
 
-> **Status 2026-12-18 (portfolio review):** EPIC only, no PLAN yet. It still waits for
+> **Status 2026-12-18 (portfolio review):** EPIC only then; the PLAN was derived on 2026-12-19. It still waits for
 > `collaboration-for-clients` stage 2 (#1008 needs the thread's authors and roles). The fix sessions
 > beside it are merged (#1065, #1066, #1074).
 
@@ -120,6 +120,24 @@ tests that pin the templates, and `reference/react-layer.adoc` and `howto/react-
   `comment_audience`, picked among `audience_roles ∩ caller_roles`, and `comment_references`.
   #1008 is the issue that change's task 2.4 asks to open: no duplicate is filed.
 
+Planner's choices of 2026-12-19, each open to the owner's overrule:
+
+- **DEC-10: which existing tests change.** Two `live.test.ts` cases assert what DEC-4 replaces
+  ("retries once after 2 seconds …, then goes offline" and "goes offline after a second failure
+  …"); they are rewritten to DEC-4. Every other test of `form`, `detail`, `panels` and `live` stays
+  unchanged, and the stage-1 success line reads so. Because: DEC-4 and "unchanged" cannot both hold
+  for those two.
+- **DEC-11: a move with a comment also refreshes the member's thread.** Because: the transition
+  posts that comment to the thread, and the history reads its text from there; DEC-3's move row
+  alone would leave it unread. So: a move sent without a comment refreshes as DEC-3 says.
+- **DEC-12: a clean end that delivered nothing is a failure.** Because: a service or proxy that
+  closes every stream at once would otherwise be reconnected in a tight loop. So: only a clean end
+  after at least one received chunk (an event or the keep-alive comment, every 15 s by default)
+  reconnects at once.
+- **DEC-13: the composer's references are typed, one IRI per line,** and a comment shows its
+  references by id and its audience by role name. Because: a comment may point to any aggregate,
+  and the layer's pickers need one target class. Not: a picker per registered class (a larger UI).
+
 ## Rabbit-holes
 
 - **Reference labels cost one read per target (DEC-7).** Bound it: only in the detail, never in
@@ -182,7 +200,7 @@ confirmed with them.
   `live.ts`; a shared `Refusal`; `stateName` shared; `referrers` and `content` in
   `ResourceRoutes`; the delete dialog's labels; the reference label; the Download button; the
   Discussion panel's metadata and composer.
-- Tests: Vitest component tests per issue; the generator tests that pin the templates.
+- Tests: Vitest component tests per issue.
 - Docs: `reference/react-layer.adoc`, `howto/react-layer.adoc`, CHANGELOG. The fixture app's pages.
 
 ## Capabilities

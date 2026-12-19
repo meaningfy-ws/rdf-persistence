@@ -7,8 +7,8 @@
 > Shaped 2026-12-18 by the shaping lead from the seed (the owner's order of 2026-12-09: "clean,
 > maintainable code first, then a performance assessment, then optimisations") and issues #1052,
 > #971, #963, #252 and #125. The owner is away and delegated the decisions: every DEC is the lead's
-> choice, open to the owner's overrule at the PLAN's sign-off (see Open questions). Not planned: the
-> PLAN is derived in its own session.
+> choice, open to the owner's overrule at the PLAN's sign-off (see Open questions). The PLAN was
+> derived on 2026-12-19.
 
 > **Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): stage 2,
 > the fixes the owner picks, is cut, because nobody can size a fix before its figure exists. What
@@ -61,7 +61,7 @@ measurement that settles it.
   Keep the figures and the method in `evidence/profile.md` of this change. End with one ranked list
   of findings (DEC-4), each a row: the suspect, the size where it hurts, the figure, how it grows,
   the likely cause. The change changes no production code. Its tests are the perf-lane runs it
-  adds, kept only where a budget is worth guarding.
+  adds, kept without a new budget (DEC-13).
 - **After the list.** Every finding becomes or stays a GitHub issue carrying its figure (DEC-5).
   The owner picks; each picked fix is a small change or an EPIC of its own, outside this change.
 
@@ -121,6 +121,25 @@ All are the shaping lead's choice on the owner's delegation, 2026-12-18; each is
   notes, the figures and the ranked list; the perf lane holds only budgets worth guarding after a
   fix. The seed and the code facts stay in `inputs/`. Reason: the findings feed an owner decision
   and the archive keeps them (as `measurements.md` was kept by `robustness-at-run-time`).
+
+DEC-11 to DEC-14 are the planner's choice, 2026-12-19, open to the owner's overrule.
+
+- **DEC-11: the sizes the issues do not name.** #252 and #125 name none, so the profile reuses
+  the ladders it has: 1,000, 10,000 and 100,000 books for the delete and for the referrers of one
+  aggregate (#963's); 10, 100 and 499 members for the refused cascade (499: the most a cascade
+  holds under the default `max_roots` of 500, the collection being the 500th); 10, 100 and 1,000
+  for the pending backlog, the resumed activities and the open streams (#1052's). Reason: no size
+  is guessed.
+- **DEC-12: what "idle" means (DEC-3).** A run counts when no other test run, build or container
+  stack of any session runs on the machine from its start to its end, checked before and after.
+  The load average and the core count are recorded beside its figures, never compared with a
+  threshold. Reason: the proposal gives no load figure, and a threshold would have no source.
+- **DEC-13: the profile's runs stay in the perf lane, without a new budget.** Each run prints its
+  figures and asserts only that its operation answered right. Reason: a fix picked later needs the
+  same run to show its figure moved; its budget is set by that fix, once a figure exists.
+- **DEC-14: #971's budget is measured here, not re-baselined.** The idle runs and, if still over,
+  the bisect go to #971; the owner then decides on #971 between a fix and a re-baseline. Reason:
+  that choice is a fix decision, which DEC-5 keeps outside this change; no budget moves here.
 
 ## Rabbit-holes
 
@@ -182,9 +201,8 @@ The owner may overrule any of these at the PLAN's sign-off. Each took the recomm
 ## What Changes
 
 - `evidence/profile.md` in this change: method, machine notes, the figures, the ranked list.
-- `tests/perf/`: the profile's runs, kept as a budget only where one is worth guarding; the
-  budget of #971 is measured on an idle machine, and a re-baseline is allowed only as #971 says
-  (the measurement and the origin in the test's docstring). No budget is raised or deleted.
+- `tests/perf/store/`: the profile's runs, without a new budget (DEC-13); the budget of #971 is
+  measured on an idle machine, not re-baselined (DEC-14). No budget is raised or deleted.
 - The GitHub issues of the findings: each carries its figure (DEC-5).
 - No docs page changes.
 
