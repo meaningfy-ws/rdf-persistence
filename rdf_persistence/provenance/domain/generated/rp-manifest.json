@@ -147,7 +147,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
-      "sha256": "c44eeb2abe98bfee490303cee00035195d7839adfb1551235cdbbedeeb382518"
+      "sha256": "f6ec1ce729261088f97937fbd2071b6143484096fa5f495c1487fe64f22c9c00"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
@@ -159,7 +159,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "8e7ea5a70da7a569f61bda328a9a925d37e47799363e83bfbb95221d96f61bbe"
+      "sha256": "8d38c22526ffa4e4e0f5d4c48fed32b2e7eecf4bd600546bdc1fb1db80526fa0"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",

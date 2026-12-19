@@ -43,7 +43,10 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
-from rdf_persistence_generation.exceptions import SchemaGenerationError
+from rdf_persistence_generation.exceptions import (
+    SchemaGenerationError,
+    refusing_unsupported_rules,
+)
 from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
     TsEnum,
@@ -54,7 +57,13 @@ from rdf_persistence_generation.generated.rp_generation import (
     TsModule,
     TsUnion,
 )
-from rdf_persistence_generation.schema_reading import python_package_of
+from rdf_persistence_generation.schema_reading import (
+    ABSENT,
+    ANY_OF,
+    EXACTLY_ONE_OF,
+    presence_alternatives,
+    python_package_of,
+)
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "typescript"
@@ -185,6 +194,37 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             doc=doc(slot.description),
         )
 
+    def _presence(self, cls: ClassDefinition) -> str | None:
+        """The type that says which slots a ``cls`` value holds, from its ``exactly_one_of`` and ``any_of`` rules.
+
+        One union of branches per rule, as the OpenAPI ``oneOf`` does; ``exactly_one_of`` also bars,
+        in each branch, the slots only the other branches name. ``None`` when the class has no rule.
+        """
+        view = self.schemaview
+        factors = []
+        for ancestor in view.class_ancestors(cls.name):
+            for rule in (EXACTLY_ONE_OF, ANY_OF):
+                with refusing_unsupported_rules():
+                    alternatives = presence_alternatives(view, view.get_class(ancestor), rule)
+                if not alternatives:
+                    continue
+                every = {slot for alternative in alternatives for slot, _ in alternative}
+                branches = []
+                for alternative in alternatives:
+                    states = dict(alternative)
+                    if rule == EXACTLY_ONE_OF:
+                        states |= {slot: ABSENT for slot in every - states.keys()}
+                    members = [
+                        f"{self.name(slot_of)}?: never"
+                        if state == ABSENT
+                        else f"{self.name(slot_of)}: {self._field(slot_of).type}"
+                        for slot, state in states.items()
+                        for slot_of in [view.induced_slot(slot, cls.name)]
+                    ]
+                    branches.append("{ " + "; ".join(members) + " }")
+                factors.append(f"({UNION.join(branches)})")
+        return " & ".join(factors) or None
+
     def _interface(self, cls: ClassDefinition) -> TsInterface:
         slots = [
             slot for slot in self.schemaview.class_induced_slots(cls.name) if not is_internal(slot)
@@ -192,6 +232,16 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         return TsInterface(
             name=self.name(cls), doc=doc(cls.description), fields=[self._field(s) for s in slots]
         )
+
+    def _with_presence(
+        self, cls: ClassDefinition, interface: TsInterface
+    ) -> tuple[TsInterface, list[TsUnion]]:
+        """``interface``, renamed ``<name>Base`` with a type of its name that adds the class's presence rules (#1058)."""
+        presence = self._presence(cls)
+        if presence is None:
+            return interface, []
+        base = interface.replaced(name=f"{interface.name}Base")
+        return base, [TsUnion(name=interface.name, members=[f"{base.name} & {presence}"])]
 
     def _write_field(self, slot: SlotDefinition, derived: tuple[str, ...]) -> TsField:
         """The field of a write form: optional when the service mints or derives it, a part as its write form."""
@@ -291,13 +341,18 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
 
     def module(self, schema: SchemaDefinition) -> TsModule:
         classes = [cls for cls in schema.classes.values() if _has_interface(cls)]
-        interfaces = [self._interface(self.schemaview.get_class(cls.name)) for cls in classes]
+        interfaces, presence_unions = [], []
+        for cls in classes:
+            full = self.schemaview.get_class(cls.name)
+            interface, union = self._with_presence(full, self._interface(full))
+            interfaces.append(interface)
+            presence_unions += union
         interfaces += [
             self._write_interface(self.schemaview.get_class(cls.name))
             for cls in classes
             if cls.name in self.written
         ]
-        unions = [*self._unions(schema), *self._write_unions(schema)]
+        unions = [*presence_unions, *self._unions(schema), *self._write_unions(schema)]
         return TsModule(
             name=schema.name,
             enums=[self._enum(name) for name in schema.enums],

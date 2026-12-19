@@ -317,6 +317,15 @@ def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:
     assert "BookFamily" not in books, "a class without descendants has no family type"
 
 
+def test_an_exactly_one_of_class_is_a_union_of_its_branches(staged: Path) -> None:  # #1058
+    access = text(staged, "rp_access")
+    assert "export interface GrantBase {" in access, "the fields stay in the base interface"
+    assert (
+        "export type Grant = GrantBase & ({ role: string; action?: never } "
+        "| { action: Action; role?: never });"
+    ) in access, "the OpenAPI oneOf, as a union that bars the other branch's slot"
+
+
 def interface_body(ts: str, name: str) -> str:
     """The text of ``export interface <name>``, from its doc comment to its closing brace."""
     found = re.search(rf"(?:/\*\*[^\n]*\*/\n)?export interface {name} \{{.*?\n\}}", ts, re.DOTALL)

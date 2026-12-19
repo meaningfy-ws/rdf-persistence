@@ -42,7 +42,7 @@ export interface Rule {
 }
 
 /** A permission given to a principal on a tenant or on one aggregate, either by role or as a direct action; exactly one of role and action is given. */
-export interface Grant {
+export interface GrantBase {
   /** The name of a role, matched against the application's role definitions. */
   role?: string;
   /** The principal the rule applies to. */
@@ -104,3 +104,5 @@ export interface PolicyDocument {
   /** The slot rules of the policy file. */
   slots?: SlotRule[];
 }
+
+export type Grant = GrantBase & ({ role: string; action?: never } | { action: Action; role?: never });
