@@ -799,6 +799,7 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_a_subclass_inherits_t
 tests/generator/unit/test_ext_pydantic_validators.py::test_a_union_of_ranges_on_a_slot_is_supported_because_classes_and_shapes_render_it,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_a_unique_key_name_that_is_not_an_identifier_is_refused,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_a_unique_key_over_a_slot_the_items_lack_is_a_generation_error,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
+tests/generator/unit/test_ext_pydantic_validators.py::test_a_unique_key_validator_iterates_only_the_shape_the_slot_holds,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_an_absent_value_differs_from_a_present_one,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_an_unsupported_rule_on_a_slot_fails_the_run_naming_the_slot_and_the_rule,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_any_of_accepts_one_alternative_or_more_and_refuses_none,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -850,6 +851,7 @@ tests/generator/unit/test_ext_typescript.py::test_a_write_form_asks_only_what_th
 tests/generator/unit/test_ext_typescript.py::test_a_write_form_nested_across_modules_is_imported,requirement,rp-generation,A class names the slots its writes derive,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_a_write_interface_leaves_out_the_toolkit_filled_slots,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_enum_is_a_union_of_its_values,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_typescript.py::test_an_exactly_one_of_class_is_a_union_of_its_branches,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_inlined_class_range_names_its_interface,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_internal_slot_is_skipped,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_an_unconfigured_target_writes_nothing,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
