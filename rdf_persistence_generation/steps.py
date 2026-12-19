@@ -27,7 +27,7 @@ from rdf_persistence_generation.checks.boundary import (
     kind_folder_problems,
     mixed_kind_problems,
 )
-from rdf_persistence_generation.checks.hard import hard_problems, stored_schema_problems
+from rdf_persistence_generation.checks.hard.check import hard_problems, stored_schema_problems
 from rdf_persistence_generation.checks.python_package import python_package_problems
 from rdf_persistence_generation.checks.rules import rules_problems
 from rdf_persistence_generation.config import (

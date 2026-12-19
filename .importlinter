@@ -696,3 +696,16 @@ forbidden_modules =
     rdf_persistence.tenancy.services
     rdf_persistence.files
 allow_indirect_imports = True
+
+; generator-layers DEC-3, D-3.
+[importlinter:contract:generator-hard-order]
+name = the parts of checks/hard keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.checks.hard
+layers =
+    check
+    classes | elements
+    keys | marks
+    annotations
+exhaustive = true

@@ -16,7 +16,7 @@ from rdf_persistence_generation.checks.boundary import (
     kind_folder_problems,
     mixed_kind_problems,
 )
-from rdf_persistence_generation.checks.hard import hard_problems
+from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, HardRule, TargetKind
 from rdf_persistence_generation.problems import format_problem
 

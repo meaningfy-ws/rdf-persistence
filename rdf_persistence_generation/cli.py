@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.checks.hard import warning_problems
+from rdf_persistence_generation.checks.hard.check import warning_problems
 from rdf_persistence_generation.checks.importable import import_problems, type_problems
 from rdf_persistence_generation.checks.project_iris import project_iri_problems
 from rdf_persistence_generation.checks.provenance import provenance_warnings

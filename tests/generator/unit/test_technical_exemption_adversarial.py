@@ -15,7 +15,7 @@ from rdf_persistence_generation.checks.boundary import (
     derived_kind,
     mixed_kind_problems,
 )
-from rdf_persistence_generation.checks.hard import hard_problems
+from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, TargetKind
 from rdf_persistence_generation.problems import format_problem
 

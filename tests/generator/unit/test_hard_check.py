@@ -12,12 +12,12 @@ from rdf_persistence.schema.services.schema_structure import annotation_text
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence_generation import config, steps
 from rdf_persistence_generation.checks.application import ROWS
-from rdf_persistence_generation.checks.hard import (
+from rdf_persistence_generation.checks.hard.annotations import (
     ALLOWED_ANNOTATIONS,
     METAMODEL_ANNOTATIONS,
     PATTERNED_ANNOTATIONS,
-    stored_schema_problems,
 )
+from rdf_persistence_generation.checks.hard.check import stored_schema_problems
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.generated.rp_generation import (
