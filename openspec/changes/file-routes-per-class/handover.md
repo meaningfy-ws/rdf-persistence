@@ -45,6 +45,11 @@ From `tasks.md`, Delivery decisions, stage 1:
 - `Assembly` is a plain class, not a `NamedTuple` (develop's model guard).
 
 ## Open
+none
+
+## Next
+
+Notes carried into the next item, none a blocker:
 
 - **Todo, stage 2 or 3:** a bytes replace is bounded by the route class's `limit_of`, not the stored
   class's (L3-2). Decide which applies and test it; the spec is silent.
@@ -53,7 +58,7 @@ From `tasks.md`, Delivery decisions, stage 1:
 - `make check-map CHANGE=file-routes-per-class` lists 26 uncovered scenarios, all of stages 2 and 3.
 - TC-1.1c's scenario is listed under task 2.1 in `tasks.md`, though the test already covers it.
 
-## Next
+The next item:
 
 Stage 2 "checks and effects" (tasks 2.1 to 2.8; #980.3, .4, .5; #753), once the stage 1 PR merges.
 Order: 2.1, 2.2, 2.3, (2.5 and 2.6 in parallel), 2.4, 2.7, 2.8.
