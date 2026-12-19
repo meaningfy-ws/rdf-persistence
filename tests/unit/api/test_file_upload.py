@@ -152,6 +152,29 @@ def test_a_document_without_such_a_slot_is_left_to_the_parser(document: bytes) -
 
 
 @pytest.mark.spec(
+    "rp-file-store",
+    "A file class takes the media type from the extension",
+    "the extension wins over the client's type",
+)
+@pytest.mark.parametrize(
+    ("path", "doc", "stored"),
+    [
+        ("catalogue-files", {"label": "Catalogue"}, "text/turtle"),
+        ("scans", None, "application/pdf"),
+    ],
+    ids=["tag", "no-tag"],
+)
+async def test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins(
+    path: str, doc: dict | None, stored: str
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene, url=f"{scene.tenant}/{path}", name="cat.ttl", doc=doc)
+        assert created.json()["media_type"] == stored, (
+            f"{path} stores {stored} for cat.ttl sent as PDF"
+        )
+
+
+@pytest.mark.spec(
     "rp-file-store", "A file replacement takes one session", "one session per replacement"
 )
 async def test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session(

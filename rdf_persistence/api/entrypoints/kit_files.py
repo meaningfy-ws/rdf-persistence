@@ -36,6 +36,7 @@ class KitFiles:
             kit.files,
             kit.iris,
             self._log,
+            kit.file_classes,
             max_file_bytes=file_limit,
             max_document_bytes=kit.max_body_bytes,
         )

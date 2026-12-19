@@ -190,7 +190,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.1c | `rp_media_type_from_extension: true` on `Book` | a `file_class` problem naming `Book` |
 
   Spec: `rp-metamodel` "The metamodel declares the file-class tags" (all scenarios).
-- [ ] 2.2 The extension table ([D-5](design.md#d-5)). Tier unit. Files: `file_classes.py`
+- [x] 2.2 The extension table ([D-5](design.md#d-5)). Tier unit. Files: `file_classes.py`
   (`media_type_of(name)`, `takes_extension(cls)`); `file_upload.py` uses it. Tests:
   `test_file_classes.py`.
 
