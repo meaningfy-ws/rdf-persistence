@@ -43,6 +43,7 @@ from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
 from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
 from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.entrypoints.kit_writes import KitWrites
+from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
@@ -192,6 +193,7 @@ class ServiceKit:
         self.store = parts.store
         self.files = parts.files
         self.file_classes = parts.file_classes
+        self.file_hooks = FileHooks(parts.view)  # install_service sets the consumer's
         self.identity = parts.identity
         self.verifier = parts.verifier
         self.iris = parts.iris

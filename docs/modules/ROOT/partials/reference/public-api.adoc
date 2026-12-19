@@ -48,6 +48,7 @@
 |<<api-EventSettings,`EventSettings`>> |events |class |The event bus, the relay that publishes from the outbox, and the hub that fans events out.
 |<<api-expected_version,`expected_version`>> |api |function |The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
 |<<api-FileStore,`FileStore`>> |files |class |An object store with buckets, over S3 or in memory.
+|<<api-FileValidator,`FileValidator`>> |api |type alias |
 |<<api-Forbidden,`Forbidden`>> |core |class |The caller may see the thing but is not allowed the action (403).
 |<<api-FusekiStore,`FusekiStore`>> |persistence |class |A ``Store`` over Fuseki's SPARQL, Graph Store and admin endpoints, with basic auth.
 |<<api-generated_models,`generated_models`>> |persistence |function |The generated classes of ``modules``, for ``Mapper``.

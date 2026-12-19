@@ -272,6 +272,7 @@ LAYOUT: tuple[Move, ...] = (
             "paging",  # split-the-api-kit DD-20
             "file_upload",  # split-the-api-kit D-9
             "file_write",  # file-routes-per-class D-13
+            "file_hooks",  # file-routes-per-class D-6
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
         ),
     ),

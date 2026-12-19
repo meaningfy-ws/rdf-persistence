@@ -174,6 +174,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.api.entrypoints.negotiation import expected_version, matched_version
     from rdf_persistence.api.entrypoints.router import limited_body
     from rdf_persistence.api.entrypoints.service import install_service
+    from rdf_persistence.api.services.file_hooks import FileValidator
     from rdf_persistence.api.services.file_removal import remove_with_files
     from rdf_persistence.collaboration.services.aggregate_validators import (
         AggregateReader,
@@ -334,6 +335,7 @@ _LAZY_MODULES = {
     "Store": f"{_PERSISTENCE}.store",
     "sweep": f"{_TENANCY}.sweep",
     "sweep_tenant": f"{_TENANCY}.tenant_sweep",
+    "FileValidator": f"{_API_SERVICES}.file_hooks",
     "remove_with_files": f"{_API_SERVICES}.file_removal",
     "Tenancy": f"{_TENANCY}.tenancy",
     "GrantValidator": f"{_TENANCY}.tenancy",
@@ -406,6 +408,7 @@ __all__ = [
     "EventEnvelope",
     "EventBus",
     "FileStore",
+    "FileValidator",
     "Forbidden",
     "FusekiStore",
     "Generation",

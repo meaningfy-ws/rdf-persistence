@@ -34,6 +34,7 @@
   "EventEnvelope": "rdf_persistence.services.generated.service.rp_service",
   "EventSettings": "rdf_persistence.services.generated.settings.rp_settings",
   "FileStore": "rdf_persistence.services.files",
+  "FileValidator": "rdf_persistence.api.services.file_hooks",
   "Forbidden": "rdf_persistence.domain.exceptions",
   "FusekiStore": "rdf_persistence.adapters.fuseki",
   "Generation": "rdf_persistence.core.domain.generated.rp_provenance",

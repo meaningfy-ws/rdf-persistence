@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.service_startup import (
     LIFESPAN_STARTED,
     _run_at_startup,
 )
+from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
     DeleteValidator,
@@ -69,6 +70,7 @@ def install_service(
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
     declined_file_classes: Iterable[str] = (),
+    file_validators: Mapping[str, Sequence[FileValidator]] = {},
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -169,6 +171,13 @@ def install_service(
     naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
     declines the file routes of every class.
 
+    ``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
+    ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
+    content)`` on every upload and bytes replacement, the most general class's first, before the bytes
+    are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
+    error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
+    ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
+
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
 
@@ -241,6 +250,9 @@ def install_service(
         refusal_problems=refusal_problems,
     )
     kit.bus = bus
+    kit.file_hooks = FileHooks(
+        kit.view, file_validators, served=(cls.name for cls in kit.documents.aggregates.values())
+    )
     require_same_principals(kit, kit.verifier)
     install_problem_handlers(
         app,

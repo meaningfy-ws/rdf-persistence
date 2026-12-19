@@ -194,6 +194,9 @@ tests/feature/test_events.py::test_a_restore_publishes_nothing_again,scenario,rp
 tests/feature/test_events.py::test_a_stale_write_records_nothing,scenario,rp-events,A committed change is pending publication atomically,a stale write records nothing,high,marker
 tests/feature/test_events.py::test_events_of_one_aggregate_arrive_in_order,scenario,rp-events,"Events reach the bus at least once, in order per aggregate",events of one aggregate arrive in order,high,marker
 tests/feature/test_events.py::test_resuming_a_stream,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/feature/test_file_class_hooks.py::test_a_key_that_is_no_file_class,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
+tests/feature/test_file_class_hooks.py::test_a_validator_refuses_the_bytes,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/feature/test_file_class_hooks.py::test_a_validator_that_crashes,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
 tests/feature/test_file_routes.py::test_a_file_over_the_limit_is_refused,scenario,rp-service-api,The router serves a file's content,a file over the limit is refused,high,marker
 tests/feature/test_file_routes.py::test_a_file_route_on_an_aggregate_of_another_class,scenario,rp-service-api,The router serves a file's content,a file route on an aggregate of another class,high,marker
 tests/feature/test_file_routes.py::test_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
@@ -2811,6 +2814,13 @@ tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_se
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3a_a_validator_refusing_with_invalid_body_answers_422_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3b_a_validator_that_raises_answers_500_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3b_the_runtime_error_names_the_validator_and_chains_the_cause,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3c_a_validator_returning_a_value_is_a_type_error_naming_it,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3d_the_rules_of_the_chain_run_most_general_first_on_the_stored_values,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3e_a_key_that_is_no_file_class_or_a_rule_that_is_no_callable_stops_the_install,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3f_a_bytes_replace_runs_the_validators_and_a_document_change_runs_none,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker

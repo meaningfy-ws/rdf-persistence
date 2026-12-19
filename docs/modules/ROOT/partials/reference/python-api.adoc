@@ -706,6 +706,16 @@ Raises:
     Conflict: The tag is weak, which never matches (RFC 9110 strong comparison).
 ....
 
+[#api-FileValidator]
+==== FileValidator
+
+type alias
+
+[source,python]
+----
+FileValidator = Callable[[str | None, str, bytes], Awaitable[None] | None]
+----
+
 [#api-install_mcp]
 ==== install_mcp
 
@@ -768,6 +778,7 @@ install_service(
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
     declined_file_classes: Iterable[str] = (),
+    file_validators: Mapping[str, Sequence[Callable[[str | None, str, bytes], Awaitable[None] | None]]] = <dict>,
     publish_behaviour: bool = True,
 ) -> ServiceKit
 ----
@@ -870,6 +881,13 @@ collections routes stay, and every other file class keeps its file routes. A con
 after this call that repeats a file route the toolkit mounted stops the start-up (``ValueError``),
 naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
 declines the file routes of every class.
+
+``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
+ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
+content)`` on every upload and bytes replacement, the most general class's first, before the bytes
+are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
+error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
+``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
 
 ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
 public, beside the context; false mounts and describes neither.

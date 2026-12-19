@@ -203,7 +203,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.2e | the same to `scans` | stored `application/pdf` (no tag) |
 
   Spec: `rp-file-store` "A file class takes the media type from the extension".
-- [ ] 2.3 `file_validators` ([D-6](design.md#d-6)). Tier unit and feature. Files:
+- [x] 2.3 `file_validators` ([D-6](design.md#d-6)). Tier unit and feature. Files:
   `api/services/file_hooks.py` (new: `FileValidator`, `FileHooks`, the key checks); `service.py`
   argument; `file_upload.py` runs them before `put`; `rdf_persistence/__init__.py` lazy map and
   `public-surface.json` (`FileValidator`). Tests: `tests/unit/api/test_file_validators.py` (new);
