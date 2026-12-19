@@ -8,6 +8,11 @@
 > `collaboration-for-clients` stage 2 (#1008 needs the thread's authors and roles). The fix sessions
 > beside it are merged (#1065, #1066, #1074).
 
+> **Order 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the
+> EPIC starts after `client-for-servers`, which moves `rp_react/` (DEC-1), so it lands on the moved
+> templates and does not rebase. Only stage 2 waits for `collaboration-for-clients` stage 2; stage 1
+> does not. This revises the order of 2026-12-08 in DEC-1.
+
 > Shaped 2026-12-08 by the shaping lead from #1008, #1009, #1011, #1012, #1015, #1017, #1018 and
 > #1022 (`README.md` W10-5). Every DEC was the lead's choice, open to the owner's overrule; the
 > owner confirmed all nine and answered Q-1 to Q-6 on their recommendations (2026-12-08). Not

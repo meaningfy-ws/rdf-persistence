@@ -192,7 +192,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   created or replaced aggregate that writes or changes a slot the caller may not modify, whatever
   surface or handler made it: `CommitChange` gains `triples` (the generated `change_triples`),
   and the kit's caller guard reads the stored graph for the comparison. Measured read cost of the
-  slot filter: at most +9 % (`openspec/changes/fine-grained-access/evidence/read-cost.md`).
+  slot filter: at most +9 % (`openspec/changes/archive/2026-12-19-fine-grained-access/evidence/read-cost.md`).
 - **Anchored comments** (`model-extension`, stage 1; how-to `howto/discussion.adoc#anchor`).
   `Comment` gains `anchor`, a Web Annotation specific resource (`Anchor`: `has_source`,
   `anchored_property`, `has_selector`; `TextQuoteSelector`, `TextPositionSelector`), exported from

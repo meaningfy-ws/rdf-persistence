@@ -4,7 +4,16 @@
      docs/modules/ROOT/pages/architecture/access-control.adoc (D-4, D-5). Seeds: inputs/seed.md,
      inputs/qa-2026-12-05.md. -->
 
-# EPIC: Fine-grained access: property-level access on the one policy, then OpenFGA
+# EPIC: Fine-grained access: property-level access on the one policy
+
+> **Cut and archived 2026-12-19 by owner decision** ("apply the recommended cuts and order
+> changes"). Stage 3 (OpenFGA as a role source) was never started and leaves this change: its
+> requirement and its tasks are in the seed `openspec/changes/openfga-role-source/inputs/seed.md`,
+> to be shaped when a consumer needs roles derived from relations. Delivered: stage 1, slot rules
+> and filtered reads (#930), and stage 2, writes (#994). Below, every line about OpenFGA, "three
+> stages", DEC-10, DEC-11 and the fourth step of the Solution outline describes the cut stage and
+> was not built; What Changes, Capabilities and Impact are as delivered. Issues #752 and #742 are
+> rows of `openspec/roadmap.yaml` now.
 
 > **Status 2026-12-18 (portfolio review):** stages 1 and 2 are delivered (#930, #994), so the
 > lines below that say it has not started are out of date. Stage 3 (OpenFGA as a role source) is
@@ -157,16 +166,14 @@ on every cell of the permission matrix.
 - `rdf_persistence/model/rp_access.yaml`: `SlotRule` (class, slot, read roles, modify roles);
   `PolicyDocument.slots` (B5's policy file).
 - `rdf_persistence/access/services/policy_file.py` (B5): loads and checks `slots` against the schema.
-- `rdf_persistence/access/services/policy.py` (B5): `readable_slots` filled, new `writable_slots`;
-  the rule-engine port (stage 3).
+- `rdf_persistence/access/services/policy.py` (B5): `readable_slots` filled, new `writable_slots`.
 - `rdf_persistence/access/services/guard.py` (B5 `CallerGuard`): slot filter on reads, hidden-value
   merge and slot check on commits; `rdf_persistence/persistence/services/` (B4/B5 `ScopeGuard`
   port): the points the guard needs (the graph returned, the changed predicates per root).
-- `rdf_persistence/access/adapters/openfga.py` (stage 3) and a testkit container fixture.
 - `rdf_persistence/api/`: no new slot logic; the three existing `readable_slots` callers are moved
   to the policy by B5 (its task 1.4) and keep their contract.
-- Docs: `user-manual/access.adoc` (slot rules), `architecture/access-control.adoc` (property access
-  and OpenFGA move from deferred to implemented).
+- Docs: `howto/access.adoc` (slot rules), `architecture/access-control.adoc` (property access
+  moves from deferred to implemented; OpenFGA stays deferred).
 
 ## Capabilities
 
@@ -177,11 +184,10 @@ None.
 ### Modified Capabilities
 
 - `rp-access`: protected slots hidden and checked on every surface; slot rules in the policy file;
-  the alternative rule engine (ADDED; v1's and B5's requirements unchanged).
+  the accepted disclosures (ADDED; v1's and B5's requirements unchanged).
 
 ## Impact
 
 - Every guarded read filters triples for a class with slot rules; a class without rules costs one
   dictionary lookup. Measured on the toy library (RISK-4).
-- OpenFGA, when configured, is a deployment dependency with its own store; off by default.
 - MWBv2: nothing changes until its policy file names a slot.

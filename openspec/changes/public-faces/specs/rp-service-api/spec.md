@@ -1,21 +1,5 @@
 ## ADDED Requirements
 
-### Requirement: A consumer's rules and declined routes are two bundles
-
-`install_service` and `ServiceKit` SHALL take a consumer's validators, transformers and refusal
-problems as one `ConsumerRules`, and the routes it serves itself as one `Declined`, each member
-optional. They SHALL take no separate keyword for a member; one passed SHALL raise `TypeError`
-naming it. A member SHALL keep the meaning and checks of its former keyword.
-
-#### Scenario: a validator through its bundle
-- **GIVEN** an aggregate validator that refuses a write, passed in `ConsumerRules`
-- **WHEN** a client makes that write
-- **THEN** the answer is the one the same validator gave as a keyword
-
-#### Scenario: an old keyword
-- **WHEN** `install_service` is called with `declined_moves=[...]`
-- **THEN** it raises `TypeError` naming `declined_moves`
-
 ### Requirement: The access rules default from the creator role
 
 `install_service` SHALL take `rules` as optional. When it is left out, the rules SHALL be one role
