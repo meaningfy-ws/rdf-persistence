@@ -21,7 +21,7 @@ role definitions); toolkit critical review findings F-P0-004, F-P1A-007, F-P7-01
 `split-the-api-kit` DEC-3, DEC-10, DEC-11 (archived); `generator-boundary` (archived, it decided
 what the schema configures).
 
-**Starts after:** split-the-themes
+**Starts after:** `split-the-themes` archived
 
 ## Appetite
 
