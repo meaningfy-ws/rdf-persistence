@@ -10,12 +10,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 import rdf_persistence_generation as generation
 from rdf_persistence.schema.services.schema import metamodel_importmap
-from rdf_persistence_generation import steps
 from rdf_persistence_generation.cli import build_parser, main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import StepError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.pipeline import Run, Step, generate
+from rdf_persistence_generation.steps import lint
 from tests.generator.unit.golden import PYPROJECT, SCHEMA, project
 
 pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
@@ -161,7 +161,7 @@ def test_a_raised_lint_rule_fails_the_run_and_names_the_element(
     "rp-generation", "Generation fails on missing IRIs, labels or definitions", confidence="medium"
 )
 def test_every_raised_rule_has_a_row_in_the_table() -> None:
-    assert set(steps.raised_rules()) == {"recommended", "standard_naming", "canonical_prefixes"}, (
+    assert set(lint.raised_rules()) == {"recommended", "standard_naming", "canonical_prefixes"}, (
         "the raised rules changed: give the new rule a row in the lint test table"
     )
 
@@ -333,7 +333,7 @@ def test_check_fails_on_a_lint_problem(tmp_path: Path) -> None:
 def test_the_linter_patch_targets_a_name_linkml_still_has() -> None:
     """The lint step patches the SchemaView ``Linter`` looks up in its module (PD-22); if a linkml
     upgrade moves it, this fails by name instead of the lint silently losing the metamodel map."""
-    module_name, _, attribute = steps.LINTER_SCHEMA_VIEW.rpartition(".")
+    module_name, _, attribute = lint.LINTER_SCHEMA_VIEW.rpartition(".")
     assert module_name == "linkml.linter.linter", "the patched module changed"
     assert attribute == "SchemaView", "the patched name changed"
     assert getattr(importlib.import_module(module_name), attribute) is SchemaView, (
@@ -342,7 +342,7 @@ def test_the_linter_patch_targets_a_name_linkml_still_has() -> None:
 
 
 def test_inside_the_patch_the_linter_opens_schemas_through_the_metamodel_map() -> None:
-    with steps.metamodel_aware_linter():
+    with lint.metamodel_aware_linter():
         view = linkml_linter.SchemaView("rdf_persistence/model/rp.yaml")
     assert view.importmap == metamodel_importmap(), "the linter would not find the metamodel"
     assert linkml_linter.SchemaView is SchemaView, "the patch was not undone"

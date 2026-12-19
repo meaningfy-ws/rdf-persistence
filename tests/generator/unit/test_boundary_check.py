@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation import steps
 from rdf_persistence_generation.checks.boundary.folders import (
     derived_kind,
     kind_folder_problems,
@@ -22,6 +21,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.steps import order
 from tests.generator.theme_map import THEME_OF_ROOT
 
 from .checks import API_MODULE, add_api_module
@@ -255,7 +255,7 @@ def test_a_domain_module_importing_the_access_module_names_both_modules(
 ) -> None:
     root = break_toy("books.yaml", BOOK_IMPORTS, ACCESS_IMPORT)
     target = GenerationTarget(schema_file=ROOT_SCHEMA, package="app.domain.generated")
-    found = generate([target], root.parent, (steps.BOUNDARY_STEP,), check=True)
+    found = generate([target], root.parent, (order.BOUNDARY_STEP,), check=True)
     assert len(found) == 1, f"one bad import, one line: {found}"
     line = format_problem(found[0])
     assert "books" in line, "the importing module is not named"
@@ -549,7 +549,7 @@ def test_the_boundary_step_reports_a_mixed_target_once_and_no_folder_problem(
     """PD-2: when a target mixes kinds, the folder rule does not run (its annotate hint would mislead)."""
     add_api_module(toy_copy, "technical")
     target = GenerationTarget(schema_file=ROOT_SCHEMA, package="app.services.generated")
-    found = generate([target], toy_copy, (steps.BOUNDARY_STEP,), check=True)
+    found = generate([target], toy_copy, (order.BOUNDARY_STEP,), check=True)
     assert [p.rule for p in found] == [BoundaryRule.TARGET_KIND.value], (
         f"one problem expected: {found}"
     )
@@ -563,7 +563,7 @@ def test_the_boundary_step_derives_the_kind_of_its_target_for_the_folder_rule(
 ) -> None:
     """DEC-1: the toy's modules are domain, so a technical layer is refused with no kind declared."""
     target = GenerationTarget(schema_file=ROOT_SCHEMA, package="app.services.generated")
-    found = generate([target], toy_copy, (steps.BOUNDARY_STEP,), check=True)
+    found = generate([target], toy_copy, (order.BOUNDARY_STEP,), check=True)
     assert [p.rule for p in found] == [BoundaryRule.TARGET_KIND.value], f"{found}"
     assert "domain" in format_problem(found[0]), f"the derived kind is not named: {found}"
 
@@ -599,7 +599,7 @@ def test_the_boundary_step_on_a_module_without_the_annotation_names_the_annotati
     """Spec "a consumer's settings without the annotation": domain target in a technical layer."""
     unannotated_module_folder(tmp_path)
     target = GenerationTarget(schema_file="api.yaml", package="app.services.generated")
-    found = generate([target], tmp_path, (steps.BOUNDARY_STEP,), check=True)
+    found = generate([target], tmp_path, (order.BOUNDARY_STEP,), check=True)
     # The lone ``Account`` class is a domain class with no owner, so the ownership rule also speaks;
     # this test is about the kind rule only.
     kind_problems = [p for p in found if p.rule == BoundaryRule.TARGET_KIND.value]
@@ -915,7 +915,7 @@ def test_the_boundary_step_passes_a_technical_target_in_the_api_entrypoints_gene
 ):
     """TC-72, first half: a technical target in a theme's ``generated`` folder (``make generate`` covers the rest)."""
     target = toolkit_target("rdf_persistence.api.entrypoints.generated")
-    assert generate([target], REPO, (steps.BOUNDARY_STEP,), check=True) == []
+    assert generate([target], REPO, (order.BOUNDARY_STEP,), check=True) == []
 
 
 PYPROJECT = REPO / "pyproject.toml"
@@ -937,7 +937,7 @@ def test_the_toolkit_targets_pass_the_boundary_step_on_the_theme_layout(tmp_path
     targets = toolkit_targets_from(tmp_path / "pyproject.toml")
 
     assert len(targets) > 10, "the toolkit's own targets were read"
-    assert generate(targets, REPO, (steps.BOUNDARY_STEP,), check=True) == []
+    assert generate(targets, REPO, (order.BOUNDARY_STEP,), check=True) == []
 
 
 @pytest.mark.spec(
@@ -959,7 +959,7 @@ def test_the_boundary_step_names_the_target_whose_package_is_edited_to_a_domain_
     )
 
     found = generate(
-        toolkit_targets_from(tmp_path / "pyproject.toml"), REPO, (steps.BOUNDARY_STEP,), check=True
+        toolkit_targets_from(tmp_path / "pyproject.toml"), REPO, (order.BOUNDARY_STEP,), check=True
     )
 
     assert [(p.rule, p.element) for p in found] == [(BoundaryRule.TARGET_KIND.value, WRONG_FOLDER)]
@@ -976,5 +976,5 @@ def test_the_boundary_step_refuses_a_technical_target_in_a_domain_folder_naming_
     """TC-72, second half: the check is wired into the step."""
     # TC-72 names the old service package under domain, which test_technical_split bans as a literal
     package = "rdf_persistence.core.domain.generated.rp_service"
-    found = generate([toolkit_target(package)], REPO, (steps.BOUNDARY_STEP,), check=True)
+    found = generate([toolkit_target(package)], REPO, (order.BOUNDARY_STEP,), check=True)
     assert [(p.rule, p.element) for p in found] == [(BoundaryRule.TARGET_KIND.value, package)]

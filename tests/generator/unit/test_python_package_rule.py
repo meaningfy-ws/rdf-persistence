@@ -7,13 +7,13 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation import steps
 from rdf_persistence_generation.checks.python_package import python_package_problems
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.generated.rp_generation import HardRule
-from rdf_persistence_generation.pipeline import generate
+from rdf_persistence_generation.pipeline import Run, generate
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.steps import order
 
 from .conftest import TOOLKIT_DOMAIN, theme_package
 from .golden import ROOT_SCHEMA
@@ -92,7 +92,7 @@ UNKNOWN_PACKAGE = "x.unknown.domain.generated"
 
 def _toolkit_problems(project: Path) -> list[str]:
     targets = read_targets(project / "pyproject.toml")
-    return [format_problem(p) for p in generate(targets, project, (steps.HARD_STEP,), check=True)]
+    return [format_problem(p) for p in generate(targets, project, (order.HARD_STEP,), check=True)]
 
 
 @pytest.mark.spec(
@@ -196,11 +196,11 @@ def test_a_consumer_python_package_is_never_checked_and_leaves_the_output_unchan
 
     def render(folder: Path) -> dict[str, str]:
         out = tmp_path / folder.name
-        steps.PYTHON_STEP.run(steps.Run(target, folder, out, load_schema(folder / ROOT_SCHEMA)))
+        order.PYTHON_STEP.run(Run(target, folder, out, load_schema(folder / ROOT_SCHEMA)))
         return {str(p.relative_to(out)): p.read_text(encoding="utf-8") for p in out.rglob("*.py")}
 
     before = render(toy_copy)
     _declare_consumer_package(toy_copy)
-    found = generate([target], toy_copy, (steps.HARD_STEP,), check=True)
+    found = generate([target], toy_copy, (order.HARD_STEP,), check=True)
     assert [format_problem(p) for p in found if p.rule in PACKAGE_RULES] == [], "no rule fires"
     assert render(toy_copy) == before, "the consumer's python_package changed generated code"

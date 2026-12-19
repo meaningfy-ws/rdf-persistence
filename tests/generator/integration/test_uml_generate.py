@@ -24,7 +24,7 @@ from rdf_persistence_generation.checks.importable import type_problems
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.generated.rp_generation import UmlModel, UmlPackage
 from rdf_persistence_generation.pipeline import generate
-from rdf_persistence_generation.steps import (
+from rdf_persistence_generation.steps.order import (
     BOUNDARY_STEP,
     HARD_STEP,
     LINT_STEP,

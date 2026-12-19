@@ -15,7 +15,8 @@ from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.extensions import typescript
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import TYPESCRIPT_STEP, _typescript_owners
+from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
+from rdf_persistence_generation.steps.writes import _typescript_owners
 
 from .golden import TOY, assert_matches_toy, run_toy
 

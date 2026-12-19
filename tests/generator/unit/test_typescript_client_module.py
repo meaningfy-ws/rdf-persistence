@@ -14,7 +14,7 @@ from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions import typescript
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import TYPESCRIPT_STEP
+from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
 
 from .golden import ROOT_SCHEMA, TOY
 

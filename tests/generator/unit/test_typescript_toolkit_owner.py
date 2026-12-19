@@ -14,7 +14,8 @@ from rdf_persistence_generation.extensions import typescript
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.manifest import current_inputs
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import TYPESCRIPT_STEP, _toolkit_folder, _typescript_owners
+from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
+from rdf_persistence_generation.steps.writes import _toolkit_folder, _typescript_owners
 
 from .golden import ROOT_SCHEMA, TOY
 
