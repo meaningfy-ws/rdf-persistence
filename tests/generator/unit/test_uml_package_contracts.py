@@ -1,12 +1,14 @@
-"""C1, C2: the converter's split packages keep their sibling order (module-size-and-layers DEC-5, D-4).
+"""C1 to C3: the generator's split packages keep their sibling order (module-size-and-layers DEC-5, D-4).
 
 C1: every package below a layer of ``uml/`` that holds two or more modules is the container of a
 ``layers`` contract of ``.importlinter``, so a new split package cannot go without its order.
+C3: the same for every package of the generator outside ``uml/`` (generator-layers D-4).
 C2: per package, an import against the order breaks its contract, and an import along it does not.
 """
 
 import configparser
 import re
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -17,6 +19,7 @@ from tests.import_contracts import ROOT, lint_contracts
 pytestmark = pytest.mark.spec(none="design decision D-4")
 
 UML_DIR = Path(uml_package.__file__).parent
+GENERATOR_DIR = UML_DIR.parent
 IMPORT_LINTER = ROOT / ".importlinter"
 ROOT_PACKAGE = "rdf_persistence_generation"
 UML = f"{ROOT_PACKAGE}.uml"
@@ -39,21 +42,88 @@ def _layers_containers(config: Path = IMPORT_LINTER) -> set[str]:
     }
 
 
-def _uncovered(uml_dir: Path, containers: set[str]) -> list[str]:
-    """The packages below a layer of ``uml_dir`` with two or more modules and no contract."""
+def _uncovered(inits: Iterable[Path], folder: Path, name: str, containers: set[str]) -> list[str]:
+    """The packages of ``inits`` (under ``folder``, dotted ``name``) with two or more modules and no contract."""
     found = []
-    for init in sorted(uml_dir.glob("*/*/**/__init__.py")):
+    for init in sorted(inits):
         package = init.parent
         modules = [path for path in package.glob("*.py") if path.name != "__init__.py"]
-        dotted = ".".join((UML, *package.relative_to(uml_dir).parts))
+        dotted = ".".join((name, *package.relative_to(folder).parts))
         if len(modules) >= 2 and dotted not in containers:
             found.append(dotted)
     return found
 
 
 def test_every_split_package_of_the_converter_is_the_container_of_a_layers_contract() -> None:
-    uncovered = _uncovered(UML_DIR, _layers_containers())
+    inits = UML_DIR.glob("*/*/**/__init__.py")
+    uncovered = _uncovered(inits, UML_DIR, UML, _layers_containers())
     assert not uncovered, f"no `layers` contract names these packages as a container: {uncovered}"
+
+
+def _generator_inits(folder: Path) -> list[Path]:
+    """The ``__init__.py`` C3 scans: all but the root's, ``checks/``, ``extensions/`` and C1's trees."""
+    left_out = {
+        folder / "__init__.py",
+        folder / "checks" / "__init__.py",
+        folder / "extensions" / "__init__.py",
+    }
+    skipped = {folder / name for name in ("uml", "generated", "testkit")}
+    return [
+        init
+        for init in folder.rglob("__init__.py")
+        if init not in left_out and not skipped & set(init.parents)
+    ]
+
+
+def test_every_split_package_of_the_generator_outside_the_converter_has_a_layers_contract() -> None:
+    inits = _generator_inits(GENERATOR_DIR)
+    uncovered = _uncovered(inits, GENERATOR_DIR, ROOT_PACKAGE, _layers_containers())
+    assert not uncovered, f"no `layers` contract names these packages as a container: {uncovered}"
+
+
+def _generator(tmp_path: Path, packages: tuple[str, ...]) -> Path:
+    """A generator folder with its root marker and each package holding two modules."""
+    (tmp_path / "__init__.py").write_text("", encoding="utf-8")
+    for package in packages:
+        folder = tmp_path / package
+        folder.mkdir(parents=True)
+        for stem in ("__init__", "m0", "m1"):
+            (folder / f"{stem}.py").write_text("", encoding="utf-8")
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("covered", "named"),
+    [pytest.param(False, True, id="no-contract"), pytest.param(True, False, id="with-contract")],
+)
+def test_a_depth_one_package_of_the_generator_is_scanned(
+    tmp_path: Path, covered: bool, named: bool
+) -> None:
+    folder = _generator(tmp_path, ("fresh",))
+    dotted = f"{ROOT_PACKAGE}.fresh"
+
+    uncovered = _uncovered(
+        _generator_inits(folder), folder, ROOT_PACKAGE, {dotted} if covered else set()
+    )
+
+    assert uncovered == ([dotted] if named else []), f"got {uncovered}"
+
+
+def test_the_root_and_the_left_out_trees_are_never_named(tmp_path: Path) -> None:
+    left_out = (
+        "checks",
+        "extensions",
+        "generated",
+        "testkit",
+        "uml",
+        "uml/services/aggregates",
+        "generated/deep",
+    )
+    folder = _generator(tmp_path, left_out)
+    (folder / "m0.py").write_text("", encoding="utf-8")
+    (folder / "m1.py").write_text("", encoding="utf-8")
+
+    assert _uncovered(_generator_inits(folder), folder, ROOT_PACKAGE, set()) == []
 
 
 @pytest.mark.parametrize(
@@ -73,7 +143,8 @@ def test_a_package_with_two_modules_and_no_contract_is_named(
         (package / f"{stem}.py").write_text("", encoding="utf-8")
     dotted = f"{UML}.services.fresh"
 
-    uncovered = _uncovered(tmp_path, {dotted} if covered else set())
+    inits = tmp_path.glob("*/*/**/__init__.py")
+    uncovered = _uncovered(inits, tmp_path, UML, {dotted} if covered else set())
 
     assert (dotted in uncovered) is named, f"the package is named {named}, got {uncovered}"
 
