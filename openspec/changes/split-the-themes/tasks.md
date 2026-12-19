@@ -171,7 +171,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
     public imports unchanged, so the face reaches 300 with DEC-17's delegates dropped. 2.5 does
     this, not the move PR; its builder re-draws the D-9 row and lists the new module in the
     files above.
-- [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
+- [x] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
 
 ## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).
 

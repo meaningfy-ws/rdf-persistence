@@ -863,6 +863,22 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     `TenantSessionOptions()` defaults D-9 prescribes, and `PLR0913` for `tenancy_wiring.py`. Undo: none needed;
     the debt shrinks only if a later change cuts the parameters.
   - `Tenancy._access` became the public `records` (DEC-17).
+- **DD-7 Stage 2's bundle review** (one L2+L3 pass, P-0005; `review L2+L3: critical=0 warning=4
+  note=2`) and the checker (`verdict=pass`, one nit). No Critical, so no fix pass; all under the
+  floor:
+  - W1 (also the checker's nit): TC-2.5a's recorded literal sits in the same commit as the
+    constructor change, so history cannot show it came from the old constructor. The builder
+    recorded it from the old code and ran the test green first; the lead accepts that.
+  - W2: only the create path of `open_session` is checked, not the other session openers.
+  - W3: `B008` is off for the whole of `tenancy.py`; ruff's `extend-immutable-calls` would
+    scope it to the two bundle types. A later tidy of `ruff.toml`.
+  - W4: the PLANs of `mcp-surface` and `collaboration-for-clients` still name the dropped
+    delegates (`tenancy.visible_tenants` and its kin); each repoints them to `tenancy.records`
+    when its stage starts (D-14's drift check).
+  - Gate: five full runs of `make check-all` on the way (each found a caller of a dropped
+    delegate or a marker the builder's file-by-file runs missed); the last on `0b07ad754`,
+    13,071 unit and 539 feature tests passed, quality and the strict `check-map` green.
+    `make test-containers` not run: no adapter or store call moved.
 
 ## Open Questions
 
