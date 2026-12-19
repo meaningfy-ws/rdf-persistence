@@ -80,6 +80,12 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/pipeline.py:Run",
     # holds a callable, the function a step runs
     "rdf_persistence_generation/pipeline.py:Step",
+    # holds the callables of a run's project checks, the options of generate (generator-layers D-9)
+    "rdf_persistence_generation/pipeline.py:RunOptions",
+    # holds the steps, a callable each, one run passes between its targets (generator-layers D-9)
+    "rdf_persistence_generation/pipeline.py:_Batch",
+    # a NamedTuple read as the tuple it replaces, sorted and compared by position (generator-layers D-11)
+    "rdf_persistence_generation/checks/project_iris.py:Entry",
     # a dataclass subclass of gen-pydantic's PydanticGenerator, configured by its own fields
     "rdf_persistence_generation/extensions/pydantic_split.py:SplitPydanticGenerator",
     # a dataclass subclass of gen-shacl's ShaclGenerator

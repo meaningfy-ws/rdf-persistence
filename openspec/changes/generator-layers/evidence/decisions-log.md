@@ -42,3 +42,8 @@
 - **D-16, 2026-12-20 (lead).** Task commits exclude `rp-manifest.json`; the stage close
   regenerates them once (tasks.md 1.12). Checked: the 28 manifests differ from `develop` in
   `inputs` only (DEC-8).
+- **D-17, 2026-12-20 (lead).** The PLAN's D-9 and D-11 (`RunOptions`, `_Batch`, `Entry`) are
+  hand-written types, which the model guard flags (`test_model_guard.py`, PD-24); the PLAN did not
+  list them. Decision: add the three to `HAND_WRITTEN` with a reason each, as the PLAN's DEC-16
+  chose these types. `Entry` is plain strings, so it is the weakest entry; moving it to LinkML is
+  left to the owner. Undo: declare the three in LinkML and drop the entries.
