@@ -44,7 +44,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/tenancy.py": 461,  # was 1058; split-the-themes 2.2: the face keeps 31 public members, its constructor builds eight parts; task 2.5 carries DEC-17 (the access records become one public part and the face drops eight delegates)
     "rdf_persistence_generation/checks/boundary.py": 389,  # +2 file-routes-per-class D-13: the import and the call (the plan said +1)
-    "rdf_persistence_generation/checks/hard.py": 682,  # +4 file-routes-per-class D-13
+    "rdf_persistence_generation/checks/hard.py": 684,  # +6 file-routes-per-class D-13
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/components.py": 348,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)

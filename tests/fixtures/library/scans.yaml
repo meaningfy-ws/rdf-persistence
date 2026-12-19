@@ -36,6 +36,8 @@ classes:
     annotations:
       rp_path: catalogue-files
       rp_max_file_bytes: 65536
+      rp_media_type_from_extension: true
+      rp_load_as_graph: true
       database: tenant
 
 slots:

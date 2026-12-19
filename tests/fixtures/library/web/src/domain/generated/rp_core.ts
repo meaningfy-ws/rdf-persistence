@@ -53,6 +53,10 @@ export type RpAnnotation =
   | "rp_search"
   /** Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the most bytes a file of the class may have. The service reads it at start-up. */
   | "rp_max_file_bytes"
+  /** Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload takes its media type from the file name's extension. The service reads it at start-up. */
+  | "rp_media_type_from_extension"
+  /** Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload is also loaded as an RDF graph. The service reads it at start-up. */
+  | "rp_load_as_graph"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 

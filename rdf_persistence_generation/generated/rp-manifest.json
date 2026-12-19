@@ -63,7 +63,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
-      "sha256": "cc9c45662f225f2bcc46e85b10e755f1e602fa42943e44c1baefcded229e083a"
+      "sha256": "9475616231721f95ef8897d78da9b2c15972c9b6ea745307eb22ad63a9f0a2a9"
     },
     {
       "path": "rdf_persistence_generation/checks/form_hints.py",
@@ -71,7 +71,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "f90fdcb69a2de47608675ffb209f88d2f5483b9b06613808c49bdf41e7e308d2"
+      "sha256": "6542356b852181ec694aedb68b81533818a2c5b04d8aa38f4d524eb232f4ea3e"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",

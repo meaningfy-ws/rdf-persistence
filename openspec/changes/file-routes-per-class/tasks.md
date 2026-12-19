@@ -176,7 +176,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
 ## 2. Stage 2: checks and effects (#980.3, .4, .5; #753)
 
-- [ ] 2.1 The tags `rp_media_type_from_extension`, `rp_load_as_graph` ([D-1](design.md#d-1))
+- [x] 2.1 The tags `rp_media_type_from_extension`, `rp_load_as_graph` ([D-1](design.md#d-1))
   *(manifest input)*. Tier generator unit. Files: `rp_core.yaml`; `checks/hard.py`
   (`ALLOWED_ANNOTATIONS` gains both as `BOOLEAN`; +2 lines, ceiling raised, D-13);
   `checks/file_classes.py` (both tags in its `StoredFile`-only rule);

@@ -35,6 +35,8 @@ CLASS_ANNOTATIONS = {
     "rp_derived",
     "workflow",
     "rp_max_file_bytes",
+    "rp_media_type_from_extension",
+    "rp_load_as_graph",
 }
 
 
