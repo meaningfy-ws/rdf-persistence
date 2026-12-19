@@ -244,6 +244,7 @@ LAYOUT: tuple[Move, ...] = (
             "toolkit_writes",  # enforcement-in-the-core 2.4
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+            "file_reads",  # file-routes-per-class D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding",)),

@@ -13,11 +13,12 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidators,
 )
+from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.testkit import FakeAggregateReader, FakeStore
+from rdf_persistence.testkit import FakeAggregateReader, FakeFileStore, FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from rdf_persistence.testkit.reader_conformance import (
     CASES,
@@ -96,7 +97,7 @@ def models() -> list[Book | Magazine | SpecialIssue]:
 @asynccontextmanager
 async def fake_reader(root: str) -> AsyncIterator[AggregateReader]:
     yield FakeAggregateReader(
-        models(), roots=[Book, Magazine], unreadable=UNREADABLE_ALL, root=root
+        models(), roots=[Book, Magazine], unreadable=UNREADABLE_ALL, root=root, files={}
     )
 
 
@@ -117,7 +118,8 @@ async def real_reader(root: str) -> AsyncIterator[AggregateReader]:
         for model in models():
             await session.add_graph(model.id, toy_mapper().to_triples(model))
         loaded = generated_models(*MODULES)
-        yield AggregateValidators(view, {}, Path(TOY_SCHEMA).parent).reader(
+        files = FileReads(FakeFileStore(), lambda name: 1)
+        yield AggregateValidators(view, {}, Path(TOY_SCHEMA).parent, files=files).reader(
             session,
             GuardContext(collected={}, rely_on=lambda *_: None, removed=frozenset()),
             lambda name, iri, graph, tracked: toy_mapper().from_graph(

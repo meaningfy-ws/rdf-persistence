@@ -23,6 +23,7 @@ from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit_arguments import (
     checked_refusal_problems,
+    file_reads,
     identity_or_none_wired,
     toolkit_store,
     workflows_of,
@@ -190,6 +191,7 @@ def wire(
         .with_slot_rules(view)
     )
     max_body_bytes, max_restore_bytes = _body_limits(settings)
+    reads = file_reads(files, view, settings)
     generated_folder = Path(next(iter(generated.__path__)))
     documents = Documents(view, generated_folder, iris, limits=toolkit_settings.limits)
     documents.require_frames()
@@ -225,8 +227,8 @@ def wire(
             models,
             listings,
             kept_workflows,
-            validators=AggregateValidators(view, aggregate_validators, schema.parent),
-            delete_validators=DeleteValidators(view, delete_validators, schema.parent),
+            validators=AggregateValidators(view, aggregate_validators, schema.parent, files=reads),
+            delete_validators=DeleteValidators(view, delete_validators, schema.parent, files=reads),
         ),
         removals=invariants.removals,
         grant_validators=grant_validators,
@@ -249,6 +251,7 @@ def wire(
             models=models,
             mapper=mapper,
             tenant_root=documents.tenant_root.name,
+            files=reads,
         ),
     )
     hub = EventHub(events=toolkit_settings.events)

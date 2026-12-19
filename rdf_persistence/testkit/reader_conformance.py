@@ -139,6 +139,18 @@ async def aggregate_of_another_root_is_its_model(reader: AggregateReader, seeded
     assert type(await reader.aggregate(seeded.other_iri)) is seeded.other
 
 
+async def file_content_of_unreadable_is_none(reader: AggregateReader, seeded: Seeded) -> None:
+    assert await reader.file_content(seeded.unreadable) is None
+
+
+async def file_content_of_absent_is_none(reader: AggregateReader, seeded: Seeded) -> None:
+    assert await reader.file_content(seeded.absent) is None
+
+
+async def file_content_of_a_non_file_is_none(reader: AggregateReader, seeded: Seeded) -> None:
+    assert await reader.file_content(seeded.readable) is None
+
+
 async def find_by_a_slot_returns_only_the_readable(reader: AggregateReader, seeded: Seeded) -> None:
     found = await reader.find(seeded.root, **{seeded.slot: seeded.value})
     assert found == [seeded.readable], "the unreadable holder is left out"
@@ -260,6 +272,9 @@ CASES: tuple[Case, ...] = (
     aggregate_of_unreadable_is_none,
     aggregate_of_absent_is_none,
     aggregate_of_another_root_is_its_model,
+    file_content_of_unreadable_is_none,
+    file_content_of_absent_is_none,
+    file_content_of_a_non_file_is_none,
     find_by_a_slot_returns_only_the_readable,
     find_on_a_root_omits_another_root,
     find_on_an_abstract_parent_is_refused,

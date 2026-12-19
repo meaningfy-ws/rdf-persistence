@@ -1425,6 +1425,8 @@ classes_of(iri: str) -> frozenset[str]
 aggregate(iri: str) -> BaseModel | None
 # The IRIs of the aggregates of ``cls`` whose slots equal ``equals``, in IRI order: only those the writer may read in the write's tenant, and none that this transaction removed or changed earlier.
 find(cls: type[BaseModel], **equals: object) -> list[str]
+# The bytes of the file the aggregate at ``iri`` keeps; None when there is no aggregate the writer may read, this transaction removed it, or it keeps no file.
+file_content(iri: str) -> bytes | None
 # Whether an aggregate of ``cls`` (or a class derived from it) holds the root this reader guards in ``slot``, and the writer may not read it; never which one, never a count.
 any_hidden_referrer(cls: type[BaseModel], slot: str) -> bool
 ----
@@ -3586,6 +3588,8 @@ Session(
 ----
 # The port every read of many aggregates goes through: ``page`` and ``find`` here, the members route and the checked read.
 catalogue  (property)
+# The name of the tenant database this session works on, which also names the tenant's file bucket.
+database  (property)
 # The principal this session writes for.
 principal  (property)
 # The IRI of the tenant this session reads and writes; for an application session, the application IRI.
@@ -4373,6 +4377,7 @@ FakeAggregateReader(
     roots: Iterable[type[BaseModel]],
     unreadable: Iterable[str] = (),
     root: str | None = None,
+    files: Mapping[str, bytes] | None = None,
 ) -> None
 ----
 .Methods
@@ -4380,6 +4385,8 @@ FakeAggregateReader(
 ----
 classes_of(iri: str) -> frozenset[str]
 aggregate(iri: str) -> BaseModel | None
+# The seeded bytes of ``iri`` (``files`` maps an id to them); None when it is unreadable, absent or has none.
+file_content(iri: str) -> bytes | None
 find(cls: type[BaseModel], **equals: object) -> list[str]
 # Whether a seeded unreadable model of ``cls`` or a class derived from it holds the bound root in ``slot``; refuses what ``find`` refuses, and ``RuntimeError`` when no root is bound.
 any_hidden_referrer(cls: type[BaseModel], slot: str) -> bool
@@ -4391,6 +4398,9 @@ An ``AggregateReader`` over models seeded by hand, for a rule's unit test.
 ``roots`` are the classes ``find`` accepts, as the real reader accepts only aggregate roots with
 a path; ``unreadable`` are seeded ids the writer may not read, which no method then shows.
 ``calls`` records ``(method, args, kwargs)`` of every call in order, refused calls included.
+
+``files`` maps an id to the bytes of the file it keeps, for ``file_content``; without it that call is
+refused, as the real reader refuses it when built without a file store.
 
 ``root`` is the IRI of the aggregate a write rule guards: ``any_hidden_referrer(cls, slot)`` answers
 whether a seeded unreadable model of ``cls`` or a derived class holds it in ``slot``; without

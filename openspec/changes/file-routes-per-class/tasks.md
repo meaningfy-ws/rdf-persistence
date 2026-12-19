@@ -247,7 +247,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.5d | `DELETE` | no call |
 
   Spec: `rp-file-store` "A callback runs after a file commit".
-- [ ] 2.6 The reader's `file_content` ([D-9](design.md#d-9)). Tier unit and feature. Files:
+- [x] 2.6 The reader's `file_content` ([D-9](design.md#d-9)). Tier unit and feature. Files:
   `collaboration/services/file_reads.py` (new); `aggregate_validators.py` (`AggregateReader`,
   `_Reader`, the `files` keyword of the three registries and their `reader`, or their D-15 homes);
   `persistence/services/session.py` (`database`); `kit_wiring.py` (passes `files` to the three
