@@ -220,7 +220,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.3f | a bytes replace | the validators run; a `PUT {member}` runs none |
 
   Spec: `rp-file-store` "A file validator sees the bytes before they are stored".
-- [ ] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
+- [x] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
   `file_write.py` (`_write` loads and registers; D-13). Tests: `tests/unit/api/test_file_graph_load.py`
   (new).
 

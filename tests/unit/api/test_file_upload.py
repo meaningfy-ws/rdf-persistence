@@ -168,7 +168,13 @@ async def test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins(
     path: str, doc: dict | None, stored: str
 ) -> None:
     async with served() as scene:
-        created = await uploaded(scene, url=f"{scene.tenant}/{path}", name="cat.ttl", doc=doc)
+        created = await uploaded(
+            scene,
+            url=f"{scene.tenant}/{path}",
+            name="cat.ttl",
+            doc=doc,
+            data=b"<urn:a> <urn:p> <urn:b> .",
+        )
         assert created.json()["media_type"] == stored, (
             f"{path} stores {stored} for cat.ttl sent as PDF"
         )
