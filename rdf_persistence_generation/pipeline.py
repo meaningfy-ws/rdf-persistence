@@ -131,23 +131,38 @@ def render_step(
     return Step(name, write, writes=True)
 
 
-def _run_target(  # noqa: PLR0913 - one target's whole context, built once by its only caller
-    target: GenerationTarget,
-    base: Path,
-    staging: Path,
-    steps: Sequence[Step],
-    targets: Sequence[GenerationTarget] = (),
-    reset_lock: bool = False,
+@dataclass(frozen=True)
+class RunOptions:
+    """What a run may be asked beyond its targets, base folder and steps."""
+
+    reset_lock: bool = False
+    """A target that declares ``reseeds`` accepts what its lock refuses."""
+    project_checks: Sequence[ProjectCheck] = ()
+    """Run over all views once every target passed, before the move; in a ``check`` too."""
+
+
+@dataclass(frozen=True)
+class _Batch:
+    """The context every target of one run shares."""
+
+    targets: Sequence[GenerationTarget]
+    base: Path
+    steps: Sequence[Step]
+    reset_lock: bool
+
+
+def _run_target(
+    batch: _Batch, target: GenerationTarget, staging: Path
 ) -> tuple[list[CheckProblem], SchemaView | None]:
     """The problems found in one target, and its loaded view (``None`` when it did not load)."""
     try:
-        view = load_schema(base / target.schema_file)
+        view = load_schema(batch.base / target.schema_file)
         view.imports_closure()
     except LOAD_ERRORS as error:
         problem = CheckProblem(schema_file=target.schema_file, step="load", message=str(error))
         return [problem], None
-    run = Run(target, base, staging, view, tuple(targets), reset_lock)
-    for step in steps:
+    run = Run(target, batch.base, staging, view, tuple(batch.targets), batch.reset_lock)
+    for step in batch.steps:
         try:
             step.run(run)
         except StepError as failed:
@@ -204,16 +219,12 @@ def _publish(target: GenerationTarget, base: Path, staging: Path) -> list[CheckP
 
 
 def _run_targets(
-    targets: Sequence[GenerationTarget],
-    base: Path,
-    stagings: Sequence[Path],
-    steps: Sequence[Step],
-    reset_lock: bool,
+    batch: _Batch, stagings: Sequence[Path]
 ) -> tuple[list[CheckProblem], list[SchemaView]]:
     """Every target's problems, and the views of the targets that loaded."""
     results = [
-        _run_target(target, base, staging, steps, targets, reset_lock)
-        for target, staging in zip(targets, stagings, strict=True)
+        _run_target(batch, target, staging)
+        for target, staging in zip(batch.targets, stagings, strict=True)
     ]
     views = [view for _, view in results if view is not None]
     return [problem for problems, _ in results for problem in problems], views
@@ -240,14 +251,25 @@ def _unusable_manifests(targets: Sequence[GenerationTarget], base: Path) -> list
     return [p for t in targets if (p := manifest.unreadable_manifest(t, base))]
 
 
-def generate(  # noqa: PLR0913 - the run's whole setting, one keyword each, built by its one caller
+def _run_stages(
+    batch: _Batch, options: RunOptions, stagings: Sequence[Path], *, check: bool
+) -> list[CheckProblem]:
+    """The targets, then the project checks, then (unless ``check``) the move into place; each only if the one before found nothing."""
+    problems, views = _run_targets(batch, stagings)
+    if not problems:
+        problems = _project_problems(options.project_checks, views, batch.base)
+    if not problems and not check:
+        problems = _publish_all(batch.targets, batch.base, stagings)
+    return problems
+
+
+def generate(
     targets: Sequence[GenerationTarget],
     base: Path,
     steps: Sequence[Step],
     *,
     check: bool,
-    reset_lock: bool = False,
-    project_checks: Sequence[ProjectCheck] = (),
+    options: RunOptions | None = None,
 ) -> list[CheckProblem]:
     """Run ``steps`` over every target; move all output into place only if nothing failed.
 
@@ -259,9 +281,7 @@ def generate(  # noqa: PLR0913 - the run's whole setting, one keyword each, buil
         base: The folder of the ``pyproject.toml``.
         steps: The pipeline, in order.
         check: Run only the steps that write nothing, and move nothing.
-        reset_lock: Let a target that declares ``reseeds`` accept what its lock refuses.
-        project_checks: Checks over the views of all targets, run once every target passed and
-            before anything is moved into place, in a ``check`` too.
+        options: The lock reset and the project checks; ``None`` is ``RunOptions()``.
 
     Returns:
         The problems found, one line each; empty when the run succeeded. A stale file kept after
@@ -269,15 +289,12 @@ def generate(  # noqa: PLR0913 - the run's whole setting, one keyword each, buil
     """
     if not check and (unusable := _unusable_manifests(targets, base)):
         return unusable
+    options = options or RunOptions()
     selected = [step for step in steps if not (check and step.writes)]
+    batch = _Batch(targets, base, selected, options.reset_lock)
     with (
         cached_schema_loads(),
         tempfile.TemporaryDirectory(dir=base, prefix=STAGING_PREFIX) as folder,
     ):
         stagings = [Path(folder) / str(index) for index, _ in enumerate(targets)]
-        problems, views = _run_targets(targets, base, stagings, selected, reset_lock)
-        if not problems:
-            problems = _project_problems(project_checks, views, base)
-        if not problems and not check:
-            problems = _publish_all(targets, base, stagings)
-    return problems
+        return _run_stages(batch, options, stagings, check=check)

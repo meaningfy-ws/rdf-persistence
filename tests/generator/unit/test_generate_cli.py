@@ -14,7 +14,7 @@ from rdf_persistence_generation.cli import build_parser, main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import StepError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
-from rdf_persistence_generation.pipeline import Run, Step, generate
+from rdf_persistence_generation.pipeline import Run, RunOptions, Step, generate
 from rdf_persistence_generation.steps import lint
 from tests.generator.unit.golden import PYPROJECT, SCHEMA, project
 
@@ -277,7 +277,11 @@ def test_a_project_check_sees_every_target_and_stops_the_publish(
         return found
 
     problems = generate(
-        targets, tmp_path, (write_own_file,), check=check, project_checks=(project_check,)
+        targets,
+        tmp_path,
+        (write_own_file,),
+        check=check,
+        options=RunOptions(project_checks=(project_check,)),
     )
 
     assert seen == [["https://example.org/ns/m", "https://example.org/ns/n"]], (
@@ -300,7 +304,11 @@ def test_a_target_that_fails_to_load_gives_its_problem_and_no_project_check(
         return [CheckProblem(message="clash")]
 
     problems = generate(
-        targets, tmp_path, (write_own_file,), check=False, project_checks=(project_check,)
+        targets,
+        tmp_path,
+        (write_own_file,),
+        check=False,
+        options=RunOptions(project_checks=(project_check,)),
     )
 
     assert [(p.schema_file, p.step) for p in problems] == [("n.yaml", "load")], (

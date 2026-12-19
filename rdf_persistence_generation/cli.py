@@ -14,7 +14,7 @@ from rdf_persistence_generation.config import cli_flags, python_folder, read_tar
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, GenerationTarget
 from rdf_persistence_generation.manifest import fix_hint, freshness_report, stale_targets
-from rdf_persistence_generation.pipeline import Step, generate
+from rdf_persistence_generation.pipeline import RunOptions, Step, generate
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.strays import stray_files
 
@@ -126,8 +126,10 @@ def _run(
         base,
         pipeline_steps or (),
         check=args.check,
-        reset_lock=args.reset_lock,
-        project_checks=(project_iri_problems,) if pipeline_steps is not None else (),
+        options=RunOptions(
+            reset_lock=args.reset_lock,
+            project_checks=(project_iri_problems,) if pipeline_steps is not None else (),
+        ),
     )
     if not problems and pipeline_steps is not None:
         problems += _written_problems(targets, base, check=args.check)
