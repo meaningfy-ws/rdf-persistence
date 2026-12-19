@@ -16,6 +16,9 @@ pytestmark = pytest.mark.spec("rp-catalogue", "Search finds aggregates by the wo
 
 FINDS = "Search finds aggregates by the words in their text"
 ROUTE = "The router serves a search across types"
+REFUSES = "The search route refuses a bad query"
+ORDERED = "Search reads by language, orders and pages"
+FRESH = "Search sees every commit that returned"
 HIDES = "Search leaves out what the caller may not read"
 
 
@@ -98,7 +101,7 @@ async def test_a_text_is_one_to_200_characters_of_at_most_8_distinct_words(
             await searched(scene, text)
 
 
-@pytest.mark.spec("rp-service-api", ROUTE, "a window too deep")
+@pytest.mark.spec("rp-service-api", REFUSES, "a window too deep")
 @pytest.mark.parametrize(
     ("limit", "offset", "accepted"),
     [(0, 0, False), (201, 0, False), (20, -1, False), (20, 990, False), (20, 980, True)],
@@ -114,7 +117,7 @@ async def test_a_page_is_one_to_200_items_within_the_first_1000(
             await searched(scene, "atlas", limit=limit, offset=offset)
 
 
-@pytest.mark.spec("rp-service-api", ROUTE, "not a language tag")
+@pytest.mark.spec("rp-service-api", REFUSES, "not a language tag")
 @pytest.mark.parametrize(
     ("lang", "accepted"),
     [("en_GB", False), ("e n", False), ("e", False), ("abcdefghi", False)]
@@ -185,7 +188,7 @@ async def test_a_book_a_prohibition_hides_is_left_out_and_the_pages_follow_the_r
     assert [i["iri"] for i in first + second] == [i["iri"] for i in items], "one order"
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.spec("rp-catalogue", ORDERED, "paged within the window")
 async def test_a_page_holds_limit_items_and_names_the_next_offset_until_the_last(scene) -> None:
     for label in ("Desert A", "Desert B", "Desert C"):
         await made(scene, "books", label)
@@ -203,7 +206,7 @@ class AlwaysMore(Recording):
         return hits.model_copy(update={"has_more": True})
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "paged within the window")
+@pytest.mark.spec("rp-catalogue", ORDERED, "paged within the window")
 @pytest.mark.parametrize(
     ("limit", "offset", "expected"),
     [(20, 980, None), (20, 960, 980)],
@@ -238,7 +241,7 @@ async def test_an_item_has_the_keys_of_a_lookup_item(scene) -> None:
     ], "iri, type, rp_path, id and label"
 
 
-@pytest.mark.spec("rp-catalogue", FINDS, "a search right after a write")
+@pytest.mark.spec("rp-catalogue", FRESH, "a search right after a write")
 async def test_a_description_replaced_is_found_at_once(scene) -> None:
     iri = await made(scene, "books", "Dune")
     url = f"{scene.tenant}/books/{iri.rsplit('/', 1)[1]}"

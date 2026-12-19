@@ -79,9 +79,6 @@ initiatives:
       - id: docs-generated-reference
         summary: Docs generated as a reference, and docs for agents; stage 2 is built and needs its PR.
         starts_after: []
-      - id: search
-        summary: Search by the words in an aggregate's text; delivered, to archive.
-        starts_after: []
       - id: collaboration-for-clients
         summary: Collaboration a client can use without its own routes; stage 2, threads.
         starts_after: []
