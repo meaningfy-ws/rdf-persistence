@@ -27,6 +27,11 @@ entry, review set and measurement) on `feat/search-2`, ten commits on `develop` 
 DD-2 to DD-13 ([design.md, Delivery decisions](design.md#delivery-decisions)).
 
 ## Open
+none
+
+## Next
+Notes carried into the next item, none a blocker:
+
 - Issue #880 stays open. It asks for a listing filter over slots the caller names, with a total.
   Search has no total (DEC-10), and listing-queries left it out (its DEC-9). This change does not
   cover it.
@@ -38,7 +43,7 @@ DD-2 to DD-13 ([design.md, Delivery decisions](design.md#delivery-decisions)).
   `documents.validate_warm` (moved by B6; develop's, the coordinator files it). The stream-of-1226
   budget failed once at 1,224 ms against 1,045 ms under a load average of 16; not search's code.
 
-## Next
+The next item:
 Task 2.4 closes when the stage 2 PR (`feat: serve search by words over REST and the kit`) merges.
 Then task 3.1: `openspec validate search --strict`, then `spec-stewardship` syncs the deltas of
 `specs/` (`rp-catalogue`, `rp-metamodel`, `rp-service-api`) into `openspec/specs/` and archives
