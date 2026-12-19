@@ -52,7 +52,11 @@ def without_linkml(monkeypatch: pytest.MonkeyPatch) -> None:
     ]:  # a cached submodule would import
         monkeypatch.delitem(sys.modules, name)
     monkeypatch.setitem(sys.modules, "linkml", None)  # X5
-    monkeypatch.delitem(sys.modules, "rdf_persistence_generation.steps")  # X5
+    steps = "rdf_persistence_generation.steps"
+    for name in [
+        m for m in sys.modules if m == steps or m.startswith(f"{steps}.")
+    ]:  # X5: its parts too
+        monkeypatch.delitem(sys.modules, name)
     monkeypatch.delattr(generation, "steps")  # X5: a from-import would find the attribute
 
 
