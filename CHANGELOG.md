@@ -83,6 +83,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `ServiceKit.change_document` serves it.
 
 ### Changed
+- **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
+  `checks/boundary.py`, `steps.py` and `lock.py` of `rdf_persistence_generation` became
+  `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their
+  parts (`steps.order.STEPS`, `checks.hard.check.hard_problems`, `lock.summary.merged`), and
+  `generate` takes its options as one `RunOptions`. No generated file changes.
 - **A file replacement takes one session.** A bytes replace opens one tenant session, where it
   opened two, and checks the stored class and writes inside it.
 - **`lift_fixed_routes` finds the toolkit's own routes by identity**, not by equality, so a

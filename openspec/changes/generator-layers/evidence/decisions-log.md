@@ -25,3 +25,20 @@
   the owner.
 - The header's "Not planned" line, "Neither exists yet" and the Appetite's "every task edits a
   manifest input" corrected to the PLAN (tasks 1.1, 1.2 and the docs tasks edit no input).
+
+## Delivery decisions
+
+- **D-13, 2026-12-20 (lead).** `make lint check-quality` runs Xenon with `--max-modules A`. Moving
+  B-ranked functions as is made new parts of `checks/hard/`, `checks/boundary/` and `lock/` average
+  rank B. Decision: the gate stays; each failing part got private helpers extracted inside the same
+  part, no definition moved, no message or behaviour changed. Why: loosening a repository gate is a
+  policy change, and the D-2 map must hold. Undo: revert the helper extractions (the gate then
+  fails). Stage 2 applies the same rule to every new part.
+- **D-14, 2026-12-20 (lead).** Tasks 1.4 and 1.5 could not be seen red first (the stale-manifest
+  guard stopped pytest before `make generate`; C3 already existed and no part was over 300 lines).
+  Their proof is the final tree: C3, the size guard and the contracts green. Undo: none needed.
+- **D-15, 2026-12-20 (lead).** Docs tasks 1.10 and 1.11 went to one builder (same pages, no input
+  files), not two.
+- **D-16, 2026-12-20 (lead).** Task commits exclude `rp-manifest.json`; the stage close
+  regenerates them once (tasks.md 1.12). Checked: the 28 manifests differ from `develop` in
+  `inputs` only (DEC-8).
