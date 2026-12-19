@@ -24,7 +24,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     LockRule,
     SchemaLock,
 )
-from rdf_persistence_generation.lock import changes, described, draft, summarise
+from rdf_persistence_generation.lock.changes import changes, described
+from rdf_persistence_generation.lock.draft import draft
+from rdf_persistence_generation.lock.summary import summarise
 from rdf_persistence_generation.pipeline import Run, schema_faults, stage
 
 LOCK_NAME = "schema.lock.json"

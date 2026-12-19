@@ -218,6 +218,18 @@ forbidden_modules =
     rdf_persistence_generation.uml.adapters.write
     rdf_persistence_generation.uml.entrypoints
 
+; generator-layers DEC-3, D-3: top first; an import against the order fails here.
+[importlinter:contract:generator-lock-order]
+name = the parts of lock keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.lock
+layers =
+    draft
+    changes
+    summary
+exhaustive = true
+
 ; The converter's split packages keep one sibling order (module-size-and-layers DEC-5, D-4): top first,
 ; `|` = siblings that import neither the other. The order is today's; an import against it fails here,
 ; and tests/generator/unit/test_uml_package_contracts.py fails for a split package with no contract.
