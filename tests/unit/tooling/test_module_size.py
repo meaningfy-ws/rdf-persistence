@@ -48,7 +48,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/components.py": 348,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)
-    "rdf_persistence_generation/extensions/typescript.py": 638,  # +30 react-layer stage 1; +13 typed-ts-client stage 1 (the client file, the one-value literal); +1 #933 (the write form leaves out the toolkit-filled slots)
+    "rdf_persistence_generation/extensions/typescript.py": 696,  # +58 #1058 (exactly_one_of and any_of as a union); +30 react-layer stage 1; +13 typed-ts-client stage 1 (the client file, the one-value literal); +1 #933 (the write form leaves out the toolkit-filled slots)
     "rdf_persistence_generation/lock.py": 321,
     "rdf_persistence_generation/steps.py": 338,  # +2 react-layer stage 1; +17 generator-boundary stage 2: the policy step; +2 typed-ts-client stage 1 (the client file)
 }

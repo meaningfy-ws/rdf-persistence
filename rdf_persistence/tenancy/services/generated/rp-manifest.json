@@ -179,7 +179,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "8d38c22526ffa4e4e0f5d4c48fed32b2e7eecf4bd600546bdc1fb1db80526fa0"
+      "sha256": "85258edf62f599da4fb62b0d22b3506346dfe0d4fb56a40abc69fa26178fb346"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",

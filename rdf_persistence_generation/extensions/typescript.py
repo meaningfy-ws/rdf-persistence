@@ -206,24 +206,27 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             for rule in (EXACTLY_ONE_OF, ANY_OF):
                 with refusing_unsupported_rules():
                     alternatives = presence_alternatives(view, view.get_class(ancestor), rule)
-                if not alternatives:
-                    continue
                 every = {slot for alternative in alternatives for slot, _ in alternative}
-                branches = []
-                for alternative in alternatives:
-                    states = dict(alternative)
-                    if rule == EXACTLY_ONE_OF:
-                        states |= {slot: ABSENT for slot in every - states.keys()}
-                    members = [
-                        f"{self.name(slot_of)}?: never"
-                        if state == ABSENT
-                        else f"{self.name(slot_of)}: {self._field(slot_of).type}"
-                        for slot, state in states.items()
-                        for slot_of in [view.induced_slot(slot, cls.name)]
-                    ]
-                    branches.append("{ " + "; ".join(members) + " }")
-                factors.append(f"({UNION.join(branches)})")
+                branches = [
+                    self._branch(cls, dict(alternative), every if rule == EXACTLY_ONE_OF else set())
+                    for alternative in alternatives
+                ]
+                if branches:
+                    factors.append(f"({UNION.join(branches)})")
         return " & ".join(factors) or None
+
+    def _branch(self, cls: ClassDefinition, states: dict[str, object], barred: set[str]) -> str:
+        """One branch of a presence union: the slots in ``states`` held or absent, the ``barred`` ones it does not name absent."""
+        states = states | {slot: ABSENT for slot in barred - states.keys()}
+        members = []
+        for name, state in states.items():
+            slot = self.schemaview.induced_slot(name, cls.name)
+            members.append(
+                f"{self.name(slot)}?: never"
+                if state == ABSENT
+                else f"{self.name(slot)}: {self._field(slot).type}"
+            )
+        return "{ " + "; ".join(members) + " }"
 
     def _interface(self, cls: ClassDefinition) -> TsInterface:
         slots = [
