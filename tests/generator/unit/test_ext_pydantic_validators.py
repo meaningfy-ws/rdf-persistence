@@ -252,9 +252,9 @@ def test_a_unique_key_validator_iterates_only_the_shape_the_slot_holds(tmp_path:
     text = next(
         m.text for m in render_modules(tmp_path / "shapes.yaml") if "unique_keys_" in m.text
     )
-    assert "for item in (value or {}).values():" in text, "a keyed inlined slot holds a dict"
-    assert "for item in value or []:" in text, "an inlined list holds a list"
-    assert "isinstance(value" not in text, "no branch for a shape the slot cannot have"
+    assert text.count("isinstance(value, dict)") == 1, "only the keyed slot has the dict branch"
+    assert text.count("isinstance(value, list)") == 1, "only the list slot has the list branch"
+    assert "value: _Any = self." in text, "the type admits the branches the declared type hides"
 
 
 def render(tmp_path: Path, schema: str) -> list[str]:

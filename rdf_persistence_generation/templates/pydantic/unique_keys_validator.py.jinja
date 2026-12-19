@@ -2,8 +2,8 @@
     def {{ method }}(self) -> "{{ class_name }}":
         seen: set[str] = set()
         repeated: list[tuple] = []
-        value = self.{{ slot }}
-        for item in {{ "(value or {}).values()" if keyed else "value or []" }}:
+        value: _Any = self.{{ slot }}  # Any: a subclass may narrow the slot to one value (#417)
+        for item in {{ "value.values() if isinstance(value, dict) else" if keyed else "value if isinstance(value, list) else" }} ([] if value is None else [value]):
             key = ({% for key_slot in key_slots %}item.{{ key_slot }},{{ " " if not loop.last }}{% endfor %})
             if repr(key) in seen:
                 repeated.append(key)

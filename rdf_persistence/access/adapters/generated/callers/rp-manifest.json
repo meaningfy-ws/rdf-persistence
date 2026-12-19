@@ -271,7 +271,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/unique_keys_validator.py.jinja",
-      "sha256": "7aaa105aab27056082731a42e08d3488b77350ed6f2ae67bac5cc7e4d88178bd"
+      "sha256": "07c357e94822ae7ca4a6e0496a9843ebf89187ff63e398c85d10ca32c1365c1a"
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/validator.py.jinja",
@@ -629,7 +629,7 @@
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/rp_access_callers.py",
-      "sha256": "bbe8c93d2c5f8e0e4c07f56d459e656ed286f0b808294ee895b4875c60eaf0c4"
+      "sha256": "96922890a4b3233f0270b6c652b476d3353cb606d9eb84b852a7f95147677733"
     },
     {
       "path": "rdf_persistence/access/adapters/generated/callers/shapes.ttl",
