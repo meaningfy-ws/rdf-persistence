@@ -210,7 +210,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
   | TC-2.3-2 | `entries(scale=10)` | 12,260 entries, IRIs distinct |
   | TC-2.3-3 | the lookup guard after the fixture change | unchanged median within its bound |
 
-- [ ] 2.4 Close stage 2 ([D-6](design.md#d-6), [D-8](design.md#d-8)) (lead): the rows, the CHANGELOG entry, the gates and the review set; the
+- [x] 2.4 Close stage 2 ([D-6](design.md#d-6), [D-8](design.md#d-8)) (lead): the rows, the CHANGELOG entry, the gates and the review set; the
   probe's verdict to the developer (DEC-12): any row's median over 1,000 ms at 12,260, the todo
   "text index EPIC" below is opened with the numbers; PR `feat: serve search by words over REST and the kit`.
 
@@ -260,7 +260,7 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 3.1
 
 ## Verification
 
