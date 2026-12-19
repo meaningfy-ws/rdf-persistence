@@ -9,7 +9,8 @@
 > Shaped 2026-12-18 by the shaping lead from the seed of the portfolio review (`../README.md`,
 > § The portfolio review) and from #818, #629, #695 and #698. The owner is away and delegated the
 > decisions: every DEC is the lead's choice, with its options under "Open questions", and the owner
-> may overrule any at the PLAN's sign-off. Not planned: the PLAN is derived in its own session.
+> may overrule any at the PLAN's sign-off. Planned 2026-12-19: [`design.md`](design.md) and
+> [`tasks.md`](tasks.md).
 
 > **Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the four
 > layers, the `layers` and domain-purity contracts, the placement test and the move of the 36
@@ -35,7 +36,8 @@ same `rp-generate` command. It is touched only if it imports a deep path of
 their present paths. Boundaries move inside one package; no behaviour and no generated file
 changes. Not LARGE any more: the layers and the move of 36 modules are cut, so no module that
 breaks no guard moves and the imports of 171 test files stay as they are. Only the tests that
-import one of the eight modules change (not counted). Every task still edits a manifest input.
+import one of the eight modules change (not counted). Every task that edits generator code edits
+a manifest input; the test-only and docs tasks do not.
 
 ## Why
 
@@ -75,7 +77,7 @@ touched once.
    feature tests pass with only their imports changed. `make check-all` is green.
 
 The design, the module map and the stage briefs belong to [`design.md`](design.md); the tasks to
-[`tasks.md`](tasks.md). Neither exists yet.
+[`tasks.md`](tasks.md).
 
 ## Key decisions
 
@@ -132,8 +134,30 @@ The design, the module map and the stage briefs belong to [`design.md`](design.m
 - **DEC-12 Starts after none; it rebases.** `client-for-servers` (PLAN written, 0 of 10) and the
   fix session for #1046 and #1058 edit `extensions/typescript.py` and its templates;
   `react-layer-follow-ups` edits the templates. Two EPICs that edit the same files both start; the
-  second to land rebases, and this one says so. The typescript split is in stage 2, the last, so
-  it rebases once. See Q-2.
+  second to land rebases, and this one says so. `client-for-servers` also edits `steps.py`
+  (`_client_folder`, `_write_typescript`), which stage 1 splits, so this EPIC may rebase on it in
+  both stages: `steps.py` in stage 1, `extensions/typescript.py` in stage 2. See Q-2.
+- **DEC-13 A split module becomes a package of the same dotted path** (planner's choice, open to
+  the owner's overrule). `checks/hard.py` becomes `checks/hard/`, and so on; its `__init__.py`
+  holds the old module docstring and nothing else. An importer imports each name from the part
+  that defines it. A name a sibling part imports loses its leading underscore; nothing else is
+  renamed. Rejected: parts beside the module under new names (two paths for one concern).
+- **DEC-14 What counts towards a task's three files** (planner's choice, open to the owner's
+  overrule). A new package counts as one file. An edit that only changes where a moved name is
+  found (an import line, a module qualifier such as `steps.HARD_STEP`, a `monkeypatch` target,
+  the `Makefile` import) is not counted, as the Appetite says of test imports.
+- **DEC-15 `uml/services/tags.py` follows the split of `checks/hard.py` in its import line only**
+  (planner's choice, open to the owner's overrule). It imports `ALLOWED_ANNOTATIONS`,
+  `PATTERNED_ANNOTATIONS` and `pattern_of` from `checks.hard`; with no re-export (DEC-7) the line
+  must change. The no-go on `uml/` holds for everything else in it.
+- **DEC-16 The floors use hand-written values, as the generator does** (planner's choice, open to
+  the owner's overrule). The options of `pipeline.py` and `project_iris.Entry` are a frozen
+  dataclass and a `NamedTuple`, as `pipeline.Run` and `Step` are. A new LinkML class would change
+  `generated/rp_generation.py`, a generated file (No-gos, DEC-8). The kind enum #695 also asks
+  for is not taken: DEC-9 does not list it and the kinds are named constants already.
+- **DEC-17 The shared LinkML namespace constant of DEC-9 is cut** (planner's choice, open to the
+  owner's overrule). Sharing it makes `checks` import from `uml/` (nothing outside `uml/` does
+  today) or `uml/` import from `checks` (a change to `uml/`, a no-go). It goes back to #695.
 
 ## Rabbit-holes
 
@@ -178,9 +202,10 @@ Delegated on 2026-12-18; every answer below is the lead's choice. Overrule at th
   it stays on #818.
 - **Q-2: wait for `client-for-servers` (DEC-12).** (a) `Starts after: none`, rebase; (b) start
   after `client-for-servers` is archived; (c) start now but hold stage 2 until its stage 1 merges
-  (a stage waiting on a stage, which the method forbids). **Recommended (a):** stage 1 touches
-  no file the client work edits; stage 2 meets its edits last and rebases once; (b) would hold the
-  bet behind a PLAN with 0 of 10 tasks, with no end date.
+  (a stage waiting on a stage, which the method forbids). **Recommended (a):** the client work
+  edits `steps.py` (stage 1) and `extensions/typescript.py` (stage 2), so whichever lands second
+  rebases, up to once per stage; the conflicts are in moved functions and import lines. (b) would
+  hold the bet behind a PLAN with 0 of 10 tasks, with no end date.
 - **Q-3: where the floors ride (DEC-1, DEC-4).** (a) with the split of the module they touch
   (stages 1 and 2); (b) one floors stage at the end. **Recommended (a):** the portfolio review's
   rule: each module is touched once. The feature test split is cut, so no floor waits.

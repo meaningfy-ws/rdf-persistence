@@ -7,8 +7,8 @@
 
 > Shaped 2026-12-18 by the shaping lead from #860, #946 and #782 (portfolio review, the seed in
 > `inputs/seed.md`). The owner delegated the decisions, so every DEC is the lead's choice and the
-> owner may overrule it at the PLAN's sign-off (see Open questions). Not planned: the PLAN is
-> derived in its own session.
+> owner may overrule it at the PLAN's sign-off (see Open questions). The PLAN was derived on
+> 2026-12-19.
 
 > **Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the two
 > bundles for nine keywords of `install_service` and `ServiceKit` (DEC-4) and the router stage
@@ -75,8 +75,8 @@ The first consumer builds one composition root and changes it once, for the two 
   names once, in one table the lazy map, the `__all__` and the editor's import block are derived
   from (DEC-2). The testkit imports no `api` module: the constant it reads moves below `api`
   (DEC-3). A contract test holds both faces. It succeeds when `make check-architecture` and the
-  public-name tests pass, no name of the service kit is importable from the root, and a grep of
-  `testkit/` for `rdf_persistence.api` finds nothing; it fails if a guard is loosened to pass.
+  public-name tests pass, no name of the service kit is importable from the root, and no module of
+  `testkit/` imports `rdf_persistence.api`; it fails if a guard is loosened to pass.
 - **Stage 2: the default for `rules`** (#782). `install_service` takes `rules` optionally
   (DEC-5). It succeeds when a first project serves with no roles file and no `rules`, and the
   tutorial loses its role step.
@@ -102,7 +102,7 @@ Cut, not in the stages: the two bundles (DEC-4) and the router (DEC-6); see No-g
   `api` theme that `api` and the testkit both import (the PLAN names it: `core/domain` is the
   assumed home); the testkit's `ServiceKit` type comes from the service face as a string
   annotation under `TYPE_CHECKING` only if `.importlinter` allows it, else it takes a Protocol of
-  the two members it uses (the PLAN decides after reading the contract).
+  the members it uses (the PLAN decides after reading the contract; its choice is design D-3).
 - **DEC-4: two bundles for nine keywords.** **Cut 2026-12-19 (owner):** a breaking change that
   leaves 18 keywords, still above the lint limit, with no new behaviour. The keywords of
   `install_service` and `ServiceKit` stay as they are; the item stays on #946.
@@ -129,6 +129,19 @@ Cut, not in the stages: the two bundles (DEC-4) and the router (DEC-6); see No-g
   one migration note, so a composition root changes once. `mcp-surface` stage 3 and later
   changes that add a root name or an `install_service` keyword do not block it: the second to land
   rebases, and adds its name to the table (assumed; the PLAN checks what is in flight).
+- **DEC-9: generated code imports a toolkit class from the face that exports it** (planner's
+  choice, 2026-12-19, open to the owner's overrule). The generator writes `from rdf_persistence
+  import ...` for a toolkit technical class a consumer's schema uses (`rp-generation`, "A consumer
+  class extends a toolkit technical class the package exports"). After DEC-1, `Problem`,
+  `Authorised` and the other API models are names of `rdf_persistence.api` only, so the generator
+  writes `from rdf_persistence.api import ...` for a class whose module sits under
+  `rdf_persistence/api/`, the same rule by origin as DEC-1, and its facade readers read both
+  faces' `__all__`. A consumer regenerates once, in the same upgrade as its composition root.
+  - Reason: without it, every generated module that names an API model fails to import after
+    stage 1; the proposal's rabbit-hole "Generated code reads the root" saw only `RpModel`.
+  - Rejected: keep the API models on the root as well (a name on two faces, against DEC-1 and
+    the face test); import from the deep module path (the generator would read past the face,
+    against `generator-boundary`).
 
 ## Rabbit-holes
 
@@ -198,6 +211,8 @@ sign-off. Q-3 and Q-6 of the first shaping are settled by the cut and kept as he
   `limited_body`, `expected_version`, `matched_version`, `settings_from_env`, `remove_with_files`,
   the API's generated models and `SseSettings`, `ToolkitSettings`. The testkit imports no `api`
   module (DEC-3).
+- **BREAKING** for generated code: a consumer module generated against a moved API model
+  imports it from `rdf_persistence.api` (DEC-9); the consumer regenerates.
 - `install_service`'s `rules` is optional: the creator role holds every action on its tenant
   (DEC-5). Not breaking: a caller that passes `rules` is unchanged.
 - The lists of names derive from one table per face; the public-name guards, the lazy-import test
@@ -215,19 +230,22 @@ root, hard and with no alias (Q-2). The keywords and the router do not change.
 
 ### Modified Capabilities
 
-- `rp-package-boundaries`: MODIFIED "Consumers use the public API only"; ADDED "The service kit
-  has its own face".
+- `rp-package-boundaries`: MODIFIED "Consumers use the public API only", "The public names
+  survive the move, the old deep paths do not" (its scenario imports `ServiceKit` from the root)
+  and "The generator imports the library only across its interface" (two faces); ADDED "The
+  service kit has its own face".
+- `rp-generation`: MODIFIED "A consumer class extends a toolkit technical class the package
+  exports" (from the face that exports it, DEC-9).
 - `rp-service-api`: ADDED "The access rules default from the creator role". No requirement that
   names a keyword changes.
 
 ## Impact
 
-`rdf_persistence/__init__.py`, `rdf_persistence/api/__init__.py`,
-`rdf_persistence/api/entrypoints/service.py` (the `rules` default),
-`testkit/{streams,access}.py`, the module
-that takes `LIFESPAN_STARTED`, `tests/unit/package/`, `tests/fixtures/public-surface.json`,
-`.importlinter`, `examples/first-api/`,
-`tutorials/first-api.adoc`, the how-tos that build a composition root (`howto/serve.adoc`,
-`howto/test.adoc`, `howto/tenants.adoc`), `reference/python-api.adoc`, `CHANGELOG.md`. The first
-consumer: one composition root changes, an import line per moved name. Not touched: the router
-modules, the kit's keyword files and `ruff.toml` (cut with DEC-4 and DEC-6).
+The two faces, the service kit's start-up and `rules` modules, the testkit, `.importlinter`, the
+generator's facade readers and import rule (DEC-9), the public-name guards, the test and example
+modules that use a moved name, the reference generator, the first-api example, the tutorial and
+the pages that import a moved name, and `CHANGELOG.md` (the lead, at close). The files, by task,
+are in `tasks.md`; the anchors in `design.md`. The first consumer: one composition root changes, an import line per moved name, and its
+generated code is regenerated. Not touched: the router modules, the kit's keyword files and
+`ruff.toml` (cut with DEC-4 and DEC-6). `howto/tenants.adoc`, named here before, builds no
+composition root and is not touched.

@@ -5,8 +5,8 @@
 # EPIC: sweep the review floors, again
 
 > **Shaped 2026-12-18** by the planner on the owner's delegation ("take decisions yourself"); every
-> choice is under *Open questions* for the owner to overrule at the PLAN's sign-off. The PLAN is
-> not derived yet.
+> choice is under *Open questions* for the owner to overrule at the PLAN's sign-off. The PLAN was
+> derived on 2026-12-19.
 
 > **Cut 2026-12-19 by owner decision** ("apply the recommended cuts and order changes"): the change
 > goes from MEDIUM, three stages, to SMALL, one stage, one PR. Cut: #969 (a small fix of its own,
@@ -56,7 +56,7 @@ One stage, one PR; the tests first, then the refactors (DEC-4).
    constants beside `DEEP` (#698 item 2); `_transformed` and `_replace_triples` read `tenant`,
    `principal` and `guard` from the session; `Session.completed` tests `is None` (R-26, R-38a);
    `tenant_dump` imports public names from `tenant_archive` and one helper builds the budget
-   refusal (R-32, R-34); the two kit-parts tests no longer use the shim of `aggregate_validators`
+   refusal (R-32, R-34); the two tests that import from it (`test_aggregate_validators.py`, `test_find_adversarial.py`) no longer use the shim of `aggregate_validators`
    and the shim goes (#692 S11); `checked_families` refuses a bare string by name (#949 6b,
    DEC-7). The tests above guard these edits, which is why they come first (DEC-4).
 3. **The cut items** (16, named in [inputs/cut-2026-12-19.md](inputs/cut-2026-12-19.md)) stay on
@@ -181,8 +181,8 @@ overruled at the PLAN's sign-off.
   (R-8), `tests/unit/api/test_write_round_trips.py` (R-24, and R-22 there or in a sibling file of
   `tests/unit/api/`), `tests/unit/core/test_http.py` (R-38b), a text test of
   `.github/workflows/release.yaml` beside `tests/unit/tooling/test_ci_workflows.py` (R-13), and a
-  bad-query case for the comments route (#949 6a, beside
-  `tests/unit/api/test_comment_routes_adversarial.py`).
+  bad-query case for the comments route (#949 6a, in
+  `tests/unit/api/test_thread_routes.py`).
 - Refactors (the 8): `rdf_persistence/api/entrypoints/route_doc_constants.py`,
   `reach_queries.py`, `aggregate_openapi.py`, `route_assembly.py`;
   `rdf_persistence/api/services/aggregates.py`;
