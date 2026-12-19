@@ -1,5 +1,10 @@
 # Decisions log: generator-layers
 
+## 2026-12-19, owner ("as you recommend")
+
+- DEC-13 to DEC-17 accepted, the cut of the shared namespace constant (DEC-17) among them.
+- Still open: Q-2, the spec scenario with no test (RISK-6), and the invariants INV-1 to INV-4.
+
 ## 2026-12-19, PLAN session (planner)
 
 - DEC-13 to DEC-17 added as the planner's choices, each open to the owner's overrule.
