@@ -1180,6 +1180,7 @@ tests/generator/unit/test_lock_step.py::test_a_reset_does_not_accept_an_unreadab
 tests/generator/unit/test_lock_step.py::test_a_reset_is_accepted_recorded_kept_by_a_plain_run_and_dropped_at_a_new_version,scenario,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,a rename at the same version with the flag,high,marker
 tests/generator/unit/test_lock_step.py::test_a_reset_is_refused_when_the_target_keeps_its_data,scenario,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,a raised version,high,marker
 tests/generator/unit/test_lock_step.py::test_a_reset_is_refused_when_the_target_keeps_its_data,scenario,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,a target that keeps data,high,marker
+tests/generator/unit/test_lock_step.py::test_a_reset_record_returns_the_accepted_lines_and_prints_nothing,requirement,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,,high,marker
 tests/generator/unit/test_lock_step.py::test_a_reset_with_nothing_refused_writes_the_plain_runs_lock,requirement,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,,high,marker
 tests/generator/unit/test_lock_step.py::test_a_run_that_fails_earlier_writes_no_draft,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
 tests/generator/unit/test_lock_step.py::test_a_slot_that_was_inlined_when_the_lock_was_written_is_not_migratable,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
@@ -1261,6 +1262,7 @@ tests/generator/unit/test_policy_step.py::test_a_model_with_both_annotations_get
 tests/generator/unit/test_policy_step.py::test_a_model_without_the_annotations_writes_no_behaviour_file,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_policy_step.py::test_a_wrapper_root_gets_the_files_of_the_module_it_imports,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_policy_step.py::test_the_files_load_with_the_library_and_are_manifest_outputs,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
+tests/generator/unit/test_project_iris.py::test_an_index_entry_names_its_fields,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a slot in one target and an enum value in another,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,one class IRI in two value targets,high,marker
@@ -1559,9 +1561,12 @@ tests/generator/unit/test_uml_no_note_coverage.py::test_a_role_object_with_no_no
 tests/generator/unit/test_uml_no_note_coverage.py::test_a_state_and_a_transition_with_no_note_get_no_no_note_line,requirement,rp-uml-import,The conventions check,,high,marker
 tests/generator/unit/test_uml_own_graph_generated.py::test_a_generated_own_graph_part,scenario,rp-uml-import,An «own graph» composition to a generated part converts to a dependent root,a generated «own graph» part,high,marker
 tests/generator/unit/test_uml_own_graph_generated.py::test_rp_generate_accepts_the_converted_schema,scenario,rp-uml-import,An «own graph» composition to a generated part converts to a dependent root,a generated «own graph» part,high,marker; part
+tests/generator/unit/test_uml_package_contracts.py::test_a_depth_one_package_of_the_generator_is_scanned,none,,,,none,design decision D-4; marker
 tests/generator/unit/test_uml_package_contracts.py::test_a_package_with_two_modules_and_no_contract_is_named,none,,,,none,design decision D-4; marker
 tests/generator/unit/test_uml_package_contracts.py::test_an_import_against_the_sibling_order_breaks_the_contract_of_its_package,none,,,,none,design decision D-4; marker
 tests/generator/unit/test_uml_package_contracts.py::test_every_split_package_of_the_converter_is_the_container_of_a_layers_contract,none,,,,none,design decision D-4; marker
+tests/generator/unit/test_uml_package_contracts.py::test_every_split_package_of_the_generator_outside_the_converter_has_a_layers_contract,none,,,,none,design decision D-4; marker
+tests/generator/unit/test_uml_package_contracts.py::test_the_root_and_the_left_out_trees_are_never_named,none,,,,none,design decision D-4; marker
 tests/generator/unit/test_uml_packages.py::test_chain,none,,,,none,design decision S3|S4|S5; marker
 tests/generator/unit/test_uml_packages.py::test_is_converted,none,,,,none,design decision S3|S4|S5; marker
 tests/generator/unit/test_uml_packages.py::test_is_excluded,none,,,,none,design decision S3|S4|S5; marker
