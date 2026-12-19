@@ -80,12 +80,12 @@ async def test_set_grants_refuses_a_role_that_cannot_be_granted_and_writes_nothi
     store, files, role
 ):
     tenancy, tenant = await _made(store, files)
-    _, version = await tenancy.get(tenant)
+    _, version = await tenancy.records.get(tenant)
 
     with pytest.raises(UnknownRole):
-        await tenancy.set_grants(tenant, _grant(tenant, role), version, CREATOR)
+        await tenancy.records.set_grants(tenant, _grant(tenant, role), version, CREATOR)
 
-    record, after = await tenancy.get(tenant)
+    record, after = await tenancy.records.get(tenant)
     assert after == version, "the record version is unchanged"
     assert [g.assignee for g in record.grants or []] == [ADA], "the stored grants are unchanged"
 
@@ -98,10 +98,10 @@ async def test_a_refused_role_never_reaches_the_grant_validators(store, files):
         raise InvalidBody("no")
 
     tenancy, tenant = await _made(store, files, grant_validators=[watch])
-    _, version = await tenancy.get(tenant)
+    _, version = await tenancy.records.get(tenant)
 
     with pytest.raises(UnknownRole):
-        await tenancy.set_grants(tenant, _grant(tenant, "no-such-role"), version, CREATOR)
+        await tenancy.records.set_grants(tenant, _grant(tenant, "no-such-role"), version, CREATOR)
 
     assert called == [], "the roles are checked before the consumer's validators run"
 
@@ -109,15 +109,15 @@ async def test_a_refused_role_never_reaches_the_grant_validators(store, files):
 # E6 a target foreign to the tenant
 async def test_set_grants_refuses_a_foreign_target_as_invalid_grant(store, files):
     tenancy, tenant = await _made(store, files)
-    _, version = await tenancy.get(tenant)
+    _, version = await tenancy.records.get(tenant)
     foreign = GrantSet(
         grants=[Grant(assignee=BOB, target="https://elsewhere.example/t", role="reader")]
     )
 
     with pytest.raises(InvalidGrant):
-        await tenancy.set_grants(tenant, foreign, version, CREATOR)
+        await tenancy.records.set_grants(tenant, foreign, version, CREATOR)
 
-    assert (await tenancy.get(tenant))[1] == version, "the record version is unchanged"
+    assert (await tenancy.records.get(tenant))[1] == version, "the record version is unchanged"
 
 
 # E7 a stored role that is no longer defined is dropped by the new set; E8 the new set keeps it
@@ -129,8 +129,8 @@ async def test_set_grants_refuses_a_foreign_target_as_invalid_grant(store, files
 async def test_a_stored_role_that_is_no_longer_defined_can_be_dropped_but_not_kept(store, files):
     defined = AccessRules([*load_role_definitions(ROLES), GHOST])
     old, tenant = await _made(store, files, rules=defined)
-    _, version = await old.get(tenant)
-    version = await old.set_grants(
+    _, version = await old.records.get(tenant)
+    version = await old.records.set_grants(
         tenant,
         GrantSet(grants=[Grant(assignee=ADA, target=tenant, role="ghost")]),
         version,
@@ -139,13 +139,15 @@ async def test_a_stored_role_that_is_no_longer_defined_can_be_dropped_but_not_ke
     current = _tenancy(store, files)  # the roles file lost "ghost"
 
     with pytest.raises(UnknownRole, match="ghost"):
-        await current.set_grants(
+        await current.records.set_grants(
             tenant, _grant(tenant, "ghost", assignee=ADA), version, CREATOR
         )  # E8
-    assert (await current.get(tenant))[1] == version, "the refused set wrote nothing"
+    assert (await current.records.get(tenant))[1] == version, "the refused set wrote nothing"
 
-    await current.set_grants(tenant, _grant(tenant, "librarian", assignee=ADA), version, CREATOR)
-    record, _ = await current.get(tenant)
+    await current.records.set_grants(
+        tenant, _grant(tenant, "librarian", assignee=ADA), version, CREATOR
+    )
+    record, _ = await current.records.get(tenant)
     assert [g.role for g in record.grants or []] == ["librarian"], "the new set replaced it (E7)"
 
 
@@ -154,7 +156,7 @@ async def test_a_missing_tenant_is_not_found_before_the_roles_are_checked(store,
     tenancy, tenant = await _made(store, files)
 
     with pytest.raises(NotFound):
-        await tenancy.set_grants(
+        await tenancy.records.set_grants(
             tenant + "-missing", _grant(tenant, "no-such-role"), "any-version", CREATOR
         )
 
@@ -165,10 +167,10 @@ async def test_set_grants_judges_targets_by_the_tenancys_iri_policy(store, files
     tenant_id = FLAT_IRIS.tenant_id_of(tenant)
     graph = f"{BASE}{tenant_id}/book/{1:013d}/graph"
     assert FLAT_IRIS.is_aggregate_graph(tenant, graph), "the target is an aggregate graph (flat)"
-    _, version = await tenancy.get(tenant)
+    _, version = await tenancy.records.get(tenant)
     grants = GrantSet(grants=[Grant(assignee=BOB, target=graph, action=Action.READ)])
 
-    await tenancy.set_grants(tenant, grants, version, CREATOR)
+    await tenancy.records.set_grants(tenant, grants, version, CREATOR)
 
-    record, _ = await tenancy.get(tenant)
+    record, _ = await tenancy.records.get(tenant)
     assert [g.target for g in record.grants or []] == [graph], "the grant on the aggregate is kept"

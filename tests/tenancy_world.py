@@ -86,7 +86,7 @@ async def make_world(
     )
     await tenancy.ensure_system_database()
     tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
-    access, _ = await tenancy.get(tenant)
+    access, _ = await tenancy.records.get(tenant)
     world = SimpleNamespace(
         events=events,
         store=store,

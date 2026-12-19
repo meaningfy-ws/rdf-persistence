@@ -48,8 +48,10 @@ async def test_start_up_reports_the_grants_after_the_shared_databases_and_before
     async with first.app.router.lifespan_context(first.app), first.client() as http:
         created = await http.post("/libraries", json=TENANT_BODY, headers=first.bearer("ada"))
     tenant = first.kit.tenant_iri(created.headers["location"].rsplit("/", 1)[-1])
-    _, version = await first.kit.tenancy.get(tenant)
-    await first.kit.tenancy.set_grants(tenant, GrantSet(grants=[]), version, Principal(id="x"))
+    _, version = await first.kit.tenancy.records.get(tenant)
+    await first.kit.tenancy.records.set_grants(
+        tenant, GrantSet(grants=[]), version, Principal(id="x")
+    )
     orphan = "lib-t-" + "a" * 32  # the sweep drops it: its drop marks where the sweep ran
     await store.create_dataset(orphan)
     store.events.clear()

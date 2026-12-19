@@ -87,7 +87,7 @@ async def erase_store_name(world: SimpleNamespace, tenant: str) -> None:
     await world.d.update(
         SYSTEM, f"DELETE WHERE {{ GRAPH <{graph}> {{ ?s <{RP_STORE_NAME}> ?o }} }}"
     )
-    assert (await cold(world, **{CLIENT_A: world.a}).get(tenant))[0].store_name is None, (
+    assert (await cold(world, **{CLIENT_A: world.a}).records.get(tenant))[0].store_name is None, (
         "the cold instance reads the record without a store name"
     )
 
@@ -105,7 +105,7 @@ async def test_a_create_on_a_that_fails_after_the_database_leaves_no_record_and_
     with pytest.raises(StoreUnavailable):
         await made_on(world, CLIENT_A)
     assert tenant_databases(world.a) == [], "the create dropped its database from A (PD-12)"
-    assert [t.id for t in await world.tenancy.tenants()] == [survivor], "no record for it"
+    assert [t.id for t in await world.tenancy.records.tenants()] == [survivor], "no record for it"
     assert len(await world.files.list_buckets(PREFIX)) == 1, "only the survivor's bucket is left"
 
 
@@ -128,7 +128,7 @@ async def test_a_create_whose_record_write_fails_on_d_leaves_a_database_on_a_tha
     await swept(world)
 
     assert tenant_databases(world.a) == [], "the sweep drops the database on the other store"
-    assert [t.id for t in await world.tenancy.tenants()] == [survivor], (
+    assert [t.id for t in await world.tenancy.records.tenants()] == [survivor], (
         "the live tenant is untouched"
     )
 
@@ -172,12 +172,12 @@ async def test_a_create_that_loses_the_race_for_an_id_leaves_no_database_on_a_th
 async def test_a_cold_instance_serves_and_deletes_what_another_created_on_a(world):
     tenant = await made_on(world, CLIENT_A)
     other = cold(world, **{CLIENT_A: world.a})
-    record, version = await other.get(tenant)
+    record, version = await other.records.get(tenant)
     async with other.tenant_session(tenant, CREATOR) as session:
         assert session is not None, "the cold instance serves the session"
     await other.delete(tenant, version)
     assert tenant_databases(world.a) == [], "the other store keeps no database"
-    assert await other.tenants() == [], "no tenant is listed"
+    assert await other.records.tenants() == [], "no tenant is listed"
 
 
 async def test_an_instance_that_cached_a_tenant_deleted_by_another_answers_database_gone_and_writes_nowhere(
@@ -188,7 +188,7 @@ async def test_an_instance_that_cached_a_tenant_deleted_by_another_answers_datab
         "the instance cached the store the tenant was created on"
     )  # cached
     other = cold(world, **{CLIENT_A: world.a})
-    _, version = await other.get(tenant)
+    _, version = await other.records.get(tenant)
     await other.delete(tenant, version)
 
     with pytest.raises(DatabaseGone):
@@ -204,11 +204,11 @@ async def test_the_sweep_of_a_cold_instance_finishes_a_deletion_another_instance
     world,
 ):
     tenant = await made_on(world, CLIENT_A)
-    _, version = await world.tenancy.get(tenant)
+    _, version = await world.tenancy.records.get(tenant)
     world.a.on("drop_dataset", DOWN)
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(tenant, version)
-    assert (await world.tenancy.get(tenant))[0].state == TenantState.DELETING, (
+    assert (await world.tenancy.records.get(tenant))[0].state == TenantState.DELETING, (
         "the record is still being deleted"
     )
 
@@ -216,14 +216,14 @@ async def test_the_sweep_of_a_cold_instance_finishes_a_deletion_another_instance
 
     assert tenant_databases(world.a) == [], "the other store keeps no database"
     assert await world.files.list_buckets(PREFIX) == [], "no bucket is left"
-    assert await world.tenancy.tenants() == [], "no tenant is listed"
+    assert await world.tenancy.records.tenants() == [], "no tenant is listed"
 
 
 async def test_a_finish_deletion_on_an_instance_that_lost_the_store_changes_nothing_and_keeps_the_record(
     world,
 ):
     tenant = await made_on(world, CLIENT_A)
-    _, version = await world.tenancy.get(tenant)
+    _, version = await world.tenancy.records.get(tenant)
     world.a.on("drop_dataset", DOWN)
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(tenant, version)
@@ -234,7 +234,7 @@ async def test_a_finish_deletion_on_an_instance_that_lost_the_store_changes_noth
 
     assert len(tenant_databases(world.a)) == 1, "the failed finish leaves the database"
     assert len(await world.files.list_buckets(PREFIX)) == 1, "the bucket is not dropped either"
-    assert (await narrow.get(tenant))[0].state == TenantState.DELETING, (
+    assert (await narrow.records.get(tenant))[0].state == TenantState.DELETING, (
         "the failed finish keeps the record deleting"
     )
 
@@ -246,7 +246,7 @@ async def test_the_sweep_of_an_instance_that_does_not_wire_a_store_stops_before_
     world,
 ):
     gone = await made_on(world, CLIENT_A)
-    _, version = await world.tenancy.get(gone)
+    _, version = await world.tenancy.records.get(gone)
     world.a.on("drop_dataset", DOWN)
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(gone, version)
@@ -271,7 +271,7 @@ async def test_a_record_that_lost_its_store_name_is_reported_and_its_database_on
     world, caplog
 ):
     tenant = await made_on(world, CLIENT_A)
-    name = (await world.tenancy.get(tenant))[0].database_name
+    name = (await world.tenancy.records.get(tenant))[0].database_name
     await erase_store_name(world, tenant)
 
     with caplog.at_level(logging.ERROR):
@@ -304,8 +304,8 @@ async def test_a_deleting_record_that_lost_its_store_name_is_finished_on_d_and_i
     """RISK-5 on a deletion: the drop goes to D, the record goes; the database on A is an orphan for the next sweep."""
     survivor = await made_on(world)  # with no record on file the sweep drops nothing
     tenant = await made_on(world, CLIENT_A)
-    name = (await world.tenancy.get(tenant))[0].database_name
-    _, version = await world.tenancy.get(tenant)
+    name = (await world.tenancy.records.get(tenant))[0].database_name
+    _, version = await world.tenancy.records.get(tenant)
     world.a.on("drop_dataset", DOWN)
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(tenant, version)
@@ -314,7 +314,7 @@ async def test_a_deleting_record_that_lost_its_store_name_is_finished_on_d_and_i
     await swept(
         world
     )  # first sweep: the record is finished on D; the name was recorded when it began
-    assert [t.id for t in await world.tenancy.tenants()] == [survivor], (
+    assert [t.id for t in await world.tenancy.records.tenants()] == [survivor], (
         "only the survivor is listed"
     )
     await swept(world)  # second sweep: no record names the survivor on A any more
@@ -362,7 +362,7 @@ async def test_an_orphan_that_shares_the_name_of_a_recorded_database_on_the_othe
     world,
 ):
     tenant = await made_on(world, CLIENT_A)
-    name = (await world.tenancy.get(tenant))[0].database_name
+    name = (await world.tenancy.records.get(tenant))[0].database_name
     await world.d.create_dataset(
         name
     )  # same name, wrong store: judged by name across stores (RISK-4)
@@ -378,7 +378,7 @@ async def test_an_orphan_that_shares_the_name_of_a_recorded_database_on_the_othe
 )
 async def test_the_sweep_drops_an_orphan_on_each_store_and_only_the_orphans(world):
     live_d, live_a = await made_on(world), await made_on(world, CLIENT_A)
-    names = {(await world.tenancy.get(t))[0].database_name for t in (live_d, live_a)}
+    names = {(await world.tenancy.records.get(t))[0].database_name for t in (live_d, live_a)}
     await world.d.create_dataset(PREFIX + "orphand")
     await world.a.create_dataset(PREFIX + "orphana")
 

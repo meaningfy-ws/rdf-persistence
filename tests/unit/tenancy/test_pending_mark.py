@@ -198,7 +198,7 @@ async def test_tc05_a_restore_drops_every_mark_and_keeps_the_activities():
         max_bytes=1 << 30,
         chains=TOY_CHAINS,
     )
-    record, _ = await world.tenancy.get(summary.id)
+    record, _ = await world.tenancy.records.get(summary.id)
     restored = world.iris.provenance(summary.id)
     found = await activities(world.store, restored, record.database_name)
     assert [a.id for a in found] == [a.id for a in original], "both activities are restored"

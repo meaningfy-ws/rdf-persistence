@@ -81,7 +81,8 @@ allow-magic-value-types = ["bytes"]
 "rdf_persistence/persistence/services/session.py" = ["PLR0913"]
 "rdf_persistence/persistence/services/session_scope.py" = ["PLR0913"]
 "rdf_persistence/persistence/services/write_request.py" = ["PLR0913"]
-"rdf_persistence/tenancy/services/tenancy.py" = ["PLR0913"]
+"rdf_persistence/tenancy/services/tenancy.py" = ["PLR0913", "B008"]  # B008: the frozen bundles are safe defaults
+"rdf_persistence/tenancy/services/tenancy_wiring.py" = ["PLR0913"]
 # the parts split from tenancy.py carry its debt (split-the-themes 2.2)
 "rdf_persistence/tenancy/services/access_records.py" = ["PLR0913"]
 "rdf_persistence/tenancy/services/tenant_lifecycle.py" = ["PLR0913"]

@@ -124,11 +124,11 @@ async def _outcome_of_a_root_put_on_a_deleting_tenant(**validators) -> str:
     """What the root replace answers when the tenant is half way through its deletion."""
     async with _scene_validated(**validators) as scene:
         kit = scene.service.kit
-        record, version = await kit.tenancy.get(scene.tenant_iri)
+        record, version = await kit.tenancy.records.get(scene.tenant_iri)
         record.state = TenantState.DELETING
         toolkit = kit.tenancy._toolkit
         system = kit.tenancy.system_database
-        await kit.tenancy._replace_root(
+        await kit.tenancy._sessions.replace_root(
             system, scene.tenant_iri, toolkit, record, version, store=scene.service.store
         )
         await scene.service.store.drop_dataset(kit.iris.resource_name(scene.tenant_iri))

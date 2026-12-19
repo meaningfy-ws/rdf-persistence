@@ -178,7 +178,7 @@ async def state_of(world: SimpleNamespace) -> tuple:
     return (
         sorted(await world.store.list_datasets()),
         await world.files.list_buckets(""),
-        [t.id for t in await world.tenancy.tenants()],
+        [t.id for t in await world.tenancy.records.tenants()],
     )
 
 
@@ -195,7 +195,7 @@ def moved(world: SimpleNamespace, old: str, new_tenant: str) -> str:
 
 
 async def stamps_held(world: SimpleNamespace, tenant: str) -> dict[str, str]:
-    database = (await world.tenancy.get(tenant))[0].database_name
+    database = (await world.tenancy.records.get(tenant))[0].database_name
     graph = stamps_graph_iri(SETTINGS.base)
     rows = await world.store.query(database, ALL_STAMPS.format(graph=graph))
     return {str(row.s): str(row.v) for row in rows}  # type: ignore[union-attr]

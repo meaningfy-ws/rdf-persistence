@@ -6,7 +6,7 @@ rules a commit follows. Both are frozen dataclasses of behaviour objects (a ``St
 guards), not LinkML models: P-0007 covers data.
 """
 
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Awaitable, Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -46,6 +46,18 @@ OnCommit = Callable[[Activity, "Session"], Awaitable[None]]
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+@dataclass(frozen=True)
+class SessionInvariants:
+    """What a session enforces that the schema decides: the keys across aggregates, the removal refusal,
+    the records a remove drops and the links of dependence. A field's empty value is what ``open_session``
+    defaults it to."""
+
+    keys: Sequence[AggregateKey] = ()
+    removals: RemovalRefusal | None = None
+    dependent_records: DependentRecords = ()
+    dependence: Sequence[DependenceLink] = ()
 
 
 @contextmanager

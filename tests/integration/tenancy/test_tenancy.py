@@ -37,14 +37,16 @@ async def test_create_then_delete_leaves_no_database_no_bucket_and_no_record(
     name = Iris(settings).resource_name(summary.id)
     assert name in await store.list_datasets(), "the database exists after create"
     assert await files.list_buckets(name) == [name], "the bucket exists after create"
-    assert [t.id for t in await tenancy.tenants()] == [summary.id], "the record exists after create"
-    _, version = await tenancy.get(summary.id)
+    assert [t.id for t in await tenancy.records.tenants()] == [summary.id], (
+        "the record exists after create"
+    )
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.delete(summary.id, version)
     assert name not in await store.list_datasets(), "database"
     assert await files.list_buckets(name) == [], "bucket"
-    assert await tenancy.tenants() == [], "access record"
+    assert await tenancy.records.tenants() == [], "access record"
     with pytest.raises(NotFound):
-        await tenancy.get(summary.id)
+        await tenancy.records.get(summary.id)
 
 
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")

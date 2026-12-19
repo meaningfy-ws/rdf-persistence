@@ -118,13 +118,13 @@ async def test_wake_from_inside_a_publish_makes_exactly_one_more_round(world):
     await add_one(world, world.tenant)
     rounds: list[int] = []
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
-    real = world.tenancy.tenants
+    real = world.tenancy.records.tenants
 
     async def tenants():
         rounds.append(1)
         return await real()
 
-    world.tenancy.tenants = tenants
+    world.tenancy.records.tenants = tenants
     first = HookedBus(world.broker, lambda: _wake_thrice(relay))
     relay._bus = first
     task = asyncio.create_task(relay.run())

@@ -5,43 +5,35 @@
 them, so a consumer opening sessions itself is safe by default and switches an invariant off by name.
 """
 
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
-from rdf_persistence.core.domain.generated.rp_core import AggregateKey, DependenceLink, Principal
+from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session, open_session
-from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
+from rdf_persistence.persistence.services.session_scope import (
+    Clock,
+    OnCommit,
+    SessionInvariants,
+    utc_now,
+)
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services.schema_structure import dependence_links
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 
 INVARIANTS = ("keys", "removals", "dependent_records", "dependence")
-
-
-@dataclass(frozen=True)
-class SessionInvariants:
-    """What a session enforces that the schema decides: the keys across aggregates, the removal refusal,
-    the records a remove drops and the links of dependence. A field's empty value is what ``open_session``
-    defaults it to."""
-
-    keys: Sequence[AggregateKey] = ()
-    removals: RemovalRefusal | None = None
-    dependent_records: DependentRecords = ()
-    dependence: Sequence[DependenceLink] = ()
 
 
 def schema_invariants(

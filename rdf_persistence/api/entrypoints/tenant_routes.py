@@ -42,7 +42,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT
 from rdf_persistence.persistence.services.list_request import page_request
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
-from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE
+from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 
 def require_wired_store(kit: ServiceKit, store: str) -> None:
@@ -80,7 +80,7 @@ class TenantApi:
     ) -> Response:
         """The tenant's root object, with the access record's version in ``Record-ETag`` (PD-6)."""
         response = await self._root.read(request, caller, access, access.tenant)
-        _, version = await self._kit.tenancy.get(access.tenant)
+        _, version = await self._kit.tenancy.records.get(access.tenant)
         response.headers[RECORD_ETAG] = etag_of(version)
         return response
 
@@ -108,7 +108,7 @@ class TenantApi:
             request.query_params.multi_items(),
             "tenants are listed by IRI; only limit and offset are taken",
         )
-        page = await self._kit.tenancy.visible_tenants(
+        page = await self._kit.tenancy.records.visible_tenants(
             caller, self._kit.policy, limit=paging.limit, offset=paging.offset
         )
         return model_response(page)
@@ -117,7 +117,7 @@ class TenantApi:
         """A read of the access record's version, which the tenant routes compare."""
 
         async def current() -> str:
-            return (await self._kit.tenancy.get(access.tenant))[1]
+            return (await self._kit.tenancy.records.get(access.tenant))[1]
 
         return current
 
@@ -129,7 +129,7 @@ class TenantApi:
         return Response(status_code=HTTPStatus.NO_CONTENT)
 
     async def grants(self, access: CallerAccess) -> Response:
-        record, version = await self._kit.tenancy.get(access.tenant)
+        record, version = await self._kit.tenancy.records.get(access.tenant)
         grants = GrantSet(grants=record.grants, prohibitions=record.prohibitions)
         return model_response(grants, version=version)
 

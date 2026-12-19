@@ -102,7 +102,7 @@ class World:
             self.refusal = refused
 
     async def remove_pia(self) -> None:
-        record, version = await self.kit.tenancy.get(self.tenant)
+        record, version = await self.kit.tenancy.records.get(self.tenant)
         kept = [g for g in record.grants or [] if g.assignee != principal_of(PIA)]
         grants = GrantSet(grants=kept, prohibitions=record.prohibitions)
         await self.kit.set_grants(self.tenant, grants, version, self.kit.tenancy.toolkit)

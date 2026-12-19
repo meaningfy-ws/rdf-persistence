@@ -458,7 +458,7 @@ async def test_a_schema_with_no_application_class_refuses_nothing():
     )
     # the session finds the tenant's store in its access record, kept in the system database
     await tenancy.ensure_system_database()
-    await tenancy._add_root(tenancy.system_database, tenant, CREATOR, record, store=store)
+    await tenancy._sessions.add_root(tenancy.system_database, tenant, CREATOR, record, store=store)
     await store.create_dataset(name)
     async with tenancy.tenant_session(tenant, CREATOR) as session:
         work = UnitOfWork(session, _access_mapper())
@@ -474,10 +474,10 @@ async def test_a_schema_with_no_application_class_refuses_nothing():
 async def test_the_sessions_tenancy_opens_for_itself_refuse_nothing(world):
     """Regression guard (TC-40): passes on the code before this change too."""
     created = await world.tenancy.create("Antwerp", {}, CREATOR)
-    record, version = await world.tenancy.get(created.id)
+    record, version = await world.tenancy.records.get(created.id)
     grants = GrantSet(grants=[Grant(assignee=ADA, target=created.id, role="librarian")])
-    await world.tenancy.set_grants(created.id, grants, version, CREATOR)
-    after, _ = await world.tenancy.get(created.id)
+    await world.tenancy.records.set_grants(created.id, grants, version, CREATOR)
+    after, _ = await world.tenancy.records.get(created.id)
     assert after.grants == grants.grants, "create and set_grants both succeeded"
     assert record.state == TenantState.ACTIVE, "the tenant was created active"
 

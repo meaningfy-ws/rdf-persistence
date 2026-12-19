@@ -448,6 +448,7 @@ name = the tenancy never imports the runner, which imports the tenancy (PD-24.2,
 type = forbidden
 source_modules =
     rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenancy_wiring
     rdf_persistence.tenancy.services.tenant_sessions
     rdf_persistence.tenancy.services.tenant_routing
     rdf_persistence.tenancy.services.access_records
@@ -465,6 +466,7 @@ name = the tenancy face imports its parts, each part imports the ones below it, 
 type = layers
 layers =
     rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenancy_wiring
     rdf_persistence.tenancy.services.tenant_lifecycle | rdf_persistence.tenancy.services.tenant_restore
     rdf_persistence.tenancy.services.tenant_resources
     rdf_persistence.tenancy.services.tenant_roots

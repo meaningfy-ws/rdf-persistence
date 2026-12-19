@@ -217,7 +217,7 @@ def _delete_bob(run: Run) -> None:
         tenant = run.tenants["Bob"]
         run.main_before = await run.stores[DEFAULT_STORE].list_datasets()
         run.database = run.tenancy.database_of(tenant)
-        _, version = await run.tenancy.get(tenant)
+        _, version = await run.tenancy.records.get(tenant)
         await run.tenancy.delete(tenant, version)
 
     run.go(delete())

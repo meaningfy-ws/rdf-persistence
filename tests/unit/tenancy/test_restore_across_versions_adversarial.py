@@ -100,7 +100,7 @@ def failing_step(old: URIRef, new: URIRef) -> MigrationStep:
 
 async def content_of(world: SimpleNamespace, tenant: str) -> list[str]:
     """What the tenant's database holds, the tenant's id and the version tokens left out, in a fixed order."""
-    database = (await world.tenancy.get(tenant))[0].database_name
+    database = (await world.tenancy.records.get(tenant))[0].database_name
     tenant_id = world.iris.tenant_id_of(tenant)
     text = (await world.store.export_quads(database)).decode()
     return sorted(

@@ -81,7 +81,7 @@ class Shelf:
 @pytest.fixture
 async def shelf(tenancy, store, files) -> Shelf:
     tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
-    access, _ = await tenancy.get(tenant)
+    access, _ = await tenancy.records.get(tenant)
     return Shelf(tenancy, store, files, tenant, access.database_name)
 
 

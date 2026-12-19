@@ -23,7 +23,7 @@ async def release_everywhere(
     tenants that fails is logged at ERROR too; it never raises.
     """
     try:
-        summaries = await tenancy.tenants()
+        summaries = await tenancy.records.tenants()
     except Exception as error:  # the start-up goes on without the release
         log.error(
             "could not list the tenants to release their assignees",

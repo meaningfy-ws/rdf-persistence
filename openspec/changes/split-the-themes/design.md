@@ -845,6 +845,40 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     N6 (tasks ticked at the close).
   - Unexpected: an override of `get`, `store_of` or `tenant_session` on a `Tenancy` subclass no
     longer reaches the parts' internal calls; none exists in the repository.
+- **DD-6 Stage 2's bundle PR (task 2.5), on `develop` at `62ab2bcef`** (D-14). No drift; #922
+  (`SessionScope.rows`) is merged, so `session_scope.py` is free. GitNexus impact: `Tenancy`
+  HIGH (18 direct, 74 impacted: the 52 construction sites and their readers, all D-9's list),
+  `SessionInvariants` MEDIUM (2 direct, 52 impacted); `detect_changes` critical on 76 files, 19
+  flows, all in the constructor and the repointed delegate callers. The owner decided the break
+  (Q-10a, DEC-12) and DD-4's option (a); no new gate. The lead's decisions:
+  - **Built as D-9 and DD-4 say:** `SessionInvariants` in `session_scope.py`; `TenantSessionOptions`
+    a new root name; `Tenancy`'s signature of 14 parameters; the part-building moved to
+    `tenancy_wiring.py` (191 lines); the `Tenancy` face measures 300 and left `CEILINGS`; DEC-17's
+    eight delegates dropped, callers repointed to `tenancy.records`.
+  - **Deviation 1:** `_add_root` and `_replace_root` (D-3 kept them for test callers, DD-5 N2) went
+    with the delegates; their two test callers now call `records`. Accepted: they were private and
+    had no library caller. Undo: restore them on the face.
+  - **Deviation 2:** `ruff.toml` keeps the `PLR0913` debt of `tenancy.py` (the constructor still
+    has 14 parameters) and adds `B008` there, for the `SessionInvariants()` /
+    `TenantSessionOptions()` defaults D-9 prescribes, and `PLR0913` for `tenancy_wiring.py`. Undo: none needed;
+    the debt shrinks only if a later change cuts the parameters.
+  - `Tenancy._access` became the public `records` (DEC-17).
+- **DD-7 Stage 2's bundle review** (one L2+L3 pass, P-0005; `review L2+L3: critical=0 warning=4
+  note=2`) and the checker (`verdict=pass`, one nit). No Critical, so no fix pass; all under the
+  floor:
+  - W1 (also the checker's nit): TC-2.5a's recorded literal sits in the same commit as the
+    constructor change, so history cannot show it came from the old constructor. The builder
+    recorded it from the old code and ran the test green first; the lead accepts that.
+  - W2: only the create path of `open_session` is checked, not the other session openers.
+  - W3: `B008` is off for the whole of `tenancy.py`; ruff's `extend-immutable-calls` would
+    scope it to the two bundle types. A later tidy of `ruff.toml`.
+  - W4: the PLANs of `mcp-surface` and `collaboration-for-clients` still name the dropped
+    delegates (`tenancy.visible_tenants` and its kin); each repoints them to `tenancy.records`
+    when its stage starts (D-14's drift check).
+  - Gate: five full runs of `make check-all` on the way (each found a caller of a dropped
+    delegate or a marker the builder's file-by-file runs missed); the last on `0b07ad754`,
+    13,071 unit and 539 feature tests passed, quality and the strict `check-map` green.
+    `make test-containers` not run: no adapter or store call moved.
 
 ## Open Questions
 
