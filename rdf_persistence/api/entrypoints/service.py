@@ -13,6 +13,7 @@ from rdf_persistence.access.services.identity import Identity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.access.services.tokens import TokenVerifier
+from rdf_persistence.api.entrypoints.file_commit import AfterCommit
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
@@ -71,6 +72,7 @@ def install_service(
     declined_routes: Collection[str] = (),
     declined_file_classes: Iterable[str] = (),
     file_validators: Mapping[str, Sequence[FileValidator]] = {},
+    after_commit: Mapping[str, Sequence[AfterCommit]] = {},
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -178,6 +180,13 @@ def install_service(
     error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
     ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
 
+    ``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
+    callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
+    ``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
+    is committed, the most general class's first, before the answer. A callback that raises is logged
+    at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
+    a removal calls none.
+
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
 
@@ -251,7 +260,10 @@ def install_service(
     )
     kit.bus = bus
     kit.file_hooks = FileHooks(
-        kit.view, file_validators, served=(cls.name for cls in kit.documents.aggregates.values())
+        kit.view,
+        file_validators,
+        served=(cls.name for cls in kit.documents.aggregates.values()),
+        after_commit=after_commit,
     )
     require_same_principals(kit, kit.verifier)
     install_problem_handlers(

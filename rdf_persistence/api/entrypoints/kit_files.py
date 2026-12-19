@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
+from rdf_persistence.api.entrypoints.file_commit import tell_committed
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import FileChange, FileCommit
 from rdf_persistence.api.services import file_removal
 from rdf_persistence.api.services.file_upload import FileUpload
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -42,6 +44,25 @@ class KitFiles:
             max_document_bytes=kit.max_body_bytes,
         )
 
+    async def _committed(
+        self,
+        tenant: str,
+        principal: str,
+        cls: ClassDefinition,
+        iri: str,
+        stored: Stored,
+        change: FileChange,
+    ) -> None:
+        """Tell the ``after_commit`` callbacks of ``cls`` of the commit, once the file is stored."""
+        commit = FileCommit(
+            tenant=tenant,
+            aggregate=iri,
+            version=stored[2],
+            principal=principal,
+            change=change,
+        )
+        await tell_committed(self._kit.file_hooks, str(cls.name), commit, self._log)
+
     async def upload(
         self,
         tenant: str,
@@ -74,7 +95,7 @@ class KitFiles:
             Conflict: ``replacing`` is not at ``if_version``; nothing changed.
             StoreUnavailable: The object store failed; nothing was created.
         """
-        return await self._uploads(self._kit.file_classes.limit_of(cls)).upload(
+        iri, stored = await self._uploads(self._kit.file_classes.limit_of(cls)).upload(
             tenant,
             Principal(id=principal),
             cls,
@@ -86,6 +107,9 @@ class KitFiles:
             if_version=if_version,
             guard=guard,
         )
+        change = FileChange.UPLOAD if replacing is None else FileChange.REPLACE
+        await self._committed(tenant, principal, cls, iri, stored, change)
+        return iri, stored
 
     async def change_document(
         self,
@@ -112,7 +136,7 @@ class KitFiles:
             Conflict: ``iri`` is not at ``if_version``; nothing changed.
         """
         # no bytes are read or stored, so no file limit applies: 0 is never compared
-        return await self._uploads(0).change_document(
+        stored = await self._uploads(0).change_document(
             tenant,
             Principal(id=principal),
             cls,
@@ -122,6 +146,8 @@ class KitFiles:
             represented_as=represented_as,
             guard=guard,
         )
+        await self._committed(tenant, principal, cls, iri, stored, FileChange.DOCUMENT)
+        return stored
 
     async def content(
         self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None

@@ -47,6 +47,38 @@ classes:
     class_uri: rp:LabelUpdate
     mixins:
       - TenantLabelled
+  FileCommit:
+    title: File commit
+    description: >-
+      What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version
+      the aggregate was committed at, the principal that stored it, and which change it was.
+    class_uri: rp:FileCommit
+    attributes:
+      tenant:
+        title: Tenant
+        description: The id of the tenant the file was stored in.
+        range: string
+        required: true
+      aggregate:
+        title: Aggregate
+        description: The IRI of the file aggregate.
+        range: uri
+        required: true
+      version:
+        title: Version
+        description: The version token the aggregate was committed at, as the answer's ``ETag`` holds it.
+        range: string
+        required: true
+      principal:
+        title: Principal
+        description: The id of the principal that stored the file.
+        range: string
+        required: true
+      change:
+        title: Change
+        description: Which change was committed.
+        range: FileChange
+        required: true
   Authorised:
     title: Authorised
     description: >-
@@ -1110,6 +1142,22 @@ slots:
     range: boolean
 
 enums:
+  FileChange:
+    title: File change
+    description: The change of a stored file that an ``after_commit`` callback is told of.
+    permissible_values:
+      upload:
+        title: Upload
+        description: A new file aggregate was created from a multipart body.
+        meaning: rp:FileChangeUpload
+      replace:
+        title: Replace
+        description: The bytes and the document of a file aggregate were replaced.
+        meaning: rp:FileChangeReplace
+      document:
+        title: Document
+        description: The document of a file aggregate was changed, its bytes kept.
+        meaning: rp:FileChangeDocument
   BodyMediaType:
     title: Body media type
     description: The media types a write body of a batch operation is sent in.

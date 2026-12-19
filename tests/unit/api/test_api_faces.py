@@ -349,6 +349,7 @@ INSTALL_SERVICE_FACE = {
             ("declined_routes", K, "()"),
             ("declined_file_classes", K, "()"),
             ("file_validators", K, "{}"),
+            ("after_commit", K, "{}"),
             ("publish_behaviour", K, "True"),
         ),
     ),

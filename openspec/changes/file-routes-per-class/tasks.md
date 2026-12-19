@@ -233,7 +233,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.4e | a stale `If-Match` on the replace | 409; the old graph still registered |
 
   Spec: `rp-file-store` "An RDF file class loads its bytes as the aggregate's graph".
-- [ ] 2.5 `after_commit` ([D-8](design.md#d-8)) *(manifest input: the model)*. Tier unit. Files:
+- [x] 2.5 `after_commit` ([D-8](design.md#d-8)) *(manifest input: the model)*. Tier unit. Files:
   `model/technical/api/rp_api_entrypoints.yaml` (`FileCommit`, `FileChange`); `file_hooks.py`
   (`AfterCommit`); `kit_files.py` calls the hooks; `service.py` argument; lazy map,
   `public-surface.json`. Tests: `tests/unit/api/test_after_commit.py` (new);

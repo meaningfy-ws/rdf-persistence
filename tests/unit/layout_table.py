@@ -303,6 +303,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_access",  # split-the-api-kit D-2
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
+            "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2
             "kit_writes",  # split-the-api-kit DD-23

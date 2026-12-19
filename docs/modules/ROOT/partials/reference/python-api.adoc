@@ -670,6 +670,16 @@ Args:
 
 === api
 
+[#api-AfterCommit]
+==== AfterCommit
+
+type alias
+
+[source,python]
+----
+AfterCommit = Callable[[FileCommit], Awaitable[None] | None]
+----
+
 [#api-Authorised]
 ==== Authorised
 
@@ -704,6 +714,36 @@ The version an update or a delete expects, from an ``If-Match`` with one strong 
 Raises:
     PreconditionRequired: The header is missing or empty, or is not one entity tag.
     Conflict: The tag is weak, which never matches (RFC 9110 strong comparison).
+....
+
+[#api-FileChange]
+==== FileChange
+
+class
+
+[source,python]
+----
+FileChange(*values)
+----
+
+....
+The change of a stored file that an ``after_commit`` callback is told of.
+....
+
+[#api-FileCommit]
+==== FileCommit
+
+class
+
+* `tenant`: `str`, required
+* `aggregate`: `str`, required
+* `version`: `str`, required
+* `principal`: `str`, required
+* `change`: `FileChange`, required
+
+
+....
+What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.
 ....
 
 [#api-FileValidator]
@@ -779,6 +819,7 @@ install_service(
     declined_routes: Collection[str] = (),
     declined_file_classes: Iterable[str] = (),
     file_validators: Mapping[str, Sequence[Callable[[str | None, str, bytes], Awaitable[None] | None]]] = <dict>,
+    after_commit: Mapping[str, Sequence[Callable[[FileCommit], Awaitable[None] | None]]] = <dict>,
     publish_behaviour: bool = True,
 ) -> ServiceKit
 ----
@@ -888,6 +929,13 @@ content)`` on every upload and bytes replacement, the most general class's first
 are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
 error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
 ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
+
+``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
+callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
+``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
+is committed, the most general class's first, before the answer. A callback that raises is logged
+at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
+a removal calls none.
 
 ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
 public, beside the context; false mounts and describes neither.

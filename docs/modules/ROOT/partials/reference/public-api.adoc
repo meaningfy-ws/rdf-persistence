@@ -12,6 +12,7 @@
 |<<api-Action,`Action`>> |access |class |The actions a rule can name.
 |<<api-Activity,`Activity`>> |provenance |class |Something that happened and generated or changed entities, carried out by principals.
 |<<api-Add,`Add`>> |provenance |class |An activity that added an aggregate.
+|<<api-AfterCommit,`AfterCommit`>> |api |type alias |
 |<<api-AgentCeiling,`AgentCeiling`>> |access |class |The most an agent may do, whatever its principal may do; it never widens a principal's access.
 |<<api-aggregate_keys,`aggregate_keys`>> |schema |function |The keys across aggregates of the schema: one per keyed root (outside the system database) and scoped key it has.
 |<<api-aggregate_rules,`aggregate_rules`>> |collaboration |function |The entry for ``cls`` in the rules mapping, with the rules typed for ``cls`` (consumer-write-rules PD-11).
@@ -47,6 +48,8 @@
 |<<api-EventEnvelope,`EventEnvelope`>> |events |class |What travels beside an activity on the event bus: the tenant it happened in, the deployment that published it, the class of its body and where to find the JSON-LD context that reads it.
 |<<api-EventSettings,`EventSettings`>> |events |class |The event bus, the relay that publishes from the outbox, and the hub that fans events out.
 |<<api-expected_version,`expected_version`>> |api |function |The version an update or a delete expects, from an ``If-Match`` with one strong entity tag; no read.
+|<<api-FileChange,`FileChange`>> |api |class |The change of a stored file that an ``after_commit`` callback is told of.
+|<<api-FileCommit,`FileCommit`>> |api |class |What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.
 |<<api-FileStore,`FileStore`>> |files |class |An object store with buckets, over S3 or in memory.
 |<<api-FileValidator,`FileValidator`>> |api |type alias |
 |<<api-Forbidden,`Forbidden`>> |core |class |The caller may see the thing but is not allowed the action (403).
