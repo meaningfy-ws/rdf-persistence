@@ -21,8 +21,8 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence_generation import components
 from rdf_persistence_generation.behaviour_files import write_behaviour
-from rdf_persistence_generation.checks.boundary import (
-    boundary_problems,
+from rdf_persistence_generation.checks.boundary.check import boundary_problems
+from rdf_persistence_generation.checks.boundary.folders import (
     derived_kind,
     kind_folder_problems,
     mixed_kind_problems,

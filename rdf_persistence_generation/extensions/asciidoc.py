@@ -39,7 +39,7 @@ from rdf_persistence.schema.services.schema_structure import (
     unique_keys_of,
     workflow_name_of,
 )
-from rdf_persistence_generation.checks.boundary import technical_classes
+from rdf_persistence_generation.checks.boundary.kinds import technical_classes
 from rdf_persistence_generation.generated.rp_generation import (
     DocClass,
     DocEnum,

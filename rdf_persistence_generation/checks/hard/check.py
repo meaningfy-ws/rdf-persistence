@@ -21,7 +21,7 @@ from rdf_persistence.schema.services.schema_structure import (
     own_schemas,
     root_classes,
 )
-from rdf_persistence_generation.checks.boundary import technical_classes
+from rdf_persistence_generation.checks.boundary.kinds import technical_classes
 from rdf_persistence_generation.checks.default_instance import default_instance_problems
 from rdf_persistence_generation.checks.hard.annotations import annotation_problems
 from rdf_persistence_generation.checks.hard.classes import class_problems

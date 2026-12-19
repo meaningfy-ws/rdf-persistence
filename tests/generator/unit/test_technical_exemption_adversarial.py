@@ -10,11 +10,8 @@ import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import root_classes
-from rdf_persistence_generation.checks.boundary import (
-    boundary_problems,
-    derived_kind,
-    mixed_kind_problems,
-)
+from rdf_persistence_generation.checks.boundary.check import boundary_problems
+from rdf_persistence_generation.checks.boundary.folders import derived_kind, mixed_kind_problems
 from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, TargetKind
 from rdf_persistence_generation.problems import format_problem
