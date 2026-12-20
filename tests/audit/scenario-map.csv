@@ -2935,7 +2935,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
-tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,scenario,rp-catalogue,Aggregates are read by slot value,a read stopped early,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
@@ -3019,6 +3019,7 @@ tests/unit/api/test_kit_write_all.py::test_a_caller_whose_rights_do_not_cover_th
 tests/unit/api/test_kit_write_all.py::test_a_write_all_on_a_service_written_class_is_refused_and_nothing_changes,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_a_write_transformer_runs_on_a_write_all_as_on_a_post,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_an_aggregate_validator_refusing_one_write_stores_none,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_tc_3_6a_a_replace_of_an_aggregate_with_no_graph_is_not_found_and_nothing_changes,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_library_app.py::test_a_body_over_the_limit_is_a_413_and_stores_nothing,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_failing_cleanup_does_not_hide_the_error_that_caused_it,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_name_that_is_not_a_scan_id_is_a_404_before_the_store_is_asked,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -3241,6 +3242,7 @@ tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_a_wrong_label
 tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_no_label_is_refused,requirement,rp-tenancy,A tenant has one label,,high,marker
 tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_two_labels_is_refused,requirement,rp-tenancy,A tenant has one label,,high,marker
 tests/unit/api/test_one_label_adversarial.py::test_an_invalid_label_is_422_and_the_root_keeps_its_label,requirement,rp-tenancy,A tenant has one label,,high,marker
+tests/unit/api/test_one_write_call.py::test_tc_3_6b_aggregates_write_all_is_called_in_kit_writes_alone,none,,,,none,tooling; marker
 tests/unit/api/test_open_event_stream.py::test_a_caller_with_no_right_on_the_tenant_gets_404_without_waiting,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,a refusal,high,marker
 tests/unit/api/test_open_event_stream.py::test_a_reader_follows_the_stream,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,a reader follows the stream,high,marker
 tests/unit/api/test_open_event_stream.py::test_a_silent_stream_raises_a_timeout_naming_the_url,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,nothing arrives,high,marker
@@ -3874,6 +3876,7 @@ tests/unit/api/test_transactions_route.py::test_an_unknown_content_type_is_refus
 tests/unit/api/test_transactions_route.py::test_json_ld_and_json_operations_share_a_batch,scenario,rp-service-api,A batch operation carries a JSON-LD body,JSON-LD and JSON operations in one batch,high,marker
 tests/unit/api/test_transactions_route.py::test_json_ld_without_a_context_is_refused_with_its_index,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_transactions_route.py::test_more_operations_than_max_roots_are_refused_whole,scenario,rp-service-api,Several aggregates are written in one transaction,too many operations,high,marker
+tests/unit/api/test_transactions_route.py::test_tc_3_6a_a_replace_outside_the_callers_grants_is_not_found,requirement,rp-service-api,The kit's in-process write is the transaction route's write,,high,marker
 tests/unit/api/test_transactions_route.py::test_the_index_does_not_reach_the_next_request,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_transactions_route.py::test_the_stored_file_class_is_looked_up_at_install_not_per_batch_or_operation,scenario,rp-service-api,A generic write reads the aggregate once,a batch of writes,high,marker
 tests/unit/api/test_transactions_route.py::test_the_tenant_root_cannot_be_named,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker

@@ -275,6 +275,23 @@ async def test_a_forbidden_operation_refuses_all(library: Library) -> None:
 
 @pytest.mark.spec(
     "rp-service-api",
+    "The kit's in-process write is the transaction route's write",
+)
+async def test_tc_3_6a_a_replace_outside_the_callers_grants_is_not_found(
+    library: Library,
+) -> None:
+    before = await library.stored()
+
+    answer = await library.send(
+        op(PUT, "books", id=str(uuid.uuid4()), if_match="*", body=DUNE_BODY)  # no graph there
+    )
+
+    refused(answer, 404, "not-found", "0")
+    same(before, await library.stored(), "the refused batch")
+
+
+@pytest.mark.spec(
+    "rp-service-api",
     "Several aggregates are written in one transaction",
     "an invalid body in one operation",
 )
