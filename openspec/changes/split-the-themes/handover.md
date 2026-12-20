@@ -59,6 +59,11 @@
 - **Provenance PR gate:** local `make check-all` PASS on `24fe7f192` (13389 passed, after `develop` merged in); `make
   test-containers` not run (no adapter or store call moved).
 
+- **Docs stage** (tasks 6.1 and 6.2 code part, branch `docs/split-the-themes-6`): the module of each
+  moved symbol named in four architecture and how-to pages; `Collaboration.referrers` regained its
+  `hidden_count` sentence; `:page-checked:` moved; CEILINGS holds none of the change's modules.
+  Local `make check-all` PASS on `5581645b9` (13402 passed, one run).
+
 ## Decided since the PLAN
 
 DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
@@ -107,21 +112,17 @@ None.
 
 ## Next
 
-**The docs stage: task 6.1, then 6.2**, after the provenance PR merged: check `gh pr list` first.
-Every build stage has merged. Task 6.1 names the module that now holds each symbol in
-`architecture/index.adoc`, `data-flows.adoc`, `generation.adoc`, `howto/iri-policy.adoc`,
-`howto/prefix-registry.adoc` and `howto/store-and-read.adoc`, moves `:page-checked:`, and runs the
-grep of each moved name of the CHANGELOG lists. Carried: the DD-13 floor items (W1 docstring cuts of
-`Collaboration`, `referrers` lost its `hidden_count` sentence in `python-api.adoc`; N1 the CHANGELOG
-names each moved name's new home, now written at task 5.6: check it) and the DD-12 warnings W1 and
-W2, the DD-14 notes. Task 6.2 (CEILINGS holds none of the change's modules; issues #819 to #822;
-telling the consumer's owner) needs the owner's yes for anything sent.
+**The close of `split-the-themes`**, one step per session: first the acceptance report (every
+criterion of the change's specs against the merged work); if every criterion passes, write
+`evidence/acceptance.md` quoting the owner's standing accept (2026-12-20), then the archive (spec
+sync per spec-stewardship). Task 6.2's remaining part (close issues #819 to #822 and #1054, tell the
+first consumer's owner the moved paths and the `Tenancy` break) needs the owner's yes: raise it as a
+Needs-you item, send nothing. Carried: DD-13 W1 cuts of the `comment`, `delete_cascade` and
+`readable_referrers` docstrings of `Collaboration` (restoring them breaks the 300-line guard);
+`develop/generator.adoc` lines 31 and 33 still list the old READING modules.
 
 ## Prompt
 
-Lead the docs stage (task 6.1, then 6.2) of the change `split-the-themes` of
-meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then tasks 6.1 and 6.2 in `tasks.md`. Check `gh pr list` that the provenance PR
-(`refactor/split-the-themes-4b-provenance`) is merged; work in a new worktree under `.worktrees/`,
-brief the writer with the guards of AGENTS.md word for word, and stop at the PR's merge with the
-hand-over committed last.
+Lead the close of the change `split-the-themes` of meaningfy-ws/rdf-persistence, per `epic-delivery`
+(stage loop, *The close*): read `openspec/changes/split-the-themes/handover.md`; the acceptance
+report first; one step per session; work in a new worktree under `.worktrees/`.
