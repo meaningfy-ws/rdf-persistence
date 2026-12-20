@@ -10,11 +10,12 @@ from http import HTTPMethod
 from fastapi.routing import iter_route_contexts
 from starlette.routing import BaseRoute, compile_path
 
-from rdf_persistence.api.entrypoints.file_routes import FAMILY as FILES
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.schema.services.schema_roots import is_stored_file, stored_file_class
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
+FILES = "files"  # the family of the file routes
+TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
 
 # the last path segment of a route of each declinable family; a family's task adds its own
 _FAMILY_SEGMENTS = {
@@ -24,9 +25,9 @@ _FAMILY_SEGMENTS = {
     "assignments": "assignees",
     "self": "assignees",
     "rp-assignable": "assignees",
-    "content": "files",
-    "dump": "tenant-dump",
-    "restore": "tenant-dump",
+    "content": FILES,
+    "dump": TENANT_DUMP,
+    "restore": TENANT_DUMP,
 }
 
 

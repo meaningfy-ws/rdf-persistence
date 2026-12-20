@@ -1,7 +1,7 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
 :page-quadrant: reference
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
@@ -15,6 +15,22 @@ changes. From 0.15.0 on, a version with no note needs nothing beyond regeneratin
 
 [#unreleased]
 == Unreleased
+
+*What breaks in the file routes* (`file-routes-per-class`, stage 3):
+
+* `FileStore` gains two methods, `write_from(bucket, key, source)` and `read_into(bucket, key,
+  sink)`, each taking a binary file object. An adapter of your own that implements the port
+  fails type checks until it has both, and the toolkit's upload and content routes call them. An
+  adapter that has `put` and `get` can write them as a loop over those, at the memory cost the
+  methods exist to avoid.
+* `kit.content` takes a binary file object, `sink`, to write the bytes to, and answers the media
+  type, the file name and the version; it no longer answers the bytes. A caller reads them from the
+  sink after a `seek(0)`.
+* `kit.upload` takes `bytes` or an async iterator of `bytes` as its body. The parse is streamed:
+  a `quoted-printable` file part is now refused, as only `7bit`, `8bit`, `binary` and `base64` are
+  decoded.
+* `kit.restore_tenant` takes `store: str | None = None`; `None` names the default store, as
+  before.
 
 *What breaks.* Some bodies that were accepted are now refused, and one answer changes its status:
 

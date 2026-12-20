@@ -233,7 +233,10 @@ Fallback: the sweep for a left graph or blob, the relay for a lost hook.
 - **RISK-1** A new direct dependency, pinned (owner, Q-1): a bump is its own change.
 - **RISK-2** `FileStore` gains two methods: a consumer's adapter fails type checks; `feat!`, an
   upgrade note.
-- **RISK-3** A refused graph load leaves a graph for the sweep. Accepted (split-the-api-kit RISK-7).
+- **RISK-3** A refused graph load leaves a graph for the sweep, and so does a replace refused after
+  the load (a stale `If-Match`, a failed reference check): the session has no call that drops a
+  loaded graph, and the registered graphs stay the old ones (TC-2.4e). Accepted (split-the-api-kit
+  RISK-7); stage 3 widened it from W4.
 - **RISK-4** A hook is lost on a crash after the commit. Accepted by DEC-3.
 - **RISK-5** A replace on another class reads the body before its 404, at most the limit.
 - **RISK-6** The toy's second class changes the served goldens: the lead reads it.

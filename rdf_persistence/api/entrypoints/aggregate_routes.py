@@ -23,7 +23,6 @@ from rdf_persistence.api.entrypoints.aggregate_openapi import AggregateOpenApi
 from rdf_persistence.api.entrypoints.assignee_routes import add_assignee_routes
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
-from rdf_persistence.api.entrypoints.file_routes import FAMILY as FILES
 from rdf_persistence.api.entrypoints.file_routes import add_file_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -34,6 +33,7 @@ from rdf_persistence.api.entrypoints.need import (
     READ_IT,
     READ_TENANT,
 )
+from rdf_persistence.api.entrypoints.route_checks import FILES
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
 from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_service_written

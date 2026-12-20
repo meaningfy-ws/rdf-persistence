@@ -172,6 +172,7 @@ SERVICE_KIT_FACE = {
             ("tenant", P, REQ),
             ("principal", P, REQ),
             ("iri", P, REQ),
+            ("sink", P, REQ),
             ("guard", K, REQ),
         ),
     ),
@@ -228,7 +229,7 @@ SERVICE_KIT_FACE = {
     "require_tenant_restorer": ("method", (SELF, ("caller", P, REQ))),
     "restore_tenant": (
         "async method",
-        (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "'default'")),
+        (SELF, ("src", P, REQ), ("creator", P, REQ), ("store", K, "None")),
     ),
     "search": (
         "async method",

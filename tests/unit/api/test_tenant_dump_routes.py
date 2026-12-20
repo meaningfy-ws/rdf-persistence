@@ -1,15 +1,21 @@
 """The router dumps a tenant and restores one (split-the-api-kit D-7, D-10, DEC-15; TC-5.3a to TC-5.3f)."""
 
+import contextlib
+import threading
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
 from tempfile import SpooledTemporaryFile
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from starlette.requests import ClientDisconnect
 
-from rdf_persistence.api.entrypoints import tenant_dump_routes
-from rdf_persistence.core.domain.exceptions import StoreUnavailable
+from rdf_persistence.api.entrypoints import responses, tenant_dump_routes
+from rdf_persistence.api.entrypoints.responses import content_disposition
+from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, StoreUnavailable
 from rdf_persistence.core.domain.media import GZIP
+from rdf_persistence.testkit import FakeStore
 from tests.scene import Scene, ada_and_mia_are_members
 from tests.toy_service import ToyService, assert_problem
 
@@ -56,15 +62,20 @@ def unread(seen: list[bytes]) -> AsyncGenerator[bytes]:
 @pytest.mark.spec(
     "rp-service-api", REQUIREMENT, "an administrator moves a tenant's content into a new tenant"
 )
+@pytest.mark.spec(
+    "rp-service-api",
+    "The dump names its file as a download does",
+    "the dump's header is built by the shared helper",
+)
 async def test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one(
     scene: Scene,
 ) -> None:
     dump = await dump_of(scene)
     assert dump.status_code == 200, dump.text
     assert dump.headers["content-type"] == GZIP, "a gzip archive"
-    assert dump.headers["content-disposition"] == (
-        f'attachment; filename="{scene.tenant.rsplit("/", 1)[1]}.tar.gz"'
-    ), "named for the tenant"
+    assert dump.headers["content-disposition"] == content_disposition(
+        f"{scene.tenant.rsplit('/', 1)[1]}.tar.gz"
+    ), "named for the tenant, as a file download names its file"
     restored = await scene.http.post(
         RESTORE, content=dump.content, headers=scene.headers("ada", "restorer")
     )
@@ -130,7 +141,7 @@ async def test_tc_5_3d_a_restore_body_is_held_in_the_spool_and_rolls_to_disk(
     scene: Scene, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A regression to ``await request.body()`` or a plain ``BytesIO`` hands ``restore_tenant`` no rolled spool."""
-    monkeypatch.setattr(tenant_dump_routes, "SPOOL_BYTES", 1024)  # X1
+    monkeypatch.setattr(responses, "SPOOL_BYTES", 1024)  # X1
     kit, seen = scene.service.kit, []
     real = kit.restore_tenant
 
@@ -164,3 +175,116 @@ async def test_tc_5_3f_a_tenant_being_deleted_is_not_dumped(scene: Scene) -> Non
     with pytest.raises(StoreUnavailable):
         await scene.service.kit.tenancy.delete(scene.tenant_iri, version)
     assert_problem(await dump_of(scene), 404, "not-found")
+
+
+@pytest.mark.spec("rp-service-api", "The dump names its file as a download does")
+def test_tc_3_5a_the_helper_names_a_file_as_rfc_6266_and_8187_give_it() -> None:
+    assert content_disposition("é t.tar.gz") == (
+        "attachment; filename=\"_ t.tar.gz\"; filename*=UTF-8''%C3%A9%20t.tar.gz"
+    ), "an ASCII fallback and the UTF-8 name"
+    assert content_disposition(None) == "attachment", "no name: no parameters"
+
+
+# --- the buffers of a dump and a restore (file-routes-per-class D-11) ---
+
+RELEASED = "The dump and restore routes release their buffers"
+
+
+class SpySpool(SpooledTemporaryFile):
+    """A spool that records the thread of each write."""
+
+    def __init__(self, threads: list[int]) -> None:
+        super().__init__(max_size=1024)
+        self.threads = threads
+
+    def write(self, data: Any) -> int:
+        self.threads.append(threading.get_ident())
+        return super().write(data)
+
+
+def spy_on_spool(monkeypatch: pytest.MonkeyPatch) -> tuple[list[SpySpool], list[int]]:
+    made: list[SpySpool] = []
+    threads: list[int] = []
+
+    def spool() -> SpySpool:
+        made.append(SpySpool(threads))
+        return made[-1]
+
+    monkeypatch.setattr(tenant_dump_routes, "spool", spool)  # X2
+    return made, threads
+
+
+async def hung_up(response: Any) -> None:
+    """Run ``response`` as ASGI for a client that disconnects before the first chunk."""
+
+    async def receive() -> dict[str, str]:
+        return {"type": "http.disconnect"}
+
+    async def send(message: dict[str, Any]) -> None:
+        raise OSError("the client is gone")
+
+    with contextlib.suppress(OSError, ClientDisconnect):
+        await response({"type": "http", "asgi": {"spec_version": "2.4"}}, receive, send)
+
+
+@pytest.mark.spec("rp-service-api", RELEASED, "a dump nobody reads")
+async def test_tc_3_4b_a_dump_dropped_before_its_first_chunk_closes_its_buffer(
+    scene: Scene, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made, _ = spy_on_spool(monkeypatch)
+    api = tenant_dump_routes.TenantDumpApi(scene.service.kit)
+    response = await api.dump("t", SimpleNamespace(tenant=scene.tenant_iri))  # type: ignore[arg-type]
+    assert not made[0].closed, "the buffer is open while the response is pending"
+    await hung_up(response)
+    assert made[0].closed, "the dropped response closed its buffer"
+
+
+@pytest.mark.spec("rp-service-api", RELEASED, "a restore body copied off the event loop")
+async def test_tc_3_4c_a_restore_writes_each_chunk_off_the_event_loop(
+    scene: Scene, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, threads = spy_on_spool(monkeypatch)
+
+    async def body() -> AsyncIterator[bytes]:
+        for _ in range(3):
+            yield b"x" * 10
+
+    await scene.http.post(RESTORE, content=body(), headers=scene.headers("ada", "restorer"))
+    assert len(threads) >= 3, "each of the three chunks was written (and the end of the body)"
+    assert threading.get_ident() not in threads, "none on the event loop's thread"
+
+
+@pytest.mark.spec("rp-service-api", RELEASED, "a restore names its store")
+@pytest.mark.parametrize(("query", "expected"), [("", None), ("?store=second", "second")])
+async def test_tc_3_4d_a_restore_passes_the_store_it_was_given_or_the_default(
+    monkeypatch: pytest.MonkeyPatch, query: str, expected: str | None
+) -> None:
+    service = ToyService(stores={"second": FakeStore()})
+    service.kit.settings.tenant_restorer_roles = ["restorer"]
+    seen: list[str | None] = []
+
+    async def spy(buffer: Any, creator: str, *, store: str | None) -> Any:
+        seen.append(store)
+        raise InvalidBody("not a dump")
+
+    monkeypatch.setattr(service.kit, "restore_tenant", spy)
+    async with service.app.router.lifespan_context(service.app), service.client() as http:
+        await http.post(
+            f"{RESTORE}{query}", content=b"x", headers=service.bearer("ada", "restorer")
+        )
+    assert seen == [expected], "the store reached the kit as a keyword"
+
+
+@pytest.mark.spec("rp-service-api", RELEASED, "a dump overtaken by the tenant's deletion")
+async def test_tc_3_4e_a_dump_overtaken_by_a_tenant_deletion_is_a_conflict_and_closes_its_buffer(
+    scene: Scene, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made, _ = spy_on_spool(monkeypatch)
+    scene.service.files.on("delete_bucket", StoreUnavailable("the object store is down"))
+    _, version = await scene.service.kit.tenancy.records.get(scene.tenant_iri)
+    with pytest.raises(StoreUnavailable):
+        await scene.service.kit.tenancy.delete(scene.tenant_iri, version)
+    api = tenant_dump_routes.TenantDumpApi(scene.service.kit)
+    with pytest.raises(Conflict):  # the route's problem handler answers it 409
+        await api.dump("t", SimpleNamespace(tenant=scene.tenant_iri))  # type: ignore[arg-type]
+    assert made[0].closed, "the refused dump closed its buffer"

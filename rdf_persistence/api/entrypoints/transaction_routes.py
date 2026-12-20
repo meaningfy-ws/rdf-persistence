@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteResult,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.kit_writes import write_planned
 from rdf_persistence.api.entrypoints.need import READ_TENANT, Need
 from rdf_persistence.api.entrypoints.negotiation import matched_version
 from rdf_persistence.api.entrypoints.responses import model_response
@@ -36,7 +37,6 @@ from rdf_persistence.api.entrypoints.router import (
 )
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.core.domain.exceptions import CommitTooLarge, InvalidBody
-from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
     WriteMethod,
@@ -87,15 +87,8 @@ class TransactionApi:
             planned.append(await self._plan(operation, caller, access, planned))
         mark(None)
 
-        async with kit.collaboration(kit.gate.authorised(caller, access, access.tenant)) as c:
-            done = await kit.aggregates.write_all(
-                access.tenant,
-                Principal(id=caller.principal),
-                planned,
-                at=mark,
-                guard=kit.guard(caller, access),
-                readable=c.readable_referrers,
-            )
+        authorised = kit.gate.authorised(caller, access, access.tenant)
+        done = await write_planned(kit, authorised, caller, planned, at=mark)
         return model_response(WriteBatchResult(results=[self._result(write) for write in done]))
 
     async def _plan(

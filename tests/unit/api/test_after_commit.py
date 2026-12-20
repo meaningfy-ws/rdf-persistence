@@ -60,6 +60,18 @@ async def test_tc_2_5b_a_refused_upload_calls_no_callback() -> None:
         assert seen == [], "nothing was committed, so nothing is called"
 
 
+@pytest.mark.spec("rp-file-store", REQUIREMENT, "an upload calls the callback once")
+async def test_each_callback_gets_its_own_copy_of_the_commit() -> None:
+    seen: list[FileCommit] = []
+
+    def vandal(commit: FileCommit) -> None:
+        commit.tenant = "changed by a callback"
+
+    async with served(after_commit={"StoredFile": [vandal], "Scan": [recorder(seen)]}) as scene:
+        await uploaded(scene)
+        assert seen[0].tenant != "changed by a callback", "a callback's change stays its own"
+
+
 @pytest.mark.spec("rp-file-store", REQUIREMENT, "a failing callback does not change the answer")
 async def test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs(
     caplog: pytest.LogCaptureFixture,
@@ -80,7 +92,7 @@ async def test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs(
         assert "after-commit-failed" in steps, "the failure is a warning with its step"
 
 
-@pytest.mark.spec("rp-file-store", REQUIREMENT, "an upload calls the callback once")
+@pytest.mark.spec("rp-file-store", REQUIREMENT)
 @pytest.mark.parametrize(
     ("hooks", "error"),
     [({"Book": [recorder([])]}, ValueError), ({"Scan": [None]}, TypeError)],
@@ -93,7 +105,7 @@ def test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up(
         ToyService(after_commit=hooks)
 
 
-@pytest.mark.spec("rp-file-store", REQUIREMENT, "a refused upload calls nothing")
+@pytest.mark.spec("rp-file-store", REQUIREMENT)
 async def test_tc_2_5d_a_delete_calls_no_callback() -> None:
     seen: list[FileCommit] = []
     async with served(after_commit={"Scan": [recorder(seen)]}) as scene:

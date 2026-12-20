@@ -132,6 +132,7 @@ async def test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_
     None
 ):
     async def body() -> AsyncIterator[bytes]:
+        yield b'--b\r\nContent-Disposition: form-data; name="file"\r\n\r\n'  # the start of an upload
         for _ in range(100):
             yield b"x" * SMALL_BODY
 
@@ -190,12 +191,12 @@ async def test_tc_5_2d_a_refused_write_deletes_the_blob() -> None:
         aggregate_validators={"Scan": [always_held]}, refusal_problems=(HeldKeyProblem,)
     ) as scene:
         assert_problem(await send(scene), 409, "key-held", HeldKeyProblem)
-        assert scene.service.files.sent("put"), "the bytes were put first"
+        assert scene.service.files.sent("write_from"), "the bytes were put first"
         assert await blobs(scene) == [], "and deleted when the write was refused"
 
 
 async def test_tc_5_2e_a_failing_file_store_creates_no_aggregate(scene: Scene) -> None:
-    scene.service.files.on("put", StoreUnavailable("down"))
+    scene.service.files.on("write_from", StoreUnavailable("down"))
     assert_problem(await send(scene), 503, "unavailable")
     listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
     assert listing.json()["total"] == 0, "no aggregate was created"
@@ -300,6 +301,39 @@ async def test_tc_5_2j_content_whose_blob_is_gone_is_not_found_and_logged(
         )
     assert_problem(read, 404, "not-found")  # a 404 shows no detail: it is the log that says why
     assert len(records_of(caplog, "content-missing")) == 1, "the missing content is logged"
+
+
+STREAMED = "The content of a file is streamed"
+TWENTY_MIB = 20 * 1024 * 1024
+
+
+@pytest.mark.spec("rp-file-store", STREAMED, "a large file read back")
+async def test_tc_3_3a_twenty_mebibytes_come_back_as_sent_with_the_headers() -> None:
+    data = pdf_bytes(TWENTY_MIB)
+    async with served(max_file_bytes=2 * TWENTY_MIB) as scene:
+        created = await uploaded(scene, data=data)
+        read = await scene.http.get(
+            f"{created.headers['location']}/content", headers=scene.headers("ada")
+        )
+    assert read.content == data, "the same bytes come back"
+    assert read.headers["content-length"] == str(TWENTY_MIB), "the length is the file's"
+    assert read.headers["content-type"] == PDF, "the stored media type is served"
+    assert read.headers["x-content-type-options"] == "nosniff", "the browser is told not to sniff"
+    assert 'filename="dune.pdf"' in read.headers["content-disposition"], "the name is served"
+    assert read.headers["etag"], "the version is served"
+
+
+@pytest.mark.spec("rp-file-store", STREAMED, "a missing blob")
+async def test_tc_3_3b_a_missing_blob_is_a_problem_before_any_body_byte(scene: Scene) -> None:
+    created = await uploaded(scene)
+    files = scene.service.files
+    [bucket] = await files.list_buckets("")
+    await files.delete(bucket, (await blobs(scene))[0])
+    read = await scene.http.get(
+        f"{created.headers['location']}/content", headers=scene.headers("ada")
+    )
+    assert_problem(read, 404, "not-found")
+    assert "content-disposition" not in read.headers, "no download was begun"
 
 
 async def test_tc_5_2l_the_file_routes_refuse_an_aggregate_of_another_class(scene: Scene) -> None:

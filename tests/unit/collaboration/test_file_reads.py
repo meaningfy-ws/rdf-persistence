@@ -11,7 +11,7 @@ import pytest
 from pydantic import BaseModel
 from rdflib import Graph, URIRef
 
-from rdf_persistence import PayloadTooLarge, Principal, generated_models
+from rdf_persistence import NotFound, PayloadTooLarge, Principal, generated_models
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
@@ -39,6 +39,7 @@ HIDDEN = "a file the writer may not read"
 SCAN = f"{TENANT}/scans/{UUID(int=1)}"
 CATALOGUE = f"{TENANT}/catalogue-files/{UUID(int=2)}"
 HIDDEN_SCAN = f"{TENANT}/scans/{UUID(int=3)}"
+SIZELESS = f"{TENANT}/scans/{UUID(int=4)}"
 LIMIT = 100
 
 
@@ -139,11 +140,17 @@ def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> Base
     return toy_mapper().from_graph(generated_models(*MODULES).named(name), iri, graph, tracked_in)
 
 
-def aggregate_reader(session: Session, files: FileReads | None) -> AggregateReader:
+def aggregate_reader(
+    session: Session,
+    files: FileReads | None,
+    *,
+    collected: dict | None = None,
+    removed: frozenset[str] = frozenset(),
+) -> AggregateReader:
     registry = AggregateValidators(
         load_schema(TOY_SCHEMA), {}, Path(TOY_SCHEMA).parent, files=files
     )
-    context = GuardContext(collected={}, rely_on=lambda *_: None, removed=frozenset())
+    context = GuardContext(collected=collected or {}, rely_on=lambda *_: None, removed=removed)
     return registry.reader(session, context, decode)
 
 
@@ -166,6 +173,47 @@ async def test_tc_2_6e_a_stored_size_over_the_class_limit_is_refused_unread() ->
         with pytest.raises(PayloadTooLarge, match=CATALOGUE):
             await aggregate_reader(session, reads(files)).file_content(CATALOGUE)
         assert files.sent("get") == [], "no blob was read"
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, CHECKED)
+async def test_tc_2_6g_a_file_without_a_known_size_is_refused_unread() -> None:
+    files = FakeFileStore()
+    async with session_over(files) as session:
+        await session.add_graph(
+            SIZELESS, toy_mapper().to_triples(seeded(SIZELESS, Scan, file_key="k1"))
+        )
+        with pytest.raises(PayloadTooLarge, match="no known class or size"):
+            await aggregate_reader(session, reads(files)).file_content(SIZELESS)
+        assert files.sent("get") == [], "no blob was read"
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, CHECKED)
+async def test_tc_2_6h_a_removed_aggregate_gives_none() -> None:
+    files = FakeFileStore()
+    async with session_over(files) as session:
+        reader = aggregate_reader(session, reads(files), removed=frozenset({SCAN}))
+        assert await reader.file_content(SCAN) is None, "a file this transaction removed is gone"
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, CHECKED)
+async def test_tc_2_6i_a_collected_aggregate_is_read_from_the_transaction_not_the_store() -> None:
+    files = FakeFileStore()
+    async with session_over(files) as session:
+        triples = tuple(
+            toy_mapper().to_triples(seeded(SCAN, Scan, file_key="k3", byte_size=len(CSV_ISBN)))
+        )
+        await files.put(FAKE_DATABASE, "k3", CSV_ISBN)
+        reader = aggregate_reader(session, reads(files), collected={SCAN: triples})
+        assert await reader.file_content(SCAN) == CSV_ISBN, "the collected key names the blob"
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, CHECKED)
+async def test_tc_2_6j_a_blob_the_store_lacks_is_not_found() -> None:
+    files = FakeFileStore()
+    async with session_over(files) as session:
+        await files.delete(FAKE_DATABASE, "k1")
+        with pytest.raises(NotFound, match="is missing"):
+            await aggregate_reader(session, reads(files)).file_content(SCAN)
 
 
 def delete_reader(session: Session, files: FileReads | None) -> AggregateReader:

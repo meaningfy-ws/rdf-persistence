@@ -4,7 +4,8 @@
 """
 
 import logging
-from typing import TYPE_CHECKING
+from collections.abc import AsyncIterable
+from typing import TYPE_CHECKING, BinaryIO
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -20,6 +21,10 @@ from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit
+
+
+UploadBody = bytes | AsyncIterable[bytes]
+"""A multipart body: its bytes, or its chunks as they arrive."""
 
 
 class KitFiles:
@@ -70,14 +75,14 @@ class KitFiles:
         cls: ClassDefinition,
         rp_path: str,
         content_type: str,
-        body: bytes,
+        body: UploadBody,
         *,
         represented_as: str = JSON,
         replacing: str | None = None,
         if_version: str | None = None,
         guard: ScopeGuard | None,
     ) -> tuple[str, Stored]:
-        """Store the ``multipart/form-data`` ``body`` (its ``Content-Type`` header value ``content_type``) as a new ``cls`` aggregate served at ``rp_path``, or over ``replacing`` at ``if_version``.
+        """Store the ``multipart/form-data`` ``body`` (its bytes, or the chunks of it as they arrive; its ``Content-Type`` header value ``content_type``) as a new ``cls`` aggregate served at ``rp_path``, or over ``replacing`` at ``if_version``.
 
         The body holds exactly a ``file`` part and a ``document`` part (the JSON of the class's own
         slots). The service sets ``file_name``, ``media_type``, ``byte_size``, ``sha256``,
@@ -150,17 +155,19 @@ class KitFiles:
         return stored
 
     async def content(
-        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
-    ) -> tuple[bytes, str, str | None, str]:
-        """The bytes of the file the aggregate ``iri`` keeps, its media type, its file name (``None`` when it has none) and the aggregate's version, read for ``guard``.
+        self, tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None
+    ) -> tuple[str, str | None, str]:
+        """Write the bytes of the file the aggregate ``iri`` keeps to ``sink``; answer its media type, its file name (``None`` when it has none) and the aggregate's version, read for ``guard``.
 
         It checks no class: check the aggregate is a file of the route's class first.
 
         Raises:
-            NotFound: The aggregate does not exist, or its blob is missing.
+            NotFound: The aggregate does not exist, or its blob is missing; ``sink`` is untouched.
         """
         # reading stores nothing, so no file limit applies: 0 is never compared
-        return await self._uploads(0).content(tenant, Principal(id=principal), iri, guard=guard)
+        return await self._uploads(0).content(
+            tenant, Principal(id=principal), iri, sink, guard=guard
+        )
 
     async def remove_with_files(
         self,

@@ -74,7 +74,7 @@ async def test_tc_2_4c_a_media_type_that_is_no_rdf_format_is_415_and_puts_nothin
         for accepted in ("text/turtle", "application/n-triples", "application/rdf+xml"):
             assert accepted in refused.json()["detail"], f"the detail names {accepted}"
         assert "application/ld+json" in refused.json()["detail"], "the detail names all four"
-        assert scene.service.files.sent("put") == [], "no blob was put"
+        assert scene.service.files.sent("write_from") == [], "no blob was put"
 
 
 @pytest.mark.spec("rp-file-store", REQUIREMENT, "bytes that do not parse")

@@ -2978,6 +2978,7 @@ dependencies = [
     { name = "pyld" },
     { name = "pyshacl" },
     { name = "python-mimeparse" },
+    { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
@@ -3052,6 +3053,7 @@ requires-dist = [
     { name = "pyld", specifier = "==3.3.0" },
     { name = "pyshacl", specifier = "==0.40.2" },
     { name = "python-mimeparse", specifier = "==2.0.0" },
+    { name = "python-multipart", specifier = "==0.0.34" },
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "rdflib", specifier = "==7.6.0" },
     { name = "testcontainers", marker = "extra == 'testkit'", specifier = "==4.14.2" },

@@ -1,5 +1,6 @@
 """``file_validators``: consumer rules that see a file's bytes before they are stored (file-routes-per-class D-6)."""
 
+import threading
 from typing import Any
 
 import pytest
@@ -27,7 +28,7 @@ def crash(name: str | None, media_type: str, content: bytes) -> None:
 
 
 async def nothing_stored(scene: Any) -> None:
-    assert scene.service.files.sent("put") == [], "no blob was put"
+    assert scene.service.files.sent("write_from") == [], "no blob was put"
     assert await blobs(scene) == [], "no blob is kept"
     listing = await scene.http.get(f"{scene.tenant}/catalogue-files", headers=scene.headers("ada"))
     assert listing.json()["total"] == 0, "no aggregate was created"
@@ -134,6 +135,39 @@ async def test_tc_2_3f_a_bytes_replace_runs_the_validators_and_a_document_change
         )
         assert changed.status_code == 200, changed.text
         assert calls == [b"first", b"second"], "the document change ran none"
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, "a validator refuses the bytes")
+@pytest.mark.parametrize("asynchronous", [False, True], ids=["sync-off-the-loop", "async-on-it"])
+async def test_a_sync_validator_runs_in_a_worker_thread_and_an_async_one_on_the_loop(
+    asynchronous: bool,
+) -> None:
+    ran_in: list[int] = []
+
+    def sync_rule(name: str | None, media_type: str, content: bytes) -> None:
+        ran_in.append(threading.get_ident())
+
+    async def async_rule(name: str | None, media_type: str, content: bytes) -> None:
+        ran_in.append(threading.get_ident())
+
+    hooks = hooks_of({"CatalogueFile": [async_rule if asynchronous else sync_rule]})
+    await hooks.validate("CatalogueFile", "a.ttl", "text/turtle", b"x")
+    assert (ran_in == [threading.get_ident()]) is asynchronous, (
+        "a sync rule runs off the event loop's thread, an async one on it"
+    )
+
+
+@pytest.mark.spec("rp-file-store", REQUIREMENT, "a validator refuses the bytes")
+async def test_the_format_check_of_a_graph_class_comes_before_its_validators() -> None:
+    called: list[bytes] = []
+
+    def record(name: str | None, media_type: str, content: bytes) -> None:
+        called.append(content)
+
+    async with served(file_validators={"CatalogueFile": [record]}) as scene:
+        refused = await send(scene, **upload_args(scene, name="cat.pdf", data=b"%PDF-1.7"))
+        assert refused.status_code == 415, "a type that is no RDF format is refused"
+        assert called == [], "the validator never saw the bytes"
 
 
 def hooks_of(rules: dict[str, Any]) -> FileHooks:

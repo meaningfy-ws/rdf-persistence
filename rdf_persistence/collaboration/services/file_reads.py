@@ -35,8 +35,8 @@ class FileReads:
         The caller has checked that the writer may read it and that this transaction removed nothing.
 
         Raises:
-            PayloadTooLarge: The stored ``byte_size`` is over the limit of the aggregate's class; the
-                blob is not read.
+            PayloadTooLarge: The stored ``byte_size`` is over the limit of the aggregate's class, or
+                the class or the size is not known (no bound to apply); the blob is not read.
             NotFound: The aggregate names a blob the file store does not have.
         """
         graph = await self._graph(session, context, iri)
@@ -45,7 +45,9 @@ class FileReads:
             return None
         name = model_class(str(t) for t in graph.objects(URIRef(iri), RDF.type))
         size = graph.value(URIRef(iri), BYTE_SIZE)
-        if name is not None and size is not None and int(str(size)) > self._limit_of(name):
+        if name is None or size is None:
+            raise PayloadTooLarge(f"the file of {iri} has no known class or size to bound it by")
+        if int(str(size)) > self._limit_of(name):
             raise PayloadTooLarge(f"the file of {iri} is over the limit of its class {name}")
         try:
             return await self._files.get(session.database, str(key))

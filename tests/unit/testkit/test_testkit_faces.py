@@ -70,6 +70,8 @@ FAKE_FILE_STORE_FACE = {
     "list_blobs": ("async method", (SELF, *_req("bucket"))),
     "list_buckets": ("async method", (SELF, *_req("prefix"))),
     "put": ("async method", (SELF, *_req("bucket", "key", "data"))),
+    "read_into": ("async method", (SELF, *_req("bucket", "key", "sink"))),
+    "write_from": ("async method", (SELF, *_req("bucket", "key", "source"))),
 }
 FAKE_IDENTITY_FACE = {
     **INSTRUMENTED_FACE,
