@@ -88,6 +88,8 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/checks/project_iris.py:Entry",
     # a dataclass subclass of gen-pydantic's PydanticGenerator, configured by its own fields
     "rdf_persistence_generation/extensions/pydantic_split/generator.py:SplitPydanticGenerator",
+    # a dataclass subclass of gen-typescript's TypescriptGenerator, configured by its source_folder (generator-layers D-12)
+    "rdf_persistence_generation/extensions/typescript/generator.py:ToolkitTypescriptGenerator",
     # a dataclass subclass of gen-shacl's ShaclGenerator
     "rdf_persistence_generation/extensions/shacl.py:RpShaclGenerator",
     # holds a SchemaView, the generated classes and an rdflib Graph of the shapes
