@@ -132,7 +132,7 @@ xref:develop/index.adoc#how-long-the-checks-take[durations table]. A pull reques
 checks it, with `make check-spec` for the spine and `make check-docs`. Your local
 `make check-all` is the gate that runs every unit, feature and generator test, slow ones included,
 so run it before every PR. Every test lane runs once a day in the nightly workflow (`nightly.yaml`;
-GitHub fires a schedule from the default branch, `main`, but each job checks out `develop`; run it
+GitHub fires a schedule from the default branch, `develop`; run it
 by hand with `gh workflow run nightly.yaml --ref develop`): `make test-unit-ci` in 8 shards,
 balanced by the durations in `.test_durations`, `make coverage-combine` on their union, the feature
 tests in 3 shards (`make test-feature-ci GROUP=n`, each restoring the newest `.test_durations` from

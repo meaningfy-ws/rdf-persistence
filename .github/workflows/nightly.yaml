@@ -17,8 +17,8 @@ name: Nightly
 
 on:
   schedule:
-    # 02:00 UTC. GitHub runs a schedule from the default branch, main, so this file must be on
-    # main and every job checks out develop; a dispatch checks out the ref it was given.
+    # 02:00 UTC. GitHub runs a schedule from the default branch, develop, and every job checks
+    # out develop; a dispatch checks out the ref it was given.
     - cron: "0 2 * * *"
   workflow_dispatch:
 
