@@ -5,6 +5,7 @@ against the schema once; it runs the validators of a class before the bytes are 
 callbacks once the file is committed.
 """
 
+import asyncio
 import inspect
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 
@@ -56,6 +57,10 @@ class FileHooks:
             for callback in self._after_commit.get(owner, ())
         ]
 
+    def has_validators(self, cls: str) -> bool:
+        """Whether ``cls`` or an ancestor has a validator, so a file of ``cls`` must be read whole."""
+        return any(self._validators.get(owner) for owner in self._view.class_ancestors(cls))
+
     async def validate(self, cls: str, name: str | None, media_type: str, content: bytes) -> None:
         """Run the rules of ``cls`` and its ancestors, the most general class's first; the first refusal stops the file.
 
@@ -76,7 +81,12 @@ async def _run(rule: FileValidator, name: str | None, media_type: str, content: 
     """Call one rule; see ``FileHooks.validate`` for what passes and what is wrapped."""
     label = getattr(rule, "__qualname__", repr(rule))
     try:
-        result: object = rule(name, media_type, content)
+        # a plain function may be slow (parsing a big file): off the event loop, as the cost it is
+        result: object = (
+            rule(name, media_type, content)
+            if inspect.iscoroutinefunction(rule)
+            else await asyncio.to_thread(rule, name, media_type, content)
+        )
         if inspect.isawaitable(result):
             result = await result
     except (InvalidBody, RuleRefusal):

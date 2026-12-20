@@ -7,10 +7,10 @@ bytes again. The write session is ``FileWrite``'s. The kit builds one ``FileUplo
 from its public attributes.
 """
 
-import asyncio
 import logging
 import secrets
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable
+from typing import BinaryIO
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import URIRef
@@ -18,11 +18,8 @@ from rdflib import URIRef
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.file_write import FILE_NAME, MEDIA_TYPE, FileWrite
-from rdf_persistence.api.services.multipart_upload import (
-    OCTET_STREAM,
-    parsed_upload,
-    refuse_service_slots,
-)
+from rdf_persistence.api.services.multipart_stream import UploadParts, parse_stream
+from rdf_persistence.api.services.multipart_upload import OCTET_STREAM, refuse_service_slots
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
@@ -38,6 +35,15 @@ from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_roots import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+
+
+async def _chunks(body: bytes | AsyncIterable[bytes]) -> AsyncIterator[bytes]:
+    """The chunks of ``body``: itself in one piece when it is bytes."""
+    if isinstance(body, bytes):
+        yield body
+    else:
+        async for chunk in body:
+            yield chunk
 
 
 class FileUpload:
@@ -75,14 +81,14 @@ class FileUpload:
         cls: ClassDefinition,
         rp_path: str,
         content_type: str,
-        body: bytes,
+        body: bytes | AsyncIterable[bytes],
         *,
         represented_as: str = JSON,
         replacing: str | None = None,
         if_version: str | None = None,
         guard: ScopeGuard | None,
     ) -> tuple[str, Stored]:
-        """Store the multipart ``body`` as a new aggregate of ``cls`` served at ``rp_path``, or, with ``replacing``, over that aggregate at ``if_version``.
+        """Store the multipart ``body`` (its bytes, or the chunks of it as they arrive) as a new aggregate of ``cls`` served at ``rp_path``, or, with ``replacing``, over that aggregate at ``if_version``.
 
         Answers the aggregate's IRI and what was stored. The bytes are put in the tenant's bucket
         before the write; a refused or failed write deletes them again (best effort, logged), and a
@@ -98,20 +104,43 @@ class FileUpload:
         """
         if (replacing is None) != (if_version is None):
             raise ValueError("replacing and if_version are given together or not at all")
-        document, content, name, media_type, measured = await asyncio.to_thread(
-            parsed_upload,
+        parts = await parse_stream(
             content_type,
-            body,
+            _chunks(body),
             max_file_bytes=self._max_file_bytes,
             max_document_bytes=self._max_document_bytes,
         )
-        del body  # the parts hold what is needed; the raw body is not kept across the write
+        with parts.file:
+            return await self._store(
+                tenant, principal, cls, rp_path, parts, represented_as, replacing, if_version, guard
+            )
+
+    async def _store(  # noqa: PLR0913 - the upload's place, its parsed parts and what it replaces
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        rp_path: str,
+        parts: UploadParts,
+        represented_as: str,
+        replacing: str | None,
+        if_version: str | None,
+        guard: ScopeGuard | None,
+    ) -> tuple[str, Stored]:
+        """Check the parsed ``parts`` (D-7 format, then D-6 validators), put the file and write the aggregate."""
+        document, name, media_type = parts.document, parts.name, parts.media_type
+        measured = (parts.size, parts.sha256)
         if self._file_classes.takes_extension(cls):
             media_type = media_type_of(name)
+        rdf_format = rdf_format_of(media_type) if self._file_classes.loads_graph(cls) else None
+        content = b""
+        if rdf_format or self._file_hooks.has_validators(str(cls.name)):
+            content = (
+                parts.file.read()
+            )  # the one time the file is held whole, at most the class limit
+            parts.file.seek(0)
         await self._file_hooks.validate(str(cls.name), name, media_type, content)
-        graph = (
-            (content, rdf_format_of(media_type)) if self._file_classes.loads_graph(cls) else None
-        )
+        graph = None if rdf_format is None else (content, rdf_format)
         refuse_service_slots(document)
         iri = (
             str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
@@ -147,7 +176,7 @@ class FileUpload:
                     graph=graph,
                 )
 
-        return iri, await self._put_and_write(tenant, key, content, write)
+        return iri, await self._put_and_write(tenant, key, parts.file, write)
 
     async def change_document(  # noqa: PLR0913 - what one document change names
         self,
@@ -184,13 +213,13 @@ class FileUpload:
         self,
         tenant: str,
         key: str,
-        content: bytes,
+        content: BinaryIO,
         write: Callable[[], Awaitable[tuple[Stored, set[str]]]],
     ) -> Stored:
-        """Put the bytes under ``key`` in the tenant's bucket, then ``write``; a failed write deletes them, a committed one the blobs it left."""
+        """Stream ``content`` (at its start) under ``key`` into the tenant's bucket, then ``write``; a failed write deletes it, a committed one the blobs it left."""
         access, _ = await self._tenancy.records.get(tenant)
         bucket = access.database_name
-        await self._files.put(bucket, key, content)
+        await self._files.write_from(bucket, key, content)
         try:
             stored, orphans = await write()
         except Exception:

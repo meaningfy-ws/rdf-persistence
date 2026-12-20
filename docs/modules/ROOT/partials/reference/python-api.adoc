@@ -1004,13 +1004,7 @@ limited_body(request: Request, limit: int) -> bytes
 ----
 
 ....
-The body of the request, if it is at most ``limit`` bytes.
-
-A ``Content-Length`` over the limit is refused before a byte is read, and a body without one
-(chunked) is refused as soon as it has outgrown the limit.
-
-Raises:
-    PayloadTooLarge: The body is larger than ``limit``.
+The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
 ....
 
 [#api-matched_version]
@@ -1203,7 +1197,7 @@ restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> Tenant
 # Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
-upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes, *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
+upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes | AsyncIterable[bytes], *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
 # Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``.
 change_document(tenant: str, principal: str, cls: ClassDefinition, iri: str, document: bytes, if_version: str, *, represented_as: str = 'application/json', guard: ScopeGuard | None) -> tuple[Graph, URIRef, str]
 # The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.

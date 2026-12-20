@@ -38,7 +38,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import T
 from rdf_persistence.api.entrypoints.kit_access import KitAccess
 from rdf_persistence.api.entrypoints.kit_collaboration import KitCollaboration
 from rdf_persistence.api.entrypoints.kit_events import KitEvents
-from rdf_persistence.api.entrypoints.kit_files import KitFiles
+from rdf_persistence.api.entrypoints.kit_files import KitFiles, UploadBody
 from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
 from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
 from rdf_persistence.api.entrypoints.kit_wiring import wire
@@ -439,7 +439,7 @@ class ServiceKit:
         cls: ClassDefinition,
         rp_path: str,
         content_type: str,
-        body: bytes,
+        body: UploadBody,
         *,
         represented_as: str = JSON,
         replacing: str | None = None,

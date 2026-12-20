@@ -23,7 +23,9 @@ async def tell_committed(
     """
     for callback in hooks.callbacks_of(cls):
         try:
-            result = callback(commit)
+            result = callback(
+                commit.model_copy()
+            )  # its own copy: no callback sees another's change
             if inspect.isawaitable(result):
                 await result
         except Exception:  # noqa: BLE001 - a consumer's callback may raise anything; the file is committed

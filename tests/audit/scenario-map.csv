@@ -2406,11 +2406,12 @@ tests/unit/access/test_zitadel.py::test_the_page_size_is_the_directory_settings_
 tests/unit/access/test_zitadel.py::test_the_service_token_is_not_in_the_error,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_after_commit.py::test_each_callback_gets_its_own_copy_of_the_commit,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5a_an_upload_a_bytes_replace_and_a_document_change_call_once_each,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5b_a_refused_upload_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs,scenario,rp-file-store,A callback runs after a file commit,a failing callback does not change the answer,high,marker
-tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
-tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,requirement,rp-file-store,A callback runs after a file commit,,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,requirement,rp-file-store,A callback runs after a file commit,,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a class name that is not a root,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_answers_a_409_and_keeps_the_book,scenario,rp-service-api,A consumer refuses the delete of a root,a refused delete,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer refuses the delete of a root,a bad key,high,marker
@@ -2844,6 +2845,7 @@ tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_se
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_validators.py::test_a_sync_validator_runs_in_a_worker_thread_and_an_async_one_on_the_loop,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3a_a_validator_refusing_with_invalid_body_answers_422_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3b_a_validator_that_raises_answers_500_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3b_the_runtime_error_names_the_validator_and_chains_the_cause,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
@@ -2851,6 +2853,7 @@ tests/unit/api/test_file_validators.py::test_tc_2_3c_a_validator_returning_a_val
 tests/unit/api/test_file_validators.py::test_tc_2_3d_the_rules_of_the_chain_run_most_general_first_on_the_stored_values,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3e_a_key_that_is_no_file_class_or_a_rule_that_is_no_callable_stops_the_install,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3f_a_bytes_replace_runs_the_validators_and_a_document_change_runs_none,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_the_format_check_of_a_graph_class_comes_before_its_validators,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
@@ -3898,8 +3901,10 @@ tests/unit/api/test_transitions_route.py::test_a_query_other_than_limit_and_offs
 tests/unit/api/test_transitions_route.py::test_an_iri_of_another_class_is_not_found,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_the_history_needs_a_token,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_two_moves_are_listed_oldest_first_with_their_states_and_agents,scenario,rp-service-api,The router serves an aggregate's moves,the moves of a book,high,marker
-tests/unit/api/test_upload_parsing.py::test_the_body_is_fed_to_the_parser_as_its_own_chunk_never_joined_to_the_header,requirement,rp-service-api,The router serves a file's content,,high,marker
-tests/unit/api/test_upload_parsing.py::test_the_digest_is_computed_off_the_event_loop,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_upload_memory.py::test_tc_3_2a_b_the_parse_and_the_put_hold_a_bounded_amount_of_memory,scenario,rp-file-store,An upload holds a bounded amount of memory,a large upload without checks,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_file_part_that_does_not_decode_is_refused,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
+tests/unit/api/test_upload_parsing.py::test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
+tests/unit/api/test_upload_parsing.py::test_the_digest_and_size_are_of_the_file_whatever_the_chunking,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_no_generic_route_reads_replaces_or_deletes_a_transition,requirement,rp-workflow,Every transition is recorded as provenance,,medium,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_delete_of_a_book_keeps_its_transitions_and_removes_its_comments,scenario,rp-workflow,Every transition is recorded as provenance,the history outlives the book,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_post_cannot_create_a_book_with_two_states,requirement,rp-workflow,The toolkit owns the current state of an aggregate under a workflow,,high,marker

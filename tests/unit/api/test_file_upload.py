@@ -1,15 +1,16 @@
 """The parsing of an upload and its file-name rule, at unit level (split-the-api-kit D-9 steps 1 and 2)."""
 
 import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import pytest
 
+from rdf_persistence.api.services.multipart_stream import parse_stream
 from rdf_persistence.api.services.multipart_upload import (
     MAX_NAME_BYTES,
     SERVICE_SLOTS,
     checked_file_name,
-    parse_multipart,
     refuse_service_slots,
 )
 from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
@@ -51,8 +52,22 @@ VALID = body_of(
 )
 
 
-def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
-    assert parse_multipart(CONTENT_TYPE, VALID, **LIMITS) == (
+async def parse(
+    body: bytes, content_type: str = CONTENT_TYPE, *, chunk: int = 7
+) -> tuple[bytes, bytes, str | None, str]:
+    """The document, the file's bytes, its name and media type of ``body``, fed ``chunk`` bytes at a time."""
+
+    async def chunks() -> AsyncIterator[bytes]:
+        for start in range(0, len(body), chunk):
+            yield body[start : start + chunk]
+
+    parts = await parse_stream(content_type, chunks(), **LIMITS)
+    with parts.file:
+        return parts.document, parts.file.read(), parts.name, parts.media_type
+
+
+async def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
+    assert await parse(VALID) == (
         DOCUMENT,
         b"\r\n\r\x00\n",
         "a.pdf",
@@ -60,9 +75,9 @@ def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
     ), "the document, the file's bytes, its name and its media type"
 
 
-def test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name() -> None:
+async def test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name() -> None:
     body = body_of(part("document", DOCUMENT), part("file", b"x"))
-    assert parse_multipart(CONTENT_TYPE, body, **LIMITS)[2:] == (None, "application/octet-stream")
+    assert (await parse(body))[2:] == (None, "application/octet-stream")
 
 
 # TC-5.2k: a body the parser or the part rule refuses is a 422
@@ -82,14 +97,14 @@ MALFORMED = [
 
 
 @pytest.mark.parametrize("body", MALFORMED)
-def test_tc_5_2k_a_malformed_body_is_refused(body: bytes) -> None:
+async def test_tc_5_2k_a_malformed_body_is_refused(body: bytes) -> None:
     with pytest.raises(InvalidBody):
-        parse_multipart(CONTENT_TYPE, body, **LIMITS)
+        await parse(body)
 
 
-def test_a_content_type_with_a_line_break_is_refused() -> None:
+async def test_a_content_type_with_a_line_break_is_refused() -> None:
     with pytest.raises(InvalidBody):
-        parse_multipart(CONTENT_TYPE + "\r\nX-Evil: 1", VALID, **LIMITS)
+        await parse(VALID, CONTENT_TYPE + "\r\nX-Evil: 1")
 
 
 @pytest.mark.parametrize(
@@ -101,14 +116,14 @@ def test_a_content_type_with_a_line_break_is_refused() -> None:
         pytest.param(1001, "file", False, id="file-over"),
     ],
 )
-def test_a_part_over_its_bound_is_too_large(size: int, part_name: str, fits: bool) -> None:
+async def test_a_part_over_its_bound_is_too_large(size: int, part_name: str, fits: bool) -> None:
     sent = {"document": DOCUMENT, "file": b"x", part_name: b"x" * size}
     body = body_of(part("document", sent["document"]), part("file", sent["file"]))
     if fits:
-        assert parse_multipart(CONTENT_TYPE, body, **LIMITS), "a part at its bound is taken"
+        assert await parse(body), "a part at its bound is taken"
     else:
         with pytest.raises(PayloadTooLarge):
-            parse_multipart(CONTENT_TYPE, body, **LIMITS)
+            await parse(body)
 
 
 # TC-5.2n and the one rule for a file name: (the name, what it becomes, or None when refused)
@@ -126,14 +141,14 @@ NAMES = [
 
 
 @pytest.mark.parametrize(("filename", "kept"), NAMES)
-def test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused(
+async def test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused(
     filename: str, kept: str | None
 ) -> None:
     if kept is None:
         with pytest.raises(InvalidBody):
-            parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)
+            await parse(named(filename))
     else:
-        assert parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)[2] == kept
+        assert (await parse(named(filename)))[2] == kept
 
 
 def test_a_name_that_is_only_a_path_is_no_name() -> None:

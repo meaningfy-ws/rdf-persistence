@@ -132,6 +132,7 @@ async def test_tc_1_3f_a_chunked_body_is_refused_once_it_passes_the_class_limit_
     None
 ):
     async def body() -> AsyncIterator[bytes]:
+        yield b'--b\r\nContent-Disposition: form-data; name="file"\r\n\r\n'  # the start of an upload
         for _ in range(100):
             yield b"x" * SMALL_BODY
 
@@ -190,12 +191,12 @@ async def test_tc_5_2d_a_refused_write_deletes_the_blob() -> None:
         aggregate_validators={"Scan": [always_held]}, refusal_problems=(HeldKeyProblem,)
     ) as scene:
         assert_problem(await send(scene), 409, "key-held", HeldKeyProblem)
-        assert scene.service.files.sent("put"), "the bytes were put first"
+        assert scene.service.files.sent("write_from"), "the bytes were put first"
         assert await blobs(scene) == [], "and deleted when the write was refused"
 
 
 async def test_tc_5_2e_a_failing_file_store_creates_no_aggregate(scene: Scene) -> None:
-    scene.service.files.on("put", StoreUnavailable("down"))
+    scene.service.files.on("write_from", StoreUnavailable("down"))
     assert_problem(await send(scene), 503, "unavailable")
     listing = await scene.http.get(f"{scene.tenant}/scans", headers=scene.headers("ada"))
     assert listing.json()["total"] == 0, "no aggregate was created"

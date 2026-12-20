@@ -1,98 +1,75 @@
-"""Where an upload's body is parsed and hashed (split-the-api-kit DD-27, review findings F6 and F7)."""
+"""How an upload's body is stream-parsed: the digest, a base64 part, the spool (file-routes-per-class D-10)."""
 
-import asyncio
+import base64
 import hashlib
-import logging
-from email.parser import BytesFeedParser
-from typing import Any, cast
+from collections.abc import AsyncIterator
 
 import pytest
 
-from rdf_persistence.api.services.file_hooks import FileHooks
-from rdf_persistence.api.services.file_upload import FileUpload
-from rdf_persistence.api.services.multipart_upload import parse_multipart
+from rdf_persistence.api.services.multipart_stream import parse_stream
 from rdf_persistence.core.domain.exceptions import InvalidBody
-from rdf_persistence.files.services.file_classes import FileClasses
-from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.schema.services.schema import load_schema
-from tests.toy import TOY_SCHEMA
 
-pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
+pytestmark = pytest.mark.spec("rp-file-store", "An upload holds a bounded amount of memory")
 
 BOUNDARY = "xBOUNDARYx"
 CONTENT_TYPE = f"multipart/form-data; boundary={BOUNDARY}"
-SETTINGS = ServiceSettings(
-    base="https://example.org/",
-    prefix="acme",
-    tenant_segment="libraries",
-    creator_role="owner",
-    roles_claim="roles",
-)
-LIMITS = {"max_file_bytes": 10_000, "max_document_bytes": 1000}
+LIMITS = {"max_file_bytes": 100_000, "max_document_bytes": 1000}
+DOCUMENT = b'{"label": "Dune"}'
+DATA = bytes(range(256)) * 40
 
 
-def body_with(document: bytes) -> bytes:
-    def part(name: str, content: bytes) -> bytes:
-        head = f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
-        return head.encode() + content + b"\r\n"
+def body_of(file_headers: str, file_bytes: bytes) -> bytes:
+    head = f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="document"\r\n\r\n'.encode()
+    file_head = f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="file"{file_headers}\r\n\r\n'
+    return (
+        head
+        + DOCUMENT
+        + b"\r\n"
+        + file_head.encode()
+        + file_bytes
+        + f"\r\n--{BOUNDARY}--\r\n".encode()
+    )
 
-    return part("document", document) + part("file", b"x" * 4096) + f"--{BOUNDARY}--\r\n".encode()
+
+async def chunks_of(body: bytes, size: int) -> AsyncIterator[bytes]:
+    for start in range(0, len(body), size):
+        yield body[start : start + size]
 
 
-def test_the_body_is_fed_to_the_parser_as_its_own_chunk_never_joined_to_the_header(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize("size", [1, 5, 64, 100_000], ids=lambda n: f"{n}-byte-chunks")
+async def test_the_digest_and_size_are_of_the_file_whatever_the_chunking(size: int) -> None:
+    body = body_of('; filename="a.bin"', DATA)
+    parts = await parse_stream(CONTENT_TYPE, chunks_of(body, size), **LIMITS)
+    with parts.file:
+        assert parts.file.read() == DATA, "the spool holds the file's bytes from its start"
+    assert (parts.size, parts.sha256) == (len(DATA), hashlib.sha256(DATA).hexdigest()), (
+        "the size and the SHA-256 are the file's, whatever the chunking"
+    )
+
+
+@pytest.mark.parametrize("size", [1, 3, 4, 7, 100_000], ids=lambda n: f"{n}-byte-chunks")
+async def test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded(
+    size: int,
 ) -> None:
-    body = body_with(b'{"label": "Dune"}')
-    fed: list[bytes] = []
-    original = BytesFeedParser.feed
-
-    def spy(self: BytesFeedParser, data: bytes) -> None:
-        fed.append(data)
-        original(self, data)
-
-    monkeypatch.setattr(
-        BytesFeedParser, "feed", spy
-    )  # X2: a pass-through spy on what the parser is fed
-    parse_multipart(CONTENT_TYPE, body, **LIMITS)
-    assert any(chunk is body for chunk in fed), (
-        "the body object itself reached the parser, not a copy joined to the header"
+    encoded = base64.encodebytes(DATA).replace(b"\n", b"\r\n")  # wrapped at 76 characters
+    body = body_of("\r\nContent-Transfer-Encoding: base64", encoded)
+    parts = await parse_stream(CONTENT_TYPE, chunks_of(body, size), **LIMITS)
+    with parts.file:
+        assert parts.file.read() == DATA, "the decoded bytes are stored"
+    assert (parts.size, parts.sha256) == (len(DATA), hashlib.sha256(DATA).hexdigest()), (
+        "the size and the digest are of the decoded bytes"
     )
 
 
-def test_the_digest_is_computed_off_the_event_loop(monkeypatch: pytest.MonkeyPatch) -> None:
-    # A document naming a service slot is refused right after the parse, so no port is reached.
-    body = body_with(b'{"byte_size": 1}')
-    on_loop: list[bool] = []
-    original = hashlib.sha256
-
-    def spy(*args: Any, **kwargs: Any) -> Any:
-        try:
-            asyncio.get_running_loop()
-            on_loop.append(True)
-        except RuntimeError:
-            on_loop.append(False)
-        return original(*args, **kwargs)
-
-    monkeypatch.setattr(hashlib, "sha256", spy)  # X2: a pass-through spy on where the digest runs
-    view = load_schema(TOY_SCHEMA)
-    upload = FileUpload(
-        cast(Any, None),
-        cast(Any, None),
-        cast(Any, None),
-        cast(Any, None),
-        logging.getLogger("t"),
-        FileClasses(view, SETTINGS),
-        FileHooks(view),
-        **LIMITS,
-    )
-
-    async def run() -> None:
-        with pytest.raises(InvalidBody):
-            await upload.upload(
-                "t", cast(Any, None), view.get_class("Scan"), "p", CONTENT_TYPE, body, guard=None
-            )
-
-    asyncio.run(run())
-    assert on_loop == [False], (
-        "the digest was computed once, in a worker thread with no running loop"
-    )
+@pytest.mark.parametrize(
+    ("encoding", "payload"),
+    [
+        pytest.param("base64", b"not base64 !!", id="bad-base64"),
+        pytest.param("base64", b"QUJDRA", id="truncated-base64"),
+        pytest.param("quoted-printable", b"a=3Db", id="unsupported-encoding"),
+    ],
+)
+async def test_a_file_part_that_does_not_decode_is_refused(encoding: str, payload: bytes) -> None:
+    body = body_of(f"\r\nContent-Transfer-Encoding: {encoding}", payload)
+    with pytest.raises(InvalidBody):
+        await parse_stream(CONTENT_TYPE, chunks_of(body, 7), **LIMITS)

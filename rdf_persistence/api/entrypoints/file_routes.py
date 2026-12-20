@@ -10,6 +10,7 @@ given, which this module names for that type only, under ``TYPE_CHECKING`` (D-4'
 routes reach the library only through the kit and ``rdf_persistence.api.services``.
 """
 
+from collections.abc import AsyncIterator
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
 from urllib.parse import quote
@@ -34,7 +35,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.router import _last_segment, limited_body
+from rdf_persistence.api.entrypoints.router import _last_segment, limited_body, limited_stream
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
 from rdf_persistence.schema.services.schema_roots import is_stored_file
@@ -68,17 +69,17 @@ class FileApi:
         self._cls = documents._cls
         self._rp_path = rp_path
 
-    async def _multipart(self, request: Request) -> tuple[str, bytes]:
-        """The request's ``Content-Type`` and its body, once the route takes the type; the body is bounded by both limits.
+    async def _multipart(self, request: Request) -> tuple[str, AsyncIterator[bytes]]:
+        """The request's ``Content-Type`` and its body as chunks, once the route takes the type; the body is bounded by both limits.
 
         Raises:
             UnsupportedMediaType: The body is not ``multipart/form-data``.
-            PayloadTooLarge: The body is over the class's file limit plus ``max_body_bytes``.
+            PayloadTooLarge: The body is over the class's file limit plus ``max_body_bytes`` (as the chunks are read).
         """
         content_type = request.headers.get(CONTENT_TYPE) or ""
         request_media_type(content_type, (MULTIPART,))
         limit = self._kit.file_classes.limit_of(self._cls) + self._kit.max_body_bytes
-        return content_type, await limited_body(request, limit)
+        return content_type, limited_stream(request, limit)
 
     async def upload(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
