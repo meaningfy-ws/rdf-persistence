@@ -1233,11 +1233,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-<<<<<<< HEAD
-      "sha256": "8535499ebbf72cde9567d11c626601d42b3bd08a79389def38f4bd40daa7da98"
-=======
-      "sha256": "faed70fc508fa0f1d11ce6fcea718d15cb89b5d968339e095aca3337ae4ae980"
->>>>>>> origin/develop
+      "sha256": "0fd6f9ccd620eab284e73a4a887339017ba896b774d6b61e2e8a732f81e15bf4"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

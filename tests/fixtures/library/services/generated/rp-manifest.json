@@ -877,11 +877,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-<<<<<<< HEAD
-      "sha256": "8ec392b248708f9bb86576f8e1222b6b54fee19b0e9d022e59427cb2535ff5f4"
-=======
-      "sha256": "583ac8485b016bc92f0a291cfae21ee573c8adb78b60fd09227c1e684d272db8"
->>>>>>> origin/develop
+      "sha256": "f73fc9fddd705588f62fbc52fd30db63f8e6a3388b3542c05dc14a81b08d43f0"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -893,11 +889,7 @@
     },
     {
       "path": "services/generated/shapes.ttl",
-<<<<<<< HEAD
-      "sha256": "9596f4f43f57a0621b6e06df40b055ca554d40f175793cf6f63dd2f646aa6ad6"
-=======
-      "sha256": "1932126cc19ea10689e89d7877c51d8a3fc72566dafa9cf569d2439b5482f811"
->>>>>>> origin/develop
+      "sha256": "318c678a31fb154f55fb7f8cd07f3520e0932ce3bdbd83f67c3310a75a39f585"
     },
     {
       "path": "web/src/services/generated/index.ts",
