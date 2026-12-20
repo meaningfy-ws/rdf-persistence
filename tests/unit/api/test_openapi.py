@@ -116,6 +116,7 @@ ROUTES = [
     (f"{TENANT}/rp-prefixes/{{prefix_id}}", "delete", DELETE),
     *aggregate_routes("audit-findings"),
     *aggregate_routes("audit-results", whole=True),
+    *aggregate_routes("auditors"),
     *aggregate_routes("audits", whole=True),
     *aggregate_routes("authors"),
     *aggregate_routes("book-collections", collects=True),
@@ -294,6 +295,7 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
         refusing |= (method, status) == ("delete", 409) and path in {
             f"{TENANT}/authors/{{aggregate_id}}",
             f"{TENANT}/audit-findings/{{aggregate_id}}",
+            f"{TENANT}/auditors/{{aggregate_id}}",
             # a cascade may be refused for a member that is referred to (PD-8)
             f"{TENANT}/shelves/{{aggregate_id}}",
             f"{TENANT}/study-shelves/{{aggregate_id}}",

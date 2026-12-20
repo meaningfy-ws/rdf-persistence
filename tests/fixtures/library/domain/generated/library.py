@@ -94,7 +94,8 @@ from rdf_persistence import (
 from .audits import (
     Audit,
     AuditFinding,
-    AuditResult
+    AuditResult,
+    Auditor
 )
 from .books import (
     Author,

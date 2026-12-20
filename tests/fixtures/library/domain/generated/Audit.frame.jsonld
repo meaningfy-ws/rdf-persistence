@@ -8,6 +8,10 @@
     "@embed": "@never",
     "@omitDefault": true
   },
+  "led_by": {
+    "@embed": "@never",
+    "@omitDefault": true
+  },
   "creator": {
     "@embed": "@never",
     "@omitDefault": true

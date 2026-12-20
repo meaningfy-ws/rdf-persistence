@@ -421,6 +421,16 @@
       "suffix_text": {
          "@id": "oa:suffix"
       },
+      "swept_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptClass"
+      },
+      "swept_pointers": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "sweptPointer"
+      },
       "target": {
          "@type": "@id",
          "@id": "ODRL:target"

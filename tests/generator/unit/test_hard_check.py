@@ -1353,6 +1353,31 @@ def test_rp_loaded_graph_on_a_slot_takes_a_boolean_only(
 
 
 @pytest.mark.spec(
+    "rp-metamodel",
+    "A root may depend on another root",
+    "a value that is not a boolean",
+)
+@pytest.mark.parametrize(
+    ("value", "refused"),
+    [("maybe", True), ("true", False), ("false", False)],
+    ids=["maybe-refused", "true-accepted", "false-accepted"],
+)
+def test_rp_delete_with_referenced_on_a_slot_takes_a_boolean_only(
+    tmp_path: Path, value: str, refused: bool
+) -> None:
+    """D-1, D-6: the mark is checked like every other boolean annotation."""
+    tag = "rp_delete_with_referenced"
+    classes = (
+        f"  Probe:\n    attributes:\n      refs:\n        annotations:\n          {tag}: {value}\n"
+    )
+
+    problems = _annotation_problems(tmp_path, classes)
+
+    hits = [p for p in problems if f"refs: {tag}: {value!r} is not one of" in p]
+    assert bool(hits) is refused, f"{tag}: {value}, refused={refused}: {problems}"
+
+
+@pytest.mark.spec(
     "rp-generation", "A target's kind is derived from its modules", confidence="medium"
 )
 def test_a_field_name_annotation_other_than_slot_is_refused_naming_the_slot(tmp_path: Path) -> None:

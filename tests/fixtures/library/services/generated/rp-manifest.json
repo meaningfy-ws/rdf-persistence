@@ -23,7 +23,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "a5feb7ae7002366e54e7785ad9baaaca2bbd0cc8f74c7baa74415b11de5254fa"
+      "sha256": "d307229f36bbd066d0e18d1bae10845ddd6b12367e908de1bb71c681e7d024eb"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
@@ -175,7 +175,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "4c6e34aa1c6ef1700b7a475630f8f29a16563bb896eb0869444195f5fb175344"
+      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -877,7 +877,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "5164bc44daf7de618ded7ef9a8c990005573f427d7478f030d4d33f5fcebd4ae"
+      "sha256": "37a4558324edb67f0355cfb3eebde5abb898fb6cadb2e286aaf6504cde4b5cf1"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -889,7 +889,7 @@
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "8478cdcf6ca38ccfd1f990954f219d10b0b25cc424b61e128afb7d899f601d8e"
+      "sha256": "7c90ab09abeb40455f53925359ebac2d301039c851c9a23a758ced33ef9cf742"
     },
     {
       "path": "web/src/services/generated/index.ts",
