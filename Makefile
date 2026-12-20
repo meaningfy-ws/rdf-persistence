@@ -100,10 +100,10 @@ GUARD_TESTS = $(addprefix $(TEST_PATH)/unit/, \
 # floor; `make coverage-combine` checks the floor on the union. The nightly matrix lists 1..SPLITS.
 SPLITS      = 8
 SHARD_FLAGS = --splits $(SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0
-# The PR generator workflow splits the generator's tests into GENERATOR_SPLITS groups balanced by the
-# durations; its matrix lists 1..GENERATOR_SPLITS.
+# `make test-generator-ci` splits the generator's tests into GENERATOR_SPLITS groups balanced by the
+# durations; no workflow calls it now (the nightly runs `make test-generator`).
 GENERATOR_SPLITS = 3
-# The PR workflow splits the feature tests into FEATURE_SPLITS groups balanced by the durations; its
+# The nightly workflow splits the feature tests into FEATURE_SPLITS groups balanced by the durations; its
 # matrix lists 1..FEATURE_SPLITS, and `make coverage-combine-feature` checks the 50 % floor once.
 FEATURE_SPLITS = 3
 # STORE_DURATIONS=<name> makes test-unit-ci, test-feature-ci and test-generator record their durations
@@ -385,12 +385,12 @@ durations-combine: ## Merge temp/durations/*.json onto .test_durations (later fi
 	@ jq -s add .test_durations temp/durations/*.json > temp/durations.merged && mv temp/durations.merged .test_durations
 	@ echo "$$(jq length .test_durations) test ids in .test_durations"
 
-test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (the PR gate runs it in shards: test-feature-ci)
+test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (the nightly runs it in shards: test-feature-ci)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
 	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) $(MAXFAIL_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml --cov-fail-under=50
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
-test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (PR workflow "feature-shard")
+test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (nightly workflow "feature-shard")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests $(GROUP)$(END_BUILD_PRINT)"
 	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"

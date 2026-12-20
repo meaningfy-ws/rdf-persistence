@@ -131,6 +131,16 @@ def _membership(plan: ListPlan) -> dict[str, object]:
     }
 
 
+def _apart(plan: ListPlan) -> dict[str, object]:
+    """The any-of and text-match conditions, each key only when set, sorted as sets (D-6)."""
+    kept = {"any_of": plan.any_of, "match_any": plan.match_any}
+    return {
+        key: [_dumped(c) for c in sorted(conditions, key=_condition_order)]
+        for key, conditions in kept.items()
+        if conditions
+    }
+
+
 def fingerprint(plan: ListPlan) -> str:
     """The first 16 hex digits of the SHA-256 of the canonical listing ``plan`` asks for (D-11).
 
@@ -147,11 +157,7 @@ def fingerprint(plan: ListPlan) -> str:
         "conditions": [_dumped(c) for c in sorted(plan.conditions or [], key=_condition_order)]
         if plan.conditions is not None
         else None,
-        **(
-            {"any_of": [_dumped(c) for c in sorted(plan.any_of, key=_condition_order)]}
-            if plan.any_of
-            else {}
-        ),
+        **_apart(plan),
         "iris": _sorted(plan.iris),
         "sort_by": plan.sort_by,
         "descending": bool(plan.descending),

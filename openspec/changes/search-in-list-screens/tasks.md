@@ -42,7 +42,7 @@ goes back to the planner. Expected, and not drift (additive, from
 `http_list_request`, `_condition_parts`, `_asked_predicates`, `fingerprint`,
 `AggregateOpenApi._query_parameters`; HIGH or CRITICAL goes to the owner.
 
-- [ ] 1.1 **Schema (lead).** Add `match_text`, `match_slots` to `ListRequest` and `plan_match_any`
+- [x] 1.1 **Schema (lead).** Add `match_text`, `match_slots` to `ListRequest` and `plan_match_any`
   (alias `match_any`) to `ListPlan` in `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml`
   ([D-1](design.md#d-1)), then `make generate`.
   - Test first (unit): `tests/unit/persistence/test_listing.py`: `ListRequest(match_text="f",
@@ -51,7 +51,7 @@ goes back to the planner. Expected, and not drift (additive, from
   - Done: the test green; `make check-generated` green; the TypeScript `ListRequest` and `ListPlan`
     interfaces carry the optional fields.
 
-- [ ] 1.2 **HTTP parameters and the reserved-name warning** (builder, own worktree, the generate
+- [x] 1.2 **HTTP parameters and the reserved-name warning** (builder, own worktree, the generate
   guard; after 1.1; parallel to 1.3). [D-4](design.md#d-4), [D-8](design.md#d-8).
   - Test first (unit) `tests/unit/persistence/test_list_parameters.py`: `q=f&q_in=label,description`,
     `q_in=label&q_in=description` and `q_in=label,description,label` all give `match_text="f"`,
@@ -66,7 +66,7 @@ goes back to the planner. Expected, and not drift (additive, from
     `make generate` once in the stage worktree before briefing 1.4.
   - Marks: "both forms of q_in", "a q or q_in that cannot be read" (parameter half).
 
-- [ ] 1.3 **Resolve, render, guard, fingerprint** (builder; after 1.1; parallel to 1.2).
+- [x] 1.3 **Resolve, render, guard, fingerprint** (builder; after 1.1; parallel to 1.2).
   [D-2](design.md#d-2), [D-3](design.md#d-3), [D-5](design.md#d-5), [D-6](design.md#d-6).
   - Test first (unit), new `tests/unit/persistence/test_text_match.py`: the rendered pattern is one
     `FILTER EXISTS` with `VALUES ?root_qp` over the predicates and the text as an escaped literal;
@@ -91,7 +91,7 @@ goes back to the planner. Expected, and not drift (additive, from
   - Marks: "a slot that cannot be searched" (plan half), "a slot the caller may not read",
     "a cursor of another search".
 
-- [ ] 1.4 **Routes and OpenAPI** (builder; after 1.2 and 1.3). [D-4](design.md#d-4), [D-7](design.md#d-7).
+- [x] 1.4 **Routes and OpenAPI** (builder; after 1.2 and 1.3). [D-4](design.md#d-4), [D-7](design.md#d-7).
   - Test first (unit) `tests/unit/api/test_listing_routes.py`, the toy's books with `label` and
     `description`: book A labelled "x" described "f1" and book B labelled "f-y" described "f2";
     `q=f&q_in=label,description` lists A and B, total 2; `q_in=label` lists B, total 1; a book
@@ -108,7 +108,7 @@ goes back to the planner. Expected, and not drift (additive, from
     once", "sorted and paged", "a slot that cannot be searched", "a q or q_in that cannot be read",
     "the OpenAPI document offers the filter".
 
-- [ ] 1.5 **Fuseki and cost** (builder; after 1.4). RISK-1.
+- [x] 1.5 **Fuseki and cost** (builder; after 1.4). RISK-1.
   - Test first (integration) `tests/integration/api/test_listing.py`: the 1.4 list, total and sort
     cases against Fuseki; `q` added to the injection test's parameters.
   - Test first (perf) `tests/perf/store/test_catalogue_budgets.py`: on `books`, a page of 100 with
@@ -119,7 +119,7 @@ goes back to the planner. Expected, and not drift (additive, from
     as `SEARCH_FIRST_MEDIAN_MS` is. Over the bound: back to the planner.
   - Marks: "one box over a name and a file name" (store half).
 
-- [ ] 1.6 **Docs** (builder; after 1.4). [D-9](design.md#d-9), DEC-3.
+- [x] 1.6 **Docs** (builder; after 1.4). [D-9](design.md#d-9), DEC-3.
   - Files: `docs/modules/ROOT/pages/howto/summaries-lookup-and-streams.adoc` (row in "Choose the
     call", section `[#list-screen]` "Which route serves a list screen", the `q`/`q_in` call and its
     refusals), `docs/modules/ROOT/pages/reference/http-api.adoc` (the two parameters),

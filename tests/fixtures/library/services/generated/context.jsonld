@@ -590,6 +590,13 @@
          "@container": "@set",
          "@id": "rp:lookupType"
       },
+      "match_slots": {
+         "@container": "@set",
+         "@id": "rp:matchSlots"
+      },
+      "match_text": {
+         "@id": "rp:matchText"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -704,6 +711,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:planFamily"
+      },
+      "match_any": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:planMatchAny"
       },
       "projection": {
          "@id": "rp:planProjection",

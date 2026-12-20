@@ -1,4 +1,4 @@
-"""The query parameters only an HTTP listing takes: ``id``, ``fields``, ``cursor``, ``held_by``, ``not_held_by`` and ``deep`` (D-9, D-19).
+"""The query parameters only an HTTP listing takes: ``id``, ``fields``, ``cursor``, ``held_by``, ``not_held_by``, ``deep``, ``q`` and ``q_in`` (D-4, D-9, D-19).
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
 ``schema_structure.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
@@ -22,8 +22,9 @@ from rdf_persistence.schema.services.schema_families import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
 HELD_BY, NOT_HELD_BY, DEEP = "held_by", "not_held_by", "deep"
+Q, Q_IN = "q", "q_in"
 DEEP_VALUES = {"true": True, "false": False}
-PARAMETERS = frozenset({ID, FIELDS, CURSOR, HELD_BY, NOT_HELD_BY, DEEP})
+PARAMETERS = frozenset({ID, FIELDS, CURSOR, HELD_BY, NOT_HELD_BY, DEEP, Q, Q_IN})
 # The most distinct IRIs one listing asks for: 50 percent-encoded IRIs stay under h11's request line.
 MAX_IRIS = MAX_VALUES
 
@@ -123,6 +124,23 @@ def _membership(
     )
 
 
+def _match(reserved: dict[str, list[str]]) -> tuple[str | None, list[str] | None]:
+    """The text ``q`` seeks and the distinct slot names of ``q_in`` (comma-separated, repeatable), in the order sent.
+
+    Raises:
+        BadQuery: ``q`` is given twice or empty, ``q_in`` has an empty name, or only one of them is sent.
+    """
+    text = _once(Q, reserved[Q])
+    if text is None and not reserved[Q_IN]:
+        return None, None
+    names = [name.strip() for value in reserved[Q_IN] for name in value.split(",")]
+    if not text or not names or not all(names):
+        raise BadQuery(
+            f"{Q} (a text) goes with {Q_IN} (comma-separated slot names); neither may be empty"
+        )
+    return text, list(dict.fromkeys(names))
+
+
 def _cursor(given: list[str], rest: list[tuple[str, str]]) -> str | None:
     """The cursor text sent; ``None`` when there is none.
 
@@ -201,6 +219,7 @@ def http_list_request(
     asked = _fields(reserved[FIELDS])
     request = list_request(rest)
     held_by, not_held_by, held_deep = _membership(reserved, expand_iri)
+    match_text, match_slots = _match(reserved)
     return request.replaced(
         filters=_grouped(request.filters),
         iris=_iris(reserved[ID], expand_iri),
@@ -209,4 +228,6 @@ def http_list_request(
         held_by=held_by,
         not_held_by=not_held_by,
         held_deep=held_deep,
+        match_text=match_text,
+        match_slots=match_slots,
     )

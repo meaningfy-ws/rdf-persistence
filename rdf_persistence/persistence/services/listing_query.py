@@ -22,6 +22,7 @@ from rdf_persistence.iris.domain.layout import graph_iri, root_of_graph
 from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
 from rdf_persistence.persistence.services.listing import condition_patterns
+from rdf_persistence.persistence.services.text_match import match_patterns
 from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
@@ -111,7 +112,11 @@ def _condition_parts(plan: ListPlan) -> list[SparqlTerm]:
     """The patterns of the plan's conditions, then of its any-of conditions when it has any (D-7)."""
     hidden = plan.hidden_graphs or []
     parts = [condition_patterns("root", plan.conditions or [], hidden)]
-    return [*parts, any_of_patterns("root", plan.any_of, hidden)] if plan.any_of else parts
+    if plan.any_of:
+        parts.append(any_of_patterns("root", plan.any_of, hidden))
+    if plan.match_any:  # an HTTP text match (search-in-list-screens D-2)
+        parts.append(match_patterns("root", plan.match_any))
+    return parts
 
 
 def plan_terms(

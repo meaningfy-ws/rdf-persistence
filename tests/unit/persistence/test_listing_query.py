@@ -794,6 +794,24 @@ def test_the_query_is_one_construct_with_the_total_and_no_value_pasted_in(view):
     )
 
 
+MATCH = "A listing matches a text in any of several string slots"
+
+
+@pytest.mark.spec("rp-service-api", MATCH)
+def test_a_text_match_is_a_pattern_of_the_count_and_the_page_and_no_match_renders_as_before(view):
+    listings, book = Listings(view), view.get_class("Book")
+    plain = listings.plan(book, list_request([("label", "x")]), [])
+    request = list_request([("label", "x")]).model_copy(
+        update={"match_text": "dun", "match_slots": ["label", "description"]}
+    )
+    matched = listings.plan(book, request, [])
+    assert matched.match_any, "the plan holds the match"
+    text = listing_query(_REGISTRY, matched)
+    assert text.count("?root_qp") == 2 * 2, "the pattern is in the count and in the page"
+    assert "?root_qp" not in listing_query(_REGISTRY, plain), "a listing without q is as before"
+    prepareQuery(text)
+
+
 STAMP_SORT = "A listing sorts by an aggregate's creation and modification times"
 DCTERMS = "http://purl.org/dc/terms/"
 CREATED, MODIFIED = URIRef(f"{DCTERMS}created"), URIRef(f"{DCTERMS}modified")

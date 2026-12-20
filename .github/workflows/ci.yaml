@@ -1,12 +1,11 @@
 # CI workflow for RDF Persistence: the PR gate
 # ============================================================================
 # Thin workflow (decision D12): every step calls a `make` target — never an
-# inline tool command. Each job runs one make group, and the jobs run in
-# parallel: the static checks, the generated code and the feature tests (the
-# spec scenarios), a few minutes in all (ci-minimal-gate DEC-2). The unit lane,
-# the generator's tests and SonarCloud run in nightly.yaml and, slow tests
-# included, in the local `make check-all` before every PR: green locally means
-# green here, not the reverse (ci-minimal-gate DEC-4).
+# inline tool command. The PR gate is the fast static checks only: style, types,
+# architecture, and spec, docs and generated code, in parallel. Every test lane
+# (unit, feature, generator, client, UI, example) runs once a day in nightly.yaml
+# and, slow tests included, in the local `make check-all` before every PR: green
+# locally means green here, not the reverse (ci-minimal-gate DEC-4).
 #
 # No container, e2e or Fuseki work runs here (developer, 2026-11-08,
 # delivery-friction PD-1b): `make test-containers` is run locally.
@@ -56,34 +55,6 @@ jobs:
           node-version: "22"
       - run: make check-types
 
-  client:
-    name: Client (typed TypeScript client tests)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: tests/client/package-lock.json
-      - run: make test-client
-
-  ui:
-    name: UI (the React app in Chromium)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: tests/fixtures/library/web/package-lock.json
-      - run: make ui-browsers build-web test-ui
-
   architecture:
     name: Architecture (import-linter)
     runs-on: ubuntu-latest
@@ -105,67 +76,3 @@ jobs:
           node-version: "22"
       - run: make check-spec-docs
       - run: make check-generation
-
-  # The feature tests in FEATURE_SPLITS groups (Makefile), balanced by the durations.
-  feature-shard:
-    name: Feature tests ${{ matrix.group }}/3
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - name: Restore the newest durations
-        uses: actions/cache/restore@v4
-        with:
-          path: .test_durations
-          key: test-durations-${{ github.run_id }}
-          restore-keys: test-durations-
-      - run: make test-feature-ci GROUP=${{ matrix.group }}
-
-      - name: Upload the shard's coverage data and results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: feature-shard-${{ matrix.group }}
-          retention-days: 1
-          include-hidden-files: true
-          path: |
-            .coverage.feature.${{ matrix.group }}
-            test-results-feature-${{ matrix.group }}.xml
-
-  # The 50 % floor reads the shards' union, so it runs once, after every shard.
-  feature:
-    name: Feature tests (coverage floor)
-    needs: [feature-shard]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: feature-shard-*
-          merge-multiple: true
-      - run: make coverage-combine-feature
-
-  example:
-    name: Example (the toy-library tutorial)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-suffix: example
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - run: make check-example

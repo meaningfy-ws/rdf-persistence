@@ -108,21 +108,21 @@ DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
 
 ## Open
 
-None.
+none
 
 ## Next
 
-**The close of `split-the-themes`**, one step per session: first the acceptance report (every
-criterion of the change's specs against the merged work); if every criterion passes, write
-`evidence/acceptance.md` quoting the owner's standing accept (2026-12-20), then the archive (spec
-sync per spec-stewardship). Task 6.2's remaining part (close issues #819 to #822 and #1054, tell the
-first consumer's owner the moved paths and the `Tenancy` break) needs the owner's yes: raise it as a
-Needs-you item, send nothing. Carried: DD-13 W1 cuts of the `comment`, `delete_cascade` and
-`readable_referrers` docstrings of `Collaboration` (restoring them breaks the 300-line guard);
+**The archive of `split-the-themes`**, spec sync per `spec-stewardship`: merge the four spec deltas
+(`rp-developer-checks`, `rp-messages`, `rp-package-boundaries`, `rp-tenancy`) into `openspec/specs/`,
+archive the change, then the close-out. The acceptance is written (`evidence/acceptance.md`, every
+criterion pass, the owner's standing accept of 2026-12-20). Task 6.2's remaining part (close issues
+#819 to #822 and #1054, tell the first consumer's owner the moved paths and the `Tenancy` break)
+needs the owner's yes: raise it as a Needs-you item, send nothing. Carried: DD-13 W1 cuts of the
+`comment`, `delete_cascade` and `readable_referrers` docstrings of `Collaboration`;
 `develop/generator.adoc` lines 31 and 33 still list the old READING modules.
 
 ## Prompt
 
-Lead the close of the change `split-the-themes` of meaningfy-ws/rdf-persistence, per `epic-delivery`
-(stage loop, *The close*): read `openspec/changes/split-the-themes/handover.md`; the acceptance
-report first; one step per session; work in a new worktree under `.worktrees/`.
+Lead the archive of the change `split-the-themes` of meaningfy-ws/rdf-persistence, per
+`spec-stewardship`: read `openspec/changes/split-the-themes/handover.md`; one step per session; work
+in a new worktree under `.worktrees/`.

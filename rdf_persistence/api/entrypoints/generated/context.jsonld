@@ -558,6 +558,13 @@
          "@container": "@set",
          "@id": "lookupType"
       },
+      "match_slots": {
+         "@container": "@set",
+         "@id": "matchSlots"
+      },
+      "match_text": {
+         "@id": "matchText"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -672,6 +679,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "planFamily"
+      },
+      "match_any": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "planMatchAny"
       },
       "projection": {
          "@id": "planProjection",
