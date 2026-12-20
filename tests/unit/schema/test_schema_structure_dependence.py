@@ -7,10 +7,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import (
-    concrete_class_names,
-    dependence_links,
-)
+from rdf_persistence.schema.services.schema_families import concrete_class_names, dependence_links
 from rdf_persistence.schema.services.served_structure import whole_class_iris
 
 pytestmark = pytest.mark.spec("rp-metamodel", "A root may depend on another root")

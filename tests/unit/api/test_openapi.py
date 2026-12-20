@@ -26,12 +26,10 @@ from rdf_persistence.core.domain.media import (
 )
 from rdf_persistence.persistence.services.list_parameters import DEEP, HELD_BY, NOT_HELD_BY
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
-from rdf_persistence.schema.services.schema_structure import (
-    holds_text,
-    is_internal,
-    is_toolkit_written,
-    listable_slots,
-)
+from rdf_persistence.schema.services.schema_annotations import is_internal
+from rdf_persistence.schema.services.schema_families import listable_slots
+from rdf_persistence.schema.services.schema_roots import is_toolkit_written
+from rdf_persistence.schema.services.schema_slots import holds_text
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService

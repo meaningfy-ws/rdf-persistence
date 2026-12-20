@@ -4,7 +4,8 @@ import pytest
 from rdflib import XSD, Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
-from rdf_persistence.core.domain.sparql import SparqlTerm, hop_patterns, term
+from rdf_persistence.core.domain.sparql import SparqlTerm, term
+from rdf_persistence.core.domain.sparql_patterns import hop_patterns
 from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (

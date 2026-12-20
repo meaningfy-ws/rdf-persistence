@@ -14,14 +14,13 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS, SH, XSD
 from rdflib.term import Node
 
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import (
     annotation_text,
-    derived_slots,
     is_bookkeeping,
-    is_held,
     is_internal,
     workflow_name_of,
 )
+from rdf_persistence.schema.services.schema_families import derived_slots, is_held
 from rdf_persistence.schema.services.vocabulary import WORKFLOW_ASSIGNEES, WORKFLOW_STATUS
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_slots
 from rdf_persistence_generation.extensions.shacl_constraints import property_shapes

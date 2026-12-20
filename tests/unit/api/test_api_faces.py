@@ -124,6 +124,7 @@ SERVICE_KIT_FACE = {
             ("event_bus", K, "None"),
             ("toolkit", K, "None"),
             ("refusal_problems", K, "()"),
+            ("declined_moves", K, "()"),
         ),
     ),
     "aggregates_with": (
@@ -348,6 +349,8 @@ INSTALL_SERVICE_FACE = {
             ("declined_moves", K, "()"),
             ("declined_routes", K, "()"),
             ("declined_file_classes", K, "()"),
+            ("file_validators", K, "{}"),
+            ("after_commit", K, "{}"),
             ("publish_behaviour", K, "True"),
         ),
     ),
@@ -390,6 +393,7 @@ def test_a_planted_difference_names_its_member():
 # TC-2.1b: the public instance attributes of a built kit, taken on the unmoved code (DD-9).
 SERVICE_KIT_ATTRIBUTES: dict[str, str] = {
     "refusal_problems": "tuple",
+    "declined_moves": "frozenset",
     "view": "SchemaView",
     "toolkit": "ToolkitSettings",
     "bus": "NoneType",
@@ -398,6 +402,7 @@ SERVICE_KIT_ATTRIBUTES: dict[str, str] = {
     "store": "ToolkitStore",
     "files": "FakeFileStore",
     "file_classes": "FileClasses",
+    "file_hooks": "FileHooks",
     "identity": "NoIdentity",
     "verifier": "JwksTokenVerifier",
     "iris": "Iris",

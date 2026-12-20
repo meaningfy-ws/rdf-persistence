@@ -15,7 +15,8 @@ from rdflib.term import Node
 
 from rdf_persistence.core.domain.base import RpModel
 from rdf_persistence.persistence.services.generated_models import GeneratedModels
-from rdf_persistence.schema.services.schema_structure import holds_owned_part, slot_field
+from rdf_persistence.schema.services.schema_annotations import slot_field
+from rdf_persistence.schema.services.schema_slots import holds_owned_part
 
 
 class SchemaLookup:

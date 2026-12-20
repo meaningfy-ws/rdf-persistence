@@ -26,21 +26,19 @@ from rdf_persistence.schema.services.schema import (
     load_schema,
     metamodel_importmap,
 )
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import is_client_written, is_internal
+from rdf_persistence.schema.services.schema_families import (
     ANY_CLASS_URI,
-    apply_defaults,
     derived_slots,
     family,
     held_members,
-    is_client_written,
     is_held,
-    is_internal,
-    is_lang_range,
-    own_schemas,
-    served_roots,
     write_form,
     write_set,
 )
+from rdf_persistence.schema.services.schema_roots import served_roots
+from rdf_persistence.schema.services.schema_slots import is_lang_range, own_schemas
+from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import (

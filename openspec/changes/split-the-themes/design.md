@@ -234,27 +234,36 @@ schema`.
 its face; `service_views > schema`; `template_terms > vocabulary`; `sparql_patterns | sparql_check
 > sparql`.
 
-`access/services/access.py` on B5's result (476 lines; `AccessRules` 327, `:150-476`):
+`access/services/access.py`, re-drawn at stage 3's start on `develop` at `aec6f2e76` (D-14,
+DEC-10). Measured: 476 lines; `AccessRules` 327 (`:150-476`), 24 methods besides `__init__`, 15
+public; `access.py` has a `CEILINGS` entry of 476 in `tests/unit/tooling/test_module_size.py`
+(g4), which the split removes. The size is what g4 counts: lines of the file.
 
 | Module | Holds | Est. |
 |---|---|---|
-| `policy_file.py` (B5's, 151 lines) | already `_ROLE_KEY`, `load_policy`, `_definition`; gains `load_role_definitions` (`access.py:76`, a 10-line wrapper of `load_policy`) | 165 |
-| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:56`, `access_mapper` (was `_access_mapper` `:99`), `load_caller_access` `:103`, `_caller_access` `:133` (the only access module importing the mapper) | 90 |
-| `role_permissions.py` | `RolePermissions(definitions)`: what a role permits, `_IMPLY_READ` `:72`, `level` (was `_level` `:88`), `validate_ends` (`_validate_ends` `:216`), `scope` `:415`, `permitted_actions`, `counts` `:434`, `relation_actions` `:440` (B5's relations, new since the PLAN), `system_actions`, `allows`, `prohibited`, `granted` `:473` | 125 |
-| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`, `AccessRules` (builds its `RolePermissions`; every public method kept, each body unchanged but the receiver of a moved helper) | about 310: drift, below |
+| `policy_file.py` (B5's, 151 lines) | already `_ROLE_KEY`, `load_policy`, `_definition`; gains `load_role_definitions` (`access.py:76-85`, a 10-line wrapper of `load_policy`) | 165 |
+| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:56`, `access_mapper` (was `_access_mapper` `:99`), `load_caller_access` `:103`, `_caller_access` `:133` (the only access module importing the mapper) | 95 |
+| `role_permissions.py` | `RolePermissions(definitions, iris)`, built by the face. Attributes: `_permits`, `_relation_permits` (the two role tables, from `__init__` `:158-164`) and `_iris`. Instance methods (bodies as now): `with_iris(iris)` (`copy.copy(self)` with `_iris` set to `iris`: a copy sharing the tables), `defines(role)` `:343`, `grantable(role)` `:347`, `has(level, role)` (a pair in either table: the test `undefined_roles` `:204-205` makes), `has_system_role(role)` (`(RoleLevel.SYSTEM, role)` in `_permits` only, the test `roles` `:339` makes; a role that needs a relation never counts as a token role, D-9, so `roles` must not use `has`), `validate_ends(rule, tenant)` (`_validate_ends` `:216`), `scope(tenant, target_iri)` (`_scope` `:415`), `permitted_actions(caller, access, scope)` `:423`, `counts(role, level, relations)` `:434`, `relation_actions` `:440`, `system_actions(caller)` `:452`, `granted(grant, tenant)` `:473`. Statics: `level(target, tenant)` (was module `_level` `:88`; the face's `undefined_roles` and `roles` call `RolePermissions.level`), `allows` `:461`, `prohibited` `:466`, `prohibited_targets(caller, access, action, *, implied)` `:396` (the one place the Prohibition rule lives), `hidden(caller, access)` (the body of `hidden_graphs` `:394`, so that delegate is `return RolePermissions.hidden(caller, access)`); `_IMPLY_READ` `:72` at module level | 175 |
+| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`; `AccessRules(role_definitions, iris)` builds `self._permissions`; all 15 public methods kept. Own bodies (11): `with_iris` (`rebound = copy.copy(self)`; `rebound._permissions = self._permissions.with_iris(iris)`; return `rebound`: the original is unchanged, the tables are shared, a second rebinding does not stack), `validate_grants`, `undefined_roles`, `administered`, `require`, `require_application`, `require_tenant_creation`, `may`, `roles`, `prohibits`, `allowed_actions`. One-line delegates (4; the docstring keeps its first sentence, D-1.2): `defines`, `grantable`, `hidden_graphs`, `prohibited_targets` | 290 |
 
 Order: `access > role_permissions`; `caller_access`, `policy_file` beside it, imported by no face.
 The generator imports `AccessRules` (stays) and `load_policy` from `policy_file`
-(`behaviour_documents.py:16-17`); `LOADERS` already lists `policy_file`.
+(`behaviour_documents.py:16-17`); `LOADERS` lists `access` and `policy_file`, `READING` neither,
+so the generator's manifest inputs do not change.
 
-**Drift on `43228c953`, the `access.py` face** (D-14). `AccessRules` grew by `grantable` (#977),
-`prohibited_targets` and the relation helpers (B5): with every public body kept, the face
-measures about 310 lines (476, less about 160 moved and their imports), and D-1's fallback (shorter delegate docstrings) does not apply, since
-the face keeps bodies, not delegates. The row is re-drawn at stage 3's start by D-1's rule (the
-candidate: the public reads of the role table, `allowed_actions`, `hidden_graphs`,
-`prohibited_targets`, become delegates of `RolePermissions`), because `collaboration-for-clients`
-and `fine-grained-access` still plan edits of `access.py`; the re-drawn row is re-gated before the
-brief (DEC-10).
+**Drift on `develop`, the `access.py` face** (D-14). D-1's rule holds with the 300 ceiling: 476,
+less about 160 moved lines (the nine private helpers, the two tables, `caller_access`,
+`load_role_definitions`) and about 15 of imports, plus about 10 for building the part, is about
+310; the four one-line delegates take about 20 off, so the face is about 290 (a method-by-method
+count of the kept bodies gives 280 to 290; margin 10). `scope` and `validate_ends` go with the
+part because they read the IRI policy, so `RolePermissions` takes `iris` and `AccessRules._iris`
+and `AccessRules._permits` disappear (readers named in task 3.4). `allowed_actions` and `roles`
+stay on the face: they call `may` and `require`, and a `may` callable for the part (D-1.4) would
+add a seam for 30 lines. The delegates already cut their docstrings to the first sentence, so
+D-1's fallback is spent: a face over 300 at g4 stops the task and goes back to the planner
+(DEC-10). No public method moves or changes: no scope change, no breaking interface.
+`collaboration-for-clients` and `fine-grained-access` still plan edits of `access.py`; the
+re-drawn row is re-gated before the brief (DEC-10).
 
 ### D-5
 
@@ -879,6 +888,25 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     delegate or a marker the builder's file-by-file runs missed); the last on `0b07ad754`,
     13,071 unit and 539 feature tests passed, quality and the strict `check-map` green.
     `make test-containers` not run: no adapter or store call moved.
+- **DD-8 Stage 3's start** (D-14). The `access.py` row was re-drawn by the planner (D-4's drift;
+  the face about 290 lines, four public reads become delegates). The clarity gate scored it
+  8.5 then 8 of 10 in its two runs; the four gaps of run 2 (a system-only `has_system_role`, the
+  `access-parts` and `sparql-parts` contracts, the `with_iris` body, a statement count) were
+  fixed by the planner and not re-run, the gate allowing two runs; the lead takes the
+  recommendation. Undo: re-gate the row by hand. Tasks 3.2 to 3.4 run one after another in the
+  stage worktree (not in task worktrees), each builder running `make generate` there when a
+  manifest input changes; the lead runs the stage's full gates once.
+- **DD-9 Stage 3's review** (one L2+L3 pass, P-0005; `review L2+L3: critical=0 warning=0
+  note=6`) and the checker (`verdict=pass`, no finding). No Critical, so no fix pass; all six
+  Notes under the floor: N1 `held_classes` and `concrete_iris` are public without a sibling
+  importer; N2 `check_template` and `canonical_spec` likewise; N3 a docs sweep beyond task 6.1
+  (stale module paths in prose); N4 stale paths in docstrings; N5 a face-test case sits in the
+  wrong file; N6 the `aggregate_at` probe path. Builders' deviations accepted: ceilings raised
+  for import lines only (`hard.py` 688, `pydantic_split.py` 798, `components.py` 350); the
+  ceilings of `schema`, `schema_structure`, `vocabulary`, `access` and `sparql` dropped (the
+  faces are under 300: `access` 265, `sparql` 194); the face test widened to the part modules;
+  `layout_table.py` rows added. Gate: one full run of `make check-all` on `54d1d27dd`, PASS;
+  `make test-containers` not run (no adapter or store call moved).
 
 ## Open Questions
 

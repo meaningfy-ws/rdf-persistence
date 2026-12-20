@@ -11,7 +11,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     IriPolicy,
     ServiceSettings,
 )
-from rdf_persistence.iris.services.iris import check_iri_policy
+from rdf_persistence.iris.services.iri_policy import check_iri_policy
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 

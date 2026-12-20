@@ -15,7 +15,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 from rdf_persistence.schema.services import vocabulary
 from rdf_persistence.schema.services.schema import API_ENTRYPOINTS_SCHEMA, load_schema
-from rdf_persistence.schema.services.schema_structure import is_internal, is_owned
+from rdf_persistence.schema.services.schema_annotations import is_internal, is_owned
 from tests.toy import ADA, book_iri, toy_mapper
 
 pytestmark = pytest.mark.spec("rp-metamodel", confidence="medium")
@@ -113,18 +113,19 @@ def test_an_activity_has_the_four_optional_slots_and_owns_its_parts() -> None:
 @pytest.mark.spec(
     "rp-generation", "A consumer does not redefine what the toolkit fills", confidence="medium"
 )
-def test_the_session_writes_five_of_the_ten_toolkit_filled_slots() -> None:
-    five = {
+def test_the_session_writes_six_of_the_eleven_toolkit_filled_slots() -> None:
+    six = {
         "started_at_time",
         "ended_at_time",
         "was_associated_with",
+        "service_agent",  # mcp-surface D-9
         "generations",
         "invalidations",
     }
     computed = {"from_state_iri", "to_state_iri", "transition_comment"}  # a transition's (PD-11)
     assigned = {"assigned_principals", "released_principals"}  # an assignment's (D-1)
-    assert set(vocabulary.TOOLKIT_FILLED) == five | computed | assigned, "annotated toolkit_filled"
-    assert set(vocabulary.SESSION_FILLED) == five, "the literal tuple, a subset of those"
+    assert set(vocabulary.TOOLKIT_FILLED) == six | computed | assigned, "annotated toolkit_filled"
+    assert set(vocabulary.SESSION_FILLED) == six, "the literal tuple, a subset of those"
 
 
 def test_a_replace_with_an_agent_round_trips_with_one_associated_principal() -> None:

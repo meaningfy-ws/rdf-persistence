@@ -19,13 +19,16 @@ from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import Reference
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
+GraphLoad = tuple[bytes, RdfFormat]  # the bytes of a file and the RDF format they are loaded as
 FILE_NAME = v.predicate("file_name")
 MEDIA_TYPE = v.predicate("media_type")
 BYTE_SIZE = v.predicate("byte_size")
@@ -66,15 +69,20 @@ class FileWrite:
         references: list[Reference],
         *,
         guard: ScopeGuard | None,
+        graph: GraphLoad | None = None,
     ) -> tuple[Stored, set[str]]:
         """Add the new aggregate ``iri`` in a session checked for ``guard``, its ``references`` checked in the same transaction; answers what was stored and no blob left over (as ``replace`` does).
 
+        ``graph`` is the file's bytes and format when they are loaded as the aggregate's graph.
+
         Raises:
             InvalidBody: A reference names no aggregate of its slot's class the tenant holds (#932).
+            InvalidGraph: ``graph`` does not parse; nothing is written.
         """
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
+            loaded = await self._loaded(session, iri, graph)
             async with session.transaction() as tx:  # check and write: one transaction (#932)
-                await tx.add_graph(iri, triples)
+                await tx.add_graph(iri, triples, loaded or ())
                 await require_references(tx, tenant, references)
             return await session.get_graph(iri), set()
 
@@ -90,8 +98,12 @@ class FileWrite:
         if_version: str,
         represented_as: str,
         guard: ScopeGuard | None,
+        graph: GraphLoad | None = None,
     ) -> tuple[Stored, set[str]]:
         """Replace the aggregate ``iri`` at ``if_version`` by ``document`` and the service's ``values`` (given the stored graph), in one session checked for ``guard``.
+
+        With ``graph`` (the file's bytes and format) the loaded graphs afterwards are the new one
+        alone, so the earlier ones are emptied in the same commit; without it they are kept.
 
         The session reads the stored aggregate, checks its class, parses and validates the document
         against the stored class, then writes. Answers what was stored and the blobs the replaced
@@ -115,8 +127,9 @@ class FileWrite:
             old = {str(k) for k in found[0].objects(predicate=v.FILE_KEY)}
             kept = self._documents.internal_values(found[0], triples)
             kept = [t for t in kept if t[1] != v.FILE_KEY]
+            loaded = await self._loaded(session, iri, graph)
             async with session.transaction() as tx:  # check and write: one transaction (#932)
-                await tx.replace_graph(iri, [*triples, *kept], if_version)
+                await tx.replace_graph(iri, [*triples, *kept], if_version, loaded)
                 if not tx.probe.is_stale(iri):  # a stale one is the commit's Conflict (#708)
                     await require_references(tx, tenant, references)
             return await session.get_graph(iri), old - await session.named_file_keys(old)
@@ -172,6 +185,14 @@ class FileWrite:
             graph.add(triple)
         await self._documents.validate(graph)
         return cast(list[Triple], list(graph)), named, references
+
+    @staticmethod
+    async def _loaded(session: Session, iri: str, graph: GraphLoad | None) -> list[URIRef] | None:
+        """The graph the file's bytes make, to register with the commit; ``None`` when the class loads none (the registered ones stay)."""
+        if graph is None:
+            return None
+        content, rdf_format = graph
+        return [await session.load_graph(iri, content, rdf_format=rdf_format)]
 
     def _stored_class(self, found: Stored, cls: ClassDefinition, iri: str) -> ClassDefinition:
         """The class the stored aggregate ``found`` is, of ``cls`` or a class derived from it.

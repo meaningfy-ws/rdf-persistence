@@ -56,15 +56,14 @@ from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import (
-    aggregate_roots,
+from rdf_persistence.schema.services.schema_annotations import (
     flag,
-    holds_owned_part,
     is_bookkeeping,
     is_tenant_root,
-    kebab_case,
     slot_field,
 )
+from rdf_persistence.schema.services.schema_roots import aggregate_roots, kebab_case
+from rdf_persistence.schema.services.schema_slots import holds_owned_part
 from rdf_persistence.schema.services.served_structure import holds_iri_value
 
 __all__ = ["GeneratedModels", "Mapper", "generated_models", "generated_models_of", "new_part"]

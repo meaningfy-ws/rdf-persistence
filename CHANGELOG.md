@@ -94,6 +94,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   document and its `ETag`, keeps `sha256`, `byte_size`, `file_key`, `media_type`, `file_name` and
   the upload fields, and answers the new `ETag`; a document naming `sha256` is refused with 422.
   `ServiceKit.change_document` serves it.
+- **A file class checks, loads and reports its files** (`file-routes-per-class`, stage 2; how-tos
+  `howto/files.adoc`, `howto/serve-collaboration-routes.adoc`). The class tags
+  `rp_media_type_from_extension` (the stored media type comes from the file name's extension) and
+  `rp_load_as_graph` (an RDF file's bytes become the aggregate's graph; a bad file is 422, an
+  unsupported media type 415) are allowed on file classes only. `install_service` takes
+  `file_validators` (rules that see the bytes before they are stored; a refusal is 422, nothing is
+  put) and `after_commit` (callbacks after a file commit; a failing one is logged, the answer is
+  unchanged). An aggregate validator, a delete validator and a write transformer read a stored
+  file through `reader.file_content`.
 
 ### Changed
 - **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
@@ -247,6 +256,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   by text. A page holds at most `settings.mcp.max_page` items. `DocumentApi.json_page` is the one
   JSON page both REST's listing and MCP read. Documented in the how-to "Let a user's assistant
   use your service over MCP".
+- **The MCP write and delete tools, and the agent in the audit** (`mcp-surface`, stage 3).
+  `create_aggregate`, `replace_aggregate` and `move_aggregate` are listed only when
+  `settings.mcp.allow_writes` is set, and `delete_aggregate` only when `allow_deletes` is set; each
+  runs through the core's access check, cut by the agent's ceiling. Every commit of a checked
+  session now records the service agent: `Activity.service_agent`, and a PROV delegation naming the
+  user (`completed(agent=)`, `activity_triples(principal=)`). `ScopeGuard.agent` is new, `None` for
+  other implementations. Documented in the same how-to.
 - **A web app built on the React layer, proved in the browser** (react-layer stage 3; reference
   `reference/react-layer.adoc`, how-to `howto/react-layer.adoc`). The toy library's app
   (`tests/fixtures/library/web/src/app/`) lists, shows, creates, edits and deletes every served

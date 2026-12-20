@@ -9,7 +9,8 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.schema.services.schema import load_schema, service_view
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.service_views import service_view
 from rdf_persistence.testkit import clear_caches, release_memory
 from rdf_persistence.testkit.memory import CacheCounts, after_test
 from tests.toy import TOY_SCHEMA

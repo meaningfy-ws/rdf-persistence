@@ -5,8 +5,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
+from pydantic import BaseModel
 
+from rdf_persistence import InvalidBody, Principal
+from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
+from tests.fixtures.library.domain.generated.books import Book
+from tests.fixtures.library.domain.generated.scans import Scan
 from tests.scene import Scene
 from tests.toy_service import ToyService
 
@@ -83,3 +88,17 @@ def raw_body(
     if extra:
         parts.append(multipart_part("file", b"y", '; filename="b.pdf"'))
     return b"".join(parts) + f"--{BOUNDARY}--\r\n".encode()
+
+
+CSV = b"title,author\n"
+CSV_ISBN = b"isbn,title\n"
+
+
+async def header_has_isbn(
+    old: BaseModel | None, new: Book, principal: Principal, reader: AggregateReader
+) -> None:
+    """Refuse a book whose scans' header lacks the column ``isbn`` (the file is read at each write)."""
+    for iri in await reader.find(Scan, scan_of=new.id):
+        content = await reader.file_content(iri)
+        if content is not None and "isbn" not in content.split(b"\n")[0].decode().split(","):
+            raise InvalidBody("the scan's header lacks the column isbn")

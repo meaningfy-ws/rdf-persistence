@@ -7,13 +7,9 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-    database_of,
-    holds_owned_part,
-    iri_type_of,
-    root_classes,
-)
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_roots import database_of, iri_type_of, root_classes
+from rdf_persistence.schema.services.schema_slots import holds_owned_part
 from rdf_persistence_generation.generated.rp_generation import (
     LockedClass,
     LockedEnum,

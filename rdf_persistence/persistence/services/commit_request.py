@@ -228,6 +228,7 @@ class CommitRequest:
             started=self._ledger.marker.started_at,
             ended=self._scope.clock(),
             activity_id=self._ledger.placed_activity(),
+            agent=self._scope.guard.agent if self._scope.guard else None,
         )
 
     def _own_triples(self) -> list[Triple]:
@@ -250,7 +251,8 @@ class CommitRequest:
             marker=term(self._ledger.marker_iri),
             commit_marker=term(v.COMMIT_MARKER),
         )
-        triples = skolemised(self._scope.provenance, [*activity_triples(activity, types), *own])
+        stated = activity_triples(activity, types, principal=self._scope.principal.id)
+        triples = skolemised(self._scope.provenance, [*stated, *own])
         return fill(
             RECORD,
             provenance=term(self._scope.provenance),

@@ -9,7 +9,8 @@ import pytest
 from pydantic import ValidationError
 
 from rdf_persistence import Action, Grant, GrantSet, Prohibition, RoleLevel
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.exceptions import InvalidGrant, InvalidRoleDefinition, UnknownRole
 from tests.toy import ROLES, TENANT, ban, book_iri, direct, graph_of, role
 
@@ -101,7 +102,7 @@ import sys
 import warnings
 from pathlib import Path
 
-from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.access.services.policy_file import load_role_definitions
 
 path = Path(sys.argv[1])
 with warnings.catch_warnings():

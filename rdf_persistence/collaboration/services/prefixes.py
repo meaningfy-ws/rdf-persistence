@@ -34,7 +34,8 @@ from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.schema.services.schema_structure import annotation_text, iri_type_of
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_roots import iri_type_of
 
 DECLARATION = "PrefixDeclaration"
 PREFIX_KEY = "prefix_key"

@@ -38,6 +38,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -64,6 +68,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -207,6 +215,10 @@
     required: false
     multivalued: true
     range: Principal
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -313,6 +325,10 @@
     required: false
     multivalued: true
     range: Principal
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -1028,6 +1044,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -1153,6 +1173,28 @@
     required: true
     multivalued: false
     range: uri
+- class_name: FileCommit
+  slots:
+  - name: aggregate
+    required: true
+    multivalued: false
+    range: uri
+  - name: change
+    required: true
+    multivalued: false
+    range: FileChange
+  - name: principal
+    required: true
+    multivalued: false
+    range: string
+  - name: tenant
+    required: true
+    multivalued: false
+    range: string
+  - name: version
+    required: true
+    multivalued: false
+    range: string
 - class_name: Filter
   slots:
   - name: filter_absent
@@ -2180,6 +2222,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -2224,6 +2270,10 @@
     range: Invalidation
   - name: replies_to
     required: true
+    multivalued: false
+    range: uri
+  - name: service_agent
+    required: false
     multivalued: false
     range: uri
   - name: started_at_time
@@ -2574,6 +2624,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -2600,6 +2654,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -2671,6 +2729,10 @@
     required: false
     multivalued: false
     range: datetime
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false
@@ -2979,6 +3041,10 @@
     required: false
     multivalued: true
     range: Invalidation
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: shelf_note
     required: false
     multivalued: false
@@ -3500,6 +3566,10 @@
     required: false
     multivalued: true
     range: Principal
+  - name: service_agent
+    required: false
+    multivalued: false
+    range: uri
   - name: started_at_time
     required: false
     multivalued: false

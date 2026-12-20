@@ -14,11 +14,9 @@ from rdflib import Graph, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.list_request import DESCENDING, STAMPS
-from rdf_persistence.schema.services.schema_structure import (
-    family_listable_slots,
-    json_name,
-    label_slots,
-)
+from rdf_persistence.schema.services.schema_annotations import json_name
+from rdf_persistence.schema.services.schema_families import family_listable_slots
+from rdf_persistence.schema.services.schema_slots import label_slots
 from rdf_persistence.schema.services.served_structure import summary_slots
 
 # The keys an item holds before its slots; no slot is shown under one of them (D-7).

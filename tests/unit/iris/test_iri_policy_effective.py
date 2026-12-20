@@ -9,7 +9,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     IriPolicy,
     ServiceSettings,
 )
-from rdf_persistence.iris.services.iris import DEFAULT_ALPHABET, Iris, policy_differences
+from rdf_persistence.iris.services.iri_policy import DEFAULT_ALPHABET, policy_differences
+from rdf_persistence.iris.services.iris import Iris
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
 

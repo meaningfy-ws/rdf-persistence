@@ -12,7 +12,7 @@ from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.api.entrypoints.file_routes import FAMILY as FILES
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.schema.services.schema_structure import is_stored_file, stored_file_class
+from rdf_persistence.schema.services.schema_roots import is_stored_file, stored_file_class
 
 _GROUP_NAME = re.compile(r"\(\?P<\w+>")
 

@@ -176,7 +176,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
 ## 2. Stage 2: checks and effects (#980.3, .4, .5; #753)
 
-- [ ] 2.1 The tags `rp_media_type_from_extension`, `rp_load_as_graph` ([D-1](design.md#d-1))
+- [x] 2.1 The tags `rp_media_type_from_extension`, `rp_load_as_graph` ([D-1](design.md#d-1))
   *(manifest input)*. Tier generator unit. Files: `rp_core.yaml`; `checks/hard.py`
   (`ALLOWED_ANNOTATIONS` gains both as `BOOLEAN`; +2 lines, ceiling raised, D-13);
   `checks/file_classes.py` (both tags in its `StoredFile`-only rule);
@@ -190,7 +190,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.1c | `rp_media_type_from_extension: true` on `Book` | a `file_class` problem naming `Book` |
 
   Spec: `rp-metamodel` "The metamodel declares the file-class tags" (all scenarios).
-- [ ] 2.2 The extension table ([D-5](design.md#d-5)). Tier unit. Files: `file_classes.py`
+- [x] 2.2 The extension table ([D-5](design.md#d-5)). Tier unit. Files: `file_classes.py`
   (`media_type_of(name)`, `takes_extension(cls)`); `file_upload.py` uses it. Tests:
   `test_file_classes.py`.
 
@@ -203,7 +203,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.2e | the same to `scans` | stored `application/pdf` (no tag) |
 
   Spec: `rp-file-store` "A file class takes the media type from the extension".
-- [ ] 2.3 `file_validators` ([D-6](design.md#d-6)). Tier unit and feature. Files:
+- [x] 2.3 `file_validators` ([D-6](design.md#d-6)). Tier unit and feature. Files:
   `api/services/file_hooks.py` (new: `FileValidator`, `FileHooks`, the key checks); `service.py`
   argument; `file_upload.py` runs them before `put`; `rdf_persistence/__init__.py` lazy map and
   `public-surface.json` (`FileValidator`). Tests: `tests/unit/api/test_file_validators.py` (new);
@@ -220,7 +220,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.3f | a bytes replace | the validators run; a `PUT {member}` runs none |
 
   Spec: `rp-file-store` "A file validator sees the bytes before they are stored".
-- [ ] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
+- [x] 2.4 The graph load ([D-7](design.md#d-7)), after 2.1, 2.2. Tier unit and feature. Files:
   `file_write.py` (`_write` loads and registers; D-13). Tests: `tests/unit/api/test_file_graph_load.py`
   (new).
 
@@ -233,7 +233,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.4e | a stale `If-Match` on the replace | 409; the old graph still registered |
 
   Spec: `rp-file-store` "An RDF file class loads its bytes as the aggregate's graph".
-- [ ] 2.5 `after_commit` ([D-8](design.md#d-8)) *(manifest input: the model)*. Tier unit. Files:
+- [x] 2.5 `after_commit` ([D-8](design.md#d-8)) *(manifest input: the model)*. Tier unit. Files:
   `model/technical/api/rp_api_entrypoints.yaml` (`FileCommit`, `FileChange`); `file_hooks.py`
   (`AfterCommit`); `kit_files.py` calls the hooks; `service.py` argument; lazy map,
   `public-surface.json`. Tests: `tests/unit/api/test_after_commit.py` (new);
@@ -247,7 +247,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.5d | `DELETE` | no call |
 
   Spec: `rp-file-store` "A callback runs after a file commit".
-- [ ] 2.6 The reader's `file_content` ([D-9](design.md#d-9)). Tier unit and feature. Files:
+- [x] 2.6 The reader's `file_content` ([D-9](design.md#d-9)). Tier unit and feature. Files:
   `collaboration/services/file_reads.py` (new); `aggregate_validators.py` (`AggregateReader`,
   `_Reader`, the `files` keyword of the three registries and their `reader`, or their D-15 homes);
   `persistence/services/session.py` (`database`); `kit_wiring.py` (passes `files` to the three
@@ -266,7 +266,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-2.6g | `FakeAggregateReader` through `reader_conformance` | passes the new cases |
 
   Spec: `rp-file-store` "An aggregate validator reads a stored file".
-- [ ] 2.7 Docs, after 2.2 to 2.6. Files: `howto/serve-collaboration-routes.adoc` § Files
+- [x] 2.7 Docs, after 2.2 to 2.6. Files: `howto/serve-collaboration-routes.adoc` § Files
   (validators, extension, graph load, `after_commit`, at most once); `howto/event-driven.adoc` (the
   relay as the path for durable work after a file commit); `howto/files.adoc`;
   `howto/store-and-read.adoc` (the reader's `file_content`); the tag rows. Accept:
@@ -439,6 +439,39 @@ Kept here, not in `design.md`, which is at its byte budget.
   fix, found the CHANGELOG entry missing (W-1, added in 1.8) and noted that TC-1.1c's scenario sits
   under task 2.1 in this file while the test already covers it (harmless). `make check-map
   CHANGE=file-routes-per-class` lists 26 uncovered scenarios, all of stages 2 and 3.
+
+- **Stage 2, 2026-12-20.** One builder took tasks 2.1 to 2.7 one after another in the stage
+  worktree (the stage's own, so `make generate` ran there); the lead wrote 2.8 (CHANGELOG). The
+  served TypeScript golden was refreshed by the lead (`make refresh-served-golden`, additive).
+  The lead's `make check-all` failed twice on tests a builder's narrow checks could not see (the
+  session's recorded face, the adversarial mutant reader, `FileUpload` built by hand, the shape
+  snapshot for `FileCommit`, the cross-test-import guard); one builder fixed them in two passes;
+  the third run is green (13127 passed). The first run hit the wrapper's 1800 s limit on a loaded
+  machine, so later runs used `QUIET_GATE_TIMEOUT=6600`. `make test-containers` did not run: only
+  generated adapter files changed. Task 2.4's load lives in `file_write.py` `add` and `replace`
+  (no `_write` there). `FileCommit` and `FileChange` are model classes; the shape snapshot took them.
+- **Stage 2 review (L2+L3) and tester, 2026-12-20.** No Critical from either. Under the floor, not
+  fixed, carried to the todos below: W1 (class limit skipped when class or `byte_size` unknown,
+  `file_reads.py:46`, also found by the tester), W2 (untested `file_content` branches: removed IRI,
+  `collected`, missing blob), W3 (validators run before the format check of D-7,
+  `file_upload.py:109`), W4 (the loaded graph stays for the sweep after a stale `If-Match` or a
+  failed reference check, `file_write.py:83`), tester T1 (a sync validator runs on the event loop,
+  `file_hooks.py:82`), T2 (the `FileCommit` shared by the callbacks is mutable). Info: I5 (two
+  `spec` markers in `test_after_commit.py` name the wrong scenarios), I6 (a second `FileClasses`
+  in `kit_arguments.py:67`), I7 (module ceilings raised: `aggregate_validators.py` +33, `hard.py`
+  +6, `boundary.py` +2, commented), I8 (hooks key on the route class, not a stored subclass).
+
+### Todos from stage 2
+
+- [ ] **Stage 3: the class limit in `file_content`.** Fall back to the global cap, or refuse, when the
+  stored class or `byte_size` is unknown (W1 and the tester); fits "bounded and hardened".
+- [ ] **Stage 3: the loaded graph after a refused replace.** Delete it, or widen RISK-3 (W4), and add
+  to TC-2.4e that the old graph stays and no new one is left.
+- [ ] **Stage 3: the order of the upload checks.** Format check (D-7) before the validators (D-6), or
+  record the order in D-7 (W3); run a sync validator off the event loop or document it (T1); give
+  each callback its own copy of `FileCommit`, or freeze it (T2).
+- [ ] **Tests under the floor.** Cases for the removed IRI, the `collected` path and a missing blob in
+  `file_content` (W2); correct the two `spec` markers in `test_after_commit.py` (I5).
 
 ### Todos from stage 1
 

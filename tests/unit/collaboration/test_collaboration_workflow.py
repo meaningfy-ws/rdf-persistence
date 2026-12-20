@@ -13,7 +13,8 @@ import pytest
 from rdflib import RDF, XSD, Graph, URIRef
 
 from rdf_persistence import Action
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import (
@@ -420,7 +421,7 @@ async def test_a_command_naming_another_aggregate_is_stored_against_the_moved_on
 @pytest.mark.spec(
     "rp-messages", "The toolkit fills the provenance of a command", confidence="medium"
 )
-def test_the_toolkit_fills_ten_slots_and_the_session_five_of_them():  # TC-49b
+def test_the_toolkit_fills_eleven_slots_and_the_session_six_of_them():  # TC-49b
     computed = {
         "from_state_iri",
         "to_state_iri",
@@ -428,8 +429,8 @@ def test_the_toolkit_fills_ten_slots_and_the_session_five_of_them():  # TC-49b
         "assigned_principals",  # workflow-assignees DEC-8
         "released_principals",
     }
-    assert {*v.SESSION_FILLED, *computed} == v.TOOLKIT_FILLED, "the five and the five, no more"
-    assert set(v.SESSION_FILLED) < v.TOOLKIT_FILLED, "the session's five are a subset"
+    assert {*v.SESSION_FILLED, *computed} == v.TOOLKIT_FILLED, "the six and the five, no more"
+    assert set(v.SESSION_FILLED) < v.TOOLKIT_FILLED, "the session's six are a subset"
 
 
 @pytest.mark.spec(

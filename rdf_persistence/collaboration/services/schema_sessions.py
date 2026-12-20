@@ -30,7 +30,7 @@ from rdf_persistence.persistence.services.session_scope import (
     utc_now,
 )
 from rdf_persistence.persistence.services.store import Store
-from rdf_persistence.schema.services.schema_structure import dependence_links
+from rdf_persistence.schema.services.schema_families import dependence_links
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 
 INVARIANTS = ("keys", "removals", "dependent_records", "dependence")

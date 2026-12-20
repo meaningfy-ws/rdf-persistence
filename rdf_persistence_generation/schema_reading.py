@@ -22,16 +22,10 @@ from linkml_runtime.linkml_model.meta import (
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import PYTHON_PACKAGE
-from rdf_persistence.schema.services.schema_structure import (
-    TRUE_TEXT,
-    annotation_text,
-    is_scoped,
-    own_classes,
-    own_pointer,
-    own_schemas,
-    owned_classes,
-    unique_keys_of,
-)
+from rdf_persistence.schema.services.schema_annotations import TRUE_TEXT, annotation_text
+from rdf_persistence.schema.services.schema_families import own_pointer
+from rdf_persistence.schema.services.schema_roots import is_scoped, owned_classes, unique_keys_of
+from rdf_persistence.schema.services.schema_slots import own_classes, own_schemas
 
 UNDER_WORKFLOW = "UnderWorkflow"
 EXACTLY_ONE_OF = "exactly_one_of"

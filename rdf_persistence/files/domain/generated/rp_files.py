@@ -61,6 +61,7 @@ class DeleteFile(Remove):
     used_resource: _Optional[str] = _Field(default=None, title="Used resource", description="The IRI of the aggregate the activity used.")
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
     was_associated_with: _Optional[list[str]] = _Field(default=None, title="Was associated with", description="A principal that carried out the activity.")
+    service_agent: _Optional[str] = _Field(default=None, title="Service agent", description="The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal\u0027s behalf.")
     started_at_time: _Optional[datetime ] = _Field(default=None, title="Started at time", description="The time the activity started.")
     ended_at_time: _Optional[datetime ] = _Field(default=None, title="Ended at time", description="The time the activity ended.")
     generations: _Optional[list[Generation]] = _Field(default=None, title="Generations", description="The versions of entities the activity generated.")

@@ -9,11 +9,15 @@ from rdf_persistence import ServiceKit
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
+    CREATE_AGGREGATE,
+    DELETE_AGGREGATE,
     DESCRIBE_CLASS,
     LIST_AGGREGATES,
     LIST_TENANTS,
     LOOKUP,
+    MOVE_AGGREGATE,
     READ_AGGREGATE,
+    REPLACE_AGGREGATE,
     Catalogue,
     build_catalogue,
 )
@@ -42,6 +46,34 @@ def test_the_read_group_is_listed_in_order_and_read_only() -> None:  # TC-1.4-1
         assert tool.annotations is not None, f"{tool.name} carries annotations"
         assert tool.annotations.read_only_hint is True, f"{tool.name} is read-only"
         assert tool.annotations.open_world_hint is False, f"{tool.name} is closed-world"
+
+
+def test_the_write_group_follows_the_read_group_and_changes_without_destroying() -> (
+    None
+):  # TC-3.2-10
+    write_tools = [CREATE_AGGREGATE, REPLACE_AGGREGATE, MOVE_AGGREGATE]
+    calls = {name: stand_in for name in [*READ_TOOLS, *write_tools]}
+    catalogue = build_catalogue(ToyService().kit, McpSettings(allow_writes=True), calls)
+    assert [t.name for t in catalogue.tools] == [*READ_TOOLS, *write_tools], "DEC-5's order"
+    for tool in catalogue.tools[len(READ_TOOLS) :]:
+        assert tool.annotations is not None, f"{tool.name} carries annotations"
+        assert tool.annotations.read_only_hint is False, f"{tool.name} writes"
+        assert tool.annotations.destructive_hint is False, f"{tool.name} destroys nothing"
+        assert tool.annotations.open_world_hint is False, f"{tool.name} is closed-world"
+    create = next(t for t in catalogue.tools if t.name == CREATE_AGGREGATE)
+    assert "Scan" not in create.input_schema["properties"]["class_name"]["enum"], "writable only"
+    assert "Book" in create.input_schema["properties"]["class_name"]["enum"]
+
+
+def test_the_delete_tool_is_listed_last_and_destructive() -> None:  # TC-3.3-4
+    calls = {name: stand_in for name in [*READ_TOOLS, DELETE_AGGREGATE]}
+    settings = McpSettings(allow_deletes=True)
+    catalogue = build_catalogue(ToyService().kit, settings, calls)
+    assert [t.name for t in catalogue.tools] == [*READ_TOOLS, DELETE_AGGREGATE], "after the reads"
+    annotations = catalogue.tools[-1].annotations
+    assert annotations is not None, "it carries annotations"
+    assert annotations.destructive_hint is True, "it destroys"
+    assert annotations.read_only_hint is False, "it writes"
 
 
 def test_a_tool_with_no_call_is_not_listed() -> None:  # DD-3: a stage adds calls, never rows

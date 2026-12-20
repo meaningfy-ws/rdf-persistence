@@ -34,12 +34,8 @@ from rdflib.namespace import SH
 
 from rdf_persistence.core.services.artifacts import SHAPES_FILE
 from rdf_persistence.schema.services.schema import metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import (
-    apply_defaults,
-    is_bookkeeping,
-    is_internal,
-    is_owned,
-)
+from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, is_internal, is_owned
+from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence.schema.services.vocabulary import BOOKKEEPING_PREDICATES
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.extensions.form_hints import add_form_hints

@@ -18,7 +18,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.persistence.services.list_request import CONTAINS, MAX_VALUES, list_request
-from rdf_persistence.schema.services.schema_structure import ABSENT, OFFSET
+from rdf_persistence.schema.services.schema_families import ABSENT, OFFSET
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
 HELD_BY, NOT_HELD_BY, DEEP = "held_by", "not_held_by", "deep"

@@ -32,7 +32,8 @@ from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
 from rdf_persistence.core.services.artifacts import FRAME_SUFFIX
 from rdf_persistence.persistence.services import jsonld
-from rdf_persistence.schema.services.schema_structure import annotation_text, served_roots
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.served_structure import tenant_root_class
 from rdf_persistence.schema.services.specificity import most_specific
 

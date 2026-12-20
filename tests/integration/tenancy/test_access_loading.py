@@ -5,7 +5,7 @@ from uuid import UUID
 import pytest
 
 from rdf_persistence import Action, Grant, Principal, TenantState
-from rdf_persistence.access.services.access import load_caller_access
+from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS

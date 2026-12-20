@@ -37,6 +37,7 @@ class RecordingGuard:
         self.lists = lists
         self.refuses_commit = refuses_commit
         self.updates_seen = updates_seen
+        self.agent = None
         self.calls: list[tuple] = []
         self._depth = 0
 

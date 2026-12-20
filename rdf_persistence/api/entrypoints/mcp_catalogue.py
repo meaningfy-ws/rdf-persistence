@@ -22,10 +22,15 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     ClassArguments,
     ClassDescription,
+    CreateArguments,
+    DeleteArguments,
+    Deleted,
     ListArguments,
     LookupArguments,
     LookupPage,
+    MoveArguments,
     ReadArguments,
+    ReplaceArguments,
     TenantPageArguments,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
@@ -33,7 +38,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi_components import component_roots
 from rdf_persistence.api.services.components import component_schemas, served_folders
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 type Call = Callable[[ServiceKit, VerifiedCaller, BaseModel], Awaitable[BaseModel]]
 
@@ -42,6 +47,10 @@ DESCRIBE_CLASS = "describe_class"
 LIST_AGGREGATES = "list_aggregates"
 READ_AGGREGATE = "read_aggregate"
 LOOKUP = "lookup"
+CREATE_AGGREGATE = "create_aggregate"
+REPLACE_AGGREGATE = "replace_aggregate"
+MOVE_AGGREGATE = "move_aggregate"
+DELETE_AGGREGATE = "delete_aggregate"
 
 CLASS_NAME = "class_name"
 CLASS_NAMES = "class_names"
@@ -104,6 +113,34 @@ TOOLS: tuple[ToolRow, ...] = (
         LookupArguments,
         LookupPage,
         "Find aggregates in a tenant by text: an exact IRI, or text contained in their labels and the slots marked for lookup, optionally limited to some classes.",
+    ),
+    ToolRow(
+        CREATE_AGGREGATE,
+        WRITE,
+        CreateArguments,
+        AggregateRead,
+        "Create an aggregate of a writable class in a tenant from its JSON document.",
+    ),
+    ToolRow(
+        REPLACE_AGGREGATE,
+        WRITE,
+        ReplaceArguments,
+        AggregateRead,
+        "Replace an aggregate by a new JSON document, naming the version that was read.",
+    ),
+    ToolRow(
+        MOVE_AGGREGATE,
+        WRITE,
+        MoveArguments,
+        AggregateRead,
+        "Move an aggregate along its workflow to a state, naming the version that was read; a comment is optional.",
+    ),
+    ToolRow(
+        DELETE_AGGREGATE,
+        DELETE,
+        DeleteArguments,
+        Deleted,
+        "Delete an aggregate, naming the version that was read; a class that is still referred to may refuse.",
     ),
 )
 
@@ -225,11 +262,12 @@ def build_catalogue(kit: ServiceKit, settings: McpSettings, calls: Mapping[str, 
     }
     groups = _groups_on(settings)
     rows = [row for row in TOOLS if row.group in groups and row.name in calls]
+    writable = {name: line for name, line in served.items() if classes[name].writable}
     tools = [
         Tool(
             name=row.name,
             description=row.description,
-            input_schema=_input_schema(row, served),
+            input_schema=_input_schema(row, writable if row.name == CREATE_AGGREGATE else served),
             output_schema=row.result.model_json_schema(by_alias=True),
             annotations=_annotations(row.group),
         )

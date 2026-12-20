@@ -23038,6 +23038,21 @@
             "in": "query"
           },
           {
+            "description": "Only the reviews whose service_agent is this value. May be repeated: an aggregate holding any of the values matches. A compact IRI with one of the schema's prefixes is read as the full IRI.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "format": "uri",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "service_agent",
+            "in": "query"
+          },
+          {
             "description": "Only the reviews whose started_at_time is this value. May be repeated: an aggregate holding any of the values matches.",
             "required": false,
             "style": "form",
@@ -23138,6 +23153,7 @@
                 "description",
                 "ended_at_time",
                 "label",
+                "service_agent",
                 "started_at_time",
                 "was_associated_with",
                 "created",
@@ -23146,6 +23162,7 @@
                 "-description",
                 "-ended_at_time",
                 "-label",
+                "-service_agent",
                 "-started_at_time",
                 "-was_associated_with",
                 "-created",
@@ -23165,6 +23182,7 @@
                   "description",
                   "ended_at_time",
                   "label",
+                  "service_agent",
                   "started_at_time",
                   "was_associated_with"
                 ]
@@ -34808,6 +34826,11 @@
             "type": "array",
             "description": "The principals an assignment or a clearing transition removed from the aggregate's assignees."
           },
+          "service_agent": {
+            "type": "string",
+            "format": "uri",
+            "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf."
+          },
           "started_at_time": {
             "type": "string",
             "format": "date-time",
@@ -38322,6 +38345,11 @@
             "type": "string",
             "description": "The preferred label of the object."
           },
+          "service_agent": {
+            "type": "string",
+            "format": "uri",
+            "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf."
+          },
           "started_at_time": {
             "type": "string",
             "format": "date-time",
@@ -38373,6 +38401,10 @@
           "ended_at_time": {
             "type": "string",
             "format": "date-time"
+          },
+          "service_agent": {
+            "type": "string",
+            "format": "uri"
           },
           "started_at_time": {
             "type": "string",
@@ -39670,6 +39702,11 @@
             },
             "type": "array",
             "description": "The principals an assignment or a clearing transition removed from the aggregate's assignees."
+          },
+          "service_agent": {
+            "type": "string",
+            "format": "uri",
+            "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf."
           },
           "started_at_time": {
             "type": "string",

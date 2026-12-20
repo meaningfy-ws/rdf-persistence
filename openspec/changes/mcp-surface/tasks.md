@@ -217,7 +217,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 3. Stage 3: writes, deletes and the audit
 
-- [ ] 3.1 The agent in the activity ([D-9](design.md#d-9)). Own worktree, `make generate`. Files:
+- [x] 3.1 (2026-12-20; PR #1098) The agent in the activity ([D-9](design.md#d-9)). Own worktree, `make generate`. Files:
   `rp_provenance.yaml` and its generated code, `provenance/services/provenance.py`,
   `persistence/services/scope_guard.py`, `access/services/guard.py`, B4's module that calls
   `completed` and `activity_triples` (`principal=`), `tests/unit/provenance/test_service_agent.py` (new), `rp-messages` scenario steps
@@ -235,7 +235,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.1-8 | `test_activity_shape.py`, `test_activity_cost.py` as they are | green, unchanged |
   | TC-3.1-9 | a caller with agent `a` posts a comment through `Collaboration.comment`, and uploads a file through the kit's file write | the stored `PostComment` and the upload's activity each decode with `service_agent == a` (#950 item 3, moved here by `collaboration-for-clients` DEC-5) |
 
-- [ ] 3.2 The write group ([D-5](design.md#d-5), [D-6](design.md#d-6)), after 3.1. Files:
+- [x] 3.2 (2026-12-20) The write group ([D-5](design.md#d-5), [D-6](design.md#d-6)), after 3.1. Files:
   `mcp_calls.py`, `mcp_catalogue.py`, `api/entrypoints/service.py` and the kit's constructor
   (`declined_moves` kept on the kit), B5's `access/services/policy.py` (`require_ceiling`),
   `collaboration/services/transitions.py` (its call after `:109-114`),
@@ -262,7 +262,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.2-15 | `require_ceiling(caller without agent, MODIFY)`; unnamed agent; ceiling `[annotate]` with `READ` | no-op; `Forbidden`; no-op (`read` implied) |
   | TC-3.2-16 | `move_aggregate` on a service-written class under a workflow, ceiling `[read, modify]`, a role on the edge | moved, as REST mounts its move |
 
-- [ ] 3.3 The delete group ([D-5](design.md#d-5)), after 3.2. Files: as 3.2. Test first: TC-3.3-2
+- [x] 3.3 (2026-12-20) The delete group ([D-5](design.md#d-5)), after 3.2. Files: as 3.2. Test first: TC-3.3-2
   red.
 
   | ID | Input | Expected |
@@ -274,11 +274,11 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.3-5 | `delete_aggregate` on a stored file (`Scan`), editor with `delete`, ceiling with `delete` | tool error `bad-query`; the file and its blob stay (REST mounts no `DELETE` for it) |
   | TC-3.3-6 | `delete_aggregate` on another service-written class | tool error `bad-query` |
 
-- [ ] 3.4 The how-to, write part and manual feature ([D-10](design.md#d-10),
+- [x] 3.4 (2026-12-20) The how-to, write part and manual feature ([D-10](design.md#d-10),
   [D-11](design.md#d-11)), after 3.3. Files: `howto/mcp.adoc` (groups, prompt injection, the
   audit), `architecture/access-control.adoc`, `tests/manual/mcp_client.feature` (new, `@manual`).
   Accept: `make check-docs` green.
-- [ ] 3.5 Close stage 3 (lead); `openspec validate mcp-surface --strict` green.
+- [x] 3.5 (2026-12-20) Close stage 3 (lead); `openspec validate mcp-surface --strict` green.
 
 ## 4. After merge
 

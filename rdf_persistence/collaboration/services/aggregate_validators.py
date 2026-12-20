@@ -20,6 +20,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.collaboration.services.find_checks import (
     _adapter as _adapter,
 )
@@ -44,11 +45,8 @@ from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.schema.services.schema_structure import (
-    own_classes,
-    own_schemas,
-    root_classes,
-)
+from rdf_persistence.schema.services.schema_roots import root_classes
+from rdf_persistence.schema.services.schema_slots import own_classes, own_schemas
 from rdf_persistence.schema.services.specificity import most_specific
 
 
@@ -85,6 +83,20 @@ class AggregateReader(Protocol):
             BadQuery: A keyword is a slot path (it holds a dot), or a value is not of its slot's type
                 (strictly: no coercion); nothing is queried.
             RuntimeError: As ``Session.find``.
+        """
+        ...
+
+    async def file_content(self, iri: str) -> bytes | None:
+        """The bytes of the file the aggregate at ``iri`` keeps; None when there is no aggregate the
+        writer may read, this transaction removed it, or it keeps no file.
+
+        The write then depends on the aggregate's version: if it changes before the commit, the commit
+        fails with a ``Conflict`` naming it.
+
+        Raises:
+            PayloadTooLarge: The stored size is over the limit of the file's class; naming ``iri``, unread.
+            NotFound: The blob is missing.
+            RuntimeError: The reader was built without a file store.
         """
         ...
 
@@ -132,9 +144,11 @@ class AggregateValidators:
         view: SchemaView,
         mapping: Mapping[str, Sequence[AggregateValidator]],
         folder: Path,
+        files: FileReads | None = None,
     ) -> None:
         roots = _checked_roots(view, mapping, folder)
         chains = {_iri(view, name): _chain(view, name) for name in roots}
+        self._files = files
         self._view = view
         self._names = {_iri(view, name): name for name in roots}
         self._class_names = {_iri(view, name): name for name in view.all_classes()}
@@ -166,7 +180,9 @@ class AggregateValidators:
         ``decode`` turns a root's graph into its model; ``root`` is the IRI the write guards, which
         ``any_hidden_referrer`` asks about (None: that call is refused).
         """
-        return _Reader(session, context, self._class_names, decode, self.model_class, root)
+        return _Reader(
+            session, context, self._class_names, decode, self.model_class, root, self._files
+        )
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none.
@@ -225,9 +241,11 @@ class DeleteValidators:
         view: SchemaView,
         mapping: Mapping[str, Sequence[DeleteValidator]],
         folder: Path,
+        files: FileReads | None = None,
     ) -> None:
         roots = _checked_roots(view, mapping, folder, "delete validator")
         chains = {_iri(view, name): _chain(view, name) for name in roots}
+        self._files = files
         self._view = view
         self._names = {_iri(view, name): name for name in roots}
         self._class_names = {_iri(view, name): name for name in view.all_classes()}
@@ -255,7 +273,9 @@ class DeleteValidators:
 
         ``root`` is the IRI the removal guards (None: ``any_hidden_referrer`` is refused).
         """
-        return _Reader(session, context, self._class_names, decode, self.model_class, root)
+        return _Reader(
+            session, context, self._class_names, decode, self.model_class, root, self._files
+        )
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none."""
@@ -312,7 +332,9 @@ class _Reader:
         decode: Decode,
         model_class: Callable[[Iterable[str]], str | None],
         root: str | None = None,
+        files: FileReads | None = None,
     ) -> None:
+        self._files = files
         self._root = root
         self._session = session
         self._context = context
@@ -357,6 +379,13 @@ class _Reader:
             for iri in await self._session.find(cls, **equals)
             if self._visible(iri) and iri not in context.removed and iri not in context.collected
         ]
+
+    async def file_content(self, iri: str) -> bytes | None:
+        if self._files is None:
+            raise RuntimeError("this reader has no file store")
+        if not self._visible(iri) or iri in self._context.removed:
+            return None
+        return await self._files.content(self._session, self._context, iri, self._model_class)
 
     async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
         return await any_hidden_referrer(self._session, self._context, self._root, cls, slot)
@@ -516,9 +545,11 @@ class WriteTransformers:
         decode: Decode,
         written: Iterable[str],
         tenant_root: str,
+        files: FileReads | None = None,
     ) -> None:
         roots = _checked_roots(view, mapping, folder, "write transformer")
         _check_served(view, mapping, tuple(written), tenant_root)
+        self._files = files
         self._view = view
         self._mapping = mapping
         self._decode = decode
@@ -542,7 +573,9 @@ class WriteTransformers:
         ``root`` is the IRI the write guards (None: ``any_hidden_referrer`` is refused).
         """
         context = GuardContext(collected={}, rely_on=_ignore)
-        return _Reader(session, context, self._class_names, self._decode, self.model_class, root)
+        return _Reader(
+            session, context, self._class_names, self._decode, self.model_class, root, self._files
+        )
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when they name none."""

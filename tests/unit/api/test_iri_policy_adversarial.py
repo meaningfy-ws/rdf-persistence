@@ -6,7 +6,8 @@ import pytest
 from rdflib import URIRef
 
 from rdf_persistence import Action, GrantSet, RdfFormat
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
@@ -365,7 +366,7 @@ def test_rules_bound_to_a_policy_leave_the_original_rules_on_the_default_policy(
     with pytest.raises(InvalidGrant):
         original.validate_grants(grants, TENANT)
     assert rebound is not original, "binding to a policy returns new rules"
-    assert original._iris is DEFAULT_IRIS, "the original rules keep the default policy"
+    assert original._permissions._iris is DEFAULT_IRIS, "the original rules keep the default policy"
 
 
 @pytest.mark.spec("rp-iri-policy", confidence="medium")
@@ -373,9 +374,12 @@ def test_rebinding_twice_does_not_stack_and_does_not_reach_back():
     original = AccessRules(load_role_definitions(ROLES))
     first = original.with_iris(IRIS)
     second = first.with_iris(DEFAULT_IRIS)
-    assert original._iris == DEFAULT_IRIS, "the original rules keep the default policy"
-    assert first._iris == IRIS, "the first rebinding takes the given policy"
-    assert second._iris == DEFAULT_IRIS, "the second rebinding does not stack on the first"
-    assert first._permits is original._permits or first._permits == original._permits, (
+    assert original._permissions._iris == DEFAULT_IRIS, "the original rules keep the default policy"
+    assert first._permissions._iris == IRIS, "the first rebinding takes the given policy"
+    assert second._permissions._iris == DEFAULT_IRIS, (
+        "the second rebinding does not stack on the first"
+    )
+    first_permits, original_permits = first._permissions._permits, original._permissions._permits
+    assert first_permits is original_permits or first_permits == original_permits, (
         "the rebound rules share the permission check of the original"
     )

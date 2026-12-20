@@ -15,13 +15,9 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, 
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import (
-    declared_slot_names,
-    is_internal,
-    is_owned,
-    own_schemas,
-    root_classes,
-)
+from rdf_persistence.schema.services.schema_annotations import is_internal, is_owned
+from rdf_persistence.schema.services.schema_roots import root_classes
+from rdf_persistence.schema.services.schema_slots import declared_slot_names, own_schemas
 from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
     MmdAttribute,

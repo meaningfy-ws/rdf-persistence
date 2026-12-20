@@ -29,6 +29,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -81,6 +86,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -377,6 +387,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -868,6 +883,56 @@
       "title": "Deleted",
       "type": "object"
     },
+    "FileChange": {
+      "description": "The change of a stored file that an ``after_commit`` callback is told of.",
+      "enum": [
+        "upload",
+        "replace",
+        "document"
+      ],
+      "title": "FileChange",
+      "type": "string"
+    },
+    "FileCommit": {
+      "additionalProperties": false,
+      "description": "What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was.",
+      "properties": {
+        "aggregate": {
+          "description": "The IRI of the file aggregate.",
+          "format": "uri",
+          "type": "string"
+        },
+        "change": {
+          "$ref": "#/components/schemas/FileChange",
+          "description": "Which change was committed."
+        },
+        "principal": {
+          "description": "The id of the principal that stored the file.",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The id of the tenant the file was stored in.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version token the aggregate was committed at, as the answer's ``ETag`` holds it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant",
+        "aggregate",
+        "version",
+        "principal",
+        "change"
+      ],
+      "title": "FileCommit",
+      "type": "object"
+    },
     "Generation": {
       "additionalProperties": false,
       "description": "The generation of one version of an entity by an activity.",
@@ -1331,6 +1396,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -1411,6 +1481,11 @@
         },
         "replies_to": {
           "description": "The IRI of the comment this one answers.",
+          "format": "uri",
+          "type": "string"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
           "format": "uri",
           "type": "string"
         },
@@ -1798,6 +1873,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -1850,6 +1930,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -2196,6 +2281,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",

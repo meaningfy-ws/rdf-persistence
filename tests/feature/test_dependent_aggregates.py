@@ -29,7 +29,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Remove
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import dependence_links
+from rdf_persistence.schema.services.schema_families import dependence_links
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.events_follow import reshape_grants
 from tests.fixtures.library.domain.generated.audits import Audit, AuditResult

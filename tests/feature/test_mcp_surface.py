@@ -7,7 +7,7 @@ run here (stage 2).
 """
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 import httpx
@@ -15,22 +15,30 @@ import pytest
 from mcp.types import CallToolResult
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregatePage,
     AggregateRead,
 )
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
 from tests.scene import Scene, ban_reading
 from tests.toy_mcp import (
+    MCP_AGENT,
+    MCP_SETTINGS,
+    READ_ONLY,
+    WRITES,
     add_book,
     assignable_review,
+    call_tool,
     list_aggregates,
     mcp_http,
     mcp_scene,
     read_aggregate,
 )
-from tests.toy_service import MCP_RESOURCE, principal_of
+from tests.toy_service import DUNE_BODY, MCP_RESOURCE, principal_of
 
 PROTECTED = "The MCP surface is a protected resource that acts through an agent"
+SWITCHED = "Read-only unless the service allows more"
 CHECKED = "Every MCP call is checked as REST checks it"
 REFUSED = "A refused MCP call carries REST's problem"
 SPEC_SCENARIOS = {
@@ -58,7 +66,16 @@ SPEC_SCENARIOS = {
     "a tenant the user cannot see": pytest.mark.spec(
         "rp-mcp-surface", CHECKED, "a tenant the user cannot see"
     ),
+    "an assistant replaces a book for its editor": pytest.mark.spec("rp-mcp-surface", SWITCHED),
+    "allowed to the user, not to the agent": pytest.mark.spec(
+        "rp-mcp-surface", CHECKED, "allowed to the user, not to the agent"
+    ),
+    "a stale version": pytest.mark.spec("rp-mcp-surface", SWITCHED, "a stale version"),
+    "a body that breaks the shapes": pytest.mark.spec(
+        "rp-mcp-surface", REFUSED, "a body that breaks the shapes"
+    ),
 }
+NEW_LABEL = "Dune Messiah"
 IN_REVIEW = "review:in_review"  # the workflow's compact state, as REST takes it (DD-6)
 
 scenarios("mcp_surface.feature")
@@ -78,17 +95,22 @@ class World:
         self.http_answer: httpx.Response | None = None
         self.result: CallToolResult | None = None
         self.queries_sent = 0
+        self.start(READ_ONLY, MCP_SETTINGS)
+
+    def start(self, ceilings: Mapping[str, Sequence[Action]], settings: McpSettings) -> None:
+        """Serve a fresh library under the agent ``ceilings`` and the endpoint's ``settings``, with the book "b1"."""
+        self.books = {}
         self._ready = asyncio.Event()
         self._stop = asyncio.Event()
-        self._served = self.loop.create_task(self._serve())
+        self._served = self.loop.create_task(self._serve(ceilings, settings))
         waiting = self.loop.create_task(self._ready.wait())
         self.run(asyncio.wait({self._served, waiting}, return_when=asyncio.FIRST_COMPLETED))
         if self._served.done():
             self._served.result()  # the start-up failed: say why
 
-    async def _serve(self) -> None:
+    async def _serve(self, ceilings: Mapping[str, Sequence[Action]], settings: McpSettings) -> None:
         """Hold the service's lifespan in one task: the SDK's session manager must be left by the task that entered it."""
-        async with mcp_scene(workflows=self.workflows) as scene:
+        async with mcp_scene(ceilings, self.workflows, settings) as scene:
             self.scene: Scene = scene
             self.books["b1"] = scene.book_iri
             self._ready.set()
@@ -97,9 +119,12 @@ class World:
     def run(self, coroutine):
         return self.loop.run_until_complete(coroutine)
 
-    def close(self) -> None:
+    def stop(self) -> None:
         self._stop.set()
         self.run(self._served)
+
+    def close(self) -> None:
+        self.stop()
         self.loop.close()
 
     def problem(self) -> dict:
@@ -147,7 +172,63 @@ def _pending_book(world: World, name: str, who: str, state: str) -> None:
     )
 
 
+@given(parsers.re(rf"writes are switched on and the agent ceiling is {NAME.format('ceiling')}$"))
+def _writes_on(world: World, ceiling: str) -> None:
+    """Serve the library afresh with the write group on and the agent allowed ``ceiling``."""
+    world.stop()
+    world.start({MCP_AGENT: [Action(a) for a in ceiling.split(", ")]}, WRITES)
+
+
 # --- when ----------------------------------------------------------------------------------------
+
+
+async def _version_of_book(world: World) -> str:
+    read = await call_tool(
+        world.scene,
+        "read_aggregate",
+        {"tenant": world.scene.tenant_iri.rsplit("/", 1)[-1], "iri": world.scene.book_iri},
+    )
+    return AggregateRead.model_validate(read.structured_content).version
+
+
+def _replace(world: World, name: str, version: str) -> None:
+    assert name == "b1", "the scene holds one book"
+    arguments = {
+        "tenant": world.scene.tenant_iri.rsplit("/", 1)[-1],
+        "iri": world.scene.book_iri,
+        "version": version,
+        "document": {**DUNE_BODY, "label": NEW_LABEL},
+    }
+    world.result = world.run(call_tool(world.scene, "replace_aggregate", arguments))
+
+
+@when(
+    parsers.re(
+        rf"the assistant replaces the book {NAME.format('name')} for Ada naming the version it read$"
+    )
+)
+def _replaces(world: World, name: str) -> None:
+    _replace(world, name, world.run(_version_of_book(world)))
+
+
+@when(
+    parsers.re(
+        rf"the assistant replaces the book {NAME.format('name')} for Ada naming a stale version$"
+    )
+)
+def _replaces_stale(world: World, name: str) -> None:
+    _replace(world, name, "stale")
+
+
+@when("the assistant creates a book without its title for Ada")
+def _creates_untitled(world: World) -> None:
+    document = {k: v for k, v in DUNE_BODY.items() if k != "label"}
+    arguments = {
+        "tenant": world.scene.tenant_iri.rsplit("/", 1)[-1],
+        "class_name": "Book",
+        "document": document,
+    }
+    world.result = world.run(call_tool(world.scene, "create_aggregate", arguments))
 
 
 @when("a client calls the MCP endpoint without a token")
@@ -242,6 +323,27 @@ def _allowed(world: World, actions: str) -> None:
     assert list(read.allowed_actions or []) == actions.split(", "), (
         "the user's rights cut by the agent's ceiling"
     )
+
+
+@then(parsers.re(rf"the book's label is {NAME.format('label')}$"))
+def _label_is(world: World, label: str) -> None:
+    assert world.result is not None, "the assistant made a call"
+    assert not world.result.is_error, world.result
+    read = AggregateRead.model_validate(world.result.structured_content)
+    assert read.document["label"] == label, "the replace answers the stored document"
+
+
+@then("the book keeps its label")
+def _label_kept(world: World) -> None:
+    read = world.run(
+        call_tool(
+            world.scene,
+            "read_aggregate",
+            {"tenant": world.scene.tenant_iri.rsplit("/", 1)[-1], "iri": world.scene.book_iri},
+        )
+    )
+    document = AggregateRead.model_validate(read.structured_content).document
+    assert document["label"] == DUNE_BODY["label"], "nothing was written"
 
 
 @then(parsers.re(rf"the page holds {NAME.format('names')}$"))

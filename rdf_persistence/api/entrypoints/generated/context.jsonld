@@ -331,6 +331,27 @@
          "@container": "@set",
          "@id": "field"
       },
+      "aggregate": {
+         "@type": "@id",
+         "@id": "aggregate"
+      },
+      "change": {
+         "@id": "change",
+         "@type": "@vocab",
+         "@context": {
+            "upload": "https://meaningfy.ws/ns/rdf-persistence#FileChangeUpload",
+            "replace": "https://meaningfy.ws/ns/rdf-persistence#FileChangeReplace",
+            "document": "https://meaningfy.ws/ns/rdf-persistence#FileChangeDocument"
+         }
+      },
+      "principal": {
+         "@type": "@id",
+         "@id": "principal"
+      },
+      "tenant": {
+         "@type": "@id",
+         "@id": "tenant"
+      },
       "absent": {
          "@id": "filterAbsent"
       },
@@ -524,10 +545,6 @@
          "@container": "@set",
          "@id": "lookupType"
       },
-      "tenant": {
-         "@type": "@id",
-         "@id": "tenant"
-      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -711,10 +728,6 @@
       "prefix_text": {
          "@id": "oa:prefix"
       },
-      "principal": {
-         "@type": "@id",
-         "@id": "principal"
-      },
       "principals": {
          "@type": "@id",
          "@container": "@set",
@@ -841,6 +854,10 @@
       "search_words": {
          "@container": "@set",
          "@id": "searchWord"
+      },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "serviceAgent"
       },
       "skipped_blobs": {
          "@container": "@set",
@@ -1074,6 +1091,17 @@
       },
       "Described": {
          "@id": "Described"
+      },
+      "FileCommit": {
+         "@id": "FileCommit",
+         "@context": {
+            "tenant": {
+               "@id": "tenant"
+            },
+            "principal": {
+               "@id": "principal"
+            }
+         }
       },
       "Filter": {
          "@id": "Filter"

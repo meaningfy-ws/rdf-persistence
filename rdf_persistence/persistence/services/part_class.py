@@ -12,7 +12,7 @@ from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
-from rdf_persistence.schema.services.schema_structure import concrete_members
+from rdf_persistence.schema.services.schema_families import concrete_members
 from rdf_persistence.schema.services.specificity import most_specific
 
 

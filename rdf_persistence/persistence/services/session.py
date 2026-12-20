@@ -132,6 +132,11 @@ class Session:
         return self._scope.catalogue
 
     @property
+    def database(self) -> str:
+        """The name of the tenant database this session works on, which also names the tenant's file bucket."""
+        return self._scope.database
+
+    @property
     def principal(self) -> Principal:
         """The principal this session writes for."""
         return self._scope.principal

@@ -60,9 +60,10 @@ def install_mcp(app: FastAPI, kit: ServiceKit, *, verifier: TokenVerifier) -> No
 
     from rdf_persistence.api.entrypoints.mcp_calls import CALLS
     from rdf_persistence.api.entrypoints.mcp_catalogue import build_catalogue
+    from rdf_persistence.api.entrypoints.mcp_writes import WRITE_CALLS
 
     settings = kit.toolkit.mcp
-    server = _server_of(kit, build_catalogue(kit, settings, CALLS))
+    server = _server_of(kit, build_catalogue(kit, settings, {**CALLS, **WRITE_CALLS}))
     edge = McpEdge(
         _sdk_app(kit, server),
         verifier=verifier,

@@ -21,8 +21,9 @@ import pytest
 from rdflib import Literal, Namespace, URIRef
 
 from rdf_persistence import Action, generated_models
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Anchor,
     Comment,

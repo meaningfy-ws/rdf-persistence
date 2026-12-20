@@ -129,6 +129,7 @@ SESSION_FACE = {
     "assignees": ("async method", (SELF, ("root", P, REQ))),
     "catalogue": ("property", ()),
     "completed": ("async method", (SELF, ("iri", P, REQ), ("body", P, REQ), ("stored", K, "None"))),
+    "database": ("property", ()),  # file-routes-per-class D-9: also names the tenant's file bucket
     "dependence": ("property", ()),
     "find": ("async method", (SELF, ("cls", P, REQ), ("equals", VK, REQ))),
     "find_graphs": (
@@ -274,9 +275,9 @@ def test_the_face_is_the_recorded_literal(subject, expected):
 @pytest.mark.spec(
     "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
 )
-def test_session_records_38_public_members():
-    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core) and ``completed`` (fine-grained-access D-5), ``__init__`` apart."""
-    assert len([n for n in SESSION_FACE if n != "__init__"]) == 38, "the literal lost a member"
+def test_session_records_39_public_members():
+    """Accept: 34 ``Session`` members of B4 plus ``guard`` and ``assignees`` (enforcement-in-the-core), ``completed`` (fine-grained-access D-5) and ``database`` (file-routes-per-class D-9), ``__init__`` apart."""
+    assert len([n for n in SESSION_FACE if n != "__init__"]) == 39, "the literal lost a member"
 
 
 def _planted(change: str):

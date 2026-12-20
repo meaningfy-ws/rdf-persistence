@@ -12,11 +12,8 @@ from pathlib import Path
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-    is_toolkit_schema,
-    own_schemas,
-)
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_slots import is_toolkit_schema, own_schemas
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,

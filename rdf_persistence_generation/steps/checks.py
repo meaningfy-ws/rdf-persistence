@@ -6,7 +6,8 @@ from pathlib import Path
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import is_toolkit_schema, root_classes
+from rdf_persistence.schema.services.schema_roots import root_classes
+from rdf_persistence.schema.services.schema_slots import is_toolkit_schema
 from rdf_persistence_generation.checks.boundary.check import (
     boundary_problems as checked_boundary_problems,
 )

@@ -11,13 +11,9 @@ from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
     UniqueScope,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-    holds_owned_part,
-    is_bookkeeping,
-    is_lang_range,
-    is_scoped,
-)
+from rdf_persistence.schema.services.schema_annotations import annotation_text, is_bookkeeping
+from rdf_persistence.schema.services.schema_roots import is_scoped
+from rdf_persistence.schema.services.schema_slots import holds_owned_part, is_lang_range
 from rdf_persistence_generation.checks.hard.annotations import ALLOWED_ANNOTATIONS
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,

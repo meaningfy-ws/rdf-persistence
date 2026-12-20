@@ -4,7 +4,7 @@ import pytest
 from rdflib import Literal, URIRef
 
 from rdf_persistence import Action, Principal, TenantState
-from rdf_persistence.access.services.access import load_caller_access
+from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS

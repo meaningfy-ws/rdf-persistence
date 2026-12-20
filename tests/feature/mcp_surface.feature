@@ -62,3 +62,28 @@ Feature: An assistant reads a book for its user
   Scenario: a tenant the user cannot see
     When the assistant lists the books in review for Omar
     Then the tool error is "not-found" with status 404
+
+  # Stage 3: the write group. Ada is the book's editor (she modifies it).
+  Scenario: an assistant replaces a book for its editor
+    Given writes are switched on and the agent ceiling is "read, modify"
+    When the assistant replaces the book "b1" for Ada naming the version it read
+    Then the book is read
+    And the book's label is "Dune Messiah"
+
+  Scenario: allowed to the user, not to the agent
+    Given writes are switched on and the agent ceiling is "read"
+    When the assistant replaces the book "b1" for Ada naming the version it read
+    Then the tool error is "forbidden" with status 403
+    And the book keeps its label
+
+  Scenario: a stale version
+    Given writes are switched on and the agent ceiling is "read, modify"
+    When the assistant replaces the book "b1" for Ada naming a stale version
+    Then the tool error is "conflict" with status 409
+    And the book keeps its label
+
+  Scenario: a body that breaks the shapes
+    Given writes are switched on and the agent ceiling is "read, modify"
+    When the assistant creates a book without its title for Ada
+    Then the tool error is "invalid-body" with status 422
+    And the error names "prefLabel"

@@ -45,6 +45,8 @@ from rdf_persistence import (
     DatabaseKind,
     DependenceLink,
     Described,
+    FileChange,
+    FileCommit,
     Generation,
     Grant,
     GrantSet,

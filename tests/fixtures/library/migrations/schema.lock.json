@@ -1494,6 +1494,13 @@
           "required": false,
           "multivalued": true,
           "inlined": true
+        },
+        {
+          "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#serviceAgent",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": false,
+          "multivalued": false,
+          "inlined": false
         }
       ]
     },

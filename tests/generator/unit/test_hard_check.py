@@ -8,7 +8,7 @@ import pytest
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.application import ROWS
@@ -1016,6 +1016,27 @@ def test_the_value_of_rp_max_file_bytes_is_a_positive_integer(
     named = [p for p in problems if "rp_max_file_bytes" in p]
     if not refused:
         assert named == [], f"{value!r} is a positive integer: {named}"
+        return
+    assert len(named) == 1, f"one problem for {value!r}: {problems}"
+    assert f"[{HardRule.ANNOTATION.value}] Scan:" in named[0], f"the rule and the class: {named}"
+    assert f"{value!r}" in named[0], f"the value is named: {named}"
+
+
+@pytest.mark.spec(
+    "rp-metamodel",
+    "The metamodel declares the file-class tags",
+    "the tags are declared",
+)
+@pytest.mark.parametrize("tag", ["rp_media_type_from_extension", "rp_load_as_graph"])
+@pytest.mark.parametrize(("value", "refused"), [("true", False), ("yes", True)], ids=["ok", "yes"])
+def test_the_value_of_a_file_tag_is_true_or_false(
+    break_toy: Breaker, tag: str, value: str, refused: bool
+) -> None:
+    """TC-2.1a, TC-2.1b (file-routes-per-class D-1): a boolean file tag takes ``true`` or ``false``."""
+    problems = _planted(break_toy, "scans.yaml", SCAN_PATH, SCAN_PATH + f"      {tag}: '{value}'\n")
+    named = [p for p in problems if tag in p]  # quoted: a bare yes is a YAML boolean
+    if not refused:
+        assert named == [], f"{value!r} is a boolean: {named}"
         return
     assert len(named) == 1, f"one problem for {value!r}: {problems}"
     assert f"[{HardRule.ANNOTATION.value}] Scan:" in named[0], f"the rule and the class: {named}"

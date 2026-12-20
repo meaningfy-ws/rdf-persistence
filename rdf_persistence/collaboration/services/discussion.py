@@ -54,7 +54,7 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import is_toolkit_written
+from rdf_persistence.schema.services.schema_roots import is_toolkit_written
 
 COMMENT = "Comment"
 

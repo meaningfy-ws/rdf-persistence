@@ -18,12 +18,8 @@ from rdflib.term import Node
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.part_class import PartClasses
 from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
-from rdf_persistence.schema.services.schema_structure import (
-    holds_iri,
-    holds_lang_string,
-    is_bookkeeping,
-    slot_field,
-)
+from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, slot_field
+from rdf_persistence.schema.services.schema_slots import holds_iri, holds_lang_string
 
 
 @dataclass(frozen=True, slots=True)

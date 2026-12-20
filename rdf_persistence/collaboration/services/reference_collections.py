@@ -45,11 +45,8 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import (
-    family,
-    is_service_written,
-    stored_file_class,
-)
+from rdf_persistence.schema.services.schema_families import family
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 from rdf_persistence.schema.services.specificity import most_specific
 
 COLLECTION_MIXIN = "ReferenceCollection"

@@ -43,6 +43,7 @@ from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
 from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
 from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.entrypoints.kit_writes import KitWrites
+from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
@@ -57,7 +58,7 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, draw_id
+from rdf_persistence.iris.services.iri_policy import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
@@ -110,10 +111,11 @@ class ServiceKit:
         event_bus: EventBus | None = None,
         toolkit: ToolkitSettings | None = None,
         refusal_problems: Iterable[type[BaseModel]] = (),
+        declined_moves: Iterable[str] = (),
     ) -> None:
-        """Build the kit; ``migrations``, ``prefix``, ``id_source``, the validators, ``workflows``, ``stores``, ``event_bus``, ``toolkit`` and ``refusal_problems`` are ``install_service``'s arguments of those names.
+        """Build the kit; ``migrations``, ``prefix``, ``id_source``, the validators, ``workflows``, ``stores``, ``event_bus``, ``toolkit``, ``refusal_problems`` and ``declined_moves`` are ``install_service``'s arguments of those names.
 
-        ``refusal_problems`` are kept as the tuple ``kit.refusal_problems``.
+        ``refusal_problems`` are kept as the tuple ``kit.refusal_problems``, ``declined_moves`` as the frozenset ``kit.declined_moves``.
 
         ``workflows`` is the paths of the workflow files, which the kit loads and checks against its
         own schema and rules; or a ``Workflows`` the consumer built earlier (to ask it
@@ -183,6 +185,7 @@ class ServiceKit:
             on_commit=self._events.publish,
         )
         self.refusal_problems = parts.refusal_problems
+        self.declined_moves = frozenset(declined_moves)
         self.view = parts.view
         self.toolkit = parts.toolkit
         # None at first, assignable: a handler's dependencies are parts of this kit, so the bus is built after it (message-bus PD-17)
@@ -192,6 +195,7 @@ class ServiceKit:
         self.store = parts.store
         self.files = parts.files
         self.file_classes = parts.file_classes
+        self.file_hooks = FileHooks(parts.view)  # install_service sets the consumer's
         self.identity = parts.identity
         self.verifier = parts.verifier
         self.iris = parts.iris
