@@ -1004,13 +1004,7 @@ limited_body(request: Request, limit: int) -> bytes
 ----
 
 ....
-The body of the request, if it is at most ``limit`` bytes.
-
-A ``Content-Length`` over the limit is refused before a byte is read, and a body without one
-(chunked) is refused as soon as it has outgrown the limit.
-
-Raises:
-    PayloadTooLarge: The body is larger than ``limit``.
+The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
 ....
 
 [#api-matched_version]
@@ -1199,15 +1193,15 @@ sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, o
 # Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``.
 dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
 # Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
-restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
+restore_tenant(src: BinaryIO, creator: str, *, store: str | None = None) -> TenantSummary
 # Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.
-upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes, *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
+upload(tenant: str, principal: str, cls: ClassDefinition, rp_path: str, content_type: str, body: bytes | AsyncIterable[bytes], *, represented_as: str = 'application/json', replacing: str | None = None, if_version: str | None = None, guard: ScopeGuard | None) -> tuple[str, tuple[Graph, URIRef, str]]
 # Change the JSON document of a file aggregate, keeping its bytes; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.change_document``.
 change_document(tenant: str, principal: str, cls: ClassDefinition, iri: str, document: bytes, if_version: str, *, represented_as: str = 'application/json', guard: ScopeGuard | None) -> tuple[Graph, URIRef, str]
-# The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
-content(tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None) -> tuple[bytes, str, str | None, str]
+# Write a stored file's bytes to ``sink``; answer its media type, file name and version; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``.
+content(tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None) -> tuple[str, str | None, str]
 # The lookup service over the kit's current rules (a test may swap them).
 lookups  (property)
 # The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
@@ -2912,6 +2906,10 @@ list_buckets(prefix: str) -> list[str]
 put(bucket: str, key: str, data: bytes) -> None
 # The exact bytes stored under ``key``.
 get(bucket: str, key: str) -> bytes
+# Store what ``source`` yields from its current position under ``key``, without holding it all.
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+# Write the blob under ``key`` into ``sink``, without holding it all; raises as ``get`` does.
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 # Delete the blob; deleting a blob that is not there succeeds.
 delete(bucket: str, key: str) -> None
 # Every blob in the bucket, in key order, with its last-modified time (all pages).
@@ -2960,6 +2958,8 @@ list_buckets(prefix: str) -> list[str]
 list_blobs(bucket: str) -> list[BlobEntry]
 put(bucket: str, key: str, data: bytes) -> None
 get(bucket: str, key: str) -> bytes
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 delete(bucket: str, key: str) -> None
 ----
 
@@ -4441,6 +4441,8 @@ list_buckets(prefix: str) -> list[str]
 put(bucket: str, key: str, data: bytes) -> None
 list_blobs(bucket: str) -> list[BlobEntry]
 get(bucket: str, key: str) -> bytes
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 delete(bucket: str, key: str) -> None
 # Raise ``error`` on ``times`` calls of ``operation``, the first one ``after`` calls from now.
 on(operation: str, error: PersistenceError, times: int = 1, after: int = 0) -> None

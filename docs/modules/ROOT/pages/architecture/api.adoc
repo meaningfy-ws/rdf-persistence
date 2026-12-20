@@ -1,7 +1,7 @@
 = A lightweight API over a triple store
 :description: How the toolkit serves CRUD and access control over a triple store from the schema alone: one generic router, the contract a client meets, one request traced through the code, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 An application on this toolkit controls three things: its *model* (LinkML), how the model is
 *served* (an HTTP API), and *who may do what* (access control). Everything else is generic: one
@@ -125,8 +125,9 @@ modules: `tenant_routes.py`, `prefix_routes.py`, `sse.py`, `catalogue_routes.py`
 served class, `aggregate_routes.py`, with the comments of an aggregate in `thread_routes.py` and
 its assignees in `assignee_routes.py`, the file routes of a class with `StoredFile` in
 `file_routes.py` (its operation documents in `file_openapi.py`) and the dump and restore of a tenant
-in `tenant_dump_routes.py`. The file upload is `api/services/file_upload.py`, its multipart parser
-`api/services/multipart_upload.py`, and the kit's in-process write of several aggregates is
+in `tenant_dump_routes.py`. The file upload is `api/services/file_upload.py`, its streaming multipart parser
+`api/services/multipart_stream.py` (the file-name and service-slot checks it shares are in
+`api/services/multipart_upload.py`), and the kit's in-process write of several aggregates is
 `api/entrypoints/kit_writes.py`. A route module that pages a list takes its paging from
 `api/services/paging.py`. The comment, assignee, file and dump routes, and how a consumer declines
 them with `declined_routes`, are in xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes].

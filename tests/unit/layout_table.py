@@ -312,6 +312,7 @@ LAYOUT: tuple[Move, ...] = (
             "file_write",  # file-routes-per-class D-13
             "file_hooks",  # file-routes-per-class D-6
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
+            "multipart_stream",  # file-routes-per-class D-10
         ),
     ),
     *_rows(

@@ -3,9 +3,10 @@
 ``ServiceKit`` keeps the public name as a delegate. The part reads the kit's public attributes at each call.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -61,14 +62,30 @@ class KitWrites:
                 raise InvalidBody(
                     f"{write.planned_rp_path} is not written through the generic routes"
                 )
-        caller = kit.caller_of(checked)
-        access = checked.caller_access
-        async with kit.collaboration(checked) as c:
-            return await kit.aggregates.write_all(
-                access.tenant,
-                Principal(id=caller.principal),
-                list(writes),
-                at=lambda _: None,
-                guard=kit.guard(caller, access),
-                readable=c.readable_referrers,
-            )
+        return await write_planned(
+            kit, checked, kit.caller_of(checked), list(writes), at=lambda _: None
+        )
+
+
+async def write_planned(
+    kit: "ServiceKit",
+    authorised: Authorised,
+    caller: VerifiedCaller,
+    planned: list[PlannedWrite],
+    *,
+    at: Callable[[int | None], None],
+) -> list[PlannedWrite]:
+    """The one place a batch is written: the caller's session, guard and referrer reads, then ``write_all`` (D-12).
+
+    The transaction route and ``KitWrites.write_all`` both end here; ``at`` names the operation being written.
+    """
+    access = authorised.caller_access
+    async with kit.collaboration(authorised) as c:
+        return await kit.aggregates.write_all(
+            access.tenant,
+            Principal(id=caller.principal),
+            planned,
+            at=at,
+            guard=kit.guard(caller, access),
+            readable=c.readable_referrers,
+        )

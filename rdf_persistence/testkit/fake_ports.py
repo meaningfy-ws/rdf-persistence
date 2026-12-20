@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
+from typing import BinaryIO
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.core.domain.exceptions import Conflict, NotFound, TenantGone
@@ -15,7 +16,17 @@ class FakeFileStore(Instrumented):
     """A ``FileStore`` in memory, with the same failure injection as ``FakeStore``."""
 
     OPERATIONS = frozenset(
-        {"create_bucket", "delete_bucket", "list_buckets", "put", "get", "delete", "list_blobs"}
+        {
+            "create_bucket",
+            "delete_bucket",
+            "list_buckets",
+            "put",
+            "get",
+            "write_from",
+            "read_into",
+            "delete",
+            "list_blobs",
+        }
     )
 
     def __init__(self, clock: Clock = utc_now) -> None:
@@ -64,6 +75,19 @@ class FakeFileStore(Instrumented):
         if key not in blobs:
             raise NotFound(f"no blob {key} in {bucket}")
         return blobs[key]
+
+    async def write_from(self, bucket: str, key: str, source: BinaryIO) -> None:
+        self._enter("write_from", f"{bucket}/{key}")
+        checked_blob_key(key)
+        self._bucket(bucket)[key] = source.read()
+        self._modified[bucket, key] = self._clock()
+
+    async def read_into(self, bucket: str, key: str, sink: BinaryIO) -> None:
+        self._enter("read_into", f"{bucket}/{key}")
+        blobs = self._bucket(bucket)
+        if key not in blobs:
+            raise NotFound(f"no blob {key} in {bucket}")
+        sink.write(blobs[key])
 
     async def delete(self, bucket: str, key: str) -> None:
         self._enter("delete", f"{bucket}/{key}")

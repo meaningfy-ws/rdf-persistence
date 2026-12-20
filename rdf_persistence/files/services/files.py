@@ -4,7 +4,7 @@ Every method is async. A bucket is one tenant's file space, named as in ``servic
 kept byte for byte under a key the caller makes up (a random one, per the file-store spec).
 """
 
-from typing import Protocol
+from typing import BinaryIO, Protocol
 
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry
 
@@ -40,6 +40,17 @@ class FileStore(Protocol):
             TenantGone: The bucket does not exist.
             NotFound: The bucket holds no blob under ``key``.
         """
+        ...
+
+    async def write_from(self, bucket: str, key: str, source: BinaryIO) -> None:
+        """Store what ``source`` yields from its current position under ``key``, without holding it all.
+
+        Raises as ``put`` does.
+        """
+        ...
+
+    async def read_into(self, bucket: str, key: str, sink: BinaryIO) -> None:
+        """Write the blob under ``key`` into ``sink``, without holding it all; raises as ``get`` does."""
         ...
 
     async def delete(self, bucket: str, key: str) -> None:

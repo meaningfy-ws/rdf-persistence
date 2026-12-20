@@ -55,10 +55,13 @@ async def remove_with_files(
         await session.remove(iri, if_version, served=served, readable=readable)
         orphans = keys - await session.named_file_keys(keys)
     for key in sorted(orphans):
-        await _delete_blob(files, access.database_name, tenant, key)
+        await delete_blob(files, access.database_name, tenant, key, log)
 
 
-async def _delete_blob(files: FileStore, bucket: str, tenant: str, key: str) -> None:
+async def delete_blob(
+    files: FileStore, bucket: str, tenant: str, key: str, log: logging.Logger
+) -> None:
+    """Delete a blob, best effort: a failure is logged to ``log`` and the live-tenant sweep removes it later."""
     try:
         await files.delete(bucket, key)
     except (PersistenceError, ValueError):

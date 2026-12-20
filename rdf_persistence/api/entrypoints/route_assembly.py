@@ -23,7 +23,12 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import NOTHING
 from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
-from rdf_persistence.api.entrypoints.route_checks import checked_file_classes, route_keys
+from rdf_persistence.api.entrypoints.route_checks import (
+    FILES,
+    TENANT_DUMP,
+    checked_file_classes,
+    route_keys,
+)
 from rdf_persistence.api.entrypoints.route_doc_constants import PUBLIC_FILES
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
@@ -48,10 +53,8 @@ SHAPES_ROUTE = "shapes"
 WORKFLOWS_ROUTE = "workflows"
 
 COMMENTS = "comments"
-FAMILIES = frozenset({COMMENTS, "assignees", "files", "tenant-dump"})
+FAMILIES = frozenset({COMMENTS, "assignees", FILES, TENANT_DUMP})
 """The families of toolkit routes a consumer may decline with ``declined_routes`` (D-11)."""
-
-TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
 
 
 def checked_families(declined_routes: Iterable[str]) -> frozenset[str]:

@@ -1890,6 +1890,9 @@ tests/integration/files/test_s3.py::test_a_multi_megabyte_blob_comes_back_with_t
 tests/integration/files/test_s3.py::test_a_put_after_the_bucket_is_deleted_is_tenant_gone_and_creates_no_bucket,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",a put after the tenant is gone,high,marker
 tests/integration/files/test_s3.py::test_an_unreachable_object_store_is_store_unavailable,capability,rp-file-store,,,medium,marker
 tests/integration/files/test_s3.py::test_garage_conforms,requirement,rp-file-store,"Files are kept byte for byte, per tenant, over S3",,high,marker
+tests/integration/files/test_s3_stream.py::test_a_streamed_write_after_the_bucket_is_deleted_is_tenant_gone_and_creates_none,scenario,rp-file-store,The file store streams a blob,a streamed put after the tenant is gone,high,marker
+tests/integration/files/test_s3_stream.py::test_a_twenty_mebibyte_spool_comes_back_with_the_same_digest,scenario,rp-file-store,The file store streams a blob,a streamed round trip,high,marker
+tests/integration/files/test_s3_stream.py::test_reading_a_missing_key_into_a_sink_is_not_found,requirement,rp-file-store,The file store streams a blob,,medium,marker
 tests/integration/identity/test_zitadel.py::test_a_disabled_service_account_is_refused_a_token_until_it_is_enabled,scenario,rp-identity,Accounts are administered through the identity port,disable an account,high,marker
 tests/integration/identity/test_zitadel.py::test_a_global_role_shows_in_a_fresh_token_until_it_is_removed,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/integration/identity/test_zitadel.py::test_a_live_token_is_verified_to_the_principal_of_its_account,scenario,rp-identity,Every request carries a valid token,a service account,high,marker
@@ -2403,11 +2406,12 @@ tests/unit/access/test_zitadel.py::test_the_page_size_is_the_directory_settings_
 tests/unit/access/test_zitadel.py::test_the_service_token_is_not_in_the_error,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_after_commit.py::test_each_callback_gets_its_own_copy_of_the_commit,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5a_an_upload_a_bytes_replace_and_a_document_change_call_once_each,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5b_a_refused_upload_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
 tests/unit/api/test_after_commit.py::test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs,scenario,rp-file-store,A callback runs after a file commit,a failing callback does not change the answer,high,marker
-tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
-tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,requirement,rp-file-store,A callback runs after a file commit,,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,requirement,rp-file-store,A callback runs after a file commit,,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a class name that is not a root,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_answers_a_409_and_keeps_the_book,scenario,rp-service-api,A consumer refuses the delete of a root,a refused delete,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer refuses the delete of a root,a bad key,high,marker
@@ -2815,6 +2819,8 @@ tests/unit/api/test_file_routes.py::test_tc_1_3f_a_chunked_body_is_refused_once_
 tests/unit/api/test_file_routes.py::test_tc_1_3g_a_class_without_a_tag_takes_a_one_mib_file,scenario,rp-file-store,A file class sets its own byte limit,no annotation keeps today's limit,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3h_a_file_part_over_the_class_limit_is_refused_with_the_body_inside_its_bound,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/api/test_file_routes.py::test_tc_1_3i_a_file_part_over_the_setting_is_refused_though_the_class_limit_is_higher,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
+tests/unit/api/test_file_routes.py::test_tc_3_3a_twenty_mebibytes_come_back_as_sent_with_the_headers,scenario,rp-file-store,The content of a file is streamed,a large file read back,high,marker
+tests/unit/api/test_file_routes.py::test_tc_3_3b_a_missing_blob_is_a_problem_before_any_body_byte,scenario,rp-file-store,The content of a file is streamed,a missing blob,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2a_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2b_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_tc_5_2c_a_file_one_byte_over_the_limit_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
@@ -2837,10 +2843,13 @@ tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requ
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
+tests/unit/api/test_file_upload.py::test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob,scenario,rp-file-store,A cancelled upload leaves no blob,the client goes away during the write,high,marker
+tests/unit/api/test_file_upload.py::test_tc_3_4f_an_upload_cancelled_after_its_commit_keeps_its_blob,scenario,rp-file-store,A cancelled upload leaves no blob,the client goes away after the commit,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_validators.py::test_a_sync_validator_runs_in_a_worker_thread_and_an_async_one_on_the_loop,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3a_a_validator_refusing_with_invalid_body_answers_422_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3b_a_validator_that_raises_answers_500_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3b_the_runtime_error_names_the_validator_and_chains_the_cause,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
@@ -2848,6 +2857,7 @@ tests/unit/api/test_file_validators.py::test_tc_2_3c_a_validator_returning_a_val
 tests/unit/api/test_file_validators.py::test_tc_2_3d_the_rules_of_the_chain_run_most_general_first_on_the_stored_values,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3e_a_key_that_is_no_file_class_or_a_rule_that_is_no_callable_stops_the_install,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
 tests/unit/api/test_file_validators.py::test_tc_2_3f_a_bytes_replace_runs_the_validators_and_a_document_change_runs_none,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_the_format_check_of_a_graph_class_comes_before_its_validators,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
@@ -2926,7 +2936,7 @@ tests/unit/api/test_kit_aggregates_with.py::test_a_book_a_prohibition_hides_is_l
 tests/unit/api/test_kit_aggregates_with.py::test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book,scenario,rp-catalogue,Aggregates are read by slot value,an outsider is refused,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class,scenario,rp-catalogue,Aggregates are read by slot value,an unknown slot,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
-tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
+tests/unit/api/test_kit_aggregates_with.py::test_aclosing_the_face_closes_the_session_before_the_with_exits,scenario,rp-catalogue,Aggregates are read by slot value,a read stopped early,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_stopping_early_closes_the_session_before_aclose_returns,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order,scenario,rp-catalogue,Aggregates are read by slot value,the books of an author,high,marker
 tests/unit/api/test_kit_aggregates_with.py::test_two_aggregates_sharing_a_subject_each_keep_it,requirement,rp-catalogue,Aggregates are read by slot value,,high,marker
@@ -3010,6 +3020,7 @@ tests/unit/api/test_kit_write_all.py::test_a_caller_whose_rights_do_not_cover_th
 tests/unit/api/test_kit_write_all.py::test_a_write_all_on_a_service_written_class_is_refused_and_nothing_changes,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_a_write_transformer_runs_on_a_write_all_as_on_a_post,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/api/test_kit_write_all.py::test_an_aggregate_validator_refusing_one_write_stores_none,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/api/test_kit_write_all.py::test_tc_3_6a_a_replace_of_an_aggregate_with_no_graph_is_not_found_and_nothing_changes,scenario,rp-service-api,The kit's in-process write is the transaction route's write,a replace of an aggregate the caller cannot see,high,marker
 tests/unit/api/test_library_app.py::test_a_body_over_the_limit_is_a_413_and_stores_nothing,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_failing_cleanup_does_not_hide_the_error_that_caused_it,capability,rp-file-store,,,medium,marker
 tests/unit/api/test_library_app.py::test_a_name_that_is_not_a_scan_id_is_a_404_before_the_store_is_asked,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
@@ -3244,6 +3255,7 @@ tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_a_wrong_label
 tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_no_label_is_refused,requirement,rp-tenancy,A tenant has one label,,high,marker
 tests/unit/api/test_one_label_adversarial.py::test_a_root_put_with_two_labels_is_refused,requirement,rp-tenancy,A tenant has one label,,high,marker
 tests/unit/api/test_one_label_adversarial.py::test_an_invalid_label_is_422_and_the_root_keeps_its_label,requirement,rp-tenancy,A tenant has one label,,high,marker
+tests/unit/api/test_one_write_call.py::test_tc_3_6b_aggregates_write_all_is_called_in_kit_writes_alone,none,,,,none,tooling; marker
 tests/unit/api/test_open_event_stream.py::test_a_caller_with_no_right_on_the_tenant_gets_404_without_waiting,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,a refusal,high,marker
 tests/unit/api/test_open_event_stream.py::test_a_reader_follows_the_stream,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,a reader follows the stream,high,marker
 tests/unit/api/test_open_event_stream.py::test_a_silent_stream_raises_a_timeout_naming_the_url,scenario,rp-testkit,The testkit opens a tenant's event stream in-process,nothing arrives,high,marker
@@ -3758,6 +3770,7 @@ tests/unit/api/test_settings_model.py::test_the_table_names_every_slot_of_every_
 tests/unit/api/test_settings_model_adversarial.py::test_a_group_built_alone_has_the_defaults_of_the_group_inside_the_toolkit,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_settings_model_adversarial.py::test_every_default_is_the_value_the_replaced_code_used,scenario,rp-settings,Deployment values are generated settings with today's defaults,the defaults,high,marker
 tests/unit/api/test_settings_model_adversarial.py::test_two_default_toolkits_share_no_group_and_no_list,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
+tests/unit/api/test_shared_helpers.py::test_tc_3_5b_the_text_of_a_helper_is_in_its_module_only,none,,,,none,tooling; marker
 tests/unit/api/test_slot_resolution.py::test_a_body_with_the_values_becomes_their_triples_and_passes_the_shapes,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_slot_resolution.py::test_the_identifier_slot_never_names_a_predicate,capability,rp-reverse-references,,,medium,marker
 tests/unit/api/test_slot_resolution.py::test_the_identifier_slot_never_names_a_predicate,requirement,rp-generation,The identifier slot is never a property,,high,marker
@@ -3806,6 +3819,12 @@ tests/unit/api/test_tenancy_double.py::test_the_tenancy_double_takes_what_tenant
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_admin_with_read_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_administer_deletes_a_tenant_without_a_grant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
 tests/unit/api/test_tenant_delete_adversarial.py::test_a_system_role_with_delete_only_cannot_delete_a_tenant,requirement,rp-access,Deleting a tenant is an administrative act,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4b_a_dump_dropped_before_its_first_chunk_closes_its_buffer,scenario,rp-service-api,The dump and restore routes release their buffers,a dump nobody reads,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4c_a_restore_writes_each_chunk_off_the_event_loop,scenario,rp-service-api,The dump and restore routes release their buffers,a restore body copied off the event loop,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4d_a_restore_passes_the_store_it_was_given_or_the_default,scenario,rp-service-api,The dump and restore routes release their buffers,a restore names its store,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4e_a_dump_overtaken_by_a_tenant_deletion_is_a_conflict_and_closes_its_buffer,scenario,rp-service-api,The dump and restore routes release their buffers,a dump overtaken by the tenant's deletion,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_5a_the_helper_names_a_file_as_rfc_6266_and_8187_give_it,requirement,rp-service-api,The dump names its file as a download does,,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one,scenario,rp-service-api,The dump names its file as a download does,the dump's header is built by the shared helper,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3b_a_caller_who_may_only_modify_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker
@@ -3870,6 +3889,7 @@ tests/unit/api/test_transactions_route.py::test_an_unknown_content_type_is_refus
 tests/unit/api/test_transactions_route.py::test_json_ld_and_json_operations_share_a_batch,scenario,rp-service-api,A batch operation carries a JSON-LD body,JSON-LD and JSON operations in one batch,high,marker
 tests/unit/api/test_transactions_route.py::test_json_ld_without_a_context_is_refused_with_its_index,requirement,rp-service-api,A batch operation carries a JSON-LD body,,high,marker
 tests/unit/api/test_transactions_route.py::test_more_operations_than_max_roots_are_refused_whole,scenario,rp-service-api,Several aggregates are written in one transaction,too many operations,high,marker
+tests/unit/api/test_transactions_route.py::test_tc_3_6a_a_replace_outside_the_callers_grants_is_not_found,scenario,rp-service-api,The kit's in-process write is the transaction route's write,a replace of an aggregate the caller cannot see,high,marker
 tests/unit/api/test_transactions_route.py::test_the_index_does_not_reach_the_next_request,requirement,rp-service-api,Several aggregates are written in one transaction,,high,marker
 tests/unit/api/test_transactions_route.py::test_the_stored_file_class_is_looked_up_at_install_not_per_batch_or_operation,scenario,rp-service-api,A generic write reads the aggregate once,a batch of writes,high,marker
 tests/unit/api/test_transactions_route.py::test_the_tenant_root_cannot_be_named,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
@@ -3906,8 +3926,11 @@ tests/unit/api/test_transitions_route.py::test_a_query_other_than_limit_and_offs
 tests/unit/api/test_transitions_route.py::test_an_iri_of_another_class_is_not_found,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_the_history_needs_a_token,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_two_moves_are_listed_oldest_first_with_their_states_and_agents,scenario,rp-service-api,The router serves an aggregate's moves,the moves of a book,high,marker
-tests/unit/api/test_upload_parsing.py::test_the_body_is_fed_to_the_parser_as_its_own_chunk_never_joined_to_the_header,requirement,rp-service-api,The router serves a file's content,,high,marker
-tests/unit/api/test_upload_parsing.py::test_the_digest_is_computed_off_the_event_loop,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_upload_memory.py::test_tc_3_2a_b_the_parse_and_the_put_hold_a_bounded_amount_of_memory,scenario,rp-file-store,An upload holds a bounded amount of memory,a large upload without checks,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_boundary_of_one_to_seventy_characters_is_taken,scenario,rp-file-store,An upload holds a bounded amount of memory,a boundary RFC 2046 does not allow,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_file_part_that_does_not_decode_is_refused,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
+tests/unit/api/test_upload_parsing.py::test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
+tests/unit/api/test_upload_parsing.py::test_the_digest_and_size_are_of_the_file_whatever_the_chunking,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_no_generic_route_reads_replaces_or_deletes_a_transition,requirement,rp-workflow,Every transition is recorded as provenance,,medium,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_delete_of_a_book_keeps_its_transitions_and_removes_its_comments,scenario,rp-workflow,Every transition is recorded as provenance,the history outlives the book,high,marker
 tests/unit/api/test_workflow_routes_adversarial.py::test_the_generic_post_cannot_create_a_book_with_two_states,requirement,rp-workflow,The toolkit owns the current state of an aggregate under a workflow,,high,marker
@@ -4676,6 +4699,10 @@ tests/unit/collaboration/test_file_reads.py::test_tc_2_6c_no_readable_aggregate_
 tests/unit/collaboration/test_file_reads.py::test_tc_2_6d_a_file_changed_before_the_commit_makes_the_commit_a_conflict,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
 tests/unit/collaboration/test_file_reads.py::test_tc_2_6e_a_stored_size_over_the_class_limit_is_refused_unread,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
 tests/unit/collaboration/test_file_reads.py::test_tc_2_6f_a_reader_built_without_files_refuses_and_with_files_reads,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6g_a_file_without_a_known_size_is_refused_unread,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6h_a_removed_aggregate_gives_none,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6i_a_collected_aggregate_is_read_from_the_transaction_not_the_store,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6j_a_blob_the_store_lacks_is_not_found,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_bad_query_message_names_each_reason_once_for_the_one_failing_item,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,medium,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_huge_value_is_bounded_in_both_readers_for_a_non_root_too,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,high,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_mistyped_value_gives_a_bounded_message_whatever_it_is,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,high,marker
@@ -7605,12 +7632,16 @@ tests/unit/testkit/test_fake_file_store.py::test_a_bucket_is_created_once,requir
 tests/unit/testkit/test_fake_file_store.py::test_a_deleted_blob_is_gone_and_deleting_it_again_is_harmless,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_a_misspelt_operation_is_refused_not_silently_ignored,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_a_put_of_a_key_the_object_store_refuses_is_refused_and_stores_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_blob_comes_back_byte_for_byte,requirement,rp-file-store,The file store streams a blob,,high,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_operation_on_a_missing_bucket_is_tenant_gone_and_creates_nothing,requirement,rp-file-store,The file store streams a blob,,high,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_write_of_a_refused_key_stores_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_injected_error_can_wait_for_later_calls,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_injected_error_is_raised_once_and_sent_records_the_failed_call,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_object_operation_on_a_missing_bucket_is_tenant_gone_and_creates_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_buckets_are_listed_by_prefix_in_name_order,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_deleting_a_bucket_removes_its_blobs_and_the_bucket,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_deleting_a_missing_bucket_is_not_found,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_file_store.py::test_reading_a_missing_blob_into_a_sink_is_not_found_and_writes_nothing,requirement,rp-file-store,The file store streams a blob,,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_fake_file_store_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_a_disabled_account_is_inactive_until_it_is_enabled,requirement,rp-testkit,Consumers test without servers,,medium,marker

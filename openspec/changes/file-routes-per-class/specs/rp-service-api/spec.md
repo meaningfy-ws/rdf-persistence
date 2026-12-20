@@ -78,7 +78,7 @@ replace or delete in `write_all` of an aggregate the caller may not see SHALL ra
 the transaction route answers `404` for it, and SHALL change nothing.
 
 #### Scenario: a replace of an aggregate the caller cannot see
-- **GIVEN** a book outside the caller's grants, with no Prohibition on it
+- **GIVEN** a book id with no graph, which the caller cannot therefore see (a caller who enters the tenant but reads no book does not exist: a tenant grant covers every book)
 - **WHEN** a consumer's code replaces it through `write_all` for that caller
 - **THEN** it raises `NotFound`, as the transaction route answers 404 for the same operation, and the book is unchanged
 
@@ -104,6 +104,10 @@ deletion overtakes SHALL be `409` with nothing sent.
 #### Scenario: a restore body copied off the event loop
 - **WHEN** a restore body of three chunks is posted
 - **THEN** no chunk is written to the buffer on the event loop's thread
+
+#### Scenario: a restore names its store
+- **WHEN** a restore is called with no store, then with the store `second`
+- **THEN** the first goes to the default store and the second to `second`
 
 #### Scenario: a dump overtaken by the tenant's deletion
 - **GIVEN** a tenant being deleted

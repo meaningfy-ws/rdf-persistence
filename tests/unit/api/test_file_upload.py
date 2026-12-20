@@ -1,22 +1,25 @@
 """The parsing of an upload and its file-name rule, at unit level (split-the-api-kit D-9 steps 1 and 2)."""
 
+import asyncio
 import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import pytest
 
+from rdf_persistence.api.services.file_write import FileWrite
+from rdf_persistence.api.services.multipart_stream import parse_stream
 from rdf_persistence.api.services.multipart_upload import (
     MAX_NAME_BYTES,
     SERVICE_SLOTS,
     checked_file_name,
-    parse_multipart,
     refuse_service_slots,
 )
 from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
 from rdf_persistence.schema.services.vocabulary import metamodel
 from tests.toy_service import principal_of
 from tests.unit.api.file_scene import BOUNDARY as ROUTE_BOUNDARY
-from tests.unit.api.file_scene import document, raw_body, served, uploaded
+from tests.unit.api.file_scene import blobs, document, raw_body, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
@@ -51,8 +54,22 @@ VALID = body_of(
 )
 
 
-def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
-    assert parse_multipart(CONTENT_TYPE, VALID, **LIMITS) == (
+async def parse(
+    body: bytes, content_type: str = CONTENT_TYPE, *, chunk: int = 7
+) -> tuple[bytes, bytes, str | None, str]:
+    """The document, the file's bytes, its name and media type of ``body``, fed ``chunk`` bytes at a time."""
+
+    async def chunks() -> AsyncIterator[bytes]:
+        for start in range(0, len(body), chunk):
+            yield body[start : start + chunk]
+
+    parts = await parse_stream(content_type, chunks(), **LIMITS)
+    with parts.file:
+        return parts.document, parts.file.read(), parts.name, parts.media_type
+
+
+async def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
+    assert await parse(VALID) == (
         DOCUMENT,
         b"\r\n\r\x00\n",
         "a.pdf",
@@ -60,9 +77,9 @@ def test_a_valid_body_gives_its_two_parts_byte_for_byte() -> None:
     ), "the document, the file's bytes, its name and its media type"
 
 
-def test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name() -> None:
+async def test_a_file_part_without_a_type_or_name_is_an_octet_stream_with_no_name() -> None:
     body = body_of(part("document", DOCUMENT), part("file", b"x"))
-    assert parse_multipart(CONTENT_TYPE, body, **LIMITS)[2:] == (None, "application/octet-stream")
+    assert (await parse(body))[2:] == (None, "application/octet-stream")
 
 
 # TC-5.2k: a body the parser or the part rule refuses is a 422
@@ -82,14 +99,14 @@ MALFORMED = [
 
 
 @pytest.mark.parametrize("body", MALFORMED)
-def test_tc_5_2k_a_malformed_body_is_refused(body: bytes) -> None:
+async def test_tc_5_2k_a_malformed_body_is_refused(body: bytes) -> None:
     with pytest.raises(InvalidBody):
-        parse_multipart(CONTENT_TYPE, body, **LIMITS)
+        await parse(body)
 
 
-def test_a_content_type_with_a_line_break_is_refused() -> None:
+async def test_a_content_type_with_a_line_break_is_refused() -> None:
     with pytest.raises(InvalidBody):
-        parse_multipart(CONTENT_TYPE + "\r\nX-Evil: 1", VALID, **LIMITS)
+        await parse(VALID, CONTENT_TYPE + "\r\nX-Evil: 1")
 
 
 @pytest.mark.parametrize(
@@ -101,14 +118,14 @@ def test_a_content_type_with_a_line_break_is_refused() -> None:
         pytest.param(1001, "file", False, id="file-over"),
     ],
 )
-def test_a_part_over_its_bound_is_too_large(size: int, part_name: str, fits: bool) -> None:
+async def test_a_part_over_its_bound_is_too_large(size: int, part_name: str, fits: bool) -> None:
     sent = {"document": DOCUMENT, "file": b"x", part_name: b"x" * size}
     body = body_of(part("document", sent["document"]), part("file", sent["file"]))
     if fits:
-        assert parse_multipart(CONTENT_TYPE, body, **LIMITS), "a part at its bound is taken"
+        assert await parse(body), "a part at its bound is taken"
     else:
         with pytest.raises(PayloadTooLarge):
-            parse_multipart(CONTENT_TYPE, body, **LIMITS)
+            await parse(body)
 
 
 # TC-5.2n and the one rule for a file name: (the name, what it becomes, or None when refused)
@@ -126,14 +143,14 @@ NAMES = [
 
 
 @pytest.mark.parametrize(("filename", "kept"), NAMES)
-def test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused(
+async def test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused(
     filename: str, kept: str | None
 ) -> None:
     if kept is None:
         with pytest.raises(InvalidBody):
-            parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)
+            await parse(named(filename))
     else:
-        assert parse_multipart(CONTENT_TYPE, named(filename), **LIMITS)[2] == kept
+        assert (await parse(named(filename)))[2] == kept
 
 
 def test_a_name_that_is_only_a_path_is_no_name() -> None:
@@ -225,6 +242,98 @@ async def test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_
             guard=None,
         )
         assert opened == ["session"], "the document change opened one session"
+
+
+@pytest.mark.spec(
+    "rp-file-store",
+    "A cancelled upload leaves no blob",
+    "the client goes away during the write",
+)
+@pytest.mark.parametrize("replacing", [False, True], ids=["new", "replacement"])
+async def test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob(
+    monkeypatch: pytest.MonkeyPatch, replacing: bool
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene)
+        kit, cls = scene.service.kit, scene.service.kit.documents.aggregates["scans"]
+        who = principal_of("ada")
+        iri = created.json()["id"]
+        async with kit.session(scene.tenant_iri, who) as session:
+            version = (await session.get_graph(iri))[2]
+        before = await blobs(scene)
+        entered, never = asyncio.Event(), asyncio.Event()
+
+        async def waits(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await never.wait()  # the write session awaits the store
+
+        monkeypatch.setattr(FileWrite, "replace" if replacing else "add", waits)  # X3
+        call = asyncio.create_task(
+            kit.upload(
+                scene.tenant_iri,
+                who,
+                cls,
+                "scans",
+                f"multipart/form-data; boundary={ROUTE_BOUNDARY}",
+                raw_body(scene),
+                replacing=iri if replacing else None,
+                if_version=version if replacing else None,
+                guard=None,
+            )
+        )
+        await entered.wait()
+        assert len(await blobs(scene)) == len(before) + 1, "the new blob is in the store"
+        call.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await call
+        assert await blobs(scene) == before, "the cancelled upload's blob is deleted"
+
+
+@pytest.mark.spec(
+    "rp-file-store",
+    "A cancelled upload leaves no blob",
+    "the client goes away after the commit",
+)
+@pytest.mark.parametrize("replacing", [False, True], ids=["new", "replacement"])
+async def test_tc_3_4f_an_upload_cancelled_after_its_commit_keeps_its_blob(
+    monkeypatch: pytest.MonkeyPatch, replacing: bool
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene)
+        kit, cls = scene.service.kit, scene.service.kit.documents.aggregates["scans"]
+        who = principal_of("ada")
+        iri = created.json()["id"]
+        async with kit.session(scene.tenant_iri, who) as session:
+            version = (await session.get_graph(iri))[2]
+        before = await blobs(scene)
+        entered, never = asyncio.Event(), asyncio.Event()
+        name = "replace" if replacing else "add"
+        real = getattr(FileWrite, name)
+
+        async def commits_then_waits(*args: Any, **kwargs: Any) -> Any:
+            await real(*args, **kwargs)  # the write commits
+            entered.set()
+            await never.wait()  # then the answer is awaited
+
+        monkeypatch.setattr(FileWrite, name, commits_then_waits)  # X3
+        call = asyncio.create_task(
+            kit.upload(
+                scene.tenant_iri,
+                who,
+                cls,
+                "scans",
+                f"multipart/form-data; boundary={ROUTE_BOUNDARY}",
+                raw_body(scene),
+                replacing=iri if replacing else None,
+                if_version=version if replacing else None,
+                guard=None,
+            )
+        )
+        await entered.wait()
+        call.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await call
+        assert len(await blobs(scene)) == len(before) + 1, "the committed upload's blob is kept"
 
 
 def test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal() -> None:

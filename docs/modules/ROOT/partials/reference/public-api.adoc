@@ -89,7 +89,7 @@
 |<<api-KeyDuplicate,`KeyDuplicate`>> |core |class |A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report.
 |<<api-LabelUpdate,`LabelUpdate`>> |api |class |The body that replaces the label of a tenant.
 |<<api-LangString,`LangString`>> |core |type alias |
-|<<api-limited_body,`limited_body`>> |api |function |The body of the request, if it is at most ``limit`` bytes.
+|<<api-limited_body,`limited_body`>> |api |function |The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined.
 |<<api-LimitSettings,`LimitSettings`>> |persistence |class |The most the toolkit takes in one message bus run, one commit, one body and one restore manifest.
 |<<api-Listings,`Listings`>> |persistence |class |Turns a ``ListRequest`` into a ``ListPlan`` against the classes of one schema.
 |<<api-load_caller_access,`load_caller_access`>> |access |function |The tenant's state and the grants and prohibitions that name ``principal``, in one query.

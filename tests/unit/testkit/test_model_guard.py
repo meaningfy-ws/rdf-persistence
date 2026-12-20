@@ -121,6 +121,9 @@ HAND_WRITTEN = (
     # holds a Session and a GuardContext, what one collection check of the write guard reads
     # (review-floors PD-5, D-11)
     "rdf_persistence/collaboration/services/collection_check.py:CollectionCheck",
+    # holds an open spooled file, what a streamed upload's parse leaves for the caller to read and
+    # close: a file object is no LinkML type (file-routes-per-class D-10)
+    "rdf_persistence/api/services/multipart_stream.py:UploadParts",
     # holds an rdflib Graph, the read state the mapper carries down a walk
     # (delivery-tooling-fixes DEC-6, D-10)
     "rdf_persistence/persistence/services/graph_reader.py:_Walk",

@@ -10,9 +10,9 @@ given, which this module names for that type only, under ``TYPE_CHECKING`` (D-4'
 routes reach the library only through the kit and ``rdf_persistence.api.services``.
 """
 
+from collections.abc import AsyncIterator
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
-from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -22,7 +22,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.api.entrypoints.auth import Gate
-from rdf_persistence.api.entrypoints.file_openapi import DISPOSITION, NOSNIFF, FileOpenApi
+from rdf_persistence.api.entrypoints.file_openapi import NOSNIFF, FileOpenApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import (
@@ -39,7 +39,13 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.router import _last_segment, limited_body
+from rdf_persistence.api.entrypoints.responses import (
+    CONTENT_DISPOSITION,
+    SpoolResponse,
+    content_disposition,
+    spool,
+)
+from rdf_persistence.api.entrypoints.router import _last_segment, limited_body, limited_stream
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
 from rdf_persistence.schema.services.schema_roots import is_stored_file
@@ -47,21 +53,7 @@ from rdf_persistence.schema.services.schema_roots import is_stored_file
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
-FAMILY = "files"  # the name ``declined_routes`` takes for these routes
-_ASCII_SAFE = frozenset(
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !#$&'()*+,-.:;<=>?@[]^_`{|}~"
-)
-
-
-def content_disposition(name: str | None) -> str:
-    """The ``Content-Disposition`` of a download: ``attachment``, with the file name as RFC 6266 and RFC 8187 give it.
-
-    An ASCII ``filename`` (any other character is ``_``) and the UTF-8 ``filename*`` percent-encoded.
-    """
-    if not name:
-        return "attachment"
-    fallback = "".join(c if c in _ASCII_SAFE else "_" for c in name)
-    return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
+CONTENT_LENGTH = "content-length"
 
 
 class FileApi:
@@ -73,17 +65,17 @@ class FileApi:
         self._cls = documents._cls
         self._rp_path = rp_path
 
-    async def _multipart(self, request: Request) -> tuple[str, bytes]:
-        """The request's ``Content-Type`` and its body, once the route takes the type; the body is bounded by both limits.
+    async def _multipart(self, request: Request) -> tuple[str, AsyncIterator[bytes]]:
+        """The request's ``Content-Type`` and its body as chunks, once the route takes the type; the body is bounded by both limits.
 
         Raises:
             UnsupportedMediaType: The body is not ``multipart/form-data``.
-            PayloadTooLarge: The body is over the class's file limit plus ``max_body_bytes``.
+            PayloadTooLarge: The body is over the class's file limit plus ``max_body_bytes`` (as the chunks are read).
         """
         content_type = request.headers.get(CONTENT_TYPE) or ""
         request_media_type(content_type, (MULTIPART,))
         limit = self._kit.file_classes.limit_of(self._cls) + self._kit.max_body_bytes
-        return content_type, await limited_body(request, limit)
+        return content_type, limited_stream(request, limit)
 
     async def upload(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
@@ -115,15 +107,23 @@ class FileApi:
         access, iri = checked.caller_access, checked.checked_target
         async with self._kit.collaboration(checked) as collaboration:
             await self._documents._require_stored(collaboration.session, iri)
-        data, media_type, name, version = await self._kit.content(
-            access.tenant, caller.principal, iri, guard=self._kit.guard(caller, access)
-        )
-        return Response(
-            content=data,
+        buffer = spool()
+        try:
+            media_type, name, version = await self._kit.content(
+                access.tenant, caller.principal, iri, buffer, guard=self._kit.guard(caller, access)
+            )
+            size = buffer.tell()
+            buffer.seek(0)
+        except BaseException:
+            buffer.close()
+            raise
+        return SpoolResponse(
+            buffer,
             headers={
+                CONTENT_LENGTH: str(size),
                 CONTENT_TYPE: media_type,
                 NOSNIFF: "nosniff",
-                DISPOSITION: content_disposition(name),
+                CONTENT_DISPOSITION: content_disposition(name),
                 ETAG: etag_of(version),
             },
         )
@@ -226,7 +226,7 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     """The upload, content, replace, document change and delete routes of a class with the ``StoredFile`` mixin (D-7).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates. Nothing is
-    mounted for another class, or when ``declined``: the consumer declined the ``FAMILY`` or this
+    mounted for another class, or when ``declined``: the consumer declined the ``files`` family or this
     class (D-11, file-routes-per-class D-3).
 
     Returns the ``(method, path)`` of each route mounted, the path relative to ``router``; none when
