@@ -12,7 +12,6 @@ from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from tests.scene import Scene
 from tests.toy import ShelveBooks, dune, toy_mapper
 from tests.toy_service import ToyService, assert_problem, principal_of
-from tests.unit.api.test_openapi import COMPONENT, TENANT, operation, schema_of
 
 pytestmark = pytest.mark.spec("rp-service-api", "An aggregate's history is served in PROV-O")
 
@@ -96,9 +95,9 @@ async def test_an_item_carries_the_slots_of_its_own_class(scene: Scene) -> None:
 
 def test_the_operation_names_the_page_and_its_refusals() -> None:
     document = ToyService().app.openapi()
-    op = operation(document, f"{TENANT}/books/{{aggregate_id}}/history", "get")
-    assert schema_of(op["responses"]["200"]["content"][JSON]) == {
-        "$ref": f"{COMPONENT}HistoryPage"
+    op = document["paths"]["/libraries/{t}/books/{aggregate_id}/history"]["get"]
+    assert op["responses"]["200"]["content"][JSON]["schema"] == {
+        "$ref": "#/components/schemas/HistoryPage"
     }, "the answer is a history page"
     assert {"400", "404"} <= set(op["responses"]), "the refusals are named"
     assert "HistoryPage" in document["components"]["schemas"], "the page is a component"
