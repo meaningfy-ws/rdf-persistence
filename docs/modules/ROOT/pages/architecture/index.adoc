@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-20
+:page-checked: 2026-12-21
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -435,7 +435,7 @@ statement. The archived changes keep their text; this table is the record.
 |`generator-package` DEC-9
 |The `test-generator` job runs on every PR, with no path filter.
 |`ci-minimal-gate` DEC-2
-|The PR gate runs the feature tests; the generator tests run in the nightly run and in the local `make check-all`.
+|The PR gate runs the static checks only; every test lane runs in the nightly run and in the local `make check-all`.
 
 |`test-lanes` DEC-3 and its no-go on `pytest-testmon`
 |Changed tests are selected by a small mapping script; `pytest-testmon` is rejected.
