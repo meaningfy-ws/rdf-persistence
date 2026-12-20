@@ -219,10 +219,11 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `prohibited_targets`); importers
   (D-10), no shim (DEC-4), each found by the builder's `ast-grep` and checked against this list:
   - `sparql_patterns` and `sparql_check` users, as D-4's sparql rows.
-  - `load_role_definitions` moves to `policy_file`: 37 test files import it from
-    `rdf_persistence.access.services.access` (36 one-line imports, and the multi-line one in
-    `tests/unit/tenancy/test_iri_policy_tenancy.py:14`; `tests/scene.py`, `tests/toy_mcp.py` among
-    them); the ones that import it from the root `rdf_persistence` do not change;
+  - `load_role_definitions` moves to `policy_file`: 37 test files, 38 import statements, import it
+    from `rdf_persistence.access.services.access` (36 files with one one-line import each, the
+    multi-line one in `tests/unit/tenancy/test_iri_policy_tenancy.py:14`, and a second one-line
+    import in `tests/unit/access/test_access_roles.py:104` beside its first at `:12`;
+    `tests/scene.py`, `tests/toy_mcp.py` among them); the ones that import it from the root `rdf_persistence` do not change;
     `rdf_persistence/__init__.py:146-150` and `:322`; none in the generator.
   - `load_caller_access` moves to `caller_access`: `api/entrypoints/kit_collaboration.py:19`
     (a use at `:186`), `api/entrypoints/auth.py:16`, `tests/unit/tenancy/test_iri_policy_tenancy.py:14`,
@@ -250,8 +251,13 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `LOADERS` unchanged (it lists `access` and `policy_file`, D-13); `READING` unchanged;
   `tests/fixtures/public-surface.json` (`:184`, `:185`: the value is the full dotted module, as
   `AccessPolicy`'s row: `rdf_persistence.access.services.caller_access` and
-  `rdf_persistence.access.services.policy_file`); `.importlinter` `sparql-parts`, `access-parts`,
-  `collaboration-layers`' access row (`:306`); `tests/unit/tooling/test_module_size.py`: the
+  `rdf_persistence.access.services.policy_file`); `.importlinter`: add the two contracts
+  D-10 names (neither exists yet), `sparql-parts` (layers `sparql_patterns | sparql_check` over
+  `sparql`, D-4) and `access-parts` (layers `rdf_persistence.access.services.access` over
+  `rdf_persistence.access.services.role_permissions`; `caller_access` and `policy_file` are
+  imported by no face, so they sit in no layer), and leave `collaboration-layers`' access row
+  (`:306`, `rdf_persistence.access.services.access`) as it is, since the face keeps its path;
+  `tests/unit/tooling/test_module_size.py`: the
   `access.py` `CEILINGS` entry (476) goes. Accept: the general accept line;
   `tests/unit/testkit/test_public_imports.py` green (`AccessRules` on the face); g4 green with the
   face at 300 lines or under, else the task stops and goes back to the planner (D-4, DEC-10).
