@@ -7,6 +7,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.api.entrypoints.route_doc_constants import CURIE_NOTE
 from rdf_persistence.api.entrypoints.route_docs import query, ref
 from rdf_persistence.core.services.artifacts import PROPERTIES
+from rdf_persistence.persistence.services.list_request import MAX_HOPS, PATH
+from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
+from rdf_persistence.schema.services.schema_annotations import is_tenant_root
+from rdf_persistence.schema.services.schema_families import family_listable_slots, listable_slots
+from rdf_persistence.schema.services.schema_roots import database_of
+from rdf_persistence.schema.services.schema_slots import holds_text
 from rdf_persistence.schema.services.served_structure import DESCRIPTION, holds_iri_value
 
 
@@ -35,6 +41,40 @@ def filter_parameter(
             "schema": Schema(type="array", items=ref(cls.name, pointer)),
         }
     )
+
+
+def path_filters(view: SchemaView, cls: ClassDefinition, rp_path: str) -> list[Parameter]:
+    """A filter per slot reachable from ``cls`` through up to ``MAX_HOPS`` references, as the listing accepts them (D-4).
+
+    A hop is a slot of a listable class, here a root of the listing's own database that is not the
+    tenant root (``Listing._hop``); the first hop is a slot of the listed family, the next ones of
+    the class reached alone.
+    """
+    found: list[Parameter] = []
+    database = database_of(view, cls)
+    classes = view.all_classes()
+
+    def walk(slots: dict[str, SlotDefinition], through: str) -> None:
+        for name, slot in sorted(slots.items()):
+            target = classes.get(str(slot.range))
+            if (
+                target is None
+                or AGGREGATE_ROOT not in view.class_ancestors(target.name)
+                or is_tenant_root(target)
+                or database_of(view, target) != database
+            ):
+                continue
+            reached = listable_slots(view, target)
+            for leaf, leaf_slot in sorted(reached.items()):
+                path = f"{through}{name}.{leaf}"
+                found.append(filter_parameter(view, target, rp_path, path, leaf_slot))
+                if holds_text(view, leaf_slot):
+                    found.append(contains_parameter(rp_path, path))
+            if through.count(PATH) + 1 < MAX_HOPS:
+                walk(reached, f"{through}{name}.")
+
+    walk(family_listable_slots(view, cls), "")
+    return found
 
 
 def contains_parameter(rp_path: str, name: str) -> Parameter:
