@@ -959,6 +959,17 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   `WriteTransformers`; N2 the face spec marker and two docstrings saying "write or removal" for
   both kinds. GitNexus `detect_changes` and `impact` were not run (no call site changed).
   Undo: revert the two commits of the PR.
+- **DD-13 Stage 4b's move PR** (tasks 5.1 to 5.3; one L2+L3 pass,
+  `review L2+L3: critical=0 warning=1 note=4`; checker `verdict=pass`, two nits). The `discussion.py`
+  row was re-drawn at the stage start (gate 9.1 after two runs, DD-1 to DD-12 unchanged). Under the
+  floor: W1 `Collaboration`'s public docstrings were cut to "The Raises are those of X" (D-1.2
+  allows the cut; `referrers` lost its `hidden_count` sentence in `python-api.adoc`; restore or
+  accept); N1 the moved root names (`state_iri`, `state_name`, `current_state`, `assignees_of`,
+  `with_root_values`, `visible`, `moment_of`) are not pinned by the face test, and the CHANGELOG
+  must name each new home (task 5.6 or 6.1 checks it); N2 `_handler_of`, `_work_of` and `_observe`
+  are extractions in `messagebus.py` that D-6 does not name; N3 the `bus-parts` and `workflow-parts`
+  contracts repeat orderings of `collaboration-layers`; N4 `public-surface.json` keeps legacy paths
+  for `Workflows`, `Collaboration` and `MessageBus` (pre-existing). Undo: revert the PR.
 
 ## Open Questions
 

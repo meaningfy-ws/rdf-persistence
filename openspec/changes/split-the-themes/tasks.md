@@ -334,10 +334,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Task 5.5 also waits for #914 (OQ-1 (a), owner 2026-12-09): met, #1060. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift re-drawn at the start on `ea2ce418a`: the `discussion.py` face (D-6), re-gated.
 
-- [ ] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
+- [x] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
   `Workflows`, `Assignments`, `Discussion`, `Collaboration`, `MessageBus`, `load_workflow`,
   `command`. Accept: green on `develop`.
-- [ ] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
+- [x] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
   (new: `workflow_states`, `workflow_guard`, `workflow_checks`, `assignee_release`); the two faces;
   `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`, `:366-367`) and its
   `TYPE_CHECKING` import (`:202`); `test_lazy_exports.py:92-98` (`:98` reads `workflows.state_iri`);
@@ -369,7 +369,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-5.2b | `test_private_transaction_pieces.py:58-64` | green: `release_unreadable` defined in `assignments.py`, called by the kit's collaboration part (`kit_collaboration.py:96`) |
 
   Accept: the general accept line.
-- [ ] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
+- [x] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
   after 5.1,
   parallel to 5.2. Files: the three modules (new: `comment_visibility`, `comment_checks`,
   `referrer_reads`, `bus_work`); the three faces; `Work`'s thirteen import lines, each moved to
@@ -396,7 +396,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `Collaboration.readable_referrers` keep a delegate. The `discussion.py` row is the one re-drawn on
   `ea2ce418a` (D-6's drift, D-14). Accept: the general accept line;
   `test_messagebus.py:461` green; each of the three faces at most 300 lines.
-- [ ] 5.4 Close the move PR (lead).
+- [x] 5.4 Close the move PR (lead).
 - [ ] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
   worktree with `make generate` (`iris/domain/layout.py` is a manifest input after B10). Tier
   unit. Files: `iris/domain/layout.py` (`URN_UUID`); `provenance/services/activity_ids.py`,
@@ -478,7 +478,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 - [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [x] 2.1 ·
   [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
   [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [x] 4.5 · [x] 4.6 ·
-  stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
+  stage 4b: [x] 5.1 · [x] 5.2 ∥ [x] 5.3 · [x] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
 
 The stages run in the order their waits clear (DEC-8), not in their numbers.
 
