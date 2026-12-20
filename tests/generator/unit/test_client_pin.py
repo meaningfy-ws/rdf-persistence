@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence_generation.extensions.typescript import OPENAPI_FETCH_PIN
+from rdf_persistence_generation.extensions.typescript.files import OPENAPI_FETCH_PIN
 
 LOCK = Path(__file__).parents[3] / "tests" / "client" / "package-lock.json"
 

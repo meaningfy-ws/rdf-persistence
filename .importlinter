@@ -803,3 +803,17 @@ layers =
     order
     lint | checks | writes
 exhaustive = true
+
+[importlinter:contract:generator-typescript-order]
+name = the parts of typescript keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.extensions.typescript
+layers =
+    render
+    served
+    owners
+    generator
+    presence
+    files | types
+exhaustive = true

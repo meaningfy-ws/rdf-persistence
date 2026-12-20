@@ -296,7 +296,7 @@ typecheck-web: web-deps ## Run tsc --strict on the toy's web project, over the g
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Web project type checks passed$(END_BUILD_PRINT)"
 
 react-copy: ## Copy the React layer's templates, each under its generated header, into the toy's rp_react/ (a loop for template work; no manifest, make generate is the real step)
-	@ uv run python -c "from pathlib import Path; from rdf_persistence_generation.extensions.typescript import react_files; d = Path('$(REACT_COPY)'); d.mkdir(parents=True, exist_ok=True); [(d / f.name).write_text(f.text, encoding='utf-8') for f in react_files()]"
+	@ uv run python -c "from pathlib import Path; from rdf_persistence_generation.extensions.typescript.files import react_files; d = Path('$(REACT_COPY)'); d.mkdir(parents=True, exist_ok=True); [(d / f.name).write_text(f.text, encoding='utf-8') for f in react_files()]"
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) React layer copied to $(REACT_COPY)$(END_BUILD_PRINT)"
 
 test-client: client-deps web-deps ## Run the typed client's tests against the toy service (needs Node 20)

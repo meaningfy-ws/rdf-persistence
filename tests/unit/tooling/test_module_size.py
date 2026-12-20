@@ -41,7 +41,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 798,  # +1 split-the-themes 3.3: the schema imports go one line per part
     "rdf_persistence_generation/components.py": 350,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)
-    "rdf_persistence_generation/extensions/typescript.py": 696,  # +58 #1058 (exactly_one_of and any_of as a union); +30 react-layer stage 1; +13 typed-ts-client stage 1 (the client file, the one-value literal); +1 #933 (the write form leaves out the toolkit-filled slots)
 }
 EXEMPT: Final[Mapping[str, str]] = {
     "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",

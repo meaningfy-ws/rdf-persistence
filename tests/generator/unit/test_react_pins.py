@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence_generation.extensions.typescript import REACT_LAYER_PINS
+from rdf_persistence_generation.extensions.typescript.files import REACT_LAYER_PINS
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "A TypeScript target may hold the React layer", confidence="medium"

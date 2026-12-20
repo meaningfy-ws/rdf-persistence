@@ -17,7 +17,9 @@ import rdf_persistence
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import assert_public_imports
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions import pydantic_split, typescript
+from rdf_persistence_generation.extensions import pydantic_split
+from rdf_persistence_generation.extensions.typescript.generator import generator as generator_of
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.generated.rp_generation import TsInterface, TsModule
 
 from .golden import TOY, Breaker
@@ -58,7 +60,7 @@ def duplicate_modules(path: Path) -> int:
 
 def interfaces(path: Path) -> dict[str, TsInterface]:
     """The toolkit generator's interfaces over the schema at ``path``, by name."""
-    modules: list[TsModule] = typescript._generator(path).modules()
+    modules: list[TsModule] = generator_of(path).modules()
     return {each.name: each for module in modules for each in module.interfaces}
 
 
@@ -93,7 +95,7 @@ def test_the_closure_of_the_toy_adds_no_duplicate_module() -> None:
     confidence="medium",
 )
 def test_each_typescript_module_and_interface_is_written_once() -> None:
-    files = typescript.render(TOY / TECHNICAL_SCHEMA)
+    files = typescript_render(TOY / TECHNICAL_SCHEMA)
 
     names = Counter(file.name for file in files)
     declared = Counter(name for file in files for name in INTERFACE_LINE.findall(file.text))
