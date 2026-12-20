@@ -13,7 +13,6 @@ routes reach the library only through the kit and ``rdf_persistence.api.services
 from collections.abc import AsyncIterator
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING
-from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -24,7 +23,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
-from rdf_persistence.api.entrypoints.file_openapi import DISPOSITION, NOSNIFF, FileOpenApi
+from rdf_persistence.api.entrypoints.file_openapi import NOSNIFF, FileOpenApi
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import (
@@ -35,7 +34,12 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.responses import SpoolResponse, spool
+from rdf_persistence.api.entrypoints.responses import (
+    CONTENT_DISPOSITION,
+    SpoolResponse,
+    content_disposition,
+    spool,
+)
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body, limited_stream
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
@@ -45,21 +49,6 @@ if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
 CONTENT_LENGTH = "content-length"
-FAMILY = "files"  # the name ``declined_routes`` takes for these routes
-_ASCII_SAFE = frozenset(
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !#$&'()*+,-.:;<=>?@[]^_`{|}~"
-)
-
-
-def content_disposition(name: str | None) -> str:
-    """The ``Content-Disposition`` of a download: ``attachment``, with the file name as RFC 6266 and RFC 8187 give it.
-
-    An ASCII ``filename`` (any other character is ``_``) and the UTF-8 ``filename*`` percent-encoded.
-    """
-    if not name:
-        return "attachment"
-    fallback = "".join(c if c in _ASCII_SAFE else "_" for c in name)
-    return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
 
 
 class FileApi:
@@ -129,7 +118,7 @@ class FileApi:
                 CONTENT_LENGTH: str(size),
                 CONTENT_TYPE: media_type,
                 NOSNIFF: "nosniff",
-                DISPOSITION: content_disposition(name),
+                CONTENT_DISPOSITION: content_disposition(name),
                 ETAG: etag_of(version),
             },
         )
@@ -232,7 +221,7 @@ def add_file_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class
     """The upload, content, replace, document change and delete routes of a class with the ``StoredFile`` mixin (D-7).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates. Nothing is
-    mounted for another class, or when ``declined``: the consumer declined the ``FAMILY`` or this
+    mounted for another class, or when ``declined``: the consumer declined the ``files`` family or this
     class (D-11, file-routes-per-class D-3).
 
     Returns the ``(method, path)`` of each route mounted, the path relative to ``router``; none when

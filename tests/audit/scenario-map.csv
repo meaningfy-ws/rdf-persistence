@@ -3756,6 +3756,7 @@ tests/unit/api/test_settings_model.py::test_the_table_names_every_slot_of_every_
 tests/unit/api/test_settings_model_adversarial.py::test_a_group_built_alone_has_the_defaults_of_the_group_inside_the_toolkit,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/api/test_settings_model_adversarial.py::test_every_default_is_the_value_the_replaced_code_used,scenario,rp-settings,Deployment values are generated settings with today's defaults,the defaults,high,marker
 tests/unit/api/test_settings_model_adversarial.py::test_two_default_toolkits_share_no_group_and_no_list,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
+tests/unit/api/test_shared_helpers.py::test_tc_3_5b_the_text_of_a_helper_is_in_its_module_only,none,,,,none,tooling; marker
 tests/unit/api/test_slot_resolution.py::test_a_body_with_the_values_becomes_their_triples_and_passes_the_shapes,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_slot_resolution.py::test_the_identifier_slot_never_names_a_predicate,capability,rp-reverse-references,,,medium,marker
 tests/unit/api/test_slot_resolution.py::test_the_identifier_slot_never_names_a_predicate,requirement,rp-generation,The identifier slot is never a property,,high,marker
@@ -3808,6 +3809,7 @@ tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4b_a_dump_dropped_before_it
 tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4c_a_restore_writes_each_chunk_off_the_event_loop,scenario,rp-service-api,The dump and restore routes release their buffers,a restore copies off the event loop,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4d_a_restore_passes_the_store_it_was_given_or_the_default,scenario,rp-service-api,The dump and restore routes release their buffers,a restore names its store,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_3_4e_a_dump_overtaken_by_a_tenant_deletion_is_a_conflict_and_closes_its_buffer,scenario,rp-service-api,The dump and restore routes release their buffers,a dump that a tenant deletion overtakes,high,marker
+tests/unit/api/test_tenant_dump_routes.py::test_tc_3_5a_the_helper_names_a_file_as_rfc_6266_and_8187_give_it,requirement,rp-service-api,The dump names its file as a download does,,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one,scenario,rp-service-api,The router dumps and restores a tenant,an administrator moves a tenant's content into a new tenant,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3b_a_caller_who_may_only_modify_may_not_dump,scenario,rp-service-api,The router dumps and restores a tenant,a modifier may not dump,high,marker
 tests/unit/api/test_tenant_dump_routes.py::test_tc_5_3c_a_caller_outside_the_restorer_roles_is_refused_before_the_body_is_read,scenario,rp-service-api,The router dumps and restores a tenant,a caller without the restorer role may not restore,high,marker

@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from http import HTTPStatus
 from tempfile import SpooledTemporaryFile
 from typing import Any, BinaryIO, cast
+from urllib.parse import quote
 
 import anyio.to_thread
 from fastapi import Response
@@ -21,6 +22,23 @@ from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 
 CONTEXT_REL = "http://www.w3.org/ns/json-ld#context"
+CONTENT_DISPOSITION = "Content-Disposition"
+_ASCII_SAFE = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !#$&'()*+,-.:;<=>?@[]^_`{|}~"
+)
+
+
+def content_disposition(name: str | None) -> str:
+    """The ``Content-Disposition`` of a download: ``attachment``, with the file name as RFC 6266 and RFC 8187 give it.
+
+    An ASCII ``filename`` (any other character is ``_``) and the UTF-8 ``filename*`` percent-encoded.
+    """
+    if not name:
+        return "attachment"
+    fallback = "".join(c if c in _ASCII_SAFE else "_" for c in name)
+    return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
+
+
 SPOOL_BYTES = 16 * 1024 * 1024
 """What a dump, a restore or a file download holds in memory; the rest goes to a temporary file."""
 CHUNK_BYTES = 64 * 1024

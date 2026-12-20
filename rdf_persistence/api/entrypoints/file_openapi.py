@@ -14,6 +14,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.create_body import create_body
+from rdf_persistence.api.entrypoints.responses import CONTENT_DISPOSITION
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
@@ -35,7 +36,6 @@ from rdf_persistence.schema.services.schema_annotations import refuses_deletion
 from rdf_persistence.schema.services.schema_families import family_kinds
 
 NOSNIFF = "X-Content-Type-Options"
-DISPOSITION = "Content-Disposition"
 UPLOAD_NOTE = (
     "The body holds a `file` part and a `document` part, the JSON of the class's other slots. "
     "The service sets the file's name, media type, size, digest, upload time and uploader."
@@ -97,7 +97,7 @@ class FileOpenApi:
         answer.headers = {
             **(answer.headers or {}),
             NOSNIFF: Header(schema=Schema(type="string", enum=["nosniff"])),
-            DISPOSITION: Header(
+            CONTENT_DISPOSITION: Header(
                 description="`attachment`, naming the file as RFC 6266 and RFC 8187 do",
                 schema=Schema(type="string"),
             ),

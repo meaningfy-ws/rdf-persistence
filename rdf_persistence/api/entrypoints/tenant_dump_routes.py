@@ -18,9 +18,15 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.responses import SpoolResponse, model_response, spool
+from rdf_persistence.api.entrypoints.responses import (
+    CONTENT_DISPOSITION,
+    SpoolResponse,
+    content_disposition,
+    model_response,
+    spool,
+)
 from rdf_persistence.api.entrypoints.router import _last_segment
-from rdf_persistence.api.entrypoints.tenant_openapi import CONTENT_DISPOSITION, TenantOpenApi
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import require_wired_store
 from rdf_persistence.core.domain.exceptions import PayloadTooLarge
 from rdf_persistence.core.domain.media import GZIP
@@ -48,7 +54,7 @@ class TenantDumpApi:
         return SpoolResponse(
             buffer,
             media_type=GZIP,
-            headers={CONTENT_DISPOSITION: f'attachment; filename="{t}.tar.gz"'},
+            headers={CONTENT_DISPOSITION: content_disposition(f"{t}.tar.gz")},
         )
 
     async def restore(

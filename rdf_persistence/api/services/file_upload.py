@@ -18,12 +18,13 @@ from rdflib import URIRef
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.api.services.file_hooks import FileHooks
+from rdf_persistence.api.services.file_removal import delete_blob
 from rdf_persistence.api.services.file_write import FILE_NAME, MEDIA_TYPE, FileWrite
 from rdf_persistence.api.services.multipart_stream import UploadParts, parse_stream
 from rdf_persistence.api.services.multipart_upload import OCTET_STREAM, refuse_service_slots
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
-from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
+from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
@@ -225,10 +226,10 @@ class FileUpload:
             stored, orphans = await write()
         except BaseException:  # a cancelled upload leaves no blob either (D-11)
             with anyio.CancelScope(shield=True):
-                await self._delete(bucket, tenant, key)
+                await delete_blob(self._files, bucket, tenant, key, self._log)
             raise
         for stale in sorted(orphans):
-            await self._delete(bucket, tenant, stale)
+            await delete_blob(self._files, bucket, tenant, stale, self._log)
         return stored
 
     async def content(
@@ -264,16 +265,3 @@ class FileUpload:
             raise missing from None
         name, media = graph.value(root, FILE_NAME), graph.value(root, MEDIA_TYPE)
         return str(media or OCTET_STREAM), None if name is None else str(name), version
-
-    async def _delete(self, bucket: str, tenant: str, key: str) -> None:
-        """Delete a blob, best effort: a failure is logged and the sweep removes it later."""
-        try:
-            await self._files.delete(bucket, key)
-        except (PersistenceError, ValueError):
-            self._log.warning(
-                "a blob could not be deleted; the live-tenant sweep removes it later",
-                extra=log_extra(
-                    LogContext(step="upload-blob-delete-failed", tenant_id=tenant, resource=key)
-                ),
-                exc_info=True,
-            )

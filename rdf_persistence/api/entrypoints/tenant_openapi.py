@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteBatchResult,
 )
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK, RECORD_ETAG
+from rdf_persistence.api.entrypoints.responses import CONTENT_DISPOSITION
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
@@ -50,7 +51,6 @@ from rdf_persistence.core.domain.media import GZIP, JSON
 from rdf_persistence.schema.services.served_structure import refusing_classes
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
-CONTENT_DISPOSITION = "Content-Disposition"
 ARCHIVE = Schema(type="string", format="binary")
 
 
@@ -205,7 +205,8 @@ class TenantOpenApi:
         )
         archive.headers = {
             CONTENT_DISPOSITION: Header(
-                description='`attachment; filename="<tenant>.tar.gz"`', schema=Schema(type="string")
+                description="`attachment`, naming the archive as RFC 6266 and RFC 8187 do",
+                schema=Schema(type="string"),
             )
         }
         return route_options(

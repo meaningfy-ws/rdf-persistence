@@ -12,6 +12,7 @@ import pytest
 from starlette.requests import ClientDisconnect
 
 from rdf_persistence.api.entrypoints import responses, tenant_dump_routes
+from rdf_persistence.api.entrypoints.responses import content_disposition
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, StoreUnavailable
 from rdf_persistence.core.domain.media import GZIP
 from rdf_persistence.testkit import FakeStore
@@ -67,9 +68,9 @@ async def test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_
     dump = await dump_of(scene)
     assert dump.status_code == 200, dump.text
     assert dump.headers["content-type"] == GZIP, "a gzip archive"
-    assert dump.headers["content-disposition"] == (
-        f'attachment; filename="{scene.tenant.rsplit("/", 1)[1]}.tar.gz"'
-    ), "named for the tenant"
+    assert dump.headers["content-disposition"] == content_disposition(
+        f"{scene.tenant.rsplit('/', 1)[1]}.tar.gz"
+    ), "named for the tenant, as a file download names its file"
     restored = await scene.http.post(
         RESTORE, content=dump.content, headers=scene.headers("ada", "restorer")
     )
@@ -169,6 +170,14 @@ async def test_tc_5_3f_a_tenant_being_deleted_is_not_dumped(scene: Scene) -> Non
     with pytest.raises(StoreUnavailable):
         await scene.service.kit.tenancy.delete(scene.tenant_iri, version)
     assert_problem(await dump_of(scene), 404, "not-found")
+
+
+@pytest.mark.spec("rp-service-api", "The dump names its file as a download does")
+def test_tc_3_5a_the_helper_names_a_file_as_rfc_6266_and_8187_give_it() -> None:
+    assert content_disposition("é t.tar.gz") == (
+        "attachment; filename=\"_ t.tar.gz\"; filename*=UTF-8''%C3%A9%20t.tar.gz"
+    ), "an ASCII fallback and the UTF-8 name"
+    assert content_disposition(None) == "attachment", "no name: no parameters"
 
 
 # --- the buffers of a dump and a restore (file-routes-per-class D-11) ---
