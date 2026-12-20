@@ -52,6 +52,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **`feat`: the delete of a root takes the marked dependents with it** (`delete-with-referenced`,
+  #967). A slot of a dependent class marked `rp_delete_with_referenced: true` makes a delete of the
+  root it names remove the records that name it, in the same commit, under the caller's rights: a
+  delete right on each of them, else 403. An unmarked referrer still refuses with 409 `in-use`. The
+  generator refuses a misplaced mark (rules G1 to G4); `DependenceLink` gains `swept_pointers` and
+  `swept_classes`; the OpenAPI document lists the 413 on the delete of the classes a mark ranges
+  over. See `howto/model.adoc#delete-with-referenced`.
 - **A thread page names its authors and roles** (`collaboration-for-clients`, stage 2;
   how-to `howto/serve-collaboration-routes.adoc`). `ThreadPage` gains `authors` (a `PersonName` for
   each distinct creator on the page that the identity port names, one port call per page, empty
