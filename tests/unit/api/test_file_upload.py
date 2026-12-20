@@ -1,11 +1,13 @@
 """The parsing of an upload and its file-name rule, at unit level (split-the-api-kit D-9 steps 1 and 2)."""
 
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Any
 
 import pytest
 
+from rdf_persistence.api.services.file_write import FileWrite
 from rdf_persistence.api.services.multipart_stream import parse_stream
 from rdf_persistence.api.services.multipart_upload import (
     MAX_NAME_BYTES,
@@ -17,7 +19,7 @@ from rdf_persistence.core.domain.exceptions import InvalidBody, PayloadTooLarge
 from rdf_persistence.schema.services.vocabulary import metamodel
 from tests.toy_service import principal_of
 from tests.unit.api.file_scene import BOUNDARY as ROUTE_BOUNDARY
-from tests.unit.api.file_scene import document, raw_body, served, uploaded
+from tests.unit.api.file_scene import blobs, document, raw_body, served, uploaded
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
@@ -240,6 +242,47 @@ async def test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_
             guard=None,
         )
         assert opened == ["session"], "the document change opened one session"
+
+
+@pytest.mark.spec("rp-file-store", "A cancelled upload leaves no blob")
+@pytest.mark.parametrize("replacing", [False, True], ids=["new", "replacement"])
+async def test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob(
+    monkeypatch: pytest.MonkeyPatch, replacing: bool
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene)
+        kit, cls = scene.service.kit, scene.service.kit.documents.aggregates["scans"]
+        who = principal_of("ada")
+        iri = created.json()["id"]
+        async with kit.session(scene.tenant_iri, who) as session:
+            version = (await session.get_graph(iri))[2]
+        before = await blobs(scene)
+        entered, never = asyncio.Event(), asyncio.Event()
+
+        async def waits(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await never.wait()  # the write session awaits the store
+
+        monkeypatch.setattr(FileWrite, "replace" if replacing else "add", waits)
+        call = asyncio.create_task(
+            kit.upload(
+                scene.tenant_iri,
+                who,
+                cls,
+                "scans",
+                f"multipart/form-data; boundary={ROUTE_BOUNDARY}",
+                raw_body(scene),
+                replacing=iri if replacing else None,
+                if_version=version if replacing else None,
+                guard=None,
+            )
+        )
+        await entered.wait()
+        assert len(await blobs(scene)) == len(before) + 1, "the new blob is in the store"
+        call.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await call
+        assert await blobs(scene) == before, "the cancelled upload's blob is deleted"
 
 
 def test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal() -> None:

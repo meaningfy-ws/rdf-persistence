@@ -7,10 +7,9 @@ The routes reach the library only through the kit.
 
 from contextlib import closing
 from http import HTTPMethod, HTTPStatus
-from typing import Any
 
+import anyio.to_thread
 from fastapi import APIRouter, Depends, Request, Response
-from fastapi.responses import StreamingResponse
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -19,7 +18,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.responses import chunks, model_response, spool
+from rdf_persistence.api.entrypoints.responses import SpoolResponse, model_response, spool
 from rdf_persistence.api.entrypoints.router import _last_segment
 from rdf_persistence.api.entrypoints.tenant_openapi import CONTENT_DISPOSITION, TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import require_wired_store
@@ -46,8 +45,8 @@ class TenantDumpApi:
         except BaseException:
             buffer.close()
             raise
-        return StreamingResponse(
-            chunks(buffer),
+        return SpoolResponse(
+            buffer,
             media_type=GZIP,
             headers={CONTENT_DISPOSITION: f'attachment; filename="{t}.tar.gz"'},
         )
@@ -68,7 +67,6 @@ class TenantDumpApi:
         kit = self._kit
         if store is not None:
             require_wired_store(kit, store)
-        chosen: dict[str, Any] = {} if store is None else {"store": store}
         with closing(spool()) as buffer:
             size = 0
             async for chunk in request.stream():
@@ -77,9 +75,9 @@ class TenantDumpApi:
                     raise PayloadTooLarge(
                         f"a restore body holds at most {kit.max_restore_bytes} bytes"
                     )
-                buffer.write(chunk)
+                await anyio.to_thread.run_sync(buffer.write, chunk)  # a spill goes to disk
             buffer.seek(0)
-            summary = await kit.restore_tenant(buffer, caller.principal, **chosen)
+            summary = await kit.restore_tenant(buffer, caller.principal, store=store)
         location = f"{request.url.path.rsplit('/', 1)[0]}/{_last_segment(summary.id)}"
         return model_response(summary, status=HTTPStatus.CREATED, location=location)
 

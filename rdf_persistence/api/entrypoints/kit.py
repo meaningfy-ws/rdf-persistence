@@ -71,7 +71,6 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantSummary,
 )
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
-from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 log = logging.getLogger(__name__)
 
@@ -406,7 +405,7 @@ class ServiceKit:
         return await self._tenants.dump_tenant(tenant, out)
 
     async def restore_tenant(
-        self, src: BinaryIO, creator: str, *, store: str = DEFAULT_STORE
+        self, src: BinaryIO, creator: str, *, store: str | None = None
     ) -> TenantSummary:
         """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
 

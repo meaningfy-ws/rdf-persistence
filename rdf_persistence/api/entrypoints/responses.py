@@ -3,13 +3,15 @@
 from collections.abc import AsyncIterator
 from http import HTTPStatus
 from tempfile import SpooledTemporaryFile
-from typing import BinaryIO, cast
+from typing import Any, BinaryIO, cast
 
 import anyio.to_thread
 from fastapi import Response
+from fastapi.responses import StreamingResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
 from rdflib import RDF, URIRef
+from starlette.types import Receive, Scope, Send
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from rdf_persistence.api.entrypoints.negotiation import ETAG, LINK, LOCATION, VARY, etag_of
@@ -30,12 +32,27 @@ def spool() -> BinaryIO:
 
 
 async def chunks(buffer: BinaryIO) -> AsyncIterator[bytes]:
-    """The bytes in ``buffer``, read in a thread a chunk at a time; ``buffer`` is closed when the stream ends or is dropped."""
-    try:
-        while chunk := await anyio.to_thread.run_sync(buffer.read, CHUNK_BYTES):
-            yield chunk
-    finally:
-        buffer.close()
+    """The bytes in ``buffer``, read in a thread a chunk at a time."""
+    while chunk := await anyio.to_thread.run_sync(buffer.read, CHUNK_BYTES):
+        yield chunk
+
+
+class SpoolResponse(StreamingResponse):
+    """A download of the bytes in ``buffer`` (at its start); the response closes ``buffer`` however it ends.
+
+    A client that is gone before the first chunk raises before the body is iterated and Starlette
+    then runs no background task, so the close is in the response's own ``finally`` (D-11).
+    """
+
+    def __init__(self, buffer: BinaryIO, **options: Any) -> None:
+        super().__init__(chunks(buffer), **options)
+        self._buffer = buffer
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._buffer.close()
 
 
 def _context_link(context_url: str) -> str:

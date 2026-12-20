@@ -12,6 +12,7 @@ import secrets
 from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable
 from typing import BinaryIO
 
+import anyio
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import URIRef
 
@@ -222,8 +223,9 @@ class FileUpload:
         await self._files.write_from(bucket, key, content)
         try:
             stored, orphans = await write()
-        except Exception:
-            await self._delete(bucket, tenant, key)
+        except BaseException:  # a cancelled upload leaves no blob either (D-11)
+            with anyio.CancelScope(shield=True):
+                await self._delete(bucket, tenant, key)
             raise
         for stale in sorted(orphans):
             await self._delete(bucket, tenant, stale)

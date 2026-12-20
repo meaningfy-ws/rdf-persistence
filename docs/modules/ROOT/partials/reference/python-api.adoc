@@ -1193,7 +1193,7 @@ sweep_tenant(tenant: str, *, remove: bool = False, remove_blobs: bool = False, o
 # Write the active tenant, its graphs and its blobs, to ``out`` as one gzipped tar archive; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.dump_tenant``.
 dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
 # Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
-restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
+restore_tenant(src: BinaryIO, creator: str, *, store: str | None = None) -> TenantSummary
 # Remove the aggregate ``iri`` at ``if_version`` and the blobs only it names in ``rp:fileKey``; a route passes ``guard`` and ``readable`` and checks the class first; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.remove_with_files``.
 remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # Store a ``multipart/form-data`` body as a new file aggregate, or over ``replacing``; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.upload``.

@@ -94,11 +94,11 @@ class KitTenants:
         )
 
     async def restore_tenant(
-        self, src: BinaryIO, creator: str, *, store: str = DEFAULT_STORE
+        self, src: BinaryIO, creator: str, *, store: str | None = None
     ) -> TenantSummary:
         """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote, which ``src`` holds; ``creator``
         (a principal IRI) is granted the creator role in it and no one else is. The new tenant's database is on the
-        wired store named ``store``, ``default`` unless given.
+        wired store named ``store``, ``default`` unless given (``None`` is not given).
 
         The archive must come from a service with the same schema, at any version of its migration chain (an
         older one is migrated to the running version before anything is created), and the same IRI policy, and may hold at most
@@ -120,6 +120,7 @@ class KitTenants:
                 leaves an unnamed database and bucket for the start-up sweep.
         """
         kit = self._kit
+        store = DEFAULT_STORE if store is None else store
         if store not in kit.tenancy.stores():  # before anything reads ``src``
             raise StoreNotWired(f"the store {store!r} is not wired: {sorted(kit.tenancy.stores())}")
         return await tenant_dump.restore(

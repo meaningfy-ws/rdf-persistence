@@ -16,7 +16,6 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request, Response
-from fastapi.responses import StreamingResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -36,7 +35,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.responses import chunks, spool
+from rdf_persistence.api.entrypoints.responses import SpoolResponse, spool
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body, limited_stream
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
@@ -124,8 +123,8 @@ class FileApi:
         except BaseException:
             buffer.close()
             raise
-        return StreamingResponse(
-            chunks(buffer),
+        return SpoolResponse(
+            buffer,
             headers={
                 CONTENT_LENGTH: str(size),
                 CONTENT_TYPE: media_type,
