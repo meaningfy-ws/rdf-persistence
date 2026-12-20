@@ -266,10 +266,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). `fix/reference-classes` is merged (#1068): `write_guards.py` 461 → 535, `reference_collections.py` 562. The D-5 rows of both modules were re-drawn on `0ab9aa1f0` and re-gated (DD-10).
 
-- [ ] 4.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_rule_faces.py` (new):
+- [x] 4.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_rule_faces.py` (new):
   `AggregateValidators`, `DeleteValidators`, `WriteTransformers`, `WriteGuards`,
   `ReferenceCollections`. Accept: green on `develop`.
-- [ ] 4.2 `aggregate_validators.py` ([D-5](design.md#d-5), its rows), after 4.1. Files: the five modules (new,
+- [x] 4.2 `aggregate_validators.py` ([D-5](design.md#d-5), its rows), after 4.1. Files: the five modules (new,
   `rule_types` among them); the face; `public-surface.json` (the rule types' module rows);
   `rdf_persistence/__init__.py` lazy map (`:342-345`) and its `TYPE_CHECKING` imports
   (`:178-185`: the four rule types, `aggregate_rules`, `delete_rules`); the library importers of D-5
@@ -277,7 +277,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `api/services/aggregates.py:18`, `testkit/reader_conformance.py:14`); the test importers of D-10 (the
   `find_checks` names from `find_checks`); `.importlinter` `collaboration-rule-parts`;
   `layout_table.py`. Accept: the general accept line.
-- [ ] 4.3 `write_guards.py`, `reference_collections.py` ([D-5](design.md#d-5), their rows), after 4.2 (the guards
+- [x] 4.3 `write_guards.py`, `reference_collections.py` ([D-5](design.md#d-5), their rows), after 4.2 (the guards
   import `rule_runs`). Files: the five modules (new: `collection_guard`, `nesting_walk`,
   `collection_shape`, `collection_reads`, `collection_cascade`); the two faces (each keeps its
   part attributes: `WriteGuards._walk`, `._guard`; `ReferenceCollections._reads`, `._cascade`,
@@ -313,7 +313,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-4.3c | the pin tests this task edits: `test_trusted_blocks.py`, `test_private_transaction_pieces.py`, `test_module_size.py`, the layout test, `test_theme_contracts.py` | green |
 
   Accept: the general accept line.
-- [ ] 4.4 Close the move PR (lead).
+- [x] 4.4 Close the move PR (lead).
 - [ ] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
   Files: `rule_keys.py` → `rule_registry.py` (`RuleKind`, `RuleRegistry`, `RootRuleRegistry`);
   the three registries as subtypes; the face test (`applies_to`, `model_class` added);

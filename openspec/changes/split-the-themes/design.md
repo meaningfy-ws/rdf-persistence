@@ -921,6 +921,11 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   text, the smaller test and docstring importers) were fixed by the planner and not re-run, the
   gate allowing two runs; the lead takes the recommendation. Task 4.3's Files line grew by the
   files they named. Undo: re-gate the rows by hand.
+- **DD-11 Stage 4a's review** (one L2+L3 pass; `review L2+L3: critical=0 warning=1 note=2`) and
+  the checker (`verdict=pass`). The warning (the `:page-checked:` dates of `data-flows.adoc` and
+  `architecture/index.adoc`) fixed. Notes under the floor: the `kit_wiring.py` ceiling 306 to 308
+  for two import lines (a D-10 pin edit, accepted); the face test covers classes only (no
+  `__all__` here).
 
 ## Open Questions
 

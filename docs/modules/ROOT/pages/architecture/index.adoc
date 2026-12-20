@@ -1,7 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
 :page-quadrant: explanation
-:page-checked: 2026-12-19
+:page-checked: 2026-12-20
 
 _What does the toolkit commit to, and where is each part explained?_
 
