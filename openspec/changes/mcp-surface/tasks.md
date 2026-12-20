@@ -217,7 +217,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 3. Stage 3: writes, deletes and the audit
 
-- [ ] 3.1 The agent in the activity ([D-9](design.md#d-9)). Own worktree, `make generate`. Files:
+- [x] 3.1 (2026-12-20; PR #1098) The agent in the activity ([D-9](design.md#d-9)). Own worktree, `make generate`. Files:
   `rp_provenance.yaml` and its generated code, `provenance/services/provenance.py`,
   `persistence/services/scope_guard.py`, `access/services/guard.py`, B4's module that calls
   `completed` and `activity_triples` (`principal=`), `tests/unit/provenance/test_service_agent.py` (new), `rp-messages` scenario steps
