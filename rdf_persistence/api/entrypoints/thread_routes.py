@@ -13,12 +13,14 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.domain.generated.rp_access import Action, RoleLevel
+from rdf_persistence.access.services.identity import named_principals
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     CommentRequest,
+    PersonName,
     ThreadPage,
 )
 from rdf_persistence.api.entrypoints.responses import model_response
@@ -90,11 +92,19 @@ class ThreadApi:
         async with self._kit.collaboration(checked) as collaboration:
             await self._documents._require_stored(collaboration.session, checked.checked_target)
             comments = await collaboration.thread(checked.checked_target)
+            held = await collaboration.roles_held(checked.checked_target)
+        shown = comments[paging.offset : paging.offset + paging.limit]
+        names = await named_principals(
+            self._kit.identity, self._kit.iris, sorted({c.creator for c in shown if c.creator})
+        )
         page = ThreadPage(
-            comments=comments[paging.offset : paging.offset + paging.limit],
+            comments=shown,
             total=len(comments),
             limit=paging.limit,
             offset=paging.offset,
+            authors=[PersonName(principal=p, display_name=n) for p, n in sorted(names.items())],
+            audience_roles=self._kit.policy.roles_at(RoleLevel.TENANT, RoleLevel.AGGREGATE),
+            caller_roles=sorted(held),
         )
         return model_response(page)
 
