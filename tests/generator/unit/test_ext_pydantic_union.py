@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.extensions.pydantic_split.render import render as render_modules
 
 pytestmark = pytest.mark.spec(
     "rp-generation",

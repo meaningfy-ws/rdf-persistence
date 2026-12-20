@@ -17,7 +17,7 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.checks.rules import rules_problems
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.extensions.pydantic_split.render import render as render_modules
 
 from .golden import Breaker, assert_matches_golden
 
