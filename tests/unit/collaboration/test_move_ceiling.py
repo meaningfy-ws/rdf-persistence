@@ -13,13 +13,12 @@ import pytest
 from mcp.types import CallToolResult
 
 from rdf_persistence import GrantSet, UnitOfWork
-from rdf_persistence.access.domain.generated.rp_access import Grant
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from tests.scene import Scene
 from tests.toy import dune, toy_mapper
 from tests.toy_mcp import (
     EDITING,
-    MCP_AGENT,
     READ_ONLY,
     WRITES,
     add_book,
@@ -121,10 +120,13 @@ async def test_a_comment_needs_annotate_in_the_ceiling() -> None:  # TC-3.2-13
 
 
 async def test_rest_refuses_the_move_the_same_way() -> None:  # TC-3.2-14
-    async with reviewing(READ_ONLY) as (scene, iri):
+    # REST turns an ``act`` subject into a principal IRI: the policy must know that IRI, with `[read]`,
+    # or the 403 would come from an unknown agent and prove nothing about the ceiling.
+    rest_agent = "rest-agent"
+    async with reviewing({**READ_ONLY, principal_of(rest_agent): [Action.READ]}) as (scene, iri):
         url = f"{scene.tenant}/books/{iri.rsplit('/', 1)[-1]}"
         version = (await scene.http.get(url, headers=scene.headers("rita"))).headers["etag"]
-        token = scene.service.signer.issue(sub="rita", extra={"act": {"sub": MCP_AGENT}})
+        token = scene.service.signer.issue(sub="rita", extra={"act": {"sub": rest_agent}})
         response = await scene.http.post(
             f"{url}/transitions",
             json={"target_state": "accepted"},

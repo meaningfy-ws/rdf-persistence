@@ -3123,6 +3123,27 @@ tests/unit/api/test_mcp_reach.py::test_the_planted_cases,none,,,,none,tooling; a
 tests/unit/api/test_mcp_sdk_names.py::test_sdk_name_imports,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_has_session_manager,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_keyword,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_body_with_a_foreign_key_or_a_changed_id_matches_rest,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_ceiling_without_modify_writes_nothing_over_any_write_tool,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_forged_principal_in_the_arguments_is_refused_or_ignored,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_generous_ceiling_does_not_lift_a_readers_own_access,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_move_of_a_book_the_caller_cannot_read_is_refused_and_moves_nothing,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_move_to_a_state_no_edge_leads_to_matches_rest_and_moves_nothing_extra,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_replace_cannot_hand_the_assignment_to_its_caller,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_replace_cannot_move_a_book_past_its_workflow_edge,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_stored_file_is_untouched_by_the_write_tools_with_the_right_version,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_a_token_naming_an_agent_the_policy_lacks_may_not_write,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_an_iri_of_another_tenant_is_neither_written_nor_deleted_nor_moved,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_create_in_a_tenant_the_caller_has_no_access_to_writes_nothing,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_create_names_only_a_served_aggregate_class,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_deletes_on_with_writes_off_list_the_delete_tool_alone_and_still_check_it,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_rest_and_mcp_decide_the_same_for_the_same_caller,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_the_delete_tool_needs_delete_in_the_ceiling,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_the_in_use_refusal_names_neither_the_hidden_referrer_nor_its_title,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_the_service_refuses_to_start_when_its_mcp_agent_has_no_ceiling,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_the_tenant_root_and_an_activity_are_no_aggregates_to_write,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_the_version_of_another_aggregate_is_a_conflict,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_write_attacks.py::test_two_replaces_at_one_version_let_exactly_one_win,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_a_body_that_breaks_the_shapes_is_an_invalid_body_naming_the_slot,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,a body that breaks the shapes,high,marker
 tests/unit/api/test_mcp_writes.py::test_a_class_the_service_writes_is_refused_as_a_bad_query,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_writes.py::test_a_replace_naming_a_stale_version_is_a_conflict,scenario,rp-mcp-surface,Read-only unless the service allows more,a stale version,high,marker
@@ -6643,6 +6664,7 @@ tests/unit/provenance/test_service_agent.py::test_tc_3_1_6_each_delegation_names
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_7_an_agent_without_a_matching_principal_is_refused,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_9_a_comment_under_an_agent_records_the_agent,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
 tests/unit/provenance/test_service_agent.py::test_tc_3_1_9_an_upload_under_an_agent_records_the_agent,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
+tests/unit/provenance/test_service_agent_attacks.py::test_two_agents_and_two_users_in_one_graph_keep_each_delegation_to_its_own_pair,requirement,rp-messages,A commit made through a service agent names the agent,,high,marker
 tests/unit/provenance/test_visible_part.py::test_a_hidden_generation_is_dropped_and_the_other_kept,scenario,rp-events,Server-sent events respect access,a hidden aggregate,medium,marker
 tests/unit/provenance/test_visible_part.py::test_a_hidden_invalidation_is_dropped_and_the_other_kept,requirement,rp-events,Server-sent events respect access,,high,marker
 tests/unit/provenance/test_visible_part.py::test_a_hidden_used_resource_hides_the_activity,requirement,rp-events,Server-sent events respect access,,high,marker

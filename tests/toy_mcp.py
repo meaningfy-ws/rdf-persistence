@@ -15,6 +15,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.types import CallToolResult
 from rdflib import Dataset, URIRef
+from rdflib.namespace import PROV
 
 from rdf_persistence import install_mcp
 from rdf_persistence.access.domain.generated.rp_access import Action, AgentCeiling, PolicyDocument
@@ -25,6 +26,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     McpSettings,
     ToolkitSettings,
 )
+from rdf_persistence.schema.services.vocabulary import SERVICE_AGENT
 from rdf_persistence.testkit.tokens import ISSUER
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, ROLES
@@ -178,15 +180,29 @@ async def version_of(scene: Scene, iri: str) -> str:
     return AggregateRead.model_validate(read.structured_content).version
 
 
-async def agent_acted(scene: Scene) -> bool:
-    """True when some stored activity names the MCP agent as its service agent."""
-    store = scene.service.store
+async def agent_acted(scene: Scene, who: str = ADA) -> bool:
+    """True when some stored activity of ``who`` names the MCP agent: associated with both, its service agent, and a delegation from ``who``."""
+    store, data = scene.service.store, Dataset()
     for database in await store.list_datasets():
-        data = Dataset()
         data.parse(data=await store.export_quads(database), format="nquads")
-        quads = data.quads(
-            (None, None, URIRef(MCP_AGENT), None)
+    user, agent = URIRef(principal_of(who)), URIRef(MCP_AGENT)
+
+    def holds(s: URIRef, p: URIRef, o: URIRef) -> bool:
+        return any(
+            True for _ in data.quads((s, p, o, None))
         )  # a Dataset's triples() sees the default graph only
-        if any(str(p).endswith("serviceAgent") for _, p, _, _ in quads):
+
+    for activity, _, _, _ in data.quads((None, SERVICE_AGENT, agent, None)):
+        delegations = [
+            d for _, _, d, _ in data.quads((agent, PROV.qualifiedDelegation, None, None))
+        ]
+        if (
+            holds(activity, PROV.wasAssociatedWith, user)
+            and holds(activity, PROV.wasAssociatedWith, agent)
+            and any(
+                holds(d, PROV.agent, user) and holds(d, PROV.hadActivity, activity)
+                for d in delegations
+            )
+        ):
             return True
     return False
