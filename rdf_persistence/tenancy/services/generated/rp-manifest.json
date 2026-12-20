@@ -211,7 +211,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
-      "sha256": "b15c03a2766bafe936ac7f3cceca6cf1a134df266c847e4f926f01be35ced406"
+      "sha256": "f6ec1ce729261088f97937fbd2071b6143484096fa5f495c1487fe64f22c9c00"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
@@ -223,7 +223,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "8e7ea5a70da7a569f61bda328a9a925d37e47799363e83bfbb95221d96f61bbe"
+      "sha256": "85258edf62f599da4fb62b0d22b3506346dfe0d4fb56a40abc69fa26178fb346"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -351,7 +351,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/unique_keys_validator.py.jinja",
-      "sha256": "c523508daf5685a375ee49beb05e57c26bb92a29825f9adf1e637d8df0cee260"
+      "sha256": "07c357e94822ae7ca4a6e0496a9843ebf89187ff63e398c85d10ca32c1365c1a"
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/validator.py.jinja",

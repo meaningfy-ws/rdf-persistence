@@ -446,7 +446,7 @@ async def assert_answers_like_the_original(world: SimpleNamespace, summary) -> N
             copied = await opened.loaded_graph(owner_new, moved(world, str(load), new))
             assert_isomorphic(copied, await old.loaded_graph(owner, str(load)))
     assert book_new == restored_book.id, "the book is where the rewrite put it"
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert await world.files.get(record.database_name, "k1") == BLOB_BYTES, "the blob byte for byte"
 
 
@@ -510,13 +510,13 @@ async def test_tc11_the_restored_tenant_accepts_a_replace_and_the_original_is_un
     "only the restorer is granted",
 )
 async def test_tc12_only_the_restorer_is_granted_the_creator_role(world):
-    _, version = await world.tenancy.get(world.tenant)
+    _, version = await world.tenancy.records.get(world.tenant)
     grants = GrantSet(
         grants=[role("librarian", world.tenant, who) for who in (ADA, "urn:x:c", "urn:x:d")]
     )
-    await world.tenancy.set_grants(world.tenant, grants, version, Principal(id=ADA))
+    await world.tenancy.records.set_grants(world.tenant, grants, version, Principal(id=ADA))
     new = (await restored(world, await dumped(world))).id
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert [(g.assignee, g.role, g.target) for g in record.grants] == [(BOB, "librarian", new)], (
         "the restorer alone"
     )
@@ -560,7 +560,7 @@ async def test_a_restored_tenant_under_an_activity_template_owns_its_activities(
         await transaction.add_graph(second, toy_mapper().to_triples(dune(second)))
 
     async def activity_iris(tenant: str) -> tuple[set[str], set[str]]:
-        record, _ = await world.tenancy.get(tenant)
+        record, _ = await world.tenancy.records.get(tenant)
         text = ACTIVITIES_OF.format(
             graph=world.iris.provenance(tenant),
             activity=v.ACTIVITY,
@@ -590,7 +590,7 @@ async def test_a_restored_tenant_under_an_activity_template_owns_its_activities(
 @pytest.mark.spec("rp-tenancy", "Dumping a tenant needs it active", "a tenant being deleted")
 async def test_tc15_a_tenant_being_deleted_is_a_conflict_and_writes_nothing(world):
     world.files.on("delete_bucket", StoreUnavailable("the object store is down"))
-    _, version = await world.tenancy.get(world.tenant)
+    _, version = await world.tenancy.records.get(world.tenant)
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(world.tenant, version)
     out = io.BytesIO()
@@ -1381,7 +1381,7 @@ async def test_tc24_a_tenant_with_its_root_only_dumps_and_restores():
     data = await dumped(world)
     assert [n for n, _ in unpack(data)] == [MANIFEST, GRAPHS, END], "no blob"
     new = (await restored(world, data)).id
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert record.label == "Ghent", "the label"
     assert await world.files.list_blobs(record.database_name) == [], "an empty bucket"
 
@@ -1398,7 +1398,7 @@ async def test_tc25_the_restored_tenant_takes_the_roots_label_not_the_manifests(
     data = await dumped(world)
     assert manifest_of(data).label == "Ghent", "the record still says Ghent"
     summary = await restored(world, data)
-    record, _ = await world.tenancy.get(summary.id)
+    record, _ = await world.tenancy.records.get(summary.id)
     async with world.tenancy.tenant_session(summary.id, RESTORER) as opened:
         root = await UnitOfWork(opened, toy_mapper()).get(Library, summary.id)
     assert summary.label == "New", "the summary takes the root's label"
@@ -1677,7 +1677,7 @@ async def test_tc19_a_dump_restored_on_another_store_makes_its_tenant_there(worl
 
     summary = await restored(world, await dumped(world), tenancy=tenancy, store=CLIENT_A)
 
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert summary.id != world.tenant, "a new IRI"
     assert record.store_name == CLIENT_A, "the restored tenant is made on the other store"
     assert await other.list_datasets() == [record.database_name], "the database is on client-a"

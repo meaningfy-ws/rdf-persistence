@@ -188,7 +188,7 @@ def _replace_without_pia(run: Run) -> None:
 def _application_replaces_without(run: Run, leaver: str) -> None:
     async def replace() -> None:
         kit = run.toy.kit
-        record, version = await kit.tenancy.get(run.tenant_iri)
+        record, version = await kit.tenancy.records.get(run.tenant_iri)
         kept = [
             g
             for g in record.grants or []

@@ -436,7 +436,7 @@ async def test_the_prefix_mounts_every_route_below_it() -> None:
 async def test_bucket_of_a_tenant_is_its_stored_database_name(service, client) -> None:
     path, _, _ = await made(client, service.bearer("ada"))
     iri = service.kit.tenant_iri(path.rsplit("/", 1)[1])
-    record, _ = await service.kit.tenancy.get(iri)
+    record, _ = await service.kit.tenancy.records.get(iri)
     assert await service.kit.bucket_of(iri) == record.database_name, (
         "the bucket is the database name"
     )
@@ -533,7 +533,7 @@ async def test_the_kit_dumps_a_tenant_and_restores_it_for_another_principal(
     assert manifest.source_tenant == tenant, "the manifest names the tenant it came from"
     assert summary.id != tenant, "a new tenant with the label"
     assert summary.label == manifest.label, "a new tenant with the label"
-    record, _ = await service.kit.tenancy.get(summary.id)
+    record, _ = await service.kit.tenancy.records.get(summary.id)
     assert [g.assignee for g in record.grants] == ["https://example.org/people/bob"], (
         "the restorer only"
     )
@@ -775,7 +775,7 @@ async def test_the_kit_restores_a_dump_of_an_older_version_and_migrates_it(
         io.BytesIO(archive.getvalue()), "https://example.org/people/bob"
     )
 
-    record, _ = await newer.kit.tenancy.get(summary.id)
+    record, _ = await newer.kit.tenancy.records.get(summary.id)
     held = await stamps(newer.store, record.database_name, newer.kit.tenancy.stamps_graph)
     assert held[LIBRARY_SCHEMA] == "2", "the restored tenant is at the version the kit runs"
     assert held[TOOLKIT_SCHEMA] == metamodel().schema.version, (

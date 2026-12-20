@@ -123,7 +123,7 @@ async def list_tenants(
     limit = max_page if arguments.limit is None else arguments.limit
     if limit > max_page:
         raise BadQuery(f"limit is at most {max_page}")
-    return await kit.tenancy.visible_tenants(
+    return await kit.tenancy.records.visible_tenants(
         caller, kit.policy, limit=limit, offset=arguments.offset or 0
     )
 

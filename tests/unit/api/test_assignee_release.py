@@ -323,7 +323,7 @@ def everyone_in(tenant_iri: str, *, without: str | None = None) -> GrantSet:
 
 
 async def version_of(scene: Scene, tenant_iri: str | None = None) -> str:
-    return (await scene.service.kit.tenancy.get(tenant_iri or scene.tenant_iri))[1]
+    return (await scene.service.kit.tenancy.records.get(tenant_iri or scene.tenant_iri))[1]
 
 
 def writes(scene: Scene) -> int:
@@ -390,7 +390,7 @@ async def test_a_refused_change_of_grants_propagates_and_releases_nothing(
                 Grant(assignee=principal_of(OMAR), target=scene.tenant_iri, role="nosuchrole"),
             ]
         else:
-            await kit.tenancy.set_grants(
+            await kit.tenancy.records.set_grants(
                 scene.tenant_iri, everyone_in(scene.tenant_iri), held, ada()
             )  # the version `held` is now stale
 
@@ -438,7 +438,7 @@ async def a_deleting_tenant(scene: Scene) -> str:
     scene.service.store.on("drop_dataset", StoreUnavailable("the store went away"))  # type: ignore[attr-defined]
     with pytest.raises(StoreUnavailable):
         await kit.tenancy.delete(scene.tenant_iri, await version_of(scene))
-    record, _ = await kit.tenancy.get(scene.tenant_iri)
+    record, _ = await kit.tenancy.records.get(scene.tenant_iri)
     assert record.state == "deleting", "the tenant is left deleting"
     return scene.tenant_iri
 
@@ -459,7 +459,7 @@ async def test_a_deleting_tenant_is_left_alone(tmp_path) -> None:
 
 async def kit_set_without_release(scene: Scene) -> None:
     """Drop Mia's grant straight in the tenancy, as a migration does: her assignment stays."""
-    await scene.service.kit.tenancy.set_grants(
+    await scene.service.kit.tenancy.records.set_grants(
         scene.tenant_iri,
         everyone_in(scene.tenant_iri, without=MIA),
         await version_of(scene),
@@ -505,7 +505,7 @@ async def a_stale_tenant(scene: Scene) -> tuple[str, str]:
         tenant_iri, everyone_in(tenant_iri), await version_of(scene, tenant_iri), ada()
     )
     await assigned(scene, book_iri, RITA, MIA, tenant_iri=tenant_iri)
-    await kit.tenancy.set_grants(
+    await kit.tenancy.records.set_grants(
         tenant_iri,
         everyone_in(tenant_iri, without=MIA),
         await version_of(scene, tenant_iri),

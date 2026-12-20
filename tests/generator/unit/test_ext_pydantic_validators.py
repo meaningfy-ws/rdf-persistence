@@ -221,6 +221,42 @@ def test_the_class_that_only_inherits_the_slot_does_not_repeat_the_validator(
     )
 
 
+SHAPES = (
+    SCHEMA.split("classes:")[0]
+    + """
+classes:
+  Route:
+    title: Route
+    description: A route with an identifier.
+    slots: [rid]
+    unique_keys:
+      route_key:
+        description: One route per rid.
+        unique_key_slots: [rid]
+  Table:
+    title: Table
+    description: Routes held as a list and as a dictionary.
+    slots: [as_list, as_dict]
+
+slots:
+  rid: {title: Rid, description: The route id., range: string, identifier: true}
+  as_list: {title: As list, description: Routes as a list., range: Route, multivalued: true, inlined_as_list: true}
+  as_dict: {title: As dict, description: Routes by id., range: Route, multivalued: true, inlined: true}
+"""
+)
+
+
+def test_a_unique_key_validator_iterates_only_the_shape_the_slot_holds(tmp_path: Path) -> None:
+    """``warn_unreachable`` refuses a branch for a shape the declared type cannot have (#1046)."""
+    (tmp_path / "shapes.yaml").write_text(SHAPES, encoding="utf-8")
+    text = next(
+        m.text for m in render_modules(tmp_path / "shapes.yaml") if "unique_keys_" in m.text
+    )
+    assert text.count("isinstance(value, dict)") == 1, "only the keyed slot has the dict branch"
+    assert text.count("isinstance(value, list)") == 1, "only the list slot has the list branch"
+    assert "value: _Any = self." in text, "the type admits the branches the declared type hides"
+
+
 def render(tmp_path: Path, schema: str) -> list[str]:
     (tmp_path / "bad.yaml").write_text(schema, encoding="utf-8")
     return [module.name for module in render_modules(tmp_path / "bad.yaml")]

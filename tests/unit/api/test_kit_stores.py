@@ -51,7 +51,7 @@ async def world():
 
 async def test_tc29_a_book_of_a_tenant_on_a_wired_store_is_read_from_that_store(world) -> None:
     response = await world.http.get(world.book, headers=world.headers)
-    record, _ = await world.service.kit.tenancy.get(world.tenant)
+    record, _ = await world.service.kit.tenancy.records.get(world.tenant)
     assert response.status_code == 200, "the book is served"
     assert record.database_name in await world.a.list_datasets(), "the database is on A"
     assert record.database_name not in await world.d.list_datasets(), "and not on D"
@@ -62,7 +62,7 @@ async def test_tc30_the_generic_post_creates_the_tenant_on_default(world) -> Non
 
     made = await world.http.post("/libraries", json=TENANT_BODY, headers=world.headers)
     tenant = world.service.kit.tenant_iri(made.headers["location"].rsplit("/", 1)[1])
-    record, _ = await world.service.kit.tenancy.get(tenant)
+    record, _ = await world.service.kit.tenancy.records.get(tenant)
     assert made.status_code == 201, "the tenant is created"
     assert record.database_name in await world.d.list_datasets(), "its database is on D (DEC-1)"
 
@@ -82,7 +82,7 @@ async def test_tc31_store_of_a_tenant_is_the_toolkit_store_around_its_store(worl
 )
 async def test_tc27_a_query_through_each_wired_store_is_a_span_of_its_dataset(world, spans) -> None:
     kit = world.service.kit
-    record, _ = await kit.tenancy.get(world.tenant)
+    record, _ = await kit.tenancy.records.get(world.tenant)
     ask = "ASK { ?s ?p ?o }"
     await kit.store.query(kit.system_database, ask)
     await kit.tenancy.stores()[CLIENT_A].query(record.database_name, ask)
@@ -113,7 +113,7 @@ async def test_tc32_a_dump_of_a_tenant_on_a_store_restores_on_default(world) -> 
     await kit.dump_tenant(world.tenant, archive)
     archive.seek(0)
     summary = await kit.restore_tenant(archive, ADA.id, store=DEFAULT_STORE)
-    record, _ = await kit.tenancy.get(summary.id)
+    record, _ = await kit.tenancy.records.get(summary.id)
     copy = f"/libraries/{summary.id.rsplit('/', 1)[1]}/books"
     listed = await world.http.get(copy, headers=world.headers)
     assert record.database_name in await world.d.list_datasets(), "the copy is on D"

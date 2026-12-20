@@ -121,7 +121,7 @@ async def test_a_passing_root_validator_that_relabels_the_new_root_on_create_can
     plain = _tenancy(store, files, root_validators=[relabel])
     await plain.ensure_system_database()
     summary = await plain.create("Ghent", library_slots(), CREATOR)
-    record, _ = await plain.get(summary.id)
+    record, _ = await plain.records.get(summary.id)
     root = await _root(store, summary.id)
     assert (record.label, root.label) == ("Ghent", "Ghent"), "a tenant has one label (PD-3)"
 
@@ -147,9 +147,9 @@ async def test_a_validator_that_mutates_the_new_grants_changes_nothing_stored(st
     tenant_slot = [""]
     made, tenant = await _made(store, files, grant_validators=[add_bob])
     tenant_slot[0] = tenant
-    _, version = await made.get(tenant)
-    await made.set_grants(tenant, GrantSet(grants=[_ada(tenant)]), version, CREATOR)
-    record, _ = await made.get(tenant)
+    _, version = await made.records.get(tenant)
+    await made.records.set_grants(tenant, GrantSet(grants=[_ada(tenant)]), version, CREATOR)
+    record, _ = await made.records.get(tenant)
     assert [g.assignee for g in record.grants or []] == [ADA], (
         "a passing validator changes nothing about the write"
     )
@@ -161,9 +161,9 @@ async def test_a_validator_that_mutates_a_grant_of_old_does_not_leak_into_the_re
             grant.role = "reader"
 
     made, tenant = await _made(store, files, grant_validators=[demote])
-    _, version = await made.get(tenant)
-    await made.set_grants(tenant, GrantSet(grants=[_bob(tenant)]), version, CREATOR)
-    record, _ = await made.get(tenant)
+    _, version = await made.records.get(tenant)
+    await made.records.set_grants(tenant, GrantSet(grants=[_bob(tenant)]), version, CREATOR)
+    record, _ = await made.records.get(tenant)
     assert [(g.assignee, g.role) for g in record.grants or []] == [(BOB, "librarian")], (
         "the record holds the body, not what the validator did to old"
     )
@@ -179,10 +179,10 @@ async def test_a_validator_that_mutates_old_grants_and_then_refuses_leaves_the_s
         raise InvalidBody("no")
 
     made, tenant = await _made(store, files, grant_validators=[vandal])
-    before, version = await made.get(tenant)
+    before, version = await made.records.get(tenant)
     with pytest.raises(InvalidBody):
-        await made.set_grants(tenant, GrantSet(), version, CREATOR)
-    after, after_version = await made.get(tenant)
+        await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
+    after, after_version = await made.records.get(tenant)
     assert (after.grants, after_version) == (before.grants, version), "the refusal left no trace"
 
 
@@ -193,7 +193,7 @@ async def test_a_validator_that_mutates_old_on_rename_does_not_leak_into_the_sto
         old.city = "Mutated"
 
     made, tenant = await _made(store, files, root_validators=[vandal])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     await made.rename(tenant, "B", version, BEN)
     assert (await _root(store, tenant)).city == "Ghent", "old is a copy"
 
@@ -207,14 +207,14 @@ async def test_a_validator_that_mutates_new_on_rename_and_refuses_leaves_root_an
         raise InvalidBody("no")
 
     made, tenant = await _made(store, files, root_validators=[vandal])
-    record, version = await made.get(tenant)
+    record, version = await made.records.get(tenant)
     root_version = await _root_version(store, tenant)
     with pytest.raises(InvalidBody):
         await made.rename(tenant, "B", version, BEN)
     root = await _root(store, tenant)
     assert (root.label, root.city) == ("A", "Ghent"), "the root keeps its slots"
     assert await _root_version(store, tenant) == root_version, "the root keeps its version"
-    after, after_version = await made.get(tenant)
+    after, after_version = await made.records.get(tenant)
     assert (after.label, after.description, after_version) == (
         record.label,
         record.description,
@@ -230,9 +230,9 @@ async def test_a_passing_root_validator_that_changes_the_label_on_rename_cannot_
         new.label = "Sneaky"
 
     made, tenant = await _made(store, files, root_validators=[relabel])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     await made.rename(tenant, "B", version, BEN)
-    record, _ = await made.get(tenant)
+    record, _ = await made.records.get(tenant)
     assert (record.label, (await _root(store, tenant)).label) == ("B", "B"), "one label (PD-3)"
 
 
@@ -258,13 +258,14 @@ async def test_a_validator_bug_on_rename_leaves_root_and_record(store, files):
         raise RuntimeError("bug")
 
     made, tenant = await _made(store, files, root_validators=[broken])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     with pytest.raises(RuntimeError):
         await made.rename(tenant, "B", version, BEN)
-    assert ((await made.get(tenant))[0].label, (await _root(store, tenant)).label) == ("A", "A"), (
-        "record and root keep the label"
-    )
-    assert (await made.get(tenant))[1] == version, "the record keeps its version"
+    assert ((await made.records.get(tenant))[0].label, (await _root(store, tenant)).label) == (
+        "A",
+        "A",
+    ), "record and root keep the label"
+    assert (await made.records.get(tenant))[1] == version, "the record keeps its version"
 
 
 @pytest.mark.spec(
@@ -283,7 +284,7 @@ async def test_a_validator_bug_on_create_leaves_no_database_bucket_or_record(sto
         await plain.create("Ghent", library_slots(), CREATOR)
     assert [d for d in await store.list_datasets() if d.startswith("lib-t-")] == [], "no database"
     assert files.sent("create_bucket") == [], "no bucket"
-    assert await plain.tenants() == [], "no record"
+    assert await plain.records.tenants() == [], "no record"
 
 
 @pytest.mark.spec(
@@ -295,13 +296,13 @@ async def test_a_second_root_validator_refusing_on_create_still_leaves_nothing(s
     with pytest.raises(InvalidBody):
         await plain.create("Ghent", library_slots(), CREATOR)
     assert files.sent("create_bucket") == [], "no bucket"
-    assert await plain.tenants() == [], "no record"
+    assert await plain.records.tenants() == [], "no record"
 
 
 async def test_a_stale_rename_is_a_conflict_and_no_root_validator_runs(store, files):
     calls: list[str] = []
     made, tenant = await _made(store, files, root_validators=[lambda *_: calls.append("ran")])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     with pytest.raises(Conflict):
         await made.rename(tenant, "B", version + "x", BEN)
     assert calls == [], "the version check comes first, as before"
@@ -315,19 +316,19 @@ async def test_a_grant_validator_that_passes_before_a_lost_write_leaves_only_the
 ):
     calls: list[GrantSet] = []
     made, tenant = await _made(store, files, grant_validators=[lambda o, n, w: calls.append(n)])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     winner = GrantSet(grants=[_ada(tenant)])
     loser = GrantSet(grants=[_bob(tenant)])
     database = IRIS.resource_name(tenant)
     system = made.system_database
 
     async def other_writer() -> None:
-        await made.set_grants(tenant, winner, version, CREATOR)
+        await made.records.set_grants(tenant, winner, version, CREATOR)
 
     store.before_update_of(system, other_writer)
     with pytest.raises(Conflict):
-        await made.set_grants(tenant, loser, version, CREATOR)
-    record, _ = await made.get(tenant)
+        await made.records.set_grants(tenant, loser, version, CREATOR)
+    record, _ = await made.records.get(tenant)
     assert [g.assignee for g in record.grants or []] == [ADA], "the loser's grants did not land"
     assert len(calls) == 2, "the validator ran for both writers"
     assert database in await store.list_datasets(), "the tenant is untouched"
@@ -337,28 +338,28 @@ async def test_a_rename_that_loses_the_record_race_after_the_validator_passed_re
     store, files
 ):
     made, tenant = await _made(store, files, root_validators=[lambda *_: None])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
 
     async def other_writer() -> None:
-        await made.set_grants(tenant, GrantSet(grants=[_ada(tenant)]), version, CREATOR)
+        await made.records.set_grants(tenant, GrantSet(grants=[_ada(tenant)]), version, CREATOR)
 
     store.before_update_of(made.system_database, other_writer)
     with pytest.raises(Conflict):
         await made.rename(tenant, "B", version, BEN)
-    record, _ = await made.get(tenant)
+    record, _ = await made.records.get(tenant)
     assert record.label == "A", "the record keeps its label"
 
 
 async def test_two_renames_at_one_version_that_both_pass_the_validator_land_once(store, files):
     made, tenant = await _made(store, files, root_validators=[lambda *_: None])
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     results = await asyncio.gather(
         made.rename(tenant, "B", version, BEN),
         made.rename(tenant, "C", version, BEN),
         return_exceptions=True,
     )
     assert sum(isinstance(r, Conflict) for r in results) == 1, f"exactly one loses: {results}"
-    record, _ = await made.get(tenant)
+    record, _ = await made.records.get(tenant)
     assert (await _root(store, tenant)).label == record.label, "root and record agree"
 
 
@@ -425,18 +426,18 @@ async def test_an_async_root_validator_is_refused_at_construction(store, files):
 
 async def test_empty_validator_sequences_leave_every_write_working(store, files):
     made, tenant = await _made(store, files, grant_validators=[], root_validators=())
-    _, version = await made.get(tenant)
-    version = await made.set_grants(tenant, GrantSet(), version, CREATOR)
+    _, version = await made.records.get(tenant)
+    version = await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
     await made.rename(tenant, "B", version, CREATOR)
-    assert (await made.get(tenant))[0].label == "B", "the writes landed"
+    assert (await made.records.get(tenant))[0].label == "B", "the writes landed"
 
 
 async def test_a_validator_added_to_the_callers_list_after_construction_is_ignored(store, files):
     validators: list = []
     made, tenant = await _made(store, files, grant_validators=validators)
     validators.append(_refuse)
-    _, version = await made.get(tenant)
-    await made.set_grants(tenant, GrantSet(), version, CREATOR)
+    _, version = await made.records.get(tenant)
+    await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
 
 
 async def test_a_generator_of_validators_runs_on_every_write_not_just_the_first(store, files):
@@ -444,9 +445,9 @@ async def test_a_generator_of_validators_runs_on_every_write_not_just_the_first(
     made, tenant = await _made(
         store, files, grant_validators=(v for v in [lambda *_: calls.append("ran")])
     )
-    _, version = await made.get(tenant)
-    version = await made.set_grants(tenant, GrantSet(), version, CREATOR)
-    await made.set_grants(tenant, GrantSet(), version, CREATOR)
+    _, version = await made.records.get(tenant)
+    version = await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
+    await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
     assert calls == ["ran", "ran"], "one validator, two writes"
 
 
@@ -460,10 +461,10 @@ async def test_a_root_validator_is_not_run_by_set_grants_and_a_grant_validator_n
         grant_validators=[lambda *_: calls.append("grant")],
         root_validators=[lambda *_: calls.append("root")],
     )
-    _, version = await made.get(tenant)
-    await made.set_grants(tenant, GrantSet(), version, CREATOR)
+    _, version = await made.records.get(tenant)
+    await made.records.set_grants(tenant, GrantSet(), version, CREATOR)
     assert calls == ["grant"], "only the grant validator ran on set_grants"
     calls.clear()
-    _, version = await made.get(tenant)
+    _, version = await made.records.get(tenant)
     await made.rename(tenant, "B", version, CREATOR)
     assert calls == ["root"], "only the root validator ran on rename"

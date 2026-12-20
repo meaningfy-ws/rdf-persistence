@@ -11,6 +11,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **`feat!`: `Tenancy` takes two bundles, not eight session keywords; its access records are
+  public** (`split-the-themes` task 2.5, D-9, DEC-12, DEC-17). `Tenancy(...)` loses `clock`,
+  `listings`, `guards`, `on_commit`, `limits`, `removals`, `dependent_records` and `dependence`
+  (each now raises `TypeError`) and takes `invariants: SessionInvariants` and
+  `sessions: TenantSessionOptions` (new root name). `SessionInvariants` is now defined in
+  `rdf_persistence.persistence.services.session_scope`; the root name is unchanged. Its `keys` must
+  be empty or the schema's own, else `ValueError`. `Tenancy` drops the delegates `get`,
+  `tenant_of`, `access_records`, `set_grants`, `tenants`, `visible_tenants`, `caller_access` and
+  `database_names`; call them on the new public `tenancy.records`. Migration:
+  before `Tenancy(store, files, settings, ..., clock=c, on_commit=h, removals=r, dependence=d)`,
+  after `Tenancy(store, files, settings, ..., invariants=SessionInvariants(removals=r,
+  dependence=d), sessions=TenantSessionOptions(clock=c, on_commit=h))`; before
+  `await tenancy.get(iri)`, after `await tenancy.records.get(iri)`; same for the other seven.
 - **A write body's reference names a stored aggregate of its slot's class** (#932; how-to
   `howto/store-and-read.adoc#dependent-parts`, rule `reference/rules-and-checks.adoc`). On create,
   replace and the transaction routes, a value of a slot whose range is a tenant aggregate class that

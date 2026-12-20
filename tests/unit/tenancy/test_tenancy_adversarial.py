@@ -61,7 +61,7 @@ async def _root_label(store, tenant: str) -> str:
 
 
 async def _both(tenancy, store, tenant: str) -> tuple[str, str]:
-    return (await tenancy.get(tenant))[0].label, await _root_label(store, tenant)
+    return (await tenancy.records.get(tenant))[0].label, await _root_label(store, tenant)
 
 
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
@@ -74,19 +74,19 @@ async def test_renaming_an_unknown_tenant_is_not_found_and_writes_nothing(tenanc
 
 async def test_a_root_write_that_conflicts_leaves_the_record_and_the_root_alone(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     before = await _both(tenancy, store, summary.id)
     store.on("update", Conflict("root moved"), times=1)  # the rename's first update: the root's
     with pytest.raises(Conflict):
         await tenancy.rename(summary.id, "B", version, BEN)
     assert await _both(tenancy, store, summary.id) == before, "neither side changed"
-    assert (await tenancy.get(summary.id))[1] == version, "the record's version is unmoved"
+    assert (await tenancy.records.get(summary.id))[1] == version, "the record's version is unmoved"
 
 
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_a_rename_to_the_same_label_still_moves_the_record_version(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     new = await tenancy.rename(summary.id, "A", version, BEN)
     assert await _both(tenancy, store, summary.id) == ("A", "A"), (
         "a same-label rename leaves both sides as they were"
@@ -97,7 +97,7 @@ async def test_a_rename_to_the_same_label_still_moves_the_record_version(tenancy
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_two_renames_in_a_row_each_need_the_version_the_last_answered(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     second = await tenancy.rename(summary.id, "B", version, BEN)
     await tenancy.rename(summary.id, "C", second, BEN)
     assert await _both(tenancy, store, summary.id) == ("C", "C"), (
@@ -112,7 +112,7 @@ async def test_two_renames_in_a_row_each_need_the_version_the_last_answered(tena
 @pytest.mark.parametrize("label", [""])
 async def test_an_invalid_label_is_refused_before_the_root_is_written(tenancy, store, label):
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     before = await _both(tenancy, store, summary.id)
     with pytest.raises(ValidationError):
         await tenancy.rename(summary.id, label, version, BEN)
@@ -123,7 +123,7 @@ async def test_an_invalid_label_is_refused_before_the_root_is_written(tenancy, s
 
 async def test_a_label_with_a_trailing_period_reaches_both_sides_verbatim(tenancy, store):
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "Ghent.", version, BEN)
     assert await _both(tenancy, store, summary.id) == ("Ghent.", "Ghent."), (
         "the period is kept on both sides"

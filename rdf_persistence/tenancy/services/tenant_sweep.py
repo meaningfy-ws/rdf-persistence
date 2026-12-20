@@ -100,7 +100,7 @@ async def _sweep_tenant(
     older_than: timedelta,
     clock,
 ) -> TenantSweepReport:
-    access, _ = await tenancy.get(tenant)
+    access, _ = await tenancy.records.get(tenant)
     if access.state != TenantState.ACTIVE:
         raise Conflict(f"{tenant} is {access.state}, not active")
     database = access.database_name  # the bucket has the same name

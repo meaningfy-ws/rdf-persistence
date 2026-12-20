@@ -154,7 +154,7 @@
 |<<api-ServiceKit,`ServiceKit`>> |api |class |The collaborators of the routes.
 |<<api-ServiceSettings,`ServiceSettings`>> |iris |class |The settings of `install_service`: where the service is mounted, how it names tenants and which role its callers get on a tenant they create.
 |<<api-Session,`Session`>> |persistence |class |Reads and commits whole graphs of one tenant database on behalf of one principal.
-|<<api-SessionInvariants,`SessionInvariants`>> |collaboration |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
+|<<api-SessionInvariants,`SessionInvariants`>> |persistence |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
 |<<api-settings_from_env,`settings_from_env`>> |api |function |Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
 |<<api-SlotEquality,`SlotEquality`>> |collaboration |class |One condition of a membership rule, a slot of the member class and the value it must equal.
 |<<api-SlotRule,`SlotRule`>> |access |class |Protects one slot of one class: the roles that may read it and the roles that may modify it.
@@ -168,13 +168,14 @@
 |<<api-StoreUnavailable,`StoreUnavailable`>> |core |class |The triple store or the file store cannot be reached, or answered with a server error.
 |<<api-sweep,`sweep`>> |tenancy |function |Finish the deletions that stopped and drop the databases and buckets no tenant owns.
 |<<api-sweep_tenant,`sweep_tenant`>> |tenancy |function |Find the orphans of the active tenant ``tenant`` older than ``older_than``; delete the loaded graphs if ``remove`` and the blobs if ``remove_blobs``.
-|<<api-Tenancy,`Tenancy`>> |tenancy |class |Creates, reads and deletes tenants: their databases, buckets and access records.
+|<<api-Tenancy,`Tenancy`>> |tenancy |class |Creates, reads and deletes tenants: their databases, buckets and access records (``records``).
 |<<api-TenantAccess,`TenantAccess`>> |access |class |The access record of a tenant: its label, state and database name, with the grants and prohibitions that say who may do what in it.
 |<<api-TenantBehind,`TenantBehind`>> |core |class |A request reached a tenant whose migration failed at start-up and that is set aside (PD-11).
 |<<api-TenantCreate,`TenantCreate`>> |api |class |The body that creates a tenant, its label and the slots of the tenant's root object.
 |<<api-TenantDump,`TenantDump`>> |tenancy |class |The manifest of a tenant dump archive, written by `dump_tenant` and read by `restore_tenant`: where and when the dump was taken, which schema and toolkit it came from, the tenant it holds and the IRI policy that minted its IRIs, so a restore can check that the dump was made under the same schema and policy.
 |<<api-TenantGone,`TenantGone`>> |core |class |The bucket a file operation names does not exist: the tenant was deleted, or never created.
 |<<api-TenantLabelled,`TenantLabelled`>> |access |class |A mixin for what carries a tenant's label, one line of 1 to 200 characters that neither starts nor ends in a space; the access record and the service's request bodies share it, so the label is checked the same everywhere.
+|<<api-TenantSessionOptions,`TenantSessionOptions`>> |tenancy |class |What every session of a tenancy is given besides the schema's invariants (``SessionInvariants``).
 |<<api-TenantState,`TenantState`>> |access |class |The states of a tenant.
 |<<api-TenantSummary,`TenantSummary`>> |tenancy |class |What the service answers about one tenant, in a listing or after creating it.
 |<<api-TenantSweepReport,`TenantSweepReport`>> |access |class |The outcome of a sweep of one live tenant: the loaded graphs and bucket objects found orphaned past the grace period, and whether each list was removed.

@@ -106,7 +106,12 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/session_parts.py:SessionParts",
     # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
     # (safe-defaults-and-green-nightly D-2)
-    "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",
+    "rdf_persistence/persistence/services/session_scope.py:SessionInvariants",
+    # holds callables and ports, the options every session of a tenancy shares (split-the-themes D-9)
+    "rdf_persistence/tenancy/services/tenant_sessions.py:TenantSessionOptions",
+    # holds the parts a Tenancy's constructor wires, which Tenancy assigns to its attributes
+    # (split-the-themes D-9, DD-4)
+    "rdf_persistence/tenancy/services/tenancy_wiring.py:TenancyParts",
     # holds rdflib Graphs, one page of a catalogue read (catalogue-port D-3)
     "rdf_persistence/persistence/services/catalogue.py:CataloguePage",
     # holds a Session and a GuardContext, what one collection check of the write guard reads

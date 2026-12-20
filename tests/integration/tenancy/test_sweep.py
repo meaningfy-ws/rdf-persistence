@@ -80,7 +80,9 @@ async def test_a_crash_during_creation_leaves_orphans_that_the_next_start_up_dro
     left = [n for n in await store.list_datasets() if n.startswith(f"{settings.prefix}-t-")]
     assert left == [kept_name], "databases: only the active tenant's"
     assert await files.list_buckets(f"{settings.prefix}-t-") == [kept_name], "buckets"
-    assert [t.id for t in await tenancy.tenants()] == [kept.id], "the active tenant is unchanged"
+    assert [t.id for t in await tenancy.records.tenants()] == [kept.id], (
+        "the active tenant is unchanged"
+    )
 
 
 async def test_a_database_and_bucket_of_another_service_are_left_alone(
@@ -100,7 +102,7 @@ async def test_a_database_and_bucket_of_another_service_are_left_alone(
 
 async def test_the_sweep_finishes_a_deletion_the_process_did_not(tenancy, store, files, settings):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     dying = Tenancy(
         CannotDrop(store),
         files,
@@ -116,7 +118,7 @@ async def test_the_sweep_finishes_a_deletion_the_process_did_not(tenancy, store,
     name = Iris(settings).resource_name(summary.id)
     assert name not in await store.list_datasets(), "database"
     assert await files.list_buckets(name) == [], "bucket"
-    assert await tenancy.tenants() == [], "record"
+    assert await tenancy.records.tenants() == [], "record"
 
 
 async def test_a_lost_system_database_does_not_make_the_tenants_orphans(
@@ -138,11 +140,11 @@ async def test_an_active_tenant_keeps_its_root_graph_record_version_and_blob(
     await files.put(name, "scan.pdf", b"%PDF")
     query = f"CONSTRUCT {{ ?s ?p ?o }} WHERE {{ GRAPH <{kept.id}/meta> {{ ?s ?p ?o }} }}"
     root_before = (await store.query(name, query)).graph
-    _, version_before = await tenancy.get(kept.id)
+    _, version_before = await tenancy.records.get(kept.id)
     await store.create_dataset(f"{settings.prefix}-t-{'e' * 32}")  # an orphan to drop
     await sweep(tenancy, store, files, settings)
     root_after = (await store.query(name, query)).graph
-    _, version_after = await tenancy.get(kept.id)
+    _, version_after = await tenancy.records.get(kept.id)
     assert len(root_before) > 0, "there was a root object to compare"
     assert_isomorphic(root_after, root_before)
     assert version_after == version_before, "the access record is at the same version"

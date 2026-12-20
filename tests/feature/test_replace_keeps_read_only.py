@@ -67,7 +67,7 @@ def _in_body(keys: tuple[str, ...]) -> Callable[[Scene, str], Awaitable[dict]]:
 
 async def _in_record(scene: Scene, url: str) -> dict:
     """What the tenant's record holds that no body shows: its database and its store."""
-    record, _ = await scene.service.kit.tenancy.get(scene.tenant_iri)
+    record, _ = await scene.service.kit.tenancy.records.get(scene.tenant_iri)
     return {"database_name": record.database_name, "store_name": record.store_name}
 
 

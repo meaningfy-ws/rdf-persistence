@@ -33,7 +33,7 @@ class KitTenants:
         Raises:
             NotFound: The tenant has no access record.
         """
-        record, _ = await self._kit.tenancy.get(tenant)
+        record, _ = await self._kit.tenancy.records.get(tenant)
         return record.database_name
 
     async def store_of(self, tenant: str) -> Store:

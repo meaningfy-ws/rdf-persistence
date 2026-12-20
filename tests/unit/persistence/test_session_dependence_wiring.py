@@ -13,7 +13,9 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.session_scope import SessionInvariants
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 from rdf_persistence.testkit import FakeFileStore, FakeStore, fake_session
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
@@ -46,7 +48,7 @@ def open_with(**extra):
     )
 
 
-async def make_tenancy(**extra) -> Tenancy:
+async def make_tenancy(dependence=(), **options) -> Tenancy:
     tenancy = Tenancy(
         FakeStore(),
         FakeFileStore(lambda: NOW),
@@ -56,7 +58,8 @@ async def make_tenancy(**extra) -> Tenancy:
         access_class=LibraryAccess,
         rules=toy_rules(),
         iris=Iris(SETTINGS),
-        **extra,
+        invariants=SessionInvariants(dependence=dependence),
+        sessions=TenantSessionOptions(**options),
     )
     await tenancy.ensure_system_database()
     return tenancy

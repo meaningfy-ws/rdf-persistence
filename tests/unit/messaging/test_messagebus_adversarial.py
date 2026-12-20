@@ -31,6 +31,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Remove, Replace
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 from rdf_persistence.testkit import FakeStore, RecordingObserver
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Book
@@ -974,7 +975,7 @@ async def tenancy_publishing(published: list[Activity]) -> tuple[Tenancy, FakeSt
         access_class=LibraryAccess,
         rules=toy_rules(),
         iris=Iris(SETTINGS),
-        on_commit=hook,
+        sessions=TenantSessionOptions(on_commit=hook),
     )
     await tenancy.ensure_system_database()
     tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
