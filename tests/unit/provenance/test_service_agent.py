@@ -1,6 +1,5 @@
 """The service agent in the activity (mcp-surface D-9, task 3.1): who carried it out, and for whom."""
 
-from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -25,8 +24,7 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import open_session
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Replace
-from rdf_persistence.provenance.services.provenance import activity_triples, completed
+from rdf_persistence.provenance.domain.generated.rp_provenance import Replace
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
@@ -46,16 +44,19 @@ from tests.toy import (
     toy_mapper,
 )
 from tests.unit.activity_helpers import activities, only_activity
+from tests.unit.provenance.service_agent_helpers import (
+    ACT,
+    ACT2,
+    AGENT,
+    RP,
+    STARTED,
+    built,
+    triples,
+)
 
 REQUIREMENT = "A commit made through a service agent names the agent"
 pytestmark = pytest.mark.spec("rp-messages", REQUIREMENT)
 
-RP = "https://meaningfy.ws/ns/rdf-persistence#"
-AGENT = "https://example.org/agents/assistant"
-ACT = "urn:uuid:7a1e1d6e-2f0b-4c57-9a52-2f2f5d1f6a10"
-ACT2 = "urn:uuid:7a1e1d6e-2f0b-4c57-9a52-2f2f5d1f6a11"
-STARTED = datetime(2026, 11, 14, 10, 0, tzinfo=UTC)
-TYPES = [URIRef(f"{RP}Replace"), PROV.Activity]
 SERVICE_AGENT = URIRef(f"{RP}serviceAgent")
 B1 = book_iri(1)
 POLICY = AccessPolicy.from_document(
@@ -70,25 +71,6 @@ POLICY = AccessPolicy.from_document(
         agents=[AgentCeiling(agent=AGENT, actions=[Action.MODIFY, Action.ANNOTATE])],
     )
 )
-
-
-def built(*, agent: str | None = None, who: str = ADA) -> Activity:
-    return completed(
-        [],
-        served=None,
-        principal=Principal(id=who),
-        started=STARTED,
-        ended=STARTED + timedelta(seconds=1),
-        activity_id=ACT,
-        **({"agent": agent} if agent else {}),
-    )[0]
-
-
-def triples(model: Activity, **keywords) -> Graph:
-    graph = Graph()
-    for triple in activity_triples(model, TYPES, **keywords):
-        graph.add(triple)
-    return graph
 
 
 def delegations(graph: Graph, agent: str = AGENT) -> list:

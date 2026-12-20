@@ -30,7 +30,7 @@ from tests.toy_mcp import (
     version_of,
 )
 from tests.toy_service import DUNE_BODY, RITA, TENANT_BODY, principal_of, store_scan
-from tests.unit.collaboration.test_move_ceiling import (
+from tests.unit.collaboration.move_helpers import (
     grant_reviewers,
     move_arguments,
     read_of,

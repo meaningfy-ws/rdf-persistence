@@ -7,7 +7,7 @@ from rdflib import Graph
 from rdflib.namespace import PROV
 
 from tests.toy import ADA, BOB
-from tests.unit.provenance.test_service_agent import ACT, ACT2, AGENT, built, triples
+from tests.unit.provenance.service_agent_helpers import ACT, ACT2, AGENT, built, triples
 
 pytestmark = pytest.mark.spec(
     "rp-messages", "A commit made through a service agent names the agent"
