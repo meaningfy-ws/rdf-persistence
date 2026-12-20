@@ -150,6 +150,10 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/extensions/pydantic_split/render.py:_Run",
     # holds the argument and result classes of one MCP tool (mcp-surface D-6, DD-3)
     "rdf_persistence/api/entrypoints/mcp_catalogue.py:ToolRow",
+    # the gate vocabulary of a route: the words of its Needs: sentence and the check that builds
+    # its gate, HTTP-doc behaviour and not domain data (docs-generated-reference D-5)
+    "rdf_persistence/api/entrypoints/need.py:Scope",
+    "rdf_persistence/api/entrypoints/need.py:Need",
 )
 
 

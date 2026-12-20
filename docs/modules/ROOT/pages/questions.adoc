@@ -20,6 +20,11 @@ service's OpenAPI document, build a React page that lists the books of one libra
 then generate the React layer and let it draw the same list and form. See
 xref:tutorials/first-react-app.adoc[Your first React page].
 
+*I am a coding agent working in an application built on the toolkit: what do I read first, and which rules do I follow?*::
+The introduction, the first tutorial, Build an application and the reference landing, in that
+order, then seven rules, each with the page that states it. See
+xref:for-agents.adoc[For coding agents].
+
 *How do I get from a UML model to a service I can call?*::
 Follow the second tutorial: draw the smallest model a service needs in EA, convert and generate
 it, serve it over the testkit's fakes, sign tokens with `TokenSigner`, and call it in process or on

@@ -438,8 +438,17 @@ Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persisten
   `ServiceKit.search(tenant, caller, text, types, *, lang, limit, offset)` answers the same.
   Documented in the how-to "Search by words in text". A perf guard keeps a two-word search across
   every class within 1.5 times its first median on the 1,226 fixture.
+- **Docs for a coding agent** (`docs-generated-reference` stage 2). `llms.txt` at the repository
+  root indexes the docs in the llmstxt.org form, generated from the nav by `make docs-reference`;
+  the page "For coding agents" lists what to read first and the seven rules an agent follows in an
+  application built on the toolkit.
 
 ### Changed
+- **Every operation's description opens with what the caller needs** (`docs-generated-reference`
+  D-5): `Needs: read on it.`, `Needs: a token.`, `Needs: nothing.` and so on, built from the same
+  value as the route's gate, so the document and the check agree. A service's own OpenAPI golden or
+  snapshot changes once (upgrade notes). The routes table of the HTTP API page is generated from
+  the served document; what the old table said beyond it is now in the operations' descriptions.
 - The checks that walk the tests' and docs' code skip `node_modules`, and the docs check's
   consumer-term scan also reads `.ts` and `.tsx` files (react-layer).
 

@@ -19,6 +19,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SseSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import READ_TENANT
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK
 from rdf_persistence.api.entrypoints.responses import CONTEXT_REL
 from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
@@ -74,7 +75,7 @@ def add_events_route(
         response.headers[LINK] = f'<{kit.context_url}>; rel="{CONTEXT_REL}"'
 
     as_caller = Depends(gate.caller)
-    may_read = Depends(gate.tenant(Action.READ))
+    may_read = Depends(gate.need(READ_TENANT))
     linked = Depends(link_to_context)
 
     async def events(
@@ -110,6 +111,6 @@ def add_events_route(
         async for item in stream:
             yield _sent(item)
 
-    TenantOpenApi(kit.documents.tenant_root).events().add_to(
+    TenantOpenApi(kit.documents.tenant_root).events(READ_TENANT).add_to(
         router, path, HTTPMethod.GET, events, name=EVENTS_ROUTE, response_class=EventSourceResponse
     )
