@@ -76,6 +76,8 @@ ALLOWED_ANNOTATIONS = {
     RpAnnotation.RP_SUMMARY: BOOLEAN,
     RpAnnotation.RP_LOOKUP: BOOLEAN,
     RpAnnotation.RP_SEARCH: BOOLEAN,
+    RpAnnotation.RP_MEDIA_TYPE_FROM_EXTENSION: BOOLEAN,
+    RpAnnotation.RP_LOAD_AS_GRAPH: BOOLEAN,
 }
 
 

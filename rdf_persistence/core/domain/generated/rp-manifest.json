@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "ebb5984c06d6ba19fc99b385ddafc661afec1062473430aaf48b116a8e484cd0"
+      "sha256": "a5feb7ae7002366e54e7785ad9baaaca2bbd0cc8f74c7baa74415b11de5254fa"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
@@ -127,7 +127,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
-      "sha256": "cc9c45662f225f2bcc46e85b10e755f1e602fa42943e44c1baefcded229e083a"
+      "sha256": "9475616231721f95ef8897d78da9b2c15972c9b6ea745307eb22ad63a9f0a2a9"
     },
     {
       "path": "rdf_persistence_generation/checks/form_hints.py",
@@ -139,7 +139,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "fc9b768366d63f2f21888f912a959829576e9c5fa46644256fa6cbf128b0c16b"
+      "sha256": "70c1e121f8b44927b3209f656f5f5f206fe3b87d948c14fce408547d09c1cdbd"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",
@@ -733,7 +733,7 @@
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_core.adoc",
-      "sha256": "27e4989d9bc2cfaa09d931d55994e112b061c8c6a2a704c1914a22cae8326a8c"
+      "sha256": "fd31588a214186600eeff1daae432178b3087db8845140196e60080e8d98ef9c"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_core.mmd",
@@ -849,7 +849,7 @@
     },
     {
       "path": "rdf_persistence/core/domain/generated/rp_core.py",
-      "sha256": "67ac6c5898671c49587724b8217a89dbaf206c09b7f4be9c71b11d11bd992c62"
+      "sha256": "1b0fc819a5ab91cfbd7f66154a07e6f33d2f104cb869a5abccf0242a99db66d4"
     },
     {
       "path": "rdf_persistence/core/domain/generated/shapes.ttl",

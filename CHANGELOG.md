@@ -94,6 +94,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   document and its `ETag`, keeps `sha256`, `byte_size`, `file_key`, `media_type`, `file_name` and
   the upload fields, and answers the new `ETag`; a document naming `sha256` is refused with 422.
   `ServiceKit.change_document` serves it.
+- **A file class checks, loads and reports its files** (`file-routes-per-class`, stage 2; how-tos
+  `howto/files.adoc`, `howto/serve-collaboration-routes.adoc`). The class tags
+  `rp_media_type_from_extension` (the stored media type comes from the file name's extension) and
+  `rp_load_as_graph` (an RDF file's bytes become the aggregate's graph; a bad file is 422, an
+  unsupported media type 415) are allowed on file classes only. `install_service` takes
+  `file_validators` (rules that see the bytes before they are stored; a refusal is 422, nothing is
+  put) and `after_commit` (callbacks after a file commit; a failing one is logged, the answer is
+  unchanged). An aggregate validator, a delete validator and a write transformer read a stored
+  file through `reader.file_content`.
 
 ### Changed
 - **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,

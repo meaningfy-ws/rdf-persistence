@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-19
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -21,7 +21,8 @@ library's `Scan` does. The bytes go to the tenant's bucket through the `FileStor
 routes for the bytes: upload, content, replace, document change and delete, as
 xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration routes describes, with
 the limit on a file's size (the class annotation `rp_max_file_bytes` under the setting
-`max_file_bytes`); use them unless you must write the record and the bytes yourself, which the rest
+`max_file_bytes`), and the checks and follow-up per class (validators, media type from the
+extension, graph load, `after_commit`: xref:howto/serve-collaboration-routes.adoc#file-checks[Check, load and follow a file per class]); use them unless you must write the record and the bytes yourself, which the rest
 of this section shows.
 `file_key` is `internal`: no request body can set it and no response
 shows it, but a domain service can, since the mapper writes internal slots. Store the blob's key in
@@ -104,7 +105,12 @@ no aggregate of `cls`, and `Conflict` when it is not at `if_version`.
 A `StoredFile` root is always written through a session this way. Any other root can opt in with
 the class annotation `rp_writes: service`; there is no value that turns it off.
 
+[#load-an-rdf-file-into-a-graph]
 == Load an RDF file into a graph
+
+The toolkit's own upload loads the file for you when its class carries `rp_load_as_graph: true`
+(xref:howto/serve-collaboration-routes.adoc#file-checks[Check, load and follow a file per class]);
+this section is for a route of your own.
 
 `Session.load_graph(iri, data, *, rdf_format)`, where `rdf_format` has no default,
 parses the data in a worker thread and puts it into a new named graph, by default

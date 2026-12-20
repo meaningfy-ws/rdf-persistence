@@ -3289,6 +3289,8 @@
         "rp_lookup",
         "rp_search",
         "rp_max_file_bytes",
+        "rp_media_type_from_extension",
+        "rp_load_as_graph",
         "media_type"
       ],
       "title": "RpAnnotation",

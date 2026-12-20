@@ -1,7 +1,7 @@
 = React to changes with commands and observers
 :description: How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-19
 
 _What is a command? How do I make something happen after a book is approved? Where is the history of
 who did what? Why did my observer not run? Can an observer write? How do other deployments or a
@@ -543,6 +543,7 @@ Each message also names the JSON-LD context that reads it, at the sender's `publ
 after the observer ran, before the acknowledgement). The toolkit does not de-duplicate; keep the
 `id` of the activities you handled, or make the effect repeatable.
 
+[#guarantees]
 === The guarantees, and every case that loses or repeats a delivery
 
 Two guarantees, then the cases. *Ordering*, stated once: per aggregate, in the order the store
@@ -729,6 +730,18 @@ The server ends each stream after 5 minutes so that it never outlives its token;
 opens the next one. The library itself retries a dropped connection with the same token and sends
 `Last-Event-ID` again. The `lastId` above is also for a new call after the page reloads; keep it
 where the page can read it back.
+
+[#file-follow-up]
+=== Follow a file commit
+
+A file's upload, replacement or document change is a commit like any other, so the commit records an
+activity that the relay carries and that an observer of the file's class receives (<<write-observer>>).
+The `after_commit` callbacks of `install_service` (xref:howto/serve-collaboration-routes.adoc#file-checks[Check, load and follow a file per class])
+run once in the process that committed, and a callback that fails is only logged. Use them for work
+that may be lost, such as a notice. For work that must not be lost, such as indexing the file, run it
+in an observer of the file's class on the deployment that receives the relayed message: the relay
+delivers it at least once, so make the work safe to repeat (<<guarantees>>). An observer in the
+process that committed is at most once, like the callback.
 
 [#relay-limits]
 === Limits of the relay

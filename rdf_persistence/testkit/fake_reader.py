@@ -1,6 +1,6 @@
 """An ``AggregateReader`` over models seeded by hand, for a rule's unit test."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 
 from pydantic import BaseModel
 
@@ -18,6 +18,9 @@ class FakeAggregateReader:
     ``roots`` are the classes ``find`` accepts, as the real reader accepts only aggregate roots with
     a path; ``unreadable`` are seeded ids the writer may not read, which no method then shows.
     ``calls`` records ``(method, args, kwargs)`` of every call in order, refused calls included.
+
+    ``files`` maps an id to the bytes of the file it keeps, for ``file_content``; without it that call is
+    refused, as the real reader refuses it when built without a file store.
 
     ``root`` is the IRI of the aggregate a write rule guards: ``any_hidden_referrer(cls, slot)`` answers
     whether a seeded unreadable model of ``cls`` or a derived class holds it in ``slot``; without
@@ -39,9 +42,11 @@ class FakeAggregateReader:
         roots: Iterable[type[BaseModel]],
         unreadable: Iterable[str] = (),
         root: str | None = None,
+        files: Mapping[str, bytes] | None = None,
     ) -> None:
         # a root has an ``id``; ``BaseModel`` does not say so
         self._models = {str(getattr(model, "id")): model for model in aggregates}  # noqa: B009
+        self._files = files
         self._root = root
         self._roots = tuple(roots)
         self._unreadable = frozenset(unreadable)
@@ -59,6 +64,16 @@ class FakeAggregateReader:
         self.calls.append(("aggregate", (iri,), {}))
         model = self._readable(iri)
         return None if model is None else model.model_copy(deep=True)
+
+    async def file_content(self, iri: str) -> bytes | None:
+        """The seeded bytes of ``iri`` (``files`` maps an id to them); None when it is unreadable, absent or has none.
+
+        Without ``files`` it raises ``RuntimeError("this reader has no file store")``, as the real reader does.
+        """
+        self.calls.append(("file_content", (iri,), {}))
+        if self._files is None:
+            raise RuntimeError("this reader has no file store")
+        return None if self._readable(iri) is None else self._files.get(iri)
 
     async def find(self, cls: type[BaseModel], **equals: object) -> list[str]:
         self.calls.append(("find", (cls,), dict(equals)))

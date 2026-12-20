@@ -350,6 +350,27 @@
          "@container": "@set",
          "@id": "rp:field"
       },
+      "aggregate": {
+         "@type": "@id",
+         "@id": "aggregate"
+      },
+      "change": {
+         "@id": "change",
+         "@type": "@vocab",
+         "@context": {
+            "upload": "https://meaningfy.ws/ns/rdf-persistence#FileChangeUpload",
+            "replace": "https://meaningfy.ws/ns/rdf-persistence#FileChangeReplace",
+            "document": "https://meaningfy.ws/ns/rdf-persistence#FileChangeDocument"
+         }
+      },
+      "principal": {
+         "@type": "@id",
+         "@id": "rp:principal"
+      },
+      "tenant": {
+         "@type": "@id",
+         "@id": "rp:tenant"
+      },
       "absent": {
          "@id": "rp:filterAbsent"
       },
@@ -556,10 +577,6 @@
          "@container": "@set",
          "@id": "rp:lookupType"
       },
-      "tenant": {
-         "@type": "@id",
-         "@id": "rp:tenant"
-      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -742,10 +759,6 @@
       },
       "prefix_text": {
          "@id": "oa:prefix"
-      },
-      "principal": {
-         "@type": "@id",
-         "@id": "rp:principal"
       },
       "principals": {
          "@type": "@id",
@@ -1114,6 +1127,17 @@
       },
       "Described": {
          "@id": "rp:Described"
+      },
+      "FileCommit": {
+         "@id": "rp:FileCommit",
+         "@context": {
+            "tenant": {
+               "@id": "rp:tenant"
+            },
+            "principal": {
+               "@id": "rp:principal"
+            }
+         }
       },
       "Filter": {
          "@id": "rp:Filter"

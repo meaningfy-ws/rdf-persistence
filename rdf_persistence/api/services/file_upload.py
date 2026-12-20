@@ -16,6 +16,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import URIRef
 
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.file_write import FILE_NAME, MEDIA_TYPE, FileWrite
 from rdf_persistence.api.services.multipart_upload import (
     OCTET_STREAM,
@@ -28,6 +29,7 @@ from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
+from rdf_persistence.files.services.file_classes import FileClasses, media_type_of, rdf_format_of
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.aggregate_reads import Stored
@@ -48,6 +50,8 @@ class FileUpload:
         files: FileStore,
         iris: Iris,
         log: logging.Logger,
+        file_classes: FileClasses,
+        file_hooks: FileHooks,
         *,
         max_file_bytes: int,
         max_document_bytes: int,
@@ -58,6 +62,8 @@ class FileUpload:
         self._files = files
         self._iris = iris
         self._log = log
+        self._file_classes = file_classes
+        self._file_hooks = file_hooks
         self._max_file_bytes = max_file_bytes
         self._max_document_bytes = max_document_bytes
         self._write = FileWrite(documents, tenancy, now=now)
@@ -100,6 +106,12 @@ class FileUpload:
             max_document_bytes=self._max_document_bytes,
         )
         del body  # the parts hold what is needed; the raw body is not kept across the write
+        if self._file_classes.takes_extension(cls):
+            media_type = media_type_of(name)
+        await self._file_hooks.validate(str(cls.name), name, media_type, content)
+        graph = (
+            (content, rdf_format_of(media_type)) if self._file_classes.loads_graph(cls) else None
+        )
         refuse_service_slots(document)
         iri = (
             str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
@@ -114,7 +126,9 @@ class FileUpload:
             self._documents.require_form(triples, represented_as)
 
             def write() -> Awaitable[tuple[Stored, set[str]]]:
-                return self._write.add(tenant, principal, iri, triples, references, guard=guard)
+                return self._write.add(
+                    tenant, principal, iri, triples, references, guard=guard, graph=graph
+                )
 
         else:
             version = if_version
@@ -130,6 +144,7 @@ class FileUpload:
                     if_version=version,
                     represented_as=represented_as,
                     guard=guard,
+                    graph=graph,
                 )
 
         return iri, await self._put_and_write(tenant, key, content, write)

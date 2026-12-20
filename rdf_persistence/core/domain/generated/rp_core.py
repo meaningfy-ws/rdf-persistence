@@ -91,6 +91,10 @@ class RpAnnotation(str, _Enum):
     "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s search reads besides its lookup slots. A subclass inherits it."
     RP_MAX_FILE_BYTES = "rp_max_file_bytes"
     "Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the most bytes a file of the class may have. The service reads it at start-up."
+    RP_MEDIA_TYPE_FROM_EXTENSION = "rp_media_type_from_extension"
+    "Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload takes its media type from the file name\u0027s extension. The service reads it at start-up."
+    RP_LOAD_AS_GRAPH = "rp_load_as_graph"
+    "Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload is also loaded as an RDF graph. The service reads it at start-up."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 
