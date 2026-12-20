@@ -212,17 +212,50 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: the general accept line.
 - [ ] 3.4 `sparql.py`, `access.py` ([D-4](design.md#d-4), their rows), after 3.1, parallel to 3.2 and 3.3, in its
   own worktree with `make generate` (`sparql.py` is a manifest input after B10, D-13).
-  Files: the four modules (new: `sparql_patterns`, `sparql_check`, `caller_access`,
-  `role_permissions`, as the re-drawn `access.py` row names them) and B5's `policy_file.py`
-  extended; the two faces; importers (D-10: `sparql_patterns` and `sparql_check` users;
-  `load_role_definitions`' deep importers (the builder's `ast-grep` list; about 20 test files
-  import it from the root `rdf_persistence`, which does not change) and
-  `rdf_persistence/__init__.py:149`, `:321`, none in the generator; `load_caller_access`; `_access_mapper` in five test files becomes `access_mapper`
-  from `caller_access`); `LOADERS` unchanged (it lists `policy_file` already, D-13);
-  `public-surface.json` (`load_caller_access`, `load_role_definitions`); `.importlinter`
-  `sparql-parts`, `access-parts`, `collaboration-layers`' access row. Before the brief: the
-  planner's re-drawn `access.py` row, re-gated (D-4's drift, D-14). Accept: the general accept line;
-  `tests/unit/testkit/test_public_imports.py` green (`AccessRules` on the face).
+  Files: the four new modules (`sparql_patterns`, `sparql_check`, `caller_access`,
+  `role_permissions`, as D-4's re-drawn `access.py` row names them) and B5's `policy_file.py`
+  extended; the two faces (`access.py` about 290 lines, all 15 public methods kept; 4 become
+  one-line delegates to `RolePermissions`: `defines`, `grantable`, `hidden_graphs` (to `hidden`),
+  `prohibited_targets`); importers
+  (D-10), no shim (DEC-4), each found by the builder's `ast-grep` and checked against this list:
+  - `sparql_patterns` and `sparql_check` users, as D-4's sparql rows.
+  - `load_role_definitions` moves to `policy_file`: 37 test files import it from
+    `rdf_persistence.access.services.access` (36 one-line imports, and the multi-line one in
+    `tests/unit/tenancy/test_iri_policy_tenancy.py:14`; `tests/scene.py`, `tests/toy_mcp.py` among
+    them); the ones that import it from the root `rdf_persistence` do not change;
+    `rdf_persistence/__init__.py:146-150` and `:322`; none in the generator.
+  - `load_caller_access` moves to `caller_access`: `api/entrypoints/kit_collaboration.py:19`
+    (a use at `:186`), `api/entrypoints/auth.py:16`, `tests/unit/tenancy/test_iri_policy_tenancy.py:14`,
+    `tests/unit/access/test_access_loading.py:7`, `tests/integration/tenancy/test_access_loading.py:8`;
+    `rdf_persistence/__init__.py:146-150` and `:321`.
+  - `_access_mapper` becomes `access_mapper` in `caller_access`: `tests/migration_helpers.py:16`,
+    `:57`; `tests/integration/store/test_migration_requests.py:21`, `:425`;
+    `tests/feature/test_application_data.py:19`, `:314`; `tests/unit/tenancy/test_application_session.py:16`,
+    `:399`, `:464`; `tests/unit/tenancy/test_migrate_dataset.py:13`, `:491`.
+  - Private reaches that go: `AccessRules._iris` and `AccessRules._permits` move into
+    `RolePermissions` (`rules._permissions._iris`, `rules._permissions._permits`):
+    `tests/unit/api/test_iri_policy_wiring.py:87`, `:115`, `:116`, `:117`;
+    `tests/unit/api/test_iri_policy_adversarial.py:368`, `:376`, `:377`, `:378`, `:379`.
+  - `ACTIONS` stays on the face: `api/entrypoints/route_docs.py:32`,
+    `tests/unit/api/test_allowed_actions_adversarial.py:11` unchanged.
+  - Unchanged, by the delegates: `AccessRules.hidden_graphs` (`access/services/policy.py:248`,
+    `tests/unit/access/test_access_hidden.py:37`, `test_session_find.py:236`),
+    `AccessRules.prohibited_targets` (`access/services/guard.py:183`, `test_access_hidden.py:72`),
+    `AccessRules` itself (`tests/unit/testkit/test_public_imports.py:36`, `rdf_persistence_generation/behaviour_documents.py:16`).
+  - Stubs and patch targets: none (no subclass, `spec=`, `monkeypatch` or `patch` of
+    `AccessRules` or of `access.services.access`; grepped on `aec6f2e76`, the builder re-greps).
+  - `docs/modules/ROOT/pages/architecture/api.adoc:401` names `access.py` for `load_caller_access`
+    (`caller_access.py`); the generated reference pages (`partials/reference/`) follow `make docs`.
+
+  `LOADERS` unchanged (it lists `access` and `policy_file`, D-13); `READING` unchanged;
+  `tests/fixtures/public-surface.json` (`:184`, `:185`: the value is the full dotted module, as
+  `AccessPolicy`'s row: `rdf_persistence.access.services.caller_access` and
+  `rdf_persistence.access.services.policy_file`); `.importlinter` `sparql-parts`, `access-parts`,
+  `collaboration-layers`' access row (`:306`); `tests/unit/tooling/test_module_size.py`: the
+  `access.py` `CEILINGS` entry (476) goes. Accept: the general accept line;
+  `tests/unit/testkit/test_public_imports.py` green (`AccessRules` on the face); g4 green with the
+  face at 300 lines or under, else the task stops and goes back to the planner (D-4, DEC-10).
+  Before the brief: D-4's re-drawn `access.py` row, re-gated (D-14).
 - [ ] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
 
 ## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). In delivery on 2026-12-09 (D-14): `fix/reference-classes` (no PR yet; `write_guards.py` 461 → 533, `reference_collections.py`, `aggregates.py`, and the persistence and api files D-14 lists). Drift to re-draw at the start: the `write_guards.py` face (D-5).
@@ -352,10 +385,11 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   name the new paths.
 - [x] **B10's `__getattr__` shim in `schema_structure.py`**: removed in 0.35.0 by
   `consumer-upgrade-fixes` task 1.3 (D-4, #869).
-- [ ] **Re-draw the `access.py` row at stage 3's start** (planner, D-4's drift). Why: on
+- [x] **Re-draw the `access.py` row at stage 3's start** (planner, D-4's drift). Why: on
   `43228c953` the face keeps about 310 lines with every public body, over 300, and D-1's
   fallback does not apply; `collaboration-for-clients` and `fine-grained-access` still plan edits
   of `access.py`, so the row is drawn on the code stage 3 starts from, then re-gated (D-14).
+  Re-drawn on `aec6f2e76`: D-1's rule holds, the face about 290; D-4 and task 3.4 carry it.
 - [ ] **Re-draw the `discussion.py` row at stage 4b's start** (planner, D-6's drift). Why:
   `model-extension` stage 1 added about 140 lines; with `comment_visibility` out the face keeps
   about 400; `model-extension` stages 2 and 3 and `collaboration-for-clients` still plan edits.

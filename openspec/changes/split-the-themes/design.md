@@ -234,27 +234,36 @@ schema`.
 its face; `service_views > schema`; `template_terms > vocabulary`; `sparql_patterns | sparql_check
 > sparql`.
 
-`access/services/access.py` on B5's result (476 lines; `AccessRules` 327, `:150-476`):
+`access/services/access.py`, re-drawn at stage 3's start on `develop` at `aec6f2e76` (D-14,
+DEC-10). Measured: 476 lines; `AccessRules` 327 (`:150-476`), 24 methods besides `__init__`, 15
+public; `access.py` has a `CEILINGS` entry of 476 in `tests/unit/tooling/test_module_size.py`
+(g4), which the split removes. The size is what g4 counts: lines of the file.
 
 | Module | Holds | Est. |
 |---|---|---|
-| `policy_file.py` (B5's, 151 lines) | already `_ROLE_KEY`, `load_policy`, `_definition`; gains `load_role_definitions` (`access.py:76`, a 10-line wrapper of `load_policy`) | 165 |
-| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:56`, `access_mapper` (was `_access_mapper` `:99`), `load_caller_access` `:103`, `_caller_access` `:133` (the only access module importing the mapper) | 90 |
-| `role_permissions.py` | `RolePermissions(definitions)`: what a role permits, `_IMPLY_READ` `:72`, `level` (was `_level` `:88`), `validate_ends` (`_validate_ends` `:216`), `scope` `:415`, `permitted_actions`, `counts` `:434`, `relation_actions` `:440` (B5's relations, new since the PLAN), `system_actions`, `allows`, `prohibited`, `granted` `:473` | 125 |
-| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`, `AccessRules` (builds its `RolePermissions`; every public method kept, each body unchanged but the receiver of a moved helper) | about 310: drift, below |
+| `policy_file.py` (B5's, 151 lines) | already `_ROLE_KEY`, `load_policy`, `_definition`; gains `load_role_definitions` (`access.py:76-85`, a 10-line wrapper of `load_policy`) | 165 |
+| `caller_access.py` | `CONSTRUCT_CALLER_ACCESS` `:56`, `access_mapper` (was `_access_mapper` `:99`), `load_caller_access` `:103`, `_caller_access` `:133` (the only access module importing the mapper) | 95 |
+| `role_permissions.py` | `RolePermissions(definitions, iris)`, built by the face. Attributes: `_permits`, `_relation_permits` (the two role tables, from `__init__` `:158-164`) and `_iris`. Instance methods (bodies as now): `with_iris(iris)` (a copy sharing the tables), `defines(role)` `:343`, `grantable(role)` `:347`, `has(level, role)` (a pair in either table: the test `undefined_roles` `:204-205` makes, and `roles` `:339` for `(RoleLevel.SYSTEM, role)`), `validate_ends(rule, tenant)` (`_validate_ends` `:216`), `scope(tenant, target_iri)` (`_scope` `:415`), `permitted_actions(caller, access, scope)` `:423`, `counts(role, level, relations)` `:434`, `relation_actions` `:440`, `system_actions(caller)` `:452`, `granted(grant, tenant)` `:473`. Statics: `level(target, tenant)` (was module `_level` `:88`; the face's `undefined_roles` and `roles` call `RolePermissions.level`), `allows` `:461`, `prohibited` `:466`, `prohibited_targets(caller, access, action, *, implied)` `:396` (the one place the Prohibition rule lives), `hidden(caller, access)` (the body of `hidden_graphs` `:394`, so that delegate is `return RolePermissions.hidden(caller, access)`); `_IMPLY_READ` `:72` at module level | 175 |
+| `access.py` (face) | `CREATOR_ANY`, `ACTIONS`, `_gate`; `AccessRules(role_definitions, iris)` builds `self._permissions`; all 15 public methods kept. Own bodies (11): `with_iris`, `validate_grants`, `undefined_roles`, `administered`, `require`, `require_application`, `require_tenant_creation`, `may`, `roles`, `prohibits`, `allowed_actions`. One-line delegates (4; the docstring keeps its first sentence, D-1.2): `defines`, `grantable`, `hidden_graphs`, `prohibited_targets` | 290 |
 
 Order: `access > role_permissions`; `caller_access`, `policy_file` beside it, imported by no face.
 The generator imports `AccessRules` (stays) and `load_policy` from `policy_file`
-(`behaviour_documents.py:16-17`); `LOADERS` already lists `policy_file`.
+(`behaviour_documents.py:16-17`); `LOADERS` lists `access` and `policy_file`, `READING` neither,
+so the generator's manifest inputs do not change.
 
-**Drift on `43228c953`, the `access.py` face** (D-14). `AccessRules` grew by `grantable` (#977),
-`prohibited_targets` and the relation helpers (B5): with every public body kept, the face
-measures about 310 lines (476, less about 160 moved and their imports), and D-1's fallback (shorter delegate docstrings) does not apply, since
-the face keeps bodies, not delegates. The row is re-drawn at stage 3's start by D-1's rule (the
-candidate: the public reads of the role table, `allowed_actions`, `hidden_graphs`,
-`prohibited_targets`, become delegates of `RolePermissions`), because `collaboration-for-clients`
-and `fine-grained-access` still plan edits of `access.py`; the re-drawn row is re-gated before the
-brief (DEC-10).
+**Drift on `develop`, the `access.py` face** (D-14). D-1's rule holds with the 300 ceiling: 476,
+less about 160 moved lines (the nine private helpers, the two tables, `caller_access`,
+`load_role_definitions`) and about 15 of imports, plus about 10 for building the part, is about
+310; the four one-line delegates take about 20 off, so the face is about 290 (a method-by-method
+count of the kept bodies gives 280 to 290; margin 10). `scope` and `validate_ends` go with the
+part because they read the IRI policy, so `RolePermissions` takes `iris` and `AccessRules._iris`
+and `AccessRules._permits` disappear (readers named in task 3.4). `allowed_actions` and `roles`
+stay on the face: they call `may` and `require`, and a `may` callable for the part (D-1.4) would
+add a seam for 30 lines. The delegates already cut their docstrings to the first sentence, so
+D-1's fallback is spent: a face over 300 at g4 stops the task and goes back to the planner
+(DEC-10). No public method moves or changes: no scope change, no breaking interface.
+`collaboration-for-clients` and `fine-grained-access` still plan edits of `access.py`; the
+re-drawn row is re-gated before the brief (DEC-10).
 
 ### D-5
 
