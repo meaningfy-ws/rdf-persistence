@@ -802,27 +802,13 @@ The test queue, the selection data, the changed-tests planner and the wide-run p
 in the distribution `rdf-persistence-test-control`, import package
 `rdf_persistence_test_control`, built from this repository and released at the same version as
 `rdf-persistence`, on which it depends at that version. The `rdf-persistence` wheel SHALL NOT carry
-them, but for one release SHALL carry shims at their old paths
-(`rdf_persistence.testkit.run_queue`, `.selection_data`, `.changed_tests`, `.wide_run`) that warn
-with a `FutureWarning` naming the new path and then behave as the new module; without the new
-distribution installed, a shim SHALL raise `ModuleNotFoundError` naming it. The library SHALL NOT
-import the new package outside these shims.
+them, nor a shim at their old paths. The library SHALL NOT import the new package, and the new
+package SHALL import only `rdf_persistence.testkit.generated` of the library.
 
 #### Scenario: run by its new name
 - **GIVEN** an environment with both distributions installed and a working directory outside the repository
 - **WHEN** `python -I -m rdf_persistence_test_control.run_queue --workers` runs
 - **THEN** it prints a positive worker count and exits 0
-
-#### Scenario: the old name during the deprecation release
-- **GIVEN** an environment with both distributions installed
-- **WHEN** `python -I -m rdf_persistence.testkit.run_queue --workers` runs
-- **THEN** stderr carries a warning naming `rdf_persistence_test_control.run_queue`
-- **AND** it prints the same worker count and exits 0
-
-#### Scenario: the old name without the new distribution
-- **GIVEN** an environment with `rdf-persistence` only
-- **WHEN** a test imports `rdf_persistence.testkit.selection_data`
-- **THEN** the import fails naming `rdf-persistence-test-control`
 
 #### Scenario: one version for both
 - **WHEN** the release version is read from `VERSION`

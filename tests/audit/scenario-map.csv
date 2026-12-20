@@ -5817,7 +5817,8 @@ tests/unit/package/test_technical_split.py::test_the_policy_free_layout_importin
 tests/unit/package/test_technical_split.py::test_the_runtime_layers_do_not_import_the_generator,requirement,rp-package-boundaries,The library never imports the generator,,high,marker
 tests/unit/package/test_technical_split.py::test_the_scratch_layout_itself_keeps_every_contract,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_technical_split.py::test_the_service_models_generate_outside_the_domain,requirement,rp-generation,Technical models are generated apart from domain models,,high,marker
-tests/unit/package/test_technical_split.py::test_the_test_control_contract_ignores_only_the_shims,requirement,rp-testkit,The test-control tools are their own distribution,,medium,marker
+tests/unit/package/test_technical_split.py::test_the_test_control_contract_ignores_nothing,requirement,rp-testkit,The test-control tools are their own distribution,,medium,marker
+tests/unit/package/test_technical_split.py::test_the_test_control_reads_only_the_testkit_records,requirement,rp-testkit,The test-control tools are their own distribution,,medium,marker
 tests/unit/package/test_technical_split.py::test_the_testkit_target_is_technical_and_generates_into_the_testkit,capability,rp-generation,,,medium,marker
 tests/unit/package/test_technical_split.py::test_what_runs_without_the_generate_extra_is_exactly_the_list_of_pd_8,requirement,rp-generation,The generator is a sibling package installed with the library,,medium,marker
 tests/unit/package/test_test_control_distribution.py::test_release_please_bumps_the_member_with_the_library,scenario,rp-testkit,The test-control tools are their own distribution,one version for both,high,marker
@@ -7971,10 +7972,6 @@ tests/unit/testkit/test_test_control_installed.py::test_changed_tests_with_a_bad
 tests/unit/testkit/test_test_control_installed.py::test_run_queue_prints_a_worker_count_by_module_name,scenario,rp-testkit,A project queues and selects its tests with the testkit,run from outside the repository,high,marker
 tests/unit/testkit/test_test_control_installed.py::test_run_queue_prints_a_worker_count_by_module_name,scenario,rp-testkit,The test-control tools are their own distribution,run by its new name,high,marker
 tests/unit/testkit/test_test_control_installed.py::test_selection_data_check_reports_no_data_by_module_name,requirement,rp-testkit,A project queues and selects its tests with the testkit,,high,marker
-tests/unit/testkit/test_test_control_shims.py::test_the_old_name_run_by_name_behaves_as_the_new_one,scenario,rp-testkit,The test-control tools are their own distribution,the old name during the deprecation release,high,marker
-tests/unit/testkit/test_test_control_shims.py::test_the_old_name_warns_and_re_exports_the_new_module,scenario,rp-testkit,The test-control tools are their own distribution,the old name during the deprecation release,high,marker
-tests/unit/testkit/test_test_control_shims.py::test_the_old_name_without_the_new_distribution_names_the_install_line,scenario,rp-testkit,The test-control tools are their own distribution,the old name without the new distribution,high,marker
-tests/unit/testkit/test_test_control_shims.py::test_the_old_wide_run_plugin_still_stops_a_wide_run,scenario,rp-testkit,The test-control tools are their own distribution,the old name during the deprecation release,high,marker
 tests/unit/testkit/test_testkit_bootstrap.py::test_a_fast_poll_returns_before_one_default_poll_interval_has_passed,scenario,rp-testkit,Tests share one signing key and poll in-process fakes quickly,a fast poll,high,marker
 tests/unit/testkit/test_testkit_bootstrap.py::test_a_fast_sync_poll_sleeps_the_given_interval_between_polls,requirement,rp-testkit,Tests share one signing key and poll in-process fakes quickly,,high,marker
 tests/unit/testkit/test_testkit_bootstrap.py::test_async_and_sync_timeout_messages_are_identical,requirement,rp-testkit,Tests wait on a condition with a deadline through the public test module,,high,marker
