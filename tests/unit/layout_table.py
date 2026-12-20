@@ -258,7 +258,7 @@ LAYOUT: tuple[Move, ...] = (
         "aggregate_validators",
         "rule_types",  # split-the-themes D-5
         "aggregate_reader",  # split-the-themes D-5
-        "rule_keys",  # split-the-themes D-5
+        "rule_registry",  # split-the-themes D-5, D-7
         "rule_runs",  # split-the-themes D-5
         "write_transformers",  # split-the-themes D-5
         "collection_shape",  # split-the-themes D-5
@@ -275,9 +275,16 @@ LAYOUT: tuple[Move, ...] = (
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
+            "workflow_states",  # split-the-themes D-6
+            "workflow_guard",  # split-the-themes D-6
+            "workflow_checks",  # split-the-themes D-6
+            "assignee_release",  # split-the-themes D-6
+            "comment_visibility",  # split-the-themes D-6
+            "comment_checks",  # split-the-themes D-6
+            "referrer_reads",  # split-the-themes D-6
         ),
     ),
-    *_rows("messaging", "services", "messagebus", created=("binding",)),
+    *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),
     *_rows(
         "api",
         "services",
@@ -340,6 +347,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_writes",  # split-the-api-kit DD-23
             "route_docs",  # split-the-api-kit D-3
             "route_doc_constants",  # split-the-api-kit D-3 (its fallback)
+            "need",  # docs-generated-reference D-5 (route_docs was over 300 with it)
             "tenant_openapi",  # split-the-api-kit D-3
             "aggregate_openapi",  # split-the-api-kit D-3
             "openapi_components",  # split-the-api-kit D-3

@@ -31,6 +31,25 @@
 - **Stage 4a gate:** local `make check-all` PASS on `f6b1d8fe1` (13266 passed, one run);
   `make test-containers` not run (no adapter or store call moved).
 
+- **Stage 4a, the registry PR** (tasks 4.5 and 4.6, PR #1108, branch
+  `refactor/split-the-themes-4b-registry`): `rule_keys.py` became `rule_registry.py` (`RuleKind`,
+  `RuleRegistry`, `RootRuleRegistry`); the three registries are subtypes; `applies_to` and
+  `model_class` on each; the face test widened by those members. DD-12 (review L2+L3
+  `critical=0 warning=2 note=2`, all under the floor; checker `pass`).
+- **Registry PR gate:** local `make check-all` PASS on `da8ba8002` (13277 passed; the first run on
+  `830bee3b7` failed only `test_model_guard`, fixed once); `make test-containers` not run.
+
+- **Stage 4b, the move PR** (tasks 5.1 to 5.4, branch `refactor/split-the-themes-4b`): the
+  collaboration faces' test (`tests/unit/collaboration/test_collaboration_faces.py`); `workflows.py`
+  and `assignments.py` into `workflow_states`, `workflow_guard`, `workflow_checks`,
+  `assignee_release`; `discussion.py`, `collaboration.py`, `messagebus.py` into `comment_visibility`,
+  `comment_checks`, `referrer_reads`, `bus_work`; faces 249, 287, 289, 291 and 254 lines; contracts
+  `workflow-parts`, `bus-parts`; the five CEILINGS entries gone. The `discussion.py` row re-drawn
+  first (gate 9.1). DD-13 (review L2+L3 `critical=0 warning=1 note=4`, checker `pass`; all under
+  the floor).
+- **Stage 4b gate:** local `make check-all` PASS on the PR head (see the PR body); `make
+  test-containers` not run (no adapter or store call moved).
+
 ## Decided since the PLAN
 
 DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
@@ -79,16 +98,19 @@ None.
 
 ## Next
 
-**Task 4.5, the keyed registry** ([D-7](design.md#d-7)), its own PR, branch
-`refactor/split-the-themes-4b-registry` or as tasks.md names it, after stage 4a (PR #1103) is
-merged: check `gh pr list` first. Test first: `RuleRegistry` red (no module), then the cases
-TC-4.5a to TC-4.5e of tasks.md. Then task 4.6 closes it, and stage 4b (tasks 5.x) follows. Do
-`uv sync --all-extras` and `make generate` in the worktree first.
+**Stage 4b, the provenance PR: task 5.5, then 5.6** (the provenance home decision, `iris/domain/layout.py` is a manifest
+input, so the worktree runs `uv sync --all-extras` and `make generate` and the builder works there),
+after the move PR of tasks 5.1 to 5.4 merged: check `gh pr list` first. Test first: the mint-site
+test red. The provenance decision and task 5.5 still cite `discussion.py:445` and `:447`, now about `:441`, `:443` and
+`:446`: re-check the line numbers. Carried: the DD-13 floor items (W1 docstring cuts of
+`Collaboration`; N1 the CHANGELOG names each moved root name's new home, check it at 5.6 or 6.1) and
+the DD-12 warnings W1 and W2.
 
 ## Prompt
 
-Lead task 4.5, the keyed registry, of the change `split-the-themes` of
+Lead the provenance PR of stage 4b (tasks 5.5 and 5.6) of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then task 4.5 in `tasks.md` and D-7 in `design.md`. Check `gh pr list` that stage 4a (#1103) is
-merged; work in a new worktree under `.worktrees/`, test first, brief the builder with the guards of
+then tasks 5.5 and 5.6 in `tasks.md` and the provenance home decision in `design.md`. Check `gh pr list` that the 4b move PR
+(`refactor/split-the-themes-4b`) is merged; work in a new worktree under `.worktrees/`, run
+`uv sync --all-extras` and `make generate` there, test first, brief the builder with the guards of
 AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.

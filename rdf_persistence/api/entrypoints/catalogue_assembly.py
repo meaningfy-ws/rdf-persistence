@@ -14,5 +14,5 @@ from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 def add_catalogue_routes(router: APIRouter, kit: ServiceKit) -> None:
     """Add the lookup route, then the search route, each documented under the tenant."""
     docs = TenantOpenApi(kit.documents.tenant_root)
-    add_lookup_route(router, kit, docs.lookup())
-    add_search_route(router, kit, docs.search())
+    add_lookup_route(router, kit, docs.lookup)
+    add_search_route(router, kit, docs.search)

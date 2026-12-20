@@ -12,6 +12,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     LISTING_ANSWER,
     held_parameters,
@@ -27,6 +28,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionPage,
     TransitionRequest,
 )
+from rdf_persistence.api.entrypoints.need import Need
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
@@ -36,7 +38,6 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     IN_A_TENANT,
     MEMBERS,
     PATH_FILTER_DESCRIPTION,
-    READ_THEN_CHECKED_DESCRIPTION,
     READS,
     WRITES,
 )
@@ -140,7 +141,7 @@ class AggregateOpenApi:
             ),
         ]
 
-    def listing(self) -> RouteDocs:
+    def listing(self, need: Need) -> RouteDocs:
         # the page of full bodies as it was, or the summary page when ``fields`` is given (D-8)
         body_page = page_of(self._schema)
         summary_page = ref(summary_page_name(self._cls))
@@ -151,31 +152,29 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
+            need=need,
             parameters=self._query_parameters(),
             description=PATH_FILTER_DESCRIPTION,
         )
 
-    def create(self) -> RouteDocs:
+    def create(self, need: Need) -> RouteDocs:
         created = success(document_media(self._schema), versioned=True, located=True)
         return route_options(
             f"Create a {self._cls.name}",
             self._tag,
             (HTTPStatus.CREATED, created),
-            (
-                *AUTHENTICATED,
-                *IN_A_TENANT,
-                problems.KEY_CONFLICT,
-                problems.NOT_ACCEPTABLE,
-                *BODY,
-            ),
+            (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
+            need=need,
             request=body(self._create, documents=True),
         )
 
-    def read(self) -> RouteDocs:
+    def read(self, need: Need) -> RouteDocs:
         read = with_caller_headers(success(document_media(self._schema), versioned=True))
-        return route_options(f"Read a {self._cls.name}", self._tag, (HTTPStatus.OK, read), READS)
+        return route_options(
+            f"Read a {self._cls.name}", self._tag, (HTTPStatus.OK, read), READS, need=need
+        )
 
-    def members(self) -> RouteDocs:
+    def members(self, need: Need) -> RouteDocs:
         """``GET …/{aggregate_id}/members``: a page of the members of a collection (PD-7)."""
         item = Schema(type="object", properties={"id": Schema(type="string")}, required=["id"])
         page = success(document_media(member_page_of(item), rdf=False))
@@ -190,10 +189,12 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
+            need=need,
             parameters=[deep, *PAGING],
+            description=notes.SERVED_ON_COLLECTIONS,
         )
 
-    def referrers(self) -> RouteDocs:
+    def referrers(self, need: Need) -> RouteDocs:
         """``GET …/{aggregate_id}/referrers``: a page of what refers to the aggregate (PD-8)."""
         page = success(media(ref(ReferrerPage.__name__), JSON))
         return route_options(
@@ -201,17 +202,15 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
+            need=need,
+            description=notes.REFERRERS_DESCRIPTION,
             parameters=[
-                query(
-                    "with",
-                    Schema(type="string", enum=["label"]),
-                    "Also each referrer's label, read for this page.",
-                ),
+                query("with", Schema(type="string", enum=["label"]), notes.REFERRER_LABEL),
                 *PAGING,
             ],
         )
 
-    def collections(self) -> RouteDocs:
+    def collections(self, need: Need) -> RouteDocs:
         """``GET …/{aggregate_id}/collections``: a page of the collections that hold the aggregate."""
         page = success(media(ref(CollectionPage.__name__), JSON))
         return route_options(
@@ -219,10 +218,12 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
+            need=need,
             parameters=PAGING,
+            description=notes.COLLECTIONS_DESCRIPTION,
         )
 
-    def transitions(self) -> RouteDocs:
+    def transitions(self, need: Need) -> RouteDocs:
         """``GET …/{aggregate_id}/transitions``: a page of the moves of the aggregate, oldest first."""
         page = success(media(ref(TransitionPage.__name__), JSON))
         return route_options(
@@ -230,10 +231,12 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*READS, problems.BAD_QUERY),
+            need=need,
             parameters=PAGING,
+            description=notes.TRANSITIONS_DESCRIPTION,
         )
 
-    def replace(self) -> RouteDocs:
+    def replace(self, need: Need) -> RouteDocs:
         replaced = success(document_media(self._schema), versioned=True)
         kinds = (
             *WRITES,
@@ -247,30 +250,27 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, replaced),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=body(self._write, documents=True),
         )
 
-    def transition(self) -> RouteDocs:
+    def transition(self, need: Need) -> RouteDocs:
         """``POST …/{aggregate_id}/transitions``: move the aggregate along its workflow."""
         moved = success(document_media(self._schema), versioned=True)
-        kinds = (
-            *WRITES,
-            problems.NOT_ACCEPTABLE,
-            *BODY,
-            problems.PRECONDITION_REQUIRED,
-        )
+        kinds = (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED)
         return route_options(
             f"Move a {self._cls.name} along its workflow",
             self._tag,
             (HTTPStatus.OK, moved),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(TransitionRequest.__name__)),
-            description=READ_THEN_CHECKED_DESCRIPTION,
+            description=notes.TRANSITION_DESCRIPTION,
         )
 
-    def remove(self) -> RouteDocs:
+    def remove(self, need: Need) -> RouteDocs:
         deleted = (HTTPStatus.NO_CONTENT, success(description="Deleted"))
         kinds = [*WRITES]
         if refuses_deletion(self._view, self._cls.name):
@@ -291,5 +291,7 @@ class AggregateOpenApi:
             self._tag,
             deleted,
             (*kinds, problems.PRECONDITION_REQUIRED),
+            need=need,
             parameters=parameters,
+            description=notes.CASCADE_DESCRIPTION if self._cascades else None,
         )

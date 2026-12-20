@@ -28,12 +28,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/entrypoints/service.py": 301,  # mcp-surface stage 3: the MCP write tools' wiring
     "rdf_persistence/api/services/aggregates.py": 563,  # +33 the references of a body checked inside the write's transaction, #932; +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 315,  # +5 references_in and its generated import, #932
-    "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2
-    "rdf_persistence/collaboration/services/collaboration.py": 367,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14); +14 take and drop, collaboration-for-clients D-1
-    "rdf_persistence/collaboration/services/discussion.py": 462,  # +1 the audience refusal's docstring, #977; +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
-    "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
-    # +1: the import of UnitOfWork from its own module (#862)
-    "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/persistence/services/session.py": 685,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
 }
 EXEMPT: Final[Mapping[str, str]] = {

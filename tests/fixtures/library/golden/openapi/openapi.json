@@ -8,6 +8,7 @@
     "/context.jsonld": {
       "get": {
         "summary": "Context",
+        "description": "Needs: nothing. The generated JSON-LD context.",
         "operationId": "context_context_jsonld_get",
         "responses": {
           "200": {
@@ -26,6 +27,7 @@
     "/shapes.ttl": {
       "get": {
         "summary": "Shapes",
+        "description": "Needs: nothing. The generated SHACL shapes the service validates with, as Turtle.",
         "operationId": "shapes_shapes_ttl_get",
         "responses": {
           "200": {
@@ -44,6 +46,7 @@
     "/workflows.json": {
       "get": {
         "summary": "Workflows",
+        "description": "Needs: nothing. The workflows, and for each class that follows one whether its moves are served (`followed_by`), as JSON.",
         "operationId": "workflows_workflows_json_get",
         "responses": {
           "200": {
@@ -65,6 +68,7 @@
           "tenants"
         ],
         "summary": "List the tenants the caller may read",
+        "description": "Needs: a token; the page holds only the tenants the caller may read.",
         "operationId": "listing_libraries_get",
         "parameters": [
           {
@@ -198,6 +202,7 @@
           "tenants"
         ],
         "summary": "Create a tenant",
+        "description": "Needs: a global role of the service's tenant_creator_roles. The caller gets the creator role. A `tenant_creator_roles` of `[\"*\"]` lets any verified caller create one; empty, the default, answers 403.",
         "operationId": "create_libraries_post",
         "parameters": [
           {
@@ -327,6 +332,7 @@
           "tenants"
         ],
         "summary": "Read the root object of a tenant",
+        "description": "Needs: read on the tenant.",
         "operationId": "read_root_libraries__t__get",
         "parameters": [
           {
@@ -500,6 +506,7 @@
           "tenants"
         ],
         "summary": "Replace the root object of a tenant",
+        "description": "Needs: modify on the tenant. Replaces the root object only, not its label (`PUT …/label` renames the tenant).",
         "operationId": "replace_root_libraries__t__put",
         "parameters": [
           {
@@ -729,6 +736,7 @@
           "tenants"
         ],
         "summary": "Delete a tenant and everything in it",
+        "description": "Needs: administer on the tenant.",
         "operationId": "delete_libraries__t__delete",
         "parameters": [
           {
@@ -861,6 +869,7 @@
           "tenants"
         ],
         "summary": "Read the grants and prohibitions of a tenant",
+        "description": "Needs: administer on the tenant.",
         "operationId": "grants_libraries__t__grants_get",
         "parameters": [
           {
@@ -976,6 +985,7 @@
           "tenants"
         ],
         "summary": "Replace the grants and prohibitions of a tenant",
+        "description": "Needs: administer on the tenant.",
         "operationId": "set_grants_libraries__t__grants_put",
         "parameters": [
           {
@@ -1162,6 +1172,7 @@
           "tenants"
         ],
         "summary": "Rename a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "set_label_libraries__t__label_put",
         "parameters": [
           {
@@ -1348,7 +1359,7 @@
           "tenants"
         ],
         "summary": "Write several aggregates in one transaction",
-        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
+        "description": "Needs: read on the tenant, and each operation's own permission. The operations are written in one transaction, all or nothing.",
         "operationId": "transactions_libraries__t__rp_transactions_post",
         "parameters": [
           {
@@ -1379,7 +1390,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "The `WriteBatchResult`: `results`, each with `status`, `iri`, `rp_path`, `id` and `version`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1589,7 +1600,7 @@
           "tenants"
         ],
         "summary": "Dump a tenant into an archive",
-        "description": "Needs the `administer` action. A tenant being deleted is a conflict and nothing is sent.",
+        "description": "Needs: administer on the tenant. A tenant being deleted is a conflict and nothing is sent. Not mounted when `declined_routes` names `tenant-dump`.",
         "operationId": "dump_libraries__t__dump_get",
         "parameters": [
           {
@@ -1722,7 +1733,7 @@
           "tenants"
         ],
         "summary": "Restore a dump as a new tenant",
-        "description": "Needs a global role of the service's `tenant_restorer_roles`, checked before the body is read. The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes.",
+        "description": "Needs: a global role of the service's tenant_restorer_roles, checked before the body is read. The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes. The caller is the new tenant's creator. A `tenant_restorer_roles` of `[\"*\"]` lets any verified caller restore one; empty, the default, answers 403. Answers 201 with the `TenantSummary`.",
         "operationId": "restore_libraries_restore_post",
         "parameters": [
           {
@@ -1862,6 +1873,7 @@
           "tenants"
         ],
         "summary": "List the prefixes a tenant declares",
+        "description": "Needs: read on the tenant. Ordered by prefix. Mounted when the schema imports `rp_prefixes`.",
         "operationId": "listing_libraries__t__rp_prefixes_get",
         "parameters": [
           {
@@ -1970,6 +1982,7 @@
           "tenants"
         ],
         "summary": "Declare a prefix of a tenant",
+        "description": "Needs: modify on the tenant. Answers 201 with the entry; a refused declaration answers 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault. Mounted when the schema imports `rp_prefixes`.",
         "operationId": "declare_libraries__t__rp_prefixes_post",
         "parameters": [
           {
@@ -2157,6 +2170,7 @@
           "tenants"
         ],
         "summary": "Replace a prefix declaration of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "replace_libraries__t__rp_prefixes__prefix_id__put",
         "parameters": [
           {
@@ -2364,6 +2378,7 @@
           "tenants"
         ],
         "summary": "Remove a prefix declaration of a tenant",
+        "description": "Needs: modify on the tenant.",
         "operationId": "remove_libraries__t__rp_prefixes__prefix_id__delete",
         "parameters": [
           {
@@ -2505,6 +2520,7 @@
           "tenants"
         ],
         "summary": "Follow the activities of a tenant",
+        "description": "Needs: read on the tenant.",
         "operationId": "rp_events_libraries__t__rp_events_get",
         "parameters": [
           {
@@ -2650,7 +2666,7 @@
           "tenants"
         ],
         "summary": "The principals of a tenant who may be assigned",
-        "description": "Lists the principals granted a role or action on the tenant itself who may read it, sorted by principal, with their roles on the tenant and the name the identity provider gives them, when it is wired and knows them. It lists candidates: assigning one still checks it.",
+        "description": "Needs: read on the tenant. Lists the principals granted a role or action on the tenant itself who may read it, sorted by principal, with their roles on the tenant and the name the identity provider gives them, when it is wired and knows them. It lists candidates: assigning one still checks it.",
         "operationId": "assignable_principals_libraries__t__rp_assignable_get",
         "parameters": [
           {
@@ -2793,6 +2809,7 @@
           "tenants"
         ],
         "summary": "Look up aggregates across types by text",
+        "description": "Needs: a token, and read on the tenant, which the lookup checks. Best match first, as a `LookupPage`, JSON only.",
         "operationId": "rp_lookup_libraries__t__rp_lookup_get",
         "parameters": [
           {
@@ -2958,6 +2975,7 @@
           "tenants"
         ],
         "summary": "Search aggregates across types by the words of a text",
+        "description": "Needs: a token, and read on the tenant, which the search checks.",
         "operationId": "rp_search_libraries__t__rp_search_get",
         "parameters": [
           {
@@ -3143,6 +3161,7 @@
           "tenants"
         ],
         "summary": "The comments on an aggregate, by its IRI",
+        "description": "Needs: read on it. The `ThreadPage` of the aggregate at the `target` IRI, whatever its class, as its own `comments` route answers it. A missing or repeated `target` is a bad query; an IRI that is no aggregate of the tenant, is not stored, has no served class or is unseen is not found, with one body. Mounted with the member `comments` routes, so declining `comments` declines it.",
         "operationId": "thread_libraries__t__rp_comments_get",
         "parameters": [
           {
@@ -3293,6 +3312,7 @@
           "tenants"
         ],
         "summary": "Comment on an aggregate, by its IRI",
+        "description": "Needs: annotate on it. The `Location` is the target's own `comments` path; the check comes before the body is read. Mounted with the member `comments` routes, so declining `comments` declines it.",
         "operationId": "comment_libraries__t__rp_comments_post",
         "parameters": [
           {
@@ -3481,7 +3501,7 @@
           "books"
         ],
         "summary": "List the books",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__books_get",
         "parameters": [
           {
@@ -3994,6 +4014,7 @@
           "books"
         ],
         "summary": "Create a Book",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__books_post",
         "parameters": [
           {
@@ -4212,6 +4233,7 @@
           "books"
         ],
         "summary": "Read a Book",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__books__aggregate_id__get",
         "parameters": [
           {
@@ -4388,6 +4410,7 @@
           "books"
         ],
         "summary": "Replace a Book",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__books__aggregate_id__put",
         "parameters": [
           {
@@ -4626,6 +4649,7 @@
           "books"
         ],
         "summary": "Delete a Book",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__books__aggregate_id__delete",
         "parameters": [
           {
@@ -4767,6 +4791,7 @@
           "books"
         ],
         "summary": "List what refers to a Book",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__books__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -4804,7 +4829,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -4940,6 +4965,7 @@
           "books"
         ],
         "summary": "List the collections that hold a Book",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__books__aggregate_id__collections_get",
         "parameters": [
           {
@@ -5101,7 +5127,7 @@
           "books"
         ],
         "summary": "Move a Book along its workflow",
-        "description": "The route admits a caller who may read; each change is then checked as its own route would check it.",
+        "description": "Needs: read on it; the transition's roles decide. Moves it along its workflow to the body's state, with `If-Match`. On every class under a workflow, service-written ones included.",
         "operationId": "transition_libraries__t__books__aggregate_id__transitions_post",
         "parameters": [
           {
@@ -5335,6 +5361,7 @@
           "books"
         ],
         "summary": "The moves of a Book",
+        "description": "Needs: read on it. Its recorded moves, oldest first. On every class under a workflow.",
         "operationId": "transitions_libraries__t__books__aggregate_id__transitions_get",
         "parameters": [
           {
@@ -5496,7 +5523,7 @@
           "books"
         ],
         "summary": "Assign a Book",
-        "description": "The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it; the workflow decides who may change the set. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "assign_libraries__t__books__aggregate_id__assignees_put",
         "parameters": [
           {
@@ -5732,7 +5759,7 @@
           "books"
         ],
         "summary": "Take a Book",
-        "description": "Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it. Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "take_libraries__t__books__aggregate_id__assignees_self_post",
         "parameters": [
           {
@@ -5907,7 +5934,7 @@
           "books"
         ],
         "summary": "Drop a Book",
-        "description": "Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it. Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "drop_libraries__t__books__aggregate_id__assignees_self_delete",
         "parameters": [
           {
@@ -6084,6 +6111,7 @@
           "books"
         ],
         "summary": "The changes of the assignees of a Book",
+        "description": "Needs: read on it. Oldest first, as an `AssignmentPage`, JSON only. On every class under a workflow, unless `declined_routes` names `assignees`.",
         "operationId": "assignments_libraries__t__books__aggregate_id__assignments_get",
         "parameters": [
           {
@@ -6235,6 +6263,7 @@
           "books"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__books__aggregate_id__comments_get",
         "parameters": [
           {
@@ -6384,6 +6413,7 @@
           "books"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__books__aggregate_id__comments_post",
         "parameters": [
           {
@@ -6423,7 +6453,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6561,7 +6591,7 @@
           "shelves"
         ],
         "summary": "List the shelves",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__shelves_get",
         "parameters": [
           {
@@ -6937,6 +6967,7 @@
           "shelves"
         ],
         "summary": "Create a Shelf",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__shelves_post",
         "parameters": [
           {
@@ -7172,6 +7203,7 @@
           "shelves"
         ],
         "summary": "Read a Shelf",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__shelves__aggregate_id__get",
         "parameters": [
           {
@@ -7358,6 +7390,7 @@
           "shelves"
         ],
         "summary": "Replace a Shelf",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__shelves__aggregate_id__put",
         "parameters": [
           {
@@ -7616,6 +7649,7 @@
           "shelves"
         ],
         "summary": "Delete a Shelf",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -7789,6 +7823,7 @@
           "shelves"
         ],
         "summary": "List the members of a Shelf",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__shelves__aggregate_id__members_get",
         "parameters": [
           {
@@ -7984,6 +8019,7 @@
           "shelves"
         ],
         "summary": "List what refers to a Shelf",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__shelves__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -8021,7 +8057,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -8157,6 +8193,7 @@
           "shelves"
         ],
         "summary": "List the collections that hold a Shelf",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__shelves__aggregate_id__collections_get",
         "parameters": [
           {
@@ -8318,6 +8355,7 @@
           "shelves"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__shelves__aggregate_id__comments_get",
         "parameters": [
           {
@@ -8467,6 +8505,7 @@
           "shelves"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -8506,7 +8545,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -8644,7 +8683,7 @@
           "study-shelves"
         ],
         "summary": "List the study-shelves",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__study_shelves_get",
         "parameters": [
           {
@@ -9010,6 +9049,7 @@
           "study-shelves"
         ],
         "summary": "Create a StudyShelf",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__study_shelves_post",
         "parameters": [
           {
@@ -9228,6 +9268,7 @@
           "study-shelves"
         ],
         "summary": "Read a StudyShelf",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__study_shelves__aggregate_id__get",
         "parameters": [
           {
@@ -9404,6 +9445,7 @@
           "study-shelves"
         ],
         "summary": "Replace a StudyShelf",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__study_shelves__aggregate_id__put",
         "parameters": [
           {
@@ -9642,6 +9684,7 @@
           "study-shelves"
         ],
         "summary": "Delete a StudyShelf",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__study_shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -9815,6 +9858,7 @@
           "study-shelves"
         ],
         "summary": "List the members of a StudyShelf",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__study_shelves__aggregate_id__members_get",
         "parameters": [
           {
@@ -10010,6 +10054,7 @@
           "study-shelves"
         ],
         "summary": "List what refers to a StudyShelf",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__study_shelves__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -10047,7 +10092,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -10183,6 +10228,7 @@
           "study-shelves"
         ],
         "summary": "List the collections that hold a StudyShelf",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__study_shelves__aggregate_id__collections_get",
         "parameters": [
           {
@@ -10344,6 +10390,7 @@
           "study-shelves"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__study_shelves__aggregate_id__comments_get",
         "parameters": [
           {
@@ -10493,6 +10540,7 @@
           "study-shelves"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__study_shelves__aggregate_id__comments_post",
         "parameters": [
           {
@@ -10532,7 +10580,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10670,7 +10718,7 @@
           "book-collections"
         ],
         "summary": "List the book-collections",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__book_collections_get",
         "parameters": [
           {
@@ -11037,6 +11085,7 @@
           "book-collections"
         ],
         "summary": "Create a BookCollection",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__book_collections_post",
         "parameters": [
           {
@@ -11255,6 +11304,7 @@
           "book-collections"
         ],
         "summary": "Read a BookCollection",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__book_collections__aggregate_id__get",
         "parameters": [
           {
@@ -11431,6 +11481,7 @@
           "book-collections"
         ],
         "summary": "Replace a BookCollection",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__book_collections__aggregate_id__put",
         "parameters": [
           {
@@ -11669,6 +11720,7 @@
           "book-collections"
         ],
         "summary": "Delete a BookCollection",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__book_collections__aggregate_id__delete",
         "parameters": [
           {
@@ -11842,6 +11894,7 @@
           "book-collections"
         ],
         "summary": "List the members of a BookCollection",
+        "description": "Needs: read on it. Served on the classes that mix in ReferenceCollection.",
         "operationId": "members_libraries__t__book_collections__aggregate_id__members_get",
         "parameters": [
           {
@@ -12037,6 +12090,7 @@
           "book-collections"
         ],
         "summary": "List what refers to a BookCollection",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__book_collections__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -12074,7 +12128,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -12210,6 +12264,7 @@
           "book-collections"
         ],
         "summary": "List the collections that hold a BookCollection",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__book_collections__aggregate_id__collections_get",
         "parameters": [
           {
@@ -12371,6 +12426,7 @@
           "book-collections"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__book_collections__aggregate_id__comments_get",
         "parameters": [
           {
@@ -12520,6 +12576,7 @@
           "book-collections"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__book_collections__aggregate_id__comments_post",
         "parameters": [
           {
@@ -12559,7 +12616,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -12697,7 +12754,7 @@
           "displays"
         ],
         "summary": "List the displays",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__displays_get",
         "parameters": [
           {
@@ -13019,6 +13076,7 @@
           "displays"
         ],
         "summary": "Create a Display",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__displays_post",
         "parameters": [
           {
@@ -13237,6 +13295,7 @@
           "displays"
         ],
         "summary": "Read a Display",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__displays__aggregate_id__get",
         "parameters": [
           {
@@ -13413,6 +13472,7 @@
           "displays"
         ],
         "summary": "Replace a Display",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__displays__aggregate_id__put",
         "parameters": [
           {
@@ -13651,6 +13711,7 @@
           "displays"
         ],
         "summary": "Delete a Display",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__displays__aggregate_id__delete",
         "parameters": [
           {
@@ -13792,6 +13853,7 @@
           "displays"
         ],
         "summary": "List what refers to a Display",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__displays__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -13829,7 +13891,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -13965,6 +14027,7 @@
           "displays"
         ],
         "summary": "List the collections that hold a Display",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__displays__aggregate_id__collections_get",
         "parameters": [
           {
@@ -14126,6 +14189,7 @@
           "displays"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__displays__aggregate_id__comments_get",
         "parameters": [
           {
@@ -14275,6 +14339,7 @@
           "displays"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__displays__aggregate_id__comments_post",
         "parameters": [
           {
@@ -14314,7 +14379,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14452,7 +14517,7 @@
           "authors"
         ],
         "summary": "List the authors",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__authors_get",
         "parameters": [
           {
@@ -14756,6 +14821,7 @@
           "authors"
         ],
         "summary": "Create a Author",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__authors_post",
         "parameters": [
           {
@@ -14974,6 +15040,7 @@
           "authors"
         ],
         "summary": "Read a Author",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__authors__aggregate_id__get",
         "parameters": [
           {
@@ -15150,6 +15217,7 @@
           "authors"
         ],
         "summary": "Replace a Author",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__authors__aggregate_id__put",
         "parameters": [
           {
@@ -15388,6 +15456,7 @@
           "authors"
         ],
         "summary": "Delete a Author",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__authors__aggregate_id__delete",
         "parameters": [
           {
@@ -15529,6 +15598,7 @@
           "authors"
         ],
         "summary": "List what refers to a Author",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__authors__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -15566,7 +15636,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -15702,6 +15772,7 @@
           "authors"
         ],
         "summary": "List the collections that hold a Author",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__authors__aggregate_id__collections_get",
         "parameters": [
           {
@@ -15863,6 +15934,7 @@
           "authors"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__authors__aggregate_id__comments_get",
         "parameters": [
           {
@@ -16012,6 +16084,7 @@
           "authors"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__authors__aggregate_id__comments_post",
         "parameters": [
           {
@@ -16051,7 +16124,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -16189,7 +16262,7 @@
           "magazines"
         ],
         "summary": "List the magazines",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__magazines_get",
         "parameters": [
           {
@@ -16527,6 +16600,7 @@
           "magazines"
         ],
         "summary": "Create a Magazine",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__magazines_post",
         "parameters": [
           {
@@ -16759,6 +16833,7 @@
           "magazines"
         ],
         "summary": "Read a Magazine",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__magazines__aggregate_id__get",
         "parameters": [
           {
@@ -16942,6 +17017,7 @@
           "magazines"
         ],
         "summary": "Replace a Magazine",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__magazines__aggregate_id__put",
         "parameters": [
           {
@@ -17194,6 +17270,7 @@
           "magazines"
         ],
         "summary": "Delete a Magazine",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__magazines__aggregate_id__delete",
         "parameters": [
           {
@@ -17335,6 +17412,7 @@
           "magazines"
         ],
         "summary": "List what refers to a Magazine",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__magazines__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -17372,7 +17450,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -17508,6 +17586,7 @@
           "magazines"
         ],
         "summary": "List the collections that hold a Magazine",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__magazines__aggregate_id__collections_get",
         "parameters": [
           {
@@ -17669,6 +17748,7 @@
           "magazines"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__magazines__aggregate_id__comments_get",
         "parameters": [
           {
@@ -17818,6 +17898,7 @@
           "magazines"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__magazines__aggregate_id__comments_post",
         "parameters": [
           {
@@ -17857,7 +17938,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -17995,7 +18076,7 @@
           "pamphlets"
         ],
         "summary": "List the pamphlets",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__pamphlets_get",
         "parameters": [
           {
@@ -18299,6 +18380,7 @@
           "pamphlets"
         ],
         "summary": "Create a Pamphlet",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__pamphlets_post",
         "parameters": [
           {
@@ -18517,6 +18599,7 @@
           "pamphlets"
         ],
         "summary": "Read a Pamphlet",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__pamphlets__aggregate_id__get",
         "parameters": [
           {
@@ -18693,6 +18776,7 @@
           "pamphlets"
         ],
         "summary": "Replace a Pamphlet",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__pamphlets__aggregate_id__put",
         "parameters": [
           {
@@ -18931,6 +19015,7 @@
           "pamphlets"
         ],
         "summary": "Delete a Pamphlet",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__pamphlets__aggregate_id__delete",
         "parameters": [
           {
@@ -19072,6 +19157,7 @@
           "pamphlets"
         ],
         "summary": "List what refers to a Pamphlet",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__pamphlets__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -19109,7 +19195,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -19245,6 +19331,7 @@
           "pamphlets"
         ],
         "summary": "List the collections that hold a Pamphlet",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__pamphlets__aggregate_id__collections_get",
         "parameters": [
           {
@@ -19406,6 +19493,7 @@
           "pamphlets"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__pamphlets__aggregate_id__comments_get",
         "parameters": [
           {
@@ -19555,6 +19643,7 @@
           "pamphlets"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__pamphlets__aggregate_id__comments_post",
         "parameters": [
           {
@@ -19594,7 +19683,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -19732,7 +19821,7 @@
           "loans"
         ],
         "summary": "List the loans",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__loans_get",
         "parameters": [
           {
@@ -20054,6 +20143,7 @@
           "loans"
         ],
         "summary": "Create a Loan",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__loans_post",
         "parameters": [
           {
@@ -20272,6 +20362,7 @@
           "loans"
         ],
         "summary": "Read a Loan",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__loans__aggregate_id__get",
         "parameters": [
           {
@@ -20448,6 +20539,7 @@
           "loans"
         ],
         "summary": "Replace a Loan",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__loans__aggregate_id__put",
         "parameters": [
           {
@@ -20686,6 +20778,7 @@
           "loans"
         ],
         "summary": "Delete a Loan",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__loans__aggregate_id__delete",
         "parameters": [
           {
@@ -20827,6 +20920,7 @@
           "loans"
         ],
         "summary": "List what refers to a Loan",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__loans__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -20864,7 +20958,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -21000,6 +21094,7 @@
           "loans"
         ],
         "summary": "List the collections that hold a Loan",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__loans__aggregate_id__collections_get",
         "parameters": [
           {
@@ -21161,6 +21256,7 @@
           "loans"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__loans__aggregate_id__comments_get",
         "parameters": [
           {
@@ -21310,6 +21406,7 @@
           "loans"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__loans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -21349,7 +21446,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -21487,7 +21584,7 @@
           "terms"
         ],
         "summary": "List the terms",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__terms_get",
         "parameters": [
           {
@@ -21851,6 +21948,7 @@
           "terms"
         ],
         "summary": "Create a Term",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__terms_post",
         "parameters": [
           {
@@ -22069,6 +22167,7 @@
           "terms"
         ],
         "summary": "Read a Term",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__terms__aggregate_id__get",
         "parameters": [
           {
@@ -22245,6 +22344,7 @@
           "terms"
         ],
         "summary": "Replace a Term",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__terms__aggregate_id__put",
         "parameters": [
           {
@@ -22483,6 +22583,7 @@
           "terms"
         ],
         "summary": "Delete a Term",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__terms__aggregate_id__delete",
         "parameters": [
           {
@@ -22624,6 +22725,7 @@
           "terms"
         ],
         "summary": "List what refers to a Term",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__terms__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -22661,7 +22763,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -22797,6 +22899,7 @@
           "terms"
         ],
         "summary": "List the collections that hold a Term",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__terms__aggregate_id__collections_get",
         "parameters": [
           {
@@ -22958,6 +23061,7 @@
           "terms"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__terms__aggregate_id__comments_get",
         "parameters": [
           {
@@ -23107,6 +23211,7 @@
           "terms"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__terms__aggregate_id__comments_post",
         "parameters": [
           {
@@ -23146,7 +23251,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -23284,7 +23389,7 @@
           "reviews"
         ],
         "summary": "List the reviews",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__reviews_get",
         "parameters": [
           {
@@ -23660,6 +23765,7 @@
           "reviews"
         ],
         "summary": "Create a Review",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__reviews_post",
         "parameters": [
           {
@@ -23878,6 +23984,7 @@
           "reviews"
         ],
         "summary": "Read a Review",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__reviews__aggregate_id__get",
         "parameters": [
           {
@@ -24054,6 +24161,7 @@
           "reviews"
         ],
         "summary": "Replace a Review",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__reviews__aggregate_id__put",
         "parameters": [
           {
@@ -24292,6 +24400,7 @@
           "reviews"
         ],
         "summary": "Delete a Review",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__reviews__aggregate_id__delete",
         "parameters": [
           {
@@ -24433,6 +24542,7 @@
           "reviews"
         ],
         "summary": "List what refers to a Review",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__reviews__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -24470,7 +24580,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -24606,6 +24716,7 @@
           "reviews"
         ],
         "summary": "List the collections that hold a Review",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__reviews__aggregate_id__collections_get",
         "parameters": [
           {
@@ -24767,6 +24878,7 @@
           "reviews"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__reviews__aggregate_id__comments_get",
         "parameters": [
           {
@@ -24916,6 +25028,7 @@
           "reviews"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__reviews__aggregate_id__comments_post",
         "parameters": [
           {
@@ -24955,7 +25068,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -25093,7 +25206,7 @@
           "scans"
         ],
         "summary": "List the scans",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__scans_get",
         "parameters": [
           {
@@ -25550,6 +25663,7 @@
           "scans"
         ],
         "summary": "Upload a Scan",
+        "description": "Needs: modify on the tenant. In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. Answers 201 with `Location` and `ETag`. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "upload_libraries__t__scans_post",
         "parameters": [
           {
@@ -25785,6 +25899,7 @@
           "scans"
         ],
         "summary": "Read a Scan",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__scans__aggregate_id__get",
         "parameters": [
           {
@@ -25961,7 +26076,7 @@
           "scans"
         ],
         "summary": "Change the document of a Scan",
-        "description": "The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
+        "description": "Needs: modify on it. The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
         "operationId": "change_libraries__t__scans__aggregate_id__put",
         "parameters": [
           {
@@ -26195,6 +26310,7 @@
           "scans"
         ],
         "summary": "Delete a Scan",
+        "description": "Needs: delete on it. Removes it and the blobs only it names, with `If-Match`; answers 204. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "remove_libraries__t__scans__aggregate_id__delete",
         "parameters": [
           {
@@ -26336,6 +26452,7 @@
           "scans"
         ],
         "summary": "List what refers to a Scan",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__scans__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -26373,7 +26490,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -26509,6 +26626,7 @@
           "scans"
         ],
         "summary": "List the collections that hold a Scan",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__scans__aggregate_id__collections_get",
         "parameters": [
           {
@@ -26670,6 +26788,7 @@
           "scans"
         ],
         "summary": "The content of a Scan",
+        "description": "Needs: read on it. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "content_libraries__t__scans__aggregate_id__content_get",
         "parameters": [
           {
@@ -26812,6 +26931,7 @@
           "scans"
         ],
         "summary": "Replace the content of a Scan",
+        "description": "Needs: modify on it. Replaces the file and the document, with `If-Match` and the multipart body of an upload. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "replace_libraries__t__scans__aggregate_id__content_put",
         "parameters": [
           {
@@ -27069,6 +27189,7 @@
           "scans"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__scans__aggregate_id__comments_get",
         "parameters": [
           {
@@ -27218,6 +27339,7 @@
           "scans"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__scans__aggregate_id__comments_post",
         "parameters": [
           {
@@ -27257,7 +27379,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -27395,7 +27517,7 @@
           "catalogue-files"
         ],
         "summary": "List the catalogue-files",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__catalogue_files_get",
         "parameters": [
           {
@@ -27834,6 +27956,7 @@
           "catalogue-files"
         ],
         "summary": "Upload a CatalogueFile",
+        "description": "Needs: modify on the tenant. In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. Answers 201 with `Location` and `ETag`. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "upload_libraries__t__catalogue_files_post",
         "parameters": [
           {
@@ -28069,6 +28192,7 @@
           "catalogue-files"
         ],
         "summary": "Read a CatalogueFile",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__catalogue_files__aggregate_id__get",
         "parameters": [
           {
@@ -28245,7 +28369,7 @@
           "catalogue-files"
         ],
         "summary": "Change the document of a CatalogueFile",
-        "description": "The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
+        "description": "Needs: modify on it. The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
         "operationId": "change_libraries__t__catalogue_files__aggregate_id__put",
         "parameters": [
           {
@@ -28479,6 +28603,7 @@
           "catalogue-files"
         ],
         "summary": "Delete a CatalogueFile",
+        "description": "Needs: delete on it. Removes it and the blobs only it names, with `If-Match`; answers 204. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "remove_libraries__t__catalogue_files__aggregate_id__delete",
         "parameters": [
           {
@@ -28620,6 +28745,7 @@
           "catalogue-files"
         ],
         "summary": "List what refers to a CatalogueFile",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__catalogue_files__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -28657,7 +28783,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -28793,6 +28919,7 @@
           "catalogue-files"
         ],
         "summary": "List the collections that hold a CatalogueFile",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__catalogue_files__aggregate_id__collections_get",
         "parameters": [
           {
@@ -28954,6 +29081,7 @@
           "catalogue-files"
         ],
         "summary": "The content of a CatalogueFile",
+        "description": "Needs: read on it. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "content_libraries__t__catalogue_files__aggregate_id__content_get",
         "parameters": [
           {
@@ -29096,6 +29224,7 @@
           "catalogue-files"
         ],
         "summary": "Replace the content of a CatalogueFile",
+        "description": "Needs: modify on it. Replaces the file and the document, with `If-Match` and the multipart body of an upload. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "replace_libraries__t__catalogue_files__aggregate_id__content_put",
         "parameters": [
           {
@@ -29353,6 +29482,7 @@
           "catalogue-files"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__catalogue_files__aggregate_id__comments_get",
         "parameters": [
           {
@@ -29502,6 +29632,7 @@
           "catalogue-files"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__catalogue_files__aggregate_id__comments_post",
         "parameters": [
           {
@@ -29541,7 +29672,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -29679,7 +29810,7 @@
           "audits"
         ],
         "summary": "List the audits",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audits_get",
         "parameters": [
           {
@@ -30001,6 +30132,7 @@
           "audits"
         ],
         "summary": "Create a Audit",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audits_post",
         "parameters": [
           {
@@ -30219,6 +30351,7 @@
           "audits"
         ],
         "summary": "Read a Audit",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audits__aggregate_id__get",
         "parameters": [
           {
@@ -30395,6 +30528,7 @@
           "audits"
         ],
         "summary": "Replace a Audit",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audits__aggregate_id__put",
         "parameters": [
           {
@@ -30633,6 +30767,7 @@
           "audits"
         ],
         "summary": "Delete a Audit",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audits__aggregate_id__delete",
         "parameters": [
           {
@@ -30784,6 +30919,7 @@
           "audits"
         ],
         "summary": "List what refers to a Audit",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__audits__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -30821,7 +30957,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -30957,6 +31093,7 @@
           "audits"
         ],
         "summary": "List the collections that hold a Audit",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__audits__aggregate_id__collections_get",
         "parameters": [
           {
@@ -31118,6 +31255,7 @@
           "audits"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__audits__aggregate_id__comments_get",
         "parameters": [
           {
@@ -31267,6 +31405,7 @@
           "audits"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audits__aggregate_id__comments_post",
         "parameters": [
           {
@@ -31306,7 +31445,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -31444,7 +31583,7 @@
           "audit-results"
         ],
         "summary": "List the audit-results",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audit_results_get",
         "parameters": [
           {
@@ -31766,6 +31905,7 @@
           "audit-results"
         ],
         "summary": "Create a AuditResult",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audit_results_post",
         "parameters": [
           {
@@ -31984,6 +32124,7 @@
           "audit-results"
         ],
         "summary": "Read a AuditResult",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audit_results__aggregate_id__get",
         "parameters": [
           {
@@ -32160,6 +32301,7 @@
           "audit-results"
         ],
         "summary": "Replace a AuditResult",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audit_results__aggregate_id__put",
         "parameters": [
           {
@@ -32398,6 +32540,7 @@
           "audit-results"
         ],
         "summary": "Delete a AuditResult",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audit_results__aggregate_id__delete",
         "parameters": [
           {
@@ -32549,6 +32692,7 @@
           "audit-results"
         ],
         "summary": "List what refers to a AuditResult",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__audit_results__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -32586,7 +32730,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -32722,6 +32866,7 @@
           "audit-results"
         ],
         "summary": "List the collections that hold a AuditResult",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__audit_results__aggregate_id__collections_get",
         "parameters": [
           {
@@ -32883,6 +33028,7 @@
           "audit-results"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__audit_results__aggregate_id__comments_get",
         "parameters": [
           {
@@ -33032,6 +33178,7 @@
           "audit-results"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audit_results__aggregate_id__comments_post",
         "parameters": [
           {
@@ -33071,7 +33218,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
@@ -33209,7 +33356,7 @@
           "audit-findings"
         ],
         "summary": "List the audit-findings",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__audit_findings_get",
         "parameters": [
           {
@@ -33531,6 +33678,7 @@
           "audit-findings"
         ],
         "summary": "Create a AuditFinding",
+        "description": "Needs: modify on the tenant.",
         "operationId": "create_libraries__t__audit_findings_post",
         "parameters": [
           {
@@ -33749,6 +33897,7 @@
           "audit-findings"
         ],
         "summary": "Read a AuditFinding",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__audit_findings__aggregate_id__get",
         "parameters": [
           {
@@ -33925,6 +34074,7 @@
           "audit-findings"
         ],
         "summary": "Replace a AuditFinding",
+        "description": "Needs: modify on it.",
         "operationId": "replace_libraries__t__audit_findings__aggregate_id__put",
         "parameters": [
           {
@@ -34163,6 +34313,7 @@
           "audit-findings"
         ],
         "summary": "Delete a AuditFinding",
+        "description": "Needs: delete on it.",
         "operationId": "remove_libraries__t__audit_findings__aggregate_id__delete",
         "parameters": [
           {
@@ -34304,6 +34455,7 @@
           "audit-findings"
         ],
         "summary": "List what refers to a AuditFinding",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__audit_findings__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -34341,7 +34493,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -34477,6 +34629,7 @@
           "audit-findings"
         ],
         "summary": "List the collections that hold a AuditFinding",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__audit_findings__aggregate_id__collections_get",
         "parameters": [
           {
@@ -34638,6 +34791,7 @@
           "audit-findings"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__audit_findings__aggregate_id__comments_get",
         "parameters": [
           {
@@ -34787,6 +34941,7 @@
           "audit-findings"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__audit_findings__aggregate_id__comments_post",
         "parameters": [
           {
@@ -34826,7 +34981,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {

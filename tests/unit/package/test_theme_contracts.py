@@ -733,8 +733,9 @@ TENANCY_PARTS_ORDERS = {
         f"{COLLABORATION_SERVICES}.write_transformers | {COLLABORATION_SERVICES}.rule_runs"
         f" | {COLLABORATION_SERVICES}.aggregate_validators | {COLLABORATION_SERVICES}.collection_guard"
         f" | {COLLABORATION_SERVICES}.collection_cascade",
-        f"{COLLABORATION_SERVICES}.aggregate_reader | {COLLABORATION_SERVICES}.rule_keys"
-        f" | {COLLABORATION_SERVICES}.nesting_walk | {COLLABORATION_SERVICES}.collection_reads",
+        f"{COLLABORATION_SERVICES}.rule_registry",
+        f"{COLLABORATION_SERVICES}.aggregate_reader | {COLLABORATION_SERVICES}.nesting_walk"
+        f" | {COLLABORATION_SERVICES}.collection_reads",
         f"{COLLABORATION_SERVICES}.rule_types | {COLLABORATION_SERVICES}.collection_shape",
         f"{COLLABORATION_SERVICES}.collection_check | {COLLABORATION_SERVICES}.collection_rules",
     ],

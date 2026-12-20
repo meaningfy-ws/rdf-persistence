@@ -33,7 +33,8 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
 from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.collection_shape import member_class_iris
 from rdf_persistence.collaboration.services.rule_types import AggregateReader, DeleteValidator
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
+from rdf_persistence.collaboration.services.workflow_states import state_iri
+from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.persistence.services.guard_port import GuardContext

@@ -38,6 +38,7 @@ def _async(*params: tuple) -> tuple:
 _VALIDATORS_FACE = {
     "__init__": _method(SELF, *_req("view", "mapping", "folder"), ("files", P, "None")),
     "has_rules": ("property", ()),
+    "applies_to": _method(SELF, *_req("cls_name")),
     "select": _method(SELF, *_req("root_iri", "type_iris")),
     "reader": _method(SELF, *_req("session", "context", "decode"), ("root", P, "None")),
     "model_class": _method(SELF, *_req("type_iris")),

@@ -13,7 +13,9 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.create_body import create_body
+from rdf_persistence.api.entrypoints.need import Need
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
@@ -76,7 +78,7 @@ class FileOpenApi:
         self._body = _multipart_body(document)
         self._document = body(document)
 
-    def upload(self) -> RouteDocs:
+    def upload(self, need: Need) -> RouteDocs:
         """``POST …/{rp_path}``: create a file aggregate from a multipart body."""
         created = success(document_media(self._schema), versioned=True, located=True)
         return route_options(
@@ -84,10 +86,12 @@ class FileOpenApi:
             self._tag,
             (HTTPStatus.CREATED, created),
             (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
+            need=need,
             request=self._body,
+            description=notes.UPLOAD_DESCRIPTION,
         )
 
-    def content(self) -> RouteDocs:
+    def content(self, need: Need) -> RouteDocs:
         """``GET …/{aggregate_id}/content``: the file's bytes, as stored."""
         answer = success(
             {"*/*": MediaType(schema=Schema(type="string", format="binary"))},
@@ -107,9 +111,11 @@ class FileOpenApi:
             self._tag,
             (HTTPStatus.OK, answer),
             (*AUTHENTICATED, *IN_A_TENANT),
+            need=need,
+            description=notes.CONTENT_DESCRIPTION,
         )
 
-    def replace(self) -> RouteDocs:
+    def replace(self, need: Need) -> RouteDocs:
         """``PUT …/{aggregate_id}/content``: replace the file and the document."""
         kinds = (
             *WRITES,
@@ -123,11 +129,13 @@ class FileOpenApi:
             self._tag,
             (HTTPStatus.OK, success(document_media(self._schema), versioned=True)),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=self._body,
+            description=notes.CONTENT_REPLACE,
         )
 
-    def change(self) -> RouteDocs:
+    def change(self, need: Need) -> RouteDocs:
         """``PUT …/{aggregate_id}``: change the document, keeping the file's bytes."""
         kinds = (
             *WRITES,
@@ -141,12 +149,13 @@ class FileOpenApi:
             self._tag,
             (HTTPStatus.OK, success(document_media(self._schema), versioned=True)),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=self._document,
             description=CHANGE_NOTE,
         )
 
-    def remove(self) -> RouteDocs:
+    def remove(self, need: Need) -> RouteDocs:
         """``DELETE …/{aggregate_id}``: remove the aggregate and the blobs only it names."""
         kinds = [*WRITES, problems.PRECONDITION_REQUIRED]
         if refuses_deletion(self._view, self._cls.name):
@@ -156,5 +165,7 @@ class FileOpenApi:
             self._tag,
             (HTTPStatus.NO_CONTENT, success(description="Deleted")),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
+            description=notes.FILE_REMOVE,
         )

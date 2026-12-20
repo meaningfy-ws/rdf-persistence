@@ -24,7 +24,8 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.messaging.services.messagebus import MessageBus, Work, command
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import MessageBus, command
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

@@ -111,6 +111,8 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/session_scope.py:SessionInvariants",
     # holds callables and ports, the options every session of a tenancy shares (split-the-themes D-9)
     "rdf_persistence/tenancy/services/tenant_sessions.py:TenantSessionOptions",
+    # names the three kinds of rule a registry holds, the words its messages print (split-the-themes D-7)
+    "rdf_persistence/collaboration/services/rule_registry.py:RuleKind",
     # holds the parts a Tenancy's constructor wires, which Tenancy assigns to its attributes
     # (split-the-themes D-9, DD-4)
     "rdf_persistence/tenancy/services/tenancy_wiring.py:TenancyParts",
@@ -145,6 +147,10 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/extensions/pydantic_split/render.py:_Run",
     # holds the argument and result classes of one MCP tool (mcp-surface D-6, DD-3)
     "rdf_persistence/api/entrypoints/mcp_catalogue.py:ToolRow",
+    # the gate vocabulary of a route: the words of its Needs: sentence and the check that builds
+    # its gate, HTTP-doc behaviour and not domain data (docs-generated-reference D-5)
+    "rdf_persistence/api/entrypoints/need.py:Scope",
+    "rdf_persistence/api/entrypoints/need.py:Need",
 )
 
 

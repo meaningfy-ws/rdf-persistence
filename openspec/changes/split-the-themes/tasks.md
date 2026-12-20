@@ -314,7 +314,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
   Accept: the general accept line.
 - [x] 4.4 Close the move PR (lead).
-- [ ] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
+- [x] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
   Files: `rule_keys.py` → `rule_registry.py` (`RuleKind`, `RuleRegistry`, `RootRuleRegistry`);
   the three registries as subtypes; the face test (`applies_to`, `model_class` added);
   `.importlinter` (`rule_registry` above `aggregate_reader`);
@@ -330,34 +330,73 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-4.5e | `make check-architecture` | green: `rule_registry` imports `aggregate_reader`, nothing above |
 
   Accept: green; GitNexus impacts to the owner (DEC-14).
-- [ ] 4.6 Close the registry PR (lead).
+- [x] 4.6 Close the registry PR (lead).
 
-## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Task 5.5 also waits for #914 (OQ-1 (a), owner 2026-12-09): met, #1060. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift to re-draw at the start: the `discussion.py` face (D-6).
+## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Task 5.5 also waits for #914 (OQ-1 (a), owner 2026-12-09): met, #1060. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift re-drawn at the start on `ea2ce418a`: the `discussion.py` face (D-6), re-gated.
 
-- [ ] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
+- [x] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
   `Workflows`, `Assignments`, `Discussion`, `Collaboration`, `MessageBus`, `load_workflow`,
   `command`. Accept: green on `develop`.
-- [ ] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
-  (new); the two faces; `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`,
-  `:351-352`) and its `TYPE_CHECKING` import (`:199`); `test_lazy_exports.py:92-95`; the state-function importers (D-10);
-  `public-surface.json`; `.importlinter` `workflow-parts`, `collaboration-layers`.
+- [x] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
+  (new: `workflow_states`, `workflow_guard`, `workflow_checks`, `assignee_release`); the two faces;
+  `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`, `:366-367`) and its
+  `TYPE_CHECKING` import (`:202`); `test_lazy_exports.py:92-98` (`:98` reads `workflows.state_iri`);
+  the importers of the five state functions, each import line split so the state functions come
+  from `workflow_states` and the other names (`Workflows`, `load_workflow`) stay on `workflows`
+  (`assignments.py:33`, `transitions.py:33`, `test_workflows.py:11`, and `state_iri` only:
+  `test_kit_api_gaps.py:33`, `test_collaboration.py:23` (integration), `feature/test_messages.py:29`,
+  `test_aggregate_validators_api.py:17`, `collaboration_data.py:21`, `test_aggregate_validators.py:36`,
+  `test_collaboration_workflow_adversarial.py:34`, `test_write_guards.py:36`, `messagebus_helpers.py:19`);
+  `test_collaboration_faces.py` (5.1's: the `workflows` module rows for the moved functions,
+  `Object` and the six messages go; no re-export, D-1); `test_module_size.py:31,34` (the
+  `assignments.py` and `workflows.py` `CEILINGS` entries go); `layout_table.py` (`created=` of
+  `collaboration/services`: the four new modules); `public-surface.json` (`state_iri`,
+  `state_name`: `workflow_states`); `.importlinter` `workflow-parts` (new, D-11: `workflows > workflow_guard | workflow_checks >
+  workflow_states`) and `collaboration-layers` (each new module on a row of its own, D-11: the
+  `workflows` module stays in its `|` row at `:335`; `workflow_guard | workflow_checks` share one
+  row directly below that row, `workflow_states` the row below them, both above `access`, since
+  `assignments` and `transitions` import `workflow_states`; `assignee_release` a row of its own
+  directly below the `transitions | assignments | …` row, above `aggregate_activities`). Not edited:
+  `test_private_transaction_pieces.py:58-64` (`release_unreadable` stays defined in
+  `assignments.py`, its only caller `kit_collaboration.py:96`), `library_interface.LOADERS`, the
+  generator's three imports (`behaviour_documents.py:19`, `statechart.py:14`), the importers of
+  `Workflows` and `load_workflow`. `log` stays on the `assignments.py` face and is passed to
+  `AssigneeRelease` (D-1.6).
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-5.2a | `test_assignee_release_service.py:159-160` (the release logged) | green, logger `rdf_persistence.collaboration.services.assignments` |
+  | TC-5.2a | the tests of `test_assignee_release_service.py` that call `warned` (`:157-158`, the release logged by `step`), and `test_collaboration_faces.py:200` (the `log` pin, 5.1's) | both green with no new assertion: the part logs through the injected `log`, whose name stays `rdf_persistence.collaboration.services.assignments` |
   | TC-5.2b | `test_private_transaction_pieces.py:58-64` | green: `release_unreadable` defined in `assignments.py`, called by the kit's collaboration part (`kit_collaboration.py:96`) |
 
   Accept: the general accept line.
-- [ ] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
+- [x] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
   after 5.1,
-  parallel to 5.2. Files: the three modules (new: `comment_visibility`, `referrer_reads`,
-  `bus_work`; plus what the re-drawn `discussion.py` row adds); the three faces; `Work`'s importers
-  (thirteen lines, D-6) and lazy map (`__init__.py:356`); `test_discussion_visible.py:9`;
-  `aggregate_activities.py:13` (`moment_of`); `public-surface.json` (`Work`); `.importlinter`
-  `bus-parts`, `collaboration-layers`. `binding.py` is not edited. Before the brief: the planner's
-  re-drawn `discussion.py` row, re-gated (D-6's drift, D-14). Accept: the general accept line;
-  `test_messagebus.py:461` green.
-- [ ] 5.4 Close the move PR (lead).
+  parallel to 5.2. Files: the three modules (new: `comment_visibility`, `comment_checks`,
+  `referrer_reads`, `bus_work`); the three faces; `Work`'s thirteen import lines, each moved to
+  `bus_work` (`__init__.py:220` and twelve others: `testkit/messages.py:7`, `test_receive.py:20`,
+  `test_core_enforcement.py:27`, `feature/test_messages.py:35`, `test_observability.py:23`,
+  `test_protected_slots_write.py:21`, `test_checked_bus.py:20`, `test_messagebus_wiring.py:23`,
+  `messagebus_helpers.py:23`, `test_messagebus.py:18`, `test_messagebus_adversarial.py:27`,
+  `tests/unit/testkit/test_messages.py:9`, whose `_name` stays imported from `messagebus`) and lazy
+  map (`__init__.py:371`); `test_discussion_visible.py:9` and `aggregate_activities.py:13`
+  (`visible` at `:9` and `moment_of` at `:13` now come from `comment_visibility`); `test_referrer_location.py:51,62`
+  (`Collaboration._listed` becomes `ReferrerReads.listed`; its two tests stay green as the pin of that part); `test_collaboration_faces.py` (5.1's:
+  the `discussion` module rows `visible`, `moment_of` go; no re-export, D-1);
+  `test_module_size.py:32,33,35-36` (the three `CEILINGS` entries go, and the comment at `:35`
+  with the `messagebus.py` one); `layout_table.py`
+  (`created=`: `comment_visibility`, `comment_checks`, `referrer_reads` under
+  `collaboration/services`, `bus_work` under `messaging/services`); `public-surface.json` (`Work`:
+  `bus_work`); `.importlinter` `bus-parts` (new), `collaboration-layers` (rows: `bus_work` between
+  `messagebus` and `collaboration`; `referrer_reads` a row of its own directly below `collaboration` (above the `transitions | …` row);
+  `comment_visibility | comment_checks` one `|` row directly below `discussion`'s row (`:335`),
+  above `collection_cascade`: D-6's orders). Not edited: `binding.py`; `test_private_transaction_pieces.py:25`
+  and `test_trusted_blocks.py:22,106,129` (`_join` and `_store` stay on the `discussion.py` face);
+  the importers of `COMMENT` (`route_assembly.py:31`, `openapi_components.py:38`), `decode_typed`
+  (`prefixes.py:20`) and `dependent_records` (about twenty, all stay). The route modules that pass
+  `Collaboration.readable_referrers` keep a delegate. The `discussion.py` row is the one re-drawn on
+  `ea2ce418a` (D-6's drift, D-14). Accept: the general accept line;
+  `test_messagebus.py:461` green; each of the three faces at most 300 lines.
+- [x] 5.4 Close the move PR (lead).
 - [ ] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
   worktree with `make generate` (`iris/domain/layout.py` is a manifest input after B10). Tier
   unit. Files: `iris/domain/layout.py` (`URN_UUID`); `provenance/services/activity_ids.py`,
@@ -418,9 +457,11 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   fallback does not apply; `collaboration-for-clients` and `fine-grained-access` still plan edits
   of `access.py`, so the row is drawn on the code stage 3 starts from, then re-gated (D-14).
   Re-drawn on `aec6f2e76`: D-1's rule holds, the face about 290; D-4 and task 3.4 carry it.
-- [ ] **Re-draw the `discussion.py` row at stage 4b's start** (planner, D-6's drift). Why:
+- [x] **Re-draw the `discussion.py` row at stage 4b's start** (planner, D-6's drift). Why:
   `model-extension` stage 1 added about 140 lines; with `comment_visibility` out the face keeps
   about 400; `model-extension` stages 2 and 3 and `collaboration-for-clients` still plan edits.
+  Re-drawn on `ea2ce418a`: a `comment_checks` part (113 lines), the face about 296; D-1's rule
+  and the ceiling hold, no `CEILINGS` fallback; D-6 and tasks 5.2 and 5.3 carry it.
 - [x] **Re-draw the `write_guards.py` rows at stage 4a's start** (planner, D-5's drift). Why:
   `fix/reference-classes` grows the module 461 → 533 (+15.6 %, past D-14's line). Done, DD-10.
 - [x] **OQ-1 for the owner** (design.md, Open Questions): does task 5.5 wait for #914? Answered
@@ -436,8 +477,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 - [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [x] 2.1 ·
   [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
-  [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
-  stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
+  [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [x] 4.5 · [x] 4.6 ·
+  stage 4b: [x] 5.1 · [x] 5.2 ∥ [x] 5.3 · [x] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
 
 The stages run in the order their waits clear (DEC-8), not in their numbers.
 

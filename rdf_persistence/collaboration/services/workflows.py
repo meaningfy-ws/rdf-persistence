@@ -5,17 +5,30 @@ against the role definitions and the schema, so a bad file stops the service bef
 ``Workflows`` maps each class that names a workflow (or inherits the name) to it.
 """
 
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
-from rdflib import RDF, BNode, Graph, Literal, URIRef
+from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
+from rdf_persistence.collaboration.services.workflow_checks import (
+    by_class,
+    by_iri,
+    by_name,
+    check,
+    require_same_workflows,
+)
+from rdf_persistence.collaboration.services.workflow_guard import (
+    SEVERAL,
+    Object,
+    added,
+    replaced,
+    values,
+)
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     InvalidBody,
@@ -24,18 +37,9 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
-from rdf_persistence.core.services.yaml_files import SHOWN, problems_of, read_mapping, shown
+from rdf_persistence.core.services.yaml_files import problems_of, read_mapping, shown
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_annotations import workflow_name_of
-
-Object = URIRef | Literal | BNode  # what a triple's object can be
-CHANGED_BY_TRANSITION = "the state is changed only by a transition"
-KEEPS_A_CLASS = "an aggregate under a workflow keeps a class under it"
-TAKES_A_CLASS = "an aggregate that takes a class under a workflow holds no state"
-CHANGED_ASSIGNEES = "the assignees are changed only by an assignment or a clearing transition"
-TAKES_A_CLASS_ASSIGNED = "an aggregate that takes a class under a workflow holds no assignees"
-SEVERAL = "the classes of an aggregate name more than one workflow"
 
 
 def load_workflow(path: Path) -> Workflow:
@@ -84,33 +88,6 @@ def _transition_problem(workflow: Workflow) -> str | None:
     return None
 
 
-def state_iri(workflow: Workflow, state: str) -> str:
-    """The IRI of the state named ``state``: the workflow's identifier, a slash and the name."""
-    return f"{workflow.id}/{state}"
-
-
-def current_state(workflow: Workflow, iri: str, graph: Graph) -> str:
-    """The state IRI stored on ``iri``, or the initial state's when it has none (PD-22)."""
-    stored = set(graph.objects(URIRef(iri), v.WORKFLOW_STATUS))
-    if len(stored) > 1:
-        raise StoredDataInvalid(f"{iri} has more than one stored state")
-    return str(next(iter(stored))) if stored else state_iri(workflow, workflow.initial_state)
-
-
-def assignees_of(graph: Graph, iri: str) -> set[str]:
-    """The principals the root ``iri`` is assigned to in ``graph``, as text."""
-    return {str(o) for o in graph.objects(URIRef(iri), v.WORKFLOW_ASSIGNEES)}
-
-
-def with_root_values(
-    graph: Graph, iri: str, dropped: Collection[URIRef], added: Iterable[Triple]
-) -> list[Triple]:
-    """The stored triples of ``graph`` without the root's ``dropped`` predicates, then ``added``."""
-    root = URIRef(iri)
-    kept = cast(list[Triple], [t for t in graph if not (t[0] == root and t[1] in dropped)])
-    return [*kept, *added]
-
-
 def workflow_of(workflows: "Workflows | None", iri: str, graph: Graph) -> Workflow:
     """The one workflow the stored classes of ``iri`` follow; ``workflows`` may be ``None`` (none).
 
@@ -126,37 +103,6 @@ def workflow_of(workflows: "Workflows | None", iri: str, graph: Graph) -> Workfl
     if len(found) > 1:
         raise StoredDataInvalid(f"{iri} has classes under more than one workflow")
     return found[0]
-
-
-def state_name(workflow: Workflow, iri: str) -> str:
-    """The name of the state with IRI ``iri``, the inverse of ``state_iri``.
-
-    Raises:
-        ValueError: ``iri`` is not the IRI of a state of ``workflow``; the message names both.
-    """
-    prefix = f"{workflow.id}/"
-    name = iri.removeprefix(prefix)
-    if not iri.startswith(prefix) or name not in workflow.workflow_states:
-        raise ValueError(f"{iri} is not a state of workflow {workflow.workflow_name}")
-    return name
-
-
-def _name_or_none(workflow: Workflow | None) -> str:
-    """The name of ``workflow`` as ``repr``, or ``'none'`` quoted as the message shows it."""
-    return repr(workflow.workflow_name if workflow else "none")
-
-
-def _require_same_workflows[K](
-    what: str, given: Mapping[K, Workflow], rebuilt: Mapping[K, Workflow]
-) -> None:
-    """Raise ``InvalidWorkflow`` for the first key of ``what`` that follows another workflow in ``rebuilt`` than in ``given``."""
-    for key in [*given, *(k for k in rebuilt if k not in given)]:
-        here, there = given.get(key), rebuilt.get(key)
-        if (here and here.workflow_name) != (there and there.workflow_name):
-            raise InvalidWorkflow(
-                f"{what} {key} follows workflow {_name_or_none(here)} in the given workflows "
-                f"but {_name_or_none(there)} in the schema of the kit"
-            )
 
 
 class Workflows:
@@ -186,11 +132,11 @@ class Workflows:
         ]
         self._labels = labels
         self._places = list(places)
-        self._by_name = _by_name(definitions, labels)
+        self._by_name = by_name(definitions, labels)
         for workflow, label in zip(definitions, labels, strict=True):
-            _check(workflow, label, rules)
-        self._by_class = _by_class(view, self._by_name, places)
-        self._by_iri = _by_iri(view, self._by_class)
+            check(workflow, label, rules)
+        self._by_class = by_class(view, self._by_name, places)
+        self._by_iri = by_iri(view, self._by_class)
 
     def require_consistent(self, view: SchemaView, rules: AccessRules) -> None:
         """Check these workflows, built earlier, against ``view`` and ``rules``; read no file.
@@ -206,10 +152,10 @@ class Workflows:
                 (the message names it and both workflows, or "none").
         """
         for workflow, label in zip(self._by_name.values(), self._labels, strict=True):
-            _check(workflow, label, rules)
-        by_class = _by_class(view, self._by_name, self._places)
-        _require_same_workflows("class", self._by_class, by_class)
-        _require_same_workflows("class IRI", self._by_iri, _by_iri(view, by_class))
+            check(workflow, label, rules)
+        rebuilt = by_class(view, self._by_name, self._places)
+        require_same_workflows("class", self._by_class, rebuilt)
+        require_same_workflows("class IRI", self._by_iri, by_iri(view, rebuilt))
 
     @classmethod
     def from_files(cls, paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> "Workflows":
@@ -274,14 +220,14 @@ class Workflows:
         if not self._by_iri:
             return triples
         root = URIRef(iri)
-        named = _values(triples, root, v.WORKFLOW_STATUS)
-        written = self._single(_values(triples, root, RDF.type))
-        assigned = _values(triples, root, v.WORKFLOW_ASSIGNEES)
+        named = values(triples, root, v.WORKFLOW_STATUS)
+        written = self._single(values(triples, root, RDF.type))
+        assigned = values(triples, root, v.WORKFLOW_ASSIGNEES)
         if stored is None:
-            return _added(written, root, triples, named, assigned)
+            return added(written, root, triples, named, assigned)
         read = await session.root_values(iri, [RDF.type, v.WORKFLOW_STATUS, v.WORKFLOW_ASSIGNEES])
         held = self._single(read[RDF.type])
-        return _replaced(
+        return replaced(
             (held, written),
             root,
             triples,
@@ -301,162 +247,3 @@ class Workflows:
         if len(found) > 1:
             raise Forbidden(SEVERAL)
         return found[0] if found else None
-
-
-def _values(triples: list[Triple], root: URIRef, predicate: URIRef) -> set[Object]:
-    return {o for s, p, o in triples if s == root and p == predicate}
-
-
-def _added(
-    workflow: Workflow | None,
-    root: URIRef,
-    triples: list[Triple],
-    named: set[Object],
-    assigned: set[Object],
-) -> list[Triple]:
-    if workflow is None:
-        return triples  # the application's own adms:status and assigned_to are its own
-    if assigned:
-        raise Forbidden(CHANGED_ASSIGNEES)
-    initial = URIRef(state_iri(workflow, workflow.initial_state))
-    if not named:
-        return [*triples, (root, v.WORKFLOW_STATUS, initial)]
-    if named != {initial}:
-        raise Forbidden(CHANGED_BY_TRANSITION)
-    return triples
-
-
-def _taking_a_class(
-    written_flow: Workflow | None,
-    triples: list[Triple],
-    state: tuple[set[Object], set[Object]],
-    assignees: tuple[set[Object], set[Object]],
-) -> list[Triple]:
-    """A replace of a root whose stored classes follow no workflow: its state and assignees stay the
-    application's own, unless it takes a class under a workflow, which it may do only holding and
-    writing no state and no assignee. Each slot is its (written, stored) values."""
-    if written_flow is not None and any(state):
-        raise Forbidden(TAKES_A_CLASS)
-    if written_flow is not None and any(assignees):
-        raise Forbidden(TAKES_A_CLASS_ASSIGNED)
-    return triples
-
-
-def _replaced(
-    flows: tuple[Workflow | None, Workflow | None],
-    root: URIRef,
-    triples: list[Triple],
-    state: tuple[set[Object], set[Object], str | None],
-    assignees: tuple[set[Object], set[Object], frozenset[str] | None],
-) -> list[Triple]:
-    """``flows`` is (stored, written); ``state`` and ``assignees`` are (named, held, allowed)."""
-    stored_flow, written_flow = flows
-    if stored_flow is None:
-        return _taking_a_class(written_flow, triples, state[:2], assignees[:2])
-    if written_flow is None or written_flow.workflow_name != stored_flow.workflow_name:
-        raise Forbidden(KEEPS_A_CLASS)
-    kept = _kept_state(root, triples, *state)
-    return _kept_assignees(root, kept, *assignees)
-
-
-def _kept_state(
-    root: URIRef,
-    triples: list[Triple],
-    named: set[Object],
-    held: set[Object],
-    allowed: str | None,
-) -> list[Triple]:
-    if not named:
-        return [*triples, *((root, v.WORKFLOW_STATUS, s) for s in sorted(held))]
-    permitted = [held] if allowed is None else [held, {URIRef(allowed)}]
-    if named not in permitted:
-        raise Forbidden(CHANGED_BY_TRANSITION)
-    return triples
-
-
-def _kept_assignees(
-    root: URIRef,
-    triples: list[Triple],
-    named: set[Object],
-    held: set[Object],
-    allowed: frozenset[str] | None,
-) -> list[Triple]:
-    """D-2: an allowed set is exact and checked first, since RDF cannot tell omitted from empty."""
-    if allowed is not None:
-        if named != {URIRef(a) for a in allowed}:
-            raise Forbidden(CHANGED_ASSIGNEES)
-        return triples
-    if not named:
-        return [*triples, *((root, v.WORKFLOW_ASSIGNEES, a) for a in sorted(held))]
-    if named != held:
-        raise Forbidden(CHANGED_ASSIGNEES)
-    return triples
-
-
-def _by_name(definitions: Sequence[Workflow], places: Sequence[str]) -> dict[str, Workflow]:
-    named: dict[str, Workflow] = {}
-    ids: dict[str, str] = {}
-    for workflow, place in zip(definitions, places, strict=True):
-        if workflow.workflow_name in named:
-            raise InvalidWorkflow(f"{place} is defined twice")
-        if workflow.id in ids:
-            raise InvalidWorkflow(f"{place} has the id {shown(workflow.id)} of {ids[workflow.id]}")
-        named[workflow.workflow_name] = workflow
-        ids[workflow.id] = place
-    return named
-
-
-def _check(workflow: Workflow, where: str, rules: AccessRules) -> None:
-    states = set(workflow.workflow_states)
-    if workflow.initial_state not in states:
-        raise InvalidWorkflow(
-            f"{where}: initial_state {shown(workflow.initial_state)} is not one of its states"
-        )
-    seen: set[tuple[str, str]] = set()
-    for move in workflow.workflow_transitions or []:
-        ends = (move.from_state, move.to_state)
-        label = f"{where}: transition {ends[0][:SHOWN]} -> {ends[1][:SHOWN]}"
-        for state in ends:
-            if state not in states:
-                raise InvalidWorkflow(
-                    f"{label} names {shown(state)}, which is not one of its states"
-                )
-        if ends in seen:
-            raise InvalidWorkflow(f"{label} is given twice")
-        seen.add(ends)
-        for role in move.transition_roles:
-            if not rules.defines(role):
-                raise InvalidWorkflow(
-                    f"{label} names role {shown(role)}, which no role definition has"
-                )
-
-
-def _by_class(
-    view: SchemaView, named: dict[str, Workflow], files: Sequence[str]
-) -> dict[str, Workflow]:
-    """Each class that names a workflow, or has an ancestor (by ``is_a``) that does, with that workflow."""
-    found: dict[str, Workflow] = {}
-    for name in view.all_classes():
-        wanted = workflow_name_of(view, name)
-        if wanted is None:
-            continue
-        if wanted not in named:
-            raise InvalidWorkflow(
-                f"class {name} names workflow {shown(wanted)}, which no file defines "
-                f"(files given: {', '.join(files) or 'none'})"
-            )
-        found[name] = named[wanted]
-    return found
-
-
-def _by_iri(view: SchemaView, by_class: dict[str, Workflow]) -> dict[URIRef, Workflow]:
-    """Each class IRI with its workflow; two classes that share an IRI may not name different workflows."""
-    found: dict[URIRef, Workflow] = {}
-    for name, workflow in by_class.items():
-        iri = URIRef(view.get_uri(name, expand=True))
-        if (first := found.setdefault(iri, workflow)).workflow_name != workflow.workflow_name:
-            raise InvalidWorkflow(
-                f"class {name} shares the class IRI {iri} with a class of workflow "
-                f"{first.workflow_name!r} but names workflow {workflow.workflow_name!r}"
-            )
-    return found
