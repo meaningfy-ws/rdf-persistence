@@ -261,6 +261,11 @@ LAYOUT: tuple[Move, ...] = (
         "rule_keys",  # split-the-themes D-5
         "rule_runs",  # split-the-themes D-5
         "write_transformers",  # split-the-themes D-5
+        "collection_shape",  # split-the-themes D-5
+        "nesting_walk",  # split-the-themes D-5
+        "collection_guard",  # split-the-themes D-5
+        "collection_reads",  # split-the-themes D-5
+        "collection_cascade",  # split-the-themes D-5
         "prefixes",
         "find_checks",
         "hidden_referrers",

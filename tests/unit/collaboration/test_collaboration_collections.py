@@ -640,7 +640,7 @@ async def test_a_cascade_over_the_mappers_limit_is_refused_naming_it(guarded):  
 )
 async def test_a_mapper_with_a_high_limit_admits_a_collection_of_600_members(guarded):  # TC-26
     members = {book_iri(n) for n in range(1000, 1600)}
-    room = limited_collaboration(guarded, 1000)._collections._require_room
+    room = limited_collaboration(guarded, 1000)._collections._cascade.require_room
     room((members, set()))  # does not raise: the default limit of 500 is not the cascade's
 
 

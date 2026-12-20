@@ -5,7 +5,7 @@ It lives here, below ``api`` and ``collaboration``, so both reach it without imp
 Its users, and what each decides with it:
 
 - the routes (``family_root``): which route serves a class;
-- reference collections (``router.collection_items``, ``reference_collections.collection_class``):
+- reference collections (``router.collection_items``, ``collection_shape.collection_class``):
   which collection class a collection's head is;
 - the mapper's part class (``persistence/services/part_class.py``): which class an owned part is read as;
 - documents (``Documents.served_class`` and ``stored_class``; ``named_part_class`` for a write body's

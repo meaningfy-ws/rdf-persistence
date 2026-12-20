@@ -20,7 +20,7 @@ ALLOWED = (
     "collaboration/services/toolkit_writes.py",
     "collaboration/services/assignments.py",
     "collaboration/services/discussion.py",
-    "collaboration/services/reference_collections.py",
+    "collaboration/services/collection_reads.py",
     "collaboration/services/transitions.py",
     "collaboration/services/write_guards.py",
     "messaging/services/messagebus.py",
