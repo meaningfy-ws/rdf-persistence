@@ -35,7 +35,7 @@ planner (RISK-1, RISK-2). `make check-architecture`, keep the report. Once the c
 grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boundary_problems`,
 `STEPS`, `summarise`; HIGH or CRITICAL goes to the owner.
 
-- [ ] 1.1 **C3: every split package has a contract** (builder; parallel to 1.2). [D-4](design.md#d-4), DEC-3 · small 40
+- [x] 1.1 **C3: every split package has a contract** (builder; parallel to 1.2). [D-4](design.md#d-4), DEC-3 · small 40
   - Test first (unit, generator lane) `tests/generator/unit/test_uml_package_contracts.py`: a
     `tmp_path` generator with a package `fresh/` of two modules and no contract is named; with a
     contract it is not; a depth-1 package (`fresh/` beside the root's `__init__.py`) is scanned;
@@ -46,14 +46,14 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Files: `tests/generator/unit/test_uml_package_contracts.py`.
   - Done: the file green, C1 unchanged and green; the real-tree C3 green (no split package yet).
 
-- [ ] 1.2 **The without-the-extra fixtures drop the parts of `steps`** (builder; parallel to 1.1). [D-5](design.md#d-5) · small 15
+- [x] 1.2 **The without-the-extra fixtures drop the parts of `steps`** (builder; parallel to 1.1). [D-5](design.md#d-5) · small 15
   - Test first: none new; the edit must keep both tests green now and after 1.5.
   - Files: `tests/generator/unit/test_generate_cli.py` (`without_linkml`),
     `tests/generator/unit/test_freshness.py` (the comparison test).
   - Done: both files green; each deletes every `sys.modules` key equal to or under
     `rdf_persistence_generation.steps`.
 
-- [ ] 1.3 **Split `checks/hard.py`** (builder, own worktree, the generate guard; after 1.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-6](design.md#d-6), DEC-15
+- [x] 1.3 **Split `checks/hard.py`** (builder, own worktree, the generate guard; after 1.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-6](design.md#d-6), DEC-15
   - Files: new `rdf_persistence_generation/checks/hard/` (`check`, `classes`, `elements`, `keys`,
     `marks`, `annotations`; `hard.py` removed); `.importlinter` (`generator-hard-order`);
     `tests/unit/tooling/test_module_size.py` (row removed).
@@ -62,7 +62,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: `make generate` diff is `inputs` only; `make check-architecture` keeps every contract
     of the stage-start report plus `generator-hard-order`; touched test files green.
 
-- [ ] 1.4 **Split `checks/boundary.py`** (builder, own worktree, the generate guard; after 1.3). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3)
+- [x] 1.4 **Split `checks/boundary.py`** (builder, own worktree, the generate guard; after 1.3). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3)
   - Files: new `rdf_persistence_generation/checks/boundary/` (`check`, `references`, `holding`,
     `folders`, `kinds`; `boundary.py` removed); `.importlinter` (`generator-boundary-order`);
     `tests/unit/tooling/test_module_size.py`.
@@ -71,7 +71,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: `make generate` diff is `inputs` only; `make check-architecture` keeps every contract
     of the stage-start report plus `generator-boundary-order`; touched test files green.
 
-- [ ] 1.5 **Split `steps.py`** (builder, own worktree, the generate guard; after 1.2 and 1.4). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7)
+- [x] 1.5 **Split `steps.py`** (builder, own worktree, the generate guard; after 1.2 and 1.4). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-6](design.md#d-6), [D-7](design.md#d-7)
   - Files: new `rdf_persistence_generation/steps/` (`order`, `lint`, `checks`, `writes`;
     `steps.py` removed); `.importlinter` (`generator-steps-order`, and the ignore line of D-6);
     `tests/unit/tooling/test_module_size.py`.
@@ -85,7 +85,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
     of the stage-start report plus `generator-steps-order`; `test_generate_cli.py` and
     `test_freshness.py` green unchanged since 1.2; `test_lint_exclude.py` green (D-7).
 
-- [ ] 1.6 **Split `lock.py`** (builder, own worktree, the generate guard; after 1.1; parallel to 1.3). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3)
+- [x] 1.6 **Split `lock.py`** (builder, own worktree, the generate guard; after 1.1; parallel to 1.3). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3)
   - Files: new `rdf_persistence_generation/lock/` (`draft`, `changes`, `summary`; `lock.py`
     removed); `.importlinter` (`generator-lock-order`); `tests/unit/tooling/test_module_size.py`.
   - Underscore rule (D-1): every name one part imports from a sibling loses its leading
@@ -97,7 +97,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: `make generate` diff is `inputs` only; `make check-architecture` keeps every contract
     of the stage-start report plus `generator-lock-order`; touched test files green.
 
-- [ ] 1.7 **`lock_step.py` floors** (builder, own worktree, the generate guard; after 1.6). [D-10](design.md#d-10), DEC-9 · small 30
+- [x] 1.7 **`lock_step.py` floors** (builder, own worktree, the generate guard; after 1.6). [D-10](design.md#d-10), DEC-9 · small 30
   - Test first (unit) `tests/generator/unit/test_lock_step.py`: `_reset_record` on a reset
     returns the accepted change lines and prints nothing (capsys empty). Red: today it returns
     only the record and prints each accepted line. The removal of `_refusals` (its guards move
@@ -107,7 +107,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: `test_lock_step.py` and `tests/generator/feature/test_generation_across_targets.py`
     green (the printed lines unchanged); `make generate` diff `inputs` only.
 
-- [ ] 1.8 **`project_iris.py` floors** (builder, own worktree, the generate guard; after 1.1). [D-11](design.md#d-11), DEC-9, DEC-16, DEC-17 · small 25
+- [x] 1.8 **`project_iris.py` floors** (builder, own worktree, the generate guard; after 1.1). [D-11](design.md#d-11), DEC-9, DEC-16, DEC-17 · small 25
   - Test first (unit) `tests/generator/unit/test_project_iris.py`: an `iri_index` entry of a class
     has `kind == "class"`, `name`, `file`, `slot_range == ""`. Red: a tuple has no `kind`.
   - Files: `rdf_persistence_generation/checks/project_iris.py`,
@@ -115,7 +115,7 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: the file green, every existing message unchanged; `ids.get(file, file)` in `where`
     (no test: `ids` and the entries come from the same schemas).
 
-- [ ] 1.9 **`pipeline.py` options** (builder, own worktree, the generate guard; after 1.5). [D-9](design.md#d-9), DEC-9, DEC-16 · small 40
+- [x] 1.9 **`pipeline.py` options** (builder, own worktree, the generate guard; after 1.5). [D-9](design.md#d-9), DEC-9, DEC-16 · small 40
   - Test first (unit) `tests/generator/unit/test_generate_cli.py`: the two `project_checks` calls
     pass `options=RunOptions(project_checks=(project_check,))` and keep their assertions. Red:
     `generate` has no `options`.
@@ -124,20 +124,20 @@ grants the slot: `make reindex-graph`, GitNexus impact on `hard_problems`, `boun
   - Done: no `noqa: PLR0913` in `pipeline.py`; `pipeline.py` at or under 300 lines (RISK-4);
     the file green.
 
-- [ ] 1.10 **Docs: generation pages** (builder; after 1.5 and 1.6). DEC-7
+- [x] 1.10 **Docs: generation pages** (builder; after 1.5 and 1.6). DEC-7
   - Files: `docs/modules/ROOT/pages/architecture/generation.adoc` (the hard check, the steps
     list), `docs/modules/ROOT/pages/develop/generator.adoc` (the sample report line, adding a
     step, the check table, adding a rule), `docs/modules/ROOT/pages/develop/index.adoc` (the
     `steps.py` row); `:page-checked:` moved on each.
   - Done: every stage-1 path named is a part that exists; `make check-docs` green (the checker).
 
-- [ ] 1.11 **Docs: architecture pages** (builder; after 1.5 and 1.6). DEC-7 · small 4
+- [x] 1.11 **Docs: architecture pages** (builder; after 1.5 and 1.6). DEC-7 · small 4
   - Files: `docs/modules/ROOT/pages/architecture/index.adoc` (the lock row),
     `docs/modules/ROOT/pages/architecture/generate-and-configure.adoc` (`PYTHON_STEP`);
     `:page-checked:` moved on each.
   - Done: `make check-docs` green (the checker).
 
-- [ ] 1.12 **Close (lead).** Merge the worktrees in task order; `make generate` once in the stage
+- [x] 1.12 **Close (lead).** Merge the worktrees in task order; `make generate` once in the stage
   worktree; `git diff develop --stat` of tracked generated files: `rp-manifest.json` only, `inputs`
   only (DEC-8). `make check-architecture` against the stage-start report. `CEILINGS` has no row
   for the four stage-1 modules. CHANGELOG *Unreleased* *Changed*: the new module paths (RISK-5).
