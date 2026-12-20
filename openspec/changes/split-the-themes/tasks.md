@@ -264,7 +264,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Before the brief: D-4's re-drawn `access.py` row, re-gated (D-14).
 - [x] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
 
-## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). In delivery on 2026-12-09 (D-14): `fix/reference-classes` (no PR yet; `write_guards.py` 461 → 533, `reference_collections.py`, `aggregates.py`, and the persistence and api files D-14 lists). Drift to re-draw at the start: the `write_guards.py` face (D-5).
+## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). `fix/reference-classes` is merged (#1068): `write_guards.py` 461 → 535, `reference_collections.py` 562. The D-5 rows of both modules were re-drawn on `0ab9aa1f0` and re-gated (DD-10).
 
 - [ ] 4.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_rule_faces.py` (new):
   `AggregateValidators`, `DeleteValidators`, `WriteTransformers`, `WriteGuards`,
@@ -279,16 +279,38 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `layout_table.py`. Accept: the general accept line.
 - [ ] 4.3 `write_guards.py`, `reference_collections.py` ([D-5](design.md#d-5), their rows), after 4.2 (the guards
   import `rule_runs`). Files: the five modules (new: `collection_guard`, `nesting_walk`,
-  `collection_shape`, `collection_reads`, `collection_cascade`); the two faces; the importers of `collection_classes` (`aggregate_routes.py:31`,
-  `route_assembly.py:32`, `reach_queries.py:16`, `openapi_components.py:39`);
-  `test_collaboration_collections.py:642`, `test_collaboration_nesting_adversarial.py:12`;
-  `test_private_transaction_pieces.py:24`, `:28`; `ruff.toml:77`; `collaboration-layers` rows.
+  `collection_shape`, `collection_reads`, `collection_cascade`); the two faces (each keeps its
+  part attributes: `WriteGuards._walk`, `._guard`; `ReferenceCollections._reads`, `._cascade`,
+  `._session`, `._policy`, `._caller`, `._access`); the importers of `collection_classes`
+  (`aggregate_routes.py:32`, `route_assembly.py:31`, `reach_queries.py:16`,
+  `openapi_components.py:39`) and `schema/services/specificity.py:8` (a docstring naming
+  `reference_collections.collection_class`);
+  `test_collaboration_collections.py:643` (`_collections._require_room` becomes
+  `_collections._cascade.require_room`, D-10), `test_collaboration_nesting_adversarial.py:12`
+  (imports `walk_from` from `nesting_walk` and renames its 26 uses of `_walk_from`, no alias);
+  `test_private_transaction_pieces.py:24`, `:29` (the `_require_match` and `_rely_on` entries name
+  `collection_cascade.py`, where `delete_cascade` is); `ruff.toml:78` (the
+  `reference_collections.py` entry stays, the face keeps its nine-argument constructor; lines for
+  `collection_reads.py` and `collection_cascade.py` are added);
+  the test importers of `collection_class`, `collection_classes`, `member_class_iris` from
+  `reference_collections` (`tests/unit/api/test_most_specific_callers.py:16`,
+  `tests/unit/collaboration/test_collection_class.py:11`, `test_write_guards.py:34`: now from
+  `collection_shape`, no shim); `tests/unit/tooling/test_trusted_blocks.py:23` (the list names
+  the module that calls `trusted`: `collection_reads`; `:25` stays, the face keeps
+  `in_system_reach`); `tests/unit/tooling/test_module_size.py:34,36` (the two `CEILINGS` entries
+  go); `tests/unit/layout_table.py:249,257` (rows for the five new modules);
+  `tests/unit/package/test_theme_contracts.py:731-737` (the pinned `collaboration-rule-parts` list,
+  to the composed order); `.importlinter`: `collaboration-rule-parts` (`:501`) gains the five new
+  modules and `collection_check`, `collection_rules`, each part on a row below the lower of its
+  importers (`lint-imports` is the check), and the `collaboration-layers` rows (`:313-321`) are
+  updated the same way.
   `collection_check.py`, `collection_rules.py` and `HAND_WRITTEN` are not edited (D-10).
 
   | ID | Input | Expected |
   |---|---|---|
-  | TC-4.3a | `test_aggregate_validators.py:798` (patch of `write_guards.root_types`) | green |
+  | TC-4.3a | `test_aggregate_validators.py:794` (patch of `write_guards.root_types`) | green |
   | TC-4.3b | `tests/unit/collaboration/test_collaboration_collections.py`, `test_collaboration_nesting*.py`, `test_write_guards.py` | green, expected values unchanged |
+  | TC-4.3c | the pin tests this task edits: `test_trusted_blocks.py`, `test_private_transaction_pieces.py`, `test_module_size.py`, the layout test, `test_theme_contracts.py` | green |
 
   Accept: the general accept line.
 - [ ] 4.4 Close the move PR (lead).
@@ -399,8 +421,8 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 - [ ] **Re-draw the `discussion.py` row at stage 4b's start** (planner, D-6's drift). Why:
   `model-extension` stage 1 added about 140 lines; with `comment_visibility` out the face keeps
   about 400; `model-extension` stages 2 and 3 and `collaboration-for-clients` still plan edits.
-- [ ] **Re-draw the `write_guards.py` rows at stage 4a's start** (planner, D-5's drift). Why:
-  `fix/reference-classes` grows the module 461 → 533 (+15.6 %, past D-14's line).
+- [x] **Re-draw the `write_guards.py` rows at stage 4a's start** (planner, D-5's drift). Why:
+  `fix/reference-classes` grows the module 461 → 533 (+15.6 %, past D-14's line). Done, DD-10.
 - [x] **OQ-1 for the owner** (design.md, Open Questions): does task 5.5 wait for #914? Answered
   (a) on 2026-12-09: it waits; met, #914 merged in #1060.
 - [ ] **Stale `ALLOWED` rows in `tests/unit/package/test_removed_keywords_adversarial.py:60-61`**:

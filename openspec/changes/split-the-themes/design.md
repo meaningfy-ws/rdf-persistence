@@ -272,7 +272,7 @@ and 3, #906 and #916, which moved `kit.py`'s `_write_transformers` into `kit_wir
 the router and its OpenAPI by route family. Open: B14 stage 2, which edits
 `api/services/aggregates.py`, delivered on its branch `feat/robustness-at-run-time-2`, no PR yet;
 the stage waits for its merge). Move PR. Sizes:
-`aggregate_validators.py` 691, `write_guards.py` 461, `reference_collections.py` 561.
+`aggregate_validators.py` 691, `write_guards.py` 535, `reference_collections.py` 562 (re-measured on `0ab9aa1f0`, DD-10).
 
 | Module (`collaboration/services/`) | Holds | Est. |
 |---|---|---|
@@ -282,36 +282,38 @@ the stage waits for its merge). Move PR. Sizes:
 | `rule_keys.py` | `named_types` (was `_named_types` `:265`), `model_class` (`_model_class`), `select` (`_select` `:283`), `checked_roots` `:647`, `iri`, `chain`, `gather`, `check_callable`, `check_key` `:681` (each was `_`-named) | 100 |
 | `rule_runs.py` | `run_aggregate_validators` `:416`, `run_delete_validators` `:459` | 90 |
 | `write_transformers.py` | `WriteTransformers` `:500`, `check_served` (was `_check_served` `:567`), `run_write_transformers` `:585`, `_call_transformer`, `_checked_result` | 175 |
-| `write_guards.py` (face) | `WriteGuards`: `__init__` builds `CollectionGuard` and `NestingWalk`; `prepare` `:103`, `prepare_remove` `:142`, `_run_aggregate_validators` `:184`, `_decode`, `_decoded_new`, `_decoded_stored`, `_decoded` `:234` (keeps `root_types` imported: the patch `monkeypatch.setattr(write_guards, "root_types", ...)`, `test_aggregate_validators.py:798`) | 200 |
-| `collection_guard.py` | `CollectionGuard`: `check_collection` `:241`, `check_held_member_class`, `holders`, `check_members` `:321`, `unlike_nested` `:432` | 150 |
-| `nesting_walk.py` | `walk_from` (was `_walk_from` `:57`); `NestingWalk`: `decoded`, `graph_of`, `decoded_of_class`, `decoded_if_nesting`, `check_no_cycle` `:347` (takes a `CollectionCheck`, which `collection_guard` builds), `rely_on_walked`, `stored_members`, `skeleton`, `members_if_alike`, `collected_or_stored` `:454` | 170 |
-| `collection_shape.py` | `COLLECTION_MIXIN` `:55`, `collection_classes`, `collection_class`, `member_class_iris`, `accepted_members`, `outside_member_class`, `decode_collection`, `Held` `:125` (pure reads of the collection shape) | 95 |
-| `collection_reads.py` | `CollectionReads` (the constructor of `:131`, its `PLR0913` entry `ruff.toml:77` moves with it): `may` (`_may` `:359`, new since the PLAN), `require_aggregate`, `require_collections`, `require_served`, `collection_classes`, `listed`, `gather`, `descend`, `sub_collections`, `nested`, `direct`, `collection`, `stored_collection` (`:497`, new since the PLAN), `decoded`, `stored_valid`, `rule_holders`, `meets`, `plan` | 255 |
-| `collection_cascade.py` | `CollectionCascade(reads, ...)`: `delete_cascade` `:207`, `service_written_classes`, `require_not_service_written`, `require_of_member_class`, `alike_nested_versions`, `require_room` `:336`, `require_deletable` | 180 |
-| `reference_collections.py` (face) | `ReferenceCollections`: builds the reads and the cascade; `members` `:154`, `collections_of` `:178`, `delete_cascade` delegate | 90 |
+| `write_guards.py` (face) | `WriteGuards` (535 lines on `0ab9aa1f0`): `__init__` (same signature) builds `self._walk = NestingWalk(mapper, models, collections)` and `self._guard = CollectionGuard(mapper, listings, walk)` (`collections` is `collection_classes(mapper.view)`; neither takes more than five arguments, so no `PLR0913` entry); `prepare` builds the `CollectionCheck` (`:134`) and calls `guard.check_collection`; `prepare` `:105`, `prepare_remove` `:144`, `_run_aggregate_validators` `:186`, `_decode` `:210`, `_decoded_new` `:214`, `_decoded_stored` `:223` (its `_decoded` `:236` moves to `NestingWalk.decoded`; keeps `root_types` imported: the patch `monkeypatch.setattr(write_guards, "root_types", ...)`, `test_aggregate_validators.py:794`) | 195 |
+| `collection_guard.py` | `CollectionGuard`: `check_collection` `:243`, `check_held_member_class` `:266`, `holders` `:286`, `check_members` `:323`, `require_member_class` `:352`, `written_later` `:364`, `not_stored` `:380`, `member_check` `:388` (new since the PLAN, #1034), `unlike_nested` `:508` | 220 |
+| `nesting_walk.py` | `walk_from` (was `_walk_from` `:59`); `NestingWalk`: `graph_of` `:299`, `decoded` (was `_decoded` `:236`, the face's), `decoded_of_class` `:305`, `decoded_if_nesting` `:318`, `nested` `:383` (used by `check_members` and `check_no_cycle`), `check_no_cycle` `:423` (takes a `CollectionCheck`, which the face builds), `rely_on_walked` `:445`, `stored_members` `:461`, `skeleton` `:474`, `members_if_alike` `:496`, `collected_or_stored` `:528` | 190 |
+| `collection_shape.py` | `COLLECTION_MIXIN` `:52`, `collection_classes` `:55`, `collection_class` `:67`, `member_class_iris`, `accepted_members`, `outside_member_class`, `members_outside_types` `:110` (new since the PLAN), `decode_collection` `:117`, `Held` `:126` (pure reads of the collection shape) | 100 |
+| `collection_reads.py` | `CollectionReads` (the constructor of `:132`, same eight keyword arguments plus `session`: `view`, `policy`, `iris`, `mapper`, `models`, `listings`, `caller`, `access`; `collection_reads.py` gets its own `PLR0913` line in `ruff.toml` (the face keeps its entry, `:78`, for its unchanged constructor); `trusted` is imported here, so `test_trusted_blocks.py` lists this module): `may` (`_may` `:360`), `require_aggregate`, `require_collections`, `require_served`, `collection_classes`, `listed` `:380`, `gather` `:398`, `descend`, `sub_collections` `:439`, `nested`, `direct`, `collection` `:493`, `stored_collection` `:498`, `decoded`, `stored_valid`, `rule_holders`, `meets`, `plan` `:560` (each was `_`-named) | 260 |
+| `collection_cascade.py` | `CollectionCascade(reads, *, session, view, policy, mapper, caller, access)` (the arguments its bodies use; six keyword arguments past `reads`, so `PLR0913` is a one-line entry in `ruff.toml` for this file): `delete_cascade` `:208`, `service_written_classes`, `require_not_service_written`, `require_of_member_class`, `alike_nested_versions` `:304`, `require_room` `:337`, `require_deletable` `:350` | 190 |
+| `reference_collections.py` (face) | `ReferenceCollections` (562 lines on `0ab9aa1f0`): builds `self._reads` and `self._cascade` from its unchanged constructor and keeps `_session`, `_policy`, `_caller`, `_access` (D-10 names `_cascade`); the bodies of `members` `:155` and `collections_of` `:179` stay in the face and call the reads' `require_collections`, `require_aggregate`, `listed`, `gather`, `rule_holders`, `collection_classes`; `delete_cascade` is a delegate to the cascade | 130 |
 
-**Drift known today, the `write_guards.py` face** (D-14): `fix/reference-classes` grows
-`write_guards.py` to 533 lines (+15.6 %) and `reference_collections.py` to 565. The
-`write_guards.py`, `collection_guard` and `nesting_walk` rows are re-drawn at stage 4a's start
-by D-1's rule, on the code that branch leaves, and re-gated before the brief (DEC-10).
+**Drift, re-drawn on `0ab9aa1f0`** (D-14, DD-10): `fix/reference-classes` (#1068) grew
+`write_guards.py` 461 → 535 lines and `reference_collections.py` 561 → 562. The rows above are
+drawn on that code by D-1's rule; each estimate counts the part's own imports and docstring, so
+the sums (605 and 680) exceed the sources. Each part and each face is under the 300-line limit
+(`collection_reads` the closest, about 260 to 275), so no `CEILINGS` entry stays. `collection_guard`
+reads `NestingWalk` (`decoded`, `nested`, `graph_of`, `collected_or_stored`), never the reverse.
 
 Already apart on `43228c953` (B5 DD-31), not touched: `collection_check.py` (26 lines,
-`CollectionCheck`, `exact_heads`; `write_guards.py:26` imports them, and so will `nesting_walk`
+`CollectionCheck`, `exact_heads`; `write_guards.py:24` imports them, and so will `nesting_walk`
 and `collection_guard`) and `collection_rules.py` (40 lines, `rule_filters`, `rule_plan`;
-imported by `reference_collections.py:26` and `write_guards.py:27`). The importers of the moved
+imported by `reference_collections.py:26` and `write_guards.py:25`). The importers of the moved
 rule names in the library: `write_guards.py:19`, `kit.py:47`, `kit_wiring.py:38`,
 `kit_arguments.py:13`, `service.py:30` (all `api/entrypoints/`), `api/services/aggregates.py:18`,
-`testkit/reader_conformance.py:14`; of `collection_classes`: `aggregate_routes.py:31`,
-`route_assembly.py:32`, `reach_queries.py:16`, `openapi_components.py:39`.
+`testkit/reader_conformance.py:14`; of `collection_classes`: `aggregate_routes.py:32`,
+`route_assembly.py:31`, `reach_queries.py:16`, `openapi_components.py:39`.
 
 Order (a new contract `collaboration-rule-parts`, D-11): `write_guards > write_transformers |
 rule_runs | aggregate_validators > aggregate_reader | rule_keys > rule_types`; `write_guards >
-collection_guard > nesting_walk`. No part imports a face: `rule_runs` and `write_transformers`
+collection_guard > nesting_walk > collection_shape` (all in `collaboration-rule-parts`; `collection_guard`, `nesting_walk` and the face import `collection_shape`). No part imports a face: `rule_runs` and `write_transformers`
 name the rule types through `rule_types`. The builder composes these orders into the
 contract's one layer list, each part on a row of its own directly below its face (a `|` row makes
 its modules independent); an import the composed order forbids is fixed by moving the symbol down
 (D-11). Then: `reference_collections > collection_cascade > collection_reads >
-collection_shape`; `collection_check` and `collection_rules` join the contract on a row below
+collection_shape` (the two chains share the one `collection_shape` row, the lowest of the parts, composed into the contract's list at 4.3); `collection_check` and `collection_rules` join the contract on a row below
 every part that imports them. The `find_checks` names
 `aggregate_validators.py:23-31` re-exports today
 (`checked_find_values`, `find_items`, `_adapter`, `refuse_values_not_of_the_slot`) are imported
@@ -907,6 +909,18 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   faces are under 300: `access` 265, `sparql` 194); the face test widened to the part modules;
   `layout_table.py` rows added. Gate: one full run of `make check-all` on `54d1d27dd`, PASS;
   `make test-containers` not run (no adapter or store call moved).
+- **DD-10 Stage 4a's start** (D-14). The D-5 rows of `write_guards.py` (535 lines, face about 195,
+  `collection_guard` 220, `nesting_walk` 190) and `reference_collections.py` (562, face about 130,
+  `collection_shape` 100, `collection_reads` 260 to 275, `collection_cascade` 190) were re-drawn
+  on `0ab9aa1f0` by the planner; `_decoded` moves to `NestingWalk.decoded`, `nested` to
+  `NestingWalk`, `members_outside_types` to `collection_shape`, and `collection_shape` is the
+  lowest row of both chains. The clarity gate scored 8 then 8.5 of 10 in its two runs
+  (gate-runner, independent reader); the eight gaps of run 2 (the pin test
+  `test_theme_contracts.py`, the `ruff.toml` entries, swapped importer lines, the cascade's
+  argument count, the faces' attribute names, the `.importlinter` placement, the stale stage
+  text, the smaller test and docstring importers) were fixed by the planner and not re-run, the
+  gate allowing two runs; the lead takes the recommendation. Task 4.3's Files line grew by the
+  files they named. Undo: re-gate the rows by hand.
 
 ## Open Questions
 
