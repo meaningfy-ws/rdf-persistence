@@ -44,6 +44,16 @@ SELECT (MIN(?w) AS ?whole) ?part (MIN(?t) AS ?type) ?version WHERE {
   GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?part }
 } GROUP BY ?part ?version ORDER BY ?part LIMIT $limit
 """
+# The same level when a link has marked slots (delete-with-referenced D-3): each pair carries ``?by``
+# (0 the pointer, 1 a mark), and the row's key is ``<by> <whole>``, so a record reached both ways
+# is the pointer's and its whole and its kind come from the one row.
+_DISCOVERY_MARKED = """
+SELECT (MIN(CONCAT(STR(?by), " ", STR(?w))) AS ?key) ?part (MIN(?t) AS ?type) ?version WHERE {
+  VALUES ?w { $wholes }  VALUES (?t ?pointer ?by) { $links }
+  GRAPH ?g { ?part ?pointer ?w ; a ?t . ?g $p_version ?version }
+  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?part }
+} GROUP BY ?part ?version ORDER BY ?part LIMIT $limit
+"""
 # No aggregate of a part class points to any of $roots from a graph this request does not remove
 # (PD-7): one guard for all the roots, so the request grows linearly with them (D-11).
 _NO_LATE_PART = """
@@ -118,10 +128,36 @@ def whole_guard(whole_graph: URIRef, whole: URIRef, link: DependenceLink, n: int
 
 
 def link_pairs(links: Sequence[DependenceLink]) -> SparqlTerm:
-    """The rows of a ``VALUES (?class ?pointer)`` list: one per part class of each link, sorted."""
-    pairs = sorted({(c, link.pointer) for link in links for c in link.part_classes})
+    """The rows of a ``VALUES (?class ?pointer)`` list: one per part class of each link, for its
+    pointer and for each marked slot, sorted (D-5)."""
+    pairs = sorted({(c, p) for link in links for c in link.part_classes for p in _pointers(link)})
     return join(
         fragment("($cls $pointer)", cls=term(URIRef(c)), pointer=term(URIRef(p))) for c, p in pairs
+    )
+
+
+def _pointers(link: DependenceLink) -> list[str]:
+    return [link.pointer, *(link.swept_pointers or ())]
+
+
+def _marked_pairs(links: Sequence[DependenceLink]) -> SparqlTerm:
+    """The rows of a ``VALUES (?class ?pointer ?by)`` list: ``by`` 0 for a pointer, 1 for a mark."""
+    rows = sorted(
+        {
+            (c, p, int(p != link.pointer))
+            for link in links
+            for c in link.part_classes
+            for p in _pointers(link)
+        }
+    )
+    return join(
+        fragment(
+            "($cls $pointer $by)",
+            cls=term(URIRef(c)),
+            pointer=term(URIRef(p)),
+            by=count(by),
+        )
+        for c, p, by in rows
     )
 
 
@@ -134,21 +170,39 @@ def discovery_query(
     Raises:
         SparqlError: A whole or a link is not a safe IRI, or ``limit`` is not a count.
     """
+    marked = any(link.swept_pointers for link in links)
     return fill_terms(
-        _DISCOVERY,
+        _DISCOVERY_MARKED if marked else _DISCOVERY,
         template_terms.registry_terms(registry),
         wholes=join(term(w) for w in sorted(set(wholes))),
-        links=link_pairs(links),
+        links=_marked_pairs(links) if marked else link_pairs(links),
         p_version=term(v.VERSION),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         limit=count(limit + 1),
     )
 
 
+_BY_MARK = "1"
+
+
+def _key(row: ResultRow) -> tuple[str, str] | None:
+    """``(by, whole)`` of a row of the marked query; ``None`` for a row of the unmarked one."""
+    key = getattr(row, "key", None)
+    return None if key is None else tuple(str(key).split(" ", 1))  # type: ignore[return-value]
+
+
 def discovered(row: ResultRow) -> tuple[str, str, str, str]:
     """One solution of the discovery query as ``(whole, part, type, version)``; a version is a
-    token (a UUID), not a number."""
-    return (str(row.whole), str(row.part), str(row.type), str(row.version))
+    token (a UUID), not a number. The whole is read from the key of the marked query."""
+    keyed = _key(row)
+    whole = str(row.whole) if keyed is None else keyed[1]
+    return (whole, str(row.part), str(row.type), str(row.version))
+
+
+def reached_by_mark(row: ResultRow) -> bool:
+    """Whether the marked query reached the part through a marked slot, not its pointer (D-3)."""
+    keyed = _key(row)
+    return keyed is not None and keyed[0] == _BY_MARK
 
 
 def whole_ask(whole_graph: URIRef, whole: URIRef, link: DependenceLink) -> str:

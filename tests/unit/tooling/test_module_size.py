@@ -22,6 +22,7 @@ PACKAGES: Final = (
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
+    "rdf_persistence/persistence/services/cascade.py": 334,  # +34delete-with-referenced 1.4: the swept parts, their targets and the kept ones (D-3 to D-5)
     "rdf_persistence/api/entrypoints/kit.py": 659,  # +1 mcp-surface stage 3: the MCP write tools' wiring; split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2; +24 change_document, file-routes-per-class D-13
     "rdf_persistence/api/entrypoints/kit_wiring.py": 308,  # +2 split-the-themes 4.2: the rule types and the validators come from two modules; +5 file-routes-per-class 2.6 after the merge of develop's sessions= block: the files= keyword of the two validator registries, formatted over three lines each; +1 split-the-themes 3.1: the Iris import goes one line per part
     "rdf_persistence/api/entrypoints/problems.py": 410,
