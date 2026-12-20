@@ -203,6 +203,11 @@ class CallerGuard(GuardSlots):
         return id(self) in _TRUSTED.get()
 
     @property
+    def agent(self) -> str | None:
+        """The service agent acting for the caller, from the token, or none."""
+        return self._caller.agent
+
+    @property
     def _tenant(self) -> str:
         return "" if self._access is None else self._access.tenant
 

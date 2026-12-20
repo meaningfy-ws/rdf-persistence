@@ -27,7 +27,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_provenance.yaml",
-      "sha256": "c5da20673f40861a40dfaa20653bc98d95b03dd0aefda57a89dea6730b110b9d"
+      "sha256": "d07c5d4c38d6a293ce31a18396820a9fb4e8860454b747d5a8dc52b9217106e2"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",
@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
-      "sha256": "8549ff139d4f7e2e58f347845ba8b2c1c3917371b80d4c9bb0b88754e079b670"
+      "sha256": "d4e62de4547652772987b20baa065a2f8deda80cca3f36e581fc0421da020e0f"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -709,15 +709,15 @@
     },
     {
       "path": "rdf_persistence/files/domain/generated/context.jsonld",
-      "sha256": "40c165b332080b5d27af84a9d7e52a4a2f1033f8a84fe4c7bcc5f7ef1f0133f3"
+      "sha256": "4e1c91705b491f7ebb1e6dc648a2077393fc0efd36ad9384fcda04dcb927892b"
     },
     {
       "path": "rdf_persistence/files/domain/generated/rp_files.py",
-      "sha256": "c3ace35eada58849a85e582c3fea657e4894060b004ec8e53c759a60ea76ca1c"
+      "sha256": "74bc65e948189707586968ec6874b5461bd4daf1dc2e6a25dd1d6b09055b711e"
     },
     {
       "path": "rdf_persistence/files/domain/generated/shapes.ttl",
-      "sha256": "ed696d7dc37a70e8f35a5318e56cc5dd5c78a4879ae03b3b534a0d364d248549"
+      "sha256": "fd9a0f9198a5d3dc2962d1c0dd773bcf86bffc58b6d1063dca02f4775dd94e8d"
     }
   ]
 }
