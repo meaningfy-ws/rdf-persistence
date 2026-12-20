@@ -42,7 +42,7 @@ goes back to the planner. Expected, and not drift (additive, from
 `http_list_request`, `_condition_parts`, `_asked_predicates`, `fingerprint`,
 `AggregateOpenApi._query_parameters`; HIGH or CRITICAL goes to the owner.
 
-- [ ] 1.1 **Schema (lead).** Add `match_text`, `match_slots` to `ListRequest` and `plan_match_any`
+- [x] 1.1 **Schema (lead).** Add `match_text`, `match_slots` to `ListRequest` and `plan_match_any`
   (alias `match_any`) to `ListPlan` in `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml`
   ([D-1](design.md#d-1)), then `make generate`.
   - Test first (unit): `tests/unit/persistence/test_listing.py`: `ListRequest(match_text="f",

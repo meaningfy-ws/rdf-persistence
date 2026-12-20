@@ -123,6 +123,8 @@ class ListRequest(ConfiguredBaseModel):
     held_by: _Optional[str] = _Field(default=None, title="Held by", description="The IRI of the collection whose members a listing keeps, expanded; absent: no restriction (listing-queries D-3).")
     not_held_by: _Optional[str] = _Field(default=None, title="Not held by", description="The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3).")
     held_deep: _Optional[bool] = _Field(default=None, title="Held deep", description="Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3).")
+    match_text: _Optional[str] = _Field(default=None, title="Match text", description="The text a listing seeks, case-insensitively, in any of the slots of ``match_slots``; absent: no text match (search-in-list-screens D-1).")
+    match_slots: _Optional[list[str]] = _Field(default=None, title="Match slots", description="The names of the string slots ``match_text`` is sought in (search-in-list-screens D-1).")
 
 
 class Condition(ConfiguredBaseModel):
@@ -154,6 +156,7 @@ class ListPlan(ConfiguredBaseModel):
     sort_on_graph: _Optional[bool] = _Field(default=None, title="Plan sort on graph", description="Whether the listing is ordered by a stamp of the aggregate\u0027s graph rather than by a slot (listing-queries D-2).")
     summary_stamps: _Optional[list[str]] = _Field(default=None, title="Plan summary stamps", description="The IRIs of the stamp predicates a summary projection reads from the aggregate\u0027s graph (listing-queries D-2).")
     any_of: _Optional[list[Condition]] = _Field(default=None, title="Plan any of", description="The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7).")
+    match_any: _Optional[list[Condition]] = _Field(default=None, title="Plan match any", description="The text match of an HTTP listing: one contains condition per slot, the same text, any of which holds; rendered apart from the conditions, so a rule, a find and the commit guard never read it (search-in-list-screens D-1).")
     held_by: _Optional[str] = _Field(default=None, title="Plan held by", description="The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3).")
     not_held_by: _Optional[str] = _Field(default=None, title="Plan not held by", description="The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3).")
     held_deep: _Optional[bool] = _Field(default=None, title="Plan held deep", description="Whether the membership filters count sub-collections, as the request gave it; fingerprinted (listing-queries D-3).")

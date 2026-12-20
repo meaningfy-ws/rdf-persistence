@@ -8,7 +8,9 @@ from rdflib import XSD, Literal, URIRef
 from rdf_persistence.api.services.summaries import checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Condition,
     Filter,
+    ListPlan,
     ListRequest,
 )
 from rdf_persistence.persistence.services.list_request import list_request, sort_keys
@@ -414,6 +416,24 @@ def test_the_mapper_and_the_listing_hold_a_value_as_the_same_term(view):
     slots = listable_slots(view, book)
     for name, text in [("genre", "fiction"), ("authors", "Herbert")]:
         assert typed_value(view, slots[name], text) in stored, f"a filter on {name} matches"
+
+
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged")
+def test_a_request_and_a_plan_carry_the_text_match():
+    """search-in-list-screens D-1: one text, the slots it is sought in, one contains condition per slot."""
+    request = ListRequest(match_text="f", match_slots=["label"])
+    assert (request.match_text, request.match_slots) == ("f", ["label"]), (
+        "the request carries q and q_in"
+    )
+    condition = Condition(predicate=f"{SCHEMA_ORG}name", value="f", contains=True)
+    plan = ListPlan(
+        target=f"{SCHEMA_ORG}Book",
+        targets=[f"{SCHEMA_ORG}Book"],
+        limit=50,
+        offset=0,
+        match_any=[condition],
+    )
+    assert plan.match_any == [condition], "the plan carries one contains condition per slot"
 
 
 def test_the_sort_keys_are_the_identifier_and_the_listable_slots_up_and_down(view):
