@@ -8,7 +8,7 @@ class"). The member is written past the guards, as the API cannot write two type
 import pytest
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.collaboration.services.reference_collections import (
+from rdf_persistence.collaboration.services.collection_shape import (
     collection_class,
     collection_classes,
 )

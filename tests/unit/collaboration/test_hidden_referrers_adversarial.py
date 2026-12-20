@@ -7,10 +7,8 @@ import pytest
 from pydantic import BaseModel
 
 from rdf_persistence import generated_models
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateReader,
-    AggregateValidators,
-)
+from rdf_persistence.collaboration.services.aggregate_validators import AggregateValidators
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema

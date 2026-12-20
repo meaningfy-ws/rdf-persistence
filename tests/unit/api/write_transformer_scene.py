@@ -9,7 +9,7 @@ from typing import Any
 
 from rdflib import Graph, URIRef
 
-from rdf_persistence.collaboration.services.aggregate_validators import WriteTransformer
+from rdf_persistence.collaboration.services.rule_types import WriteTransformer
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, ToyService
 

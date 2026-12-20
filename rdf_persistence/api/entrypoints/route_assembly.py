@@ -27,8 +27,8 @@ from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
 from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
+from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.discussion import COMMENT
-from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
 from rdf_persistence.core.services.artifacts import (
     COMPONENT_REFERENCES,

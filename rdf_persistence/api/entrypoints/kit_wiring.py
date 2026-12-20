@@ -37,10 +37,12 @@ from rdf_persistence.collaboration.domain.generated import (
     rp_workflow,
 )
 from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateValidator,
     AggregateValidators,
-    DeleteValidator,
     DeleteValidators,
+)
+from rdf_persistence.collaboration.services.rule_types import (
+    AggregateValidator,
+    DeleteValidator,
     WriteTransformer,
 )
 from rdf_persistence.collaboration.services.schema_sessions import schema_invariants

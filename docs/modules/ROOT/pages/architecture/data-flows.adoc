@@ -1,7 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
 :page-quadrant: explanation
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -800,7 +800,7 @@ methods of `Transaction`. Each collects no change and has a fixed, short list of
 |`_require_match(iri, class_iri, conditions)` (match)
 |Adds a guard to the request: `iri` is of exactly that class and holds every condition when the
 request is applied.
-|`ReferenceCollections.delete_cascade` (`collaboration/services/reference_collections.py`), for each member that only meets the rule
+|`CollectionCascade.delete_cascade` (`collaboration/services/collection_cascade.py`), for each member that only meets the rule
 |`Conflict` with empty `iris`: no version moved, so no root is named.
 
 |`_require_present(iri)` (presence)
@@ -815,7 +815,7 @@ would hold and tell nothing.
 second call for the same graph and version changes nothing. Reached through the `GuardContext`
 that `Transaction._context` builds for each write guard, and directly by the cascade (DEC-2 of
 `guard-hardening`).
-|`WriteGuards` (`collaboration/services/write_guards.py`), for each collection its cycle walk reached; and `ReferenceCollections.delete_cascade` (`collaboration/services/reference_collections.py`), for each nested collection whose member class it read
+|`NestingWalk` (`collaboration/services/nesting_walk.py`) and `CollectionGuard` (`collaboration/services/collection_guard.py`), for each collection the cycle walk reached; and `CollectionCascade.delete_cascade` (`collaboration/services/collection_cascade.py`), for each nested collection whose member class it read
 |`Conflict` whose `iris` names `iri`, when the graph changed or was removed. At once, a `Conflict`
 too, when the same graph is relied on at another version in one transaction.
 
@@ -825,7 +825,7 @@ too, when the same graph is relied on at another version in one transaction.
 is its own guard. Reached only through the `GuardContext` that `Transaction._context` builds: a
 context built by hand raises `RuntimeError` ("built outside a transaction and checks no absence
 guard") instead.
-|`WriteGuards` (`collaboration/services/write_guards.py`), when a collection's member class changes
+|`CollectionGuard` (`collaboration/services/collection_guard.py`), when a collection's member class changes
 |`Conflict` that names no root: "the commit lost a race with another writer; read again and retry".
 
 |`_allow_state(iri, state_iri)` (state allowance)

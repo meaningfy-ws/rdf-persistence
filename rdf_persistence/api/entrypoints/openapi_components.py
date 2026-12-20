@@ -34,9 +34,9 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.route_doc_constants import PREFIX_BODIES, TOOLKIT_BODIES
 from rdf_persistence.api.services.components import JsonSchema
+from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.collaboration.services.prefixes import DECLARATION
-from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
 from rdf_persistence.schema.services.schema_families import family_kinds, write_form

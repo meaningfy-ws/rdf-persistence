@@ -31,7 +31,7 @@ from rdf_persistence import (
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.service import install_service
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.rule_types import (
     AggregateReader,
     AggregateValidator,
     DeleteValidator,

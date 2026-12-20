@@ -24,12 +24,12 @@ from rdf_persistence.api.entrypoints.service_startup import (
     _run_at_startup,
 )
 from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.collaboration.services.rule_types import (
     AggregateValidator,
     DeleteValidator,
     WriteTransformer,
 )
-from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.events.services.events import EventBus

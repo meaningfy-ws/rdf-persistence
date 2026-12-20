@@ -27,7 +27,7 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.services.aggregate_validators import WriteTransformers
+from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS

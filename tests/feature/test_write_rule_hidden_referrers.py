@@ -14,7 +14,7 @@ import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import Refused, RuleRefusal, aggregate_rules, delete_rules
-from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from tests.fixtures.library.domain.generated.books import Book, Shelf
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import Scene, ban_reading

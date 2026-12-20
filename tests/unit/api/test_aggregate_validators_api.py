@@ -9,7 +9,7 @@ import pytest
 
 from rdf_persistence import Action, InvalidBody, Refused, UnitOfWork
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.rule_types import (
     AggregateReader,
     AggregateValidator,
     DeleteValidator,

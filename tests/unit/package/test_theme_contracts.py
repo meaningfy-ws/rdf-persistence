@@ -698,6 +698,7 @@ TENANCY_SERVICES = "rdf_persistence.tenancy.services"
 MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
 IRIS_SERVICES = "rdf_persistence.iris.services"
 SCHEMA_SERVICES = "rdf_persistence.schema.services"
+COLLABORATION_SERVICES = "rdf_persistence.collaboration.services"
 TENANCY_PARTS_ORDERS = {
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
@@ -726,6 +727,16 @@ TENANCY_PARTS_ORDERS = {
         f"{SCHEMA_SERVICES}.schema_slots",
         f"{SCHEMA_SERVICES}.schema_annotations",
         f"{SCHEMA_SERVICES}.schema",
+    ],
+    "collaboration-rule-parts": [
+        f"{COLLABORATION_SERVICES}.write_guards | {COLLABORATION_SERVICES}.reference_collections",
+        f"{COLLABORATION_SERVICES}.write_transformers | {COLLABORATION_SERVICES}.rule_runs"
+        f" | {COLLABORATION_SERVICES}.aggregate_validators | {COLLABORATION_SERVICES}.collection_guard"
+        f" | {COLLABORATION_SERVICES}.collection_cascade",
+        f"{COLLABORATION_SERVICES}.aggregate_reader | {COLLABORATION_SERVICES}.rule_keys"
+        f" | {COLLABORATION_SERVICES}.nesting_walk | {COLLABORATION_SERVICES}.collection_reads",
+        f"{COLLABORATION_SERVICES}.rule_types | {COLLABORATION_SERVICES}.collection_shape",
+        f"{COLLABORATION_SERVICES}.collection_check | {COLLABORATION_SERVICES}.collection_rules",
     ],
     "schema-views-and-terms": [f"{SCHEMA_SERVICES}.service_views", f"{SCHEMA_SERVICES}.schema"],
     "vocabulary-terms": [f"{SCHEMA_SERVICES}.template_terms", f"{SCHEMA_SERVICES}.vocabulary"],

@@ -5,14 +5,14 @@ It lives here, below ``api`` and ``collaboration``, so both reach it without imp
 Its users, and what each decides with it:
 
 - the routes (``family_root``): which route serves a class;
-- reference collections (``router.collection_items``, ``reference_collections.collection_class``):
+- reference collections (``router.collection_items``, ``collection_shape.collection_class``):
   which collection class a collection's head is;
 - the mapper's part class (``persistence/services/part_class.py``): which class an owned part is read as;
 - documents (``Documents.served_class`` and ``stored_class``; ``named_part_class`` for a write body's
   parts): which class a read or a write builds;
 - referrers (``collaboration/services/referrer_naming.named``): one item per slot, under the most
   specific known type;
-- the aggregate validators (``aggregate_validators._model_class``): the model class of a root, by
+- the aggregate validators (``rule_keys.model_class``): the model class of a root, by
   ``is_a`` only and in the strict mode (``unrelated="none"``);
 - the create refusal (``served_elsewhere``, through ``create_guard.refuse_served_elsewhere``): whether
   a body belongs to another route; every root type counts.

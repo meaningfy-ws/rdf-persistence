@@ -29,7 +29,7 @@ from rdf_persistence.api.entrypoints.file_routes import add_file_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
-from rdf_persistence.collaboration.services.reference_collections import collection_classes
+from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.schema.services.schema_roots import is_service_written
 
 

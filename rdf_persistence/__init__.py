@@ -178,10 +178,6 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.api.services.file_hooks import FileValidator
     from rdf_persistence.api.services.file_removal import remove_with_files
     from rdf_persistence.collaboration.services.aggregate_validators import (
-        AggregateReader,
-        AggregateValidator,
-        DeleteValidator,
-        WriteTransformer,
         aggregate_rules,
         delete_rules,
     )
@@ -192,6 +188,12 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         PrefixList,
         Referrer,
         ReferrerList,
+    )
+    from rdf_persistence.collaboration.services.rule_types import (
+        AggregateReader,
+        AggregateValidator,
+        DeleteValidator,
+        WriteTransformer,
     )
     from rdf_persistence.collaboration.services.schema_sessions import (
         open_schema_session,
@@ -351,10 +353,10 @@ _LAZY_MODULES = {
     "GrantValidator": f"{_TENANCY}.tenancy",
     "RootValidator": f"{_TENANCY}.tenancy",
     "Collaboration": f"{_COLLABORATION}.collaboration",
-    "AggregateReader": f"{_COLLABORATION}.aggregate_validators",
-    "AggregateValidator": f"{_COLLABORATION}.aggregate_validators",
-    "DeleteValidator": f"{_COLLABORATION}.aggregate_validators",
-    "WriteTransformer": f"{_COLLABORATION}.aggregate_validators",
+    "AggregateReader": f"{_COLLABORATION}.rule_types",
+    "AggregateValidator": f"{_COLLABORATION}.rule_types",
+    "DeleteValidator": f"{_COLLABORATION}.rule_types",
+    "WriteTransformer": f"{_COLLABORATION}.rule_types",
     **dict.fromkeys(
         ("open_schema_session", "schema_invariants"), f"{_COLLABORATION}.schema_sessions"
     ),

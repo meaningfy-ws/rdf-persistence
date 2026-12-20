@@ -45,12 +45,12 @@ from rdf_persistence.api.entrypoints.kit_wiring import wire
 from rdf_persistence.api.entrypoints.kit_writes import KitWrites
 from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.collaboration import Collaboration
+from rdf_persistence.collaboration.services.rule_types import (
     AggregateValidator,
     DeleteValidator,
     WriteTransformer,
 )
-from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
