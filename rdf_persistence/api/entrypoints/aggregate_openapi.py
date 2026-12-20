@@ -59,8 +59,9 @@ from rdf_persistence.api.entrypoints.route_docs import (
 from rdf_persistence.api.entrypoints.text_match_openapi import text_match_parameters
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, ID
-from rdf_persistence.persistence.services.list_request import DESCENDING, sort_keys
-from rdf_persistence.schema.services.schema_annotations import refuses_deletion
+from rdf_persistence.persistence.services.list_request import DESCENDING, MAX_HOPS, PATH, sort_keys
+from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
+from rdf_persistence.schema.services.schema_annotations import is_tenant_root, refuses_deletion
 from rdf_persistence.schema.services.schema_families import (
     ABSENT,
     SORT,
@@ -69,6 +70,7 @@ from rdf_persistence.schema.services.schema_families import (
     listable_slots,
     write_form,
 )
+from rdf_persistence.schema.services.schema_roots import database_of
 from rdf_persistence.schema.services.schema_slots import holds_text
 from rdf_persistence.schema.services.served_structure import refusing_classes
 
@@ -121,6 +123,39 @@ class AggregateOpenApi:
             filters.append(contains_parameter(self._tag, name))
         return filters
 
+    def _path_filters(self) -> list[Parameter]:
+        """A filter per slot reachable through up to ``MAX_HOPS`` references, as the listing accepts them (D-4).
+
+        A hop is a slot of a listable class, here a root of the listing's own database that is not
+        the tenant root (``Listing._hop``); the first hop is a slot of the listed family, the next
+        ones of the class reached alone.
+        """
+        found: list[Parameter] = []
+        database = database_of(self._view, self._cls)
+        classes = self._view.all_classes()
+
+        def walk(slots: dict[str, SlotDefinition], through: str) -> None:
+            for name, slot in sorted(slots.items()):
+                target = classes.get(str(slot.range))
+                if (
+                    target is None
+                    or AGGREGATE_ROOT not in self._view.class_ancestors(target.name)
+                    or is_tenant_root(target)
+                    or database_of(self._view, target) != database
+                ):
+                    continue
+                reached = listable_slots(self._view, target)
+                for leaf, leaf_slot in sorted(reached.items()):
+                    path = f"{through}{name}.{leaf}"
+                    found.append(filter_parameter(self._view, target, self._tag, path, leaf_slot))
+                    if holds_text(self._view, leaf_slot):
+                        found.append(contains_parameter(self._tag, path))
+                if through.count(PATH) + 1 < MAX_HOPS:
+                    walk(reached, f"{through}{name}.")
+
+        walk(family_listable_slots(self._view, self._cls), "")
+        return found
+
     def _query_parameters(self) -> list[Parameter | Reference]:
         slots = family_listable_slots(self._view, self._cls)
         order = (
@@ -129,6 +164,7 @@ class AggregateOpenApi:
         )
         return [
             *(p for name, slot in sorted(slots.items()) for p in self._filters(name, slot)),
+            *self._path_filters(),
             *text_match_parameters(self._view, self._tag, slots),
             *PAGING,
             parameter_ref(ID),

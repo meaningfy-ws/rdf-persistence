@@ -17,9 +17,10 @@ def filter_parameter(
 
     The parameter is repeatable, an array of the slot's item type: an aggregate holding any of the
     values matches (listing-queries DEC-1). The description of a filter on an IRI says a compact
-    IRI is read as the full one (PD-4).
+    IRI is read as the full one (PD-4). ``name`` may be a path of references (``a.b.slot``): the
+    parameter is then named by it and ``cls``, the class the path reaches, types its last slot.
     """
-    pointer = f"{PROPERTIES}{name}" + ("/items" if slot.multivalued else "")
+    pointer = f"{PROPERTIES}{name.rsplit('.', 1)[-1]}" + ("/items" if slot.multivalued else "")
     note = " May be repeated: an aggregate holding any of the values matches."
     if holds_iri_value(view, slot):
         note += f" {CURIE_NOTE}"

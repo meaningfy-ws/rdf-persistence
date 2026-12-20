@@ -366,7 +366,7 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
 ) -> None:
     cls = toy.kit.documents.aggregates[rp_path]
     op = operation(document, f"{TENANT}/{rp_path}", "get")
-    queries = {p["name"] for p in op["parameters"] if p["in"] == "query"}
+    queries = {p["name"] for p in op["parameters"] if p["in"] == "query" and "." not in p["name"]}
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
     paging = {"limit", "offset", "sort", "absent", "id", "fields", "cursor"}
@@ -376,6 +376,21 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
         "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor, "
         "and the membership ones (held_by, not_held_by, deep) while a served class is a reference collection"
     )
+
+
+def test_a_listing_declares_the_path_filters_through_a_reference_to_a_root(toy, document) -> None:
+    """#1059: ``scan_of`` points at a book, so a scan listing takes the book's filters through it."""
+    op = operation(document, f"{TENANT}/scans", "get")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    book = listable_slots(toy.kit.view, toy.kit.documents.aggregates["books"])
+    text = next(n for n, s in book.items() if holds_text(toy.kit.view, s))
+    own = operation(document, f"{TENANT}/books", "get")["parameters"]
+    assert (
+        params[f"scan_of.{text}"]["schema"] == next(p for p in own if p["name"] == text)["schema"]
+    ), "an equality path filter is typed as the target slot's own filter"
+    assert params[f"scan_of.{text}~"]["schema"] == {"type": "string", "minLength": 1}
+    assert not [n for n in params if n.count(".") > 3], "a path holds up to three references"
+    assert "scan_of.nowhere" not in params, "a path the route refuses is not declared"
 
 
 @pytest.mark.spec(
@@ -593,7 +608,7 @@ def test_a_listing_offers_q_and_q_in_exactly_when_it_has_a_contains_parameter(
 ) -> None:  # D-7
     op = operation(document, f"{TENANT}/{rp_path}", "get")
     params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
-    slots = sorted(name[:-1] for name in params if name.endswith("~"))
+    slots = sorted(name[:-1] for name in params if name.endswith("~") and "." not in name)
     if not slots:
         assert not {"q", "q_in"} & set(params), "a class with no text slot offers neither"
         return
