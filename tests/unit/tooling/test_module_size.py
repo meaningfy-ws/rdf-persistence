@@ -38,7 +38,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/persistence/services/session.py": 685,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
-    "rdf_persistence_generation/components.py": 350,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)
 }
 EXEMPT: Final[Mapping[str, str]] = {
     "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",
@@ -188,6 +187,16 @@ def test_g4_the_real_tree_has_no_size_problem() -> None:
     assert not size_problems(lines, CEILINGS, EXEMPT), "fix each, measured lines: " + str(
         {p: lines.get(p) for p in sorted(CEILINGS)}
     )
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "A split of the generator leaves its generated files unchanged",
+    "the size guard after the last stage",
+)
+def test_g6_no_generator_module_is_listed_in_the_ceilings() -> None:
+    listed = [path for path in CEILINGS if path.startswith("rdf_persistence_generation/")]
+    assert not listed, "every generator module is at most 300 lines: " + str(listed)
 
 
 @pytest.mark.spec("rp-developer-checks", "A module holds at most 300 lines", "a generated module")

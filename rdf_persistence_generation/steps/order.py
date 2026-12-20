@@ -1,7 +1,7 @@
 """The steps in the order they run."""
 
-from rdf_persistence_generation import components
 from rdf_persistence_generation.behaviour_files import write_behaviour
+from rdf_persistence_generation.components.render import render as components_render
 from rdf_persistence_generation.extensions import (
     jsonld_context,
     shacl,
@@ -31,7 +31,7 @@ PYTHON_STEP = render_step("python", pydantic_split_render, python_folder)
 SHAPES_STEP = render_step("shapes", shacl.render, python_folder)
 CONTEXT_STEP = render_step("context", jsonld_context.render, python_folder)
 POLICY_STEP = Step("policy", write_behaviour, writes=True)
-COMPONENTS_STEP = render_step("openapi components", components.render, components_folder)
+COMPONENTS_STEP = render_step("openapi components", components_render, components_folder)
 TYPESCRIPT_STEP = Step("typescript", write_typescript, writes=True)
 DIAGRAMS_STEP = Step("diagrams", write_diagrams, writes=True)
 DOCS_STEP = render_step("docs", asciidoc_render, docs_folder)

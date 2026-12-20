@@ -816,6 +816,17 @@ layers =
     lint | checks | writes
 exhaustive = true
 
+[importlinter:contract:generator-components-order]
+name = the parts of components keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.components
+layers =
+    render
+    forms
+    properties
+exhaustive = true
+
 [importlinter:contract:generator-typescript-order]
 name = the parts of typescript keep their sibling order (generator-layers DEC-3)
 type = layers
