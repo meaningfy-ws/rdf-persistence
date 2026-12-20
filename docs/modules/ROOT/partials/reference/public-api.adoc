@@ -232,6 +232,7 @@
 |<<api-file_key,`file_key`>> |testkit |function |The signing key kept in the PEM file at ``path``; a fresh one that fits ``algorithm`` is stored there first when the file is absent.
 |<<api-InMemoryBroker,`InMemoryBroker`>> |testkit |class |The broker the in-memory buses share: every message sent, as (envelope, JSON bytes).
 |<<api-InMemoryEventBus,`InMemoryEventBus`>> |testkit |class |An ``EventBus`` that delivers to every started bus on its broker, itself included.
+|<<api-ISSUER,`ISSUER`>> |testkit |constant |
 |<<api-model_schema_diff,`model_schema_diff`>> |testkit |function |Where a generated model requires a property the JSON Schema leaves optional, or the reverse.
 |<<api-model_shape_diff,`model_shape_diff`>> |testkit |function |Where the pydantic fields of the generated classes differ from the shapes (name, required, multivalued); empty when they agree.
 |<<api-new_key,`new_key`>> |testkit |function |A fresh signing key that fits ``algorithm``: RSA 2048 (RS*, PS*), the curve of ES256, ES384 or ES512 (P-256, P-384, P-521), or Ed25519 (EdDSA).
