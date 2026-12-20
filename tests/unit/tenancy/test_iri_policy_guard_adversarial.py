@@ -16,7 +16,8 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import POLICY_SEGMENT
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec, IriPolicy
-from rdf_persistence.iris.services.iris import DEFAULT_ALPHABET, Iris
+from rdf_persistence.iris.services.iri_policy import DEFAULT_ALPHABET
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
 from rdf_persistence.tenancy.services.tenancy import Tenancy

@@ -43,7 +43,7 @@
   "GraphKind": "rdf_persistence.domain.generated.rp_core",
   "HttpSettings": "rdf_persistence.services.generated.settings.rp_settings",
   "IdKind": "rdf_persistence.services.generated.service.rp_service",
-  "IdSource": "rdf_persistence.services.iris",
+  "IdSource": "rdf_persistence.iris.services.iri_policy",
   "IdSpec": "rdf_persistence.services.generated.service.rp_service",
   "Identity": "rdf_persistence.services.identity",
   "IdentityNotWired": "rdf_persistence.domain.exceptions",

@@ -20,19 +20,19 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidIri, NotFound
 from rdf_persistence.iris.domain.layout import APPLICATION_ID, graph_iri
-from rdf_persistence.iris.services import iris as iris_module
+from rdf_persistence.iris.services import iri_checks
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
     IdSpec,
     IriPolicy,
     ServiceSettings,
 )
-from rdf_persistence.iris.services.iris import (
+from rdf_persistence.iris.services.iri_policy import (
     DEFAULT_ALPHABET,
-    Iris,
     effective_policy,
     policy_differences,
 )
+from rdf_persistence.iris.services.iris import Iris
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 
@@ -255,7 +255,7 @@ def test_a_tenant_read_as_an_aggregate_of_the_application_is_refused_on_its_own(
     )
     # the probes draw with ``secrets``: pin them, so refusal (a) cannot fire first by chance
     monkeypatch.setattr(  # X4
-        iris_module, "draw_id", lambda spec: "abababab" if spec.alphabet == "ab" else "zzzzzzzz"
+        iri_checks, "draw_id", lambda spec: "abababab" if spec.alphabet == "ab" else "zzzzzzzz"
     )
     with pytest.raises(InvalidIri, match="is one of its aggregates"):
         _iris(policy, _seeded(3))
@@ -321,7 +321,7 @@ def test_a_tenant_read_as_a_loaded_graph_of_the_application_is_refused_naming_th
         object_id=IdSpec(kind=IdKind.RANDOM, length=8),
     )
     monkeypatch.setattr(  # X4
-        iris_module, "draw_id", lambda spec: "abababab" if spec.alphabet == "ab" else "zzzzzzzz"
+        iri_checks, "draw_id", lambda spec: "abababab" if spec.alphabet == "ab" else "zzzzzzzz"
     )
     with pytest.raises(InvalidIri, match="is one of its aggregates") as refused:
         _iris(policy, _seeded(3))
@@ -356,7 +356,7 @@ def test_a_part_or_loaded_graph_of_the_application_that_reads_as_a_tenant_is_ref
         object_id=IdSpec(kind=IdKind.RANDOM, length=8),
     )
     monkeypatch.setattr(  # X4
-        iris_module, "draw_id", lambda spec: "t" * 26 if spec.length == 26 else "zzzzzzzz"
+        iri_checks, "draw_id", lambda spec: "t" * 26 if spec.length == 26 else "zzzzzzzz"
     )
     with pytest.raises(InvalidIri, match=re.escape(f"templates: '{expected}'")):
         Iris(_settings(policy), frozenset(), OWNED, _seeded(3))

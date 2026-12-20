@@ -55,7 +55,8 @@ from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, Iris
+from rdf_persistence.iris.services.iri_policy import IdSource
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of, current_version
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import (

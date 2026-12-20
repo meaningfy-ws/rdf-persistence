@@ -696,6 +696,7 @@ def test_no_layer_contract_keeps_a_waiting_list(contract, planted):  # L6
 
 TENANCY_SERVICES = "rdf_persistence.tenancy.services"
 MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
+IRIS_SERVICES = "rdf_persistence.iris.services"
 TENANCY_PARTS_ORDERS = {
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
@@ -709,6 +710,13 @@ TENANCY_PARTS_ORDERS = {
         f"{MIGRATIONS_SERVICES}.migrations",
         f"{MIGRATIONS_SERVICES}.step_operations | {MIGRATIONS_SERVICES}.migration_stamps",
         f"{MIGRATIONS_SERVICES}.grant_operations",
+    ],
+    "iris-parts": [
+        f"{IRIS_SERVICES}.iris",
+        f"{IRIS_SERVICES}.iri_checks",
+        f"{IRIS_SERVICES}.iri_minter | {IRIS_SERVICES}.iri_reader",
+        f"{IRIS_SERVICES}.iri_templates",
+        f"{IRIS_SERVICES}.iri_policy",
     ],
 }
 

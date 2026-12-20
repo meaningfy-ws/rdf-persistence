@@ -88,7 +88,16 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("core", "services", "artifacts", "yaml_files"),
     *_rows("core", "adapters", "_http", "telemetry"),
     *_rows("iris", "domain", "layout"),
-    *_rows("iris", "services", "iris"),
+    *_rows(
+        "iris",
+        "services",
+        "iris",
+        "iri_checks",  # split-the-themes D-4
+        "iri_minter",
+        "iri_policy",
+        "iri_reader",
+        "iri_templates",
+    ),
     *_rows(
         "schema",
         "services",

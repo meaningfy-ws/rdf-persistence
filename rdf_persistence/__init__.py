@@ -211,7 +211,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         IriPolicy,
         ServiceSettings,
     )
-    from rdf_persistence.iris.services.iris import DEFAULT_IRIS, IdSource, Iris
+    from rdf_persistence.iris.services.iri_policy import IdSource
+    from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
     from rdf_persistence.messaging.services.messagebus import MessageBus, Work, bootstrap, command
     from rdf_persistence.persistence.adapters.fuseki import FusekiStore
     from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -256,6 +257,7 @@ _TENANCY = "rdf_persistence.tenancy.services"
 _TENANCY_MODELS = f"{_TENANCY}.generated.rp_tenancy_services"
 _IRIS_MODELS = "rdf_persistence.iris.services.generated.rp_iris_services"
 _IRIS = "rdf_persistence.iris.services.iris"
+_IRI_POLICY = "rdf_persistence.iris.services.iri_policy"
 _FILES = "rdf_persistence.files.services.files"
 _S3 = "rdf_persistence.files.adapters.s3"
 _SCHEMA = "rdf_persistence.schema.services.schema"
@@ -312,7 +314,8 @@ _LAZY_MODULES = {
     "limited_body": f"{_API_ENTRYPOINTS}.router",
     **dict.fromkeys(("expected_version", "matched_version"), f"{_API_ENTRYPOINTS}.negotiation"),
     **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
-    **dict.fromkeys(("DEFAULT_IRIS", "IdSource", "Iris"), _IRIS),
+    **dict.fromkeys(("DEFAULT_IRIS", "Iris"), _IRIS),
+    "IdSource": _IRI_POLICY,
     "EventBus": f"{_EVENTS}.events",
     "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",

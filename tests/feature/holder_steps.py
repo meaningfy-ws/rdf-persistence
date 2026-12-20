@@ -16,7 +16,7 @@ from pytest_bdd import given, parsers, then, when
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import CollectionPage
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec, IriPolicy
-from rdf_persistence.iris.services.iris import draw_id
+from rdf_persistence.iris.services.iri_policy import draw_id
 from tests.scene import Scene
 from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf
 

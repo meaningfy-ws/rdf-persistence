@@ -5611,7 +5611,7 @@ tests/unit/package/test_public_api.py::test_all_lists_no_name_twice,requirement,
 tests/unit/package/test_public_api.py::test_every_exported_name_imports_from_the_top_level,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_generated_public_class_and_enum_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_name_in_the_architecture_index_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
-tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_services_iris,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_their_iris_module,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_surface.py::test_a_class_moved_by_a_class_row_is_found_at_its_new_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_class_row_that_is_on_fails_while_the_class_is_still_in_its_group_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_name_missing_from_the_snapshot_or_from_all_is_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,medium,marker

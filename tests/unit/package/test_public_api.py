@@ -113,12 +113,15 @@ def test_every_name_in_the_architecture_index_is_exported(name: str) -> None:
     assert name in rdf_persistence.__all__, f"{name} is listed in the architecture but not exported"
 
 
-@pytest.mark.parametrize("name", ["Iris", "DEFAULT_IRIS", "IdSource"])
-def test_the_iri_names_are_the_objects_of_services_iris(name: str) -> None:
-    from rdf_persistence.iris.services import iris
+@pytest.mark.parametrize(
+    ("name", "home"),
+    [("Iris", "iris"), ("DEFAULT_IRIS", "iris"), ("IdSource", "iri_policy")],
+)
+def test_the_iri_names_are_the_objects_of_their_iris_module(name: str, home: str) -> None:
+    module = importlib.import_module(f"rdf_persistence.iris.services.{home}")
 
-    assert getattr(rdf_persistence, name) is getattr(iris, name), (
-        f"{name} is not the object of services.iris"
+    assert getattr(rdf_persistence, name) is getattr(module, name), (
+        f"{name} is not the object of services.{home}"
     )
 
 

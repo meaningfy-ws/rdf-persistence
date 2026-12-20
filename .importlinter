@@ -443,6 +443,17 @@ layers =
     rdf_persistence.migrations.services.grant_operations
 exhaustive = false
 
+[importlinter:contract:iris-parts]
+name = the iris face imports the checks, the checks the minter and the reader, these the templates, the templates the policy, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.iris.services.iris
+    rdf_persistence.iris.services.iri_checks
+    rdf_persistence.iris.services.iri_minter | rdf_persistence.iris.services.iri_reader
+    rdf_persistence.iris.services.iri_templates
+    rdf_persistence.iris.services.iri_policy
+exhaustive = false
+
 [importlinter:contract:tenancy-without-the-runner]
 name = the tenancy never imports the runner, which imports the tenancy (PD-24.2, PD-25.6)
 type = forbidden

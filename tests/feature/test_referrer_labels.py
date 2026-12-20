@@ -19,7 +19,7 @@ from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Referrer, ReferrerPage
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec
-from rdf_persistence.iris.services.iris import draw_id
+from rdf_persistence.iris.services.iri_policy import draw_id
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of

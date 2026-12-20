@@ -13,7 +13,7 @@ from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.core.domain.exceptions import IriPolicyChanged
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
-from rdf_persistence.iris.services.iris import draw_id
+from rdf_persistence.iris.services.iri_policy import draw_id
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy_service import DUNE_BODY, EXAMPLE_POLICY, TENANT_BODY, ToyService, principal_of
 
