@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes (a table that says what each route does and what the caller needs), the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 _How does a front end or another system call the service?_
 
@@ -78,7 +78,8 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
 * The comments, the assignees and assignments, the file routes and the tenant dump and restore: xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes] (xref:howto/serve-collaboration-routes.adoc#comments[comments], xref:howto/serve-collaboration-routes.adoc#assignees[assignees], xref:howto/serve-collaboration-routes.adoc#files[files], xref:howto/serve-collaboration-routes.adoc#tenant-dump[dump and restore]).
 * `rp-transactions`: xref:howto/serve.adoc#transactions[Write several aggregates at once].
 * `rp-prefixes`: xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes].
-* `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text].
+* `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]; `rp-search`: xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text].
+* `rp-assignable`: xref:howto/serve-collaboration-routes.adoc#assignable[List who may be assigned].
 * `rp-events`: <<events>>.
 
 [#headers]

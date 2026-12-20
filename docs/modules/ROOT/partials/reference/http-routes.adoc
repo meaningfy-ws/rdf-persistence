@@ -20,12 +20,15 @@
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |Replace a prefix declaration of a tenant |modify on the tenant
 | |`DELETE` |Remove a prefix declaration of a tenant |modify on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |Follow the activities of a tenant |read on the tenant
+|`{prefix}/{tenant_segment}/{t}/rp-assignable` |`GET` |The principals of a tenant who may be assigned |read on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |Look up aggregates across types by text |a token, and read on the tenant, which the lookup checks
+|`{prefix}/{tenant_segment}/{t}/rp-search` |`GET` |Search aggregates across types by the words of a text |a token, and read on the tenant, which the search checks
 |`{prefix}/{tenant_segment}/{t}/{rp_path}` |`GET` |List the {rp_path} |read on the tenant
 | |`POST` |Create a {Class} |modify on the tenant
 | |`POST` |Upload a {Class}. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`. |modify on the tenant
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}` |`GET` |Read a {Class} |read on it
 | |`PUT` |Replace a {Class} |modify on it
+| |`PUT` |Change the document of a {Class} |modify on it
 | |`DELETE` |Delete a {Class} |delete on it
 | |`DELETE` |Delete a {Class}. With ?cascade=members, removes its members too, all or nothing. |delete on it
 | |`DELETE` |Delete a {Class}. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`. |delete on it
@@ -33,6 +36,9 @@
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/collections` |`GET` |List the collections that hold a {Class}. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`. |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/transitions` |`GET` |The moves of a {Class}. On every class under a workflow. |read on it
 | |`POST` |Move a {Class} along its workflow. On every class under a workflow, service-written ones included. |read on it; the transition's roles decide
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/assignees` |`PUT` |Assign a {Class}. On every class under an assignable workflow, unless `declined_routes` names `assignees`. |read on it; the workflow decides who may change the set
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/assignees/self` |`POST` |Take a {Class}. On every class under an assignable workflow, unless `declined_routes` names `assignees`. |read on it
+| |`DELETE` |Drop a {Class}. On every class under an assignable workflow, unless `declined_routes` names `assignees`. |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/assignments` |`GET` |The changes of the assignees of a {Class}. On every class under a workflow, unless `declined_routes` names `assignees`. |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/comments` |`GET` |The comments on an aggregate. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`. |read on it
 | |`POST` |Comment on an aggregate. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`. |annotate on it
