@@ -3,11 +3,11 @@
 from rdf_persistence_generation import components
 from rdf_persistence_generation.behaviour_files import write_behaviour
 from rdf_persistence_generation.extensions import (
-    asciidoc,
     jsonld_context,
     pydantic_split,
     shacl,
 )
+from rdf_persistence_generation.extensions.asciidoc.render import render as asciidoc_render
 from rdf_persistence_generation.lock_step import lock_problems, write_lock
 from rdf_persistence_generation.pipeline import Step, check_step, render_step
 from rdf_persistence_generation.steps.checks import boundary_problems, hard_problems, rules_problems
@@ -32,7 +32,7 @@ POLICY_STEP = Step("policy", write_behaviour, writes=True)
 COMPONENTS_STEP = render_step("openapi components", components.render, components_folder)
 TYPESCRIPT_STEP = Step("typescript", write_typescript, writes=True)
 DIAGRAMS_STEP = Step("diagrams", write_diagrams, writes=True)
-DOCS_STEP = render_step("docs", asciidoc.render, docs_folder)
+DOCS_STEP = render_step("docs", asciidoc_render, docs_folder)
 # Last, so a draft is never written by a run whose earlier steps of the target failed.
 LOCK_STEP = Step("lock", write_lock, writes=True)
 
