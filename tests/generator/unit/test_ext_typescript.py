@@ -5,9 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.schema.services.schema import SERVED_SCHEMAS
+from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, metamodel_importmap
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions.typescript.files import SERVICE_MODULE
+from rdf_persistence_generation.extensions.typescript.generator import (
+    ToolkitTypescriptGenerator,
+)
 from rdf_persistence_generation.extensions.typescript.generator import generator as generator_of
 from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.extensions.typescript.served import _served_modules
@@ -35,6 +38,16 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture(scope="module")
 def staged(rendered: Path) -> Path:
     return rendered / str(TOY_TARGET.typescript)
+
+
+def test_the_generator_takes_its_source_folder_at_construction() -> None:
+    with pytest.raises(TypeError):
+        ToolkitTypescriptGenerator(str(MEASURES), importmap=metamodel_importmap())  # type: ignore[call-arg]
+    built = ToolkitTypescriptGenerator(
+        str(MEASURES), importmap=metamodel_importmap(), source_folder=MEASURES.parent
+    )
+    assert built.source_folder == MEASURES.parent
+    assert isinstance(built.written, list)
 
 
 def text(staged: Path, module: str) -> str:

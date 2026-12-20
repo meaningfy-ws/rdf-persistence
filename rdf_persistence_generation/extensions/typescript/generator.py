@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
@@ -44,12 +45,12 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 
 
+@dataclass
 class ToolkitTypescriptGenerator(TypescriptGenerator):
     """``gen-typescript`` with the toolkit's templates; use ``module_files`` instead of ``serialize``."""
 
-    source_folder: (
-        Path  # the folder of the schema's modules, set by ``generator``: it has the write set
-    )
+    # the folder of the schema's modules: it has the write set
+    source_folder: Path = field(kw_only=True)
 
     @cached_property
     def written(self) -> list[str]:
@@ -266,7 +267,8 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
 
 
 def generator(schema_path: Path) -> ToolkitTypescriptGenerator:
-    generated = ToolkitTypescriptGenerator(str(schema_path), importmap=metamodel_importmap())
-    generated.source_folder = schema_path.parent
+    generated = ToolkitTypescriptGenerator(
+        str(schema_path), importmap=metamodel_importmap(), source_folder=schema_path.parent
+    )
     apply_defaults(generated.schemaview, schema_path.parent, roots=toolkit_roots())
     return generated
