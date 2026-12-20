@@ -258,7 +258,7 @@ LAYOUT: tuple[Move, ...] = (
         "aggregate_validators",
         "rule_types",  # split-the-themes D-5
         "aggregate_reader",  # split-the-themes D-5
-        "rule_keys",  # split-the-themes D-5
+        "rule_registry",  # split-the-themes D-5, D-7
         "rule_runs",  # split-the-themes D-5
         "write_transformers",  # split-the-themes D-5
         "collection_shape",  # split-the-themes D-5
