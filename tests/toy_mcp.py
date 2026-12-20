@@ -14,11 +14,13 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.types import CallToolResult
+from rdflib import Dataset, URIRef
 
 from rdf_persistence import install_mcp
 from rdf_persistence.access.domain.generated.rp_access import Action, AgentCeiling, PolicyDocument
 from rdf_persistence.access.services.access import load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     McpSettings,
     ToolkitSettings,
@@ -163,3 +165,28 @@ def problem_of(result: CallToolResult) -> dict[str, Any]:
     assert result.is_error, f"the call was refused: {result}"
     assert result.structured_content is not None, "the tool error carries a problem"
     return result.structured_content
+
+
+def tenant_of(scene: Scene) -> str:
+    """The scene's tenant id, as a tool takes it."""
+    return scene.tenant_iri.rsplit("/", 1)[-1]
+
+
+async def version_of(scene: Scene, iri: str) -> str:
+    """The version the assistant reads for ``iri`` (the book's, when read for ada)."""
+    read = await call_tool(scene, "read_aggregate", {"tenant": tenant_of(scene), "iri": iri})
+    return AggregateRead.model_validate(read.structured_content).version
+
+
+async def agent_acted(scene: Scene) -> bool:
+    """True when some stored activity names the MCP agent as its service agent."""
+    store = scene.service.store
+    for database in await store.list_datasets():
+        data = Dataset()
+        data.parse(data=await store.export_quads(database), format="nquads")
+        quads = data.quads(
+            (None, None, URIRef(MCP_AGENT), None)
+        )  # a Dataset's triples() sees the default graph only
+        if any(str(p).endswith("serviceAgent") for _, p, _, _ in quads):
+            return True
+    return False

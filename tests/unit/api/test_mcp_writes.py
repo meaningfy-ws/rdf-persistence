@@ -9,19 +9,20 @@ from typing import Any
 import pytest
 from mcp import MCPError
 from mcp.types import INVALID_PARAMS
-from rdflib import Dataset, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from tests.scene import Scene
 from tests.toy_mcp import (
     EDITING,
-    MCP_AGENT,
     READ_ONLY,
     WRITES,
+    agent_acted,
     call_tool,
     mcp_scene,
     mcp_session,
     problem_of,
+    tenant_of,
+    version_of,
 )
 from tests.toy_service import DUNE_BODY, principal_of, store_scan
 
@@ -31,16 +32,6 @@ pytestmark = pytest.mark.spec("rp-mcp-surface", CHECKED, confidence="medium")
 SWITCHED = "Read-only unless the service allows more"
 WRITE_TOOLS = ["create_aggregate", "replace_aggregate", "move_aggregate"]
 NO_LABEL = {k: v for k, v in DUNE_BODY.items() if k != "label"}
-
-
-def tenant_of(scene: Scene) -> str:
-    return scene.tenant_iri.rsplit("/", 1)[-1]
-
-
-async def version_of(scene: Scene, iri: str) -> str:
-    """The version the assistant reads for ``iri`` (the book's, when read for ada)."""
-    read = await call_tool(scene, "read_aggregate", {"tenant": tenant_of(scene), "iri": iri})
-    return AggregateRead.model_validate(read.structured_content).version
 
 
 def replace_arguments(scene: Scene, version: str, body: dict[str, Any] | None = None) -> dict:
@@ -56,20 +47,6 @@ async def book_etag(scene: Scene) -> str:
     """The ETag REST answers for the book now: unchanged means nothing was written."""
     read = await scene.http.get(scene.book, headers=scene.headers("ada"))
     return read.headers["etag"]
-
-
-async def agent_acted(scene: Scene) -> bool:
-    """True when some stored activity names the MCP agent as its service agent."""
-    store = scene.service.store
-    for database in await store.list_datasets():
-        data = Dataset()
-        data.parse(data=await store.export_quads(database), format="nquads")
-        quads = data.quads(
-            (None, None, URIRef(MCP_AGENT), None)
-        )  # a Dataset's triples() sees the default graph only
-        if any(str(p).endswith("serviceAgent") for _, p, _, _ in quads):
-            return True
-    return False
 
 
 @pytest.mark.spec("rp-mcp-surface", SWITCHED, "the default")

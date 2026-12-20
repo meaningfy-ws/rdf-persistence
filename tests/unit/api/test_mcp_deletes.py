@@ -13,13 +13,15 @@ from tests.toy_mcp import (
     DELETES,
     ERASING,
     WRITES,
+    agent_acted,
     call_tool,
     mcp_scene,
     mcp_session,
     problem_of,
+    tenant_of,
+    version_of,
 )
 from tests.toy_service import DUNE_BODY, principal_of, store_scan
-from tests.unit.api.test_mcp_writes import agent_acted, tenant_of, version_of
 
 CHECKED = "Every MCP call is checked as REST checks it"
 pytestmark = pytest.mark.spec("rp-mcp-surface", CHECKED, confidence="medium")
