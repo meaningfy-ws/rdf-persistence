@@ -23,7 +23,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Invalidation,
     Replace,
 )
-from rdf_persistence.provenance.services.provenance import ID_PREFIX, activity_triples
+from rdf_persistence.provenance.services.activity_ids import ID_PREFIX
+from rdf_persistence.provenance.services.provenance import activity_triples
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy import ADA, TENANT, book_iri, dune, toy_mapper
 

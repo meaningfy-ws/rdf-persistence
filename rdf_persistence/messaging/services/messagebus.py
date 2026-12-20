@@ -26,7 +26,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.provenance import new_activity_id
+from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ def command[A: Activity](cls: type[A], **slots: Any) -> A:
     The commit that serves it places the id under the IRI policy's ``activity_template`` (the same
     UUID); a handler that stores the id reads it from ``Session.activity_iri``.
     """
-    return cls(id=new_activity_id(), **slots)
+    return new_activity(cls, **slots)
 
 
 def _refuse_filled(command: Activity) -> None:

@@ -11,7 +11,7 @@ from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
-from rdf_persistence.provenance.services.provenance import new_activity_id
+from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
@@ -50,7 +50,7 @@ async def remove_with_files(
         keys = {str(k) for k in graph.objects(predicate=v.FILE_KEY)}
         served = None
         if mapper is not None:
-            served = mapper.served(DeleteFile(id=new_activity_id(), used_resource=iri))
+            served = mapper.served(new_activity(DeleteFile, used_resource=iri))
         # a stale version is refused with nothing changed
         await session.remove(iri, if_version, served=served, readable=readable)
         orphans = keys - await session.named_file_keys(keys)

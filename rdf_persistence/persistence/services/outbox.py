@@ -12,7 +12,7 @@ from rdflib.query import ResultRow
 from rdf_persistence.core.domain.sparql import SparqlTerm, fill, fragment, term, term_list
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.persistence.services.write_request import ID_TAKEN
-from rdf_persistence.provenance.services.provenance import is_activity_id
+from rdf_persistence.provenance.services.activity_ids import is_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 
 # Every activity of the provenance graph typed $type that has the statement ($predicate $object): its own

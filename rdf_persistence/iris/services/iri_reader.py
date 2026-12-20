@@ -10,10 +10,11 @@ from rdf_persistence.core.domain.exceptions import InvalidIri, NotFound
 from rdf_persistence.iris.domain.layout import (
     APPLICATION_ID,
     GRAPH_SUFFIX,
+    URN_UUID,
     is_canonical_uuid,
 )
 from rdf_persistence.iris.services.generated.templates.rp_iris_templates import IriParts
-from rdf_persistence.iris.services.iri_policy import PROVISIONAL_PREFIX, parts
+from rdf_persistence.iris.services.iri_policy import parts
 from rdf_persistence.iris.services.iri_templates import IriTemplates
 
 
@@ -71,7 +72,7 @@ class IriReader:
             ValueError: ``iri`` is neither.
         """
         text = str(iri)
-        provisional = text.removeprefix(PROVISIONAL_PREFIX)
+        provisional = text.removeprefix(URN_UUID)
         if provisional != text and is_canonical_uuid(provisional):
             return provisional
         found = self._templates.activity_re.fullmatch(text)

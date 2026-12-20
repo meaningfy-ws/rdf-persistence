@@ -15,7 +15,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.provenance.services.provenance import is_activity_id
+from rdf_persistence.provenance.services.activity_ids import is_activity_id
 from rdf_persistence.testkit import fake_session
 from rdf_persistence.testkit.fakes import FAKE_TENANT
 from tests.toy import TENANT as TOY_TENANT

@@ -11,7 +11,7 @@
     },
     {
       "path": "rdf_persistence/iris/domain/layout.py",
-      "sha256": "20d0d856f690cc7a03bc42c3ff52883054805d5c9ad73db00a3f23d63fb2c32c"
+      "sha256": "876c9e35208497d1fae45bfcd13ed4f839765175411519b803728dd894c4c23f"
     },
     {
       "path": "rdf_persistence/persistence/services/list_parameters.py",

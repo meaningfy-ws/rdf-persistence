@@ -30,9 +30,9 @@ from rdf_persistence.events.services.event_stream import (
     Signal,
     event_stream,
 )
-from rdf_persistence.persistence.services.decoding import decode_activity
 from rdf_persistence.persistence.services.session_scope import utc_now
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+from rdf_persistence.provenance.services.activity_reads import decode_activity
 
 EVENTS_ROUTE = (
     "rp-events"  # under the toolkit's reserved prefix, so no aggregate can shadow it (D-15)

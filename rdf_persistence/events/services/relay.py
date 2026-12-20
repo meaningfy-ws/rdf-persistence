@@ -23,10 +23,11 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer
 from rdf_persistence.events.services.events import EventBus
-from rdf_persistence.persistence.services.decoding import decode_activity, error_text
+from rdf_persistence.persistence.services.decoding import error_text
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+from rdf_persistence.provenance.services.activity_reads import decode_activity
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 log = logging.getLogger(__name__)

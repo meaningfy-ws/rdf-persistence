@@ -47,7 +47,7 @@ from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
-from rdf_persistence.provenance.services.provenance import new_activity_id
+from rdf_persistence.provenance.services.activity_ids import new_activity
 from rdf_persistence.schema.services import vocabulary as v
 
 COMMENT = "Comment"
@@ -269,9 +269,9 @@ class Discussion:
             raise InvalidBody("a reply command goes with a reply_to, and a comment command without")
         if command is None:
             post = (
-                PostReply(id=new_activity_id(), used_resource=iri, replies_to=reply_to)
+                new_activity(PostReply, used_resource=iri, replies_to=reply_to)
                 if reply_to is not None
-                else PostComment(id=new_activity_id(), used_resource=iri)
+                else new_activity(PostComment, used_resource=iri)
             )
         else:
             post = command.replaced(

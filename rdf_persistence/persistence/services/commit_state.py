@@ -6,7 +6,6 @@ reliances its write guards make (its require and allow methods are ``LedgerGuard
 session's type sets. It is behaviour over collected state, not a LinkML model: P-0007 covers data.
 """
 
-import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -34,6 +33,7 @@ from rdf_persistence.persistence.services.session_scope import (
 from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
 from rdf_persistence.persistence.services.write_request import at_version, changed_text
+from rdf_persistence.provenance.services.activity_ids import new_activity_id
 from rdf_persistence.provenance.services.provenance import Change, Served
 
 
@@ -233,7 +233,7 @@ class Ledger(LedgerGuards):
             found = (
                 self.scope.iris.activity_uuid(self.served.activity.id)
                 if self.served is not None
-                else str(uuid.uuid4())
+                else self.scope.iris.activity_uuid(new_activity_id())
             )
             self.activity_iri = str(self.scope.iris.activity(self.scope.tenant, found))
         return self.activity_iri

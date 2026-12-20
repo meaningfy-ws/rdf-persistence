@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     RegistryKind,
 )
 from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.iris.domain.layout import skolem_iri
+from rdf_persistence.iris.domain.layout import URN_UUID, skolem_iri
 from rdf_persistence.schema.services import vocabulary as v
 
 
@@ -87,7 +87,7 @@ def tracking_of(rows: Sequence[ResultRow]) -> Tracked:
 
 def new_marker(at: datetime) -> CommitMarker:
     """The marker of one transaction: a fresh IRI, so no two transactions share one (PD-1)."""
-    return CommitMarker(id=f"urn:uuid:{uuid.uuid4()}", started_at=at)
+    return CommitMarker(id=f"{URN_UUID}{uuid.uuid4()}", started_at=at)
 
 
 def commit_marker_triples(marker: CommitMarker) -> list[Triple]:
