@@ -226,3 +226,68 @@ async def test_it_d5_a_whole_deleted_after_the_parts_check_makes_the_part_not_fo
     assert isinstance(outcome, NotFound), f"the part is not found: {outcome!r}"
     assert names(outcome, A1), f"it names the whole: {outcome!s}"
     assert not await mentioned(store, database, R3), "no graph of the part was written"
+
+
+# --- delete-with-referenced: a record marked on its slot goes with the root it names (D-3, D-5) ---
+CHECKED_BY = URIRef(LIB + "checked_by")
+X = iri("auditors", 1)
+LINK_MARKED = DependenceLink(
+    part_classes=[str(RESULT)],
+    pointer=str(LINK.pointer),
+    whole_classes=LINK.whole_classes,
+    swept_pointers=[str(CHECKED_BY)],
+    swept_classes=[LIB + "Auditor"],
+)
+
+
+def checked(root: str, whole: str, by: str) -> list:
+    return [*result(root, whole), (URIRef(root), CHECKED_BY, URIRef(by))]
+
+
+def marked(store, database: str) -> AbstractAsyncContextManager[Session]:
+    return open_session(
+        store,
+        database=database,
+        tenant_iri=TENANT,
+        principal=Principal(id="https://example.org/people/ada"),
+        dependence=(LINK_MARKED, LINK_F),
+        limits=LimitSettings(max_roots=50),
+    )
+
+
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A marked dependent goes with the root it references",
+    "the records go with B",
+    confidence="medium",
+    part=True,
+)
+async def test_it_removing_a_root_removes_the_marked_record_and_its_part(store, database):
+    async with marked(store, database) as session:
+        x = await session.add_graph(X, [(URIRef(X), RDF.type, URIRef(LIB + "Auditor"))])
+        await session.add_graph(A1, audit(A1))
+        loaded = await session.load_graph(R1, LOADED, rdf_format=RdfFormat.TURTLE)
+        await session.add_graph(R1, checked(R1, A1, X), [loaded])
+        await session.add_graph(F1, finding(F1, R1))
+
+        await session.remove(X, x)
+
+        for root in (X, R1, F1):
+            assert not await mentioned(store, database, root), f"{root} is gone, registry entry too"
+        held = await store.query(database, f"ASK {{ GRAPH <{loaded}> {{ ?s ?p ?o }} }}")
+        assert not held.askAnswer, "the loaded graph of the record went with it"
+        assert await is_stored(session, A1), "the whole of the record stays"
+
+
+async def test_it_a_record_reached_by_pointer_and_by_mark_goes_once(store, database):
+    async with marked(store, database) as session:
+        x = await session.add_graph(X, [(URIRef(X), RDF.type, URIRef(LIB + "Auditor"))])
+        a1 = await session.add_graph(A1, audit(A1))
+        await session.add_graph(R1, checked(R1, A1, X))
+
+        async with session.transaction() as transaction:
+            await transaction.remove(A1, a1)
+            await transaction.remove(X, x)
+
+        for root in (X, A1, R1):
+            assert not await mentioned(store, database, root), f"{root} is gone"
