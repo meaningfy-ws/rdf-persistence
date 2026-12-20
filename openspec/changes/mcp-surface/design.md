@@ -751,3 +751,15 @@ Under the floor (not fixed in this stage):
   query; it reveals only the public schema (L1).
 - Cold reader, the rest: terms not defined on the page (tenant, aggregate, audience, session
   manager, problem), no snippet for setting the group, dense table cells, the `actions` vocabulary.
+
+### DD-8 Stage 3 start: impact of the agent in the activity (lead, 2026-12-20, `develop` at `83a788101`)
+
+GitNexus impact (main index): `activity_triples` LOW (2 impacted, 1 direct); `ScopeGuard` CRITICAL
+(558 impacted, 17 direct, all import fan-out) and `CallerGuard` CRITICAL (296, 22 direct). Decision:
+task 3.1 goes on without asking the developer. The edit to both is additive (a read-only `agent`
+property, default `None` on every other implementation), no existing signature or behaviour changes,
+and the fan-out is imports of the class, not callers of a changed member; this is no breaking public
+interface and no scope change. The risk is a missed implementation of the port, so the brief names
+`rg "ScopeGuard" rdf_persistence tests` as the first step, and TC-3.1-3, TC-3.1-5 and TC-3.1-8 (no
+agent, system session, existing tests unchanged) are the regression proof. Undo: revert the 3.1
+commit. 3.2 starts after 3.1 as planned; the branch is `feat/mcp-surface-3`.
