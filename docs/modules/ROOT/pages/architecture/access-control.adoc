@@ -192,8 +192,8 @@ would to the request.
 
 The MCP surface (xref:howto/mcp.adoc[Let a user's assistant use your service over MCP]) asks the
 same point as REST: its tools call `Gate.check` and `Gate.tenant_access`, open their sessions with
-`kit.checked_session` and, for a workflow move, reach `Transitions.transition`, which calls
-`decide_verb`. The agent is the one the token's `act` claim names, or `settings.mcp.agent` when it
+`kit.checked_session` and, for a workflow move or a delete, go through `kit.collaboration`, whose
+`Transitions.transition` calls `decide_verb`. The agent is the one the token's `act` claim names, or `settings.mcp.agent` when it
 names none. So a move by an agent needs `modify` in its ceiling, and `annotate` with a comment,
 over MCP and over `POST …/transitions` alike; no tool decides access of its own.
 

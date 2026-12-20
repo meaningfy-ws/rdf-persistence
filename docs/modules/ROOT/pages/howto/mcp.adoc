@@ -11,7 +11,8 @@ file. Every call is cut by the ceiling of the agent of that call, on top of what
 The agent of a call is the one named by the token's `act` claim (the claim that names the agent
 acting for the user) when the token has one, and otherwise `settings.mcp.agent`. So the ceiling of
 `settings.mcp.agent` is a default, not an upper bound for tokens whose `act` names another agent of
-the policy.
+the policy. A *tenant* is one separate data space of your service, with its own access record, and
+an *aggregate* is one stored document in it, such as a book with its parts.
 
 This page shows the extra, the settings, the verifier, the ceiling, the install call, what the
 identity provider must do, the read tools, then the write and delete tools, the main risk and the audit. Prepare the verifier (section 3) and the ceiling
