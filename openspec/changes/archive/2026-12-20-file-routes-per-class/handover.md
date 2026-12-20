@@ -34,14 +34,11 @@ none
 
 ## Next
 
-Acceptance, the close of `file-routes-per-class`: the acceptance report (`evidence/acceptance-report.md` or as
-`epic-delivery`'s close says), against the EPIC's `proposal.md`; then, on the owner's accept (the
-standing acceptance holds when every criterion reads pass), the docs stage if owed, the archive and
-the close-out. Read first: `proposal.md`, the specs deltas, `tasks.md` "Delivery decisions" and the
-todos, issue #1112.
+The close-out of `file-routes-per-class` only: acceptance (`evidence/acceptance.md`), the spec sync
+and the archive are done in the close PR; no docs owed. Run `scripts/closeout.py file-routes-per-class`
+on the main checkout, as `meaningfy-git-workflow`'s `branch-lifecycle.md` (*Close-out*) says. No release.
 
 ## Prompt
 
-Act as the team lead. With stage 3 of openspec/changes/file-routes-per-class merged, run the close
-of file-routes-per-class: write the acceptance report from handover.md, proposal.md and the
-evidence, and open the close PR.
+Act as the team lead. file-routes-per-class is accepted and archived; run its close-out
+(`closeout.py file-routes-per-class`) and stop.

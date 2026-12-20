@@ -128,7 +128,8 @@ generated classes, in IRI order. It SHALL check that the caller may `read` the t
 listing does, and refuse it otherwise; it SHALL leave out every aggregate a `read` Prohibition
 hides from the caller. It SHALL refuse a name that is not a listable slot of the class, naming the
 slot and the class. `Session.graphs_with` SHALL stay an unchecked read for the toolkit's own
-services.
+services. A consumer that stops reading early SHALL be able to close the read with `aclosing`,
+which closes its session before the `async with` exits.
 
 #### Scenario: the books of an author
 - **GIVEN** books b1 and b2 written by author A, and book b3 written by author B
@@ -148,6 +149,10 @@ services.
 #### Scenario: an unknown slot
 - **WHEN** a consumer reads the books whose `colour` holds "red"
 - **THEN** it is refused, naming `colour` and `Book`
+
+#### Scenario: a read stopped early
+- **WHEN** a consumer reads the books of author A inside `async with aclosing(...)` and breaks after the first
+- **THEN** the read's session is closed before the `async with` exits
 
 ### Requirement: Lookup finds aggregates across types by text
 
