@@ -319,6 +319,16 @@ tests/feature/test_service_agent.py::test_an_agent_within_its_ceiling_and_its_us
 tests/feature/test_service_agent.py::test_never_more_than_the_user,scenario,rp-access,A service agent acts with at most its user's rights,never more than the user,high,marker
 tests/feature/test_subclass_holders.py::test_a_nesting_special_shelf_holds_special_shelves_only,scenario,rp-reference-collections,A collection may nest collections of its own kind,a nesting subclass collection holds its own kind only,high,marker
 tests/feature/test_subclass_holders.py::test_a_referring_shelf_says_where_to_read_it,scenario,rp-service-api,A referrer says where to read it,a referrer of a subclass with no path of its own,high,marker
+tests/feature/test_target_thread_routes.py::test_a_caller_who_may_not_read_the_target_is_refused_as_on_its_own_path,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
+tests/feature/test_target_thread_routes.py::test_a_consumer_route_on_the_new_path_stops_startup,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
+tests/feature/test_target_thread_routes.py::test_a_post_by_iri_is_in_the_thread_of_the_path,scenario,rp-service-api,The router serves a thread by its target's IRI,"post by IRI, read on the path",high,marker
+tests/feature/test_target_thread_routes.py::test_a_post_is_refused_before_its_body_is_read,scenario,rp-service-api,The router serves a thread by its target's IRI,"no annotate, no body read",high,marker
+tests/feature/test_target_thread_routes.py::test_a_target_that_is_missing_or_repeated_is_a_bad_query,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
+tests/feature/test_target_thread_routes.py::test_declining_the_comments_family_declines_both_routes,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
+tests/feature/test_target_thread_routes.py::test_four_causes_of_not_found_answer_alike,scenario,rp-discussion,A thread is read and posted by its target's IRI,an unknown IRI and a hidden one answer alike,high,marker
+tests/feature/test_target_thread_routes.py::test_four_causes_of_not_found_answer_alike,scenario,rp-service-api,The router serves a thread by its target's IRI,a target outside the tenant,high,marker
+tests/feature/test_target_thread_routes.py::test_the_body_errors_are_those_of_the_member_route,requirement,rp-service-api,The router serves a thread by its target's IRI,,high,marker
+tests/feature/test_target_thread_routes.py::test_the_same_thread_by_iri,scenario,rp-discussion,A thread is read and posted by its target's IRI,the same thread by IRI,high,marker
 tests/feature/test_technical_models.py::test_a_consumer_imports_the_domain_schemas_and_the_technical_schemas,scenario,rp-generation,Technical models are generated apart from domain models,the schemas a consumer imports,high,marker
 tests/feature/test_technical_models.py::test_a_domain_module_may_not_import_a_generated_technical_model,scenario,rp-package-boundaries,Layers import downward only,a domain module imports a technical model,high,marker
 tests/feature/test_technical_models.py::test_a_generated_domain_model_may_not_import_a_technical_model,scenario,rp-generation,Technical models are generated apart from domain models,a domain model imports a technical one,high,marker
@@ -356,6 +366,11 @@ tests/feature/test_tenant_stores.py::test_two_libraries_on_two_servers_keep_thei
 tests/feature/test_testkit_faults.py::test_a_change_planted_between_a_read_and_a_write,scenario,rp-testkit,A test can plant a change between a read and a write,a change planted after a read,high,marker
 tests/feature/test_testkit_faults.py::test_the_request_takes_the_armed_fault,scenario,rp-testkit,A fault test can keep the relay out,the request takes the armed fault,high,marker
 tests/feature/test_testkit_faults.py::test_two_writers_at_one_version,scenario,rp-testkit,A test can hold concurrent writes,two writers at one version,high,marker
+tests/feature/test_thread_feature.py::test_a_caller_with_no_role_has_no_caller_roles,capability,rp-discussion,,,high,marker
+tests/feature/test_thread_feature.py::test_a_page_is_served_without_names_when_the_identity_cannot_give_them,scenario,rp-discussion,A thread page carries what a screen needs to render it and its composer,the identity provider is down,high,marker
+tests/feature/test_thread_feature.py::test_a_page_names_its_authors_the_roles_a_comment_may_address_and_the_callers_roles,scenario,rp-discussion,A thread page carries what a screen needs to render it and its composer,names and roles beside the comments,high,marker
+tests/feature/test_thread_feature.py::test_a_page_names_its_authors_the_roles_a_comment_may_address_and_the_callers_roles,scenario,rp-service-api,The thread page names its authors and roles over HTTP,the page over HTTP,high,marker
+tests/feature/test_thread_feature.py::test_a_page_names_only_the_authors_of_its_own_comments,scenario,rp-discussion,A thread page carries what a screen needs to render it and its composer,one call per page,high,marker
 tests/feature/test_thread_feature.py::test_a_reader_may_not_comment,scenario,rp-service-api,The router serves an aggregate's thread,a reader may not comment,high,marker
 tests/feature/test_thread_feature.py::test_a_reviewer_comments_on_a_book,scenario,rp-service-api,The router serves an aggregate's thread,a reviewer comments on a book,high,marker
 tests/feature/test_thread_feature.py::test_an_audience_hides_a_comment_from_the_thread,scenario,rp-service-api,The router serves an aggregate's thread,an audience hides a comment from the thread,high,marker
@@ -2303,6 +2318,7 @@ tests/unit/access/test_policy_slots.py::test_roles_decide_hidden_and_frozen,requ
 tests/unit/access/test_principal_iris_typing.py::test_an_iris_is_a_principal_iris_under_mypy,requirement,rp-iri-policy,Principals are minted by the service's policy,,high,marker
 tests/unit/access/test_relations.py::test_a_principal_holds_the_assignee_relation_when_it_is_among_the_assignees,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/access/test_relations.py::test_the_relations_are_read_only_for_a_relation_role,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
+tests/unit/access/test_roles_at.py::test_roles_at_lists_the_sorted_roles_of_the_levels_asked_once_each,capability,rp-discussion,,,medium,marker
 tests/unit/access/test_session_find.py::test_a_contains_refuses_a_text_that_is_not_a_string,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_filter_value_is_its_rdf_lexical_form,requirement,rp-aggregate-store,A session finds aggregates by slot values,,high,marker
 tests/unit/access/test_session_find.py::test_a_none_filter_is_an_absence_filter_with_an_empty_value,requirement,rp-aggregate-store,A session finds aggregates without a value for a slot,,high,marker

@@ -13,8 +13,8 @@ as a dependency, so a refused request never reaches the route's own code. Writes
 of what they replace in ``If-Match`` (428 without, 409 when stale).
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import TYPE_CHECKING
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from typing import TYPE_CHECKING, Protocol
 
 from fastapi import Request
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -26,13 +26,36 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteOperation
 from rdf_persistence.api.entrypoints.negotiation import request_media_type
-from rdf_persistence.core.domain.exceptions import PayloadTooLarge
+from rdf_persistence.core.domain.exceptions import NotFound, PayloadTooLarge, StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import CONTENT_LENGTH, CONTENT_TYPE, JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
+from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.kit import ServiceKit
+
+
+class HeadReader(Protocol):
+    """What ``served_class_of`` asks of a checked session: the heads of the aggregates at some IRIs."""
+
+    async def heads(self, iris: Sequence[str]) -> list[AggregateHead]: ...
+
+
+async def served_class_of(kit: "ServiceKit", session: HeadReader, iri: str) -> ClassDefinition:
+    """The served class of the aggregate at ``iri``, from the types its graph's head records.
+
+    Raises:
+        NotFound: Nothing is stored at ``iri``, or no served class meets its types (the tenant
+            root's IRI, which the gate admits and no aggregate route serves).
+    """
+    heads = await session.heads([iri])
+    if not heads:
+        raise NotFound(f"no served aggregate {iri}")
+    try:
+        return kit.documents.served_class(heads[0].head_types)
+    except StoredDataInvalid:
+        raise NotFound(f"no served aggregate {iri}") from None
 
 
 def _last_segment(path_or_iri: str) -> str:

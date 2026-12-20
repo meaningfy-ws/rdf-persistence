@@ -6,7 +6,7 @@ route's action is checked on its target. A refusal is raised before the route's 
 
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
-from fastapi import Depends, Header
+from fastapi import Depends, Header, Request
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -16,12 +16,13 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.api.entrypoints.need import Need, Scope
-from rdf_persistence.core.domain.exceptions import InvalidToken
+from rdf_persistence.core.domain.exceptions import BadQuery, InvalidToken, NotFound
 
 if TYPE_CHECKING:  # the kit builds its gate, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit
 
 BEARER_SCHEME: Final = "bearer"
+TARGET: Final = "target"  # the query key of a route that names its aggregate by IRI
 
 
 class Gate:
@@ -152,6 +153,36 @@ class Gate:
             return await self.tenant_access(caller, t, action)
 
         return permitted
+
+    def target(self, need: Need):
+        """A dependency: ``need`` on the aggregate the query's one ``target`` names, in the tenant of the path.
+
+        ``need`` is a need on the aggregate. A ``target`` that is missing or repeated is a
+        ``BadQuery``; one that is no aggregate IRI of the tenant is ``NotFound``, as is one the
+        caller can see nothing of: one answer for both.
+        """
+        action = need.action
+        if need.scope is not Scope.AGGREGATE or action is None:
+            raise ValueError("a target is checked for a need on the aggregate")
+        as_caller = Depends(self.caller)
+
+        async def permitted(
+            t: str, request: Request, caller: VerifiedCaller = as_caller
+        ) -> Authorised:
+            iris = self._kit.iris
+            tenant = self._kit.tenant_iri(t)
+            targets = request.query_params.getlist(TARGET)
+            if len(targets) != 1:
+                raise BadQuery(f"exactly one {TARGET} is taken")
+            target = targets[0]
+            if not iris.is_aggregate(tenant, target) or iris.aggregate_id_of(target) is None:
+                raise NotFound(f"no aggregate {target} in tenant {tenant}")
+            access = await self.check(caller, tenant, target, action)
+            return self.authorised(caller, access, target)
+
+        marked: Any = permitted  # marked with its need, as ``Gate.need`` marks its dependencies
+        marked.need = need
+        return marked
 
     def aggregate(self, rp_path: str, action: Action):
         """A dependency: ``action`` on the aggregate of the path, below ``rp_path``."""

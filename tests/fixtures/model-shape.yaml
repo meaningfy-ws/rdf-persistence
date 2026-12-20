@@ -3498,6 +3498,18 @@
     range: string
 - class_name: ThreadPage
   slots:
+  - name: audience_roles
+    required: false
+    multivalued: true
+    range: string
+  - name: authors
+    required: false
+    multivalued: true
+    range: PersonName
+  - name: caller_roles
+    required: false
+    multivalued: true
+    range: string
   - name: comments
     required: true
     multivalued: true

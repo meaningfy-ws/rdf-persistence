@@ -218,6 +218,10 @@ class AccessRules:
         """True when a tenant can grant a role of this name: it is defined at tenant or aggregate level."""
         return self._permissions.grantable(role)
 
+    def roles_at(self, *levels: RoleLevel) -> list[str]:
+        """The sorted names of the roles defined at any of ``levels``, each once; system roles only when asked."""
+        return self._permissions.roles_at(levels)
+
     def prohibits(
         self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
     ) -> bool:

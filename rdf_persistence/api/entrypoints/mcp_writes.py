@@ -27,7 +27,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ReplaceArguments,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
-from rdf_persistence.api.entrypoints.mcp_calls import read_aggregate, served_class_of
+from rdf_persistence.api.entrypoints.mcp_calls import read_aggregate
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
     CREATE_AGGREGATE,
     DELETE_AGGREGATE,
@@ -35,6 +35,7 @@ from rdf_persistence.api.entrypoints.mcp_catalogue import (
     REPLACE_AGGREGATE,
     Call,
 )
+from rdf_persistence.api.entrypoints.router import served_class_of
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON

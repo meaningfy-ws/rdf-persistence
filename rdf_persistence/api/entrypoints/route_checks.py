@@ -20,6 +20,7 @@ TENANT_DUMP = "tenant-dump"  # the family of the dump and restore routes
 # the last path segment of a route of each declinable family; a family's task adds its own
 _FAMILY_SEGMENTS = {
     "comments": "comments",
+    "rp-comments": "comments",
     "assignees": "assignees",
     "assignments": "assignees",
     "self": "assignees",

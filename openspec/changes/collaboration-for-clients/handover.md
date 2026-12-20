@@ -1,30 +1,25 @@
-# Hand-over: collaboration-for-clients, after stage 1
+# Hand-over: collaboration-for-clients, after stage 2
 
 ## Done
-Stage 1 (assignees), PR #1038: take and drop in one request (`{member}/assignees/self`), the
-assignable list (`{t}/rp-assignable`), display names through the identity port. Closes #976.
+Stage 2 (threads), PR #1116 (merged by the merge command after this note): the thread page serves
+`authors`, `audience_roles` and `caller_roles`; threads by IRI (`GET` and `POST /{t}/rp-comments`);
+how-to, reference, CHANGELOG, scenario map. Merged PRs of this EPIC: #1038, #1116.
 
 ## Decided since the PLAN
-DD-1 to DD-13 (design.md, Delivery decisions). For stage 2: DD-1 (no symbol of D-1 to D-6 moved;
-#977's condition met, so `audience_roles` reads `roles_at` at tenant and aggregate level), DD-2
-(E18 stays 403), DD-3 (builders without Serena, one worktree each), DD-8 F-1/F-2 (`named_principals`
-answers `{}` for any identity failure: the thread page's `authors` relies on it).
+DD-14 to DD-16 (design.md, Delivery decisions); DD-1 to DD-13 earlier.
 
 ## Open
-- Follow-ups F-U1 to F-U8 (tasks.md, Follow-ups), none blocking stage 2.
-- The later fix session #1021, #1014, #1010 waits for this stage's merge; F-U5 belongs with #1014.
-- DD-13: `make test-containers` is red on develop, not by this stage: the rules fixtures of
-  `tests/integration/store/test_collaboration.py` and `test_referenced_removal.py` append a tenant
-  `reviewer` that the toy roles file defines since 9a18fc792 (InvalidRoleDefinition, 41 errors).
-  Stage 2 runs that lane; it needs the fixture fix first or reads the lane's red as known.
+none
 
 ## Next
-Stage 2 (threads), task 2.1. Read first: tasks.md § 2 and its "Each stage starts" paragraph,
-design.md D-3, D-5, D-6, D-7, Error matrix E14 to E21, DD-1 and DD-2; specs/rp-discussion,
-specs/rp-service-api (the thread requirements). `served_class_of` is still in `mcp_calls.py`
-(DD-1): task 2.3 moves it.
+Accept: the close of this change (stage 2 was the last stage; tasks.md has no stage 3). Write the
+acceptance report, then on the owner's accept (`evidence/acceptance.md`) the docs stage when owed,
+the archive and the close-out, one step per session (epic-delivery, stage-loop, *The close*). Read first: tasks.md
+§ 2, design.md Delivery decisions DD-14 to DD-16, the specs of this change. Follow-ups F-U1 to F-U8
+(tasks.md) stay open and block nothing; the later fix session #1021, #1014, #1010 may start;
+F-U5 belongs with #1014. The React panel follow-up is #1008.
 
 ## Prompt
-Act as the Meaningfy lead (team-lead, epic-delivery). Deliver stage 2 (threads) of
-openspec/changes/collaboration-for-clients in rdf-persistence from its handover.md: worktree
-.worktrees/collaboration-for-clients-2, branch feat/collaboration-for-clients-2 off develop.
+Act as the Meaningfy lead (team-lead, epic-delivery). Run the close of
+openspec/changes/collaboration-for-clients in rdf-persistence from its handover.md: the acceptance
+report first; branch off develop.

@@ -7,11 +7,10 @@ route, then reads through a session checked for the caller, never through ``kit.
 """
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from functools import partial
-from typing import Protocol, cast
+from typing import cast
 
-from linkml_runtime.linkml_model.meta import ClassDefinition
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
 
@@ -46,45 +45,16 @@ from rdf_persistence.api.entrypoints.problems import (
     problem_of,
     validation_detail,
 )
+from rdf_persistence.api.entrypoints.router import served_class_of
 from rdf_persistence.collaboration.services.referrer_naming import located
-from rdf_persistence.core.domain.exceptions import (
-    BadQuery,
-    NotFound,
-    RuleRefusal,
-    StoredDataInvalid,
-)
+from rdf_persistence.core.domain.exceptions import BadQuery, RuleRefusal
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.persistence.services.generated.rp_persistence_services import (
-    AggregateHead,
-    Page,
-)
+from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
 from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
 _NOT_IN_QUERY = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})
-
-
-class HeadReader(Protocol):
-    """What ``served_class_of`` asks of a checked session: the heads of the aggregates at some IRIs."""
-
-    async def heads(self, iris: Sequence[str]) -> list[AggregateHead]: ...
-
-
-async def served_class_of(kit: ServiceKit, session: HeadReader, iri: str) -> ClassDefinition:
-    """The served class of the aggregate at ``iri``, from the types its graph's head records.
-
-    Raises:
-        NotFound: Nothing is stored at ``iri``, or no served class meets its types (the tenant
-            root's IRI, which the gate admits and no aggregate route serves).
-    """
-    heads = await session.heads([iri])
-    if not heads:
-        raise NotFound(f"no served aggregate {iri}")
-    try:
-        return kit.documents.served_class(heads[0].head_types)
-    except StoredDataInvalid:
-        raise NotFound(f"no served aggregate {iri}") from None
 
 
 async def read_aggregate(

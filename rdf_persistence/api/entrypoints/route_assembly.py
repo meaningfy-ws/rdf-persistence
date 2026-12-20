@@ -33,7 +33,11 @@ from rdf_persistence.api.entrypoints.route_doc_constants import PUBLIC_FILES
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.api.entrypoints.tenant_dump_routes import add_tenant_dump_routes
 from rdf_persistence.api.entrypoints.tenant_routes import add_tenant_routes
-from rdf_persistence.api.entrypoints.thread_routes import add_thread_routes
+from rdf_persistence.api.entrypoints.thread_routes import (
+    ThreadApi,
+    add_target_thread_routes,
+    add_thread_routes,
+)
 from rdf_persistence.collaboration.services.collection_shape import collection_classes
 from rdf_persistence.collaboration.services.discussion import COMMENT
 from rdf_persistence.core.domain.media import JSON, JSON_LD, TURTLE
@@ -210,6 +214,10 @@ def build_router(
     has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
     # the thread routes need the class ``Comment``, as ``Discussion`` does (split-the-api-kit D-7)
     discussed = kit.view.get_class(COMMENT) is not None and COMMENTS not in declined_routes
+    threads = thread_apis(kit, collections) if discussed else {}
+    add_target_thread_routes(
+        router, kit, gate, threads
+    )  # before the aggregates, beside ``rp-events``
     file_routes: set[tuple[str, str]] = set()
     for rp_path, cls in kit.documents.aggregates.items():
         file_routes.update(
@@ -226,11 +234,25 @@ def build_router(
                 declined_file_classes=declined_files,
             )
         )
-        if discussed:
-            api = DocumentApi(kit, cls, cascades=cls.name in collections)
-            member = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}/{{aggregate_id}}"
-            add_thread_routes(router, gate, api, member, rp_path)
+        add_member_thread_routes(router, kit, threads, rp_path)
     return Assembly(router, frozenset(file_routes))
+
+
+def add_member_thread_routes(
+    router: APIRouter, kit: ServiceKit, threads: dict[str, ThreadApi], rp_path: str
+) -> None:
+    """The thread routes under one aggregate's member path, when its class has a thread."""
+    if rp_path in threads:
+        member = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}/{{aggregate_id}}"
+        add_thread_routes(router, kit.gate, threads[rp_path], member, rp_path)
+
+
+def thread_apis(kit: ServiceKit, collections: set[str]) -> dict[str, ThreadApi]:
+    """One ``ThreadApi`` per served class, by its path."""
+    return {
+        rp_path: ThreadApi(DocumentApi(kit, cls, cascades=cls.name in collections))
+        for rp_path, cls in kit.documents.aggregates.items()
+    }
 
 
 def _is_param(segment: str) -> bool:

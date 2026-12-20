@@ -52,6 +52,18 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A thread page names its authors and roles** (`collaboration-for-clients`, stage 2;
+  how-to `howto/serve-collaboration-routes.adoc`). `ThreadPage` gains `authors` (a `PersonName` for
+  each distinct creator on the page that the identity port names, one port call per page, empty
+  when the port is unwired or down), `audience_roles` (the roles a comment may address, from
+  `AccessRules.roles_at` and `AccessPolicy.roles_at`) and `caller_roles`. No email is part of it.
+- **A thread by the target's IRI** (`collaboration-for-clients`, stage 2). `GET` and `POST
+  {tenant_segment}/{t}/rp-comments?target=<iri>` read and post the thread of an aggregate known by
+  its IRI, with the checks, paging, page and refusals of its member `comments` routes; a `POST`
+  answers `Location` of the target's own `comments` path. A missing or repeated `target` is 400;
+  four causes of not found answer one 404. Declining `comments` declines both routes; a consumer
+  route on `rp-comments` stops start-up with the hint. `Gate.target`; `served_class_of` now lives
+  in `entrypoints.router`.
 - **Take or drop an aggregate in one request** (`collaboration-for-clients`, stage 1, #976;
   how-to `howto/serve-collaboration-routes.adoc`). `POST` and `DELETE {member}/assignees/self` add
   or remove the caller from the assignee set without a body or an `If-Match`, and answer as the

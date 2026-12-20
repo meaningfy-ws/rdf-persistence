@@ -23,6 +23,8 @@
 |`{prefix}/{tenant_segment}/{t}/rp-assignable` |`GET` |The principals of a tenant who may be assigned |read on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |Look up aggregates across types by text |a token, and read on the tenant, which the lookup checks
 |`{prefix}/{tenant_segment}/{t}/rp-search` |`GET` |Search aggregates across types by the words of a text |a token, and read on the tenant, which the search checks
+|`{prefix}/{tenant_segment}/{t}/rp-comments` |`GET` |The comments on an aggregate, by its IRI. Mounted when the member `comments` routes are, so declining `comments` declines it. |read on it
+| |`POST` |Comment on an aggregate, by its IRI. Mounted when the member `comments` routes are, so declining `comments` declines it. |annotate on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}` |`GET` |List the {rp_path} |read on the tenant
 | |`POST` |Create a {Class} |modify on the tenant
 | |`POST` |Upload a {Class}. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`. |modify on the tenant

@@ -361,9 +361,14 @@ classes:
       - total
       - limit
       - offset
+      - authors
+      - audience_roles
+      - caller_roles
     slot_usage:
       comments:
         required: true
+        inlined_as_list: true
+      authors:
         inlined_as_list: true
       total:
         required: true
@@ -422,10 +427,17 @@ classes:
     title: Assignable principal
     description: >-
       A principal of the tenant who may be assigned, with the roles it holds on the tenant.
-    is_a: PersonName
+    # not ``is_a: PersonName``: a subclass would make ``ThreadPage.authors`` a union and every
+    # member dump carry a ``type`` key (D-13)
     class_uri: rp:AssignablePrincipal
     slots:
+      - principal
+      - display_name
       - tenant_roles
+    slot_usage:
+      principal:
+        required: true
+        description: The principal's IRI.
 
   AssignablePage:
     title: Assignable page
@@ -1072,6 +1084,24 @@ slots:
     title: Tenant roles
     description: The sorted names of the roles the principal holds on the tenant.
     slot_uri: rp:tenantRoles
+    multivalued: true
+  authors:
+    title: Authors
+    description: >-
+      The principals that wrote the comments on this page and that the identity provider names,
+      sorted by principal; empty when it names none.
+    slot_uri: rp:authors
+    range: PersonName
+    multivalued: true
+  audience_roles:
+    title: Audience roles
+    description: The sorted names of the roles a comment may address, defined at tenant or aggregate level.
+    slot_uri: rp:audienceRoles
+    multivalued: true
+  caller_roles:
+    title: Caller roles
+    description: The sorted names of the roles the caller holds on the aggregate.
+    slot_uri: rp:callerRoles
     multivalued: true
   principals:
     title: Principals

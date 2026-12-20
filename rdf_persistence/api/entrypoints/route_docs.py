@@ -215,6 +215,13 @@ PAGING = (
         "The position of the first item.",
     ),
 )
+TARGET_QUERY = parameter(
+    "target",
+    ParameterInType.query,
+    Schema(type="string", format="uri"),
+    required=True,
+    description="The IRI of the aggregate the route is about.",
+)
 
 
 def route_options(

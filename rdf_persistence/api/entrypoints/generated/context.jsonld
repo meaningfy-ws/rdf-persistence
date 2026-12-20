@@ -121,6 +121,15 @@
          "@type": "xsd:dateTime",
          "@id": "prov:atTime"
       },
+      "audience_roles": {
+         "@container": "@set",
+         "@id": "audienceRoles"
+      },
+      "authors": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "authors"
+      },
       "bearer_methods_supported": {
          "@container": "@set",
          "@id": "bearerMethodsSupported"
@@ -147,6 +156,10 @@
       "caller_access": {
          "@type": "@id",
          "@id": "callerAccess"
+      },
+      "caller_roles": {
+         "@container": "@set",
+         "@id": "callerRoles"
       },
       "kind": {
          "@id": "kind",

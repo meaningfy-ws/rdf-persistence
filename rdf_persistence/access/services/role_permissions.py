@@ -75,6 +75,13 @@ class RolePermissions:
             for level, name in (*self._permits, *self._relation_permits)
         )
 
+    def roles_at(self, levels: Iterable[RoleLevel]) -> list[str]:
+        """The sorted names of the roles defined at any of ``levels``, plain or needing a relation."""
+        wanted = set(levels)
+        return sorted(
+            {name for level, name in (*self._permits, *self._relation_permits) if level in wanted}
+        )
+
     def validate_ends(self, rule: Grant | Prohibition, tenant: str) -> None:
         """Raise ``InvalidGrant`` unless the target of ``rule`` is of ``tenant`` and its assignee an IRI."""
         own = (
