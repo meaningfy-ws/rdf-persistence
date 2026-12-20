@@ -1,7 +1,7 @@
 = Testing checklist
 :description: The rules every test in rdf-persistence follows, given to every builder and adversarial tester.
 :page-quadrant: reference
-:page-checked: 2026-12-17
+:page-checked: 2026-12-21
 
 These rules apply to every test written in this repository, by a person or an agent. Every
 builder and adversarial tester brief points to this page (see
@@ -125,36 +125,28 @@ _When is a test slow, and what do I do about it?_
 A test is slow when its set-up and its call add up to 2 s or more, run alone
 (`uv run pytest <node id> -p no:randomly --durations=0 -n 0`). Session start-up does not count.
 `make test-fast` leaves slow tests out; `make test-changed` and `make check-all` run them.
-The PR gate (`ci.yaml`) runs no unit tests: only the static checks, the generated
-code, the feature tests and the job "example" (`make check-example`), timed in the
-xref:develop/index.adoc#how-long-the-checks-take[durations table]. The feature tests run as the
-matrix job "Feature tests n/3" (`feature-shard`): each shard runs `make test-feature-ci GROUP=n`,
-a third of the tests balanced by the durations (`FEATURE_SPLITS` in the `Makefile` sets the
-number, and the matrix lists the same groups). Each shard restores the newest `.test_durations`
-from the Actions cache first, and falls back to the committed file when the cache is empty. The job
-"Feature tests (coverage floor)" (`feature`) then runs `make coverage-combine-feature` on the
-shards' union for the 50 % floor, which no single shard could check. `make test-feature-ci`
-without `GROUP` runs every feature test with the same floor. A pull request that changes only
+The PR gate (`ci.yaml`) runs no tests: only the static checks (style, types, architecture) and
+the spec, docs and generated-code checks, timed in the
+xref:develop/index.adoc#how-long-the-checks-take[durations table]. A pull request that changes only
 `docs/**`, `openspec/**` or Markdown files skips `ci.yaml`; the `docs` workflow (`docs.yaml`) then
-checks it, with `make check-spec` for the spine and `make check-docs`. A second workflow, `generator` (`generator.yaml`), runs the generator's tests, slow ones
-included, when a pull request touches a path the generator reads or is built from. It runs
-`make test-generator-ci` in 3 shards, then `make coverage-combine-generator` on their union for the
-80 % floor. It is not a required check: a workflow skipped by its paths never reports, so a
-required check would block every other pull request. Your local `make check-all` is the gate that
-runs every unit, feature and generator test, slow ones included, so run it before every PR. The
-nightly workflow (`nightly.yaml`, on `develop`, or by hand with
-`gh workflow run nightly.yaml --ref develop`) runs `make test-unit-ci` in 8 shards, balanced by
-the durations in `.test_durations`, `make coverage-combine` on their union, the feature shards
-and `make coverage-combine-feature` as in the PR gate, `make test-generator` and the SonarCloud
-scan. It leaves the slow tests out of the unit shards too. The generator job runs them, and it
+checks it, with `make check-spec` for the spine and `make check-docs`. Your local
+`make check-all` is the gate that runs every unit, feature and generator test, slow ones included,
+so run it before every PR. Every test lane runs once a day in the nightly workflow (`nightly.yaml`;
+GitHub fires a schedule from the default branch, `main`, but each job checks out `develop`; run it
+by hand with `gh workflow run nightly.yaml --ref develop`): `make test-unit-ci` in 8 shards,
+balanced by the durations in `.test_durations`, `make coverage-combine` on their union, the feature
+tests in 3 shards (`make test-feature-ci GROUP=n`, each restoring the newest `.test_durations` from
+the Actions cache, falling back to the committed file) and `make coverage-combine-feature` for the
+50 % floor, `make test-generator`, `make test-client`, `make test-ui`, `make check-example` and the
+SonarCloud scan. `make test-feature-ci` without `GROUP` runs every feature test with the same
+floor. It leaves the slow tests out of the unit shards too. The generator job runs them, and it
 stops after 45 minutes.
 
 The nightly keeps the durations fresh. Its unit shards, feature shards and generator job run with
 `STORE_DURATIONS=<name>`, which records each lane's durations into `temp/durations/<name>.json`,
 pass or fail, and uploads them. The job "Durations" then runs `make durations-combine`, which
 merges those files onto the cached `.test_durations` (a later value wins; a test no lane reported
-keeps its cached value) and saves the result to the Actions cache for the next run's shards, the
-PR gate's included. It runs after a failed lane too, and it fails, saving nothing, when no lane
+keeps its cached value) and saves the result to the Actions cache for the next run's shards. It runs after a failed lane too, and it fails, saving nothing, when no lane
 wrote a file. CI never commits the file. To refresh the committed `.test_durations` by hand, run
 `make test-durations`: it runs the unit (not slow), feature and generator lanes with
 `STORE_DURATIONS`, then `make durations-combine`. Do it when the shards drift apart. Unlike the

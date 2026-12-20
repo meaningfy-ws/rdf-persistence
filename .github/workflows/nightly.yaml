@@ -73,7 +73,7 @@ jobs:
           path: temp/durations/
           if-no-files-found: ignore
 
-  # The feature tests, sharded as in the PR gate (ci.yaml), so the nightly records their durations.
+  # The feature tests, sharded; the nightly records their durations.
   feature-shard:
     name: Feature tests ${{ matrix.group }}/3
     runs-on: ubuntu-latest
