@@ -261,3 +261,19 @@ SHALL reach the library only through `ServiceKit` and `rdf_persistence.api.servi
 - **GIVEN** the toy service's OpenAPI document taken before the split
 - **WHEN** the split of `Documents`, `ServiceKit`, the router and the OpenAPI builder is complete
 - **THEN** the document is equal to the one taken before, but the two sentences that state the inner checks
+
+### Requirement: A split of the generator leaves its generated files unchanged
+
+A change that only splits modules of `rdf_persistence_generation/` SHALL leave every file
+the generator writes byte for byte as it was. Only the `inputs` entries of the `rp-manifest.json`
+files MAY change, since every module of the generator is an input.
+
+#### Scenario: a split is regenerated
+- **GIVEN** a stage of `generator-layers` merged into a worktree, and `make generate` run there
+- **WHEN** `git diff` is read
+- **THEN** it shows no change to any file but the `rp-manifest.json` files, and in them only the
+  `inputs` entries
+
+#### Scenario: the size guard after the last stage
+- **WHEN** the size check runs after the last stage of `generator-layers`
+- **THEN** no module of `rdf_persistence_generation/` is listed with a ceiling

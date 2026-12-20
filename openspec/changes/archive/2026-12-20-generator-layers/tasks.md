@@ -153,7 +153,7 @@ definition the map does not place is drift (back to the planner). `make check-ar
 the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydanticGenerator`,
 `ToolkitTypescriptGenerator`, `ToolkitDocGenerator`, `components.render`.
 
-- [ ] 2.1 **Split `extensions/pydantic_split.py`** (builder, own worktree, the generate guard). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-7](design.md#d-7), [D-8](design.md#d-8), DEC-6
+- [x] 2.1 **Split `extensions/pydantic_split.py`** (builder, own worktree, the generate guard). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-7](design.md#d-7), [D-8](design.md#d-8), DEC-6
   - Files: new `rdf_persistence_generation/extensions/pydantic_split/` (`render`, `generator`,
     `fields`, `overrides`, `modules`, `aliases`; the docstring in `__init__.py`);
     `.importlinter` (`generator-pydantic-split-order`); `tests/unit/tooling/test_module_size.py`.
@@ -166,7 +166,7 @@ the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydantic
     of the stage-start report plus `generator-pydantic-split-order`; touched test files green;
     `test_templates.py` green (D-7).
 
-- [ ] 2.2 **Split `extensions/typescript.py`** (builder, own worktree, the generate guard; parallel to 2.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-7](design.md#d-7), [D-8](design.md#d-8)
+- [x] 2.2 **Split `extensions/typescript.py`** (builder, own worktree, the generate guard; parallel to 2.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-7](design.md#d-7), [D-8](design.md#d-8)
   - Files: new `rdf_persistence_generation/extensions/typescript/` (`render`, `served`, `owners`,
     `generator`, `files`, `types`); `.importlinter` (`generator-typescript-order`);
     `tests/unit/tooling/test_module_size.py`.
@@ -179,7 +179,7 @@ the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydantic
     of the stage-start report plus `generator-typescript-order`; touched test files green;
     `rp_react/` unchanged; `test_react_pins.py` green.
 
-- [ ] 2.3 **`source_folder` at construction** (builder, own worktree, the generate guard; after 2.2). [D-12](design.md#d-12), DEC-10 · small 15
+- [x] 2.3 **`source_folder` at construction** (builder, own worktree, the generate guard; after 2.2). [D-12](design.md#d-12), DEC-10 · small 15
   - Test first (unit) `tests/generator/unit/test_ext_typescript.py`: building
     `ToolkitTypescriptGenerator(path, importmap=…)` without `source_folder` raises `TypeError`;
     with it, `written` reads that folder. Red: today it builds and `written` fails later.
@@ -187,7 +187,7 @@ the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydantic
     `tests/generator/unit/test_ext_typescript.py`.
   - Done: the file green; `make generate` diff `inputs` only.
 
-- [ ] 2.4 **Split `extensions/asciidoc.py`** (builder, own worktree, the generate guard; parallel to 2.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), DEC-6
+- [x] 2.4 **Split `extensions/asciidoc.py`** (builder, own worktree, the generate guard; parallel to 2.1). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), DEC-6
   - Files: new `rdf_persistence_generation/extensions/asciidoc/` (`render`, `generator`, `roles`,
     `text`); `.importlinter` (`generator-asciidoc-order`); `tests/unit/tooling/test_module_size.py`.
   - References (D-1 render rule): `steps/` parts call `asciidoc_render(...)` imported from module
@@ -196,7 +196,7 @@ the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydantic
   - Done: `make generate` diff is `inputs` only; `make check-architecture` keeps every contract
     of the stage-start report plus `generator-asciidoc-order`; touched test files green.
 
-- [ ] 2.5 **Split `components.py`** (builder, own worktree, the generate guard; after 2.1, 2.2 and 2.4 are merged into the stage branch). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-8](design.md#d-8)
+- [x] 2.5 **Split `components.py`** (builder, own worktree, the generate guard; after 2.1, 2.2 and 2.4 are merged into the stage branch). [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3), [D-8](design.md#d-8)
   - Test first (unit) `tests/unit/tooling/test_module_size.py`: no `CEILINGS` key starts with
     `rdf_persistence_generation/`, marked `@pytest.mark.spec("rp-package-boundaries", "A split of
     the generator leaves its generated files unchanged", "the size guard after the last stage")`.
@@ -213,12 +213,12 @@ the report. `make reindex-graph` once granted, GitNexus impact on `SplitPydantic
     of the stage-start report plus `generator-components-order`; touched test files green; the
     new test green.
 
-- [ ] 2.6 **Docs: the renderers** (builder; after 2.1 to 2.5). DEC-7 · small 8
+- [x] 2.6 **Docs: the renderers** (builder; after 2.1 to 2.5). DEC-7 · small 8
   - Files: `docs/modules/ROOT/pages/architecture/generation.adoc` (the extensions table, steps 5b
     and 7b); `:page-checked:` moved.
   - Done: `make check-docs` green (the checker).
 
-- [ ] 2.7 **Close (lead).** Merge in task order; `make generate` in the stage worktree, the diff of
+- [x] 2.7 **Close (lead).** Merge in task order; `make generate` in the stage worktree, the diff of
   DEC-8; `make check-architecture` against the stage-start report; the size guard green with no
   generator row (spec scenario "the size guard after the last stage"). CHANGELOG *Unreleased*
   *Changed*: the renderer paths, `ToolkitTypescriptGenerator(source_folder=…)`. Scenario-map row
