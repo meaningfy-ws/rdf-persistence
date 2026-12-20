@@ -164,6 +164,35 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `rdf_persistence.migrations.services.migration_stamps.<name>` for `stamp_problems`, `stamps`,
     `stamp_if_none`, `SELECT_STAMPS`, `INSERT_STAMP`; the grant steps → `grant_operations`; the
     request's step operations → `step_operations`
+- **Collaboration and the message bus hold their face and parts, and one module mints activity
+  ids** (`split-the-themes`, stage 4b). `Workflows`, `Assignments`, `Discussion`, `Collaboration`
+  and `MessageBus` keep every public member, and every name that `rdf_persistence` exports is still
+  importable from it (`state_iri`, `state_name` and `Work` now load from their new modules).
+  Import paths that break, with no re-export (under `rdf_persistence.collaboration.services`
+  unless named):
+  - `workflows.<name>` → `workflow_states.<name>` for `state_iri`, `state_name`, `current_state`,
+    `assignees_of`, `with_root_values`; `Workflows` and `load_workflow` stay on `workflows`. The
+    state guards (`Object`, the six refusal messages, `_values` … `_kept_assignees`) → `workflow_guard`
+    and the definition checks → `workflow_checks`
+  - `discussion.visible` → `comment_visibility.visible`; `discussion.moment_of` →
+    `rdf_persistence.provenance.services.activity_reads.moment_of`; the comment checks →
+    `comment_checks.CommentChecks`
+  - `Collaboration._listed`, `_require_readable`, `_require_names` →
+    `referrer_reads.ReferrerReads.listed`, `require_readable`, `require_names`
+  - `rdf_persistence.messaging.services.messagebus.Work` → `bus_work.Work`; `_Run`, `_run` and
+    `_depth` → `bus_work.Run`, `current_run` and `publish_depth`
+  - `Assignments._unreadable`, `_release_root` → `assignee_release.AssigneeRelease.unreadable`,
+    `release_root`
+  - Activity ids are minted in one place: `rdf_persistence.provenance.services.provenance.new_activity_id`,
+    `is_activity_id` and `ID_PREFIX` → `provenance.services.activity_ids` (with the new
+    `new_activity(cls, **slots)`); `persistence.services.decoding.decode_activity` →
+    `provenance.services.activity_reads.decode_activity` (`decoding` keeps `error_text`);
+    `collaboration.services.aggregate_activities` is gone: `activities_about` and `activity_record`
+    → `provenance.services.activity_reads`, `assignment_record` →
+    `collaboration.services.assignee_release`
+  - The `urn:uuid:` prefix is one constant, `rdf_persistence.iris.domain.layout.URN_UUID`;
+    `iri_policy.PROVISIONAL_PREFIX` is removed. A commit that serves no command now draws its
+    activity UUID through `new_activity_id`; the ids it produces are unchanged.
 - **The roles a caller holds on an aggregate** (`roles_held`, behind the Held-Roles header) now
   count a relation role from the same assignee read the access gate uses, so they no longer leave
   it out when a slot rule hides the assignees slot from the caller (#1021).

@@ -970,6 +970,20 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   are extractions in `messagebus.py` that D-6 does not name; N3 the `bus-parts` and `workflow-parts`
   contracts repeat orderings of `collaboration-layers`; N4 `public-surface.json` keeps legacy paths
   for `Workflows`, `Collaboration` and `MessageBus` (pre-existing). Undo: revert the PR.
+- **DD-14 Stage 4b's provenance PR** (task 5.5; one L2+L3 pass,
+  `review L2+L3: critical=0 warning=0 note=5`; checker `verdict=pass`). D-8 put `assignment_record`
+  in `provenance/services/activity_reads.py`; the builder put it in
+  `collaboration/services/assignee_release.py` because `Assignment` is a collaboration class and
+  TC-5.5d forbids provenance importing it; `activity_record` stays the shared mint, and
+  `activities_about` and `decode_activity` take the `GraphDecoder` and `ActivitySource` Protocols.
+  Accepted by recommendation: the deviation keeps D-8's aim (one mint, one reads home) and the
+  layer rule. Under the floor: N2 the mint test sees `uuid4` by name only (an aliased import,
+  `uuid1`, `rdf_persistence_generation/` and `examples/` slip through); N3 `ID_PREFIX` in
+  `activity_ids.py` is a second name by D-8's design; N4 `new_activity_id`, `is_activity_id`,
+  `decode_activity`, `moment_of` and `PROVISIONAL_PREFIX` are dropped without an alias (D-8 orders
+  it; a consumer importing them breaks, and the CHANGELOG says so); N5 `commit_state.py` is 245
+  lines. `design.md` D-8 and `tasks.md` 5.5 still name `activity_reads` for `assignment_record`:
+  this entry is the correction. Undo: revert the PR.
 
 ## Open Questions
 

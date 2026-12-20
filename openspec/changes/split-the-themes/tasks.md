@@ -397,7 +397,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `ea2ce418a` (D-6's drift, D-14). Accept: the general accept line;
   `test_messagebus.py:461` green; each of the three faces at most 300 lines.
 - [x] 5.4 Close the move PR (lead).
-- [ ] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
+- [x] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
   worktree with `make generate` (`iris/domain/layout.py` is a manifest input after B10). Tier
   unit. Files: `iris/domain/layout.py` (`URN_UUID`); `provenance/services/activity_ids.py`,
   `activity_reads.py` (new); `provenance.py`; `persistence/services/decoding.py`;
@@ -420,7 +420,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-5.5f | a commit serving a command with id `urn:uuid:` + U; a commit serving none, under the default policy | the first activity's IRI is `urn:uuid:` + U; the second's is the policy's activity template filled with a UUIDv4 in canonical form (the rp-messages scenario "ids are unchanged") |
 
   Accept: green; GitNexus impacts to the owner (DEC-14).
-- [ ] 5.6 Close the provenance PR (lead).
+- [x] 5.6 Close the provenance PR (lead).
 
 ## 6. After the last stage
 
