@@ -4,6 +4,7 @@ It sits beside ``catalogue_routes``' lookup, which would pass the module-size li
 """
 
 import re
+from collections.abc import Callable
 from http import HTTPMethod
 from typing import TYPE_CHECKING
 
@@ -11,6 +12,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import Need, Scope
 from rdf_persistence.api.entrypoints.negotiation import VARY, accepted_among
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT
 from rdf_persistence.core.domain.exceptions import BadQuery
@@ -18,6 +20,9 @@ from rdf_persistence.core.domain.media import ACCEPT, JSON
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.route_docs import RouteDocs
+
+# the gate is the token alone: ``ServiceKit.search`` checks read on the tenant, as a listing does
+SEARCH = Need(Scope.TOKEN, extra=", and read on the tenant, which the search checks")
 
 # The search route under a tenant, beside the other ``rp-`` routes, and its query parameters (D-6).
 SEARCH_ROUTE = "rp-search"
@@ -67,14 +72,16 @@ def _search_asked(request: Request) -> tuple[str, list[str] | None, str | None, 
     )
 
 
-def add_search_route(router: APIRouter, kit: ServiceKit, docs: "RouteDocs") -> None:
-    """``GET /{tenant_segment}/{t}/rp-search``, documented as ``docs`` says (D-6)."""
-    as_caller = Depends(kit.gate.caller)
+def add_search_route(
+    router: APIRouter, kit: ServiceKit, docs: Callable[[Need], "RouteDocs"]
+) -> None:
+    """``GET /{tenant_segment}/{t}/rp-search``: gated by ``SEARCH`` and documented by ``docs(SEARCH)`` (D-6)."""
+    as_caller = Depends(kit.gate.need(SEARCH))
 
     async def search(t: str, request: Request, caller: VerifiedCaller = as_caller) -> Response:
         return await search_page(request, kit, caller, t)
 
-    docs.add_to(
+    docs(SEARCH).add_to(
         router,
         f"/{kit.settings.tenant_segment}/{{t}}/{SEARCH_ROUTE}",
         HTTPMethod.GET,

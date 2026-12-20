@@ -9,6 +9,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints import route_doc_constants as notes
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     lookup_media,
     lookup_parameters,
@@ -21,12 +22,12 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteBatch,
     WriteBatchResult,
 )
+from rdf_persistence.api.entrypoints.need import Need
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK, RECORD_ETAG
 from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
     IN_A_TENANT,
-    READ_THEN_CHECKED_DESCRIPTION,
     READS,
     WRITES,
 )
@@ -63,7 +64,7 @@ class TenantOpenApi:
         self._root = ref(root.name)
         self._view = view
 
-    def listing(self) -> RouteDocs:
+    def listing(self, need: Need) -> RouteDocs:
         page = success(media(page_of(ref(TenantSummary.__name__)), JSON))
         kinds = (*AUTHENTICATED, problems.BAD_QUERY, problems.NOT_ACCEPTABLE)
         return route_options(
@@ -71,20 +72,23 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, page),
             kinds,
+            need=need,
             parameters=PAGING,
         )
 
-    def create(self) -> RouteDocs:
+    def create(self, need: Need) -> RouteDocs:
         created = success(media(ref(TenantSummary.__name__), JSON), located=True)
         return route_options(
             "Create a tenant",
             self.TAG,
             (HTTPStatus.CREATED, created),
             (*AUTHENTICATED, *BODY),
+            need=need,
             request=body(ref(TenantCreate.__name__)),
+            description=notes.CREATOR_ROLES,
         )
 
-    def read_root(self) -> RouteDocs:
+    def read_root(self, need: Need) -> RouteDocs:
         read = with_caller_headers(success(document_media(self._root), versioned=True))
         read.headers = {
             **(read.headers or {}),
@@ -94,10 +98,10 @@ class TenantOpenApi:
             ),
         }
         return route_options(
-            "Read the root object of a tenant", self.TAG, (HTTPStatus.OK, read), READS
+            "Read the root object of a tenant", self.TAG, (HTTPStatus.OK, read), READS, need=need
         )
 
-    def replace_root(self) -> RouteDocs:
+    def replace_root(self, need: Need) -> RouteDocs:
         replaced = success(document_media(self._root), versioned=True)
         kinds = (*WRITES, problems.NOT_ACCEPTABLE, *BODY, problems.PRECONDITION_REQUIRED)
         return route_options(
@@ -105,11 +109,13 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, replaced),
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=body(self._root, documents=True),
+            description=notes.ROOT_REPLACE,
         )
 
-    def delete(self) -> RouteDocs:
+    def delete(self, need: Need) -> RouteDocs:
         deleted = (HTTPStatus.NO_CONTENT, success(description="Deleted"))
         kinds = (*WRITES, problems.PRECONDITION_REQUIRED)
         return route_options(
@@ -117,19 +123,21 @@ class TenantOpenApi:
             self.TAG,
             deleted,
             kinds,
+            need=need,
             parameters=[EXPECTED_VERSION],
         )
 
-    def grants(self) -> RouteDocs:
+    def grants(self, need: Need) -> RouteDocs:
         read = success(media(ref(GrantSet.__name__), JSON), versioned=True)
         return route_options(
             "Read the grants and prohibitions of a tenant",
             self.TAG,
             (HTTPStatus.OK, read),
             (*AUTHENTICATED, *IN_A_TENANT),
+            need=need,
         )
 
-    def events(self) -> RouteDocs:
+    def events(self, need: Need) -> RouteDocs:
         """The stream of a tenant's activities: server-sent events, resumed with ``Last-Event-ID``."""
         stream = Response(
             description="The activities of the tenant, as server-sent events, until the client leaves",
@@ -148,10 +156,11 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, stream),
             (*AUTHENTICATED, *IN_A_TENANT),
+            need=need,
             parameters=[resume],
         )
 
-    def lookup(self) -> RouteDocs:
+    def lookup(self, need: Need) -> RouteDocs:
         """The aggregates of any served type that a text finds, as JSON only (catalogue-port D-14)."""
         found = success(lookup_media())
         return route_options(
@@ -159,10 +168,12 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, found),
             (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            need=need,
             parameters=lookup_parameters(),
+            description=notes.LOOKUP_ANSWER,
         )
 
-    def search(self) -> RouteDocs:
+    def search(self, need: Need) -> RouteDocs:
         """The aggregates holding every word of a text, a page, as JSON only (search D-6)."""
         found = success(search_media())
         return route_options(
@@ -170,12 +181,15 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, found),
             (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            need=need,
             parameters=search_parameters(),
         )
 
-    def transactions(self) -> RouteDocs:
+    def transactions(self, need: Need) -> RouteDocs:
         """Several aggregates written in one transaction, all or none (PD-14)."""
-        written = success(media(ref(WriteBatchResult.__name__), JSON))
+        written = success(
+            media(ref(WriteBatchResult.__name__), JSON), description=notes.TRANSACTION_ANSWER
+        )
         kinds = [
             *AUTHENTICATED,
             *IN_A_TENANT,
@@ -192,12 +206,13 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, written),
             kinds,
+            need=need,
             request=body(ref(WriteBatch.__name__)),
-            description=READ_THEN_CHECKED_DESCRIPTION,
+            description=notes.ALL_OR_NOTHING,
             indexed=True,
         )
 
-    def dump(self) -> RouteDocs:
+    def dump(self, need: Need) -> RouteDocs:
         """The archive ``ServiceKit.dump_tenant`` writes, as a gzipped tar download (D-10)."""
         archive = success(
             media(ARCHIVE, GZIP),
@@ -213,10 +228,11 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, archive),
             (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT),
-            description="Needs the `administer` action. A tenant being deleted is a conflict and nothing is sent.",
+            need=need,
+            description=f"A tenant being deleted is a conflict and nothing is sent. {notes.DUMP_DECLINE}",
         )
 
-    def restore(self) -> RouteDocs:
+    def restore(self, need: Need) -> RouteDocs:
         """A dump restored as a new tenant, whose creator is the caller; closed unless the caller's global roles allow it (DEC-15)."""
         created = success(media(ref(TenantSummary.__name__), JSON), located=True)
         wired = query(
@@ -227,33 +243,36 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.CREATED, created),
             (*AUTHENTICATED, problems.FORBIDDEN, problems.PAYLOAD_TOO_LARGE, problems.INVALID_BODY),
+            need=need,
             parameters=[wired],
             request=RequestBody(required=True, content=media(ARCHIVE, GZIP)),
             description=(
-                "Needs a global role of the service's `tenant_restorer_roles`, checked before the body is read. "
                 "The body is an archive `GET …/dump` answered, at most `max_restore_bytes` compressed; "
-                "a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes."
+                "a refused restore leaves no tenant. Restore only an archive you trust: its objects are not checked against their shapes. "
+                + notes.RESTORER_ROLES
             ),
         )
 
-    def set_grants(self) -> RouteDocs:
+    def set_grants(self, need: Need) -> RouteDocs:
         replaced = success(media(ref(GrantSet.__name__), JSON), versioned=True)
         return route_options(
             "Replace the grants and prohibitions of a tenant",
             self.TAG,
             (HTTPStatus.OK, replaced),
             (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(GrantSet.__name__)),
         )
 
-    def set_label(self) -> RouteDocs:
+    def set_label(self, need: Need) -> RouteDocs:
         renamed = success(media(ref(TenantSummary.__name__), JSON), versioned=True)
         return route_options(
             "Rename a tenant",
             self.TAG,
             (HTTPStatus.OK, renamed),
             (*WRITES, *BODY, problems.PRECONDITION_REQUIRED),
+            need=need,
             parameters=[EXPECTED_VERSION],
             request=body(ref(LabelUpdate.__name__)),
         )

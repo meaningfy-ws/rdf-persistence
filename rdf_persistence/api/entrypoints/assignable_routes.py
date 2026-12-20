@@ -9,11 +9,11 @@ from http import HTTPMethod, HTTPStatus
 from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AssignablePage
 from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.need import READ_TENANT
 from rdf_persistence.api.entrypoints.openapi_components import has_assignable_workflow
 from rdf_persistence.api.entrypoints.responses import model_response
 from rdf_persistence.api.entrypoints.route_doc_constants import AUTHENTICATED, IN_A_TENANT
@@ -50,6 +50,7 @@ def _assignable_docs() -> RouteDocs:
         TenantOpenApi.TAG,
         (HTTPStatus.OK, success(media(ref(AssignablePage.__name__), JSON))),
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),  # the answer is JSON: no 406
+        need=READ_TENANT,
         parameters=PAGING,
         description=ASSIGNABLE_DECIDES,
     )
@@ -66,7 +67,7 @@ def add_assignable_route(
     if FAMILY in declined or not has_assignable_workflow(kit):
         return
 
-    may_read = Depends(gate.tenant(Action.READ))
+    may_read = Depends(gate.need(READ_TENANT))
 
     async def assignable_principals(request: Request, access: CallerAccess = may_read) -> Response:
         paging = page_request(request.query_params.multi_items(), ASSIGNABLE_REFUSAL)

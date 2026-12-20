@@ -268,3 +268,115 @@ Under the floor (not fixed in this stage; minor or not caused by it):
 - Cold reader 4: `[tool.rp-generate]` names the entries, written `[[tool.rp-generate]]`.
 - Cold reader 8, 15, 16, 17, 18: the themes, "metamodel", `make docs-reference`, the `generate`
   extra are not explained on these pages; `SCHEMA_FILE` metavar.
+
+**DD-7: the stage 2 re-check (task 0.2), on develop `b552fd2cf`** (2026-12-07). B15 archived; B6
+and B5 delivered. What changed against tasks 2.1 and 2.2 as written:
+- **Where the routes are.** `router.py` is 110 lines and registers no route. `RouteDocs` and
+  `route_options` are in `route_docs.py` (l.65, l.219). The operation builders are
+  `tenant_openapi.py`, `aggregate_openapi.py`, `file_openapi.py`, `prefix_routes.py`,
+  `assignee_routes.py`, `thread_routes.py`; the gate dependencies are built in `aggregate_routes.py`,
+  `tenant_routes.py`, `tenant_dump_routes.py`, `file_routes.py`, `prefix_routes.py`, `sse.py`,
+  `catalogue_routes.py`, `transaction_routes.py`, `workflow_routes.py`, `thread_routes.py`,
+  `assignee_routes.py`. The untagged public routes are three, in `route_assembly.py`:
+  `/context.jsonld`, `/shapes.ttl`, `/workflows.json` (B11 stage 1); each gets `Needs: nothing.`
+  through `description=`. `gate.need` does not exist: 2.1 adds it to `auth.py`.
+- **Two more scopes.** The gate has `tenant_restore()` beside `tenant_creation()` (B15's dump
+  routes). `Need`'s scopes are `nothing`, `token`, `tenant_creation`, `tenant_restore`, `tenant`,
+  `aggregate`; `gate.need` dispatches to no dependency, `caller`, `tenant_creation`,
+  `tenant_restore`, `tenant`, `aggregate`. Sentences of the two new scopes: `Needs: a global role of
+  the service's tenant_creator_roles.` and `… tenant_restorer_roles.`
+- **`extra` carries its own separator**: `sentence()` is `"Needs: " + <scope words> + (extra or "")
+  + "."`, so TC-2.1g's `extra` is `", and each operation's own permission"` and TC-2.1h's is
+  `"; the transition's roles decide"`.
+- **Routes whose gate is the token and whose code checks more** take `token` with an `extra` saying
+  what the code checks: `GET /{tenant_segment}` (lists the tenants the caller may read) and
+  `GET …/rp-lookup` (`ServiceKit.lookup` checks read on the tenant). `PUT …/assignees` is gated by
+  read on the aggregate and `Collaboration.assign` decides who may change the set: its `extra` says
+  so. The builder words each `extra` from the code's docstring and reports it.
+- **Descriptions that already state the need** lose that clause, the rest following unchanged:
+  `READ_THEN_CHECKED_DESCRIPTION` on the transaction and transition operations (replaced by their
+  `extra`; on transitions it was wrong: the edge's roles decide, `workflow_routes.py:115`), the
+  dump's "Needs the `administer` action.", the restore's "Needs a global role of the service's
+  `tenant_restorer_roles`" (", checked before the body is read" becomes the restore's `extra`).
+- **No OpenAPI snapshot** (`tests/unit/api/data/openapi-toy.json` does not exist): only
+  `make refresh-served-golden`. The golden has 162 operations.
+- **Task 2.2**: the three untagged operations keep document order and go after the tagged rows,
+  before the fixed `/openapi.json` row. `http-api.adoc`'s routes table is l.44-85 (prose l.36-43
+  and l.86-99 stay).
+- **Queue.** B8 stage 1, B13 stage 2, B12 stage 1 and listing-queries stage 2 merge ahead and add
+  operations: at the rebase, each new route gets its `Need`, then `make refresh-served-golden` and
+  `make docs-reference`.
+- **Impact** (GitNexus, after `make reindex-graph`): `route_options` CRITICAL, 32 direct callers,
+  all operation builders in `api/entrypoints` that 2.1 rewires (in the plan, P-0064); `Gate` and
+  `RouteDocs` MEDIUM.
+
+**DD-8: the routes table and `llms.txt` get their own modules** (lead, 2026-12-07). DD-6 (L3-3)
+split `reference.py` (536 lines, three concerns) "when a fourth comes"; 2.2 and 2.4 are the fourth
+and fifth. `llms_index()` goes in `docs/tools/llms_index.py`, `routes_table()` in
+`docs/tools/routes_table.py`, each with its own test file; `reference.py` gains one import and one
+`render()` entry each. Besides keeping the modules apart, it lets 2.4 run beside 2.1 in its own
+worktree (it needs 2.3 only) and 2.2 follow without editing the lines 2.4 edited. Order: 2.3, then
+2.4 ∥ 2.1, then 2.2.
+
+**DD-9: the stage 2 review** (L1+L2, L3+L4+L5; M1 in `evidence/agent-read.md`). No reviewer rated
+a finding Critical; the lead raises three, which touch the stage's recorded risk (a document that
+says less than the code, a fact of the old table lost), and fixes them in the one fix pass:
+- **C-1** (L1 W1, L3 W2): the page says a route a class has only in some cases says so in its Does
+  column, but only `Served on` and `With ?` sentences reach it. The file routes lost "on a class
+  with `StoredFile`" altogether; the `declined_routes` and `rp_prefixes` conditions are hidden.
+  Each mount condition becomes a sentence the table shows, and the page names `PUT …/assignees`,
+  which the toy schema has no class for.
+- **C-2** (L1+L2 W2): nothing proves that `render()` writes `http-routes.adoc` and `llms.txt`, so
+  the scenarios "a route added" and "a page added to the nav" are mapped to tests that would pass
+  without it.
+- **C-3** (L1+L2 W3): no test proves that `Gate.need` calls, for each scope, the check its sentence
+  names.
+- With them: `for-agents.adoc` rule 6 ("not with a running store") overstates `howto/test.adoc`,
+  which also tests against containers (L3+L4+L5 S5).
+
+Under the floor (not fixed in this stage):
+- L3+L4+L5 W1: the agent ceiling (an agent acting for the caller needs the action in its ceiling)
+  is in no `Needs:` sentence; it holds for every need alike, and `howto/tenants.adoc` and the
+  access pages state it.
+- L3+L4+L5 W3, S2, S3, S4, S6: two import spellings of `route_doc_constants`; the
+  `Need(X.scope, X.action, extra=…)` shape written three times; `PUBLIC_FILES` keyed by literals
+  beside the file-name constants; single-use texts in the shared constants module;
+  `sys.path.insert` in `reference.py`.
+- L3+L4+L5 S1, L1+L2 4: `Gate.need(NOTHING)` returns `None` (`Depends(None)` would misread) and no
+  route reaches it; the public routes use `NOTHING.sentence()` directly.
+- L1+L2 5: `llms_index` skips a nav line it does not parse and a Read-first page missing from the
+  nav; a continued `:description:` is cut at one line.
+- L1+L2 6: the table does not show `["*"]` or the empty default of the role settings (the
+  descriptions and `howto/tenants.adoc` do).
+- L1+L2 7: no guard pins that only descriptions changed in the golden (checked by hand, twice).
+- L1+L2 8: `generalise` would rewrite a summary word equal to a root's class name.
+- L1+L2 9: no test renders the real nav and asserts `for-agents.adoc` first (`make check-docs`
+  catches a stale `llms.txt`).
+- The three public routes read "Context", "Shapes", "Workflows" in Does (FastAPI-derived
+  summaries); `route_assembly.py` is at 300 lines.
+- M1: no `llms.txt` description names the token verifier's keys; the reverse-references entry
+  names only `Collaboration.referrers`; rule 3 of `for-agents.adoc` does not name the exceptions
+  outside the package.
+
+**DD-10: M1 is fixed and re-run** (owner, 2026-12-07). The checker rated M1 partly met: its agent
+answered question 2 from `howto/reverse-references.adoc`, never opening `reference/http-api.adoc`,
+and found the settings page for question 1 by a guess; M1 also ran before the fix pass. The owner
+chose, of three options (fix and re-run; accept as met; re-run only), to fix and re-run: the
+`:description:` of `reference/settings.adoc` names the token verifier's keys and that of
+`reference/http-api.adoc` says the routes table gives each route's need; `llms.txt` is regenerated,
+and a fresh agent re-runs M1 at the stage head after the rebase (`evidence/agent-read.md`).
+
+**DD-11: the rebase onto develop at the stage 2 merge** (lead, 2026-12-20). The scenario-map
+markers are fixed (requirement, then scenario), and `Scope` and `Need` join the model guard's
+`HAND_WRITTEN` allow list: they are the gate's vocabulary (D-5), not domain data. Undo: declare
+them in LinkML and drop them from the list.
+
+**DD-12: the review of `origin/develop...882bb1be7`**, 0 Critical. W1 (`http-api.adoc` still said
+the table cannot show `PUT …/assignees`) and W2 (`DELETE …?cascade=members` did not say it needs
+delete on each member, as `collection_cascade.py` checks) are accepted and fixed in the one fix
+pass: the paragraph is deleted, `CASCADE_DESCRIPTION` says it, the golden and table are
+regenerated (only descriptions changed). Undo: restore the paragraph and the old sentence.
+Under the floor, not fixed: N3 `need.py:20-21` hard-codes `tenant_creator_roles` and
+`tenant_restorer_roles` in the Scope sentence (no check ties them to the settings); N4
+`llms_index.py:68` `if page in labels` silently drops a Read-first page missing from the nav
+(it should raise, as `description()` does); N5 none (a path note).

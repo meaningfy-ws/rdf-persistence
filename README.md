@@ -103,6 +103,9 @@ uv run rp-generate   # Python classes, SHACL, JSON-LD context and frames, OpenAP
 The full model (with its header and tenant classes), serving it over HTTP and calling it with
 `curl` are in the tutorial [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc).
 
+Coding agents: start from [`llms.txt`](llms.txt) and
+[For coding agents](docs/modules/ROOT/pages/for-agents.adoc).
+
 ## Installation
 
 An application adds `rdf-persistence` to its dependencies from the `develop` branch; see

@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -21,8 +20,15 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CommentRequest,
     ThreadPage,
 )
+from rdf_persistence.api.entrypoints.need import ANNOTATE_IT, READ_IT, Need
 from rdf_persistence.api.entrypoints.responses import model_response
-from rdf_persistence.api.entrypoints.route_doc_constants import AUTHENTICATED, BODY, IN_A_TENANT
+from rdf_persistence.api.entrypoints.route_doc_constants import (
+    AUTHENTICATED,
+    BODY,
+    COMMENT_DESCRIPTION,
+    IN_A_TENANT,
+    THREAD_DESCRIPTION,
+)
 from rdf_persistence.api.entrypoints.route_docs import (
     PAGING,
     RouteDocs,
@@ -45,7 +51,7 @@ THREAD_REFUSAL = (
 )
 
 
-def thread_docs(tag: str) -> RouteDocs:
+def thread_docs(tag: str, need: Need) -> RouteDocs:
     """``GET …/{aggregate_id}/comments``: a page of the comments the caller sees, oldest first."""
     page = success(media(ref(ThreadPage.__name__), JSON))
     return route_options(
@@ -53,19 +59,23 @@ def thread_docs(tag: str) -> RouteDocs:
         tag,
         (HTTPStatus.OK, page),
         (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY),
+        need=need,
         parameters=PAGING,
+        description=THREAD_DESCRIPTION,
     )
 
 
-def comment_docs(tag: str) -> RouteDocs:
+def comment_docs(tag: str, need: Need) -> RouteDocs:
     """``POST …/{aggregate_id}/comments``: post a comment on the aggregate."""
-    posted = success(media(ref(Comment.__name__), JSON), located=True)
+    posted = success(media(ref(Comment.__name__), JSON), located=True, description="The `Comment`")
     return route_options(
         "Comment on an aggregate",
         tag,
         (HTTPStatus.CREATED, posted),
         (*AUTHENTICATED, *IN_A_TENANT, problems.CONFLICT, *BODY),
+        need=need,
         request=body(ref(CommentRequest.__name__)),
+        description=COMMENT_DESCRIPTION,
     )
 
 
@@ -145,8 +155,8 @@ def add_thread_routes(
 ) -> None:
     """``GET`` and ``POST …/{aggregate_id}/comments`` of the class ``api`` serves at ``rp_path``; ``member`` is its member path."""
     threads = ThreadApi(api)
-    may_read = Depends(gate.aggregate(rp_path, Action.READ))
-    may_annotate = Depends(gate.aggregate(rp_path, Action.ANNOTATE))
+    may_read = Depends(gate.need(READ_IT, rp_path))
+    may_annotate = Depends(gate.need(ANNOTATE_IT, rp_path))
 
     async def thread(request: Request, checked: Authorised = may_read) -> Response:
         return await threads.thread(request, checked)
@@ -154,5 +164,7 @@ def add_thread_routes(
     async def comment(request: Request, checked: Authorised = may_annotate) -> Response:
         return await threads.comment(request, checked)
 
-    thread_docs(rp_path).add_to(router, f"{member}/comments", HTTPMethod.GET, thread)
-    comment_docs(rp_path).add_to(router, f"{member}/comments", HTTPMethod.POST, comment)
+    thread_docs(rp_path, READ_IT).add_to(router, f"{member}/comments", HTTPMethod.GET, thread)
+    comment_docs(rp_path, ANNOTATE_IT).add_to(
+        router, f"{member}/comments", HTTPMethod.POST, comment
+    )
