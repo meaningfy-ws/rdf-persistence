@@ -31,14 +31,15 @@ none
 
 ## Next
 
-Acceptance, the close of `search-in-list-screens`: the acceptance report (`evidence/acceptance-report.md`)
-against `proposal.md`, one session; then, when every criterion reads pass (the standing acceptance),
-`evidence/acceptance.md`, the docs stage if owed, the archive and the close-out, one step per session.
-Answer #992 with the link to `#list-screen` and #880 with the release (a release is never part of the
-close: say it is in the next release). Read first: `proposal.md`, the spec delta under `specs/`,
-`evidence/decisions-log.md`, `design.md`.
+The archive of `search-in-list-screens`, spec sync per `spec-stewardship`: merge the spec delta
+(`rp-service-api`) into `openspec/specs/`, archive the change, then the close-out. The acceptance is
+written (`evidence/acceptance.md`, every criterion pass, the owner's standing accept of 2026-12-20);
+no docs stage is owed (stage 1 wrote the docs). Answering #992 (link to `#list-screen`) and #880 (in
+the next release) and closing both needs the owner's yes: raise it as a Needs-you item, send nothing.
+A release is never part of the close.
 
 ## Prompt
 
-On `feat/search-in-list-screens-1`: start on sonnet. Act as the team lead. Close `search-in-list-screens`
-from `openspec/changes/search-in-list-screens/handover.md`.
+Archive the change `search-in-list-screens` of meaningfy-ws/rdf-persistence, per `spec-stewardship`:
+read `openspec/changes/search-in-list-screens/handover.md`; one step per session; work in a new
+worktree under `.worktrees/`.
