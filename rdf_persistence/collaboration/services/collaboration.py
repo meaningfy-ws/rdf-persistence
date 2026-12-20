@@ -139,7 +139,8 @@ class Collaboration:
         self, iri: str, *, class_name: str | None = None, slot: str | None = None
     ) -> ReferrerList:
         """The aggregates of the tenant that refer to ``iri`` and that the caller may read, one item per
-        referrer and slot, sorted by IRI and slot.
+        referrer and slot, sorted by IRI and slot; ``hidden_count`` is the number of other referring
+        aggregates, each counted once and never named.
 
         The ``Raises`` are those of ``ReferrerReads.referrers``.
         """

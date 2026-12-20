@@ -1,7 +1,7 @@
 = Configure the IRI policy
 :description: Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-20
 :page-aliases: user-manual/iri-policy.adoc
 
 _How do I make my own IRIs?_
@@ -119,7 +119,10 @@ stream and `Last-Event-ID` use that IRI. `{id}` is always the activity's UUID: `
 apply. `{tenant}` is already a full IRI, so write `{tenant}/activity/{id}` and not
 `{base}{tenant}/activity/{id}`; `{base}{tenant_id}/activity/{id}` is allowed too. A command made with
 `command()` carries a provisional `urn:uuid:` id; the commit places its UUID under the template
-(xref:howto/event-driven.adoc[Build event-driven features]).
+(xref:howto/event-driven.adoc[Build event-driven features]). The `urn:uuid:` prefix is the one
+constant `URN_UUID` in `iris/domain/layout.py`, and every activity id is minted by
+`new_activity_id` in `provenance/services/activity_ids.py`; the template is applied by
+`Iris` (`iris/services/iris.py`, over `iri_templates.py`).
 
 A template other than the default is refused, naming `activity_template`, when:
 

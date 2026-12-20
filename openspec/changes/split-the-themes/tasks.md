@@ -424,13 +424,13 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 6. After the last stage
 
-- [ ] 6.1 Docs ([D-10](design.md#d-10)'s moved names; lead or a writer, after every stage merged): `architecture/index.adoc`,
+- [x] 6.1 Docs ([D-10](design.md#d-10)'s moved names; lead or a writer, after every stage merged): `architecture/index.adoc`,
   `data-flows.adoc`, `generation.adoc`, `howto/iri-policy.adoc`, `howto/prefix-registry.adoc`,
   `howto/store-and-read.adoc` name the module that now holds each symbol they cite; `:page-checked:`
   moved. Accept: `make check-docs` (checker); for each moved name of the CHANGELOG lists,
   `grep -rn "<old module path>.<name>\|<old file>.*<name>" docs/modules/` returns nothing (the
   checker runs it from the lists and reports each hit).
-- [ ] 6.2 ([D-12](design.md#d-12), guard and contracts) `test_module_size.py`'s `CEILINGS` holds no module of this change (the ADDED scenario
+- [x] 6.2 (code part done; the issues and the consumer's owner stay open) ([D-12](design.md#d-12), guard and contracts) `test_module_size.py`'s `CEILINGS` holds no module of this change (the ADDED scenario
   "the size guard after the split"). Close issues #819 to #822 through the owner; tell the first
   consumer's owner the moved paths and the `Tenancy` break (D-12 of the repository; nothing sent
   without consent).
