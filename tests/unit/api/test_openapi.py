@@ -134,7 +134,7 @@ ROUTES = [
     (f"{TENANT}/rp-assignable", "get", THREAD),  # the assignable principals: JSON only, a bad query
     # a thread by its target's IRI: the member thread's answers, and a bad or absent `target`
     (f"{TENANT}/rp-comments", "get", THREAD),
-    (f"{TENANT}/rp-comments", "post", COMMENT_POSTED),
+    (f"{TENANT}/rp-comments", "post", COMMENT_POSTED | {400}),
     # the toy's second file class (file-routes-per-class D-14), with the file routes of the scans below
     *aggregate_routes("catalogue-files", written=False),
     (f"{TENANT}/catalogue-files", "post", {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}),
