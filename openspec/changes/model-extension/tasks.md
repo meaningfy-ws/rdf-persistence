@@ -275,7 +275,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.3-5 | an item's `started_at_time` key through the generated context | expands to `prov:startedAtTime` |
   | TC-2.3-6 | `b1` relabelled by a `ShelveBooks` command with a `shelf_note` (TC-2.2-2); `GET …/b1/history` | that item carries `shelf_note` (dumped by its own class, D-6) |
 
-- [ ] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files (there is no `user-manual/` folder, D-15):
+- [x] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files (there is no `user-manual/` folder, D-15):
   `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc` (a section on the history, the
   route and `Collaboration.history`), `reference/http-api.adoc` (the route and `HistoryPage`), each
   with its `:page-checked:` moved; `CHANGELOG.md`; no page added, so `questions.adoc` unchanged.

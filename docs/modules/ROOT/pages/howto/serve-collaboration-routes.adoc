@@ -168,6 +168,40 @@ a client may follow it. Both routes are mounted when the member routes are, and 
 A consumer route of your own on `…/{t}/rp-comments` stops the start-up with a `ValueError` that
 tells you to decline the family: `declined_routes={"comments"}` (xref:howto/serve-collaboration-routes.adoc#decline[Decline a family]).
 
+[#history]
+== History
+
+`GET {member}/history` is mounted on every served class, whatever the schema imports, and
+`declined_routes` cannot decline it. It needs `read` on the aggregate and answers `200` with a
+`HistoryPage`, JSON only:
+
+[source,json]
+----
+{"items": [ ... ], "limit": 50, "offset": 0}
+----
+
+* `items` are the PROV-O activities that generated or invalidated a version of the aggregate,
+  oldest first, ties by IRI. Each is dumped by its own class, so a slot a subclass of `Activity`
+  adds (a `shelf_note`, say) is in the item. An activity that touched other aggregates in the same
+  commit shows only the part that is about this one.
+* `next_offset` is present when the page was filled, and the `offset` for the next page; it is
+  absent on the last page. A filled page that happens to end the history gives one more, empty page.
+* The query takes `limit` (1 to 200, 50 by default) and `offset` (from 0), nothing else.
+
+The route is `Collaboration.history(iri, *, limit=50, offset=0)`, which returns the `History` the
+page is made from; it decides `read` itself, so a library caller gets the same refusals. It reads
+the activities through `Session.history(iri, *, limit, offset)`, which returns the activity graphs
+of the page and how many it selected. An activity whose stored triples the schema's class refuses is
+skipped and logged at `WARNING`; the rest of the page is answered.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`400` |The query holds anything other than `limit` and `offset`, or a value out of range.
+|`403` |The caller may see the aggregate but not read it.
+|`404` |The caller sees nothing of the aggregate, or nothing is stored at the IRI.
+|===
+
 == Assignees
 
 The assignee routes are mounted on a class whose workflow is assignable

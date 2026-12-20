@@ -52,6 +52,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **`GET {member}/history`: the activities that changed an aggregate** (`model-extension` stage 2,
+  D-6). `Session.history` and `Collaboration.history` read them oldest first, paged; the route
+  answers a `HistoryPage` on every served root, under `read`, and `declined_routes` cannot decline
+  it. An activity its class refuses is skipped and logged at `WARNING`. Guide:
+  `howto/serve-collaboration-routes.adoc#history`.
 - **A thread page names its authors and roles** (`collaboration-for-clients`, stage 2;
   how-to `howto/serve-collaboration-routes.adoc`). `ThreadPage` gains `authors` (a `PersonName` for
   each distinct creator on the page that the identity port names, one port call per page, empty

@@ -71,6 +71,7 @@ xref:howto/serve-collaboration-routes.adoc#files[Files] and xref:howto/files.ado
 * The referrers, and `?with=label`: xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP].
 * The transitions: xref:howto/workflow.adoc#make-a-transition[Make a transition] and xref:howto/workflow.adoc#read-the-history[Read the history].
 * The comments, the assignees and assignments, the file routes and the tenant dump and restore: xref:howto/serve-collaboration-routes.adoc[Serve the collaboration routes] (xref:howto/serve-collaboration-routes.adoc#comments[comments], xref:howto/serve-collaboration-routes.adoc#assignees[assignees], xref:howto/serve-collaboration-routes.adoc#files[files], xref:howto/serve-collaboration-routes.adoc#tenant-dump[dump and restore]).
+* The history of an aggregate (`GET {member}/history`, a `HistoryPage` of `items`, `limit`, `offset` and `next_offset`): xref:howto/serve-collaboration-routes.adoc#history[History].
 * `rp-transactions`: xref:howto/serve.adoc#transactions[Write several aggregates at once].
 * `rp-prefixes`: xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes].
 * `rp-lookup`: xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]; `rp-search`: xref:howto/summaries-lookup-and-streams.adoc#search[Search by words in text].
