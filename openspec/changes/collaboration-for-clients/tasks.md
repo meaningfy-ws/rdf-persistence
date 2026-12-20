@@ -150,7 +150,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   answer byte-identical bodies; `annotate` refused before the body is read (a body over
   `max_body_bytes` still 403); declined `comments` has no route; a consumer route on `rp-comments`
   stops start-up with the hint (E21). Accept: the MCP tests that use `served_class_of` unchanged.
-- [ ] 2.4 Close stage 2 (lead and a writer). The how-to (§ Comments: "Read the names and the
+- [x] 2.4 Close stage 2 (lead and a writer). The how-to (§ Comments: "Read the names and the
   roles", "Comment by the target's IRI"), `reference/http-api.adoc`, their `:page-checked:`;
   extend `tests/client/run/discussion.test.ts`; the goldens; CHANGELOG *Unreleased*; scenario-map
   rows; the stage's end gates. Open an issue for the React layer's discussion panel to show

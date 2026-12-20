@@ -327,3 +327,13 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   `add_member_thread_routes` to keep `build_router` under the Xenon rank; `add_thread_routes` takes
   a `ThreadApi`, built once per class before the aggregate loop; `_FAMILY_SEGMENTS` is in
   `route_checks.py`, not `route_assembly.py`.
+- **DD-16 The stage 2 review and check (lead, 2026-12-20).** One review run (correctness and
+  design), no Critical. Under the floor (no fix): E17's byte-identical 404 rests on `problem_for`
+  dropping the 404 detail; a read-prohibited aggregate answers 403 where an unknown IRI answers
+  404 (library behaviour, as the member route); a double head read, an inconsistent kit/gate
+  parameter and a call to the private `_require_stored`. The checker passed 2.1 to 2.3 and asked
+  for the 2.4 items: the tick (done), the React-layer follow-up (comment on #1008, which already
+  asks for the panel and depends on this stage; it records that `creator` is served on each
+  comment) and the end gates (PR body). A late find of the full gate: `AssignablePrincipal` was
+  `is_a PersonName`, so `ThreadPage.authors` became a union with a `type` key; it now declares
+  its three slots itself, `authors` is a plain `PersonName` list, and the goldens were refreshed.
