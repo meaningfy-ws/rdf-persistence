@@ -188,7 +188,9 @@ async def test_a_search_across_every_class_keeps_its_first_median(
 
 
 # search-in-list-screens RISK-1: a text match over two slots costs at most twice a contains on one.
-# The bound is assumed. Measured (lead, `make test-perf`): median/p95 of `q` and of `~` not yet run.
+# The bound is assumed. Measured (lead, 2026-12-20, shared dev machine under load, 20 runs after 3
+# warm-ups, a page of 100): `q` over label and description 643.9 ms median, 886.5 ms p95;
+# `label~` 614.4 ms median, 930.2 ms p95; ratio 1.05.
 TEXT_MATCH_MAX_RATIO = 2.0
 
 
