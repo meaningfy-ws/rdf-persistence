@@ -59,7 +59,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Page,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, http_list_request
-from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
+from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 
 # What REST's query string carries and ``list_aggregates`` takes from its own arguments or refuses (D-5).
 _NOT_IN_QUERY = frozenset({FIELDS, CURSOR, LIMIT, OFFSET})

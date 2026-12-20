@@ -12,14 +12,13 @@ from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
 )
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
-from rdf_persistence.schema.services.schema_structure import (
-    aggregate_roots,
-    annotation_text,
-    family_listable_slots,
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_families import family_listable_slots
+from rdf_persistence.schema.services.schema_roots import aggregate_roots, root_classes
+from rdf_persistence.schema.services.schema_slots import (
     is_toolkit_schema,
     own_classes,
     own_schemas,
-    root_classes,
 )
 from rdf_persistence_generation.checks.boundary.kinds import technical_classes
 from rdf_persistence_generation.checks.default_instance import default_instance_problems

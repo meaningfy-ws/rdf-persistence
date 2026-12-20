@@ -10,10 +10,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authori
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite
-from rdf_persistence.schema.services.schema_structure import (
-    is_service_written,
-    stored_file_class,
-)
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 if TYPE_CHECKING:  # the kit builds this part, so it cannot be imported here at run time
     from rdf_persistence.api.entrypoints.kit import ServiceKit

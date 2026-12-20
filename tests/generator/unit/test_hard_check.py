@@ -8,7 +8,7 @@ import pytest
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.application import ROWS

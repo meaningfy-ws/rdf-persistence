@@ -39,7 +39,7 @@ from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import PROBLEM_JSON
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
-from rdf_persistence.schema.services.schema_structure import family_kinds, write_form
+from rdf_persistence.schema.services.schema_families import family_kinds, write_form
 from rdf_persistence.schema.services.served_structure import DESCRIPTION, refusing_classes
 
 

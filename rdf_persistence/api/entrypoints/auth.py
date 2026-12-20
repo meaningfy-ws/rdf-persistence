@@ -13,7 +13,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import load_caller_access
+from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.core.domain.exceptions import InvalidToken
 

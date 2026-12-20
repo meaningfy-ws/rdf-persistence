@@ -2,7 +2,7 @@ from pathlib import Path
 
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_slots import (
     is_toolkit_schema,
     own_classes,
     own_schemas,

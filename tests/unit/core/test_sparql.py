@@ -15,27 +15,28 @@ from rdflib.plugins.sparql import prepareQuery, prepareUpdate
 from rdf_persistence.core.domain.base import RpModel
 from rdf_persistence.core.domain.exceptions import SparqlError
 from rdf_persistence.core.domain.sparql import (
-    MAX_TRIPLE_PATTERNS,
     SparqlTerm,
-    absent_patterns,
-    checked_group,
-    contains_patterns,
     count,
     fill,
     fill_terms,
     fragment,
     fragment_terms,
-    hop_patterns,
     is_absolute_iri,
     join,
-    match_patterns,
-    no_value_patterns,
-    optional_value_patterns,
-    order_by,
     term,
     term_list,
     triples_block,
     union,
+)
+from rdf_persistence.core.domain.sparql_check import MAX_TRIPLE_PATTERNS, checked_group
+from rdf_persistence.core.domain.sparql_patterns import (
+    absent_patterns,
+    contains_patterns,
+    hop_patterns,
+    match_patterns,
+    no_value_patterns,
+    optional_value_patterns,
+    order_by,
     value_patterns,
     value_variables,
 )

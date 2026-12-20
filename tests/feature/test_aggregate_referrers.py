@@ -19,7 +19,7 @@ from rdflib import RDF, URIRef
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec
-from rdf_persistence.iris.services.iris import draw_id
+from rdf_persistence.iris.services.iri_policy import draw_id
 from rdf_persistence.schema.services import vocabulary as v
 from tests.fixtures.library.domain.generated.books import StudyShelf
 from tests.scene import Scene, everyone_has_a_role

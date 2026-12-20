@@ -2,7 +2,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
-from rdf_persistence.schema.services.schema_structure import annotation
+from rdf_persistence.schema.services.schema_annotations import annotation
 
 VALUE = ModuleKind.VALUE.value
 NEVER_STORED = (ModuleKind.TECHNICAL.value, VALUE)  # the kinds whose classes no root owns

@@ -9,10 +9,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.persistence.services.list_request import list_request, sort_keys
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.schema.services.schema_structure import (
-    family_listable_slots,
-    listable_slots,
-)
+from rdf_persistence.schema.services.schema_families import family_listable_slots, listable_slots
 
 pytestmark = pytest.mark.spec(
     "rp-service-api", "A route serves its class's subclasses as themselves"

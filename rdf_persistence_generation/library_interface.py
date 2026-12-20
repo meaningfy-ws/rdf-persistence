@@ -21,6 +21,10 @@ LIBRARY = "rdf_persistence"
 READING: tuple[str, ...] = (
     "rdf_persistence.schema.services.schema",
     "rdf_persistence.schema.services.schema_structure",
+    "rdf_persistence.schema.services.schema_annotations",
+    "rdf_persistence.schema.services.schema_families",
+    "rdf_persistence.schema.services.schema_roots",
+    "rdf_persistence.schema.services.schema_slots",
     "rdf_persistence.schema.services.vocabulary",
     "rdf_persistence.core.services.artifacts",
     "rdf_persistence.core.domain.sparql",

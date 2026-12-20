@@ -21,9 +21,7 @@ from rdf_persistence.schema.services.schema import (
     PACKAGE_DIR,
     load_schema,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-)
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence_generation.checks.form_hints import form_hint_problems
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,

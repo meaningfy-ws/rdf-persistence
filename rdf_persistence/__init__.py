@@ -143,13 +143,11 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
     from rdf_persistence.access.adapters.ports import PrincipalIris
     from rdf_persistence.access.adapters.zitadel import ZitadelIdentity, zitadel_roles_claim
-    from rdf_persistence.access.services.access import (
-        AccessRules,
-        load_caller_access,
-        load_role_definitions,
-    )
+    from rdf_persistence.access.services.access import AccessRules
+    from rdf_persistence.access.services.caller_access import load_caller_access
     from rdf_persistence.access.services.identity import Identity, NoIdentity
     from rdf_persistence.access.services.policy import AccessPolicy
+    from rdf_persistence.access.services.policy_file import load_role_definitions
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
     from rdf_persistence.api.entrypoints.file_commit import AfterCommit
@@ -215,7 +213,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         IriPolicy,
         ServiceSettings,
     )
-    from rdf_persistence.iris.services.iris import DEFAULT_IRIS, IdSource, Iris
+    from rdf_persistence.iris.services.iri_policy import IdSource
+    from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
     from rdf_persistence.messaging.services.messagebus import MessageBus, Work, bootstrap, command
     from rdf_persistence.persistence.adapters.fuseki import FusekiStore
     from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -231,8 +230,9 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.persistence.services.session_scope import SessionInvariants
     from rdf_persistence.persistence.services.store import Store
     from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
-    from rdf_persistence.schema.services.schema import load_schema, service_view
+    from rdf_persistence.schema.services.schema import load_schema
     from rdf_persistence.schema.services.served_structure import aggregate_keys, iri_types
+    from rdf_persistence.schema.services.service_views import service_view
     from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
         TenantDump,
         TenantSummary,
@@ -260,10 +260,12 @@ _TENANCY = "rdf_persistence.tenancy.services"
 _TENANCY_MODELS = f"{_TENANCY}.generated.rp_tenancy_services"
 _IRIS_MODELS = "rdf_persistence.iris.services.generated.rp_iris_services"
 _IRIS = "rdf_persistence.iris.services.iris"
+_IRI_POLICY = "rdf_persistence.iris.services.iri_policy"
 _FILES = "rdf_persistence.files.services.files"
 _S3 = "rdf_persistence.files.adapters.s3"
 _SCHEMA = "rdf_persistence.schema.services.schema"
 _SERVED_STRUCTURE = "rdf_persistence.schema.services.served_structure"
+_SERVICE_VIEWS = "rdf_persistence.schema.services.service_views"
 _API_MODELS = f"{_API_ENTRYPOINTS}.generated.rp_api_entrypoints"
 _API_SETTINGS_MODELS = f"{_API_ENTRYPOINTS}.generated.settings.rp_api_settings"
 _PERSISTENCE = "rdf_persistence.persistence.services"
@@ -318,14 +320,15 @@ _LAZY_MODULES = {
     "limited_body": f"{_API_ENTRYPOINTS}.router",
     **dict.fromkeys(("expected_version", "matched_version"), f"{_API_ENTRYPOINTS}.negotiation"),
     **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
-    **dict.fromkeys(("DEFAULT_IRIS", "IdSource", "Iris"), _IRIS),
+    **dict.fromkeys(("DEFAULT_IRIS", "Iris"), _IRIS),
+    "IdSource": _IRI_POLICY,
     "EventBus": f"{_EVENTS}.events",
     "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
     "AccessPolicy": f"{_ACCESS}.policy",
-    "load_caller_access": f"{_ACCESS}.access",
-    "load_role_definitions": f"{_ACCESS}.access",
+    "load_caller_access": f"{_ACCESS}.caller_access",
+    "load_role_definitions": f"{_ACCESS}.policy_file",
     "TokenVerifier": f"{_ACCESS}.tokens",
     "FileStore": _FILES,
     "Mapper": f"{_PERSISTENCE}.mapper",
@@ -334,7 +337,7 @@ _LAZY_MODULES = {
     "new_part": f"{_PERSISTENCE}.mapper",
     "Listings": f"{_PERSISTENCE}.listing",
     "load_schema": _SCHEMA,
-    "service_view": _SCHEMA,
+    "service_view": _SERVICE_VIEWS,
     **dict.fromkeys(("aggregate_keys", "iri_types"), _SERVED_STRUCTURE),
     "Session": f"{_PERSISTENCE}.session",
     "open_session": f"{_PERSISTENCE}.session",

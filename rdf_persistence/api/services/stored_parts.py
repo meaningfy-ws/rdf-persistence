@@ -15,7 +15,7 @@ from rdflib import RDF, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.persistence.services.part_class import PartClasses
-from rdf_persistence.schema.services.schema_structure import holds_owned_part
+from rdf_persistence.schema.services.schema_slots import holds_owned_part
 
 
 class StoredParts:

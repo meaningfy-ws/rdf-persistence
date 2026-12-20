@@ -3,7 +3,8 @@
 import pytest
 
 from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from tests.toy import ROLES
 
 pytestmark = pytest.mark.spec("rp-access", "Deleting a tenant is an administrative act")

@@ -13,7 +13,7 @@ from rdf_persistence.core.domain.exceptions import UnsupportedMediaType
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.vocabulary import media_types
 
 OCTET_STREAM = "application/octet-stream"

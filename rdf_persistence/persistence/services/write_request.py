@@ -23,6 +23,7 @@ from rdf_persistence.persistence.services.stored_triples import (
     commit_marker_triples,
     registry_triples,
 )
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.generated.templates.rp_schema_templates import OwnerTerms
 
@@ -212,7 +213,7 @@ def replace_parts(
         graph,
         registry,
         marker,
-        v.owner_terms(root),
+        template_terms.owner_terms(root),
         p_version=term(v.VERSION),
         old=term(Literal(old_version)),
         kept=term_list(kept),
@@ -232,11 +233,11 @@ def remove_parts(
 ) -> tuple[SparqlTerm, str]:
     """The guard (``graph`` is at ``old_version``) and the marked operations that delete a graph and
     every registry entry the root owns, and the ``dependent_records`` that point at the root (none, none)."""
-    operations = _fill_marked(REMOVE, graph, registry, marker, v.owner_terms(root))
+    operations = _fill_marked(REMOVE, graph, registry, marker, template_terms.owner_terms(root))
     if dependent_records:
         operations += ";\n" + fill_terms(
             _DROP_DEPENDENT_RECORDS,
-            v.registry_terms(registry),
+            template_terms.registry_terms(registry),
             marker=term(marker),
             commit_marker=term(v.COMMIT_MARKER),
             root=term(root),

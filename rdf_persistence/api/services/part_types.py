@@ -10,7 +10,7 @@ from typing import Any
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
-from rdf_persistence.schema.services.schema_structure import concrete_members
+from rdf_persistence.schema.services.schema_families import concrete_members
 from rdf_persistence.schema.services.specificity import most_specific
 
 

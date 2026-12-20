@@ -26,7 +26,7 @@ from rdf_persistence.persistence.services.store import (
     TracedStore,
     system_name_of,
 )
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_families import (
     client_written_roots,
     derived_slots,
     family,

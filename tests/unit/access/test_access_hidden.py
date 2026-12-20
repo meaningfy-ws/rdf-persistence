@@ -3,7 +3,8 @@
 import pytest
 
 from rdf_persistence import Action
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from tests.toy import ADA, BOB, ROLES, ban, book_iri, caller, graph_of, held, role
 
 pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")

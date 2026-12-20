@@ -8,7 +8,8 @@ from linkml_runtime.linkml_model.annotations import Annotation
 from pydantic import ValidationError
 
 from rdf_persistence import Action, Contains
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.find_filters import filters

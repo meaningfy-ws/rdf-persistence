@@ -53,7 +53,7 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 
 
 class PrefixOpenApi:

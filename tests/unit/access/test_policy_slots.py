@@ -10,7 +10,7 @@ from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import json_name
+from rdf_persistence.schema.services.schema_annotations import json_name
 from tests.toy import BIBO, TOY_SCHEMA, book_iri, caller, direct, graph_of, held, role
 
 pytestmark = pytest.mark.spec("rp-access", "Protected slots are hidden from callers without access")

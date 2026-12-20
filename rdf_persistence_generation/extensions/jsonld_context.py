@@ -23,16 +23,16 @@ from rdf_persistence.core.services.artifacts import (
     TYPE_KEY,
 )
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import (
     ACTIVITY,
     FIELD_NAME_SLOT,
     annotation_text,
-    concrete_members,
     is_internal,
-    is_lang_range,
     is_owned,
-    root_classes,
 )
+from rdf_persistence.schema.services.schema_families import concrete_members
+from rdf_persistence.schema.services.schema_roots import root_classes
+from rdf_persistence.schema.services.schema_slots import is_lang_range
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.generated.rp_generation import (
     Frame,

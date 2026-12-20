@@ -58,7 +58,7 @@ from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEn
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, draw_id
+from rdf_persistence.iris.services.iri_policy import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import PlannedWrite

@@ -27,7 +27,7 @@ from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN, problems_of, read_mapping, shown
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import workflow_name_of
+from rdf_persistence.schema.services.schema_annotations import workflow_name_of
 
 Object = URIRef | Literal | BNode  # what a triple's object can be
 CHANGED_BY_TRANSITION = "the state is changed only by a transition"

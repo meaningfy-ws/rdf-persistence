@@ -19,12 +19,10 @@ from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import (
-    LABEL,
-    holds_owned_part,
-    iri_type_of,
-    json_name,
-)
+from rdf_persistence.schema.services.schema_annotations import json_name
+from rdf_persistence.schema.services.schema_roots import iri_type_of
+from rdf_persistence.schema.services.schema_slots import holds_owned_part
+from rdf_persistence.schema.services.schema_structure import LABEL
 from rdf_persistence.schema.services.served_structure import (
     internal_predicates,
     refuse_internal,

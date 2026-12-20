@@ -27,7 +27,9 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_structure import annotation_text, family, served_roots
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_families import family
+from rdf_persistence.schema.services.schema_roots import served_roots
 
 _STRICT: Final = "none"
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import derived_slots, write_form
+from rdf_persistence.schema.services.schema_families import derived_slots, write_form
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "A class names the slots its writes derive", confidence="medium"

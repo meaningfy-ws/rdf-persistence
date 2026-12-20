@@ -11,7 +11,8 @@ from rdflib import Dataset, URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidIri
 from rdf_persistence.core.services.yaml_files import shown
-from rdf_persistence.iris.services.iris import Iris, effective_policy, policy_differences
+from rdf_persistence.iris.services.iri_policy import effective_policy, policy_differences
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import SchemaChain, versions
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump

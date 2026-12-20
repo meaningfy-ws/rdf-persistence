@@ -40,13 +40,12 @@ from rdf_persistence.persistence.services.jsonld import (
     RemoteContextRefused,
     triples_of,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    holds_lang_string,
-    holds_owned_part,
+from rdf_persistence.schema.services.schema_annotations import (
     is_client_written,
     is_internal,
     json_name,
 )
+from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_owned_part
 
 
 class PlainBodies:

@@ -11,7 +11,7 @@ from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.exceptions import InvalidBody, RuleRefusal
-from rdf_persistence.schema.services.schema_structure import is_stored_file
+from rdf_persistence.schema.services.schema_roots import is_stored_file
 
 FileValidator = Callable[[str | None, str, bytes], Awaitable[None] | None]
 """A rule on a file: called with (file name, stored media type, bytes); it only refuses, by raising."""

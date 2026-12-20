@@ -40,7 +40,8 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec, IriPolicy
-from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris, draw_id
+from rdf_persistence.iris.services.iri_policy import draw_id
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
 from rdf_persistence.testkit.tokens import ISSUER, SigningKey, shared_key

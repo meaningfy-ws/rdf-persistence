@@ -56,7 +56,8 @@ from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, Iris
+from rdf_persistence.iris.services.iri_policy import IdSource
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of, current_version
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import (
@@ -67,14 +68,14 @@ from rdf_persistence.persistence.services.mapper import (
 from rdf_persistence.persistence.services.session_scope import OnCommit
 from rdf_persistence.persistence.services.store import Store, ToolkitStore
 from rdf_persistence.provenance.domain.generated import rp_provenance
-from rdf_persistence.schema.services.schema import service_view
-from rdf_persistence.schema.services.schema_structure import write_set
+from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
     iri_types,
     root_paths,
     tenant_access_class,
     whole_class_iris,
 )
+from rdf_persistence.schema.services.service_views import service_view
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.tenancy import (
     GrantValidator,

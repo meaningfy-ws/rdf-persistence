@@ -4,11 +4,9 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind
-from rdf_persistence.schema.services.schema_structure import (
-    aggregate_roots,
-    declared_slots,
-    is_tenant_root,
-)
+from rdf_persistence.schema.services.schema_annotations import is_tenant_root
+from rdf_persistence.schema.services.schema_roots import aggregate_roots
+from rdf_persistence.schema.services.schema_slots import declared_slots
 from rdf_persistence_generation.checks.boundary.kinds import (
     NEVER_STORED,
     VALUE,

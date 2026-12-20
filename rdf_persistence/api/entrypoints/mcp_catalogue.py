@@ -33,7 +33,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi_components import component_roots
 from rdf_persistence.api.services.components import component_schemas, served_folders
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 type Call = Callable[[ServiceKit, VerifiedCaller, BaseModel], Awaitable[BaseModel]]
 

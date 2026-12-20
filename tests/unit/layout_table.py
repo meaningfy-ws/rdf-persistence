@@ -82,21 +82,38 @@ LAYOUT: tuple[Move, ...] = (
         "lang_string",
         "media",
         "sparql",
+        "sparql_check",  # split-the-themes D-4
         "sparql_parsing",
+        "sparql_patterns",
         "generated",
     ),
     *_rows("core", "services", "artifacts", "yaml_files"),
     *_rows("core", "adapters", "_http", "telemetry"),
     *_rows("iris", "domain", "layout"),
-    *_rows("iris", "services", "iris"),
+    *_rows(
+        "iris",
+        "services",
+        "iris",
+        "iri_checks",  # split-the-themes D-4
+        "iri_minter",
+        "iri_policy",
+        "iri_reader",
+        "iri_templates",
+    ),
     *_rows(
         "schema",
         "services",
         "schema",
+        "schema_annotations",  # split-the-themes D-4
+        "schema_families",
+        "schema_roots",
+        "schema_slots",
         "schema_structure",
         "served_structure",
+        "service_views",
         "shacl",
         "specificity",
+        "template_terms",
         "vocabulary",
     ),
     *_rows("files", "domain", "blob_keys"),
@@ -177,6 +194,8 @@ LAYOUT: tuple[Move, ...] = (
         "access",
         "identity",
         "tokens",
+        "caller_access",  # split-the-themes D-4
+        "role_permissions",
         created=(
             "policy_file",
             "policy",

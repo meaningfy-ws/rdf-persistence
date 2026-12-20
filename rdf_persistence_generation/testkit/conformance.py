@@ -29,14 +29,10 @@ from rdflib import Graph
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.persistence.services.mapper import generated_models_of
-from rdf_persistence.schema.services.schema_structure import (
-    generation_view,
-    holds_owned_part,
-    is_internal,
-    is_scoped,
-    json_name,
-    own_schemas,
-)
+from rdf_persistence.schema.services.schema_annotations import is_internal, json_name
+from rdf_persistence.schema.services.schema_roots import is_scoped
+from rdf_persistence.schema.services.schema_slots import holds_owned_part, own_schemas
+from rdf_persistence.schema.services.schema_structure import generation_view
 from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.config import python_folder, read_targets, toolkit_roots
 from rdf_persistence_generation.exceptions import ConfigError

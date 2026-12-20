@@ -26,16 +26,18 @@ from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows imp
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    AGGREGATE_ROOT,
-    database_of,
-    family,
-    holds_iri,
-    holds_lang_string,
-    holds_owned_part,
+from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
+from rdf_persistence.schema.services.schema_annotations import (
     is_internal,
     is_tenant_root,
     json_name,
+)
+from rdf_persistence.schema.services.schema_families import family
+from rdf_persistence.schema.services.schema_roots import database_of
+from rdf_persistence.schema.services.schema_slots import (
+    holds_iri,
+    holds_lang_string,
+    holds_owned_part,
 )
 from rdf_persistence.schema.services.served_structure import internal_predicates
 from rdf_persistence.schema.services.shacl import load_warm_shapes

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import label_slots
+from rdf_persistence.schema.services.schema_slots import label_slots
 from rdf_persistence.schema.services.served_structure import (
     lookup_slots,
     search_slots,

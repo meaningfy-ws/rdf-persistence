@@ -5104,6 +5104,8 @@ tests/unit/files/test_s3_file_store.py::test_the_timeouts_default_to_five_second
 tests/unit/iris/test_account_of.py::test_a_percent_quoted_sub_is_unquoted,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_account_of.py::test_account_of_is_the_inverse_of_principal,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_account_of.py::test_an_iri_the_principal_template_does_not_match_gives_none,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_core_faces.py::test_the_class_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/iris/test_core_faces.py::test_the_module_functions_are_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_deployment_in_a_template_is_written_in,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_part_set_in_one_policy_and_unset_in_the_other_is_one_difference,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_policy_recorded_before_the_activity_template_is_the_default,scenario,rp-iri-policy,Activities follow the activity template,a policy recorded before the activity template,high,marker; part
@@ -5646,7 +5648,7 @@ tests/unit/package/test_public_api.py::test_all_lists_no_name_twice,requirement,
 tests/unit/package/test_public_api.py::test_every_exported_name_imports_from_the_top_level,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_generated_public_class_and_enum_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_name_in_the_architecture_index_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
-tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_services_iris,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_their_iris_module,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_surface.py::test_a_class_moved_by_a_class_row_is_found_at_its_new_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_class_row_that_is_on_fails_while_the_class_is_still_in_its_group_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_name_missing_from_the_snapshot_or_from_all_is_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,medium,marker

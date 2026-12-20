@@ -30,16 +30,15 @@ from rdf_persistence.persistence.services.listing_conditions import (
     make_condition,
 )
 from rdf_persistence.persistence.services.typed_values import refuse_lang_string, typed_value
-from rdf_persistence.schema.services.schema_structure import (
-    AGGREGATE_ROOT,
-    database_of,
+from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
+from rdf_persistence.schema.services.schema_annotations import is_tenant_root
+from rdf_persistence.schema.services.schema_families import (
     family,
     family_listable_slots,
-    holds_text,
-    is_tenant_root,
     listable_slots,
-    served_roots,
 )
+from rdf_persistence.schema.services.schema_roots import database_of, served_roots
+from rdf_persistence.schema.services.schema_slots import holds_text
 from rdf_persistence.schema.services.served_structure import holds_iri_value
 
 # the condition renderers live in ``listing_conditions``; they stay importable from here

@@ -50,7 +50,7 @@ from rdf_persistence.api.entrypoints.route_docs import (
 from rdf_persistence.api.entrypoints.router import _read, read_model
 from rdf_persistence.api.services.paging import page_request
 from rdf_persistence.core.domain.media import ACCEPT, JSON
-from rdf_persistence.schema.services.schema_structure import family_kinds
+from rdf_persistence.schema.services.schema_families import family_kinds
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi

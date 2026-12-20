@@ -40,9 +40,7 @@ from rdf_persistence.persistence.services.jsonld import (
     LOADER,
     dataset_of,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-)
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 
 
 class Renderer:
