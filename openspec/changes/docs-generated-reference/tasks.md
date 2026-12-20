@@ -290,6 +290,10 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   `rdf_persistence.testkit` as allowed; the reading order does not flag that the IRI policy is
   chosen early. Why: each is a sentence on a page that points elsewhere; D-8 keeps substance on
   the linked pages.
+- [ ] N3 (`design.md` DD-12): `need.py:20-21` hard-codes `tenant_creator_roles` and
+  `tenant_restorer_roles` in the Scope sentence. Why: no check ties them to the settings names.
+- [ ] N4 (`design.md` DD-12): `llms_index.py:68` `if page in labels` silently drops a Read-first
+  page missing from the nav. Why: it should raise, like `description()`.
 
 ## Roadmap
 

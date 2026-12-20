@@ -365,3 +365,18 @@ chose, of three options (fix and re-run; accept as met; re-run only), to fix and
 `:description:` of `reference/settings.adoc` names the token verifier's keys and that of
 `reference/http-api.adoc` says the routes table gives each route's need; `llms.txt` is regenerated,
 and a fresh agent re-runs M1 at the stage head after the rebase (`evidence/agent-read.md`).
+
+**DD-11: the rebase onto develop at the stage 2 merge** (lead, 2026-12-20). The scenario-map
+markers are fixed (requirement, then scenario), and `Scope` and `Need` join the model guard's
+`HAND_WRITTEN` allow list: they are the gate's vocabulary (D-5), not domain data. Undo: declare
+them in LinkML and drop them from the list.
+
+**DD-12: the review of `origin/develop...882bb1be7`**, 0 Critical. W1 (`http-api.adoc` still said
+the table cannot show `PUT …/assignees`) and W2 (`DELETE …?cascade=members` did not say it needs
+delete on each member, as `collection_cascade.py` checks) are accepted and fixed in the one fix
+pass: the paragraph is deleted, `CASCADE_DESCRIPTION` says it, the golden and table are
+regenerated (only descriptions changed). Undo: restore the paragraph and the old sentence.
+Under the floor, not fixed: N3 `need.py:20-21` hard-codes `tenant_creator_roles` and
+`tenant_restorer_roles` in the Scope sentence (no check ties them to the settings); N4
+`llms_index.py:68` `if page in labels` silently drops a Read-first page missing from the nav
+(it should raise, as `description()` does); N5 none (a path note).

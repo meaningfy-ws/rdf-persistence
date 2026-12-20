@@ -7309,7 +7309,7 @@
           "shelves"
         ],
         "summary": "Delete a Shelf",
-        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -9344,7 +9344,7 @@
           "study-shelves"
         ],
         "summary": "Delete a StudyShelf",
-        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__study_shelves__aggregate_id__delete",
         "parameters": [
           {
@@ -11380,7 +11380,7 @@
           "book-collections"
         ],
         "summary": "Delete a BookCollection",
-        "description": "Needs: delete on it. With ?cascade=members, removes its members too, all or nothing.",
+        "description": "Needs: delete on it. With ?cascade=members, needs delete on each member too and removes them, all or nothing.",
         "operationId": "remove_libraries__t__book_collections__aggregate_id__delete",
         "parameters": [
           {

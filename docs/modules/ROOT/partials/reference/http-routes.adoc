@@ -30,7 +30,7 @@
 | |`PUT` |Replace a {Class} |modify on it
 | |`PUT` |Change the document of a {Class} |modify on it
 | |`DELETE` |Delete a {Class} |delete on it
-| |`DELETE` |Delete a {Class}. With ?cascade=members, removes its members too, all or nothing. |delete on it
+| |`DELETE` |Delete a {Class}. With ?cascade=members, needs delete on each member too and removes them, all or nothing. |delete on it
 | |`DELETE` |Delete a {Class}. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`. |delete on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/referrers` |`GET` |List what refers to a {Class} |read on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/collections` |`GET` |List the collections that hold a {Class}. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`. |read on it

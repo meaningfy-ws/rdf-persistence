@@ -116,6 +116,16 @@ def test_each_operation_states_the_need_its_gate_was_built_from(  # TC-2.1e
     "Each operation of the OpenAPI document states what the caller needs",
     "the stated need is the checked need",
 )
+def test_the_cascade_delete_says_it_needs_delete_on_each_member(document) -> None:
+    text = descriptions(document)[(f"{TENANT}/shelves/{{aggregate_id}}", "delete")]
+    assert "delete on each member" in text, "the cascade refuses a caller without it (Forbidden)"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "Each operation of the OpenAPI document states what the caller needs",
+    "the stated need is the checked need",
+)
 def test_a_public_route_needs_nothing(document) -> None:  # TC-2.1f
     text = descriptions(document)[("/context.jsonld", "get")]
     assert text == "Needs: nothing. The generated JSON-LD context.", (

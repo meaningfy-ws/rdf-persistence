@@ -72,7 +72,9 @@ OPERATION_PARTS = ("parameters", "requestBody", "security")
 
 # What the operations served on the collection classes only say after their ``Needs:`` sentence.
 SERVED_ON_COLLECTIONS = "Served on the classes that mix in ReferenceCollection."
-CASCADE_DESCRIPTION = "With ?cascade=members, removes its members too, all or nothing."
+CASCADE_DESCRIPTION = (
+    "With ?cascade=members, needs delete on each member too and removes them, all or nothing."
+)
 
 # What the operations say after their ``Needs:`` sentence that the generated routes table does not
 # show (docs-generated-reference 2.2): a sentence of these never opens with ``Served on`` or ``With ?``.
