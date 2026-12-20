@@ -152,7 +152,7 @@ MARK_REFUSALS = (
             ("checker", "no reference to a served root", "inlined"),
             MARK_CHECK,
         ),
-        "a mark on an inlined slot",
+        "a mark on a slot that is no reference",
     ),
     (
         Refusal(
@@ -161,7 +161,7 @@ MARK_REFUSALS = (
             ("tag", "no reference to a served root", "string is not a class"),
             MARK_CHECK,
         ),
-        "a mark on a slot whose range is no class",
+        "a mark on a slot that is no reference",
     ),
     (
         Refusal(
@@ -179,16 +179,11 @@ MARK_REFUSALS = (
 )
 
 
-@pytest.mark.parametrize(
-    "refusal",
-    [
-        pytest.param(r, id=r.fixture, marks=pytest.mark.spec(METAMODEL, REQUIREMENT, scenario))
-        for r, scenario in MARK_REFUSALS
-    ],
-)
-def test_a_misplaced_mark_gives_one_problem_naming_its_class_and_slot(
-    refusal: Refusal, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def refusals_of(scenario: str) -> list[Refusal]:
+    return [r for r, s in MARK_REFUSALS if s == scenario]
+
+
+def refused_with_one_problem(refusal: Refusal, monkeypatch: pytest.MonkeyPatch) -> None:
     lines = dependence_lines(refusal.fixture)
     assert len(lines) == 1, f"one planted fault, one dependence problem: {lines}"
     assert lines[0].startswith(f"{RULE} {refusal.element}:"), f"wrong element: {lines[0]}"
@@ -197,6 +192,38 @@ def test_a_misplaced_mark_gives_one_problem_naming_its_class_and_slot(
     assert hasattr(dependence, refusal.check), f"no check named {refusal.check}"
     monkeypatch.setattr(dependence, refusal.check, lambda *args, **kwargs: iter(()))
     assert dependence_lines(refusal.fixture) == [], f"{refusal.check} is not what refuses it"
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on a class that depends on nothing")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on a class that depends on nothing"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_a_class_that_depends_on_nothing_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on a slot that is no reference")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on a slot that is no reference"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_a_slot_that_is_no_reference_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a mark on the pointer slot")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a mark on the pointer slot"), ids=lambda r: r.fixture
+)
+def test_a_mark_on_the_pointer_slot_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
+
+
+@pytest.mark.spec(METAMODEL, REQUIREMENT, "a subclass marks unlike its base")
+@pytest.mark.parametrize(
+    "refusal", refusals_of("a subclass marks unlike its base"), ids=lambda r: r.fixture
+)
+def test_a_subclass_that_marks_unlike_its_base_is_refused(refusal, monkeypatch) -> None:
+    refused_with_one_problem(refusal, monkeypatch)
 
 
 @pytest.mark.spec(METAMODEL, REQUIREMENT, "a marked reference", confidence="medium")
