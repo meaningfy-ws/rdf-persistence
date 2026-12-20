@@ -1354,7 +1354,7 @@ def test_rp_loaded_graph_on_a_slot_takes_a_boolean_only(
 
 @pytest.mark.spec(
     "rp-metamodel",
-    "A root may depend on another root",
+    "A dependent's reference slot may go with the root it names",
     "a value that is not a boolean",
 )
 @pytest.mark.parametrize(
