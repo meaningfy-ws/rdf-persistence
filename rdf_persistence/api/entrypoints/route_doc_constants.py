@@ -122,11 +122,11 @@ TARGET_THREAD_DESCRIPTION = (
     "The `ThreadPage` of the aggregate at the `target` IRI, whatever its class, as its own "
     "`comments` route answers it. A missing or repeated `target` is a bad query; an IRI that is no "
     "aggregate of the tenant, is not stored, has no served class or is unseen is not found, with "
-    "one body. Mounted with the member `comments` routes, so declining `comments` declines it."
+    "one body. Mounted when the member `comments` routes are, so declining `comments` declines it."
 )
 TARGET_COMMENT_DESCRIPTION = (
     "The `Location` is the target's own `comments` path; the check comes before the body is read. "
-    "Mounted with the member `comments` routes, so declining `comments` declines it."
+    "Mounted when the member `comments` routes are, so declining `comments` declines it."
 )
 ASSIGNMENTS_DESCRIPTION = (
     "Oldest first, as an `AssignmentPage`, JSON only. On every class under a workflow, unless "

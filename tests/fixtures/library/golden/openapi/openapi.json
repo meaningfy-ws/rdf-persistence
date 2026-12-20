@@ -3161,7 +3161,7 @@
           "tenants"
         ],
         "summary": "The comments on an aggregate, by its IRI",
-        "description": "Needs: read on it. The `ThreadPage` of the aggregate at the `target` IRI, whatever its class, as its own `comments` route answers it. A missing or repeated `target` is a bad query; an IRI that is no aggregate of the tenant, is not stored, has no served class or is unseen is not found, with one body. Mounted with the member `comments` routes, so declining `comments` declines it.",
+        "description": "Needs: read on it. The `ThreadPage` of the aggregate at the `target` IRI, whatever its class, as its own `comments` route answers it. A missing or repeated `target` is a bad query; an IRI that is no aggregate of the tenant, is not stored, has no served class or is unseen is not found, with one body. Mounted when the member `comments` routes are, so declining `comments` declines it.",
         "operationId": "thread_libraries__t__rp_comments_get",
         "parameters": [
           {
@@ -3312,7 +3312,7 @@
           "tenants"
         ],
         "summary": "Comment on an aggregate, by its IRI",
-        "description": "Needs: annotate on it. The `Location` is the target's own `comments` path; the check comes before the body is read. Mounted with the member `comments` routes, so declining `comments` declines it.",
+        "description": "Needs: annotate on it. The `Location` is the target's own `comments` path; the check comes before the body is read. Mounted when the member `comments` routes are, so declining `comments` declines it.",
         "operationId": "comment_libraries__t__rp_comments_post",
         "parameters": [
           {
