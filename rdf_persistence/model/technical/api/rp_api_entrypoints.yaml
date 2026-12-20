@@ -427,10 +427,17 @@ classes:
     title: Assignable principal
     description: >-
       A principal of the tenant who may be assigned, with the roles it holds on the tenant.
-    is_a: PersonName
+    # not ``is_a: PersonName``: a subclass would make ``ThreadPage.authors`` a union and every
+    # member dump carry a ``type`` key (D-13)
     class_uri: rp:AssignablePrincipal
     slots:
+      - principal
+      - display_name
       - tenant_roles
+    slot_usage:
+      principal:
+        required: true
+        description: The principal's IRI.
 
   AssignablePage:
     title: Assignable page

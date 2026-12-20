@@ -855,7 +855,7 @@ export interface ThreadPage {
   /** The position of the page's first object in the whole listing. */
   offset: number;
   /** The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none. */
-  authors?: (PersonName | AssignablePrincipal)[];
+  authors?: PersonName[];
   /** The sorted names of the roles a comment may address, defined at tenant or aggregate level. */
   audience_roles?: string[];
   /** The sorted names of the roles the caller holds on the aggregate. */
@@ -890,12 +890,12 @@ export interface PersonName {
 
 /** A principal of the tenant who may be assigned, with the roles it holds on the tenant. */
 export interface AssignablePrincipal {
-  /** The sorted names of the roles the principal holds on the tenant. */
-  tenant_roles?: string[];
   /** The principal's IRI. */
   principal: string;
   /** The name the identity provider shows for the principal; absent when unknown. */
   display_name?: string;
+  /** The sorted names of the roles the principal holds on the tenant. */
+  tenant_roles?: string[];
 }
 
 /** One page of the principals of a tenant who may be assigned, sorted by principal. */

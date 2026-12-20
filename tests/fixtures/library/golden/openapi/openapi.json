@@ -39962,14 +39962,7 @@
           },
           "authors": {
             "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PersonName"
-                },
-                {
-                  "$ref": "#/components/schemas/AssignablePrincipal"
-                }
-              ]
+              "$ref": "#/components/schemas/PersonName"
             },
             "type": "array",
             "description": "The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none."
