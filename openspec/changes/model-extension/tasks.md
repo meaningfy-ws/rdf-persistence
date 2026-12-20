@@ -223,7 +223,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.1-5 | a comment posted on `b1` | not in `b1`'s history |
   | TC-2.1-6 | an IRI with a `>` in it | refused by `term` before any query (as today) |
 
-- [ ] 2.2 `Collaboration.history` ([D-6](design.md#d-6)), after 2.1. Layer: services
+- [x] 2.2 `Collaboration.history` ([D-6](design.md#d-6)), after 2.1. Layer: services
   (collaboration). Files: `rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml`
   (imports `rdf_persistence/model/rp_provenance`; `History` with `history_activities` and
   `history_next_offset`, D-6; own worktree, `make generate`), and, by O-1's answer (D-6, "Where the library body

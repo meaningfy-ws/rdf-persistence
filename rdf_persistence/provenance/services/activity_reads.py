@@ -62,7 +62,7 @@ async def activities_about[A: Activity](
         _decode(mapper, activity_class, type_iri, root, graph) for root, graph in found.items()
     ]
     return sorted(
-        (_about(r, iri) for r in decoded if r is not None),
+        (about(r, iri) for r in decoded if r is not None),
         key=lambda r: (moment_of(r.started_at_time), r.id),
     )
 
@@ -79,7 +79,7 @@ def _decode[A: Activity](
         return None
 
 
-def _about[A: Activity](move: A, iri: str) -> A:
+def about[A: Activity](move: A, iri: str) -> A:
     """``move`` with only the generations and invalidations of the entity ``iri``: what else the
     commit changed is no business of a reader of ``iri`` (D-6 b)."""
     return move.replaced(

@@ -488,6 +488,14 @@
          "@container": "@set",
          "@id": "rp:hiddenGraph"
       },
+      "history_activities": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:historyActivities"
+      },
+      "history_next_offset": {
+         "@id": "rp:historyNextOffset"
+      },
       "hit_roots": {
          "@type": "@id",
          "@container": "@set",
@@ -1170,6 +1178,9 @@
       },
       "HeldKeyProblem": {
          "@id": "HeldKeyProblem"
+      },
+      "History": {
+         "@id": "rp:History"
       },
       "InUseProblem": {
          "@id": "rp:InUseProblem"

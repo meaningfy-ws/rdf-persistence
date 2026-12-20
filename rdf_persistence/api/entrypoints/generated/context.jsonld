@@ -463,6 +463,14 @@
          "@container": "@set",
          "@id": "hiddenGraph"
       },
+      "history_activities": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "historyActivities"
+      },
+      "history_next_offset": {
+         "@id": "historyNextOffset"
+      },
       "hit_roots": {
          "@type": "@id",
          "@container": "@set",
@@ -1127,6 +1135,9 @@
       },
       "GrantSet": {
          "@id": "GrantSet"
+      },
+      "History": {
+         "@id": "History"
       },
       "InUseProblem": {
          "@id": "InUseProblem"

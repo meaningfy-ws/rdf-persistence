@@ -1511,6 +1511,8 @@ collections_of(iri: str) -> MemberList
 comment(iri: str, text: str, *, audience: Sequence[str] = (), references: Sequence[str] = (), reply_to: str | None = None, command: PostComment | None = None, anchor: Anchor | None = None, transaction: Transaction | None = None) -> str
 # The comments on ``iri`` that the caller sees, oldest first, a reply naming its parent.
 thread(iri: str) -> list[Comment]
+# One page of the activities that generated or invalidated a version of the aggregate ``iri``, oldest first, ties by IRI, each in its most specific class and holding only ``iri``'s parts.
+history(iri: str, *, limit: int = 50, offset: int = 0) -> History
 # Move the aggregate ``iri`` to the state named ``to`` and return its new version.
 transition(iri: str, to: str, *, if_version: str, comment: str | None = None, command: Transition | None = None) -> str
 # The moves of ``iri``, oldest first.

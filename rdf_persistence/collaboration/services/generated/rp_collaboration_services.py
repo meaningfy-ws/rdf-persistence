@@ -46,6 +46,15 @@ from rdf_persistence.core.domain.generated.rp_core import (
     UniqueScope,
     WritesKind
 )
+from rdf_persistence.provenance.domain.generated.rp_provenance import (
+    Activity,
+    Add,
+    Generation,
+    Invalidation,
+    Provenanced,
+    Remove,
+    Replace
+)
 
 
 metamodel_version = "1.12.0"
@@ -80,6 +89,12 @@ class MemberList(ConfiguredBaseModel):
     by_rule_iris: _Optional[list[str]] = _Field(default=None, title="By-rule IRIs", description="Of the listed IRIs, those held by a rule only, not named.")
 
 
+class History(ConfiguredBaseModel):
+    "One page of an aggregate\u0027s history: the activities that generated or invalidated a version of it, oldest first, each in the most specific activity class the schema knows and holding only that aggregate\u0027s generations and invalidations; the offset of the next page when the page was filled to its limit (model-extension D-6)."
+    history_activities: list[Activity | Add | Remove | Replace] = _Field(default=..., title="History activities", description="The activities of one page of the history, oldest first, ties by IRI.")
+    history_next_offset: _Optional[int] = _Field(default=None, title="History next offset", description="The offset of the next page of the history; absent when the page was not filled.", ge=1)
+
+
 class PrefixEntry(ConfiguredBaseModel):
     "One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2)."
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
@@ -105,6 +120,7 @@ class Assignable(ConfiguredBaseModel):
 Referrer.model_rebuild()
 ReferrerList.model_rebuild()
 MemberList.model_rebuild()
+History.model_rebuild()
 PrefixEntry.model_rebuild()
 PrefixList.model_rebuild()
 Assignable.model_rebuild()
