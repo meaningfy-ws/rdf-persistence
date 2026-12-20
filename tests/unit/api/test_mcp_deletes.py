@@ -80,6 +80,7 @@ async def test_a_class_that_refuses_while_referred_counts_the_hidden_referrer() 
         assert book.json()["id"] not in str(problem), "and not named"
 
 
+@pytest.mark.spec("rp-mcp-surface", CHECKED, "a stored file cannot be deleted through the tools")
 async def test_a_stored_file_is_refused_as_a_bad_query_and_stays() -> (
     None
 ):  # TC-3.3-5; TC-3.3-6 shares the guard
