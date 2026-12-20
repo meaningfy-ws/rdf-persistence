@@ -31,6 +31,14 @@
 - **Stage 4a gate:** local `make check-all` PASS on `f6b1d8fe1` (13266 passed, one run);
   `make test-containers` not run (no adapter or store call moved).
 
+- **Stage 4a, the registry PR** (tasks 4.5 and 4.6, PR #1108, branch
+  `refactor/split-the-themes-4b-registry`): `rule_keys.py` became `rule_registry.py` (`RuleKind`,
+  `RuleRegistry`, `RootRuleRegistry`); the three registries are subtypes; `applies_to` and
+  `model_class` on each; the face test widened by those members. DD-12 (review L2+L3
+  `critical=0 warning=2 note=2`, all under the floor; checker `pass`).
+- **Registry PR gate:** local `make check-all` PASS on `da8ba8002` (13277 passed; the first run on
+  `830bee3b7` failed only `test_model_guard`, fixed once); `make test-containers` not run.
+
 ## Decided since the PLAN
 
 DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
@@ -79,16 +87,16 @@ None.
 
 ## Next
 
-**Task 4.5, the keyed registry** ([D-7](design.md#d-7)), its own PR, branch
-`refactor/split-the-themes-4b-registry` or as tasks.md names it, after stage 4a (PR #1103) is
-merged: check `gh pr list` first. Test first: `RuleRegistry` red (no module), then the cases
-TC-4.5a to TC-4.5e of tasks.md. Then task 4.6 closes it, and stage 4b (tasks 5.x) follows. Do
-`uv sync --all-extras` and `make generate` in the worktree first.
+**Stage 4b: task 5.1, the collaboration faces' test**, then tasks 5.2 to 5.6 (the design's
+stage 4b rows), after stage 4a (PRs #1103 and #1108, both merged):
+check `gh pr list` first. Re-draw the `discussion.py` face row first (drift named in the stage 4b
+header of tasks.md). Do `uv sync --all-extras` and `make generate` in the worktree first. Carried:
+the DD-12 warnings W1 and W2 and notes N1 and N2.
 
 ## Prompt
 
-Lead task 4.5, the keyed registry, of the change `split-the-themes` of
+Lead stage 4b (tasks 5.1 to 5.6) of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then task 4.5 in `tasks.md` and D-7 in `design.md`. Check `gh pr list` that stage 4a (#1103) is
-merged; work in a new worktree under `.worktrees/`, test first, brief the builder with the guards of
+then stage 4b in `tasks.md` and its rows in `design.md`. Check `gh pr list` that #1108 is merged;
+work in a new worktree under `.worktrees/`, test first, brief the builders with the guards of
 AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.

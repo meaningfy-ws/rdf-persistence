@@ -10,37 +10,24 @@ on every removal of a root through a transaction; they refuse by raising ``Refus
 with the message as its ``detail``.
 """
 
-from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 
-from rdf_persistence.collaboration.services.aggregate_reader import Reader
 from rdf_persistence.collaboration.services.file_reads import FileReads
-from rdf_persistence.collaboration.services.rule_keys import (
-    chain,
-    checked_roots,
-    gather,
-    iri,
-    model_class,
-    select,
-)
+from rdf_persistence.collaboration.services.rule_registry import RootRuleRegistry, RuleKind
 from rdf_persistence.collaboration.services.rule_types import (
     AggregateReader,
     AggregateValidator,
-    Decode,
-    DeleteSelection,
     DeleteValidator,
-    Selection,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.persistence.services.guard_port import GuardContext
-from rdf_persistence.persistence.services.session import Session
 
 
-class AggregateValidators:
+class AggregateValidators(RootRuleRegistry[AggregateValidator]):
     """The rules of a service, keyed by class, checked against the schema (PD-2) and selected per root (PD-3).
 
     Raises:
@@ -56,50 +43,7 @@ class AggregateValidators:
         folder: Path,
         files: FileReads | None = None,
     ) -> None:
-        roots = checked_roots(view, mapping, folder)
-        chains = {iri(view, name): chain(view, name) for name in roots}
-        self._files = files
-        self._view = view
-        self._names = {iri(view, name): name for name in roots}
-        self._class_names = {iri(view, name): name for name in view.all_classes()}
-        gathered = {key: gather(line, mapping) for key, line in chains.items()}
-        self._rules = {key: found for key, found in gathered.items() if found}
-
-    @property
-    def has_rules(self) -> bool:
-        """Whether any rule is registered; with none, a guarded write costs nothing (G-4)."""
-        return bool(self._rules)
-
-    def select(self, root_iri: str, type_iris: Iterable[str]) -> Selection | None:
-        """The rules for the root at ``root_iri`` typed ``type_iris``; None when no rule applies.
-
-        Takes every type of the root that is a root class. They must lie on one ``is_a`` chain; the most
-        specific one is the model class and its chain gives the rules.
-
-        Raises:
-            InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
-                pick a type that escapes a rule.
-        """
-        return select(root_iri, type_iris, self._names, self._view, self._rules)
-
-    def reader(
-        self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
-    ) -> AggregateReader:
-        """The reader for one write: it answers for ``session``'s caller and sees what ``context`` collected.
-
-        ``decode`` turns a root's graph into its model; ``root`` is the IRI the write guards, which
-        ``any_hidden_referrer`` asks about (None: that call is refused).
-        """
-        return Reader(
-            session, context, self._class_names, decode, self.model_class, root, self._files
-        )
-
-    def model_class(self, type_iris: Iterable[str]) -> str | None:
-        """The class name to decode a root typed ``type_iris`` as; None when its root types name none.
-
-        None also when they lie on two lines: no single class decodes such a root.
-        """
-        return model_class(type_iris, self._names, self._view)
+        super().__init__(view, mapping, folder, files, kind=RuleKind.AGGREGATE_VALIDATOR)
 
 
 def aggregate_rules[M: BaseModel](
@@ -129,7 +73,7 @@ def delete_rules[M: BaseModel](
     return cls.__name__, cast(tuple[DeleteValidator, ...], rules)
 
 
-class DeleteValidators:
+class DeleteValidators(RootRuleRegistry[DeleteValidator]):
     """The delete rules of a service, keyed by class, checked against the schema and selected per root
     (aggregate-guards D-6). They share the key checks and the chains with ``AggregateValidators``.
 
@@ -146,40 +90,4 @@ class DeleteValidators:
         folder: Path,
         files: FileReads | None = None,
     ) -> None:
-        roots = checked_roots(view, mapping, folder, "delete validator")
-        chains = {iri(view, name): chain(view, name) for name in roots}
-        self._files = files
-        self._view = view
-        self._names = {iri(view, name): name for name in roots}
-        self._class_names = {iri(view, name): name for name in view.all_classes()}
-        gathered = {key: gather(line, mapping) for key, line in chains.items()}
-        self._rules = {key: found for key, found in gathered.items() if found}
-
-    @property
-    def has_rules(self) -> bool:
-        """Whether any rule is registered; with none, a removal costs nothing (G-4)."""
-        return bool(self._rules)
-
-    def select(self, root_iri: str, type_iris: Iterable[str]) -> DeleteSelection | None:
-        """The delete rules for the root at ``root_iri`` typed ``type_iris``; None when none applies.
-
-        Raises:
-            InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
-                pick a type that escapes a rule.
-        """
-        return select(root_iri, type_iris, self._names, self._view, self._rules)
-
-    def reader(
-        self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
-    ) -> AggregateReader:
-        """The reader for one removal: it answers for ``session``'s caller and sees what ``context`` holds.
-
-        ``root`` is the IRI the removal guards (None: ``any_hidden_referrer`` is refused).
-        """
-        return Reader(
-            session, context, self._class_names, decode, self.model_class, root, self._files
-        )
-
-    def model_class(self, type_iris: Iterable[str]) -> str | None:
-        """The class name to decode a root typed ``type_iris`` as; None when its root types name none."""
-        return model_class(type_iris, self._names, self._view)
+        super().__init__(view, mapping, folder, files, kind=RuleKind.DELETE_VALIDATOR)
