@@ -11,7 +11,7 @@ from rdflib.namespace import SH
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.extensions.pydantic_split.render import render as render_modules
 from rdf_persistence_generation.extensions.shacl import render as render_shapes
 from rdf_persistence_generation.generated.rp_generation import ConstraintKind
 from rdf_persistence_generation.testkit.conformance import Conformance

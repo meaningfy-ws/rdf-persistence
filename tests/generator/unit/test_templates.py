@@ -7,8 +7,8 @@ import pytest
 from mypy import api as mypy_api
 
 from rdf_persistence.testkit import assert_public_imports
-from rdf_persistence_generation.extensions.pydantic_split import METAMODEL_DIR
-from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.extensions.pydantic_split.modules import METAMODEL_DIR
+from rdf_persistence_generation.extensions.pydantic_split.render import render as render_modules
 
 from .golden import TOY
 

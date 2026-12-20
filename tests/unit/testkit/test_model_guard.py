@@ -87,7 +87,7 @@ HAND_WRITTEN = (
     # a NamedTuple read as the tuple it replaces, sorted and compared by position (generator-layers D-11)
     "rdf_persistence_generation/checks/project_iris.py:Entry",
     # a dataclass subclass of gen-pydantic's PydanticGenerator, configured by its own fields
-    "rdf_persistence_generation/extensions/pydantic_split.py:SplitPydanticGenerator",
+    "rdf_persistence_generation/extensions/pydantic_split/generator.py:SplitPydanticGenerator",
     # a dataclass subclass of gen-shacl's ShaclGenerator
     "rdf_persistence_generation/extensions/shacl.py:RpShaclGenerator",
     # holds a SchemaView, the generated classes and an rdflib Graph of the shapes
@@ -140,7 +140,7 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/pydantic_members.py:Members",
     # holds the Members above and the render's folder, what every module's generator shares
     # (class-hierarchy-parts D-2)
-    "rdf_persistence_generation/extensions/pydantic_split.py:_Run",
+    "rdf_persistence_generation/extensions/pydantic_split/render.py:_Run",
     # holds the argument and result classes of one MCP tool (mcp-surface D-6, DD-3)
     "rdf_persistence/api/entrypoints/mcp_catalogue.py:ToolRow",
 )

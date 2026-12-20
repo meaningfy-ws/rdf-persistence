@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence_generation.extensions.pydantic_split import alias_heads, alias_leaf, render
+from rdf_persistence_generation.extensions.pydantic_split.aliases import alias_heads, alias_leaf
+from rdf_persistence_generation.extensions.pydantic_split.render import render
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
