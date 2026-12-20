@@ -1,4 +1,4 @@
-# Hand-over: split-the-themes, after stage 3
+# Hand-over: split-the-themes, after stage 4a
 
 ## Done
 
@@ -19,13 +19,28 @@
   `role_permissions`, `policy_file` extended (face 265). New contracts `iris-parts`,
   `sparql-parts`, `access-parts`. DD-8 (the `access.py` row re-drawn, gate 8/10 after two runs,
   gaps fixed without a third run), DD-9 (review and checker).
-- **Gates:** local `make check-all` PASS on `54d1d27dd` (one run); `make test-containers` not run
-  (no adapter or store call moved). Review L2+L3 `critical=0 warning=0 note=6`, checker `pass`;
-  all six Notes under the floor (DD-9).
+- **Stage 3 gates:** local `make check-all` PASS on `54d1d27dd` (one run); `make test-containers`
+  not run (no adapter or store call moved). Review L2+L3 `critical=0 warning=0 note=6`, checker
+  `pass`; all six Notes under the floor (DD-9).
+- **Stage 4a, the move PR** (tasks 4.1 to 4.4, PR #1103, branch `refactor/split-the-themes-4a`):
+  five modules out of `aggregate_validators.py`, five out of `write_guards.py` and
+  `reference_collections.py`; the faces now 185, 197 and 148 lines; the faces' test
+  `tests/unit/collaboration/test_rule_faces.py`. DD-10 (the rows re-drawn on `0ab9aa1f0`, gate 8.5
+  after two runs), DD-11 (review L2+L3 `critical=0 warning=1 note=2`, checker `pass`; the warning,
+  the `:page-checked:` dates, fixed; the notes under the floor).
+- **Stage 4a gate:** local `make check-all` PASS on `f6b1d8fe1` (13266 passed, one run);
+  `make test-containers` not run (no adapter or store call moved).
 
 ## Decided since the PLAN
 
-DD-1 to DD-9 (design.md, Delivery decisions). What binds later stages:
+DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
+
+- **Xenon's module average (B) can fail on extracted parts:** a small part with a few branchy
+  functions trips it; stage 4a extracted `rule_runs` and `collection_guard` helpers to stay under.
+- **A new test file needs the scenario map regenerated** (`check-map`); stage 4a's face test did.
+- **`:page-checked:` dates move with changed claims:** a page whose claims the move changed
+  (`architecture/data-flows.adoc`, `architecture/index.adoc`) gets the date set in the same PR; the
+  review found it as the stage's one warning.
 
 - **`tests/face_helpers.py`** is every stage's face helper (DD-3). A face test that already lists
   a module's functions is widened to the part modules when the module splits (stage 3 did it for
@@ -52,7 +67,8 @@ DD-1 to DD-9 (design.md, Delivery decisions). What binds later stages:
   `mcp-surface` and `collaboration-for-clients` PLANs repoint `tenancy.visible_tenants` and its
   kin to `tenancy.records` at their stage start; DD-9 N1 to N6: two helper pairs public without a
   sibling importer, docs and docstring path sweeps, a misplaced face-test case, the `aggregate_at`
-  probe path); the full review (P-0005: L1, L2, L3 as passes, L4 and L5 as one), owed at the end of
+  probe path; DD-11: the `kit_wiring.py` ceiling 306 to 308 for two import lines, the face test
+  covers classes only); the full review (P-0005: L1, L2, L3 as passes, L4 and L5 as one), owed at the end of
   the epic or of a series of stages, not after each stage.
 - **A shared machine's test queue** can hold a full run for many minutes; run it once in the
   background and wait for its notice.
@@ -63,21 +79,16 @@ None.
 
 ## Next
 
-**Stage 4a, the move PR: the commit-side rules** (start at task 4.1, through task 4.4), one
-session, branch `refactor/split-the-themes-4a`. The task 4.5 (the keyed registry) is its own PR
-after 4.4 merges, a later session. The waits are met on `develop`: B14 stage 2 is merged (its
-change archived by #1064) and `fix/reference-classes` is merged (#1068). Start from this note:
-confirm with `gh pr list` that no stage 4a PR is open or merged, re-read the stage's rows in
-design.md, re-draw the `write_guards.py` rows at the stage's start (tasks.md § Open issues;
-`fix/reference-classes` grew the module 461 to 533, past the drift line) and have them re-gated
-(two runs at most) before the 4.3 brief, then brief. Do `uv sync --all-extras` and
-`make generate` in the worktree first. Tasks 4.2 and 4.3 edit library modules the generator may
-read: check the `READING` list, and run `make generate` where a manifest input changes.
+**Task 4.5, the keyed registry** ([D-7](design.md#d-7)), its own PR, branch
+`refactor/split-the-themes-4b-registry` or as tasks.md names it, after stage 4a (PR #1103) is
+merged: check `gh pr list` first. Test first: `RuleRegistry` red (no module), then the cases
+TC-4.5a to TC-4.5e of tasks.md. Then task 4.6 closes it, and stage 4b (tasks 5.x) follows. Do
+`uv sync --all-extras` and `make generate` in the worktree first.
 
 ## Prompt
 
-Lead stage 4a, the move PR (tasks 4.1 to 4.4), of the change `split-the-themes` of
+Lead task 4.5, the keyed registry, of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then the stage's tasks in `tasks.md` and the rows in `design.md`. Work in a new worktree under
-`.worktrees/`; check `gh pr list` first, then confirm the waits, brief the builders with the guards of
-AGENTS.md word for word, and stop at the stage's merge with the hand-over committed last.
+then task 4.5 in `tasks.md` and D-7 in `design.md`. Check `gh pr list` that stage 4a (#1103) is
+merged; work in a new worktree under `.worktrees/`, test first, brief the builder with the guards of
+AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.
