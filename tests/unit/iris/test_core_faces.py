@@ -101,6 +101,7 @@ ACCESS_RULES_FACE = {
     "roles": _of(True, "caller", "access", "target_iri", relations=FROZEN),
     "defines": _of(True, "role"),
     "grantable": _of(True, "role"),
+    "roles_at": _method(SELF, ("levels", VP, REQ)),
     "prohibits": _of(True, "caller", "access", "target_iri", "action"),
     "allowed_actions": _of(True, "caller", "access", "target_iri", relations=FROZEN),
     "hidden_graphs": _of(False, "caller", "access"),

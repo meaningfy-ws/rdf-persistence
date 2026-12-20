@@ -132,6 +132,9 @@ ROUTES = [
     (f"{TENANT}/books/{{aggregate_id}}/assignees/self", "delete", SELF_CHANGE),
     (f"{TENANT}/books/{{aggregate_id}}/assignments", "get", LIST - {406}),  # JSON only
     (f"{TENANT}/rp-assignable", "get", THREAD),  # the assignable principals: JSON only, a bad query
+    # a thread by its target's IRI: the member thread's answers, and a bad or absent `target`
+    (f"{TENANT}/rp-comments", "get", THREAD),
+    (f"{TENANT}/rp-comments", "post", COMMENT_POSTED),
     # the toy's second file class (file-routes-per-class D-14), with the file routes of the scans below
     *aggregate_routes("catalogue-files", written=False),
     (f"{TENANT}/catalogue-files", "post", {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}),
@@ -266,10 +269,15 @@ def test_no_route_of_the_service_is_left_out_of_the_table(document) -> None:
 
 @pytest.mark.spec("rp-discussion", confidence="medium")
 def test_the_service_has_no_route_for_comments(document) -> None:
-    """TC-48: the toolkit writes and reads them; a generic GET would leak their audience (PD-11)."""
-    assert not [path for path in document["paths"] if "rp-comments" in path], (
-        "no comments route is published"
-    )
+    """TC-48: the toolkit writes and reads them; a generic GET would leak their audience (PD-11).
+
+    The one route that names the family is the thread by its target's IRI, which checks the target.
+    """
+    assert not [
+        path
+        for path in document["paths"]
+        if "rp-comments" in path and path != f"{TENANT}/rp-comments"
+    ], "no comments route is published"
 
 
 @pytest.mark.spec("rp-service-api", "The contract is published", "the document lists the routes")
