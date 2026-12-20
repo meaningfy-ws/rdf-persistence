@@ -56,6 +56,7 @@ class FakeGuard:
     def __init__(self, *, unreadable: Sequence[str] = (), unwritable: Sequence[str] = ()) -> None:
         self.unreadable = set(unreadable)
         self.unwritable = set(unwritable)
+        self.agent = None
         self._depth = 0
 
     def require_read(self, iri: str) -> None:

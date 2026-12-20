@@ -119,6 +119,10 @@
          "@type": "@id",
          "@id": "rootClass"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "serviceAgent"
+      },
       "started_at": {
          "@type": "xsd:dateTime",
          "@id": "startedAt"

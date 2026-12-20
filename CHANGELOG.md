@@ -256,6 +256,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   by text. A page holds at most `settings.mcp.max_page` items. `DocumentApi.json_page` is the one
   JSON page both REST's listing and MCP read. Documented in the how-to "Let a user's assistant
   use your service over MCP".
+- **The MCP write and delete tools, and the agent in the audit** (`mcp-surface`, stage 3).
+  `create_aggregate`, `replace_aggregate` and `move_aggregate` are listed only when
+  `settings.mcp.allow_writes` is set, and `delete_aggregate` only when `allow_deletes` is set; each
+  runs through the core's access check, cut by the agent's ceiling. Every commit of a checked
+  session now records the service agent: `Activity.service_agent`, and a PROV delegation naming the
+  user (`completed(agent=)`, `activity_triples(principal=)`). `ScopeGuard.agent` is new, `None` for
+  other implementations. Documented in the same how-to.
 - **A web app built on the React layer, proved in the browser** (react-layer stage 3; reference
   `reference/react-layer.adoc`, how-to `howto/react-layer.adoc`). The toy library's app
   (`tests/fixtures/library/web/src/app/`) lists, shows, creates, edits and deletes every served

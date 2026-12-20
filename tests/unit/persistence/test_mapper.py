@@ -538,6 +538,7 @@ SESSION_SLOT_VALUES = {
     "started_at_time": STARTED,
     "ended_at_time": STARTED,
     "was_associated_with": [ADA],
+    "service_agent": "https://toy.example/agents/mcp",
     "generations": [
         Generation(activity=ACTIVITY_ID, at_time=STARTED, entity=book_iri(1), entity_version="v")
     ],

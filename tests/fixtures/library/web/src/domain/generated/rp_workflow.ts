@@ -53,6 +53,8 @@ export interface Transition {
   id: string;
   /** A principal that carried out the activity. */
   was_associated_with?: string[];
+  /** The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf. */
+  service_agent?: string;
   /** The time the activity started. */
   started_at_time?: string;
   /** The time the activity ended. */
@@ -79,6 +81,8 @@ export interface Assignment {
   id: string;
   /** A principal that carried out the activity. */
   was_associated_with?: string[];
+  /** The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf. */
+  service_agent?: string;
   /** The time the activity started. */
   started_at_time?: string;
   /** The time the activity ended. */

@@ -352,6 +352,7 @@ LAYOUT: tuple[Move, ...] = (
             "mcp_catalogue",  # mcp-surface D-6
             "mcp_calls",  # mcp-surface D-5
             "mcp_server",  # mcp-surface D-7
+            "mcp_writes",  # mcp-surface D-5 (mcp_calls is near 300)
             "search_routes",  # search D-6 (its fallback: catalogue_routes would pass 300)
             "catalogue_assembly",  # search D-6: lookup and search registered together, keeps route_assembly under 300
             "listing_membership",  # listing-queries D-3 (document_api was at its size bound)

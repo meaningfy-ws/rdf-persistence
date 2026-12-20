@@ -117,6 +117,7 @@ SESSION_FILLED = (
     "started_at_time",
     "ended_at_time",
     "was_associated_with",
+    "service_agent",
     "generations",
     "invalidations",
 )
@@ -125,6 +126,7 @@ SESSION_FILLED = (
 ACTIVITY_STARTED = predicate("started_at_time")
 ACTIVITY_ENDED = predicate("ended_at_time")
 ASSOCIATED_WITH = predicate("was_associated_with")
+SERVICE_AGENT = predicate("service_agent")
 HAS_GENERATION = predicate("generations")
 HAS_INVALIDATION = predicate("invalidations")
 SESSION_FILLED_PREDICATES = frozenset(predicate(name) for name in SESSION_FILLED)

@@ -111,10 +111,11 @@ class ServiceKit:
         event_bus: EventBus | None = None,
         toolkit: ToolkitSettings | None = None,
         refusal_problems: Iterable[type[BaseModel]] = (),
+        declined_moves: Iterable[str] = (),
     ) -> None:
-        """Build the kit; ``migrations``, ``prefix``, ``id_source``, the validators, ``workflows``, ``stores``, ``event_bus``, ``toolkit`` and ``refusal_problems`` are ``install_service``'s arguments of those names.
+        """Build the kit; ``migrations``, ``prefix``, ``id_source``, the validators, ``workflows``, ``stores``, ``event_bus``, ``toolkit``, ``refusal_problems`` and ``declined_moves`` are ``install_service``'s arguments of those names.
 
-        ``refusal_problems`` are kept as the tuple ``kit.refusal_problems``.
+        ``refusal_problems`` are kept as the tuple ``kit.refusal_problems``, ``declined_moves`` as the frozenset ``kit.declined_moves``.
 
         ``workflows`` is the paths of the workflow files, which the kit loads and checks against its
         own schema and rules; or a ``Workflows`` the consumer built earlier (to ask it
@@ -184,6 +185,7 @@ class ServiceKit:
             on_commit=self._events.publish,
         )
         self.refusal_problems = parts.refusal_problems
+        self.declined_moves = frozenset(declined_moves)
         self.view = parts.view
         self.toolkit = parts.toolkit
         # None at first, assignable: a handler's dependencies are parts of this kit, so the bus is built after it (message-bus PD-17)

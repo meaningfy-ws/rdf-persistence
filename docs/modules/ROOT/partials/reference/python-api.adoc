@@ -1164,6 +1164,7 @@ ServiceKit(
     event_bus: EventBus | None = None,
     toolkit: ToolkitSettings | None = None,
     refusal_problems: Iterable[type[BaseModel]] = (),
+    declined_moves: Iterable[str] = (),
 ) -> None
 ----
 .Methods

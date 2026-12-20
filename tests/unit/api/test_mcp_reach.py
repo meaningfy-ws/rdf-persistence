@@ -17,7 +17,7 @@ pytestmark = pytest.mark.spec(
 
 ROOT = Path(__file__).resolve().parents[3]
 ENTRYPOINTS = ROOT / "rdf_persistence" / "api" / "entrypoints"
-MODULES = ("mcp_edge", "mcp_catalogue", "mcp_calls", "mcp_server")
+MODULES = ("mcp_edge", "mcp_catalogue", "mcp_calls", "mcp_writes", "mcp_server")
 
 # Each call is a method name, or a method name with the attribute that must be its receiver.
 FORBIDDEN = {

@@ -1,7 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -190,6 +190,13 @@ acts without a request, such as a background job, names the agent itself:
 `ServiceKit.require_principal(..., agent=)` builds the caller with it, and the ceiling applies as it
 would to the request.
 
+The MCP surface (xref:howto/mcp.adoc[Let a user's assistant use your service over MCP]) asks the
+same point as REST: its tools call `Gate.check` and `Gate.tenant_access`, open their sessions with
+`kit.checked_session` and, for a workflow move, reach `Transitions.transition`, which calls
+`decide_verb`. The agent is the one the token's `act` claim names, or `settings.mcp.agent` when it
+names none. So a move by an agent needs `modify` in its ceiling, and `annotate` with a comment,
+over MCP and over `POST …/transitions` alike; no tool decides access of its own.
+
 [#below-the-surface]
 == The check below every surface
 
@@ -198,7 +205,10 @@ _Why is a surface that forgets the check still safe?_
 A route, a resolver or a tool can forget to ask. So the check also runs at the session a caller's
 request opens. `persistence` is below `access` in the layers, so the session cannot import the
 policy: it holds a port, `ScopeGuard` (`persistence/services/scope_guard.py`), that `access`
-implements with `CallerGuard`.
+implements with `CallerGuard`. The guard also says which service agent, if any, acts for the
+caller (`ScopeGuard.agent`, the token's `act` claim): a commit of a checked session records that
+agent in its activity as `service_agent`, beside the user, with the agent's delegation by the user
+for that activity (`prov:qualifiedDelegation`). A session with no guard names no agent.
 
 [mermaid]
 ....

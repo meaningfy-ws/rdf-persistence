@@ -14,6 +14,7 @@ from typing import Protocol
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, BNode, Literal, URIRef
+from rdflib.namespace import PROV
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -144,11 +145,13 @@ def completed(  # noqa: PLR0913 - one keyword per slot the session fills, and th
     started: datetime,
     ended: datetime,
     activity_id: str,
+    agent: str | None = None,
 ) -> tuple[Activity, list[URIRef]]:
     """The activity of a commit, with what the session fills, and its types (PD-7, PD-8).
 
-    A served command keeps its own slots; the principal, times and parts are the session's, so a
-    ``was_associated_with`` the command carried is overwritten. The activity's id is
+    A served command keeps its own slots; the principal, agent, times and parts are the session's,
+    so a ``was_associated_with`` or ``service_agent`` the command carried is overwritten. A service
+    ``agent`` acting for the principal is named beside it (mcp-surface D-9). The activity's id is
     ``activity_id``, the IRI the session placed under the IRI policy (activity-iri-policy PD-5); the
     served command is not changed.
     """
@@ -173,7 +176,8 @@ def completed(  # noqa: PLR0913 - one keyword per slot the session fills, and th
     activity = base.replaced(
         started_at_time=started,
         ended_at_time=max(started, ended),  # a clock that went back (D-5 c)
-        was_associated_with=[principal.id],
+        was_associated_with=[principal.id, *([agent] if agent else [])],
+        service_agent=agent,
         generations=parts(Generation, [g for g, _ in changes if g]),
         invalidations=parts(Invalidation, [i for _, i in changes if i]),
     )
@@ -207,12 +211,17 @@ def _times(activity: Activity) -> tuple[datetime, datetime]:
     return activity.started_at_time, activity.ended_at_time
 
 
-def activity_triples(activity: Activity, types: Iterable[URIRef]) -> list[Triple]:
+def activity_triples(
+    activity: Activity, types: Iterable[URIRef], *, principal: str | None = None
+) -> list[Triple]:
     """The statements of one completed activity: its types, times, principals and parts (PD-3).
 
     ``types`` are the activity's own class and every ancestor up to ``prov:Activity``; the session
     cannot know a consumer's subclasses, so the caller names them. The parts are blank nodes.
-    Raises ``ValueError`` naming the activity when it has no start or end time.
+    With a ``service_agent`` the agent's delegation by ``principal`` is added, in PROV's qualified
+    form tied to this activity and its shortcut (mcp-surface D-9).
+    Raises ``ValueError`` naming the activity when it has no start or end time, or has a
+    ``service_agent`` and no ``principal`` among its ``was_associated_with``.
     """
     started, ended = _times(activity)
     subject = URIRef(activity.id)
@@ -228,4 +237,29 @@ def activity_triples(activity: Activity, types: Iterable[URIRef]) -> list[Triple
     triples += _part_triples(
         subject, link=v.HAS_INVALIDATION, kind=v.INVALIDATION, parts=activity.invalidations or []
     )
-    return triples
+    return triples + _delegation_triples(activity, principal)
+
+
+def _delegation_triples(activity: Activity, principal: str | None) -> list[Triple]:
+    """The service agent's slot and its delegation by ``principal`` for ``activity``; none without an agent."""
+    if not activity.service_agent:
+        return []
+    if principal not in (activity.was_associated_with or []):
+        raise ValueError(
+            f"activity {activity.id} has a service agent but its principal {principal!r}"
+            " is not among those it was associated with"
+        )
+    subject, agent, user, node = (
+        URIRef(activity.id),
+        URIRef(activity.service_agent),
+        URIRef(str(principal)),
+        BNode(),
+    )
+    return [
+        (subject, v.SERVICE_AGENT, agent),
+        (agent, PROV.actedOnBehalfOf, user),
+        (agent, PROV.qualifiedDelegation, node),
+        (node, RDF.type, PROV.Delegation),
+        (node, PROV.agent, user),
+        (node, PROV.hadActivity, subject),
+    ]

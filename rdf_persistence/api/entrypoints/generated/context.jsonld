@@ -855,6 +855,10 @@
          "@container": "@set",
          "@id": "searchWord"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "serviceAgent"
+      },
       "skipped_blobs": {
          "@container": "@set",
          "@id": "skippedBlob"

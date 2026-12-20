@@ -34,6 +34,7 @@ classes:
     slots:
       - id
       - was_associated_with
+      - service_agent
       - started_at_time
       - ended_at_time
       - generations
@@ -107,6 +108,15 @@ slots:
     slot_uri: prov:wasAssociatedWith
     range: Principal
     multivalued: true
+    annotations:
+      toolkit_filled: true
+  service_agent:
+    title: Service agent
+    description: >-
+      The service agent that carried out the activity for the principal; it is also among
+      `was_associated_with` and acted on the principal's behalf.
+    slot_uri: rp:serviceAgent
+    range: uri
     annotations:
       toolkit_filled: true
   started_at_time:

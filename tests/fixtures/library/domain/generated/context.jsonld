@@ -494,6 +494,10 @@
          "@type": "@id",
          "@id": "sequelOf"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "rp:serviceAgent"
+      },
       "sha256": {
          "@id": "rp:sha256"
       },
