@@ -11,7 +11,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
 )
-from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, Q_IN, Q
 from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.schema_families import family_listable_slots
 from rdf_persistence.schema.services.schema_roots import aggregate_roots, root_classes
@@ -46,7 +46,7 @@ def warning_problems(view: SchemaView, folder: Path) -> list[CheckProblem]:
     """What the generator warns about and does not refuse (D-19, D-33 S1-10).
 
     A listable slot of a served class named like a reserved listing parameter (``fields``,
-    ``cursor``): over HTTP the parameter wins, so the slot can no longer be filtered on; ``Session.find``
+    ``cursor``, ``q``, ``q_in``): over HTTP the parameter wins, so the slot can no longer be filtered on; ``Session.find``
     and the rules still can.
     """
     classes = _stored_classes(own_schemas(view, folder), folder)
@@ -59,7 +59,7 @@ def warning_problems(view: SchemaView, folder: Path) -> list[CheckProblem]:
         for cls in aggregate_roots(view, classes)
         if annotation_text(cls, RpAnnotation.RP_PATH)
         for name in sorted(family_listable_slots(view, cls))
-        if name in (FIELDS, CURSOR)
+        if name in (FIELDS, CURSOR, Q, Q_IN)
     ]
 
 
