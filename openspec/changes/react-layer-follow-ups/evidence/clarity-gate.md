@@ -22,7 +22,11 @@ run 2, 2026-12-19, 9.0/10, pass (lead, run 1's gaps only)
 ## Open at the gate
 
 - The invariants INV-1 to INV-4 are the planner's proposals; the owner has not confirmed them.
-- The scenario sign-off is skipped (rule R-0033).
+- The scenario sign-off is skipped (rule R-0033). On 2026-12-20 the owner chose this PLAN over the
+  2026-12-09 draft (branch `docs/plan-react-layer-follow-ups`, gated 8.94) and had its five
+  owner-signed scenarios restored to the spec delta: a move's refresh, the 401 stop, the IRI state,
+  a reference's label, no Download without `content`. Each is already a test case of tasks 1.3,
+  1.4, 1.7, 2.3 and 2.4.
 - DEC-10 to DEC-13 are the planner's choices, open to the owner's overrule.
 - Stage 2 waits on a stage of `collaboration-for-clients` (owner's order of 2026-12-19), which the
   method's "EPICs depend on EPICs" rule does not allow; the owner accepts it or restates it.
