@@ -192,6 +192,17 @@ def _not_a_reference(view: SchemaView, slot: SlotDefinition, served: set[str]) -
     return _why_not_servable(view, range_, served)
 
 
+def _mark_fault(view: SchemaView, name: str, slot: str, served: set[str]) -> str | None:
+    """Rows G1 to G3: what is wrong with ``slot`` marked on the concrete class ``name``; None when nothing."""
+    pointer = pointer_of(view, name)
+    if not pointer:
+        return f"marks {slot} rp_delete_with_referenced but has no rp_dependent_on"
+    if slot == pointer:
+        return f"marks its pointer slot {slot}: a part already goes with its whole"
+    why = _not_a_reference(view, view.induced_slot(slot, name), served)
+    return f"marked slot {slot} is no reference to a served root: {why}" if why else None
+
+
 def _marked_problems(
     view: SchemaView, classes: list[ClassDefinition], served: set[str]
 ) -> Iterator[CheckProblem]:
@@ -199,31 +210,14 @@ def _marked_problems(
     for cls in sorted(classes, key=lambda c: str(c.name)):
         name, marks = str(cls.name), _marks(view, str(cls.name))
         base = cls.is_a
-        if base and inherited_pointer(view, name) and marks != _marks(view, str(base)):
+        if base and inherited_pointer(view, name):
             for slot in sorted(marks ^ _marks(view, str(base))):
-                yield rule_problem(
-                    BoundaryRule.DEPENDENCE,
-                    name,
-                    f"marks {slot} unlike {base}: mark it on {base}",
-                )
-        if name not in concrete_class_names(view, name):
-            continue
-        pointer = pointer_of(view, name)
-        for slot in sorted(marks):
-            why = (
-                None
-                if not pointer
-                else _not_a_reference(view, view.induced_slot(slot, name), served)
-            )
-            if not pointer:
-                text = f"marks {slot} rp_delete_with_referenced but has no rp_dependent_on"
-            elif slot == pointer:
-                text = f"marks its pointer slot {slot}: a part already goes with its whole"
-            elif why:
-                text = f"marked slot {slot} is no reference to a served root: {why}"
-            else:
-                continue
-            yield rule_problem(BoundaryRule.DEPENDENCE, name, text)
+                text = f"marks {slot} unlike {base}: mark it on {base}"
+                yield rule_problem(BoundaryRule.DEPENDENCE, name, text)
+        if name in concrete_class_names(view, name):
+            faults = (_mark_fault(view, name, slot, served) for slot in sorted(marks))
+            for text in filter(None, faults):
+                yield rule_problem(BoundaryRule.DEPENDENCE, name, text)
 
 
 def dependence_problems(view: SchemaView, classes: list[ClassDefinition]) -> list[CheckProblem]:

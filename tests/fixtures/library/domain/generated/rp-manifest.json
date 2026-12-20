@@ -195,7 +195,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/dependence.py",
-      "sha256": "7907ee075eab906a3b8d0f84e3bd47e4b63720bdecf4ce43f01dbec8b2156d37"
+      "sha256": "fca8e1fb585d206b1fd2535f6e6495573724aaff891186d6bf32aece59a279c2"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
