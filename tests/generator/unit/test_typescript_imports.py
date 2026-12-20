@@ -12,7 +12,7 @@ import pytest
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
-from rdf_persistence_generation.extensions import typescript
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
@@ -72,7 +72,7 @@ def test_the_value_target_equals_the_committed_tree(tmp_path: Path) -> None:  # 
 
 def files_of(folder: Path | None, owners: dict[str, Path]) -> dict[str, str]:
     schema = TOY / TECHNICAL_SCHEMA
-    return {f.name: f.text for f in typescript.render(schema, folder=folder, owners=owners)}
+    return {f.name: f.text for f in typescript_render(schema, folder=folder, owners=owners)}
 
 
 @pytest.mark.spec(

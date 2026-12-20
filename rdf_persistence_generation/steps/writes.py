@@ -3,7 +3,13 @@
 from pathlib import Path
 
 from rdf_persistence_generation.config import WORKFLOWS_FOLDER
-from rdf_persistence_generation.extensions import mermaid, typescript
+from rdf_persistence_generation.extensions import mermaid
+from rdf_persistence_generation.extensions.typescript.files import (
+    REACT_MODULE,
+    client_file,
+    react_files,
+)
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.pipeline import Run, render_step, schema_faults, stage
 
 
@@ -52,7 +58,7 @@ def write_typescript(run: Run) -> None:
     if folder is None:
         return
     with schema_faults():
-        files = typescript.render(
+        files = typescript_render(
             run.schema_path,
             folder=folder,
             owners=_typescript_owners(run),
@@ -60,10 +66,10 @@ def write_typescript(run: Run) -> None:
             owns_toolkit=bool(run.target.toolkit_typescript),
         )
     if run.target.typescript_client:
-        files = [*files, typescript.client_file()]
+        files = [*files, client_file()]
     stage(run, folder, files)
     if run.target.react_layer:
-        stage(run, folder / typescript.REACT_MODULE, typescript.react_files())
+        stage(run, folder / REACT_MODULE, react_files())
 
 
 def diagrams_folder(run: Run) -> Path | None:

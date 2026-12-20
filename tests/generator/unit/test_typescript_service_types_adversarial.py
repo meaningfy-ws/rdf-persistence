@@ -12,7 +12,9 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
-from rdf_persistence_generation.extensions import typescript
+from rdf_persistence_generation.extensions.typescript.files import SERVICE_MODULE
+from rdf_persistence_generation.extensions.typescript.render import _module_files
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
 from rdf_persistence_generation.manifest import current_inputs
 
@@ -76,7 +78,7 @@ def service_enums() -> list[str]:
 
 
 def render_names(root: Path) -> list[GeneratedFile]:
-    return typescript.render(root)
+    return typescript_render(root)
 
 
 def by_name(files: list[GeneratedFile]) -> dict[str, str]:
@@ -232,15 +234,13 @@ def test_rendering_the_service_schema_equals_its_own_module_files() -> None:
     }
     # a module that two served schemas import (the metamodel's) is one file in the output
     kept = {
-        f.name: f
-        for f in typescript._module_files(API_ENTRYPOINTS_SCHEMA)
-        if f.name not in served_elsewhere
+        f.name: f for f in _module_files(API_ENTRYPOINTS_SCHEMA) if f.name not in served_elsewhere
     }
     # the schema's own module is written as ``rp_service.ts`` whatever the schema is called (TC-07)
     own_file = f"{load_schema(API_ENTRYPOINTS_SCHEMA).schema.name}.ts"
-    merged_file = f"{typescript.SERVICE_MODULE}.ts"
+    merged_file = f"{SERVICE_MODULE}.ts"
     names = [merged_file if name == own_file else name for name in kept]
-    assert sorted(f.name for f in typescript.render(API_ENTRYPOINTS_SCHEMA)) == sorted(
+    assert sorted(f.name for f in typescript_render(API_ENTRYPOINTS_SCHEMA)) == sorted(
         [*names, "index.ts"]
     ), "rendering the service schema adds nothing to its own files"
 
@@ -249,7 +249,7 @@ def test_a_relative_path_to_the_service_schema_is_the_same_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.chdir(API_ENTRYPOINTS_SCHEMA.parent)
-    names = [f.name for f in typescript.render(Path(API_ENTRYPOINTS_SCHEMA.name))]
+    names = [f.name for f in typescript_render(Path(API_ENTRYPOINTS_SCHEMA.name))]
     assert len(names) == len(set(names)), f"duplicate files for a relative path: {names}"
 
 
@@ -261,7 +261,7 @@ def test_a_symlink_to_the_service_schema_is_the_same_file(tmp_path: Path) -> Non
         (tmp_path / neighbour.parent.name / neighbour.name).symlink_to(neighbour)
     link = tmp_path / "service" / "linked_service.yaml"
     link.symlink_to(API_ENTRYPOINTS_SCHEMA)
-    names = [f.name for f in typescript.render(link)]
+    names = [f.name for f in typescript_render(link)]
     assert len(names) == len(set(names)), f"duplicate files for a symlink: {names}"
 
 
