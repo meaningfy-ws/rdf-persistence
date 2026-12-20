@@ -1,7 +1,7 @@
 = List summaries, look up by text and stream a listing
 :description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text and searches them by words; and how a service reads aggregates by slot value with kit.aggregates_with.
 :page-quadrant: how-to
-:page-checked: 2026-12-07
+:page-checked: 2026-12-20
 
 _How do I fill a picker or a table without reading whole aggregates? How do I read 25 aggregates I
 know the IRIs of in one call? How do I read every match of a listing? How do I find an aggregate by
@@ -22,6 +22,7 @@ aggregates].
 |the aggregates at some IRIs you hold |`GET …/books?id=…&id=…` (<<by-iri>>)
 |page after page, of summaries or full bodies, without `offset` |`GET …/books?fields=&cursor=…` or `GET …/books?cursor=…` (<<cursor>>)
 |every match in one answer |`GET …/books` with `Accept: application/x-ndjson` (<<stream>>)
+|a list screen's search box: a count, pages and a column sort over the matches |`GET …/books?q=…&q_in=…` (<<list-screen>>)
 |aggregates of any type whose label holds a text |`GET …/rp-lookup?text=…` (<<lookup>>)
 |aggregates of any type holding some words anywhere in their text |`GET …/rp-search?text=…` (<<search>>)
 |aggregates of a class by slot value, in your service's code |`kit.aggregates_with` (<<by-slot>>)
@@ -128,6 +129,41 @@ Accept: application/x-ndjson
   read to the end of the body before trusting it.
 * Only an aggregate listing streams. The tenant listing, a collection's members and the lookup
   answer 406 to `Accept: application/x-ndjson`.
+
+[#list-screen]
+== Which route serves a list screen
+
+A list screen with a search box needs the matches counted, paged and sorted by a column. The
+listing gives all three; `rp-search` gives none of them (no `total`, relevance order, a window of
+1,000). So a list screen sends its box to the listing, and a search across classes stays with
+`rp-search`.
+
+[source,http]
+----
+GET /libraries/{t}/books?q=dune&q_in=label,description&sort=label&limit=25
+----
+
+* `q` is the text and `q_in` the string slots to read, comma separated or repeated
+  (`q_in=label&q_in=description`). Both must be given. A book is listed when any slot named in
+  `q_in` holds the text, ignoring case.
+* `q` and `q_in` combine with the other filters (AND). `total` counts the matches, and `sort`,
+  `limit`, `offset`, `fields` and `cursor` work as on any listing. A book matching in two slots is
+  listed and counted once.
+* `q` is given once and is not empty. Each name in `q_in` is a string slot of the listing: a name
+  that is unknown, not a string, a language string or a path through references (`written_by.label`)
+  answers 400 `bad-query` naming it. An empty `q`, a repeated `q`, a `q` without `q_in` and a
+  `q_in` without `q` answer 400 too.
+* `q` and `q_in` are reserved: a slot named `q` or `q_in` cannot be filtered on over HTTP, and
+  generation warns of it.
+* The OpenAPI document offers `q` and `q_in` on a listing whose class has a text slot.
+
+[cols="2,3",options="header"]
+|===
+|You need |Use
+|a box over one class's list, with a total, pages and a column sort |the listing with `q` and `q_in`
+|aggregates of several classes, best match first, words in any order |`rp-search` (<<search>>)
+|a picker filled by the start of a label or an IRI |`rp-lookup` (<<lookup>>)
+|===
 
 [#lookup]
 == Look up aggregates of any type by text
@@ -322,5 +358,5 @@ They are measured against the local store on a fixture of 1,226 aggregates of on
 * The lookup, the search and summaries have no text index: a lookup reads every label and marked
   value in scope, and a search does so once per word, so both slow as the tenant grows. `type`
   narrows them.
-* Over HTTP a slot named `fields` or `cursor` cannot be filtered on, since the name is read as the
+* Over HTTP a slot named `fields`, `cursor`, `q` or `q_in` cannot be filtered on, since the name is read as the
   parameter; `Session.find`, collection rules and `kit.aggregates_with` still filter on it.
