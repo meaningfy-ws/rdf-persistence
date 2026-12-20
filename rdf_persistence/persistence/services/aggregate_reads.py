@@ -32,14 +32,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
-from rdf_persistence.persistence.services.referrers import (
-    READ_REFERRERS,
-    referrers_pattern,
-    row_of,
-)
+from rdf_persistence.persistence.services.referrers import READ_REFERRERS, referrers_pattern, row_of
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
 from rdf_persistence.persistence.services.stored_triples import tracking_of
 from rdf_persistence.provenance.services.provenance import first_class
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # What a read of an aggregate answers: its triples with the bookkeeping, the graph that holds them
@@ -225,7 +222,7 @@ class AggregateReads:
             return []
         text = fill_terms(
             READ_HEADS,
-            v.registry_terms(self._scope.registry),
+            template_terms.registry_terms(self._scope.registry),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             p_version=term(v.VERSION),
             members=join(term(URIRef(i)) for i in iris),
@@ -248,7 +245,7 @@ class AggregateReads:
         """The stored triples of each registered aggregate whose root has ``predicate``."""
         text = fill_terms(
             READ_GRAPHS_WITH,
-            v.registry_terms(self._scope.registry),
+            template_terms.registry_terms(self._scope.registry),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             predicate=term(predicate),
             object=SparqlTerm("?any") if obj is None else term(obj),

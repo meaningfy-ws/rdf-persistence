@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence import Action
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from tests.toy import ROLES, TENANT, ban, book_iri, caller, direct, graph_of, held, role
 
 pytestmark = pytest.mark.spec("rp-access", "Commenting is its own action")

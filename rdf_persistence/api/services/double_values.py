@@ -22,7 +22,7 @@ from rdf_persistence.api.services.document_scope import (
 from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.services.artifacts import TYPE_KEY
-from rdf_persistence.schema.services.schema_structure import holds_lang_string, holds_owned_part
+from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_owned_part
 
 
 class DoubleValues:

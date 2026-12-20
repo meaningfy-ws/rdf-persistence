@@ -19,8 +19,8 @@ from rdflib.namespace import PROV
 
 from rdf_persistence import install_mcp
 from rdf_persistence.access.domain.generated.rp_access import Action, AgentCeiling, PolicyDocument
-from rdf_persistence.access.services.access import load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     McpSettings,

@@ -13,7 +13,7 @@ from rdflib import Dataset, Graph, Literal, URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
-from rdf_persistence.access.services.access import _access_mapper
+from rdf_persistence.access.services.caller_access import access_mapper
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.iris.domain.layout import graph_iri, stamps_graph_iri
 from rdf_persistence.iris.services.iris import Iris
@@ -54,7 +54,7 @@ def the_record(iri: URIRef, tenant: str, held: Held) -> Graph:
         id=str(iri), label="Library", state=TenantState.ACTIVE, database_name=DATABASE,
         grants=[Grant(assignee=a, target=t, role=r) for a, t, r in sorted(held)],
     )  # fmt: skip
-    graph = _access_mapper().to_graph(record)
+    graph = access_mapper().to_graph(record)
     graph.add((graph_iri(str(iri)), v.VERSION, ACCESS_TOKEN))
     return graph
 

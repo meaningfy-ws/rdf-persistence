@@ -6,8 +6,9 @@ from typing import Any
 import pytest
 
 from rdf_persistence import generated_models
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.prefixes import MODULE_MISSING, PrefixRegistry
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound

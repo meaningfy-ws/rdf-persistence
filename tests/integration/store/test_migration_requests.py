@@ -18,7 +18,7 @@ from rdflib.compare import isomorphic
 from rdflib.namespace import DCTERMS, XSD
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess
-from rdf_persistence.access.services.access import _access_mapper
+from rdf_persistence.access.services.caller_access import access_mapper
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import fill, term
@@ -422,7 +422,7 @@ async def held_grants(store: FusekiStore, database: str, iri: URIRef = RECORD) -
     """The grants of the access record as the library decodes it: a duplicate grant key makes this raise."""
     graph = graph_iri(str(iri))
     stored = await stored_record(store, database, iri)
-    record = _access_mapper().from_graph(TenantAccess, str(iri), stored, graph)
+    record = access_mapper().from_graph(TenantAccess, str(iri), stored, graph)
     return {(g.assignee, g.target, g.role) for g in record.grants or []}
 
 

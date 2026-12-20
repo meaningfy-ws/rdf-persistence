@@ -5,7 +5,7 @@ from linkml_runtime.linkml_model.annotations import Annotation
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_structure import annotation
+from rdf_persistence.schema.services.schema_annotations import annotation
 
 pytestmark = pytest.mark.spec("rp-metamodel", "A root may depend on another root")
 

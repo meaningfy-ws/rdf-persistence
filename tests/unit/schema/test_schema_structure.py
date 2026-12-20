@@ -15,28 +15,26 @@ from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
 )
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import (
     annotation,
-    apply_defaults,
-    concrete_members,
-    family,
     flag,
-    generation_view,
-    holds_iri,
-    holds_owned_part,
-    holds_text,
-    iri_type_of,
     is_bookkeeping,
     is_internal,
     is_owned,
-    is_service_written,
-    is_stored_file,
     is_tenant_root,
     json_name,
-    served_roots,
-    stored_file_class,
     workflow_name_of,
 )
+from rdf_persistence.schema.services.schema_families import concrete_members, family
+from rdf_persistence.schema.services.schema_roots import (
+    iri_type_of,
+    is_service_written,
+    is_stored_file,
+    served_roots,
+    stored_file_class,
+)
+from rdf_persistence.schema.services.schema_slots import holds_iri, holds_owned_part, holds_text
+from rdf_persistence.schema.services.schema_structure import apply_defaults, generation_view
 from rdf_persistence.schema.services.served_structure import (
     holds_iri_value,
     iri_types,

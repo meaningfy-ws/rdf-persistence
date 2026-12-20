@@ -82,21 +82,38 @@ LAYOUT: tuple[Move, ...] = (
         "lang_string",
         "media",
         "sparql",
+        "sparql_check",  # split-the-themes D-4
         "sparql_parsing",
+        "sparql_patterns",
         "generated",
     ),
     *_rows("core", "services", "artifacts", "yaml_files"),
     *_rows("core", "adapters", "_http", "telemetry"),
     *_rows("iris", "domain", "layout"),
-    *_rows("iris", "services", "iris"),
+    *_rows(
+        "iris",
+        "services",
+        "iris",
+        "iri_checks",  # split-the-themes D-4
+        "iri_minter",
+        "iri_policy",
+        "iri_reader",
+        "iri_templates",
+    ),
     *_rows(
         "schema",
         "services",
         "schema",
+        "schema_annotations",  # split-the-themes D-4
+        "schema_families",
+        "schema_roots",
+        "schema_slots",
         "schema_structure",
         "served_structure",
+        "service_views",
         "shacl",
         "specificity",
+        "template_terms",
         "vocabulary",
     ),
     *_rows("files", "domain", "blob_keys"),
@@ -177,6 +194,8 @@ LAYOUT: tuple[Move, ...] = (
         "access",
         "identity",
         "tokens",
+        "caller_access",  # split-the-themes D-4
+        "role_permissions",
         created=(
             "policy_file",
             "policy",
@@ -245,6 +264,7 @@ LAYOUT: tuple[Move, ...] = (
             "toolkit_writes",  # enforcement-in-the-core 2.4
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+            "file_reads",  # file-routes-per-class D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding",)),
@@ -273,6 +293,7 @@ LAYOUT: tuple[Move, ...] = (
             "paging",  # split-the-api-kit DD-20
             "file_upload",  # split-the-api-kit D-9
             "file_write",  # file-routes-per-class D-13
+            "file_hooks",  # file-routes-per-class D-6
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
         ),
     ),
@@ -303,6 +324,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_access",  # split-the-api-kit D-2
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
+            "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2
             "kit_writes",  # split-the-api-kit DD-23

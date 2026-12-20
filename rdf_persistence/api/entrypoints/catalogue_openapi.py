@@ -32,13 +32,13 @@ from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
 from rdf_persistence.persistence.services.list_request import PAGE, STAMPS
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import json_name
+from rdf_persistence.schema.services.schema_families import (
     family_kinds,
     family_listable_slots,
-    json_name,
-    label_slots,
     listable_slots,
 )
+from rdf_persistence.schema.services.schema_slots import label_slots
 from rdf_persistence.schema.services.served_structure import DESCRIPTION
 
 PARAMETER_REFERENCES = "#/components/parameters/"

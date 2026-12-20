@@ -36,7 +36,7 @@ from rdf_persistence.core.services.artifacts import (
     CONTEXT_KEY,
     SHAPES_FILE,
 )
-from rdf_persistence.schema.services.schema_structure import stored_file_class
+from rdf_persistence.schema.services.schema_roots import stored_file_class
 
 # Not in ``core.services.artifacts``: that file is an input of the generation manifests, and the
 # workflows file is no generator output (the route builds it at start-up).

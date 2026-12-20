@@ -14,14 +14,15 @@ from rdf_persistence.core.domain.sparql import (
     fill_terms,
     fragment,
     join,
-    order_by,
     term,
     term_list,
 )
+from rdf_persistence.core.domain.sparql_patterns import order_by
 from rdf_persistence.iris.domain.layout import graph_iri, root_of_graph
 from rdf_persistence.persistence.services.any_of_patterns import any_of_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
 from rdf_persistence.persistence.services.listing import condition_patterns
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
 
@@ -127,7 +128,7 @@ def plan_terms(
         else (("root", bool(plan.descending)),)
     )
     asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
-    return v.listing_terms(
+    return template_terms.listing_terms(
         registry,
         target=URIRef(plan.target),
         patterns=join([*_condition_parts(plan), *asked, *_membership_parts(plan)]),

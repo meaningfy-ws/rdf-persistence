@@ -27,7 +27,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
 )
 from rdf_persistence.persistence.services.list_request import PAGE
-from rdf_persistence.schema.services.schema_structure import json_name, label_slots
+from rdf_persistence.schema.services.schema_annotations import json_name
+from rdf_persistence.schema.services.schema_slots import label_slots
 from rdf_persistence.schema.services.served_structure import search_slots
 
 __all__ = [

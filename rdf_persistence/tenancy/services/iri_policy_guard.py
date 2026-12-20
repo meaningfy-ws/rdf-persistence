@@ -18,7 +18,7 @@ from rdf_persistence.core.domain.exceptions import IriPolicyChanged
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import policy_record_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy, ServiceSettings
-from rdf_persistence.iris.services.iris import effective_policy, policy_differences
+from rdf_persistence.iris.services.iri_policy import effective_policy, policy_differences
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy

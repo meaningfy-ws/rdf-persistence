@@ -12,26 +12,30 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.iris.domain.layout import LAYOUT_WORDS
 from rdf_persistence.schema.services.schema import (
+    AGGREGATE_ROOT,
     SERVED_SCHEMAS,
     load_schema,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    AGGREGATE_ROOT,
-    aggregate_roots,
+from rdf_persistence.schema.services.schema_annotations import (
     annotation,
     annotation_text,
-    client_written_roots,
-    family,
-    iri_type_of,
     is_bookkeeping,
     is_internal,
     is_tenant_root,
+    workflow_name_of,
+)
+from rdf_persistence.schema.services.schema_families import (
+    client_written_roots,
+    family,
+    write_form,
+    write_set,
+)
+from rdf_persistence.schema.services.schema_roots import (
+    aggregate_roots,
+    iri_type_of,
     keyed_roots,
     owned_classes,
     served_roots,
-    workflow_name_of,
-    write_form,
-    write_set,
 )
 from rdf_persistence_generation.checks.application import application_problems
 from rdf_persistence_generation.checks.hard.annotations import (

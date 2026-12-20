@@ -7,7 +7,7 @@ from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
-from rdf_persistence.schema.services.schema_structure import holds_iri, holds_lang_string
+from rdf_persistence.schema.services.schema_slots import holds_iri, holds_lang_string
 from rdf_persistence.schema.services.served_structure import rdf_term
 
 

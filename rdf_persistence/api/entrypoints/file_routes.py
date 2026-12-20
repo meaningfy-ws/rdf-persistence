@@ -37,7 +37,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
-from rdf_persistence.schema.services.schema_structure import is_stored_file
+from rdf_persistence.schema.services.schema_roots import is_stored_file
 
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi

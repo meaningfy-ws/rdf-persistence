@@ -13,7 +13,7 @@ from rdf_persistence.core.domain.generated.rp_core import RegistryEntry, Registr
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.schema.services import vocabulary
 from rdf_persistence.schema.services.schema import API_ENTRYPOINTS_SCHEMA, load_schema
-from rdf_persistence.schema.services.schema_structure import is_bookkeeping
+from rdf_persistence.schema.services.schema_annotations import is_bookkeeping
 from tests.schema_helpers import TENANT_STATE_IRIS
 
 pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")

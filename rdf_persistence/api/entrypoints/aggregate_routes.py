@@ -30,7 +30,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authori
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.workflow_routes import add_workflow_routes
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
-from rdf_persistence.schema.services.schema_structure import is_service_written
+from rdf_persistence.schema.services.schema_roots import is_service_written
 
 
 def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's api and documents, its member path and rp_path

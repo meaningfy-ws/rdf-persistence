@@ -11,7 +11,8 @@ import pytest
 from rdflib import RDF, URIRef
 
 from rdf_persistence import Action, GrantSet
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidGrant, InvalidIri, NotFound

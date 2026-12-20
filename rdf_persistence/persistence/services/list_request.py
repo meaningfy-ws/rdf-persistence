@@ -20,7 +20,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_families import (
     ABSENT,
     LIMIT,
     OFFSET,

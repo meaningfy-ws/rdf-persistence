@@ -39,7 +39,7 @@ from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.aggregate_reads import Stored
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 
 def _refuse_service_written(kit: ServiceKit, cls: ClassDefinition) -> None:

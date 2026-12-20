@@ -19,12 +19,13 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     find_items,
     refuse_values_not_of_the_slot,
 )
+from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.testkit import FakeAggregateReader, FakeStore
+from rdf_persistence.testkit import FakeAggregateReader, FakeFileStore, FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from rdf_persistence.testkit.reader_conformance import CASES, Case, Seeded
 from tests.fixtures.library.domain.generated.books import (
@@ -103,7 +104,8 @@ async def real_reader() -> AsyncIterator[AggregateReader]:
         for model in models():
             await session.add_graph(model.id, toy_mapper().to_triples(model))
         loaded = generated_models(*MODULES)
-        yield AggregateValidators(view, {}, Path(TOY_SCHEMA).parent).reader(
+        files = FileReads(FakeFileStore(), lambda name: 1)
+        yield AggregateValidators(view, {}, Path(TOY_SCHEMA).parent, files=files).reader(
             session,
             GuardContext(collected={}, rely_on=lambda *_: None, removed=frozenset()),
             lambda name, iri, graph, tracked: toy_mapper().from_graph(
@@ -505,7 +507,7 @@ class Mutant(FakeAggregateReader):
     def __init__(
         self, wrong: Callable[[type[BaseModel], dict[str, Any]], BaseException | list[str] | None]
     ):
-        super().__init__(models(), roots=ROOTS, unreadable=[UNREADABLE])
+        super().__init__(models(), roots=ROOTS, unreadable=[UNREADABLE], files={})
         self.wrong = wrong
 
     async def find(self, cls: type[BaseModel], **equals: Any) -> list[str]:

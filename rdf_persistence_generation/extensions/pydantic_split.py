@@ -68,19 +68,20 @@ from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import (
-    ANY_CLASS_URI,
+from rdf_persistence.schema.services.schema_annotations import (
     FIELD_NAME_SLOT,
     TRUE_TEXT,
     annotation_text,
-    apply_defaults,
-    is_held,
     is_internal,
-    is_lang_range,
     is_python_name,
+)
+from rdf_persistence.schema.services.schema_families import ANY_CLASS_URI, is_held
+from rdf_persistence.schema.services.schema_slots import (
+    is_lang_range,
     is_toolkit_schema,
     own_schemas,
 )
+from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import METAMODEL_ROOT, toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError

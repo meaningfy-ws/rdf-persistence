@@ -24,24 +24,28 @@ from rdf_persistence.core.domain.generated.rp_core import (
     DependenceLink,
     RpAnnotation,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    aggregate_roots,
+from rdf_persistence.schema.services.schema_annotations import (
     annotation_text,
-    database_roots,
-    datatype_of,
     flag,
-    holds_iri,
-    holds_lang_string,
-    iri_type_of,
     is_internal,
-    is_scoped,
     is_tenant_root,
     json_name,
-    keyed_roots,
-    label_slots,
-    owned_classes,
     refuses_deletion,
+)
+from rdf_persistence.schema.services.schema_roots import (
+    aggregate_roots,
+    database_roots,
+    iri_type_of,
+    is_scoped,
+    keyed_roots,
+    owned_classes,
     unique_keys_of,
+)
+from rdf_persistence.schema.services.schema_slots import (
+    datatype_of,
+    holds_iri,
+    holds_lang_string,
+    label_slots,
 )
 
 TENANT_ACCESS = "TenantAccess"

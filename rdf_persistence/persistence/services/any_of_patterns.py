@@ -8,7 +8,8 @@ from collections.abc import Iterable
 
 from rdflib import Literal, URIRef
 
-from rdf_persistence.core.domain.sparql import SparqlTerm, fragment, hop_patterns, join, term
+from rdf_persistence.core.domain.sparql import SparqlTerm, fragment, join, term
+from rdf_persistence.core.domain.sparql_patterns import hop_patterns
 from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 

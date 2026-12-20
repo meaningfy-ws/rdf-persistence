@@ -8,7 +8,7 @@ from linkml_runtime.utils.formatutils import underscore
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
-from rdf_persistence.schema.services.schema_structure import field_name
+from rdf_persistence.schema.services.schema_annotations import field_name
 from rdf_persistence.testkit.generated.rp_testkit import ClassShape, FieldFlags, SlotShape
 
 

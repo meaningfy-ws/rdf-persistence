@@ -14,7 +14,7 @@ from linkml.linter.linter import Linter, LinterProblem
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import own_schemas
+from rdf_persistence.schema.services.schema_slots import own_schemas
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.pipeline import Run
 

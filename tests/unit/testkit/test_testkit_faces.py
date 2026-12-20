@@ -95,11 +95,13 @@ FAKE_AGGREGATE_READER_FACE = {
             ("roots", K, REQ),
             ("unreadable", K, "()"),
             ("root", K, "None"),
+            ("files", K, "None"),
         ),
     ),
     "aggregate": ("async method", (SELF, *_req("iri"))),
     "any_hidden_referrer": ("async method", (SELF, *_req("cls", "slot"))),
     "classes_of": ("async method", (SELF, *_req("iri"))),
+    "file_content": ("async method", (SELF, *_req("iri"))),
     "find": ("async method", (SELF, *_req("cls"), ("equals", "VAR_KEYWORD", REQ))),
 }
 IN_MEMORY_BROKER_FACE = {"__init__": ("method", (SELF,))}

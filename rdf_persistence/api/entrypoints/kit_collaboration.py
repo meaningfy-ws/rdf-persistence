@@ -16,7 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.access.services.access import load_caller_access
+from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.access.services.identity import named_principals
 from rdf_persistence.api.entrypoints.assignee_release import (
     release_after_grants,

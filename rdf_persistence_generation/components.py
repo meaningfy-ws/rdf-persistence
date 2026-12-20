@@ -27,20 +27,22 @@ from rdf_persistence.core.services.artifacts import (
     SCHEMAS,
 )
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import (
-    ANY_CLASS_URI,
-    apply_defaults,
-    derived_slots,
-    held_members,
+from rdf_persistence.schema.services.schema_annotations import (
     is_bookkeeping,
     is_client_written,
     is_internal,
-    is_lang_range,
-    is_toolkit_written,
     json_name,
+)
+from rdf_persistence.schema.services.schema_families import (
+    ANY_CLASS_URI,
+    derived_slots,
+    held_members,
     write_form,
     write_set,
 )
+from rdf_persistence.schema.services.schema_roots import is_toolkit_written
+from rdf_persistence.schema.services.schema_slots import is_lang_range
+from rdf_persistence.schema.services.schema_structure import apply_defaults
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile

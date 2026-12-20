@@ -49,6 +49,15 @@ export type WriteMethod =
   /** Delete a stored aggregate. */
   | "DELETE";
 
+/** The change of a stored file that an ``after_commit`` callback is told of. */
+export type FileChange =
+  /** A new file aggregate was created from a multipart body. */
+  | "upload"
+  /** The bytes and the document of a file aggregate were replaced. */
+  | "replace"
+  /** The document of a file aggregate was changed, its bytes kept. */
+  | "document";
+
 /** The media types a write body of a batch operation is sent in. */
 export type BodyMediaType =
   /** Plain JSON, as a read answers it. */
@@ -629,6 +638,20 @@ export interface TenantCreate {
 export interface LabelUpdate {
   /** The preferred label of the object. */
   label: string;
+}
+
+/** What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was. */
+export interface FileCommit {
+  /** The id of the tenant the file was stored in. */
+  tenant: string;
+  /** The IRI of the file aggregate. */
+  aggregate: string;
+  /** The version token the aggregate was committed at, as the answer's ``ETag`` holds it. */
+  version: string;
+  /** The id of the principal that stored the file. */
+  principal: string;
+  /** Which change was committed. */
+  change: FileChange;
 }
 
 /** What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller. */

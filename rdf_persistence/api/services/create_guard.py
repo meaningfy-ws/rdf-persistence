@@ -13,7 +13,8 @@ from rdflib.term import Node
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence.schema.services.schema_structure import annotation_text, served_roots
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.schema.services.specificity import served_elsewhere
 
 

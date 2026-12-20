@@ -30,7 +30,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupRow,
 )
 from rdf_persistence.persistence.services.list_request import PAGE
-from rdf_persistence.schema.services.schema_structure import family, json_name, label_slots
+from rdf_persistence.schema.services.schema_annotations import json_name
+from rdf_persistence.schema.services.schema_families import family
+from rdf_persistence.schema.services.schema_slots import label_slots
 from rdf_persistence.schema.services.served_structure import lookup_slots
 
 # The longest text a lookup takes, and the page it answers when no limit is asked.

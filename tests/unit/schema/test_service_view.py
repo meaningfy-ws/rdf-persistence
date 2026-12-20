@@ -10,14 +10,14 @@ from pathlib import Path
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services import schema as schema_module
-from rdf_persistence.schema.services.schema import (
+from rdf_persistence.schema.services import service_views as views_module
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.schema_structure import generation_view
+from rdf_persistence.schema.services.service_views import (
     SERVICE_VIEWS,
     clear_service_views,
-    load_schema,
     service_view,
 )
-from rdf_persistence.schema.services.schema_structure import generation_view
 from rdf_persistence.testkit import release_memory
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -90,7 +90,7 @@ def ninth_file_evicts_the_first(directory: Path) -> Outcome:
     first = service_view(paths[0], load=counting)
     for path in paths[1:]:
         service_view(path, load=counting)
-    assert len(schema_module._SERVICE_STORE) == SERVICE_VIEWS, "the store holds eight"
+    assert len(views_module._SERVICE_STORE) == SERVICE_VIEWS, "the store holds eight"
     again = service_view(paths[0], load=counting)
     assert loads.count(paths[0]) == 2, "the evicted file is loaded again on use"
     return Outcome(first, again, False, "the first file's view was evicted and reloaded")
@@ -110,7 +110,7 @@ def missing_file_raises_as_load_schema(directory: Path) -> Outcome:
     with pytest.raises(type(expected.value)) as got:
         service_view(missing)
     assert str(got.value) == str(expected.value), "the same message as load_schema's"
-    assert not schema_module._SERVICE_STORE, "a failed load stores nothing"
+    assert not views_module._SERVICE_STORE, "a failed load stores nothing"
     return Outcome(1, 1, True, "the same error")
 
 
@@ -125,7 +125,7 @@ def rewritten_while_loading(directory: Path) -> Outcome:
         return view
 
     first = service_view(path, load=rewriting)
-    assert not schema_module._SERVICE_STORE, "a view loaded from bytes that changed is not stored"
+    assert not views_module._SERVICE_STORE, "a view loaded from bytes that changed is not stored"
     return Outcome(first, service_view(path, load=rewriting), False, "the next call loads again")
 
 

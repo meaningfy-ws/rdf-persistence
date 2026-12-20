@@ -10,13 +10,9 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdf_persistence.core.domain.generated.rp_core import (
     RpAnnotation,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    family_listable_slots,
-    flag,
-    holds_lang_string,
-    holds_text,
-    label_slots,
-)
+from rdf_persistence.schema.services.schema_annotations import flag
+from rdf_persistence.schema.services.schema_families import family_listable_slots
+from rdf_persistence.schema.services.schema_slots import holds_lang_string, holds_text, label_slots
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     HardRule,

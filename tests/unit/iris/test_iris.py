@@ -24,12 +24,8 @@ from rdf_persistence.iris.services.generated.templates.rp_iris_templates import 
     IriParts,
     IriTemplateVariables,
 )
-from rdf_persistence.iris.services.iris import (
-    DEFAULT_IRIS,
-    Iris,
-    effective_policy,
-    iri_template_variables,
-)
+from rdf_persistence.iris.services.iri_policy import effective_policy, iri_template_variables
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 
@@ -339,7 +335,7 @@ def test_tc22_one_helper_gives_the_template_variables_to_both_sites():
     assert variables == IriTemplateVariables(
         base="https://ex.org/", deployment="", tenant_segment="t"
     )
-    assert Iris(settings)._fixed == variables, "Iris reads the helper's variables"
+    assert Iris(settings)._templates.fixed == variables, "Iris reads the helper's variables"
     assert effective_policy(None, settings).tenant_template == "https://ex.org/t/{tenant_id}", (
         "the policy writes the helper's variables into its templates"
     )

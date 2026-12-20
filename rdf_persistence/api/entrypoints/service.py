@@ -13,6 +13,7 @@ from rdf_persistence.access.services.identity import Identity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.access.services.tokens import TokenVerifier
+from rdf_persistence.api.entrypoints.file_commit import AfterCommit
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.openapi import install_openapi
@@ -22,6 +23,7 @@ from rdf_persistence.api.entrypoints.service_startup import (
     LIFESPAN_STARTED,
     _run_at_startup,
 )
+from rdf_persistence.api.services.file_hooks import FileHooks, FileValidator
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
     DeleteValidator,
@@ -33,7 +35,7 @@ from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, draw_id
+from rdf_persistence.iris.services.iri_policy import IdSource, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
@@ -69,6 +71,8 @@ def install_service(
     declined_moves: Iterable[str] = (),
     declined_routes: Collection[str] = (),
     declined_file_classes: Iterable[str] = (),
+    file_validators: Mapping[str, Sequence[FileValidator]] = {},
+    after_commit: Mapping[str, Sequence[AfterCommit]] = {},
     publish_behaviour: bool = True,
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
@@ -169,6 +173,20 @@ def install_service(
     naming ``declined_file_classes`` and ``declined_routes``. The family ``files`` of ``declined_routes``
     declines the file routes of every class.
 
+    ``file_validators`` maps a file class (``StoredFile``, or a class derived from it, that is or is an
+    ancestor of a served root class) to ``FileValidator`` rules, called with ``(file_name, media_type,
+    content)`` on every upload and bytes replacement, the most general class's first, before the bytes
+    are put. A rule only refuses: ``InvalidBody`` is 422, ``RuleRefusal`` its own problem, any other
+    error 500; a result other than ``None`` is a ``TypeError``. A key that is no such class is a
+    ``ValueError`` naming it; a rule that is not callable, a ``TypeError``.
+
+    ``after_commit`` maps a file class, keyed as ``file_validators`` (same errors), to ``AfterCommit``
+    callbacks, called with a ``FileCommit`` (tenant, aggregate IRI, version, principal and ``change``:
+    ``upload``, ``replace`` or ``document``) once an upload, a bytes replacement or a document change
+    is committed, the most general class's first, before the answer. A callback that raises is logged
+    at ``warning`` (step ``after-commit-failed``) and the answer and the next callback are unchanged;
+    a removal calls none.
+
     ``publish_behaviour`` (default true) serves ``GET /shapes.ttl`` and ``GET /workflows.json``,
     public, beside the context; false mounts and describes neither.
 
@@ -242,6 +260,12 @@ def install_service(
         declined_moves=declined_moves,
     )
     kit.bus = bus
+    kit.file_hooks = FileHooks(
+        kit.view,
+        file_validators,
+        served=(cls.name for cls in kit.documents.aggregates.values()),
+        after_commit=after_commit,
+    )
     require_same_principals(kit, kit.verifier)
     install_problem_handlers(
         app,

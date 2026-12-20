@@ -34,7 +34,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.schema.services.schema_structure import stored_file_class
+from rdf_persistence.schema.services.schema_roots import stored_file_class
 from tests.events_follow import reshape_grants
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import Scene

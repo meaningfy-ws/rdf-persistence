@@ -34,7 +34,7 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import is_bookkeeping, is_internal
+from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, is_internal
 from rdf_persistence.testkit import assert_isomorphic
 from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.strategies import aggregate

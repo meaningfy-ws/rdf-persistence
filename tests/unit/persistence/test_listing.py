@@ -15,7 +15,7 @@ from rdf_persistence.persistence.services.list_request import list_request, sort
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.typed_values import typed_value
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import RESERVED, listable_slots
+from rdf_persistence.schema.services.schema_families import RESERVED, listable_slots
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 
 pytestmark = pytest.mark.spec("rp-service-api", "Listings are filtered and paged")

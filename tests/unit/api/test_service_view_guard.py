@@ -16,7 +16,8 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.provenance.domain.generated.rp_provenance import Replace
-from rdf_persistence.schema.services.schema import clear_service_views, load_schema
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.service_views import clear_service_views
 from tests.events_follow import FOLLOW_TIMEOUT, listening, mount, opening, replace
 from tests.scene import Scene
 from tests.toy import TOY_SCHEMA

@@ -14,7 +14,11 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     WriteTransformer,
     WriteTransformers,
 )
+from rdf_persistence.collaboration.services.file_reads import FileReads
 from rdf_persistence.collaboration.services.workflows import Workflows
+from rdf_persistence.files.services.file_classes import FileClasses
+from rdf_persistence.files.services.files import FileStore
+from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.store import (
     Store,
@@ -22,7 +26,7 @@ from rdf_persistence.persistence.services.store import (
     TracedStore,
     system_name_of,
 )
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_families import (
     client_written_roots,
     derived_slots,
     family,
@@ -60,6 +64,12 @@ def workflows_of(
     return Workflows.from_files(workflows, view, rules)
 
 
+def file_reads(files: FileStore, view: SchemaView, settings: ServiceSettings) -> FileReads:
+    """What a validator's reader reads a stored file with: the blobs, bounded by the class's limit."""
+    classes = FileClasses(view, settings)
+    return FileReads(files, lambda name: classes.limit_of(view.get_class(name)))
+
+
 def write_transformers(
     mapping: Mapping[str, Sequence[WriteTransformer]],
     folder: Path,
@@ -68,6 +78,7 @@ def write_transformers(
     models: GeneratedModels,
     mapper: Mapper,
     tenant_root: str,
+    files: FileReads,
 ) -> WriteTransformers:
     """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
     written = [cls.name for cls in client_written_roots(view)]
@@ -82,6 +93,7 @@ def write_transformers(
         decode=decode,
         written=written,
         tenant_root=tenant_root,
+        files=files,
     )
     for name in written:
         for kind in family(view, name, concrete=True):

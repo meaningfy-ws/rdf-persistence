@@ -6,7 +6,8 @@ returns; Ada's ``transition`` with the ``v1`` she read then meets the version ch
 
 import pytest
 
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.testkit import FakeStore
 from tests.toy import BOB, ROLES, role

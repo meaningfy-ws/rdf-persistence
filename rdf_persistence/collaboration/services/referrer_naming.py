@@ -12,7 +12,7 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence.schema.services.specificity import family_root, most_specific
 
 

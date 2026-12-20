@@ -13,7 +13,7 @@ from rdf_persistence import Conflict, InvalidIri, NotFound
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
-from rdf_persistence.access.services.access import _access_mapper
+from rdf_persistence.access.services.caller_access import access_mapper
 from rdf_persistence.core.domain.exceptions import DatabaseGone
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -396,7 +396,7 @@ def _without_application() -> tuple[FakeStore, Tenancy]:
         store,
         FakeFileStore(),
         SETTINGS,
-        mapper=_access_mapper(),
+        mapper=access_mapper(),
         root_class=TenantAccess,
         access_class=TenantAccess,
         rules=toy_rules(),
@@ -461,7 +461,7 @@ async def test_a_schema_with_no_application_class_refuses_nothing():
     await tenancy._sessions.add_root(tenancy.system_database, tenant, CREATOR, record, store=store)
     await store.create_dataset(name)
     async with tenancy.tenant_session(tenant, CREATOR) as session:
-        work = UnitOfWork(session, _access_mapper())
+        work = UnitOfWork(session, access_mapper())
         work.add(record)
         await work.commit()
         stored, _, _ = await session.get_graph(record.id)

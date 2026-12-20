@@ -696,6 +696,8 @@ def test_no_layer_contract_keeps_a_waiting_list(contract, planted):  # L6
 
 TENANCY_SERVICES = "rdf_persistence.tenancy.services"
 MIGRATIONS_SERVICES = "rdf_persistence.migrations.services"
+IRIS_SERVICES = "rdf_persistence.iris.services"
+SCHEMA_SERVICES = "rdf_persistence.schema.services"
 TENANCY_PARTS_ORDERS = {
     "tenant-dump-parts": [
         f"{TENANCY_SERVICES}.tenant_dump",
@@ -710,6 +712,23 @@ TENANCY_PARTS_ORDERS = {
         f"{MIGRATIONS_SERVICES}.step_operations | {MIGRATIONS_SERVICES}.migration_stamps",
         f"{MIGRATIONS_SERVICES}.grant_operations",
     ],
+    "iris-parts": [
+        f"{IRIS_SERVICES}.iris",
+        f"{IRIS_SERVICES}.iri_checks",
+        f"{IRIS_SERVICES}.iri_minter | {IRIS_SERVICES}.iri_reader",
+        f"{IRIS_SERVICES}.iri_templates",
+        f"{IRIS_SERVICES}.iri_policy",
+    ],
+    "schema-structure-parts": [
+        f"{SCHEMA_SERVICES}.schema_structure",
+        f"{SCHEMA_SERVICES}.schema_families",
+        f"{SCHEMA_SERVICES}.schema_roots",
+        f"{SCHEMA_SERVICES}.schema_slots",
+        f"{SCHEMA_SERVICES}.schema_annotations",
+        f"{SCHEMA_SERVICES}.schema",
+    ],
+    "schema-views-and-terms": [f"{SCHEMA_SERVICES}.service_views", f"{SCHEMA_SERVICES}.schema"],
+    "vocabulary-terms": [f"{SCHEMA_SERVICES}.template_terms", f"{SCHEMA_SERVICES}.vocabulary"],
 }
 
 

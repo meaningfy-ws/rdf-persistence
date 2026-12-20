@@ -22,8 +22,8 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleDefinition,
     RoleLevel,
 )
-from rdf_persistence.access.services.access import load_role_definitions
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.negotiation import ALLOWED_ACTIONS, HELD_ROLES, RECORD_ETAG
 from rdf_persistence.core.domain.media import (
     DATASET_REPRESENTATIONS,

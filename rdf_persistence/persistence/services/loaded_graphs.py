@@ -16,6 +16,7 @@ from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH, Agg
 from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.persistence.services.stored_triples import marker_triples
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # The marker of a load (PD-2): when the graph was put, so a sweep can tell it from work in flight.
@@ -47,7 +48,7 @@ class LoadedGraphs:
         if loaded_graphs and await self._scope.asked(
             fill_terms(
                 OWNED_ELSEWHERE,
-                v.registry_terms(self._scope.registry),
+                template_terms.registry_terms(self._scope.registry),
                 loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
                 root=term(URIRef(iri)),
                 graphs=term_list(loaded_graphs),
@@ -61,7 +62,7 @@ class LoadedGraphs:
         """The loaded graphs the aggregate ``iri`` has registered."""
         text = fill_terms(
             READ_LOADED,
-            v.registry_terms(self._scope.registry),
+            template_terms.registry_terms(self._scope.registry),
             loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
             root=term(URIRef(iri)),
         )

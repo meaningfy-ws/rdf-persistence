@@ -194,6 +194,11 @@ tests/feature/test_events.py::test_a_restore_publishes_nothing_again,scenario,rp
 tests/feature/test_events.py::test_a_stale_write_records_nothing,scenario,rp-events,A committed change is pending publication atomically,a stale write records nothing,high,marker
 tests/feature/test_events.py::test_events_of_one_aggregate_arrive_in_order,scenario,rp-events,"Events reach the bus at least once, in order per aggregate",events of one aggregate arrive in order,high,marker
 tests/feature/test_events.py::test_resuming_a_stream,scenario,rp-events,Server-sent events respect access,resuming a stream,high,marker
+tests/feature/test_file_class_hooks.py::test_a_key_that_is_no_file_class,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
+tests/feature/test_file_class_hooks.py::test_a_validator_refuses_the_bytes,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/feature/test_file_class_hooks.py::test_a_validator_that_crashes,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/feature/test_file_content_rules.py::test_a_write_naming_a_column_the_stored_file_has_is_accepted,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/feature/test_file_content_rules.py::test_a_write_naming_a_column_the_stored_file_lacks_is_refused,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
 tests/feature/test_file_routes.py::test_a_file_over_the_limit_is_refused,scenario,rp-service-api,The router serves a file's content,a file over the limit is refused,high,marker
 tests/feature/test_file_routes.py::test_a_file_route_on_an_aggregate_of_another_class,scenario,rp-service-api,The router serves a file's content,a file route on an aggregate of another class,high,marker
 tests/feature/test_file_routes.py::test_a_scan_is_uploaded_and_read_back,scenario,rp-service-api,The router serves a file's content,a scan is uploaded and read back,high,marker
@@ -880,7 +885,7 @@ tests/generator/unit/test_extension_register.py::test_every_extension_module_has
 tests/generator/unit/test_extension_register.py::test_every_extension_row_names_an_existing_module,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_extension_register.py::test_every_template_folder_in_the_register_exists,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_extension_register.py::test_the_register_is_parsed,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_file_class_checks.py::test_rp_max_file_bytes_is_only_for_a_class_that_is_or_derives_from_stored_file,scenario,rp-metamodel,The metamodel declares the file-class tags,a file tag on a class that keeps no file,high,marker
+tests/generator/unit/test_file_class_checks.py::test_a_file_tag_is_only_for_a_class_that_is_or_derives_from_stored_file,scenario,rp-metamodel,The metamodel declares the file-class tags,a file tag on a class that keeps no file,high,marker
 tests/generator/unit/test_freshness.py::test_a_change_to_the_service_schema_makes_a_typescript_target_stale,scenario,rp-generation,TypeScript targets get the service's types,the service schema changes,high,marker
 tests/generator/unit/test_freshness.py::test_a_changed_linkml_version_is_stale,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/generator/unit/test_freshness.py::test_a_consumer_generated_before_the_template_line_changed_is_stale_and_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",a consumer's generated code before it regenerates,high,marker
@@ -1092,6 +1097,7 @@ tests/generator/unit/test_hard_check.py::test_the_toolkits_own_schemas_pass,requ
 tests/generator/unit/test_hard_check.py::test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
 tests/generator/unit/test_hard_check.py::test_the_toy_library_passes,requirement,rp-generation,"Generation fails on missing IRIs, labels or definitions",,high,marker
 tests/generator/unit/test_hard_check.py::test_the_toy_with_migrations_and_a_quoted_version_passes,requirement,rp-schema-migrations,A schema change that stored data must follow needs a new version and a migration,,high,marker
+tests/generator/unit/test_hard_check.py::test_the_value_of_a_file_tag_is_true_or_false,scenario,rp-metamodel,The metamodel declares the file-class tags,the tags are declared,high,marker
 tests/generator/unit/test_hard_check.py::test_the_value_of_rp_dependent_on_is_a_snake_case_slot_name,requirement,rp-generation,A dependent class points at its whole with a single slot,,medium,marker
 tests/generator/unit/test_hard_check.py::test_the_value_of_rp_max_file_bytes_is_a_positive_integer,scenario,rp-metamodel,The metamodel declares the file-class tags,a limit that is not a positive integer,high,marker
 tests/generator/unit/test_hard_check.py::test_two_classes_with_one_explicit_type_are_refused_naming_both,requirement,rp-iri-policy,Policies are checked when settings are made,,high,marker
@@ -2396,6 +2402,11 @@ tests/unit/access/test_zitadel.py::test_the_page_size_is_the_directory_settings_
 tests/unit/access/test_zitadel.py::test_the_service_token_is_not_in_the_error,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_a_value_in_a_slot_the_toolkit_fills_is_refused_and_nothing_is_stored,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
 tests/unit/api/test_activity_root_routes.py::test_s6_a_review_is_posted_and_read_back,requirement,rp-service-api,One generic router serves every aggregate type,,medium,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5a_an_upload_a_bytes_replace_and_a_document_change_call_once_each,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5b_a_refused_upload_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5c_a_failing_callback_is_logged_and_the_next_one_still_runs,scenario,rp-file-store,A callback runs after a file commit,a failing callback does not change the answer,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5d_a_delete_calls_no_callback,scenario,rp-file-store,A callback runs after a file commit,a refused upload calls nothing,high,marker
+tests/unit/api/test_after_commit.py::test_tc_2_5e_a_key_or_callback_that_is_wrong_stops_the_start_up,scenario,rp-file-store,A callback runs after a file commit,an upload calls the callback once,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer enforces its own rules on the writes of any root,a class name that is not a root,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_answers_a_409_and_keeps_the_book,scenario,rp-service-api,A consumer refuses the delete of a root,a refused delete,high,marker
 tests/unit/api/test_aggregate_validators_api.py::test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it,scenario,rp-service-api,A consumer refuses the delete of a root,a bad key,high,marker
@@ -2788,6 +2799,12 @@ tests/unit/api/test_file_document_change.py::test_tc_1_5e_an_aggregate_of_anothe
 tests/unit/api/test_file_document_change.py::test_tc_1_5f_an_aggregate_validator_refusal_is_422_and_changes_nothing,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5h_the_loaded_graph_of_the_aggregate_stays_registered,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
 tests/unit/api/test_file_document_change.py::test_tc_1_5k_scans_have_a_document_change_and_a_content_replace_and_books_the_generic_replace,requirement,rp-service-api,A file's document is changed without its bytes,,high,marker
+tests/unit/api/test_file_graph_load.py::test_a_class_without_the_tag_loads_nothing,requirement,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,,high,marker
+tests/unit/api/test_file_graph_load.py::test_tc_2_4a_an_upload_registers_one_graph_isomorphic_to_the_file,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,an upload loads the graph,high,marker
+tests/unit/api/test_file_graph_load.py::test_tc_2_4b_a_replacement_registers_the_new_graph_and_empties_the_old,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,a replacement leaves no stale graph,high,marker
+tests/unit/api/test_file_graph_load.py::test_tc_2_4c_a_media_type_that_is_no_rdf_format_is_415_and_puts_nothing,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,a media type that is no RDF format,high,marker
+tests/unit/api/test_file_graph_load.py::test_tc_2_4d_bytes_that_do_not_parse_are_422_and_leave_nothing,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,bytes that do not parse,high,marker
+tests/unit/api/test_file_graph_load.py::test_tc_2_4e_a_stale_if_match_is_409_and_the_old_graph_stays_registered,scenario,rp-file-store,An RDF file class loads its bytes as the aggregate's graph,a replacement leaves no stale graph,high,marker
 tests/unit/api/test_file_routes.py::test_a_kit_replacement_without_its_version_is_refused_before_anything_is_stored,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replace_or_delete_needs_the_current_version_and_changes_nothing_otherwise,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_routes.py::test_a_replacing_upload_naming_no_stored_book_is_refused_and_keeps_the_scan,scenario,rp-service-api,A reference in a write body names a stored aggregate of its class,the check on every write route,high,marker
@@ -2818,10 +2835,18 @@ tests/unit/api/test_file_upload.py::test_a_name_that_is_only_a_path_is_no_name,r
 tests/unit/api/test_file_upload.py::test_a_part_over_its_bound_is_too_large,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_for_byte,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
+tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal,requirement,rp-service-api,The router serves a file's content,,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3a_a_validator_refusing_with_invalid_body_answers_422_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3b_a_validator_that_raises_answers_500_and_stores_nothing,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3b_the_runtime_error_names_the_validator_and_chains_the_cause,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3c_a_validator_returning_a_value_is_a_type_error_naming_it,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator that crashes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3d_the_rules_of_the_chain_run_most_general_first_on_the_stored_values,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3e_a_key_that_is_no_file_class_or_a_rule_that_is_no_callable_stops_the_install,scenario,rp-file-store,A file validator sees the bytes before they are stored,an unknown key,high,marker
+tests/unit/api/test_file_validators.py::test_tc_2_3f_a_bytes_replace_runs_the_validators_and_a_document_change_runs_none,scenario,rp-file-store,A file validator sees the bytes before they are stored,a validator refuses the bytes,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_lifted_route_answers_and_the_member_route_still_reads_an_aggregate,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activity_read_answers,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
@@ -4633,6 +4658,11 @@ tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_repl
 tests/unit/collaboration/test_discussion_visible.py::test_a_hidden_comment_in_the_middle_of_a_long_chain_hides_everything_below_it,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_naive_time_and_a_missing_time_do_not_break_the_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_reply_whose_parent_is_missing_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6ab_a_write_is_checked_against_the_header_of_a_stored_file,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6c_no_readable_aggregate_or_no_file_gives_none,scenario,rp-file-store,An aggregate validator reads a stored file,a file the writer may not read,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6d_a_file_changed_before_the_commit_makes_the_commit_a_conflict,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6e_a_stored_size_over_the_class_limit_is_refused_unread,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
+tests/unit/collaboration/test_file_reads.py::test_tc_2_6f_a_reader_built_without_files_refuses_and_with_files_reads,scenario,rp-file-store,An aggregate validator reads a stored file,a validator checks a write against a stored file,high,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_bad_query_message_names_each_reason_once_for_the_one_failing_item,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,medium,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_huge_value_is_bounded_in_both_readers_for_a_non_root_too,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,high,marker
 tests/unit/collaboration/test_find_adversarial.py::test_a_mistyped_value_gives_a_bounded_message_whatever_it_is,requirement,rp-service-api,A consumer rule finds the aggregates that hold a value,,high,marker
@@ -5096,6 +5126,8 @@ tests/unit/files/test_file_classes.py::test_tc_1_3a_a_class_limit_below_the_sett
 tests/unit/files/test_file_classes.py::test_tc_1_3b_a_class_limit_above_the_setting_is_capped_by_it,scenario,rp-file-store,A file class sets its own byte limit,a class limit above the setting,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3c_a_class_without_a_tag_takes_its_is_a_parent_limit,scenario,rp-file-store,A file class sets its own byte limit,a per-class limit,high,marker
 tests/unit/files/test_file_classes.py::test_tc_1_3d_a_class_with_no_tag_anywhere_takes_the_setting,scenario,rp-file-store,A file class sets its own byte limit,no annotation keeps today's limit,high,marker
+tests/unit/files/test_file_classes.py::test_tc_2_2a_b_a_name_takes_the_media_type_of_its_last_suffix,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
+tests/unit/files/test_file_classes.py::test_tc_2_2c_no_name_no_suffix_or_an_unknown_one_is_an_octet_stream,scenario,rp-file-store,A file class takes the media type from the extension,an unknown extension,high,marker
 tests/unit/files/test_s3_file_store.py::test_a_blob_the_store_failed_to_delete_stops_the_bucket_delete,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_a_bucket_is_created_with_the_regions_location_constraint,capability,rp-file-store,,,medium,marker
 tests/unit/files/test_s3_file_store.py::test_a_bucket_name_boto_refuses_is_the_callers_error_not_an_outage,capability,rp-file-store,,,medium,marker
@@ -5119,6 +5151,8 @@ tests/unit/files/test_s3_file_store.py::test_the_timeouts_default_to_five_second
 tests/unit/iris/test_account_of.py::test_a_percent_quoted_sub_is_unquoted,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_account_of.py::test_account_of_is_the_inverse_of_principal,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
 tests/unit/iris/test_account_of.py::test_an_iri_the_principal_template_does_not_match_gives_none,requirement,rp-workflow,A tenant lists the principals who may be assigned,,medium,marker
+tests/unit/iris/test_core_faces.py::test_the_class_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/iris/test_core_faces.py::test_the_module_functions_are_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_deployment_in_a_template_is_written_in,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_part_set_in_one_policy_and_unset_in_the_other_is_one_difference,requirement,rp-iri-policy,The policy is fixed once a deployment has data,,high,marker
 tests/unit/iris/test_iri_policy_effective.py::test_a_policy_recorded_before_the_activity_template_is_the_default,scenario,rp-iri-policy,Activities follow the activity template,a policy recorded before the activity template,high,marker; part
@@ -5661,7 +5695,7 @@ tests/unit/package/test_public_api.py::test_all_lists_no_name_twice,requirement,
 tests/unit/package/test_public_api.py::test_every_exported_name_imports_from_the_top_level,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_generated_public_class_and_enum_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_api.py::test_every_name_in_the_architecture_index_is_exported,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
-tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_services_iris,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
+tests/unit/package/test_public_api.py::test_the_iri_names_are_the_objects_of_their_iris_module,requirement,rp-package-boundaries,Consumers use the public API only,,high,marker
 tests/unit/package/test_public_surface.py::test_a_class_moved_by_a_class_row_is_found_at_its_new_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_class_row_that_is_on_fails_while_the_class_is_still_in_its_group_module,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_name_missing_from_the_snapshot_or_from_all_is_named,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,medium,marker
@@ -6358,7 +6392,7 @@ tests/unit/persistence/test_session_dependent_write.py::test_a_whole_replaced_in
 tests/unit/persistence/test_session_dependent_write.py::test_an_aggregate_with_no_link_is_written_without_a_pointer,requirement,rp-aggregate-store,A dependent part is written only while its whole exists,,medium,marker
 tests/unit/persistence/test_session_dependent_write.py::test_writing_a_part_leaves_the_version_of_its_whole_unchanged,scenario,rp-aggregate-store,A dependent part is written only while its whole exists,the whole is there,high,marker
 tests/unit/persistence/test_session_face.py::test_a_planted_difference_names_its_member,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
-tests/unit/persistence/test_session_face.py::test_session_records_38_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_session_face.py::test_session_records_39_public_members,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_session_face.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the face keeps its members,high,marker
 tests/unit/persistence/test_session_graphs_with.py::test_a_literal_object_narrows_the_aggregates,capability,rp-aggregate-store,,,medium,marker
 tests/unit/persistence/test_session_graphs_with.py::test_an_object_narrows_the_aggregates,capability,rp-aggregate-store,,,high,marker

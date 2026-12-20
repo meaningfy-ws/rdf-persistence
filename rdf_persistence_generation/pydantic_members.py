@@ -13,7 +13,7 @@ from linkml.generators.pydanticgen.template import PydanticClass
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_structure import concrete_members, is_held
+from rdf_persistence.schema.services.schema_families import concrete_members, is_held
 from rdf_persistence_generation.extensions.pydantic_validators import ValidatedClass
 
 UNION = " | "

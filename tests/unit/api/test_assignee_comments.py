@@ -10,7 +10,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleDefinition,
     RoleLevel,
 )
-from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteBatch, WriteOperation
 from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
 from tests.scene import Scene, grant_role, use_roles

@@ -23,6 +23,7 @@ from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit_arguments import (
     checked_refusal_problems,
+    file_reads,
     identity_or_none_wired,
     toolkit_store,
     workflows_of,
@@ -55,7 +56,8 @@ from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
-from rdf_persistence.iris.services.iris import IdSource, Iris
+from rdf_persistence.iris.services.iri_policy import IdSource
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of, current_version
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import (
@@ -66,14 +68,14 @@ from rdf_persistence.persistence.services.mapper import (
 from rdf_persistence.persistence.services.session_scope import OnCommit
 from rdf_persistence.persistence.services.store import Store, ToolkitStore
 from rdf_persistence.provenance.domain.generated import rp_provenance
-from rdf_persistence.schema.services.schema import service_view
-from rdf_persistence.schema.services.schema_structure import write_set
+from rdf_persistence.schema.services.schema_families import write_set
 from rdf_persistence.schema.services.served_structure import (
     iri_types,
     root_paths,
     tenant_access_class,
     whole_class_iris,
 )
+from rdf_persistence.schema.services.service_views import service_view
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.tenancy import (
     GrantValidator,
@@ -191,6 +193,7 @@ def wire(
         .with_slot_rules(view)
     )
     max_body_bytes, max_restore_bytes = _body_limits(settings)
+    reads = file_reads(files, view, settings)
     generated_folder = Path(next(iter(generated.__path__)))
     documents = Documents(view, generated_folder, iris, limits=toolkit_settings.limits)
     documents.require_frames()
@@ -228,8 +231,12 @@ def wire(
                 models,
                 listings,
                 kept_workflows,
-                validators=AggregateValidators(view, aggregate_validators, schema.parent),
-                delete_validators=DeleteValidators(view, delete_validators, schema.parent),
+                validators=AggregateValidators(
+                    view, aggregate_validators, schema_folder, files=reads
+                ),
+                delete_validators=DeleteValidators(
+                    view, delete_validators, schema_folder, files=reads
+                ),
             ),
             on_commit=on_commit,
             limits=toolkit_settings.limits,
@@ -250,6 +257,7 @@ def wire(
             models=models,
             mapper=mapper,
             tenant_root=documents.tenant_root.name,
+            files=reads,
         ),
     )
     hub = EventHub(events=toolkit_settings.events)

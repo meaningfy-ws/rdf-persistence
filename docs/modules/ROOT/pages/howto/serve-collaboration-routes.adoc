@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -421,6 +421,85 @@ name it is `attachment`.
 
 `DELETE {member}` removes the aggregate and the blobs only it names. When another aggregate refers to
 it and its class refuses deletion, it answers `409` naming the referrers the caller may read.
+
+[#file-checks]
+=== Check, load and follow a file per class
+
+Three settings of a file class, and two arguments of `install_service`, shape what happens to a file
+beyond storing it. Each applies to the file routes of the class and of the classes derived from it.
+
+*Validators.* `file_validators` maps a file class (`StoredFile`, or a class derived from it, that
+is or is an ancestor of a served root class) to rules called with `(file_name, media_type, content)`
+on every upload and bytes replacement, before the bytes are put. A rule is a function or a coroutine
+that only refuses, by raising; the most general class's rules run first, and the first refusal stops
+the file, so nothing is stored.
+
+[source,python]
+----
+from rdf_persistence import InvalidBody
+
+def header_names_isbn(name: str | None, media_type: str, content: bytes) -> None:
+    if b"isbn" not in content.split(b"\n", 1)[0]:
+        raise InvalidBody("the first line of the file must name the column isbn")
+
+kit = install_service(app, ..., file_validators={"CatalogueFile": [header_names_isbn]})
+----
+
+`InvalidBody` answers `422`, a `RuleRefusal` its own problem, and any other error is a bug in the
+rule: `500`. A rule that returns something other than `None` is a `TypeError`. A key that is no such
+class stops `install_service` with `ValueError` naming it, and a rule that is not callable with
+`TypeError`. A document change sends no bytes, so no validator runs for it.
+
+*Media type from the extension.* The class annotation `rp_media_type_from_extension: true` on a
+file class makes an upload take its stored `media_type` from the last suffix of the file name, case
+ignored, and not from the `Content-Type` of the `file` part. `ttl`, `nt`, `rdf`, `owl`, `jsonld` and
+`json-ld` give the media types of `RdfFormat` (`text/turtle`, `application/n-triples`,
+`application/rdf+xml`, `application/ld+json`); other suffixes give the standard library's built-in
+table; no name, no suffix or an unknown one gives `application/octet-stream`. The nearest
+annotation up the `is_a` chain counts, and a class with none keeps the `Content-Type` of the part.
+Validators see the media type the class stores.
+
+*Load as a graph.* The class annotation `rp_load_as_graph: true` makes an upload or a bytes
+replacement also load the file as an RDF graph of the aggregate (xref:howto/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]
+in Keep files), committed with the aggregate. The format
+comes from the stored media type: a media type that is not an RDF one is refused with `415` before
+the bytes are put. Bytes that do not parse are refused with `422` after they are put: the blob is
+then deleted, so no aggregate is written and nothing stays stored. A replacement leaves the new
+graph as the aggregate's only loaded graph. A document change keeps the loaded graph.
+
+[source,yaml]
+----
+  CatalogueFile:
+    mixins: [AggregateRoot, Described, Tracked, StoredFile]
+    annotations:
+      rp_path: catalogue-files
+      rp_media_type_from_extension: true
+      rp_load_as_graph: true
+----
+
+`rp-generate` refuses the two annotations on a class that is not a `StoredFile`.
+
+*After a commit.* `after_commit` maps a file class, keyed as `file_validators`, to callbacks called
+with a `FileCommit` once an upload, a bytes replacement or a document change is committed, the
+most general class's first, before the answer. `FileCommit` holds `tenant`, `aggregate` (the IRI),
+`version`, `principal` and `change`, a `FileChange`: `UPLOAD`, `REPLACE` or `DOCUMENT`. A removal
+calls none.
+
+[source,python]
+----
+from rdf_persistence import FileChange, FileCommit
+
+async def tell_the_librarian(commit: FileCommit) -> None:
+    if commit.change is FileChange.UPLOAD:
+        ...  # for example, send a notice about commit.aggregate
+
+kit = install_service(app, ..., after_commit={"CatalogueFile": [tell_the_librarian]})
+----
+
+A callback that raises is logged at `warning` (step `after-commit-failed`) and changes nothing: the
+file is committed, the answer is the same and the next callback runs. It runs in the process that
+committed and is lost if that process stops first, so work that must not be lost goes through the
+relay (xref:howto/event-driven.adoc#file-follow-up[Follow a file commit]).
 
 [#tenant-dump]
 == Dump and restore a tenant

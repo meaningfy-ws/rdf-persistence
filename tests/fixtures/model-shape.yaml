@@ -1173,6 +1173,28 @@
     required: true
     multivalued: false
     range: uri
+- class_name: FileCommit
+  slots:
+  - name: aggregate
+    required: true
+    multivalued: false
+    range: uri
+  - name: change
+    required: true
+    multivalued: false
+    range: FileChange
+  - name: principal
+    required: true
+    multivalued: false
+    range: string
+  - name: tenant
+    required: true
+    multivalued: false
+    range: string
+  - name: version
+    required: true
+    multivalued: false
+    range: string
 - class_name: Filter
   slots:
   - name: filter_absent
