@@ -20,6 +20,11 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import Principal
 
 
+def _require_none(kind: str, name: str, result: object) -> None:
+    if result is not None:
+        raise TypeError(f"{kind} validator {name} returns None or raises, not {result!r}")
+
+
 async def run_aggregate_validators(
     rules: Iterable[AggregateValidator],
     old: BaseModel | None,
@@ -59,8 +64,7 @@ async def run_aggregate_validators(
             raise RuntimeError(
                 f"aggregate validator {name} raised {type(error).__name__}: {error}"
             ) from error
-        if result is not None:
-            raise TypeError(f"aggregate validator {name} returns None or raises, not {result!r}")
+        _require_none("aggregate", name, result)
 
 
 async def run_delete_validators(
@@ -88,5 +92,4 @@ async def run_delete_validators(
             raise RuntimeError(
                 f"delete validator {name} raised {type(error).__name__}: {error}"
             ) from error
-        if result is not None:
-            raise TypeError(f"delete validator {name} returns None or raises, not {result!r}")
+        _require_none("delete", name, result)

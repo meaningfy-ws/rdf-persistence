@@ -19,6 +19,7 @@ from rdf_persistence.collaboration.services.collection_shape import (
 from rdf_persistence.collaboration.services.nesting_walk import NestingWalk
 from rdf_persistence.core.domain.exceptions import BadQuery, InvalidBody, InvalidIri
 from rdf_persistence.persistence.services.commit_types import types_as_left
+from rdf_persistence.persistence.services.generated.rp_persistence_services import ListPlan
 from rdf_persistence.persistence.services.guard_port import CommitCheck, CommitView, GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper
@@ -51,11 +52,15 @@ class CollectionGuard:
             raise InvalidBody(str(error)) from error
         # members are shown to callers who may not read the slot: no writer may rule on it, whatever
         # its roles (D-4, DD-5); the guard answers from the policy, inside the trusted block too
+        self.refuse_protected_slot(check, plan)
+        if collection.nests:
+            await self._walk.check_no_cycle(check, types, stored)
+
+    @staticmethod
+    def refuse_protected_slot(check: CollectionCheck, plan: ListPlan) -> None:
         guard = check.session.guard
         if guard is not None and any(guard.protects(c.predicate) for c in plan.conditions or []):
             raise InvalidBody("a membership rule may not use a protected slot")
-        if collection.nests:
-            await self._walk.check_no_cycle(check, types, stored)
 
     async def check_held_member_class(self, check: CollectionCheck) -> None:
         """Refuse another member class for a collection that a nesting one of its class holds (C-1).
