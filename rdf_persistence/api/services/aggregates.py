@@ -19,7 +19,7 @@ from rdf_persistence.api.services.reference_check import (
     require_batch_references,
     require_references,
 )
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.write_transformers import (
     WriteTransformers,
     run_write_transformers,
 )

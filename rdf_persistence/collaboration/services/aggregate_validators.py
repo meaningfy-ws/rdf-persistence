@@ -10,124 +10,34 @@ on every removal of a root through a transaction; they refuse by raising ``Refus
 with the message as its ``detail``.
 """
 
-import copy
-import inspect
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Protocol, cast
+from typing import cast
 
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel, ValidationError
-from rdflib import RDF, Graph, URIRef
+from pydantic import BaseModel
 
+from rdf_persistence.collaboration.services.aggregate_reader import Reader
 from rdf_persistence.collaboration.services.file_reads import FileReads
-from rdf_persistence.collaboration.services.find_checks import (
-    _adapter as _adapter,
+from rdf_persistence.collaboration.services.rule_keys import (
+    chain,
+    checked_roots,
+    gather,
+    iri,
+    model_class,
+    select,
 )
-from rdf_persistence.collaboration.services.find_checks import (
-    checked_find_values as checked_find_values,
-)
-from rdf_persistence.collaboration.services.find_checks import find_items as find_items
-from rdf_persistence.collaboration.services.find_checks import (
-    refuse_values_not_of_the_slot,
-)
-from rdf_persistence.collaboration.services.hidden_referrers import any_hidden_referrer
-from rdf_persistence.core.domain.exceptions import (
-    Conflict,
-    DatabaseGone,
-    InvalidBody,
-    NotFound,
-    RuleRefusal,
-    StoreUnavailable,
+from rdf_persistence.collaboration.services.rule_types import (
+    AggregateReader,
+    AggregateValidator,
+    Decode,
+    DeleteSelection,
+    DeleteValidator,
+    Selection,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.schema.services.schema_roots import root_classes
-from rdf_persistence.schema.services.schema_slots import own_classes, own_schemas
-from rdf_persistence.schema.services.specificity import most_specific
-
-
-class AggregateReader(Protocol):
-    """What a rule may ask about the aggregates a root names: their classes, and the aggregate itself."""
-
-    async def classes_of(self, iri: str) -> frozenset[str]:
-        """The class names of the aggregate at ``iri``; empty when there is none, or the writer may not read it."""
-        ...
-
-    async def aggregate(self, iri: str) -> BaseModel | None:
-        """The aggregate at ``iri`` as its model, a copy the rule may change; None when there is none, the
-        writer may not read it, or this transaction removed it earlier.
-
-        The write then depends on the version read: if the aggregate changes before the commit, the
-        commit fails with a ``Conflict`` naming it. A removal collected after the read is not seen.
-        """
-        ...
-
-    async def find(self, cls: type[BaseModel], **equals: object) -> list[str]:
-        """The IRIs of the aggregates of ``cls`` whose slots equal ``equals``, in IRI order: only those
-        the writer may read in the write's tenant, and none that this transaction removed or changed earlier.
-
-        A root changed earlier in the transaction is left out because its stored values are stale; one
-        it kept at the value is missed, and the commit's unique key then refuses it. A ``None`` value is
-        refused: ``Session.find`` would read it as "no value" and match every aggregate without one.
-        With no keyword, ``find`` is refused too: a rule never reads a whole class.
-
-        Raises:
-            ValueError: There is no keyword, or a list is empty; nothing is queried. Also, as
-                ``Session.find``, which this wraps, a ``cls`` that is no aggregate root with a path.
-            TypeError: A value is ``None``, alone or inside a list; the message names the slot.
-                Nothing is queried.
-            BadQuery: A keyword is a slot path (it holds a dot), or a value is not of its slot's type
-                (strictly: no coercion); nothing is queried.
-            RuntimeError: As ``Session.find``.
-        """
-        ...
-
-    async def file_content(self, iri: str) -> bytes | None:
-        """The bytes of the file the aggregate at ``iri`` keeps; None when there is no aggregate the
-        writer may read, this transaction removed it, or it keeps no file.
-
-        The write then depends on the aggregate's version: if it changes before the commit, the commit
-        fails with a ``Conflict`` naming it.
-
-        Raises:
-            PayloadTooLarge: The stored size is over the limit of the file's class; naming ``iri``, unread.
-            NotFound: The blob is missing.
-            RuntimeError: The reader was built without a file store.
-        """
-        ...
-
-    async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
-        """Whether an aggregate of ``cls`` (or a class derived from it) holds the root this reader
-        guards in ``slot``, and the writer may not read it; never which one, never a count.
-
-        The same query as ``find(cls, **{slot: root})``, which leaves such an aggregate out. The root is
-        bound when the reader is built (``reader(..., root=)``), so a rule cannot ask about another
-        value. An aggregate this transaction removed does not count; one it changed earlier counts as
-        stored. A writer who may read everything gets ``False``.
-
-        Raises:
-            RuntimeError: The reader was built with no root; or as ``Session.find``.
-            ValueError, TypeError, BadQuery: As ``find``, for the checks made before any query.
-        """
-        ...
-
-
-# (model class name, root IRI, the root's graph, the graph IRI of its tracking or None) -> its model;
-# raises ValueError when the graph does not decode
-Decode = Callable[[str, str, Graph, URIRef | None], BaseModel]
-
-
-# old (None on create), new, who, reader; returns None, or an awaitable of None
-AggregateValidator = Callable[
-    [BaseModel | None, BaseModel, Principal, AggregateReader], Awaitable[None] | None
-]
-
-# The model class name to decode a root as, and the rules that apply to it, most general class first.
-Selection = tuple[str, tuple[AggregateValidator, ...]]
 
 
 class AggregateValidators:
@@ -146,14 +56,14 @@ class AggregateValidators:
         folder: Path,
         files: FileReads | None = None,
     ) -> None:
-        roots = _checked_roots(view, mapping, folder)
-        chains = {_iri(view, name): _chain(view, name) for name in roots}
+        roots = checked_roots(view, mapping, folder)
+        chains = {iri(view, name): chain(view, name) for name in roots}
         self._files = files
         self._view = view
-        self._names = {_iri(view, name): name for name in roots}
-        self._class_names = {_iri(view, name): name for name in view.all_classes()}
-        gathered = {iri: _gather(chain, mapping) for iri, chain in chains.items()}
-        self._rules = {iri: found for iri, found in gathered.items() if found}
+        self._names = {iri(view, name): name for name in roots}
+        self._class_names = {iri(view, name): name for name in view.all_classes()}
+        gathered = {key: gather(line, mapping) for key, line in chains.items()}
+        self._rules = {key: found for key, found in gathered.items() if found}
 
     @property
     def has_rules(self) -> bool:
@@ -170,7 +80,7 @@ class AggregateValidators:
             InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
                 pick a type that escapes a rule.
         """
-        return _select(root_iri, type_iris, self._names, self._view, self._rules)
+        return select(root_iri, type_iris, self._names, self._view, self._rules)
 
     def reader(
         self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
@@ -180,7 +90,7 @@ class AggregateValidators:
         ``decode`` turns a root's graph into its model; ``root`` is the IRI the write guards, which
         ``any_hidden_referrer`` asks about (None: that call is refused).
         """
-        return _Reader(
+        return Reader(
             session, context, self._class_names, decode, self.model_class, root, self._files
         )
 
@@ -189,14 +99,7 @@ class AggregateValidators:
 
         None also when they lie on two lines: no single class decodes such a root.
         """
-        return _model_class(type_iris, self._names, self._view)
-
-
-# old, who, reader; returns None, or an awaitable of None
-DeleteValidator = Callable[[BaseModel, Principal, AggregateReader], Awaitable[None] | None]
-
-# The model class name to decode a root as, and the delete rules that apply to it, most general first.
-DeleteSelection = tuple[str, tuple[DeleteValidator, ...]]
+        return model_class(type_iris, self._names, self._view)
 
 
 def aggregate_rules[M: BaseModel](
@@ -243,14 +146,14 @@ class DeleteValidators:
         folder: Path,
         files: FileReads | None = None,
     ) -> None:
-        roots = _checked_roots(view, mapping, folder, "delete validator")
-        chains = {_iri(view, name): _chain(view, name) for name in roots}
+        roots = checked_roots(view, mapping, folder, "delete validator")
+        chains = {iri(view, name): chain(view, name) for name in roots}
         self._files = files
         self._view = view
-        self._names = {_iri(view, name): name for name in roots}
-        self._class_names = {_iri(view, name): name for name in view.all_classes()}
-        gathered = {iri: _gather(chain, mapping) for iri, chain in chains.items()}
-        self._rules = {iri: found for iri, found in gathered.items() if found}
+        self._names = {iri(view, name): name for name in roots}
+        self._class_names = {iri(view, name): name for name in view.all_classes()}
+        gathered = {key: gather(line, mapping) for key, line in chains.items()}
+        self._rules = {key: found for key, found in gathered.items() if found}
 
     @property
     def has_rules(self) -> bool:
@@ -264,7 +167,7 @@ class DeleteValidators:
             InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
                 pick a type that escapes a rule.
         """
-        return _select(root_iri, type_iris, self._names, self._view, self._rules)
+        return select(root_iri, type_iris, self._names, self._view, self._rules)
 
     def reader(
         self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
@@ -273,452 +176,10 @@ class DeleteValidators:
 
         ``root`` is the IRI the removal guards (None: ``any_hidden_referrer`` is refused).
         """
-        return _Reader(
+        return Reader(
             session, context, self._class_names, decode, self.model_class, root, self._files
         )
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none."""
-        return _model_class(type_iris, self._names, self._view)
-
-
-def _named_types(type_iris: Iterable[str], names: Mapping[str, str]) -> list[str]:
-    return sorted({iri for iri in type_iris if iri in names})
-
-
-def _model_class(
-    type_iris: Iterable[str], names: Mapping[str, str], view: SchemaView
-) -> str | None:
-    """The one root type every other lies below on an ``is_a`` chain; None when none (D-8)."""
-    return most_specific(
-        view,
-        [names[iri] for iri in _named_types(type_iris, names)],
-        family_iris=lambda n: {
-            URIRef(_iri(view, d)) for d in view.class_descendants(n, mixins=False)
-        },
-        unrelated="none",
-    )
-
-
-def _select[Rule](
-    root_iri: str,
-    type_iris: Iterable[str],
-    names: Mapping[str, str],
-    view: SchemaView,
-    rules: Mapping[str, tuple[Rule, ...]],
-) -> tuple[str, tuple[Rule, ...]] | None:
-    """The model class and rules of the root ``root_iri``; None when no rule applies (PD-3)."""
-    types = _named_types(type_iris, names)
-    chosen = _model_class(types, names, view)
-    if chosen is None:
-        if any(iri in rules for iri in types):
-            raise InvalidBody(
-                f"{root_iri} has root types on two lines: {', '.join(sorted(names[i] for i in types))}"
-            )
-        return None
-    found = rules.get(_iri(view, chosen))
-    return None if found is None else (chosen, found)
-
-
-class _Reader:
-    """The reader of one guarded write (PD-5): built from the session, the context, the view's class IRI to
-    name map, the function that decodes a root and the one that names its model class."""
-
-    def __init__(  # noqa: PLR0913 - the reader's collaborators, and the root it guards (D-2)
-        self,
-        session: Session,
-        context: GuardContext,
-        names: Mapping[str, str],
-        decode: Decode,
-        model_class: Callable[[Iterable[str]], str | None],
-        root: str | None = None,
-        files: FileReads | None = None,
-    ) -> None:
-        self._files = files
-        self._root = root
-        self._session = session
-        self._context = context
-        self._names = names
-        self._decode = decode
-        self._model_class = model_class
-
-    async def classes_of(self, iri: str) -> frozenset[str]:
-        if not self._visible(iri) or iri in self._context.removed:
-            return frozenset()  # also what a removal collected earlier answers: the two reads agree
-        return frozenset(self._names[t] for t in await self._types(iri) if t in self._names)
-
-    async def aggregate(self, iri: str) -> BaseModel | None:
-        """The aggregate at ``iri`` as its model, a copy that is the rule's own; None when there is none.
-
-        None also when the writer may not read it, when this transaction removed it earlier, and when
-        its root types name no single class. The stored aggregate is read once per transaction and
-        the commit fails, naming it, if it changed meanwhile (the version the reader saw is relied on).
-        A removal that the transaction collects after the read is not seen: the rule judged the aggregate
-        as it was (the commit then holds both changes).
-
-        Raises:
-            RuntimeError: The aggregate, stored or collected, does not decode.
-            Conflict: The aggregate is relied on already, in this transaction, at another version.
-        """
-        cache = self._context.read_cache
-        if not self._visible(iri) or iri in self._context.removed:
-            return None
-        model = cache.get(iri)
-        if model is None:
-            model = await self._read(iri)
-            if model is None:
-                return None
-            cache[iri] = model
-        return model.model_copy(deep=True)
-
-    async def find(self, cls: type[BaseModel], **equals: object) -> list[str]:
-        refuse_values_not_of_the_slot(cls, find_items(cls, equals))  # before any query
-        context = self._context
-        return [
-            iri
-            for iri in await self._session.find(cls, **equals)
-            if self._visible(iri) and iri not in context.removed and iri not in context.collected
-        ]
-
-    async def file_content(self, iri: str) -> bytes | None:
-        if self._files is None:
-            raise RuntimeError("this reader has no file store")
-        if not self._visible(iri) or iri in self._context.removed:
-            return None
-        return await self._files.content(self._session, self._context, iri, self._model_class)
-
-    async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
-        return await any_hidden_referrer(self._session, self._context, self._root, cls, slot)
-
-    def _visible(self, iri: str) -> bool:
-        """Whether ``iri`` is an aggregate IRI of the tenant the writer may read (no query)."""
-        if self._session.not_aggregates([iri]):
-            return False
-        may_read = self._session.may_read
-        return may_read is None or may_read(iri)  # a refusal is the answer for an absent aggregate
-
-    async def _read(self, iri: str) -> BaseModel | None:
-        """The model of ``iri`` as collected earlier in this transaction (no tracking), else as stored
-        (tracked, and relied on at the version read)."""
-        collected = self._context.collected.get(iri)
-        if collected is not None:
-            graph = Graph()
-            for triple in collected:
-                graph.add(triple)
-            return self._decoded(iri, graph, None, "collected")
-        try:
-            graph, tracked_in, version = await self._session.get_graph(iri)
-        except NotFound:
-            return None
-        model = self._decoded(iri, graph, tracked_in, "stored")
-        if model is not None:
-            self._context.rely_on(iri, version)
-        return model
-
-    def _decoded(
-        self, iri: str, graph: Graph, tracked_in: URIRef | None, where: str
-    ) -> BaseModel | None:
-        """The root as its model; None when its root types name no single class. A body that does not
-        decode is a bug (D-3): ``RuntimeError``."""
-        name = self._model_class(str(t) for t in graph.objects(URIRef(iri), RDF.type))
-        if name is None:
-            return None
-        try:
-            return self._decode(name, iri, graph, tracked_in)
-        except ValueError as error:
-            raise RuntimeError(f"the {where} {iri} does not decode: {error}") from error
-
-    async def _types(self, iri: str) -> list[str]:
-        """The type IRIs of ``iri``: as collected earlier in this transaction, else as stored."""
-        collected = self._context.collected.get(iri)
-        if collected is not None:
-            return root_types(iri, collected)
-        return [t for head in await self._session.heads([iri]) for t in head.head_types]
-
-
-def root_types(iri: str, triples: Iterable[Triple]) -> list[str]:
-    """The ``rdf:type`` IRIs the triples give the subject ``iri``."""
-    root = URIRef(iri)
-    return [str(o) for s, p, o in triples if s == root and p == RDF.type]
-
-
-async def run_aggregate_validators(
-    rules: Iterable[AggregateValidator],
-    old: BaseModel | None,
-    new: BaseModel,
-    principal: Principal,
-    reader: AggregateReader,
-) -> None:
-    """Run ``rules`` in order on copies of ``old`` and ``new``; the first refusal stops the write (PD-7).
-
-    ``InvalidBody`` and pydantic's ``ValidationError`` pass as they are (422), and so does ``RuleRefusal``,
-    which carries a problem of the application's own (the entrypoint answers it), and so do the store errors
-    the reader may raise and the ``Conflict`` it raises when an aggregate read changed within the
-    transaction (409). Anything else a rule raises is a bug in it: ``RuntimeError`` naming the rule,
-    chained to the error. A result other than None, after awaiting, is ``TypeError``.
-    """
-    for rule in rules:
-        name = getattr(rule, "__qualname__", repr(rule))
-        try:
-            result: object = rule(
-                None if old is None else old.model_copy(deep=True),
-                new.model_copy(deep=True),
-                principal,
-                reader,
-            )
-            if inspect.isawaitable(result):
-                result = await result
-        except (
-            InvalidBody,
-            ValidationError,
-            StoreUnavailable,
-            DatabaseGone,
-            Conflict,
-            RuleRefusal,
-        ):
-            raise
-        except Exception as error:
-            raise RuntimeError(
-                f"aggregate validator {name} raised {type(error).__name__}: {error}"
-            ) from error
-        if result is not None:
-            raise TypeError(f"aggregate validator {name} returns None or raises, not {result!r}")
-
-
-async def run_delete_validators(
-    rules: Iterable[DeleteValidator],
-    old: BaseModel,
-    principal: Principal,
-    reader: AggregateReader,
-) -> None:
-    """Run ``rules`` in order on copies of ``old``; the first refusal stops the removal (D-5).
-
-    A rule refuses by raising ``Refused`` (D-12), which passes as it is; so does a plain ``Conflict``
-    (the reader's version clash), and so do the store errors the reader may raise. Anything else a rule raises, ``InvalidBody`` included (a delete has no body to
-    call invalid), is a bug in it: ``RuntimeError`` naming the rule, chained to the error. A result
-    other than None, after awaiting, is ``TypeError``.
-    """
-    for rule in rules:
-        name = getattr(rule, "__qualname__", repr(rule))
-        try:
-            result: object = rule(old.model_copy(deep=True), principal, reader)
-            if inspect.isawaitable(result):
-                result = await result
-        except (StoreUnavailable, DatabaseGone, Conflict):
-            raise
-        except Exception as error:
-            raise RuntimeError(
-                f"delete validator {name} raised {type(error).__name__}: {error}"
-            ) from error
-        if result is not None:
-            raise TypeError(f"delete validator {name} returns None or raises, not {result!r}")
-
-
-# old (None on create), a copy of the plain JSON body, who, reader; returns None, or a mapping of
-# JSON slot names to JSON values (or an awaitable of either)
-WriteTransformer = Callable[
-    [BaseModel | None, dict[str, Any], Principal, AggregateReader],
-    Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None],
-]
-
-
-def _ignore(iri: str, version: str) -> None:
-    """The ``rely_on`` of a transformer's reader: it relies on nothing, its reads are a snapshot (DEC-6)."""
-
-
-class WriteTransformers:
-    """The write transformers of a service, keyed by class, checked against the schema and the classes
-    written through the generic routes (generic-write-contract PD-4, DEC-9).
-
-    Raises:
-        ValueError: A key is not a class, is a mixin, is a toolkit class, no root derives from it, is
-            the tenant root, or no class in ``written`` is or derives from it; the message names the key.
-        TypeError: A rule is not callable; the message names the key.
-    """
-
-    def __init__(  # noqa: PLR0913 - the signature PD-4 fixes
-        self,
-        view: SchemaView,
-        mapping: Mapping[str, Sequence[WriteTransformer]],
-        folder: Path,
-        *,
-        decode: Decode,
-        written: Iterable[str],
-        tenant_root: str,
-        files: FileReads | None = None,
-    ) -> None:
-        roots = _checked_roots(view, mapping, folder, "write transformer")
-        _check_served(view, mapping, tuple(written), tenant_root)
-        self._files = files
-        self._view = view
-        self._mapping = mapping
-        self._decode = decode
-        self._names = {_iri(view, name): name for name in roots}
-        self._class_names = {_iri(view, name): name for name in view.all_classes()}
-
-    def applies_to(self, cls_name: str) -> bool:
-        """Whether a key is the class, one of its ancestors or one of its descendants."""
-        view = self._view
-        kin = {*view.class_ancestors(cls_name, mixins=False)}
-        kin.update(view.class_descendants(cls_name, mixins=False))
-        return any(key in kin for key in self._mapping)
-
-    def select(self, cls_name: str) -> tuple[WriteTransformer, ...]:
-        """The transformers for ``cls_name``, most general class first; empty when none applies."""
-        return _gather(_chain(self._view, cls_name), self._mapping)
-
-    def reader(self, session: Session, root: str | None = None) -> AggregateReader:
-        """The reader of one write: a snapshot for ``session``'s caller, relying on nothing (DEC-6).
-
-        ``root`` is the IRI the write guards (None: ``any_hidden_referrer`` is refused).
-        """
-        context = GuardContext(collected={}, rely_on=_ignore)
-        return _Reader(
-            session, context, self._class_names, self._decode, self.model_class, root, self._files
-        )
-
-    def model_class(self, type_iris: Iterable[str]) -> str | None:
-        """The class name to decode a root typed ``type_iris`` as; None when they name none."""
-        return _model_class(type_iris, self._names, self._view)
-
-    def decode_stored(self, iri: str, stored: Stored) -> BaseModel:
-        """The stored root as its class, tracking included.
-
-        Raises:
-            RuntimeError: It does not decode; the client cannot fix it.
-        """
-        graph, tracked_in, _ = stored
-        name = self.model_class(str(t) for t in graph.objects(URIRef(iri), RDF.type))
-        try:
-            if name is None:
-                raise ValueError("it has no single root class")
-            return self._decode(name, iri, graph, tracked_in)
-        except ValueError as error:
-            raise RuntimeError(f"the stored {iri} does not decode: {error}") from error
-
-
-def _check_served(
-    view: SchemaView,
-    mapping: Mapping[str, Sequence[WriteTransformer]],
-    written: tuple[str, ...],
-    tenant_root: str,
-) -> None:
-    """Refuse a key that would never run: the tenant root, or a class no written class derives from."""
-    for key in mapping:
-        if key == tenant_root:
-            raise ValueError(
-                f"{key}: the tenant root is not written through the generic aggregate routes"
-            )
-        if not any(key in view.class_ancestors(name) for name in written):
-            raise ValueError(
-                f"{key}: no class written through the generic routes is or derives from it"
-            )
-
-
-async def run_write_transformers(  # noqa: PLR0913 - the signature PD-4 fixes
-    rules: Iterable[WriteTransformer],
-    old: BaseModel | None,
-    body: dict[str, Any],
-    principal: Principal,
-    reader: AggregateReader,
-    *,
-    fields: frozenset[str],
-) -> dict[str, Any]:
-    """Run ``rules`` in order, each on copies of ``old`` and ``body``; answer the body with their slots set.
-
-    A rule returns None or a mapping of JSON slot names to values, set on the body before the next rule
-    (DEC-5). The refusals ``run_aggregate_validators`` passes pass here too; any other error a rule
-    raises, a result that is no mapping, or a key not in ``fields`` is a bug in it (DEC-8):
-    ``RuntimeError`` naming the rule (``TypeError`` for the result), chained to the error.
-    """
-    body = copy.deepcopy(body)
-    for rule in rules:
-        name = getattr(rule, "__qualname__", repr(rule))
-        result = await _call_transformer(rule, old, body, principal, reader)
-        if result is not None:
-            body.update(_checked_result(name, result, fields))
-    return body
-
-
-async def _call_transformer(
-    rule: WriteTransformer,
-    old: BaseModel | None,
-    body: dict[str, Any],
-    principal: Principal,
-    reader: AggregateReader,
-) -> object:
-    name = getattr(rule, "__qualname__", repr(rule))
-    try:
-        result: object = rule(
-            None if old is None else old.model_copy(deep=True),
-            copy.deepcopy(body),
-            principal,
-            reader,
-        )
-        if inspect.isawaitable(result):
-            result = await result
-    except (InvalidBody, ValidationError, StoreUnavailable, DatabaseGone, Conflict, RuleRefusal):
-        raise
-    except Exception as error:
-        raise RuntimeError(
-            f"write transformer {name} raised {type(error).__name__}: {error}"
-        ) from error
-    return result
-
-
-def _checked_result(name: str, result: object, fields: frozenset[str]) -> Mapping[str, Any]:
-    if not isinstance(result, Mapping):
-        raise TypeError(f"write transformer {name} returns a mapping or None, not {result!r}")
-    for key in result:
-        if key not in fields:
-            raise RuntimeError(
-                f"write transformer {name} sets {key!r}, which is not a field a client writes"
-            )
-    return result
-
-
-def _checked_roots(
-    view: SchemaView,
-    mapping: Mapping[str, Sequence[Any]],
-    folder: Path,
-    kind: str = "aggregate validator",
-) -> set[str]:
-    """The names of the roots of ``folder``, after checking every key and rule of ``mapping``."""
-    own = {cls.name for cls in own_classes(own_schemas(view, folder))}
-    roots = {cls.name for cls in root_classes(view, folder)}
-    for key, rules in mapping.items():
-        _check_key(view, key, own, roots)
-        _check_callable(key, rules, kind)
-    return roots
-
-
-def _iri(view: SchemaView, name: str) -> str:
-    return str(view.get_uri(name, expand=True))
-
-
-def _chain(view: SchemaView, name: str) -> list[str]:
-    """The ``is_a`` ancestors of ``name`` and itself, most general first, mixins left out."""
-    return list(reversed(view.class_ancestors(name, mixins=False)))
-
-
-def _gather[Rule](chain: list[str], mapping: Mapping[str, Sequence[Rule]]) -> tuple[Rule, ...]:
-    return tuple(rule for ancestor in chain for rule in mapping.get(ancestor, ()))
-
-
-def _check_callable(key: str, rules: Sequence[object], kind: str) -> None:
-    for rule in rules:
-        if not callable(rule):
-            raise TypeError(f"the {kind} for {key} is not callable: {rule!r}")
-
-
-def _check_key(view: SchemaView, key: str, own: set[str], roots: set[str]) -> None:
-    """Refuse a key that is not an application class a root derives from, naming the key and why."""
-    cls = view.get_class(key)
-    if cls is None:
-        raise ValueError(f"{key}: not a class of the schema")
-    if cls.mixin:
-        raise ValueError(f"{key}: a mixin")
-    if key not in own:
-        raise ValueError(f"{key}: a toolkit class")
-    if not roots.intersection(view.class_descendants(key, mixins=False)):
-        raise ValueError(f"{key}: no root derives from it")
+        return model_class(type_iris, self._names, self._view)

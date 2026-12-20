@@ -13,13 +13,13 @@ from rdflib import Graph, URIRef
 
 from rdf_persistence import PayloadTooLarge, Principal, generated_models
 from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateReader,
     AggregateValidators,
     DeleteValidators,
-    WriteTransformers,
     aggregate_rules,
 )
 from rdf_persistence.collaboration.services.file_reads import FileReads
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
+from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session, open_session

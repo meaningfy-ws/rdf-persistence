@@ -8,10 +8,8 @@ from rdflib import Dataset, Graph
 
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    WriteTransformer,
-    WriteTransformers,
-)
+from rdf_persistence.collaboration.services.rule_types import WriteTransformer
+from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, InvalidIri, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON

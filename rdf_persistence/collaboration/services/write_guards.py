@@ -16,12 +16,10 @@ from pydantic import BaseModel
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
+from rdf_persistence.collaboration.services.aggregate_reader import root_types
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidators,
-    root_types,
-    run_aggregate_validators,
-    run_delete_validators,
 )
 from rdf_persistence.collaboration.services.collection_check import CollectionCheck, exact_heads
 from rdf_persistence.collaboration.services.collection_rules import rule_plan
@@ -32,6 +30,10 @@ from rdf_persistence.collaboration.services.reference_collections import (
     collection_classes,
     decode_collection,
     members_outside_types,
+)
+from rdf_persistence.collaboration.services.rule_runs import (
+    run_aggregate_validators,
+    run_delete_validators,
 )
 from rdf_persistence.collaboration.services.toolkit_writes import in_system_reach
 from rdf_persistence.collaboration.services.workflows import Workflows

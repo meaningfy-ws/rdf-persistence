@@ -29,7 +29,7 @@ from rdf_persistence import (
     load_role_definitions,
     service_view,
 )
-from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.collaboration.services.workflows import state_iri
 from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain import generated

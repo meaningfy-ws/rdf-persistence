@@ -10,7 +10,7 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence import InvalidBody, RuleRefusal
 from rdf_persistence.api.entrypoints.negotiation import etag_of
-from rdf_persistence.collaboration.services.aggregate_validators import WriteTransformer
+from rdf_persistence.collaboration.services.rule_types import WriteTransformer
 from rdf_persistence.core.domain.media import JSON_LD
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of

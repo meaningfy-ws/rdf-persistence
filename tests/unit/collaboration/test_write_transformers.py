@@ -8,9 +8,8 @@ from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence import InvalidBody, Principal, RuleRefusal
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateReader,
-    WriteTransformer,
+from rdf_persistence.collaboration.services.rule_types import AggregateReader, WriteTransformer
+from rdf_persistence.collaboration.services.write_transformers import (
     WriteTransformers,
     run_write_transformers,
 )

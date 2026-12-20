@@ -498,6 +498,16 @@ layers =
     rdf_persistence.access.services.role_permissions
 exhaustive = false
 
+[importlinter:contract:collaboration-rule-parts]
+name = the write guards import the transformers, the runs and the validators, these the reader and the key checks, these the rule types, never the other way (split-the-themes D-5)
+type = layers
+layers =
+    rdf_persistence.collaboration.services.write_guards
+    rdf_persistence.collaboration.services.write_transformers | rdf_persistence.collaboration.services.rule_runs | rdf_persistence.collaboration.services.aggregate_validators
+    rdf_persistence.collaboration.services.aggregate_reader | rdf_persistence.collaboration.services.rule_keys
+    rdf_persistence.collaboration.services.rule_types
+exhaustive = false
+
 [importlinter:contract:schema-views-and-terms]
 name = the service views import the schema, never the other way (split-the-themes D-4)
 type = layers

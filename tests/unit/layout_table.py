@@ -256,6 +256,11 @@ LAYOUT: tuple[Move, ...] = (
         "aggregate_activities",
         "write_guards",
         "aggregate_validators",
+        "rule_types",  # split-the-themes D-5
+        "aggregate_reader",  # split-the-themes D-5
+        "rule_keys",  # split-the-themes D-5
+        "rule_runs",  # split-the-themes D-5
+        "write_transformers",  # split-the-themes D-5
         "prefixes",
         "find_checks",
         "hidden_referrers",

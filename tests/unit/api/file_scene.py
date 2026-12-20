@@ -8,7 +8,7 @@ import httpx
 from pydantic import BaseModel
 
 from rdf_persistence import InvalidBody, Principal
-from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.domain.generated.scans import Scan

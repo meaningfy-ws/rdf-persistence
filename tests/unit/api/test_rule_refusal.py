@@ -11,7 +11,7 @@ import pytest
 from pydantic import BaseModel
 
 from rdf_persistence import Problem, RuleRefusal
-from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of

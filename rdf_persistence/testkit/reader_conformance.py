@@ -11,7 +11,7 @@ from contextlib import AbstractAsyncContextManager
 import pytest
 from pydantic import BaseModel
 
-from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.core.domain.exceptions import BadQuery
 
 

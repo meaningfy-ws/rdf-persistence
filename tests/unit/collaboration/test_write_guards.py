@@ -30,12 +30,9 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,
 )
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateReader,
-    DeleteValidator,
-    DeleteValidators,
-)
+from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.reference_collections import member_class_iris
+from rdf_persistence.collaboration.services.rule_types import AggregateReader, DeleteValidator
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked

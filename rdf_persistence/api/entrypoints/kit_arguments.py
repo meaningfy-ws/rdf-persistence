@@ -10,12 +10,10 @@ from rdflib import Graph, URIRef
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Problem
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    WriteTransformer,
-    WriteTransformers,
-)
 from rdf_persistence.collaboration.services.file_reads import FileReads
+from rdf_persistence.collaboration.services.rule_types import WriteTransformer
 from rdf_persistence.collaboration.services.workflows import Workflows
+from rdf_persistence.collaboration.services.write_transformers import WriteTransformers
 from rdf_persistence.files.services.file_classes import FileClasses
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings

@@ -11,15 +11,15 @@ import pytest
 from pydantic import BaseModel, Field
 
 from rdf_persistence import BadQuery, Principal, generated_models
-from rdf_persistence.collaboration.services.aggregate_validators import (
-    AggregateReader,
-    AggregateValidators,
+from rdf_persistence.collaboration.services.aggregate_validators import AggregateValidators
+from rdf_persistence.collaboration.services.file_reads import FileReads
+from rdf_persistence.collaboration.services.find_checks import (
     _adapter,
     checked_find_values,
     find_items,
     refuse_values_not_of_the_slot,
 )
-from rdf_persistence.collaboration.services.file_reads import FileReads
+from rdf_persistence.collaboration.services.rule_types import AggregateReader
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
