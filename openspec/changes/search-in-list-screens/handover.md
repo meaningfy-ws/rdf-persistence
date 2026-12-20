@@ -22,8 +22,8 @@ Stage 1 "the `q`/`q_in` listing filter" (tasks 1.1 to 1.7, the only build stage)
 
 ## Decided since the PLAN
 
-D-1 and D-2 (`evidence/decisions-log.md`, Delivery decisions): three anchors moved, and the two HIGH
-impact lines accepted.
+Two delivery decisions (`evidence/decisions-log.md`, Delivery decisions): three anchors moved, and the
+two HIGH impact lines accepted.
 
 ## Open
 
@@ -31,7 +31,7 @@ none
 
 ## Next
 
-The close of `search-in-list-screens`: the acceptance report (`evidence/acceptance-report.md`)
+Acceptance, the close of `search-in-list-screens`: the acceptance report (`evidence/acceptance-report.md`)
 against `proposal.md`, one session; then, when every criterion reads pass (the standing acceptance),
 `evidence/acceptance.md`, the docs stage if owed, the archive and the close-out, one step per session.
 Answer #992 with the link to `#list-screen` and #880 with the release (a release is never part of the
