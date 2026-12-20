@@ -85,9 +85,6 @@ initiatives:
       - id: file-routes-per-class
         summary: File routes a consumer can adopt class by class; stages 2 and 3.
         starts_after: []
-      - id: mcp-surface
-        summary: The MCP surface; stage 3, writes, deletes and the audit.
-        starts_after: []
   - id: consumer
     title: The consumer's asks
     group: consumer
@@ -120,7 +117,7 @@ initiatives:
     epics:
       - id: gated-sparql-graphql
         summary: Gated SPARQL, and GraphQL on the same policy.
-        starts_after: [mcp-surface]
+        starts_after: []
       - id: ldes-view
         group: pool
         summary: A Linked Data Event Stream view of a tenant's history.

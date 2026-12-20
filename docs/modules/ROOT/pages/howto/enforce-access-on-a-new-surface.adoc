@@ -1,7 +1,7 @@
 = Enforce access on a new surface
 :description: Add a surface of your own, such as a GraphQL resolver or an agent tool, so that it checks access as the REST routes do.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 _How does a new surface enforce access?_
 
@@ -15,8 +15,10 @@ xref:architecture/access-control.adoc#below-the-surface[The check below every su
 
 == 1. Verify the token
 
-Verify the bearer token with the kit's verifier, and let a missing or refused token be the
-surface's own 401:
+Verify the bearer token with the surface's verifier, a verifier of the kit's kind for the audience
+of the surface's own address (the kit's own verifier serves the HTTP API's audience; see
+xref:howto/mcp.adoc#verifier[the MCP audience's verifier]), and let a missing or refused token be
+the surface's own 401. For a surface that shares the kit's audience, the kit's verifier does it:
 
 [source,python]
 ----

@@ -38,6 +38,7 @@ from tests.toy_mcp import (
 from tests.toy_service import DUNE_BODY, MCP_RESOURCE, principal_of
 
 PROTECTED = "The MCP surface is a protected resource that acts through an agent"
+ACTING = "Every MCP call acts through an agent"
 SWITCHED = "Read-only unless the service allows more"
 CHECKED = "Every MCP call is checked as REST checks it"
 REFUSED = "A refused MCP call carries REST's problem"
@@ -46,9 +47,9 @@ SPEC_SCENARIOS = {
     "a token for the HTTP API": pytest.mark.spec(
         "rp-mcp-surface", PROTECTED, "a token for the HTTP API"
     ),
-    "the configured agent": pytest.mark.spec("rp-mcp-surface", PROTECTED, "the configured agent"),
+    "the configured agent": pytest.mark.spec("rp-mcp-surface", ACTING, "the configured agent"),
     "an agent the policy does not know": pytest.mark.spec(
-        "rp-mcp-surface", PROTECTED, "an agent the policy does not know"
+        "rp-mcp-surface", ACTING, "an agent the policy does not know"
     ),
     "hidden from the user": pytest.mark.spec("rp-mcp-surface", CHECKED, "hidden from the user"),
     "arguments are checked before any read": pytest.mark.spec(

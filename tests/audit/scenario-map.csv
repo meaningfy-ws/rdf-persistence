@@ -238,14 +238,14 @@ tests/feature/test_mcp_surface.py::test_a_stale_version,scenario,rp-mcp-surface,
 tests/feature/test_mcp_surface.py::test_a_tenant_the_user_cannot_see,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a tenant the user cannot see,high,marker
 tests/feature/test_mcp_surface.py::test_a_token_for_the_http_api,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
 tests/feature/test_mcp_surface.py::test_allowed_to_the_user_not_to_the_agent,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
-tests/feature/test_mcp_surface.py::test_an_agent_the_policy_does_not_know,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,an agent the policy does not know,high,marker
+tests/feature/test_mcp_surface.py::test_an_agent_the_policy_does_not_know,scenario,rp-mcp-surface,Every MCP call acts through an agent,an agent the policy does not know,high,marker
 tests/feature/test_mcp_surface.py::test_an_assistant_replaces_a_book_for_its_editor,requirement,rp-mcp-surface,Read-only unless the service allows more,,high,marker
 tests/feature/test_mcp_surface.py::test_arguments_are_checked_before_any_read,scenario,rp-mcp-surface,The tools are built from the model at start-up,arguments are checked before any read,high,marker
 tests/feature/test_mcp_surface.py::test_hidden_from_the_user,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
 tests/feature/test_mcp_surface.py::test_hidden_from_the_user_in_a_listing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
 tests/feature/test_mcp_surface.py::test_no_token,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,no token,high,marker
 tests/feature/test_mcp_surface.py::test_not_found,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,not found,high,marker
-tests/feature/test_mcp_surface.py::test_the_configured_agent,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,the configured agent,high,marker
+tests/feature/test_mcp_surface.py::test_the_configured_agent,scenario,rp-mcp-surface,Every MCP call acts through an agent,the configured agent,high,marker
 tests/feature/test_mcp_surface.py::test_what_is_pending_for_me,scenario,rp-mcp-surface,Read-only unless the service allows more,what is pending for me,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_for_a_member_who_has_left_reads_nothing,scenario,rp-service-api,Trusted code acts as a principal without a token,a principal who lost the tenant,high,marker
 tests/feature/test_member_reads_for_jobs.py::test_a_job_lists_the_shelves_that_hold_a_book,scenario,rp-service-api,Trusted code acts as a principal without a token,a job lists the collections of an aggregate,high,marker
@@ -3122,7 +3122,7 @@ tests/unit/api/test_mcp_catalogue.py::test_the_delete_tool_is_listed_last_and_de
 tests/unit/api/test_mcp_catalogue.py::test_the_read_group_is_listed_in_order_and_read_only,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_the_write_group_follows_the_read_group_and_changes_without_destroying,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_deletes.py::test_a_class_that_refuses_while_referred_counts_the_hidden_referrer,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
-tests/unit/api/test_mcp_deletes.py::test_a_stored_file_is_refused_as_a_bad_query_and_stays,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a stored file cannot be deleted through the tools,high,marker
+tests/unit/api/test_mcp_deletes.py::test_a_stored_file_is_refused_as_a_bad_query_and_stays,scenario,rp-mcp-surface,Classes the service writes itself are not written through the tools,a stored file cannot be deleted through the tools,high,marker
 tests/unit/api/test_mcp_deletes.py::test_an_editor_deletes_a_book_through_an_agent_that_may_delete,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_mcp_deletes.py::test_the_delete_tool_is_unknown_unless_deletes_are_on,scenario,rp-mcp-surface,Read-only unless the service allows more,the default,high,marker
 tests/unit/api/test_mcp_edge.py::test_a_refused_token_is_a_401_with_the_error,capability,rp-mcp-surface,,,medium,marker
