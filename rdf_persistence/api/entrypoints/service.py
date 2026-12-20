@@ -239,6 +239,7 @@ def install_service(
         event_bus=event_bus,
         toolkit=toolkit,
         refusal_problems=refusal_problems,
+        declined_moves=declined_moves,
     )
     kit.bus = bus
     require_same_principals(kit, kit.verifier)
@@ -251,7 +252,7 @@ def install_service(
     first = len(app.router.routes)
     assembly = build_router(
         kit,
-        frozenset(declined_moves),
+        kit.declined_moves,
         declined,
         frozenset(declined_file_classes),
         publish_behaviour,

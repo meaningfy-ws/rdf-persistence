@@ -1,0 +1,170 @@
+"""The write group of the MCP tools: create, replace and move (mcp-surface D-5, D-6; TC-3.2-1 to TC-3.2-11).
+
+Each test enters the service's lifespan itself and calls through the endpoint, as an assistant does.
+The moves under an agent's ceiling are ``tests/unit/collaboration/test_move_ceiling.py``'s.
+"""
+
+from typing import Any
+
+import pytest
+from mcp import MCPError
+from mcp.types import INVALID_PARAMS
+from rdflib import Dataset, URIRef
+
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import AggregateRead
+from tests.scene import Scene
+from tests.toy_mcp import (
+    EDITING,
+    MCP_AGENT,
+    READ_ONLY,
+    WRITES,
+    call_tool,
+    mcp_scene,
+    mcp_session,
+    problem_of,
+)
+from tests.toy_service import DUNE_BODY, principal_of, store_scan
+
+CHECKED = "Every MCP call is checked as REST checks it"
+pytestmark = pytest.mark.spec("rp-mcp-surface", CHECKED, confidence="medium")
+
+SWITCHED = "Read-only unless the service allows more"
+WRITE_TOOLS = ["create_aggregate", "replace_aggregate", "move_aggregate"]
+NO_LABEL = {k: v for k, v in DUNE_BODY.items() if k != "label"}
+
+
+def tenant_of(scene: Scene) -> str:
+    return scene.tenant_iri.rsplit("/", 1)[-1]
+
+
+async def version_of(scene: Scene, iri: str) -> str:
+    """The version the assistant reads for ``iri`` (the book's, when read for ada)."""
+    read = await call_tool(scene, "read_aggregate", {"tenant": tenant_of(scene), "iri": iri})
+    return AggregateRead.model_validate(read.structured_content).version
+
+
+def replace_arguments(scene: Scene, version: str, body: dict[str, Any] | None = None) -> dict:
+    return {
+        "tenant": tenant_of(scene),
+        "iri": scene.book_iri,
+        "version": version,
+        "document": body or {**DUNE_BODY, "label": "Dune Messiah"},
+    }
+
+
+async def book_etag(scene: Scene) -> str:
+    """The ETag REST answers for the book now: unchanged means nothing was written."""
+    read = await scene.http.get(scene.book, headers=scene.headers("ada"))
+    return read.headers["etag"]
+
+
+async def agent_acted(scene: Scene) -> bool:
+    """True when some stored activity names the MCP agent as its service agent."""
+    store = scene.service.store
+    for database in await store.list_datasets():
+        data = Dataset()
+        data.parse(data=await store.export_quads(database), format="nquads")
+        quads = data.quads(
+            (None, None, URIRef(MCP_AGENT), None)
+        )  # a Dataset's triples() sees the default graph only
+        if any(str(p).endswith("serviceAgent") for _, p, _, _ in quads):
+            return True
+    return False
+
+
+@pytest.mark.spec("rp-mcp-surface", SWITCHED, "the default")
+async def test_no_write_tool_is_listed_or_served_unless_writes_are_on() -> None:  # TC-3.2-1
+    async with mcp_scene(EDITING) as scene:
+        service = scene.service
+        async with mcp_session(service, service.mcp_bearer("ada")) as session:
+            listed = [tool.name for tool in (await session.list_tools()).tools]
+            assert not set(WRITE_TOOLS) & set(listed), "no write tool is listed"
+            with pytest.raises(MCPError) as raised:
+                await session.call_tool("create_aggregate", {"tenant": "t", "class_name": "Book"})
+        assert raised.value.code == INVALID_PARAMS, "-32602: the tool is unknown"
+
+
+async def test_the_write_tools_are_listed_when_writes_are_on() -> None:  # TC-3.2-1
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        service = scene.service
+        async with mcp_session(service, service.mcp_bearer("ada")) as session:
+            listed = [tool.name for tool in (await session.list_tools()).tools]
+        assert [name for name in listed if name in WRITE_TOOLS] == WRITE_TOOLS, "all, in order"
+
+
+async def test_an_editor_replaces_a_book_through_an_agent_that_may_modify() -> None:  # TC-3.2-2
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        result = await call_tool(scene, "replace_aggregate", replace_arguments(scene, version))
+        assert not result.is_error, result
+        read = AggregateRead.model_validate(result.structured_content)
+        assert read.version != version, "a new version"
+        assert read.document["label"] == "Dune Messiah", "the stored document"
+        assert await book_etag(scene) != scene.book_etag, "REST sees the change"
+        assert await agent_acted(scene), "the activity names the agent as its service agent"
+
+
+@pytest.mark.spec("rp-mcp-surface", CHECKED, "allowed to the user, not to the agent")
+async def test_a_replace_under_a_read_only_ceiling_is_forbidden_and_writes_nothing() -> (
+    None
+):  # TC-3.2-3
+    async with mcp_scene(READ_ONLY, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        result = await call_tool(scene, "replace_aggregate", replace_arguments(scene, version))
+        assert problem_of(result)["status"] == 403, "forbidden"
+        assert await book_etag(scene) == scene.book_etag, "nothing was written"
+
+
+@pytest.mark.spec("rp-mcp-surface", SWITCHED, "a stale version")
+async def test_a_replace_naming_a_stale_version_is_a_conflict() -> None:  # TC-3.2-4
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        first = await call_tool(scene, "replace_aggregate", replace_arguments(scene, version))
+        assert not first.is_error, first
+        stale = await call_tool(scene, "replace_aggregate", replace_arguments(scene, version))
+        assert problem_of(stale)["type"].endswith("problems/conflict"), "a conflict"
+
+
+@pytest.mark.spec(
+    "rp-mcp-surface", "A refused MCP call carries REST's problem", "a body that breaks the shapes"
+)
+@pytest.mark.parametrize("tool", ["create_aggregate", "replace_aggregate"])
+async def test_a_body_that_breaks_the_shapes_is_an_invalid_body_naming_the_slot(
+    tool: str,
+) -> None:  # TC-3.2-5
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        version = await version_of(scene, scene.book_iri)
+        arguments = (
+            {"tenant": tenant_of(scene), "class_name": "Book", "document": NO_LABEL}
+            if tool == "create_aggregate"
+            else replace_arguments(scene, version, NO_LABEL)
+        )
+        problem = problem_of(await call_tool(scene, tool, arguments))
+        assert problem["type"].endswith("problems/invalid-body"), problem
+        assert "prefLabel" in problem["detail"], "the detail names the title the book lacks"
+        assert await book_etag(scene) == scene.book_etag, "nothing was written"
+
+
+@pytest.mark.parametrize("tool", ["create_aggregate", "replace_aggregate"])
+async def test_a_class_the_service_writes_is_refused_as_a_bad_query(tool: str) -> None:  # TC-3.2-6
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        scan = await store_scan(scene.service.kit, scene.tenant_iri, principal_of("ada"))
+        arguments: dict[str, Any] = {"tenant": tenant_of(scene), "document": DUNE_BODY}
+        if tool == "create_aggregate":
+            arguments["class_name"] = "Scan"
+        else:
+            arguments |= {"iri": scan.id, "version": "x"}
+        problem = problem_of(await call_tool(scene, tool, arguments))
+        assert problem["type"].endswith("problems/bad-query"), problem
+        assert "written by the service" in problem["detail"], "REST mounts no such write"
+
+
+async def test_an_editor_creates_a_book_under_its_tenant() -> None:  # TC-3.2-7
+    async with mcp_scene(EDITING, settings=WRITES) as scene:
+        arguments = {"tenant": tenant_of(scene), "class_name": "Book", "document": DUNE_BODY}
+        result = await call_tool(scene, "create_aggregate", arguments)
+        assert not result.is_error, result
+        read = AggregateRead.model_validate(result.structured_content)
+        assert read.iri.startswith(scene.tenant_iri), "a new IRI under the tenant"
+        assert read.iri != scene.book_iri, "a new aggregate"
+        assert read.class_name == "Book"

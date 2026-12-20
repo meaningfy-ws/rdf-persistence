@@ -8,6 +8,7 @@ the call goes through the edge, the SDK's app and the toolkit's calls, with no s
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import httpx
 from mcp import ClientSession
@@ -31,6 +32,8 @@ from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS
 MCP_AGENT = f"{MCP_ORIGIN}/agents/mcp"
 MCP_SETTINGS = McpSettings(resource=MCP_RESOURCE, authorization_servers=[ISSUER], agent=MCP_AGENT)
 READ_ONLY = {MCP_AGENT: [Action.READ]}
+EDITING = {MCP_AGENT: [Action.READ, Action.MODIFY]}
+WRITES = MCP_SETTINGS.model_copy(update={"allow_writes": True})
 
 
 def policy_of(ceilings: Mapping[str, Sequence[Action]]) -> AccessPolicy:
@@ -52,12 +55,18 @@ def assignable_review(folder: Path) -> Path:
 def mcp_toy(
     ceilings: Mapping[str, Sequence[Action]] = READ_ONLY,
     workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
+    settings: McpSettings = MCP_SETTINGS,
+    **install: Any,
 ) -> ToyService:
-    """The toy with its MCP endpoint installed, the MCP agent and the others as ``ceilings`` say."""
+    """The toy with its MCP endpoint installed, the MCP agent and the others as ``ceilings`` say.
+
+    ``settings`` are the endpoint's (``WRITES`` switches the write group on); ``install`` goes to ``install_service``.
+    """
     toy = ToyService(
         rules=policy_of(ceilings),
-        toolkit=ToolkitSettings(mcp=MCP_SETTINGS.model_copy()),
+        toolkit=ToolkitSettings(mcp=settings.model_copy()),
         workflows=workflows,
+        **install,
     )
     install_mcp(toy.app, toy.kit, verifier=toy.mcp_verifier())
     return toy
@@ -67,9 +76,11 @@ def mcp_toy(
 async def mcp_scene(
     ceilings: Mapping[str, Sequence[Action]] = READ_ONLY,
     workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
+    settings: McpSettings = MCP_SETTINGS,
+    **install: Any,
 ) -> AsyncIterator[Scene]:
     """A tenant with a book (made by ada, rita its reader) on the toy with its MCP endpoint, started."""
-    toy = mcp_toy(ceilings, workflows)
+    toy = mcp_toy(ceilings, workflows, settings, **install)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield await Scene.set_up(toy, http)
 
@@ -134,3 +145,19 @@ async def read_aggregate(
     """One ``read_aggregate`` call as the assistant makes it."""
     async with mcp_session(toy, headers) as session:
         return await session.call_tool("read_aggregate", dict(arguments))
+
+
+async def call_tool(
+    scene: Scene, name: str, arguments: Mapping[str, object], who: str = ADA
+) -> CallToolResult:
+    """One tool call as ``who``'s assistant, through the endpoint."""
+    service = scene.service
+    async with mcp_session(service, service.mcp_bearer(who)) as session:
+        return await session.call_tool(name, dict(arguments))
+
+
+def problem_of(result: CallToolResult) -> dict[str, Any]:
+    """The problem a refused call carries; the call must be a tool error."""
+    assert result.is_error, f"the call was refused: {result}"
+    assert result.structured_content is not None, "the tool error carries a problem"
+    return result.structured_content

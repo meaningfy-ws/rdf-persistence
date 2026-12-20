@@ -235,7 +235,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.1-8 | `test_activity_shape.py`, `test_activity_cost.py` as they are | green, unchanged |
   | TC-3.1-9 | a caller with agent `a` posts a comment through `Collaboration.comment`, and uploads a file through the kit's file write | the stored `PostComment` and the upload's activity each decode with `service_agent == a` (#950 item 3, moved here by `collaboration-for-clients` DEC-5) |
 
-- [ ] 3.2 The write group ([D-5](design.md#d-5), [D-6](design.md#d-6)), after 3.1. Files:
+- [x] 3.2 (2026-12-20) The write group ([D-5](design.md#d-5), [D-6](design.md#d-6)), after 3.1. Files:
   `mcp_calls.py`, `mcp_catalogue.py`, `api/entrypoints/service.py` and the kit's constructor
   (`declined_moves` kept on the kit), B5's `access/services/policy.py` (`require_ceiling`),
   `collaboration/services/transitions.py` (its call after `:109-114`),

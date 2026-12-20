@@ -228,9 +228,13 @@ tests/feature/test_langstring.py::test_changing_another_detail_of_the_book_keeps
 tests/feature/test_langstring.py::test_every_format_shows_each_title_with_its_language,scenario,rp-service-api,A language tag is never dropped,every format shows each title with its language,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_be_filtered_on,scenario,rp-service-api,A language tag is never dropped,a listing filter on a language-string slot,high,marker
 tests/feature/test_langstring.py::test_titles_cannot_make_a_book_unique,scenario,rp-generation,A language-string slot keeps one range and stays out of unique keys,a language string in a unique key,high,marker
+tests/feature/test_mcp_surface.py::test_a_body_that_breaks_the_shapes,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,a body that breaks the shapes,high,marker
+tests/feature/test_mcp_surface.py::test_a_stale_version,scenario,rp-mcp-surface,Read-only unless the service allows more,a stale version,high,marker
 tests/feature/test_mcp_surface.py::test_a_tenant_the_user_cannot_see,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a tenant the user cannot see,high,marker
 tests/feature/test_mcp_surface.py::test_a_token_for_the_http_api,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
+tests/feature/test_mcp_surface.py::test_allowed_to_the_user_not_to_the_agent,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
 tests/feature/test_mcp_surface.py::test_an_agent_the_policy_does_not_know,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,an agent the policy does not know,high,marker
+tests/feature/test_mcp_surface.py::test_an_assistant_replaces_a_book_for_its_editor,requirement,rp-mcp-surface,Read-only unless the service allows more,,high,marker
 tests/feature/test_mcp_surface.py::test_arguments_are_checked_before_any_read,scenario,rp-mcp-surface,The tools are built from the model at start-up,arguments are checked before any read,high,marker
 tests/feature/test_mcp_surface.py::test_hidden_from_the_user,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
 tests/feature/test_mcp_surface.py::test_hidden_from_the_user_in_a_listing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,hidden from the user,high,marker
@@ -2353,6 +2357,7 @@ tests/unit/access/test_wire_models.py::test_every_wire_class_is_generated_in_the
 tests/unit/access/test_wire_models.py::test_no_domain_package_declares_a_wire_class,scenario,rp-package-boundaries,Layers import downward only,a domain module imports a technical model,medium,marker
 tests/unit/access/test_wire_models.py::test_the_placement_table_lists_the_zitadel_records_and_the_token_claims,requirement,rp-generation,Technical models are generated apart from domain models,,medium,marker
 tests/unit/access/test_wire_models.py::test_the_wire_package_stands_in_the_adapters_layer_of_the_access_theme,requirement,rp-generation,Technical models are generated apart from domain models,,high,marker
+tests/unit/access/test_within_ceiling.py::test_the_ceiling_alone_decides_for_an_agent,none,,,,none,tooling; the ceiling of a move (mcp-surface D-5); marker
 tests/unit/access/test_zitadel.py::test_a_failure_logs_the_status_and_no_body,requirement,rp-identity,Accounts are administered through the identity port,,medium,marker
 tests/unit/access/test_zitadel.py::test_a_refused_state_change_that_left_another_state_fails,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/unit/access/test_zitadel.py::test_a_role_change_on_an_unknown_account_is_not_found,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
@@ -3089,6 +3094,7 @@ tests/unit/api/test_mcp_catalogue.py::test_describing_a_class_gives_its_body_sch
 tests/unit/api/test_mcp_catalogue.py::test_stored_text_stays_out_of_the_tools,scenario,rp-mcp-surface,The tools are built from the model at start-up,stored text stays out of the tools,high,marker
 tests/unit/api/test_mcp_catalogue.py::test_the_classes_a_listing_takes_come_from_the_schema,scenario,rp-mcp-surface,The tools are built from the model at start-up,the classes come from the schema,high,marker
 tests/unit/api/test_mcp_catalogue.py::test_the_read_group_is_listed_in_order_and_read_only,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
+tests/unit/api/test_mcp_catalogue.py::test_the_write_group_follows_the_read_group_and_changes_without_destroying,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_edge.py::test_a_refused_token_is_a_401_with_the_error,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_a_scope_that_is_not_http_never_reaches_the_inner_app,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_a_token_for_the_http_api_is_refused,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker
@@ -3112,6 +3118,14 @@ tests/unit/api/test_mcp_reach.py::test_the_planted_cases,none,,,,none,tooling; a
 tests/unit/api/test_mcp_sdk_names.py::test_sdk_name_imports,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_has_session_manager,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
 tests/unit/api/test_mcp_sdk_names.py::test_server_keyword,none,,,,none,tooling; pins the SDK names of mcp-surface D-1; marker
+tests/unit/api/test_mcp_writes.py::test_a_body_that_breaks_the_shapes_is_an_invalid_body_naming_the_slot,scenario,rp-mcp-surface,A refused MCP call carries REST's problem,a body that breaks the shapes,high,marker
+tests/unit/api/test_mcp_writes.py::test_a_class_the_service_writes_is_refused_as_a_bad_query,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_writes.py::test_a_replace_naming_a_stale_version_is_a_conflict,scenario,rp-mcp-surface,Read-only unless the service allows more,a stale version,high,marker
+tests/unit/api/test_mcp_writes.py::test_a_replace_under_a_read_only_ceiling_is_forbidden_and_writes_nothing,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,"allowed to the user, not to the agent",high,marker
+tests/unit/api/test_mcp_writes.py::test_an_editor_creates_a_book_under_its_tenant,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_writes.py::test_an_editor_replaces_a_book_through_an_agent_that_may_modify,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_writes.py::test_no_write_tool_is_listed_or_served_unless_writes_are_on,scenario,rp-mcp-surface,Read-only unless the service allows more,the default,high,marker
+tests/unit/api/test_mcp_writes.py::test_the_write_tools_are_listed_when_writes_are_on,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_pages_by_offset_and_is_not_a_cursor_page,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_with_a_hidden_count_is_valid,requirement,rp-service-api,The router serves a collection's members,,medium,marker
 tests/unit/api/test_member_page.py::test_a_member_page_without_a_hidden_count_is_refused,requirement,rp-service-api,The router serves a collection's members,,medium,marker
@@ -4633,6 +4647,13 @@ tests/unit/collaboration/test_hidden_referrers.py::test_with_no_caller_the_answe
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_a_hidden_book_of_another_tenant_does_not_count,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
 tests/unit/collaboration/test_hidden_referrers_adversarial.py::test_the_call_changes_nothing_and_asks_the_store_once,requirement,rp-service-api,A consumer rule learns that a hidden aggregate refers to the root it guards,,medium,marker
 tests/unit/collaboration/test_membership_rule_slots.py::test_a_rule_naming_a_protected_slot_is_refused_for_every_writer,scenario,rp-access,Protected slots are hidden from callers without access,a membership rule on a protected slot,high,marker
+tests/unit/collaboration/test_move_ceiling.py::test_a_class_the_consumer_declined_is_not_moved_over_mcp,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/collaboration/test_move_ceiling.py::test_a_class_the_service_writes_moves_under_its_workflow,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/collaboration/test_move_ceiling.py::test_a_comment_needs_annotate_in_the_ceiling,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/collaboration/test_move_ceiling.py::test_a_reviewer_who_is_not_the_assignee_cannot_move_it,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/collaboration/test_move_ceiling.py::test_an_agent_that_may_only_read_cannot_move,scenario,rp-mcp-surface,Every MCP call is checked as REST checks it,a move under a read-only ceiling,high,marker
+tests/unit/collaboration/test_move_ceiling.py::test_an_assignee_moves_a_book_as_rest_moves_it,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/collaboration/test_move_ceiling.py::test_rest_refuses_the_move_the_same_way,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_reader_lists_the_declarations,requirement,rp-prefix-registry,Readers read the declarations and modifiers write them,,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_schema_without_the_module_has_no_prefixes,scenario,rp-prefix-registry,A collaboration reads the tenant's prefix mapping,the module is not imported,high,marker
 tests/unit/collaboration/test_prefix_registry_access.py::test_a_write_needs_modify,scenario,rp-prefix-registry,Readers read the declarations and modifiers write them,a reader without modify,high,marker
