@@ -586,7 +586,7 @@ aggregate whose service declines the `files` family or its class (`declined_file
 `DELETE` on them answers 405. A file aggregate of a service that declines neither gets the
 file routes instead (<<files>>). The consumer writes the others
 through a session in its own route (`is_service_written`,
-`schema/services/schema_structure.py`). A class annotated `rp_writes: toolkit` (the toolkit's
+`schema/services/schema_roots.py`). A class annotated `rp_writes: toolkit` (the toolkit's
 `Comment`) gets no route at all, so its path answers 404 (`is_toolkit_written`).
 
 [#commit]
@@ -1082,7 +1082,7 @@ removes them; see xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant].
 == Tenant operations
 
 The routes are `/libraries` and `/libraries/{t}` (`TenantApi`); the use cases are in
-`tenancy/services/tenancy.py`, `Tenancy`. A tenant's life, and the order of writes that makes a crash
+`tenancy/services/tenancy.py`, `Tenancy`, which hands them to its parts (`tenant_lifecycle.py` for create and delete, `tenant_restore.py` for restore, `tenant_roots.py` and `tenant_resources.py` for the root and the database and bucket). A tenant's life, and the order of writes that makes a crash
 safe at every step:
 
 [mermaid]
@@ -1170,7 +1170,7 @@ including another `DELETE`; the next start-up sweep finishes it.
 [#dump-restore]
 == Dump and restore a tenant
 
-`kit.dump_tenant` and `kit.restore_tenant` (`tenancy/services/tenant_dump.py`) are Python calls with no
+`kit.dump_tenant` and `kit.restore_tenant` (`tenancy/services/tenant_dump.py`; the dump's checks are in `dump_checks.py` and the restore of a tenant in `tenant_restore.py`) are Python calls with no
 route and no gate; the consumer decides who may call them (see
 xref:howto/dump-restore.adoc[Back up or copy a tenant]). A dump is one gzipped tar: `manifest.json`,
 `graphs.nq`, then `blobs/<key>`, then an empty member `end` that shows the dump finished. A restore
