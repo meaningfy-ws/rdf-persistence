@@ -33,7 +33,9 @@ MCP_AGENT = f"{MCP_ORIGIN}/agents/mcp"
 MCP_SETTINGS = McpSettings(resource=MCP_RESOURCE, authorization_servers=[ISSUER], agent=MCP_AGENT)
 READ_ONLY = {MCP_AGENT: [Action.READ]}
 EDITING = {MCP_AGENT: [Action.READ, Action.MODIFY]}
+ERASING = {MCP_AGENT: [Action.READ, Action.DELETE]}
 WRITES = MCP_SETTINGS.model_copy(update={"allow_writes": True})
+DELETES = MCP_SETTINGS.model_copy(update={"allow_writes": True, "allow_deletes": True})
 
 
 def policy_of(ceilings: Mapping[str, Sequence[Action]]) -> AccessPolicy:

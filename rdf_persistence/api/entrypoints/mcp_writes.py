@@ -1,4 +1,4 @@
-"""The calls of the MCP write group: ``create_aggregate``, ``replace_aggregate`` and ``move_aggregate`` (mcp-surface D-5).
+"""The calls of the MCP write and delete groups: ``create_aggregate``, ``replace_aggregate``, ``move_aggregate`` and ``delete_aggregate`` (mcp-surface D-5).
 
 Each call takes the early check REST takes for the same route, then writes through the services under
 it with the caller's guard, never through ``DocumentApi`` (it takes a ``Request``). A move's ceiling is
@@ -20,6 +20,8 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     AggregateRead,
     CreateArguments,
+    DeleteArguments,
+    Deleted,
     MoveArguments,
     ReadArguments,
     ReplaceArguments,
@@ -28,6 +30,7 @@ from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.mcp_calls import read_aggregate, served_class_of
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
     CREATE_AGGREGATE,
+    DELETE_AGGREGATE,
     MOVE_AGGREGATE,
     REPLACE_AGGREGATE,
     Call,
@@ -157,8 +160,40 @@ async def move_aggregate(
     return await read_aggregate(kit, caller, ReadArguments(tenant=arguments.tenant, iri=iri))
 
 
+async def delete_aggregate(
+    kit: ServiceKit, caller: VerifiedCaller, arguments: DeleteArguments
+) -> Deleted:
+    """Delete the aggregate at ``arguments.iri`` if it is still at ``arguments.version``, as ``DELETE`` does; no cascade.
+
+    Raises:
+        NotFound: The tenant or the aggregate is not visible to the caller, or is no served aggregate.
+        Forbidden: The caller, or its agent, may not delete the aggregate.
+        BadQuery: The service writes the aggregate's class itself.
+        Conflict: The aggregate is no longer at ``arguments.version``.
+        InUse: The class refuses deletion while referred to; the referrers the caller may not read are counted.
+    """
+    iri = arguments.iri
+    access = await kit.gate.check(caller, kit.tenant_iri(arguments.tenant), iri, Action.DELETE)
+    async with kit.checked_session(caller, access) as session:
+        cls = await served_class_of(kit, session, iri)
+    _refuse_service_written(kit, cls)
+    async with kit.collaboration(Gate.authorised(caller, access, iri)) as collaboration:
+        await kit.aggregates.remove(
+            access.tenant,
+            Principal(id=caller.principal),
+            iri,
+            arguments.version,
+            cls,
+            readable=collaboration.readable_referrers,
+            guard=kit.guard(caller, access),
+        )
+    return Deleted(iri=iri)
+
+
+# the delete tool is in this map too: the catalogue lists it only when ``allow_deletes`` is on
 WRITE_CALLS: Mapping[str, Call] = {
     CREATE_AGGREGATE: cast(Call, create_aggregate),
     REPLACE_AGGREGATE: cast(Call, replace_aggregate),
     MOVE_AGGREGATE: cast(Call, move_aggregate),
+    DELETE_AGGREGATE: cast(Call, delete_aggregate),
 }

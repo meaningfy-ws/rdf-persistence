@@ -262,7 +262,7 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.2-15 | `require_ceiling(caller without agent, MODIFY)`; unnamed agent; ceiling `[annotate]` with `READ` | no-op; `Forbidden`; no-op (`read` implied) |
   | TC-3.2-16 | `move_aggregate` on a service-written class under a workflow, ceiling `[read, modify]`, a role on the edge | moved, as REST mounts its move |
 
-- [ ] 3.3 The delete group ([D-5](design.md#d-5)), after 3.2. Files: as 3.2. Test first: TC-3.3-2
+- [x] 3.3 (2026-12-20) The delete group ([D-5](design.md#d-5)), after 3.2. Files: as 3.2. Test first: TC-3.3-2
   red.
 
   | ID | Input | Expected |

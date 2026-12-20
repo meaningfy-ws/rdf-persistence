@@ -3093,8 +3093,13 @@ tests/unit/api/test_mcp_catalogue.py::test_a_tool_with_no_call_is_not_listed,non
 tests/unit/api/test_mcp_catalogue.py::test_describing_a_class_gives_its_body_schema_writability_and_workflow,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_stored_text_stays_out_of_the_tools,scenario,rp-mcp-surface,The tools are built from the model at start-up,stored text stays out of the tools,high,marker
 tests/unit/api/test_mcp_catalogue.py::test_the_classes_a_listing_takes_come_from_the_schema,scenario,rp-mcp-surface,The tools are built from the model at start-up,the classes come from the schema,high,marker
+tests/unit/api/test_mcp_catalogue.py::test_the_delete_tool_is_listed_last_and_destructive,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_the_read_group_is_listed_in_order_and_read_only,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
 tests/unit/api/test_mcp_catalogue.py::test_the_write_group_follows_the_read_group_and_changes_without_destroying,none,,,,none,tooling; the MCP catalogue's read group (mcp-surface D-6); marker
+tests/unit/api/test_mcp_deletes.py::test_a_class_that_refuses_while_referred_counts_the_hidden_referrer,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_deletes.py::test_a_stored_file_is_refused_as_a_bad_query_and_stays,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_deletes.py::test_an_editor_deletes_a_book_through_an_agent_that_may_delete,requirement,rp-mcp-surface,Every MCP call is checked as REST checks it,,medium,marker
+tests/unit/api/test_mcp_deletes.py::test_the_delete_tool_is_unknown_unless_deletes_are_on,scenario,rp-mcp-surface,Read-only unless the service allows more,the default,high,marker
 tests/unit/api/test_mcp_edge.py::test_a_refused_token_is_a_401_with_the_error,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_a_scope_that_is_not_http_never_reaches_the_inner_app,capability,rp-mcp-surface,,,medium,marker
 tests/unit/api/test_mcp_edge.py::test_a_token_for_the_http_api_is_refused,scenario,rp-mcp-surface,The MCP surface is a protected resource that acts through an agent,a token for the HTTP API,high,marker

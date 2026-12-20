@@ -23,6 +23,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ClassArguments,
     ClassDescription,
     CreateArguments,
+    DeleteArguments,
+    Deleted,
     ListArguments,
     LookupArguments,
     LookupPage,
@@ -48,6 +50,7 @@ LOOKUP = "lookup"
 CREATE_AGGREGATE = "create_aggregate"
 REPLACE_AGGREGATE = "replace_aggregate"
 MOVE_AGGREGATE = "move_aggregate"
+DELETE_AGGREGATE = "delete_aggregate"
 
 CLASS_NAME = "class_name"
 CLASS_NAMES = "class_names"
@@ -131,6 +134,13 @@ TOOLS: tuple[ToolRow, ...] = (
         MoveArguments,
         AggregateRead,
         "Move an aggregate along its workflow to a state, naming the version that was read; a comment is optional.",
+    ),
+    ToolRow(
+        DELETE_AGGREGATE,
+        DELETE,
+        DeleteArguments,
+        Deleted,
+        "Delete an aggregate, naming the version that was read; a class that is still referred to may refuse.",
     ),
 )
 

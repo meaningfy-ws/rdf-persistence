@@ -10,6 +10,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import McpSettings
 from rdf_persistence.api.entrypoints.mcp_catalogue import (
     CREATE_AGGREGATE,
+    DELETE_AGGREGATE,
     DESCRIBE_CLASS,
     LIST_AGGREGATES,
     LIST_TENANTS,
@@ -62,6 +63,17 @@ def test_the_write_group_follows_the_read_group_and_changes_without_destroying()
     create = next(t for t in catalogue.tools if t.name == CREATE_AGGREGATE)
     assert "Scan" not in create.input_schema["properties"]["class_name"]["enum"], "writable only"
     assert "Book" in create.input_schema["properties"]["class_name"]["enum"]
+
+
+def test_the_delete_tool_is_listed_last_and_destructive() -> None:  # TC-3.3-4
+    calls = {name: stand_in for name in [*READ_TOOLS, DELETE_AGGREGATE]}
+    settings = McpSettings(allow_deletes=True)
+    catalogue = build_catalogue(ToyService().kit, settings, calls)
+    assert [t.name for t in catalogue.tools] == [*READ_TOOLS, DELETE_AGGREGATE], "after the reads"
+    annotations = catalogue.tools[-1].annotations
+    assert annotations is not None, "it carries annotations"
+    assert annotations.destructive_hint is True, "it destroys"
+    assert annotations.read_only_hint is False, "it writes"
 
 
 def test_a_tool_with_no_call_is_not_listed() -> None:  # DD-3: a stage adds calls, never rows
