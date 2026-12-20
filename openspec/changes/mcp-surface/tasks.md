@@ -282,11 +282,13 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
 
 ## 4. After merge
 
-- [ ] 4.1 Tell the first consumer's owner (through the owner; nothing sent without consent):
+- [x] 4.1 Tell the first consumer's owner (through the owner; nothing sent without consent):
   `install_mcp`, the extra, the MCP audience, the agent's ceiling, this change id to name (lead).
+  (2026-12-20: drafted, not sent. The draft is in the close PR's body, awaiting the owner's consent.)
 - [ ] 4.2 Run `tests/manual/mcp_client.feature` against a deployment with the identity provider;
   record the run (scenario, pass or fail, date, environment) in `evidence/` (lead, with the
-  developer).
+  developer). (2026-12-20: not run, no deployment with the identity provider available, see
+  `evidence/manual-run.md`; still open.)
 
 ## Open issues
 
@@ -302,7 +304,8 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   read-group row and a call when a story needs it (R-0021).
 - [ ] Cascade delete over MCP (`delete_aggregate` takes no cascade, D-5): when a story needs it.
 - [ ] `require_principal` drops the agent: B5's open issue, unchanged here (DEC-11).
-- [ ] B5's how-to (`enforcement-in-the-core` D-10 `howto/enforce-access-on-a-new-surface.adoc`,
+- [x] (2026-12-20, the close's docs stage: `enforcement-in-the-core` is archived, so the page was
+  edited here) B5's how-to (`enforcement-in-the-core` D-10 `howto/enforce-access-on-a-new-surface.adoc`,
   contract item 1 of its D-11) says "verify the token with the kit's verifier"; it must say "with
   the surface's verifier" (a verifier of the same kind for the surface's own audience), as DEC-2
   needs. One line in B5's change or its delivery; not edited from here (lead, with B5's owner).
