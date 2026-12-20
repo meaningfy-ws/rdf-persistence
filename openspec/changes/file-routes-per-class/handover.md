@@ -34,7 +34,7 @@ none
 
 ## Next
 
-The close of `file-routes-per-class`: the acceptance report (`evidence/acceptance-report.md` or as
+Acceptance, the close of `file-routes-per-class`: the acceptance report (`evidence/acceptance-report.md` or as
 `epic-delivery`'s close says), against the EPIC's `proposal.md`; then, on the owner's accept (the
 standing acceptance holds when every criterion reads pass), the docs stage if owed, the archive and
 the close-out. Read first: `proposal.md`, the specs deltas, `tasks.md` "Delivery decisions" and the
