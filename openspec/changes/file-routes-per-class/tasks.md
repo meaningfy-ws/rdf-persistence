@@ -375,7 +375,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   methods); `howto/dump-restore.adoc` and `howto/access.adoc` (the restorer's agent ceiling,
   #948); `reference/upgrade-notes.adoc` (`FileStore` gains two methods, RISK-2); CHANGELOG
   `feat!`. Accept: `make check-docs` green.
-- [ ] 3.8 Close stage 3 (lead): as "Each stage ends", `make test-containers`; PR
+- [x] 3.8 Close stage 3 (lead): as "Each stage ends", `make test-containers`; PR
   `feat!: stream file uploads and harden the file routes`.
 
 ## Open issues
@@ -461,24 +461,51 @@ Kept here, not in `design.md`, which is at its byte budget.
   in `kit_arguments.py:67`), I7 (module ceilings raised: `aggregate_validators.py` +33, `hard.py`
   +6, `boundary.py` +2, commented), I8 (hooks key on the route class, not a stored subclass).
 
+- **Stage 3, 2026-12-20.** One builder took tasks 3.1 to 3.7 one after another in the stage
+  worktree (the stage's own, so `make generate` ran there); the lead made the 3.2 dependency step
+  (`python-multipart==0.0.34`, `uv lock`, `uv sync`, and the toy library's lock) and closed 3.8.
+  Three fix passes: the `check-map` scenario names (the dump tests and five unmarked scenarios;
+  the GIVEN of "a replace of an aggregate the caller cannot see" now says a book id with no graph,
+  because a caller who enters the tenant but reads no book cannot be built); the face literal of
+  `FakeFileStore`, `UploadParts` on the model guard's allow-list (it holds an open spooled file,
+  which LinkML has no type for) and two patch markers (X3, X2); the two Criticals below.
+  The lead's `make check-all` and `make test-containers` ran on the head after each fix round;
+  the last run is green on `4da8cdfad` (13320 passed; 481 container tests), the fix pass 3 head is
+  rerun and recorded in the PR body.
+- **Stage 3 deviations accepted, 2026-12-20.** S3 `read_into` uses `get_object` and `iter_chunks`
+  (HEAD cannot tell a missing bucket from a missing key); quoted-printable uploads are refused;
+  `SpoolResponse` closes the buffer in `finally` (a `BackgroundTask` does not run on a client
+  disconnect); `kit.content` takes a sink and `kit.restore_tenant` takes `store: str | None`
+  (public-interface changes planned by RISK-2, in the upgrade notes and the `feat!` entry);
+  TC-3.5b and TC-3.6b are Python text scans (`spec(none="tooling")`); TC-3.6a uses a `PUT` of an
+  aggregate with no graph; W4 is documented in RISK-3 and the graph is not deleted.
+- **Stage 3 review (L2+L3, L4+L5) and tester, 2026-12-20.** The lead promoted two findings to
+  Critical, with a reason, and had them fixed in one pass (`54bce0d22`): a multipart boundary over
+  70 characters or empty gave an unhandled 500 (tester, reproduced; L4 W2), and a cancel after the
+  commit deleted a blob the committed aggregate names, losing data (L2 W1, L4 W1; TC-3.4f). Under
+  the floor, not fixed, listed in issue #1112: L4 W3 and W4, I1 to I7; the tester's base64 chunking
+  warning, `write_planned` and the `is_service_written` check, the drip body; L2+L3's infos (the
+  bytes-replace limit, the upgrade note for threaded validators, the BytesIO round trip, D-10 and
+  D-11 wording).
+
 ### Todos from stage 2
 
-- [ ] **Stage 3: the class limit in `file_content`.** Fall back to the global cap, or refuse, when the
+- [x] **Stage 3: the class limit in `file_content`.** Fall back to the global cap, or refuse, when the
   stored class or `byte_size` is unknown (W1 and the tester); fits "bounded and hardened".
-- [ ] **Stage 3: the loaded graph after a refused replace.** Delete it, or widen RISK-3 (W4), and add
+- [x] **Stage 3: the loaded graph after a refused replace.** Delete it, or widen RISK-3 (W4), and add
   to TC-2.4e that the old graph stays and no new one is left.
-- [ ] **Stage 3: the order of the upload checks.** Format check (D-7) before the validators (D-6), or
+- [x] **Stage 3: the order of the upload checks.** Format check (D-7) before the validators (D-6), or
   record the order in D-7 (W3); run a sync validator off the event loop or document it (T1); give
   each callback its own copy of `FileCommit`, or freeze it (T2).
-- [ ] **Tests under the floor.** Cases for the removed IRI, the `collected` path and a missing blob in
+- [x] **Tests under the floor.** Cases for the removed IRI, the `collected` path and a missing blob in
   `file_content` (W2); correct the two `spec` markers in `test_after_commit.py` (I5).
 
 ### Todos from stage 1
 
-- [ ] **Stage 2 or 3: the limit on a bytes replace.** A replace is bounded by the route class's
+- [ ] **Stage 2 or 3: the limit on a bytes replace** (left as is in stage 3; carried to #1112). A replace is bounded by the route class's
   `limit_of`, not by the stored class's: a derived class with a lower `rp_max_file_bytes` is not
   held to it on replace (review L3-2). Decide which applies and test it; the spec is silent.
-- [ ] **Task 3.x (D-11 cancelled upload): cover `FileWrite.replace` too.** The bytes replace puts
+- [x] **Task 3.x (D-11 cancelled upload): cover `FileWrite.replace` too.** The bytes replace puts
   the blob before its session; a `CancelledError` there passes `except Exception` and leaks the
   blob. D-11's shielded delete must cover the replace path, not only `upload`.
 
