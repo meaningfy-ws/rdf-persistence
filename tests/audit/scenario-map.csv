@@ -1989,6 +1989,9 @@ tests/integration/store/test_fuseki_store.py::test_dropping_a_missing_dataset_is
 tests/integration/store/test_fuseki_store.py::test_put_graph_replaces_the_named_graph_and_only_it,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_select_returns_rdflib_terms,capability,rp-aggregate-store,,,medium,marker
 tests/integration/store/test_fuseki_store.py::test_update_then_ask,capability,rp-aggregate-store,,,medium,marker
+tests/integration/store/test_history.py::test_history_holds_the_three_activities_and_counts_them,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/integration/store/test_history.py::test_history_leaves_out_the_relay_marks,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/integration/store/test_history.py::test_history_pages_in_start_order,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_by_created_gives_each_book_once,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_keyset_walk_over_the_held_books_gives_each_once_in_order,requirement,rp-service-api,A listing filters by the collections that hold its aggregates,,high,marker
 tests/integration/store/test_listing_queries_fuseki.py::test_a_summary_page_shows_created_as_a_date_time_and_no_modified_on_an_unchanged_book,requirement,rp-service-api,A listing sorts by an aggregate's creation and modification times,,high,marker
@@ -6374,6 +6377,11 @@ tests/unit/persistence/test_session_activity_adversarial.py::test_an_overwritten
 tests/unit/persistence/test_session_activity_adversarial.py::test_batches_record_one_activity_per_batch_and_a_failed_batch_none,scenario,rp-messages,A command's record carries only its own statements,a batched unit of work,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_commit_too_large_sends_nothing_and_records_nothing,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_every_part_is_stamped_with_the_end_of_the_activity,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_holds_every_activity_of_the_aggregate_and_counts_them,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_leaves_out_the_relay_marks,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_of_a_commit_over_two_aggregates_is_one_activity_holding_both,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_pages_by_start_time,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/persistence/test_session_activity_adversarial.py::test_history_refuses_an_iri_that_could_change_the_query,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_ids_that_are_not_a_urn_uuid_are_refused_before_a_transaction_opens,requirement,rp-messages,A command's record carries only its own statements,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_the_id_guard_does_not_mix_with_the_guards_of_many_changes_and_keys,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/unit/persistence/test_session_activity_adversarial.py::test_the_parts_of_two_commits_never_share_an_iri_even_from_one_blank_label,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker

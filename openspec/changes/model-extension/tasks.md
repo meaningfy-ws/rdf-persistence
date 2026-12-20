@@ -205,7 +205,7 @@ route is not declinable.
 
 Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.1 `Session.history` ([D-6](design.md#d-6)). Layer: services (persistence). Files:
+- [x] 2.1 `Session.history` ([D-6](design.md#d-6)); TC-2.1-5 is tested with 2.2. Layer: services (persistence). Files:
   `rdf_persistence/persistence/services/outbox.py` (`READ_HISTORY` beside `READ_ACTIVITIES`
   `:23`, `Outbox.history` beside `Outbox.activities` `:97`), `session.py` (`Session.history`, a
   delegate beside `Session.activities` `:308`; its ceiling per O-1). Tests:
