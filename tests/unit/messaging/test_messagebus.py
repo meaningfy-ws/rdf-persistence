@@ -15,7 +15,8 @@ from pydantic import BaseModel, ValidationError
 
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, MessageLimitExceeded
-from rdf_persistence.messaging.services.messagebus import MessageBus, Work, command
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import MessageBus, command
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

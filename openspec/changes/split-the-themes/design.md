@@ -323,45 +323,70 @@ from `find_checks` by their two test importers; the re-export goes (no shim).
 
 **Stage 4b, collaboration and the bus** (waits, all met on `43228c953`: B4 #849; B5 #886; B6
 stage 3 #916, which edited `api/entrypoints/sse.py`, a D-8 importer; B10 #854, which made
-`iris/domain/layout.py` a manifest input, D-13). Move PR. Sizes: `workflows.py` 462,
-`assignments.py` 372, `discussion.py` 462, `collaboration.py` 367, `messagebus.py` 301.
+`iris/domain/layout.py` a manifest input, D-13). Move PR. Sizes measured on `ea2ce418a` (stage 4b's
+start): `workflows.py` 462, `assignments.py` 372, `discussion.py` 458 (the PLAN's 462 was the
+`CEILINGS` entry), `collaboration.py` 367, `messagebus.py` 301. The `:NNN` of this D-6 are those of
+that commit (D-14). None of the five modules is in `library_interface.READING` (the move needs no
+`make generate`); `workflows.py` is in `LOADERS`, which no part joins (the generator imports only
+what stays on its face).
 
 | Module | Holds | Est. |
 |---|---|---|
 | `collaboration/services/workflow_states.py` | `state_iri` `:87`, `current_state`, `assignees_of`, `with_root_values`, `state_name` `:131` (a concept `assignments`, `transitions` and the root package import on their own) | 55 |
-| `collaboration/services/workflow_guard.py` | `Object` and the messages `:32-38`; `values`, `added`, `taking_a_class`, `replaced`, `kept_state`, `kept_assignees` (each was `_`-named, `:306-395`) | 110 |
+| `collaboration/services/workflow_guard.py` | `Object` and the messages `:32-38` (`SEVERAL` is read by `Workflows._single` `:299`: the face imports it); `values`, `added`, `taking_a_class`, `replaced`, `kept_state`, `kept_assignees` (each was `_`-named, `:306-395`) | 110 |
 | `collaboration/services/workflow_checks.py` | `name_or_none`, `require_same_workflows` `:149`, `by_name` `:396`, `check` `:409`, `by_class`, `by_iri` `:452` (each was `_`-named) | 100 |
-| `collaboration/services/workflows.py` (face) | `load_workflow` `:41`, `workflow_file_problem`, `_transition_problem`, `workflow_of` `:114`, `Workflows` `:162-303` (with `require_consistent`, `from_files`, `of_types`, new since the PLAN) | 260 |
-| `collaboration/services/assignee_release.py` | `_ROOT_REFUSALS` `:64`; `AssigneeRelease` (built with the session, rules, access, workflows, the bound store call and the face's `log`): `run` (the body of `release_unreadable` `:200`), `unreadable` `:238`, `release_root` `:251` | 135 |
-| `collaboration/services/assignments.py` (face) | `ASSIGNMENT_CLASS`, `AccessOf`, `Assignments`: `assign`, `change_self` (new since the PLAN), `assignments`, `_require_*`, `_store`; the module functions `assignable_principals` `:343` (new since the PLAN), `_assigned` `:364`; `release_unreadable` a delegate (the pin of `test_private_transaction_pieces.py:58-64` holds) | 285 |
-| `collaboration/services/comment_visibility.py` | `visible` `:84`, `climb` (was `_climb`), `moment_of` `:146`, `oldest_first` (was `_oldest_first`) | 65 |
-| `collaboration/services/discussion.py` (face) | `COMMENT`, `dependent_records` `:63`, `decode_typed` `:71`, `Discussion` `:156-462` (`mint_iri` left for `toolkit_writes.py`, B5) | about 400: drift, below |
-| `collaboration/services/referrer_reads.py` | `ReferrerReads` (built with the session, view, rules, iris, caller, access and the `Discussion`): `referrers` `:132`, `readable_referrers` `:163`, `require_readable`, `require_names`, `listed` | 120 |
-| `collaboration/services/collaboration.py` (face) | `Collaboration`: wiring, `session`, `tenant`, `prefixes`, every other method as today (`take`, `drop` new since the PLAN); `referrers`, `readable_referrers` delegates (the route modules pass `readable_referrers` as `readable=`: `transaction_routes.py:94`, `file_routes.py:177`, `document_api.py:283`, `kit_writes.py:76`) | 290 |
-| `messaging/services/bus_work.py` | `_Run` `:39`, `_run`, `_depth`, `Work` `:58-91` | 70 |
-| `messaging/services/messagebus.py` (face) | `log` (the pinned name, `test_messagebus.py:461`), `Handler`, `Observer`, `command` `:94`, `_refuse_filled`, `MessageBus` `:109-237`, the toolkit handlers `_transition` `:240`, `_comment` `:259`, `bootstrap` `:273` | 250 |
+| `collaboration/services/workflows.py` (face) | `load_workflow` `:41`, `workflow_file_problem`, `_transition_problem`, `workflow_of` `:114`, `Workflows` `:162-303` (with `require_consistent`, `from_files`, `of_types`, new since the PLAN) | about 250 (measured 239 without the part imports) |
+| `collaboration/services/assignee_release.py` | `_ROOT_REFUSALS` `:64`; `AssigneeRelease` (built with the session, policy, access, workflows, the bound store call and the face's `log`): `run` (the body of `release_unreadable` `:200`, with the `_require_module` check kept on the face's delegate), `unreadable` `:238`, `release_root` `:251`. The name is also that of `api/entrypoints/assignee_release.py`: another package, no clash | 140 |
+| `collaboration/services/assignments.py` (face) | `log`, `ASSIGNMENT_CLASS`, `AccessOf`, `Assignments`: `assign`, `change_self` (new since the PLAN), `assignments`, `_require_*`, `_store`; the module functions `assignable_principals` `:343` (new since the PLAN), `_assigned` `:364`; `release_unreadable` a delegate that keeps the `_require_module()` call and builds the part's call (the pin of `test_private_transaction_pieces.py:58-64` holds) | about 290 (measured 277 without the delegate and the constructor wiring) |
+| `collaboration/services/comment_visibility.py` | `visible` `:83`, `climb` (was `_climb` `:99`), `moment_of` `:145`, `oldest_first` (was `_oldest_first` `:150`) | 65 |
+| `collaboration/services/comment_checks.py` | `CommentChecks` (built with the session, view, policy and `decode`, a callable `(iri, graph) -> Comment \| None`, so the part never imports its face; no mapper): `collected_in` (was `_collected_in` `:124`) and `graph_of` (was `_graph_of` `:137`), which become module functions of `comment_checks.py` (the face calls `collected_in` in `comment`, `:247`), and the methods `require_joinable` (was `_require_joinable` `:265`), `require_commentable` `:327`, `require_anchor` `:338`, `require_source` `:369`, `require_selector` `:381`, `toolkit_written` `:391`, `require_valid` `:395`, and the `_written` set of toolkit classes (built in `__init__` `:176-181`). Each was `_`-named on the face | 165 (113 moved lines, the rest header, imports and `__init__`) |
+| `collaboration/services/discussion.py` (face) | `COMMENT`, `dependent_records` `:62`, `decode_typed` `:70`, `Discussion` `:155-458`: `comment`, `thread`, `judged`, `_relations`, `_require_module`, `_referring`, `_model`, `_join`, `_store`, `_decode` (`mint_iri` left for `toolkit_writes.py`, B5). `_join` and `_store` stay: `trusted` blocks and the `_require_present` call are pinned to this file (`test_trusted_blocks.py:22,106,129`, `test_private_transaction_pieces.py:25`) | about 295 (measured 294 without the constructor wiring) |
+| `collaboration/services/referrer_reads.py` | `ReferrerReads` (built with the session, view, policy, iris, caller, access and the `Discussion`): `referrers` `:132`, `readable_referrers` `:163`, `require_readable` (was `_require_readable` `:337`), `require_names` (was `_require_names` `:342`), `listed` (`:349`, a static method) | 120 |
+| `collaboration/services/collaboration.py` (face) | `Collaboration`: wiring, `session`, `tenant`, `prefixes`, every other method as today (`take`, `drop` new since the PLAN); `referrers`, `readable_referrers` delegates (the route modules pass `readable_referrers` as `readable=`: `transaction_routes.py:94`, `file_routes.py:177`, `document_api.py:283`, `kit_writes.py:76`), and, by D-1.2, every delegate's docstring cut to its first sentence | about 285 (measured 287 without the delegates and the constructor wiring, about 305 with today's docstrings) |
+| `messaging/services/bus_work.py` | `Run` (was `_Run` `:39`), `current_run` (was the `_run` variable `:54`), `publish_depth` (was `_depth` `:55`), `Work` `:58-91`; the face imports the three renamed names (D-1.5) and `Work` | 70 |
+| `messaging/services/messagebus.py` (face) | `log` (the pinned name, `test_messagebus.py:461`), `Handler`, `Observer`, `command` `:94`, `_refuse_filled` `:103`, `MessageBus` `:109-237`, the toolkit handlers `_transition` `:240`, `_comment` `:259`, `bootstrap` `:273`; the `_name` alias of `binding.name_of` (`:22`, imported by `tests/unit/testkit/test_messages.py:9`) | about 250 (measured 246) |
+
+Every face is at or under 300 by D-1's rule: no `CEILINGS` fallback is taken, and the five
+`CEILINGS` entries (`test_module_size.py:31-36`) go with the move. The margins are small on two
+faces (`discussion.py` about 295, `assignments.py` about 290); a face that measures over 300 stops
+the task for the planner (D-1), whose pre-decided lever for `discussion.py` is `_model` (about 20
+lines) to `comment_checks.py` as a pure builder over the id the face mints.
 
 The PLAN's `bus_handlers.py` row is dropped: `name_of` (was `_name`) and `bind` already live in
 `messaging/services/binding.py` (41 lines, not touched), and the two handlers left (about 33
 lines) are a splinter by D-1.3, so they stay on the face, which fits at about 250.
 
 Orders: `workflows > workflow_guard | workflow_checks > workflow_states`; `assignments >
-assignee_release`; `discussion > comment_visibility`; `collaboration > referrer_reads`;
-`messagebus > bus_work`. `Work`'s root name stays (`__init__.py:356` lazy map points at
-`bus_work`). The generator imports `Workflows`, `load_workflow`, `workflow_file_problem` from
+assignee_release` (the part imports `aggregate_activities`, so its row sits above that one);
+`discussion > comment_visibility | comment_checks` (`aggregate_activities` imports
+`comment_visibility` for `moment_of`, so that row sits below `aggregate_activities`);
+`collaboration > referrer_reads > discussion | referrer_naming`; `messagebus > bus_work >
+collaboration` (`Work` holds a `Collaboration`). `Work`'s root name stays (`__init__.py:371` lazy
+map points at `bus_work`; `:202` and `:220` are the `TYPE_CHECKING` imports; `state_iri` and
+`state_name` at `:366-367` point at `workflow_states`). The generator imports `Workflows`, `load_workflow`, `workflow_file_problem` from
 `workflows.py` (`behaviour_documents.py:19`, `uml/services/workflows/statechart.py:14`), which stay
 on the face, so `library_interface.LOADERS` does not change.
 
-**Drift on `43228c953`, the `discussion.py` face** (D-14). `model-extension` stage 1 added the
-comment's anchor and joined-transaction checks (+140 lines: `_collected_in`, `_graph_of`,
-`_require_joinable`, `_require_anchor`, `_require_source`, `_require_selector`, `_join`); with
-`comment_visibility` out the face still measures about 400. The row is re-drawn at stage 4b's
-start by D-1's rule (the candidate: a `CommentChecks` part built with the session, view, mapper
-and iris, holding `_require_module` … `_require_valid` `:327-406`, `_require_joinable` and the
-two pure helpers, about 130 lines), because `model-extension` stages 2 and 3 and
-`collaboration-for-clients` still plan edits of `discussion.py`; the re-drawn row is re-gated
-before the brief (DEC-10). The `assignments.py` and `collaboration.py` faces measure close to 300
-by the same count; D-1's named fallback covers them.
+**Drift on `43228c953`, the `discussion.py` face** (D-14), re-drawn on `ea2ce418a`.
+`model-extension` stage 1 added the comment's anchor and joined-transaction checks (+140 lines:
+`_collected_in`, `_graph_of`, `_require_joinable`, `_require_anchor`, `_require_source`,
+`_require_selector`, `_join`); with `comment_visibility` out (51 lines) the face still measures 407.
+D-1's rule holds with the 300 ceiling: the `CommentChecks` part (`comment_checks.py`) takes 113
+lines (the checks, the two pure module functions `collected_in` and `graph_of`, and the
+`_written` set), so the face is 294 (measured by deleting the ranges), and about 295 with the
+part's wiring (6 lines, one of them the `decode` callable the part needs because `decode_typed`
+lives on the face and a part must not import it, D-1.4) less 5 of imports. `_require_module`
+stays on the face because it reads `COMMENT`, which also lives on the face (four lines). `_join` and
+`_store` stay: their `trusted` blocks and the `_require_present` call are pinned to the file
+(`test_trusted_blocks.py`, `test_private_transaction_pieces.py:25`). The `assignments.py` and
+`collaboration.py` faces measure 277 and 287 once their part is out; with the delegates and the
+wiring they are about 290 and, with today's delegate docstrings, about 305: D-1.2 (a delegate keeps
+its first sentence) brings `collaboration.py` to about 285, so D-1's rule and the ceiling both hold
+and the `CEILINGS` fallback is not needed. No public member moves out of its module without its
+new home being named in the rows above; none is dropped or changes signature: no scope change, no
+breaking interface (the root names stay, D-10). `model-extension` stages 2 and 3 and
+`collaboration-for-clients` still plan edits of `discussion.py`, `assignments.py` and
+`collaboration.py`; the re-drawn rows are re-gated before the brief (DEC-10).
 
 ### D-7
 
@@ -934,6 +959,17 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   `WriteTransformers`; N2 the face spec marker and two docstrings saying "write or removal" for
   both kinds. GitNexus `detect_changes` and `impact` were not run (no call site changed).
   Undo: revert the two commits of the PR.
+- **DD-13 Stage 4b's move PR** (tasks 5.1 to 5.3; one L2+L3 pass,
+  `review L2+L3: critical=0 warning=1 note=4`; checker `verdict=pass`, two nits). The `discussion.py`
+  row was re-drawn at the stage start (gate 9.1 after two runs, DD-1 to DD-12 unchanged). Under the
+  floor: W1 `Collaboration`'s public docstrings were cut to "The Raises are those of X" (D-1.2
+  allows the cut; `referrers` lost its `hidden_count` sentence in `python-api.adoc`; restore or
+  accept); N1 the moved root names (`state_iri`, `state_name`, `current_state`, `assignees_of`,
+  `with_root_values`, `visible`, `moment_of`) are not pinned by the face test, and the CHANGELOG
+  must name each new home (task 5.6 or 6.1 checks it); N2 `_handler_of`, `_work_of` and `_observe`
+  are extractions in `messagebus.py` that D-6 does not name; N3 the `bus-parts` and `workflow-parts`
+  contracts repeat orderings of `collaboration-layers`; N4 `public-surface.json` keeps legacy paths
+  for `Workflows`, `Collaboration` and `MessageBus` (pre-existing). Undo: revert the PR.
 
 ## Open Questions
 

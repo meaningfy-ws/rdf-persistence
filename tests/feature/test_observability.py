@@ -20,7 +20,8 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import bootstrap
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
-from rdf_persistence.messaging.services.messagebus import Work, command
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import command
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

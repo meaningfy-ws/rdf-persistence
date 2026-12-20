@@ -2,8 +2,8 @@
 
 import pytest
 
-from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.collaboration.services.referrer_reads import ReferrerReads
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, book_iri, shelf_iri
@@ -48,7 +48,7 @@ def test_located_is_the_path_and_id_of_a_served_aggregate_or_none(class_name, ir
 def test_a_root_of_two_classes_locates_only_the_served_one():  # E13
     rows = {(BOOK, "Book", "shelf"), (BOOK, "AggregateRoot", "shelf")}
 
-    listed = Collaboration._listed(
+    listed = ReferrerReads.listed(
         rows, None, None, {BOOK}, lambda c, i: located(VIEW, DEFAULT_IRIS, c, i)
     )
 
@@ -59,7 +59,7 @@ def test_a_root_of_two_classes_locates_only_the_served_one():  # E13
 
 
 def test_a_row_of_an_unlocated_class_keeps_its_three_names():  # E10
-    listed = Collaboration._listed(
+    listed = ReferrerReads.listed(
         {(BOOK, "AggregateRoot", "shelf")}, None, None, {BOOK}, lambda c, i: None
     )
 

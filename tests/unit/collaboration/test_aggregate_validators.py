@@ -33,7 +33,8 @@ from rdf_persistence.collaboration.services.aggregate_validators import Aggregat
 from rdf_persistence.collaboration.services.find_checks import checked_find_values, find_items
 from rdf_persistence.collaboration.services.rule_runs import run_aggregate_validators
 from rdf_persistence.collaboration.services.rule_types import AggregateReader, AggregateValidator
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
+from rdf_persistence.collaboration.services.workflow_states import state_iri
+from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session, open_session

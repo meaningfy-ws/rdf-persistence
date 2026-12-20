@@ -24,7 +24,8 @@ from rdf_persistence.access.domain.generated.rp_access import (
 )
 from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.exceptions import Forbidden
-from rdf_persistence.messaging.services.messagebus import Work, command
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import command
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
 from rdf_persistence.persistence.services.listing_query import items_of, total_of
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork

@@ -199,7 +199,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         open_schema_session,
         schema_invariants,
     )
-    from rdf_persistence.collaboration.services.workflows import Workflows, state_iri, state_name
+    from rdf_persistence.collaboration.services.workflow_states import state_iri, state_name
+    from rdf_persistence.collaboration.services.workflows import Workflows
     from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
     from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
     from rdf_persistence.events.adapters.generated.settings.rp_events_settings import (
@@ -217,7 +218,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.iris.services.iri_policy import IdSource
     from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-    from rdf_persistence.messaging.services.messagebus import MessageBus, Work, bootstrap, command
+    from rdf_persistence.messaging.services.bus_work import Work
+    from rdf_persistence.messaging.services.messagebus import MessageBus, bootstrap, command
     from rdf_persistence.persistence.adapters.fuseki import FusekiStore
     from rdf_persistence.persistence.services.generated.rp_persistence_services import (
         Contains,
@@ -363,12 +365,12 @@ _LAZY_MODULES = {
     "SessionInvariants": f"{_PERSISTENCE}.session_scope",
     "TenantSessionOptions": f"{_TENANCY}.tenant_sessions",
     "Workflows": f"{_COLLABORATION}.workflows",
-    "state_iri": f"{_COLLABORATION}.workflows",
-    "state_name": f"{_COLLABORATION}.workflows",
+    "state_iri": f"{_COLLABORATION}.workflow_states",
+    "state_name": f"{_COLLABORATION}.workflow_states",
     "aggregate_rules": f"{_COLLABORATION}.aggregate_validators",
     "delete_rules": f"{_COLLABORATION}.aggregate_validators",
     "MessageBus": f"{_MESSAGING}.messagebus",
-    "Work": f"{_MESSAGING}.messagebus",
+    "Work": f"{_MESSAGING}.bus_work",
     "command": f"{_MESSAGING}.messagebus",
     "bootstrap": f"{_MESSAGING}.messagebus",
 }

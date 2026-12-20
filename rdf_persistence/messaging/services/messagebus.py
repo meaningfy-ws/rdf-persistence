@@ -8,7 +8,6 @@ is in process and at most once. This module sits above the collaboration layers,
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from contextvars import ContextVar
 from typing import Any
 
 from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment, PostReply
@@ -20,75 +19,20 @@ from rdf_persistence.core.adapters.telemetry import log_extra, traced
 from rdf_persistence.core.domain.exceptions import InvalidBody, MessageLimitExceeded
 from rdf_persistence.messaging.services.binding import bind
 from rdf_persistence.messaging.services.binding import name_of as _name
+from rdf_persistence.messaging.services.bus_work import Run, Work, current_run, publish_depth
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.provenance import Served, new_activity_id
+from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
 
 Handler = Callable[[Activity, "Work"], Awaitable[object]]
 Observer = Callable[[Activity, "Work"], Awaitable[None]]
-
-
-class _Run:
-    """One running ``handle``: the collaborations it serves, the commands it started and the queue it
-    still owes, each command with the collaboration it was sent under. ``closed`` once it returned."""
-
-    def __init__(self) -> None:
-        self.collaborations: list[Collaboration] = []
-        self.started = 0
-        self.queue: list[tuple[Activity, Collaboration]] = []
-        self.closed = False
-
-    def of_session(self, session: Session) -> Collaboration | None:
-        """The collaboration of this run that writes through ``session``, if any."""
-        return next((c for c in self.collaborations if c.session is session), None)
-
-
-_run: ContextVar[_Run | None] = ContextVar("message_bus_run", default=None)
-_depth: ContextVar[int] = ContextVar("message_bus_publish_depth", default=0)
-
-
-class Work:
-    """What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's
-    checked session when the kit opened it with a guard. A handler's ``served`` is its command's ``Served``."""
-
-    def __init__(
-        self,
-        session: Session,
-        collaboration: Collaboration | None,
-        *,
-        served: Served | None = None,
-        mapper: Mapper | None = None,
-        run: _Run | None = None,
-    ) -> None:
-        self.session = session
-        self.collaboration = collaboration  # None for a commit made outside ``handle``
-        self.served = served
-        self._mapper = mapper
-        self._run = run
-
-    def unit_of_work(self) -> UnitOfWork:
-        """A unit of work on the session, with the bus's mapper (``RuntimeError`` if it has none)."""
-        if self._mapper is None:
-            raise RuntimeError("the bus has no mapper: build it with MessageBus(..., mapper=...)")
-        return UnitOfWork(self.session, self._mapper, served=self.served)
-
-    async def send(self, command: Activity) -> None:
-        """Queue ``command``; ``handle`` runs it after the current one. ``RuntimeError`` outside ``handle``."""
-        if self._run is None or self.collaboration is None:
-            raise RuntimeError(
-                "send needs a running handle: there is no collaboration to run it with"
-            )
-        if self._run.closed:
-            raise RuntimeError("the handle that gave this work has finished: send queues nothing")
-        self._run.queue.append((command, self.collaboration))
 
 
 def command[A: Activity](cls: type[A], **slots: Any) -> A:
@@ -133,11 +77,11 @@ class MessageBus:
 
         A call made while another runs in the same context joins its count and its queue.
         """
-        run = _run.get()
+        run = current_run.get()
         if run is not None and not run.closed:
             return await self._start(run, command, collaboration)
-        run = _Run()
-        token = _run.set(run)
+        run = Run()
+        token = current_run.set(run)
         try:
             result = await self._start(run, command, collaboration)
             while run.queue:
@@ -160,20 +104,16 @@ class MessageBus:
             return result
         finally:
             run.closed = True
-            _run.reset(token)
+            current_run.reset(token)
 
-    async def _start(self, run: _Run, command: Activity, collaboration: Collaboration) -> object:
+    async def _start(self, run: Run, command: Activity, collaboration: Collaboration) -> object:
         run.started += 1
         if run.started > self._limit:
             raise MessageLimitExceeded(self._limit, f"{type(command).__name__} {command.id}")
         if not any(c is collaboration for c in run.collaborations):
             run.collaborations.append(collaboration)
         _refuse_filled(command)
-        handler = next(
-            (self._commands[cls] for cls in type(command).__mro__ if cls in self._commands), None
-        )
-        if handler is None:
-            raise LookupError(f"no handler for {type(command).__name__}")
+        handler = self._handler_of(command)
         served = self._mapper.served(command) if self._mapper is not None else None
         work = Work(
             collaboration.session,
@@ -188,53 +128,66 @@ class MessageBus:
         with traced("rp.bus.handle", context):
             return await handler(command, work)
 
+    def _handler_of(self, command: Activity) -> Handler:
+        """The handler of the nearest class of ``command`` that has one."""
+        handler = next(
+            (self._commands[cls] for cls in type(command).__mro__ if cls in self._commands), None
+        )
+        if handler is None:
+            raise LookupError(f"no handler for {type(command).__name__}")
+        return handler
+
+    def _work_of(self, session: Session) -> Work:
+        """The work of an observer: the collaboration of the run that is open for ``session``, if any."""
+        run = current_run.get()
+        if run is not None and run.closed:
+            run = None
+        return Work(session, run.of_session(session) if run else None, mapper=self._mapper, run=run)
+
     async def publish(self, activity: Activity, session: Session) -> None:
         """Call the observers of the activity's classes, nearest first (the session's ``on_commit``).
 
         An observer's error is logged and the rest run; ``MessageLimitExceeded`` is not swallowed.
         Each runs in ``trusted("observe")`` of the session's guard, so it keeps today's reach.
         """
-        run = _run.get()
-        if run is not None and run.closed:
-            run = None
-        depth = _depth.get()
+        depth = publish_depth.get()
         if depth >= self._limit:
             raise MessageLimitExceeded(self._limit)
-        work = Work(
-            session,
-            run.of_session(session) if run else None,
-            mapper=self._mapper,
-            run=run,
-        )
-        token = _depth.set(depth + 1)
+        work = self._work_of(session)
+        token = publish_depth.set(depth + 1)
         try:
             for cls in type(activity).__mro__:
                 for observer in self._observers.get(cls, ()):
-                    try:
-                        context = LogContext(
-                            step="bus-observe",
-                            observer_name=_name(observer),
-                            activity_class=type(activity).__name__,
-                            activity_id=activity.id,
-                        )
-                        with traced("rp.bus.observe", context), trusted(session, "observe"):
-                            await observer(activity.model_copy(deep=True), work)
-                    except MessageLimitExceeded:
-                        raise
-                    except Exception:
-                        log.exception(
-                            "an observer failed",
-                            extra=log_extra(
-                                LogContext(
-                                    step="bus-observer-failed",
-                                    observer_name=_name(observer),
-                                    activity_class=type(activity).__name__,
-                                    activity_id=activity.id,
-                                )
-                            ),
-                        )
+                    await _observe(observer, activity, work, session)
         finally:
-            _depth.reset(token)
+            publish_depth.reset(token)
+
+
+async def _observe(observer: Observer, activity: Activity, work: Work, session: Session) -> None:
+    """Call one observer; its error is logged, ``MessageLimitExceeded`` is not swallowed."""
+    try:
+        context = LogContext(
+            step="bus-observe",
+            observer_name=_name(observer),
+            activity_class=type(activity).__name__,
+            activity_id=activity.id,
+        )
+        with traced("rp.bus.observe", context), trusted(session, "observe"):
+            await observer(activity.model_copy(deep=True), work)
+    except MessageLimitExceeded:
+        raise
+    except Exception:
+        log.exception(
+            "an observer failed",
+            extra=log_extra(
+                LogContext(
+                    step="bus-observer-failed",
+                    observer_name=_name(observer),
+                    activity_class=type(activity).__name__,
+                    activity_id=activity.id,
+                )
+            ),
+        )
 
 
 async def _transition(cmd: Activity, work: Work) -> str:

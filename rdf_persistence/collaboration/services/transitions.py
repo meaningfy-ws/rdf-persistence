@@ -30,14 +30,13 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
     activity_record,
 )
 from rdf_persistence.collaboration.services.toolkit_writes import mint_iri, trusted_transaction
-from rdf_persistence.collaboration.services.workflows import (
-    Workflows,
+from rdf_persistence.collaboration.services.workflow_states import (
     assignees_of,
     current_state,
     state_iri,
     with_root_values,
-    workflow_of,
 )
+from rdf_persistence.collaboration.services.workflows import Workflows, workflow_of
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.core.services.yaml_files import SHOWN

@@ -8,15 +8,13 @@ from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence import AccessRules, load_role_definitions
 from rdf_persistence.collaboration.domain.generated.rp_workflow import WorkflowTransition
-from rdf_persistence.collaboration.services.workflows import (
-    Workflows,
+from rdf_persistence.collaboration.services.workflow_states import (
     assignees_of,
-    load_workflow,
     state_iri,
     state_name,
     with_root_values,
-    workflow_of,
 )
+from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, workflow_of
 from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidWorkflow
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema

@@ -17,7 +17,8 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
     TenantBehind,
 )
-from rdf_persistence.messaging.services.messagebus import Work, command
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import command
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
