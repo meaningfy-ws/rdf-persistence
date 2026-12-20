@@ -2844,6 +2844,7 @@ tests/unit/api/test_file_upload.py::test_a_valid_body_gives_its_two_parts_byte_f
 tests/unit/api/test_file_upload.py::test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_session,scenario,rp-file-store,A file replacement takes one session,one session per replacement,high,marker
 tests/unit/api/test_file_upload.py::test_tc_2_2d_e_the_tag_decides_whether_the_extension_wins,scenario,rp-file-store,A file class takes the media type from the extension,the extension wins over the client's type,high,marker
 tests/unit/api/test_file_upload.py::test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob,scenario,rp-file-store,A cancelled upload leaves no blob,the client goes away during the write,high,marker
+tests/unit/api/test_file_upload.py::test_tc_3_4f_an_upload_cancelled_after_its_commit_keeps_its_blob,scenario,rp-file-store,A cancelled upload leaves no blob,the client goes away after the commit,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2b_a_document_naming_a_slot_the_service_sets_is_refused_by_name,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2k_a_malformed_body_is_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
 tests/unit/api/test_file_upload.py::test_tc_5_2n_a_file_name_is_stripped_of_its_path_or_refused,requirement,rp-service-api,The router serves a file's content,,high,marker
@@ -3915,6 +3916,7 @@ tests/unit/api/test_transitions_route.py::test_an_iri_of_another_class_is_not_fo
 tests/unit/api/test_transitions_route.py::test_the_history_needs_a_token,requirement,rp-service-api,The router serves an aggregate's moves,,high,marker
 tests/unit/api/test_transitions_route.py::test_two_moves_are_listed_oldest_first_with_their_states_and_agents,scenario,rp-service-api,The router serves an aggregate's moves,the moves of a book,high,marker
 tests/unit/api/test_upload_memory.py::test_tc_3_2a_b_the_parse_and_the_put_hold_a_bounded_amount_of_memory,scenario,rp-file-store,An upload holds a bounded amount of memory,a large upload without checks,high,marker
+tests/unit/api/test_upload_parsing.py::test_a_boundary_of_one_to_seventy_characters_is_taken,scenario,rp-file-store,An upload holds a bounded amount of memory,a boundary RFC 2046 does not allow,high,marker
 tests/unit/api/test_upload_parsing.py::test_a_file_part_that_does_not_decode_is_refused,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_upload_parsing.py::test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker
 tests/unit/api/test_upload_parsing.py::test_the_digest_and_size_are_of_the_file_whatever_the_chunking,requirement,rp-file-store,An upload holds a bounded amount of memory,,high,marker

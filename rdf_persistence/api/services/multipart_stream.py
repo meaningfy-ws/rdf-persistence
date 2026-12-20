@@ -21,7 +21,7 @@ from tempfile import SpooledTemporaryFile
 from typing import BinaryIO, cast
 
 from python_multipart import MultipartParser
-from python_multipart.exceptions import MultipartParseError
+from python_multipart.exceptions import FormParserError, MultipartParseError
 
 from rdf_persistence.api.services.multipart_upload import (
     DOCUMENT,
@@ -38,6 +38,7 @@ NESTED, BASE64 = (
     "multipart",
     "base64",
 )  # a part that is itself multipart is refused; the one encoding decoded
+MAX_BOUNDARY = 70
 IDENTITY_ENCODINGS = frozenset({"7bit", "8bit", "binary"})
 _WHITESPACE = re.compile(rb"\s+")
 
@@ -224,6 +225,8 @@ async def parse_stream(
     boundary = headers.get_param("boundary")
     if headers.get_content_type() != MULTIPART or not isinstance(boundary, str):
         raise InvalidBody("the body is not valid multipart/form-data")
+    if not 1 <= len(boundary) <= MAX_BOUNDARY:  # RFC 2046: one to seventy characters
+        raise InvalidBody("the body is not valid multipart/form-data")
     reader = _Reader(max_file_bytes, max_document_bytes)
     try:
         parser = MultipartParser(boundary.encode("latin-1", "replace"), reader.callbacks())  # type: ignore[arg-type]
@@ -231,7 +234,7 @@ async def parse_stream(
             parser.write(chunk)
         parser.finalize()
         return reader.parts()
-    except MultipartParseError:
+    except (MultipartParseError, FormParserError):
         reader.file.close()
         raise InvalidBody("the body is not valid multipart/form-data") from None
     except BaseException:

@@ -24,7 +24,7 @@ from rdf_persistence.api.services.multipart_stream import UploadParts, parse_str
 from rdf_persistence.api.services.multipart_upload import OCTET_STREAM, refuse_service_slots
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
-from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence.core.domain.exceptions import NotFound, PersistenceError
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
@@ -178,7 +178,7 @@ class FileUpload:
                     graph=graph,
                 )
 
-        return iri, await self._put_and_write(tenant, key, parts.file, write)
+        return iri, await self._put_and_write(tenant, principal, key, parts.file, write)
 
     async def change_document(  # noqa: PLR0913 - what one document change names
         self,
@@ -211,9 +211,28 @@ class FileUpload:
             guard=guard,
         )
 
+    async def _is_named(self, tenant: str, principal: Principal, key: str) -> bool:
+        """Whether a graph of the tenant names ``key``: the write committed, so the blob stays (a cancel after the commit).
+
+        A read that fails answers yes: a blob left for the sweep costs less than a committed file with no bytes.
+        """
+        try:
+            async with self._tenancy.tenant_session(tenant, principal, guard=None) as session:
+                return key in await session.named_file_keys([key])
+        except (PersistenceError, ValueError):
+            self._log.warning(
+                "could not tell whether a cancelled upload committed; its blob is left to the sweep",
+                extra=log_extra(
+                    LogContext(step="upload-blob-check-failed", tenant_id=tenant, resource=key)
+                ),
+                exc_info=True,
+            )
+            return True
+
     async def _put_and_write(
         self,
         tenant: str,
+        principal: Principal,
         key: str,
         content: BinaryIO,
         write: Callable[[], Awaitable[tuple[Stored, set[str]]]],
@@ -226,7 +245,8 @@ class FileUpload:
             stored, orphans = await write()
         except BaseException:  # a cancelled upload leaves no blob either (D-11)
             with anyio.CancelScope(shield=True):
-                await delete_blob(self._files, bucket, tenant, key, self._log)
+                if not await self._is_named(tenant, principal, key):
+                    await delete_blob(self._files, bucket, tenant, key, self._log)
             raise
         for stale in sorted(orphans):
             await delete_blob(self._files, bucket, tenant, stale, self._log)

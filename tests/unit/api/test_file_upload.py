@@ -289,6 +289,53 @@ async def test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob(
         assert await blobs(scene) == before, "the cancelled upload's blob is deleted"
 
 
+@pytest.mark.spec(
+    "rp-file-store",
+    "A cancelled upload leaves no blob",
+    "the client goes away after the commit",
+)
+@pytest.mark.parametrize("replacing", [False, True], ids=["new", "replacement"])
+async def test_tc_3_4f_an_upload_cancelled_after_its_commit_keeps_its_blob(
+    monkeypatch: pytest.MonkeyPatch, replacing: bool
+) -> None:
+    async with served() as scene:
+        created = await uploaded(scene)
+        kit, cls = scene.service.kit, scene.service.kit.documents.aggregates["scans"]
+        who = principal_of("ada")
+        iri = created.json()["id"]
+        async with kit.session(scene.tenant_iri, who) as session:
+            version = (await session.get_graph(iri))[2]
+        before = await blobs(scene)
+        entered, never = asyncio.Event(), asyncio.Event()
+        name = "replace" if replacing else "add"
+        real = getattr(FileWrite, name)
+
+        async def commits_then_waits(*args: Any, **kwargs: Any) -> Any:
+            await real(*args, **kwargs)  # the write commits
+            entered.set()
+            await never.wait()  # then the answer is awaited
+
+        monkeypatch.setattr(FileWrite, name, commits_then_waits)  # X3
+        call = asyncio.create_task(
+            kit.upload(
+                scene.tenant_iri,
+                who,
+                cls,
+                "scans",
+                f"multipart/form-data; boundary={ROUTE_BOUNDARY}",
+                raw_body(scene),
+                replacing=iri if replacing else None,
+                if_version=version if replacing else None,
+                guard=None,
+            )
+        )
+        await entered.wait()
+        call.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await call
+        assert len(await blobs(scene)) == len(before) + 1, "the committed upload's blob is kept"
+
+
 def test_the_refused_slots_are_the_stored_file_slots_that_are_not_internal() -> None:
     view = metamodel()
     wanted = {

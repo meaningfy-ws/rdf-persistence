@@ -61,6 +61,37 @@ async def test_tc_3_2d_a_base64_file_part_is_stored_decoded_and_digested_decoded
     )
 
 
+@pytest.mark.spec(
+    "rp-file-store",
+    "An upload holds a bounded amount of memory",
+    "a boundary RFC 2046 does not allow",
+)
+@pytest.mark.parametrize(
+    ("boundary", "taken"),
+    [
+        pytest.param("b" * 70, True, id="70-is-allowed"),
+        pytest.param("b" * 71, False, id="71-is-refused"),
+        pytest.param("b" * 300, False, id="300-is-refused"),
+        pytest.param("", False, id="empty-is-refused"),
+    ],
+)
+async def test_a_boundary_of_one_to_seventy_characters_is_taken(boundary: str, taken: bool) -> None:
+    body = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="document"\r\n\r\n'.encode()
+        + DOCUMENT
+        + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="file"\r\n\r\n'.encode()
+        + b"data"
+        + f"\r\n--{boundary}--\r\n".encode()
+    )
+    content_type = f'multipart/form-data; boundary="{boundary}"'
+    if taken:
+        parts = await parse_stream(content_type, chunks_of(body, 64), **LIMITS)
+        parts.file.close()
+    else:
+        with pytest.raises(InvalidBody):
+            await parse_stream(content_type, chunks_of(body, 64), **LIMITS)
+
+
 @pytest.mark.parametrize(
     ("encoding", "payload"),
     [
