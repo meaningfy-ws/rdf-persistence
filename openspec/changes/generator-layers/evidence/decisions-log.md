@@ -60,3 +60,7 @@
   `make generate` once on the merged branch. Checked: the 28 manifests differ from `develop` in
   `inputs` only (DEC-8), no other tracked generated file changed. The scenario "a split is
   regenerated" has no test by DEC-8: this diff is its evidence (RISK-6).
+- **D-21, 2026-12-20 (lead).** Task 2.3 made `ToolkitTypescriptGenerator` a dataclass (D-12), which
+  the model guard flags (PD-24); the PLAN did not list it. Decision: add it to `HAND_WRITTEN` with a
+  reason, as D-17 did for `RunOptions`, `_Batch` and `Entry`. Undo: declare it in LinkML and drop
+  the entry.
