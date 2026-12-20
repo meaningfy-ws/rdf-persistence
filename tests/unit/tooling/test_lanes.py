@@ -1032,6 +1032,15 @@ def test_the_docs_build_fails_on_a_warning_and_the_example_runs_the_docs_workflo
         assert '"examples/**"' in paths, "a change under examples/ must run the docs workflow"
 
 
+def test_build_docs_builds_from_a_linked_worktree() -> None:
+    """Antora refuses a linked worktree (`.git` is a file): the target points it at the main repository."""
+    build = " ".join(recipe_of("build-docs"))
+
+    assert "-f $(REPO_ROOT)/.git" in build, "build-docs must detect a linked worktree"
+    assert "--git-common-dir" in build, "build-docs must read the main repository from a worktree"
+    assert "rm -f .playbook.worktree.yml" in build, "the throwaway playbook must not stay behind"
+
+
 def test_the_pr_gate_runs_on_pull_requests_only() -> None:
     """ci-minimal-gate DEC-1: the merge into develop does not run the gate again."""
     assert _triggers(_workflow("ci.yaml")) == ["pull_request"]
