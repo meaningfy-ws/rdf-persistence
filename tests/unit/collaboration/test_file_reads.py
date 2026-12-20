@@ -11,7 +11,7 @@ import pytest
 from pydantic import BaseModel
 from rdflib import Graph, URIRef
 
-from rdf_persistence import InvalidBody, PayloadTooLarge, Principal, generated_models
+from rdf_persistence import PayloadTooLarge, Principal, generated_models
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidators,
@@ -31,7 +31,7 @@ from tests.fixtures.library.domain.generated.scans import CatalogueFile, Scan
 from tests.scene import Scene
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, toy_mapper
 from tests.toy_service import DUNE_BODY
-from tests.unit.api.file_scene import document, send, served
+from tests.unit.api.file_scene import CSV, CSV_ISBN, document, header_has_isbn, send, served
 
 REQUIREMENT = "An aggregate validator reads a stored file"
 CHECKED = "a validator checks a write against a stored file"
@@ -40,18 +40,6 @@ SCAN = f"{TENANT}/scans/{UUID(int=1)}"
 CATALOGUE = f"{TENANT}/catalogue-files/{UUID(int=2)}"
 HIDDEN_SCAN = f"{TENANT}/scans/{UUID(int=3)}"
 LIMIT = 100
-CSV = b"title,author\n"
-CSV_ISBN = b"isbn,title\n"
-
-
-async def header_has_isbn(
-    old: BaseModel | None, new: Book, principal: Principal, reader: AggregateReader
-) -> None:
-    """Refuse a book whose scans' header lacks the column ``isbn`` (the file is read at each write)."""
-    for iri in await reader.find(Scan, scan_of=new.id):
-        content = await reader.file_content(iri)
-        if content is not None and "isbn" not in content.split(b"\n")[0].decode().split(","):
-            raise InvalidBody("the scan's header lacks the column isbn")
 
 
 # --- through the service ---

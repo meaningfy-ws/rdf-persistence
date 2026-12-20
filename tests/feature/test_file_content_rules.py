@@ -10,8 +10,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import aggregate_rules
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy_service import DUNE_BODY
-from tests.unit.api.file_scene import send, served
-from tests.unit.collaboration.test_file_reads import CSV, CSV_ISBN, header_has_isbn
+from tests.unit.api.file_scene import CSV, CSV_ISBN, header_has_isbn, send, served
 
 REQUIREMENT = "An aggregate validator reads a stored file"
 CHECKED = pytest.mark.spec(
