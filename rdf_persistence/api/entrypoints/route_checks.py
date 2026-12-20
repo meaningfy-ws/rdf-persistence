@@ -19,6 +19,7 @@ _GROUP_NAME = re.compile(r"\(\?P<\w+>")
 # the last path segment of a route of each declinable family; a family's task adds its own
 _FAMILY_SEGMENTS = {
     "comments": "comments",
+    "rp-comments": "comments",
     "assignees": "assignees",
     "assignments": "assignees",
     "self": "assignees",
