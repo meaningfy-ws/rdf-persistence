@@ -10,14 +10,14 @@ from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import annotation_text
 from rdf_persistence.schema.services.served_structure import aggregate_keys
-from rdf_persistence_generation import config, steps
+from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.application import ROWS
-from rdf_persistence_generation.checks.hard import (
+from rdf_persistence_generation.checks.hard.annotations import (
     ALLOWED_ANNOTATIONS,
     METAMODEL_ANNOTATIONS,
     PATTERNED_ANNOTATIONS,
-    stored_schema_problems,
 )
+from rdf_persistence_generation.checks.hard.check import stored_schema_problems
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.generated.rp_generation import (
@@ -28,6 +28,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.schema_reading import keyed_slots
+from rdf_persistence_generation.steps import order
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
 
 from .checks import DEFAULT_INSTANCE_SCHEMA
@@ -710,7 +711,7 @@ def test_the_step_reports_a_slot_without_a_description_by_name(break_toy: Breake
     target = GenerationTarget(
         schema_file=ROOT_SCHEMA, package="app.domain.generated", migrations="migrations"
     )
-    found = generate([target], root.parent, (steps.HARD_STEP,), check=True)
+    found = generate([target], root.parent, (order.HARD_STEP,), check=True)
     assert len(found) == 1, f"one broken slot, one line: {found}"
     line = format_problem(found[0])
     assert "hard check" in line, "the line names the step"
@@ -1457,7 +1458,7 @@ def _stored_schema_problems(root: Path, migrations: str | None) -> list[str]:
     target = GenerationTarget(
         schema_file=ROOT_SCHEMA, package="app.domain.generated", migrations=migrations
     )
-    found = generate([target], root.parent, (steps.HARD_STEP,), check=True)
+    found = generate([target], root.parent, (order.HARD_STEP,), check=True)
     return [format_problem(p) for p in found]
 
 
@@ -1554,7 +1555,7 @@ def _combined_target_stores_its_migrations(project: Path) -> None:
 
 def _hard_problems_of_all(project: Path) -> list[str]:
     targets = read_targets(project / "pyproject.toml")
-    found = generate(targets, project, (steps.HARD_STEP,), check=True)
+    found = generate(targets, project, (order.HARD_STEP,), check=True)
     return [format_problem(p) for p in found]
 
 
@@ -1617,7 +1618,7 @@ def test_a_toolkit_target_other_than_rp_yaml_that_stores_roots_without_migration
     )
     extra = [t for t in read_targets(pyproject) if t.schema_file == "model/rp_extra.yaml"]
     found = [
-        format_problem(p) for p in generate(extra, toolkit_project, (steps.HARD_STEP,), check=True)
+        format_problem(p) for p in generate(extra, toolkit_project, (order.HARD_STEP,), check=True)
     ]
     assert any(HardRule.MIGRATIONS_FOLDER.value in p and "Lone" in p for p in found), found
 
@@ -1665,7 +1666,7 @@ def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings(
     """
     targets = read_targets(REPO / "pyproject.toml")
     assert len(targets) == 25, [t.schema_file for t in targets]
-    found = generate(targets, REPO, (steps.HARD_STEP,), check=True)
+    found = generate(targets, REPO, (order.HARD_STEP,), check=True)
     assert [format_problem(p) for p in found] == [], "the toolkit's 25 targets raise no problem"
 
 
@@ -1727,7 +1728,7 @@ def _package_rules() -> set[str]:
 def _package_problems(base: Path) -> list[str]:
     """The problems of the two python_package rules of the toolkit target over the copy."""
     target = GenerationTarget(schema_file=f"{MODEL_COPY}/rp.yaml", package=TOOLKIT_DOMAIN)
-    found = generate([target], base, (steps.HARD_STEP,), check=True)
+    found = generate([target], base, (order.HARD_STEP,), check=True)
     return [format_problem(p) for p in found if p.rule in _package_rules()]
 
 
@@ -1781,7 +1782,7 @@ def test_a_module_in_another_package_than_its_target_is_refused_naming_both(
 def test_an_application_run_never_checks_the_package_of_its_target(toy_copy: Path) -> None:
     """TC-37: the toy is no toolkit schema, has no python_package, and its package is its own."""
     target = GenerationTarget(schema_file=ROOT_SCHEMA, package="app.domain.generated")
-    found = generate([target], toy_copy, (steps.HARD_STEP,), check=True)
+    found = generate([target], toy_copy, (order.HARD_STEP,), check=True)
     assert [p for p in found if p.rule in _package_rules()] == [], (
         "a consumer's run reads, never checks"
     )
@@ -1874,7 +1875,7 @@ def test_the_public_package_is_named_by_the_root_of_the_metamodel() -> None:
 def test_every_toolkit_target_is_generated_into_the_package_its_modules_say() -> None:
     """TC-38: each [[tool.rp-generate]] entry of the toolkit's pyproject raises neither rule."""
     targets = read_targets(REPO / "pyproject.toml")
-    found = generate(targets, REPO, (steps.HARD_STEP,), check=True)
+    found = generate(targets, REPO, (order.HARD_STEP,), check=True)
     assert [format_problem(p) for p in found if p.rule in _package_rules()] == [], (
         "no package problem"
     )

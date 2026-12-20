@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass
 
 from pydantic import BaseModel
 from rdflib import URIRef
@@ -21,9 +22,25 @@ from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session, open_session
-from rdf_persistence.persistence.services.session_scope import Clock, OnCommit
+from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
+
+
+@dataclass(frozen=True)
+class TenantSessionOptions:
+    """What every session of a tenancy is given besides the schema's invariants (``SessionInvariants``).
+
+    ``clock`` reads the time; ``listings`` default the listings of a session; ``guards`` check each write;
+    ``on_commit`` is awaited with each commit's activity (tenant and application databases, never the
+    system's); ``limits`` are the toolkit's central limits.
+    """
+
+    clock: Clock = utc_now
+    listings: Listings | None = None
+    guards: WriteGuard | None = None
+    on_commit: OnCommit | None = None
+    limits: LimitSettings | None = None
 
 
 class TenantSessions:

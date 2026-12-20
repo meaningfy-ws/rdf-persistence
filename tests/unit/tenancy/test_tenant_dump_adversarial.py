@@ -272,7 +272,7 @@ async def test_a_reference_to_another_tenants_aggregate_is_never_rewritten_to_th
         new = (await restored(world, data)).id
     except InvalidBody:
         return
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     exported = (await world.store.export_quads(record.database_name)).decode()
     assert f"<{foreign}>" in exported, "kept verbatim"
     assert world.iris.tenant_id_of(new) not in foreign, (
@@ -602,7 +602,7 @@ KEYS = {
 async def test_a_blob_key_survives_a_dump_and_a_restore(world, key):
     await world.files.put(world.database, key, key.encode())
     new = (await restored(world, await dumped(world))).id
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert await world.files.get(record.database_name, key) == key.encode(), "the blob's bytes"
 
 
@@ -621,7 +621,7 @@ async def test_a_blob_key_with_a_control_character_is_refused_by_the_one_key_rul
 async def test_a_blob_of_zero_bytes_and_one_of_every_byte_value_survive(world):
     await world.files.put(world.database, "empty", b"")
     new = (await restored(world, await dumped(world))).id
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert await world.files.get(record.database_name, "empty") == b"", "the empty blob survives"
     assert await world.files.get(record.database_name, "k1") == BLOB_BYTES, (
         "the blob of every byte value survives"
@@ -703,7 +703,7 @@ async def test_restoring_one_archive_twice_gives_two_tenants_that_share_no_iri(w
     assert len({world.tenant, one, two}) == 3, "the three tenants are distinct"
     exported = []
     for tenant in (world.tenant, one, two):
-        record, _ = await world.tenancy.get(tenant)
+        record, _ = await world.tenancy.records.get(tenant)
         dataset = Dataset()
         dataset.parse(data=await world.store.export_quads(record.database_name), format=N_QUADS)
         # the toolkit's own IRIs: those under the base (a loaded document's own IRIs are the consumer's data)
@@ -718,7 +718,7 @@ async def test_restoring_one_archive_twice_gives_two_tenants_that_share_no_iri(w
     assert not (exported[0] & exported[1]), "the first two tenants share no IRI"
     assert not (exported[0] & exported[2]), "the first and third tenants share no IRI"
     assert not (exported[1] & exported[2]), "the second and third tenants share no IRI"
-    assert len({(await world.tenancy.get(t))[0].database_name for t in (one, two)}) == 2, (
+    assert len({(await world.tenancy.records.get(t))[0].database_name for t in (one, two)}) == 2, (
         "the two restored tenants have two databases"
     )
     for tenant in (one, two):

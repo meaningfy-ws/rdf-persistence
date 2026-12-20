@@ -513,7 +513,7 @@ async def test_a_tenant_being_deleted_is_skipped_and_one_whose_database_is_gone_
 ):
     deleting = await second_tenant(world)
     gone = await second_tenant(world)
-    _, version = await world.tenancy.get(deleting.id)
+    _, version = await world.tenancy.records.get(deleting.id)
     world.store.on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(deleting.id, version)  # marks it deleting, then fails to drop
@@ -579,9 +579,11 @@ async def test_the_access_records_decode_only_after_the_system_database_is_migra
     )
     await put_stamp(world.store, system, RP, "1")
     with pytest.raises(StoredDataInvalid):
-        await world.tenancy.tenants()
+        await world.tenancy.records.tenants()
     await migrate_shared(world.tenancy, world.store, [(RP, rp_chain)])
-    assert [t.id for t in await world.tenancy.tenants()] == [world.tenant], "the records decode"
+    assert [t.id for t in await world.tenancy.records.tenants()] == [world.tenant], (
+        "the records decode"
+    )
 
 
 async def test_the_application_database_is_migrated_and_a_new_one_is_stamped_current(
@@ -724,14 +726,14 @@ async def test_grant_roles_run_through_the_shared_migration_on_the_system_databa
     world, tmp_path
 ):
     tenancy, store, tenant = world.tenancy, world.store, world.tenant
-    _, version = await tenancy.get(tenant)
+    _, version = await tenancy.records.get(tenant)
     grants = GrantSet(
         grants=[
             Grant(assignee=CREATOR.id, target=tenant, role="librarian"),
             Grant(assignee=BOB_IRI, target=tenant, role="reader"),
         ]
     )
-    await tenancy.set_grants(tenant, grants, version, CREATOR)
+    await tenancy.records.set_grants(tenant, grants, version, CREATOR)
     await tenancy.ensure_application_database()
     system, app = tenancy.system_database, tenancy.application_database
     await put_stamp(store, system, LIB, "1")
@@ -747,7 +749,7 @@ async def test_grant_roles_run_through_the_shared_migration_on_the_system_databa
     await migrate_shared(tenancy, store, [(LIB, chain)])
     assert await migrate_tenants(tenancy, store, [(LIB, chain)]) == set(), "no tenant is set aside"
 
-    record, _ = await tenancy.get(tenant)
+    record, _ = await tenancy.records.get(tenant)
     assert {(g.assignee, g.target, g.role) for g in record.grants or []} == {
         (BOB_IRI, tenant, "member")
     }, "the system database's grants: reader renamed to member, the librarian grant dropped"

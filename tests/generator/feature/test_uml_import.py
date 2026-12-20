@@ -20,7 +20,7 @@ from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import generate
-from rdf_persistence_generation.steps import BOUNDARY_STEP, LINT_STEP
+from rdf_persistence_generation.steps.order import BOUNDARY_STEP, LINT_STEP
 from rdf_persistence_generation.uml.entrypoints.cli import main
 from tests.generator import uml_library
 from tests.generator.uml_library_stage2 import write_prefixes

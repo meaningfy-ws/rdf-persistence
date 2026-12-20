@@ -211,7 +211,11 @@ def test_without_the_extra_the_comparison_runs_and_the_version_is_not_compared(
         monkeypatch.delitem(sys.modules, name)
     monkeypatch.setitem(sys.modules, "linkml", None)  # X5
     monkeypatch.setitem(sys.modules, "mypy", None)  # X5: the extra brings it (#242)
-    monkeypatch.delitem(sys.modules, "rdf_persistence_generation.steps", raising=False)  # X5
+    steps = "rdf_persistence_generation.steps"
+    for name in [
+        m for m in sys.modules if m == steps or m.startswith(f"{steps}.")
+    ]:  # X5: its parts too
+        monkeypatch.delitem(sys.modules, name, raising=False)
     monkeypatch.delattr(  # X5
         generation, "steps", raising=False
     )  # a from-import would find the attribute

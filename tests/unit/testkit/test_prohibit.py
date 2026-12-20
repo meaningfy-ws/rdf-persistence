@@ -30,7 +30,7 @@ async def scene(service: ToyService) -> AsyncIterator[Scene]:
 
 
 async def record_of(scene: Scene) -> tuple[GrantSet, str]:
-    record, version = await scene.service.kit.tenancy.get(scene.tenant_iri)
+    record, version = await scene.service.kit.tenancy.records.get(scene.tenant_iri)
     return GrantSet(grants=record.grants, prohibitions=record.prohibitions), version
 
 

@@ -202,20 +202,20 @@ async def test_tc12_a_tenant_behind_is_refused_at_the_call_before_any_read(world
 
 async def test_tc38_a_record_keeps_its_store_name_through_every_rewrite(world):
     tenant = await made_on(world, CLIENT_A)
-    record, version = await world.tenancy.get(tenant)
+    record, version = await world.tenancy.records.get(tenant)
 
-    version = await world.tenancy.set_grants(
+    version = await world.tenancy.records.set_grants(
         tenant, GrantSet(grants=record.grants, prohibitions=record.prohibitions), version, CREATOR
     )
-    assert (await world.tenancy.get(tenant))[0].store_name == CLIENT_A, "after set_grants"
+    assert (await world.tenancy.records.get(tenant))[0].store_name == CLIENT_A, "after set_grants"
 
     version = await world.tenancy.rename(tenant, "Bruges", version, CREATOR)
-    assert (await world.tenancy.get(tenant))[0].store_name == CLIENT_A, "after rename"
+    assert (await world.tenancy.records.get(tenant))[0].store_name == CLIENT_A, "after rename"
 
     world.a.on("drop_dataset", StoreUnavailable("down"))  # the delete stops after it marks
     with pytest.raises(StoreUnavailable):
         await world.tenancy.delete(tenant, version)
-    marked, _ = await world.tenancy.get(tenant)
+    marked, _ = await world.tenancy.records.get(tenant)
     assert (marked.state, marked.store_name) == (TenantState.DELETING, CLIENT_A), "after delete"
 
 
@@ -224,7 +224,7 @@ async def test_tc38_a_record_keeps_its_store_name_through_every_rewrite(world):
 
 async def test_tc13_a_tenant_made_without_a_store_is_on_default_and_its_record_names_none(world):
     tenant = await made_on(world)
-    record, _ = await world.tenancy.get(tenant)
+    record, _ = await world.tenancy.records.get(tenant)
     name = record.database_name
     iris = Iris(SETTINGS, *TYPES)
     assert name in world.d._datasets, "the database is on D"
@@ -238,7 +238,7 @@ async def test_tc14_a_tenant_made_on_a_store_has_its_database_there_and_its_reco
     world,
 ):
     tenant = await made_on(world, CLIENT_A)
-    record, _ = await world.tenancy.get(tenant)
+    record, _ = await world.tenancy.records.get(tenant)
     name = record.database_name
     iris = Iris(SETTINGS, *TYPES)
     assert name in world.a._datasets, "the database is on A"
@@ -263,7 +263,7 @@ async def test_tc15_a_store_that_is_not_wired_refuses_before_anything_is_drawn_o
     assert tenant_databases(d) == [], "no tenant database on D"
     assert tenant_databases(a) == [], "no tenant database on client-a"
     assert files.sent("create_bucket") == [], "no bucket"
-    assert await tenancy.tenants() == [], "no record"
+    assert await tenancy.records.tenants() == [], "no record"
 
 
 @pytest.mark.spec(
@@ -298,7 +298,7 @@ async def test_tc40_a_store_that_is_down_stops_a_create_on_another_before_it_mak
 )
 async def test_tc17_a_tenant_is_dropped_from_its_own_store_and_forgotten(world):
     tenant = await made_on(world, CLIENT_A)
-    record, version = await world.tenancy.get(tenant)
+    record, version = await world.tenancy.records.get(tenant)
     on_d = list(world.d._datasets)
 
     await world.tenancy.delete(tenant, version)
@@ -314,24 +314,26 @@ async def test_tc17_a_tenant_is_dropped_from_its_own_store_and_forgotten(world):
 )
 async def test_tc18_a_deletion_whose_database_is_already_gone_finishes(world):
     tenant = await made_on(world, CLIENT_A)
-    record, version = await world.tenancy.get(tenant)
+    record, version = await world.tenancy.records.get(tenant)
     await world.a.drop_dataset(record.database_name)  # an interrupted run
 
     await world.tenancy.delete(tenant, version)
 
     assert record.database_name not in await world.files.list_buckets(PREFIX), "bucket dropped"
-    assert await world.tenancy.tenants() == [], "record removed"
+    assert await world.tenancy.records.tenants() == [], "record removed"
 
 
 async def test_tc41_a_delete_on_a_store_that_is_not_wired_changes_nothing(world):
     tenant = await made_on(world, CLIENT_A)
-    _, version = await world.tenancy.get(tenant)
+    _, version = await world.tenancy.records.get(tenant)
     narrow = cold(world)  # does not wire client-a
 
     with pytest.raises(StoreNotWired, match=CLIENT_A):
         await narrow.delete(tenant, version)
 
-    assert (await world.tenancy.get(tenant))[0].state == TenantState.ACTIVE, "not marked deleting"
+    assert (await world.tenancy.records.get(tenant))[0].state == TenantState.ACTIVE, (
+        "not marked deleting"
+    )
 
 
 # -- PD-12, PD-14: a failed create drops only what its own call made -----------------------------------

@@ -313,7 +313,7 @@ async def test_removing_graphs_alone_deletes_no_blob_and_removing_blobs_alone_up
 
 async def test_the_sweep_reads_and_deletes_only_in_the_tenants_bucket(world):
     other = (await world.tenancy.create("Bruges", library_slots(), CREATOR)).id
-    theirs = (await world.tenancy.get(other))[0].database_name
+    theirs = (await world.tenancy.records.get(other))[0].database_name
     world.stamp.at = NOW - 5 * HOUR
     await world.files.put(theirs, "k2", b"same key, other tenant")
     await world.sweep(remove=True, remove_blobs=True)

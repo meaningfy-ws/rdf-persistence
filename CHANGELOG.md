@@ -11,6 +11,19 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **`feat!`: `Tenancy` takes two bundles, not eight session keywords; its access records are
+  public** (`split-the-themes` task 2.5, D-9, DEC-12, DEC-17). `Tenancy(...)` loses `clock`,
+  `listings`, `guards`, `on_commit`, `limits`, `removals`, `dependent_records` and `dependence`
+  (each now raises `TypeError`) and takes `invariants: SessionInvariants` and
+  `sessions: TenantSessionOptions` (new root name). `SessionInvariants` is now defined in
+  `rdf_persistence.persistence.services.session_scope`; the root name is unchanged. Its `keys` must
+  be empty or the schema's own, else `ValueError`. `Tenancy` drops the delegates `get`,
+  `tenant_of`, `access_records`, `set_grants`, `tenants`, `visible_tenants`, `caller_access` and
+  `database_names`; call them on the new public `tenancy.records`. Migration:
+  before `Tenancy(store, files, settings, ..., clock=c, on_commit=h, removals=r, dependence=d)`,
+  after `Tenancy(store, files, settings, ..., invariants=SessionInvariants(removals=r,
+  dependence=d), sessions=TenantSessionOptions(clock=c, on_commit=h))`; before
+  `await tenancy.get(iri)`, after `await tenancy.records.get(iri)`; same for the other seven.
 - **A write body's reference names a stored aggregate of its slot's class** (#932; how-to
   `howto/store-and-read.adoc#dependent-parts`, rule `reference/rules-and-checks.adoc`). On create,
   replace and the transaction routes, a value of a slot whose range is a tenant aggregate class that
@@ -92,6 +105,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   file through `reader.file_content`.
 
 ### Changed
+- **Four generator modules are packages** (`generator-layers`, stage 1). `checks/hard.py`,
+  `checks/boundary.py`, `steps.py` and `lock.py` of `rdf_persistence_generation` became
+  `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their
+  parts (`steps.order.STEPS`, `checks.hard.check.hard_problems`, `lock.summary.merged`), and
+  `generate` takes its options as one `RunOptions`. No generated file changes.
 - **A file replacement takes one session.** A bytes replace opens one tenant session, where it
   opened two, and checks the stored class and writes inside it.
 - **`lift_fixed_routes` finds the toolkit's own routes by identity**, not by equality, so a

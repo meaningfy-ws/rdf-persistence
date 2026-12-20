@@ -29,10 +29,10 @@ TIMEOUT = 110  # seconds, one npx or tsc call, under the 120 s test timeout
 # Names whose component and generated types differ, each with its reason; a new entry is a decision.
 KNOWN_DIFFERENCES: dict[str, str] = {}
 
-# Names checked one way, the component assignable to the LinkML interface (DD-9); an entry that is
-# equal both ways is stale.
+# Names checked one way, the LinkML type assignable to the component (DD-9, #1058): the model's value
+# is a valid body. An entry that is equal both ways is stale.
 ONE_WAY = {
-    "Grant": "exactly_one_of narrows only the component (a oneOf of role or action)",
+    "Grant": "the type bars the other branch's slot; the component's oneOf does not",
     "GrantSet": "it holds Grant",
 }
 
@@ -197,10 +197,15 @@ def conformance_source(shared: list[str]) -> str:
     for name in shared:
         pair = f'components["schemas"]["{name}"], G.{name}'
         if name in ONE_WAY:
-            lines.append(f"const _{name}_one_way: OneWay<{pair}> = true;")
+            lines.append(
+                f'const _{name}_one_way: OneWay<G.{name}, components["schemas"]["{name}"]> = true;'
+            )
             lines.append(f"const _{name}_still_differs: Same<{pair}> = false;")
         else:
             lines.append(f"const _{name}: Same<{pair}> = true;")
+    if "Grant" in shared:  # #1058: a grant naming neither role nor action is refused
+        lines.append("// @ts-expect-error neither role nor action")
+        lines.append('const _grant_neither: G.Grant = { assignee: "a", target: "t" };')
     lines.append('const _any_is_unknown: Same<components["schemas"]["Any"], unknown> = true;')
     return header + "\n".join(lines) + "\n"
 
@@ -239,5 +244,5 @@ def test_each_component_is_the_linkml_type_of_its_name() -> None:
     )
     assert not stale, f"a known difference is now equal, remove it: {stale}"
     assert not now_equal, f"a one-way name is equal both ways, remove it from ONE_WAY: {now_equal}"
-    assert not not_assignable, f"the component is not assignable to the type of: {not_assignable}"
+    assert not not_assignable, f"the type is not assignable to the component of: {not_assignable}"
     assert not unexpected, f"the component and the generated type differ for: {unexpected}"

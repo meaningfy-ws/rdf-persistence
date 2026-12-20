@@ -160,7 +160,7 @@ source_modules =
 forbidden_modules =
     linkml
 ignore_imports =
-    rdf_persistence_generation.cli -> rdf_persistence_generation.steps
+    rdf_persistence_generation.cli -> rdf_persistence_generation.steps.order
 
 ; The library never imports the generator (generator-package PD-8, DEC-3), with no exception: the
 ; four testkit shims were removed in 0.6.0 (#165).
@@ -217,6 +217,18 @@ forbidden_modules =
     rdf_persistence_generation.uml.adapters.qea
     rdf_persistence_generation.uml.adapters.write
     rdf_persistence_generation.uml.entrypoints
+
+; generator-layers DEC-3, D-3: top first; an import against the order fails here.
+[importlinter:contract:generator-lock-order]
+name = the parts of lock keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.lock
+layers =
+    draft
+    changes
+    summary
+exhaustive = true
 
 ; The converter's split packages keep one sibling order (module-size-and-layers DEC-5, D-4): top first,
 ; `|` = siblings that import neither the other. The order is today's; an import against it fails here,
@@ -448,6 +460,7 @@ name = the tenancy never imports the runner, which imports the tenancy (PD-24.2,
 type = forbidden
 source_modules =
     rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenancy_wiring
     rdf_persistence.tenancy.services.tenant_sessions
     rdf_persistence.tenancy.services.tenant_routing
     rdf_persistence.tenancy.services.access_records
@@ -465,6 +478,7 @@ name = the tenancy face imports its parts, each part imports the ones below it, 
 type = layers
 layers =
     rdf_persistence.tenancy.services.tenancy
+    rdf_persistence.tenancy.services.tenancy_wiring
     rdf_persistence.tenancy.services.tenant_lifecycle | rdf_persistence.tenancy.services.tenant_restore
     rdf_persistence.tenancy.services.tenant_resources
     rdf_persistence.tenancy.services.tenant_roots
@@ -696,3 +710,37 @@ forbidden_modules =
     rdf_persistence.tenancy.services
     rdf_persistence.files
 allow_indirect_imports = True
+
+; generator-layers DEC-3, D-3.
+[importlinter:contract:generator-hard-order]
+name = the parts of checks/hard keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.checks.hard
+layers =
+    check
+    classes | elements
+    keys | marks
+    annotations
+exhaustive = true
+
+[importlinter:contract:generator-boundary-order]
+name = the parts of checks/boundary keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.checks.boundary
+layers =
+    check
+    references | holding | folders
+    kinds
+exhaustive = true
+
+[importlinter:contract:generator-steps-order]
+name = the parts of steps keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.steps
+layers =
+    order
+    lint | checks | writes
+exhaustive = true

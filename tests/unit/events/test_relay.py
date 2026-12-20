@@ -257,7 +257,7 @@ async def test_d18_a_publish_that_hangs_times_out_and_stops_that_database_only(w
 
 
 async def _deleting(world):
-    access, version = await world.tenancy.get(world.tenant)
+    access, version = await world.tenancy.records.get(world.tenant)
     await world.tenancy.delete(world.tenant, version)
 
 
@@ -352,7 +352,7 @@ async def test_tc16_the_loop_survives_a_failed_round_and_publishes_after_a_wake(
     world, monkeypatch, caplog
 ):
     await add_one(world, world.tenant)
-    real = world.tenancy.tenants
+    real = world.tenancy.records.tenants
     calls = []
 
     async def tenants():
@@ -361,7 +361,7 @@ async def test_tc16_the_loop_survives_a_failed_round_and_publishes_after_a_wake(
             raise RuntimeError("a round fails as a whole")
         return await real()
 
-    monkeypatch.setattr(world.tenancy, "tenants", tenants)  # X3
+    monkeypatch.setattr(world.tenancy.records, "tenants", tenants)  # X3
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
     task = asyncio.create_task(relay.run())
     try:
@@ -445,7 +445,7 @@ async def test_a_hub_is_offered_each_published_tenant_activity_in_order(world):
 
 
 async def test_tc18a_wakes_during_a_round_cause_exactly_one_more_round(world, monkeypatch):
-    real = world.tenancy.tenants
+    real = world.tenancy.records.tenants
     started, release, rounds = asyncio.Event(), asyncio.Event(), []
 
     async def tenants():
@@ -455,7 +455,7 @@ async def test_tc18a_wakes_during_a_round_cause_exactly_one_more_round(world, mo
             await release.wait()
         return await real()
 
-    monkeypatch.setattr(world.tenancy, "tenants", tenants)  # X2
+    monkeypatch.setattr(world.tenancy.records, "tenants", tenants)  # X2
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
     task = asyncio.create_task(relay.run())
     try:
@@ -475,7 +475,7 @@ async def test_tc18a_wakes_during_a_round_cause_exactly_one_more_round(world, mo
 
 
 async def test_rounds_never_overlap(world, monkeypatch):
-    real = world.tenancy.tenants
+    real = world.tenancy.records.tenants
     inside = peak = 0
 
     async def tenants():
@@ -488,7 +488,7 @@ async def test_rounds_never_overlap(world, monkeypatch):
         finally:
             inside -= 1
 
-    monkeypatch.setattr(world.tenancy, "tenants", tenants)  # X2
+    monkeypatch.setattr(world.tenancy.records, "tenants", tenants)  # X2
     relay = world.relay()
     await asyncio.gather(relay.run_once(), relay.run_once(), relay.run_once())
     assert peak == 1, "two rounds never overlap"

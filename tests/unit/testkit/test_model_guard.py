@@ -80,6 +80,12 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/pipeline.py:Run",
     # holds a callable, the function a step runs
     "rdf_persistence_generation/pipeline.py:Step",
+    # holds the callables of a run's project checks, the options of generate (generator-layers D-9)
+    "rdf_persistence_generation/pipeline.py:RunOptions",
+    # holds the steps, a callable each, one run passes between its targets (generator-layers D-9)
+    "rdf_persistence_generation/pipeline.py:_Batch",
+    # a NamedTuple read as the tuple it replaces, sorted and compared by position (generator-layers D-11)
+    "rdf_persistence_generation/checks/project_iris.py:Entry",
     # a dataclass subclass of gen-pydantic's PydanticGenerator, configured by its own fields
     "rdf_persistence_generation/extensions/pydantic_split.py:SplitPydanticGenerator",
     # a dataclass subclass of gen-shacl's ShaclGenerator
@@ -100,7 +106,12 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/session_parts.py:SessionParts",
     # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
     # (safe-defaults-and-green-nightly D-2)
-    "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",
+    "rdf_persistence/persistence/services/session_scope.py:SessionInvariants",
+    # holds callables and ports, the options every session of a tenancy shares (split-the-themes D-9)
+    "rdf_persistence/tenancy/services/tenant_sessions.py:TenantSessionOptions",
+    # holds the parts a Tenancy's constructor wires, which Tenancy assigns to its attributes
+    # (split-the-themes D-9, DD-4)
+    "rdf_persistence/tenancy/services/tenancy_wiring.py:TenancyParts",
     # holds rdflib Graphs, one page of a catalogue read (catalogue-port D-3)
     "rdf_persistence/persistence/services/catalogue.py:CataloguePage",
     # holds a Session and a GuardContext, what one collection check of the write guard reads

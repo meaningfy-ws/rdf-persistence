@@ -40,7 +40,7 @@ from rdf_persistence_generation.extensions.pydantic_split import render as rende
 from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 from rdf_persistence_generation.manifest import current_inputs
 from rdf_persistence_generation.schema_reading import generated_schemas
-from rdf_persistence_generation.steps import PYTHON_STEP
+from rdf_persistence_generation.steps.order import PYTHON_STEP
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
 
 from .golden import assert_matches_toy, run_toy

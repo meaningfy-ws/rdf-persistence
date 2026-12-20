@@ -90,17 +90,17 @@ async def test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_po
 
     assert re.fullmatch(rf"{BASE}library/[a-z0-9]{{7}}", summary.id), "the tenant IRI"
     tenant_id = summary.id.rsplit("/", 1)[-1]
-    record, version = await tenancy.get(summary.id)
+    record, version = await tenancy.records.get(summary.id)
     assert record.id == f"{BASE}k3f9a2x/library/{tenant_id}", "the access record"
     assert record.database_name == f"lib-t-{tenant_id}", (
         "the tenant database is named by the policy"
     )
-    page = await tenancy.visible_tenants(caller(), rules, limit=10, offset=0)
+    page = await tenancy.records.visible_tenants(caller(), rules, limit=10, offset=0)
     assert [item.id for item in page.items] == [summary.id], "listed through tenant_of_access"
-    assert await tenancy.tenants() == [summary], "the created tenant is listed"
+    assert await tenancy.records.tenants() == [summary], "the created tenant is listed"
 
     await tenancy.delete(summary.id, version)
-    assert await tenancy.tenants() == [], "the deleted tenant is no longer listed"
+    assert await tenancy.records.tenants() == [], "the deleted tenant is no longer listed"
     assert not await holds(store, SYSTEM, URIRef(f"{record.id}/graph")), "the record is gone"
 
 

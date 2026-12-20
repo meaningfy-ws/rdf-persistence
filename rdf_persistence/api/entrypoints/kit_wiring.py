@@ -81,6 +81,7 @@ from rdf_persistence.tenancy.services.tenancy import (
     RootValidator,
     Tenancy,
 )
+from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 
 
 @dataclass(frozen=True)
@@ -221,23 +222,27 @@ def wire(
         access_class=access_class,
         rules=policy.rules,
         iris=iris,
-        listings=listings,
-        guards=WriteGuards(
-            mapper,
-            models,
-            listings,
-            kept_workflows,
-            validators=AggregateValidators(view, aggregate_validators, schema.parent, files=reads),
-            delete_validators=DeleteValidators(view, delete_validators, schema.parent, files=reads),
+        invariants=invariants,
+        sessions=TenantSessionOptions(
+            listings=listings,
+            guards=WriteGuards(
+                mapper,
+                models,
+                listings,
+                kept_workflows,
+                validators=AggregateValidators(
+                    view, aggregate_validators, schema_folder, files=reads
+                ),
+                delete_validators=DeleteValidators(
+                    view, delete_validators, schema_folder, files=reads
+                ),
+            ),
+            on_commit=on_commit,
+            limits=toolkit_settings.limits,
         ),
-        removals=invariants.removals,
         grant_validators=grant_validators,
         root_validators=root_validators,
-        dependent_records=invariants.dependent_records,
-        dependence=dependence,
-        limits=toolkit_settings.limits,
         stamps=[(schema_id, current_version(chain)) for schema_id, chain in chains],
-        on_commit=on_commit,
         stores={name: wrapped[id(other)] for name, other in stores.items()},
     )
     aggregates = Aggregates(

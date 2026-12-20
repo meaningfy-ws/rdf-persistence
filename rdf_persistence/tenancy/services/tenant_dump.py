@@ -103,7 +103,7 @@ async def dump(
         NotFound: The tenant has no access record.
         Conflict: The tenant is being deleted.
     """
-    record, _ = await tenancy.get(tenant)
+    record, _ = await tenancy.records.get(tenant)
     if record.state == TenantState.DELETING:
         raise Conflict(f"{tenant} is being deleted")
     database = record.database_name

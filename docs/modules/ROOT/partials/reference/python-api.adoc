@@ -1797,27 +1797,6 @@ The metamodel class: xref:reference/models.adoc#rp_Selector[]
 How to find the selected text in the anchored part; a concrete selector says how.
 ....
 
-[#api-SessionInvariants]
-==== SessionInvariants
-
-class
-
-[source,python]
-----
-SessionInvariants(
-    keys: Sequence[AggregateKey] = (),
-    removals: RemovalRefusal | None = None,
-    dependent_records: Sequence[tuple[URIRef, URIRef]] = (),
-    dependence: Sequence[DependenceLink] = (),
-) -> None
-----
-
-....
-What a session enforces that the schema decides: the keys across aggregates, the removal refusal,
-the records a remove drops and the links of dependence. A field's empty value is what ``open_session``
-defaults it to.
-....
-
 [#api-SlotEquality]
 ==== SlotEquality
 
@@ -3670,6 +3649,27 @@ transaction(served: Served | None = None, *, readable: Callable[[str, Sequence[R
 Reads and commits whole graphs of one tenant database on behalf of one principal.
 ....
 
+[#api-SessionInvariants]
+==== SessionInvariants
+
+class
+
+[source,python]
+----
+SessionInvariants(
+    keys: Sequence[AggregateKey] = (),
+    removals: RemovalRefusal | None = None,
+    dependent_records: Sequence[tuple[URIRef, URIRef]] = (),
+    dependence: Sequence[DependenceLink] = (),
+) -> None
+----
+
+....
+What a session enforces that the schema decides: the keys across aggregates, the removal refusal,
+the records a remove drops and the links of dependence. A field's empty value is what ``open_session``
+defaults it to.
+....
+
 [#api-Store]
 ==== Store
 
@@ -4007,19 +4007,13 @@ Tenancy(
     root_class: type[BaseModel],
     access_class: type[TenantAccess],
     rules: AccessRules,
-    clock: Callable[[], datetime] = utc_now,
     iris: Iris | None = None,
-    listings: Listings | None = None,
-    guards: WriteGuard | None = None,
+    invariants: SessionInvariants = <SessionInvariants>,
+    sessions: TenantSessionOptions = <TenantSessionOptions>,
     grant_validators: Sequence[Callable[[GrantSet, GrantSet, Principal], None]] = (),
     root_validators: Sequence[Callable[[BaseModel | None, BaseModel, Principal], None]] = (),
-    dependent_records: Sequence[tuple[URIRef, URIRef]] = (),
     stamps: Sequence[tuple[str, str]] = (),
-    on_commit: Callable[[Activity, Session], Awaitable[None]] | None = None,
     stores: Mapping[str, Store] = <dict>,
-    removals: RemovalRefusal | None = None,
-    dependence: Sequence[DependenceLink] = (),
-    limits: LimitSettings | None = None,
 ) -> None
 ----
 .Methods
@@ -4063,34 +4057,18 @@ ensure_application_database() -> bool
 create(label: str, root_slots: Mapping[str, Any], creator: Principal, *, store: str = 'default') -> TenantSummary
 # Create a new tenant out of a dump: its database holding the quads of ``parsed``, its bucket holding ``blobs``, and last its access record, which grants ``creator`` the creator role (tenant-dump-restore PD-6, PD-13).
 restore(parsed: Dataset, source_tenant_id: str, blobs: AsyncIterable[tuple[str, bytes]], creator: Principal, *, store: str = 'default') -> TenantSummary
-# The tenant's access record and its version token.
-get(tenant: str) -> tuple[TenantAccess, str]
-# The IRI of the tenant that ``record`` is the access record of.
-tenant_of(record: TenantAccess) -> str
-# Every access record, in one query, ordered by IRI; it also fills the routing cache of each tenant.
-access_records() -> list[TenantAccess]
 # Give the tenant a new label, in its root and in its access record, whose description follows; answers the record's new version.
 rename(tenant: str, label: str, if_version: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None, guard: ScopeGuard | None = None) -> str
 # Refuse a replacement body of the tenant's root that gives the tenant another label than its record has (PD-3), or that a root validator refuses.
 vet_root(tenant: str, triples: Iterable[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]], principal: Principal) -> None
-# Replace the grants and the prohibitions of the tenant's access record; answers the new version.
-set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
-# Every tenant that has an access record, in any state.
-tenants() -> list[TenantSummary]
-# One page, ordered by IRI, of the tenants ``caller`` may read, and how many there are in all.
-visible_tenants(caller: VerifiedCaller, policy: AccessPolicy, *, limit: int, offset: int) -> Page
-# What the access check knows of a tenant, from its whole record.
-caller_access(record: TenantAccess) -> CallerAccess
 # Delete the tenant: mark it ``deleting``, drop its database and bucket, remove its record.
 delete(tenant: str, if_version: str) -> None
 # Drop the database and the bucket the record names, then remove the record.
 finish_deletion(tenant: str) -> None
-# The database (and bucket) names the access records store, for every tenant.
-database_names() -> set[str]
 ----
 
 ....
-Creates, reads and deletes tenants: their databases, buckets and access records.
+Creates, reads and deletes tenants: their databases, buckets and access records (``records``).
 ....
 
 [#api-TenantDump]
@@ -4111,6 +4089,35 @@ class
 
 ....
 The manifest of a tenant dump archive, written by `dump_tenant` and read by `restore_tenant`: where and when the dump was taken, which schema and toolkit it came from, the tenant it holds and the IRI policy that minted its IRIs, so a restore can check that the dump was made under the same schema and policy.
+....
+
+[#api-TenantSessionOptions]
+==== TenantSessionOptions
+
+class
+
+[source,python]
+----
+TenantSessionOptions(
+    clock: Callable[[], datetime] = utc_now,
+    listings: Listings | None = None,
+    guards: WriteGuard | None = None,
+    on_commit: Callable[[Activity, Session], Awaitable[None]] | None = None,
+    limits: LimitSettings | None = None,
+) -> None
+----
+.Methods
+[source,python]
+----
+clock() -> datetime
+----
+
+....
+What every session of a tenancy is given besides the schema's invariants (``SessionInvariants``).
+
+``clock`` reads the time; ``listings`` default the listings of a session; ``guards`` check each write;
+``on_commit`` is awaited with each commit's activity (tenant and application databases, never the
+system's); ``limits`` are the toolkit's central limits.
 ....
 
 [#api-TenantSummary]

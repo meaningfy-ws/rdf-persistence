@@ -27,7 +27,7 @@ async def report_grants(tenancy: Tenancy, rules: AccessRules) -> None:
     ``tenancy``, so the level of a grant follows the tenancy's IRI policy.
     """
     try:
-        records = await tenancy.access_records()
+        records = await tenancy.records.access_records()
     except PersistenceError as error:
         log.error(
             "the grants could not be checked",
@@ -36,7 +36,7 @@ async def report_grants(tenancy: Tenancy, rules: AccessRules) -> None:
         )
         return
     for record in records:
-        _report_tenant(rules, tenancy.tenant_of(record), record.grants or [])
+        _report_tenant(rules, tenancy.records.tenant_of(record), record.grants or [])
 
 
 def _report_tenant(rules: AccessRules, tenant: str, grants: list[Grant]) -> None:

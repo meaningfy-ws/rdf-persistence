@@ -134,7 +134,7 @@ async def migrate_tenants(
     """
     failed: set[str] = set()
     with traced("rp.migration.tenants", LogContext(step="migrate-tenants")):
-        for tenant in await tenancy.tenants():
+        for tenant in await tenancy.records.tenants():
             if tenant.state == TenantState.DELETING:
                 continue
             # outside the try: StoreNotWired is not a failed migration

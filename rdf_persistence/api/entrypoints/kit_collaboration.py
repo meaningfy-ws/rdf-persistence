@@ -77,10 +77,10 @@ class KitCollaboration:
         kit = self._kit
         if kit.view.get_class("Assignment") is None:
             return
-        record, _ = await kit.tenancy.get(tenant)
+        record, _ = await kit.tenancy.records.get(tenant)
         if record.state != TenantState.ACTIVE:
             return
-        access = kit.tenancy.caller_access(record)
+        access = kit.tenancy.records.caller_access(record)
         async with kit.tenancy.tenant_session(
             access.tenant, Principal(id=caller.principal), may_read=lambda _iri: True
         ) as session:
@@ -108,8 +108,10 @@ class KitCollaboration:
             NotFound: The tenant has no access record.
         """
         kit = self._kit
-        record, _ = await kit.tenancy.get(access.tenant)
-        listed = assignable_principals(kit.tenancy.caller_access(record), kit.policy, access.tenant)
+        record, _ = await kit.tenancy.records.get(access.tenant)
+        listed = assignable_principals(
+            kit.tenancy.records.caller_access(record), kit.policy, access.tenant
+        )
         page = listed[offset : offset + limit]
         names = await named_principals(
             kit.identity, kit.iris, [item.assignable_principal for item in page]
@@ -145,7 +147,7 @@ class KitCollaboration:
             InvalidBody: A grant validator refuses ``grants``; nothing changed.
         """
         kit = self._kit
-        version = await kit.tenancy.set_grants(tenant, grants, if_version, principal)
+        version = await kit.tenancy.records.set_grants(tenant, grants, if_version, principal)
         caller = VerifiedCaller(principal=principal.id, global_roles=[])
         await release_after_grants(tenant, caller, kit.release_assignees)
         return version

@@ -20,7 +20,7 @@ from rdf_persistence.core.services.artifacts import COMPONENTS_FILE, SHAPES_FILE
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import COMPONENTS_STEP
+from rdf_persistence_generation.steps.order import COMPONENTS_STEP
 
 from .toy_run import copy_toy, edit, generate
 

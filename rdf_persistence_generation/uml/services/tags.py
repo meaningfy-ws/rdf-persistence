@@ -12,7 +12,7 @@ from linkml_runtime.linkml_model import Annotation
 from linkml_runtime.linkml_model.meta import ClassDefinition, UniqueKey
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation, UniqueScope
-from rdf_persistence_generation.checks.hard import (
+from rdf_persistence_generation.checks.hard.annotations import (
     ALLOWED_ANNOTATIONS,
     PATTERNED_ANNOTATIONS,
     pattern_of,

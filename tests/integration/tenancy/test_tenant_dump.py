@@ -70,7 +70,7 @@ async def world(tenancy, store, files) -> SimpleNamespace:
     """``T`` with ``B``, ``g``, ``r`` and ``S`` (blob ``k1``) on the real stores."""
     iris = iris_of(SETTINGS)
     tenant = (await tenancy.create("Ghent", library_slots(), CREATOR)).id
-    record, _ = await tenancy.get(tenant)
+    record, _ = await tenancy.records.get(tenant)
     world = SimpleNamespace(
         tenancy=tenancy,
         store=store,
@@ -104,7 +104,7 @@ async def stores_state(world: SimpleNamespace) -> tuple:
     return (
         sorted(await world.store.list_datasets()),
         await world.files.list_buckets(""),
-        [t.id for t in await world.tenancy.tenants()],
+        [t.id for t in await world.tenancy.records.tenants()],
     )
 
 
@@ -149,7 +149,7 @@ async def test_it01_a_tenant_restored_from_its_dump_answers_like_the_original(wo
             )
             copied = await opened.loaded_graph(owner_new, load_new)
             assert_isomorphic(copied, await old.loaded_graph(owner, str(load)))
-    record, _ = await world.tenancy.get(new)
+    record, _ = await world.tenancy.records.get(new)
     assert await world.files.get(record.database_name, "k1") == BLOB_BYTES, "byte for byte"
 
 

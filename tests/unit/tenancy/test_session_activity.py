@@ -400,7 +400,7 @@ async def test_tc40_a_restored_tenant_carries_the_activities_of_the_original():
         max_bytes=1 << 30,
         chains=TOY_CHAINS,
     )
-    record, _ = await world.tenancy.get(summary.id)
+    record, _ = await world.tenancy.records.get(summary.id)
     found = await activities(world.store, world.iris.provenance(summary.id), record.database_name)
     assert [a.id for a in found] == [a.id for a in original], "the same three activities"
     new_id, old_id = world.iris.tenant_id_of(summary.id), world.iris.tenant_id_of(world.tenant)

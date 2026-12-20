@@ -10,7 +10,7 @@ from rdf_persistence.schema.services.schema import PACKAGE_DIR
 from rdf_persistence_generation.config import GENERATOR_DIR
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions.jsonld_context import render, render_context
-from rdf_persistence_generation.steps import CONTEXT_STEP
+from rdf_persistence_generation.steps.order import CONTEXT_STEP
 from tests.measures import generate_measures
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy

@@ -44,6 +44,7 @@ from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+from rdf_persistence.tenancy.services.tenant_sessions import TenantSessionOptions
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
@@ -113,7 +114,7 @@ async def tenancy(store, files) -> Tenancy:
         root_class=Library,
         access_class=LibraryAccess,
         rules=toy_rules(),
-        clock=lambda: NOW,
+        sessions=TenantSessionOptions(clock=lambda: NOW),
     )
     await made.ensure_system_database()
     return made
@@ -185,7 +186,7 @@ async def test_create_stores_the_root_object_under_the_tenant_iri(tenancy, store
 
 async def test_create_grants_the_creator_role_on_the_tenant_to_the_creator(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert record.grants == [Grant(assignee=ADA, target=summary.id, role="librarian")], (
         "the creator is granted the creator role on the tenant"
     )
@@ -205,13 +206,13 @@ async def test_create_grants_the_creator_role_on_the_tenant_to_the_creator(tenan
 )
 async def test_the_record_description_ends_in_one_period(tenancy, label, description):
     summary = await tenancy.create(label, library_slots(), CREATOR)
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert record.description == description, "the record description is the one given"
 
 
 async def test_the_record_names_the_database(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert record.database_name == IRIS.resource_name(summary.id), "the record names its database"
 
 
@@ -221,7 +222,9 @@ async def test_a_retry_after_a_failure_creates_a_new_tenant(tenancy, store):
     with pytest.raises(StoreUnavailable):
         await tenancy.create("Ghent", library_slots(), CREATOR)
     retried = await tenancy.create("Ghent", library_slots(), CREATOR)
-    assert [t.id for t in await tenancy.tenants()] == [retried.id], "only the retry has a record"
+    assert [t.id for t in await tenancy.records.tenants()] == [retried.id], (
+        "only the retry has a record"
+    )
     assert len(await tenant_databases(store)) == 2, "the orphan waits for the sweep"
 
 
@@ -242,7 +245,7 @@ async def test_a_failure_at_any_step_leaves_no_access_record(
     {"store": store, "files": files}[failing].on(operation, StoreUnavailable("down"), after=after)
     with pytest.raises(StoreUnavailable):
         await tenancy.create("Ghent", library_slots(), CREATOR)
-    assert await tenancy.tenants() == [], "the record is written last"
+    assert await tenancy.records.tenants() == [], "the record is written last"
     assert len(await tenant_databases(store)) == databases, "databases left"
     assert len(await files.list_buckets(PREFIX)) == buckets, "buckets left"
 
@@ -311,7 +314,7 @@ async def test_without_stamps_nothing_is_stamped(tenancy, store):
 async def test_tenants_lists_every_record_with_its_state(tenancy):
     first = await tenancy.create("Ghent", library_slots(), CREATOR)
     second = await tenancy.create("Bruges", library_slots(), CREATOR)
-    listed = await tenancy.tenants()
+    listed = await tenancy.records.tenants()
     assert sorted((t.id, t.label, t.state) for t in listed) == sorted(
         (t.id, t.label, TenantState.ACTIVE.value) for t in (first, second)
     ), "each record is listed with its label and state"
@@ -320,13 +323,13 @@ async def test_tenants_lists_every_record_with_its_state(tenancy):
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database", "create then delete")
 async def test_delete_drops_the_database_the_bucket_and_the_record(tenancy, store, files):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.delete(summary.id, version)
     assert await tenant_databases(store) == [], "database"
     assert await files.list_buckets(PREFIX) == [], "bucket"
-    assert await tenancy.tenants() == [], "record"
+    assert await tenancy.records.tenants() == [], "record"
     with pytest.raises(NotFound):
-        await tenancy.get(summary.id)
+        await tenancy.records.get(summary.id)
 
 
 @pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
@@ -351,25 +354,24 @@ async def test_a_tenant_deletion_runs_no_delete_rule_of_the_service(store, files
         root_class=Library,
         access_class=LibraryAccess,
         rules=toy_rules(),
-        clock=lambda: NOW,
-        guards=guards,
+        sessions=TenantSessionOptions(clock=lambda: NOW, guards=guards),
     )
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     await made.delete(summary.id, version)
-    assert await made.tenants() == [], "the tenant and its record are gone"
+    assert await made.records.tenants() == [], "the tenant and its record are gone"
     assert called == [], "no delete rule ran: a toolkit class takes no key"
 
 
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database")
 async def test_delete_marks_the_record_deleting_before_it_drops_anything(tenancy, store):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     store.on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await tenancy.delete(summary.id, version)
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert record.state == TenantState.DELETING.value, "the mark survives the failure"
     assert len(await tenant_databases(store)) == 1, "nothing was dropped yet"
 
@@ -379,14 +381,14 @@ async def test_a_later_delete_finishes_a_deleting_tenant_even_with_a_stale_versi
     tenancy, store, files
 ):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     store.on("drop_dataset", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await tenancy.delete(summary.id, version)
     await tenancy.delete(summary.id, version)  # the version moved when it was marked
     assert await tenant_databases(store) == [], "no tenant database is left"
     assert await files.list_buckets(PREFIX) == [], "no tenant bucket is left"
-    assert await tenancy.tenants() == [], "the deleted tenant is no longer listed"
+    assert await tenancy.records.tenants() == [], "the deleted tenant is no longer listed"
 
 
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
@@ -397,9 +399,9 @@ async def test_delete_finishes_when_the_database_or_the_bucket_is_already_gone(
     name = IRIS.resource_name(summary.id)
     await store.drop_dataset(name)
     await files.delete_bucket(name)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.delete(summary.id, version)
-    assert await tenancy.tenants() == [], "the deleted tenant is no longer listed"
+    assert await tenancy.records.tenants() == [], "the deleted tenant is no longer listed"
 
 
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
@@ -407,7 +409,7 @@ async def test_delete_with_a_stale_version_conflicts_and_changes_nothing(tenancy
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
     with pytest.raises(Conflict):
         await tenancy.delete(summary.id, "not-the-version")
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert record.state == TenantState.ACTIVE.value, "the record stays active"
     assert len(await tenant_databases(store)) == 1, "the database stays"
 
@@ -422,7 +424,7 @@ async def test_a_label_the_record_refuses_creates_nothing(tenancy, store, files)
         await tenancy.create("x" * 201, library_slots(), CREATOR)
     assert store.sent("create_dataset") == [SYSTEM], "no tenant database was asked for"
     assert files.sent("create_bucket") == [], "no bucket was asked for"
-    assert await tenancy.tenants() == [], "no tenant is created"
+    assert await tenancy.records.tenants() == [], "no tenant is created"
 
 
 @pytest.mark.spec("rp-tenancy", "Each tenant has its own database", confidence="medium")
@@ -434,7 +436,7 @@ async def test_finish_deletion_refuses_a_tenant_that_is_not_deleting_and_drops_n
         await tenancy.finish_deletion(summary.id)
     assert len(await tenant_databases(store)) == 1, "database"
     assert len(await files.list_buckets(PREFIX)) == 1, "bucket"
-    assert [t.id for t in await tenancy.tenants()] == [summary.id], "record"
+    assert [t.id for t in await tenancy.records.tenants()] == [summary.id], "record"
     assert store.sent("drop_dataset") == [], "nothing was dropped"
 
 
@@ -470,7 +472,7 @@ async def test_delete_drops_the_database_and_bucket_the_record_names_and_not_a_d
 ):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
     derived = await rename_database(tenancy, store, files, summary.id)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.delete(summary.id, version)
     assert STORED not in await store.list_datasets(), "the recorded database is dropped"
     assert STORED not in await files.list_buckets(PREFIX), "and its bucket"
@@ -514,7 +516,7 @@ async def test_each_create_and_drop_step_is_logged_with_the_tenant_and_resource_
 ):
     with caplog.at_level(logging.INFO):
         summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-        _, version = await tenancy.get(summary.id)
+        _, version = await tenancy.records.get(summary.id)
         await tenancy.delete(summary.id, version)
     name = IRIS.resource_name(summary.id)
     logged = [r for r in caplog.records if "rp.step" in attributes(r)]
@@ -543,9 +545,9 @@ BEN = Principal(id="https://example.org/people/ben")
 @pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_rename_replaces_the_label_and_answers_the_new_version(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     new_version = await tenancy.rename(summary.id, "Bruges", version, BEN)
-    record, stored = await tenancy.get(summary.id)
+    record, stored = await tenancy.records.get(summary.id)
     assert (record.label, stored) == ("Bruges", new_version), (
         "the record holds the new label and version"
     )
@@ -555,9 +557,9 @@ async def test_rename_replaces_the_label_and_answers_the_new_version(tenancy):
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_rename_keeps_the_description_in_step_with_the_label(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "Bruges", version, BEN)
-    record, _ = await tenancy.get(summary.id)
+    record, _ = await tenancy.records.get(summary.id)
     assert "Bruges" in record.description, "the description is derived from the label"
     assert "Ghent" not in record.description, "the description is derived from the label"
 
@@ -565,12 +567,14 @@ async def test_rename_keeps_the_description_in_step_with_the_label(tenancy):
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", "a stale rename changes nothing")
 async def test_rename_with_a_stale_version_conflicts_and_changes_nothing(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "Bruges", version, BEN)
     with pytest.raises(Conflict, match="was changed by someone else") as refused:
         await tenancy.rename(summary.id, "Antwerp", version, BEN)
     assert version not in str(refused.value), "the message carries no version token"
-    assert (await tenancy.get(summary.id))[0].label == "Bruges", "the stale rename left the label"
+    assert (await tenancy.records.get(summary.id))[0].label == "Bruges", (
+        "the stale rename left the label"
+    )
 
 
 async def _root_label(store, tenant: str) -> str:
@@ -585,13 +589,13 @@ async def _root_label(store, tenant: str) -> str:
 
 async def _labels(tenancy, store, tenant: str) -> tuple[str, str]:
     """The tenant's label in its access record and in its root."""
-    return (await tenancy.get(tenant))[0].label, await _root_label(store, tenant)
+    return (await tenancy.records.get(tenant))[0].label, await _root_label(store, tenant)
 
 
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", "a rename reaches the root")
 async def test_rename_gives_the_root_and_the_record_one_label(tenancy, store):  # T-6
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "B", version, BEN)
     assert await _labels(tenancy, store, summary.id) == ("B", "B"), (
         "record and root both read the new label"
@@ -601,7 +605,7 @@ async def test_rename_gives_the_root_and_the_record_one_label(tenancy, store):  
 @pytest.mark.spec("rp-tenancy", "A tenant has one label", "a stale rename changes nothing")
 async def test_a_stale_rename_writes_to_neither_dataset(tenancy, store):  # T-7
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "B", version, BEN)
     writes = len(store.sent("update"))
     with pytest.raises(Conflict):
@@ -614,7 +618,7 @@ async def test_a_stale_rename_writes_to_neither_dataset(tenancy, store):  # T-7
 )
 async def test_a_rename_whose_record_write_fails_is_repaired_by_retrying(tenancy, store):  # T-8
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     store.on("update", StoreUnavailable("down"), times=1, after=1)
     with pytest.raises(StoreUnavailable):
         await tenancy.rename(summary.id, "B", version, BEN)
@@ -632,10 +636,10 @@ async def test_a_record_that_moved_during_a_rename_conflicts_and_a_retry_repairs
     tenancy, store
 ):  # T-9
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    record, version = await tenancy.get(summary.id)
+    record, version = await tenancy.records.get(summary.id)
 
     async def another_writer_replaces_the_grants() -> None:
-        await tenancy.set_grants(
+        await tenancy.records.set_grants(
             summary.id,
             GrantSet(grants=record.grants, prohibitions=record.prohibitions),
             version,
@@ -645,7 +649,7 @@ async def test_a_record_that_moved_during_a_rename_conflicts_and_a_retry_repairs
     store.before_update_of(SYSTEM, another_writer_replaces_the_grants)  # after the root write
     with pytest.raises(Conflict):
         await tenancy.rename(summary.id, "B", version, BEN)
-    _, fresh = await tenancy.get(summary.id)
+    _, fresh = await tenancy.records.get(summary.id)
     assert fresh != version, "the record really moved"
     assert await _labels(tenancy, store, summary.id) == ("A", "B"), (
         "the root was written, the record was not"
@@ -661,13 +665,13 @@ async def test_a_record_that_moved_during_a_rename_conflicts_and_a_retry_repairs
 @pytest.mark.spec("rp-access", confidence="medium")
 async def test_set_grants_replaces_the_grants_and_the_prohibitions(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     grants = GrantSet(
         grants=[Grant(assignee=BEN.id, target=summary.id, role="reader")],
         prohibitions=[Prohibition(assignee=BEN.id, target=summary.id, action=Action.DELETE)],
     )
-    await tenancy.set_grants(summary.id, grants, version, CREATOR)
-    record, _ = await tenancy.get(summary.id)
+    await tenancy.records.set_grants(summary.id, grants, version, CREATOR)
+    record, _ = await tenancy.records.get(summary.id)
     assert [g.assignee for g in record.grants or []] == [BEN.id], "the creator's grant is replaced"
     assert [p.action for p in record.prohibitions or []] == [Action.DELETE.value], (
         "prohibitions too"
@@ -677,18 +681,18 @@ async def test_set_grants_replaces_the_grants_and_the_prohibitions(tenancy):
 @pytest.mark.spec("rp-access", confidence="medium")
 async def test_set_grants_with_a_stale_version_conflicts(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
     await tenancy.rename(summary.id, "Bruges", version, CREATOR)
     with pytest.raises(Conflict):
-        await tenancy.set_grants(summary.id, GrantSet(), version, CREATOR)
+        await tenancy.records.set_grants(summary.id, GrantSet(), version, CREATOR)
 
 
 @pytest.mark.spec("rp-access", confidence="medium")
 async def test_an_empty_grant_set_leaves_no_grants(tenancy):
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
-    _, version = await tenancy.get(summary.id)
-    await tenancy.set_grants(summary.id, GrantSet(), version, CREATOR)
-    record, _ = await tenancy.get(summary.id)
+    _, version = await tenancy.records.get(summary.id)
+    await tenancy.records.set_grants(summary.id, GrantSet(), version, CREATOR)
+    record, _ = await tenancy.records.get(summary.id)
     assert not record.grants, "nothing is left"
     assert not record.prohibitions, "nothing is left"
 
@@ -707,7 +711,7 @@ def rules() -> AccessPolicy:
 async def test_the_visible_tenants_are_those_the_caller_may_read_paged_by_iri(tenancy, store):
     made = [await tenancy.create(f"Library {n}", library_slots(), CREATOR) for n in range(3)]
     before = len(store.sent("query"))
-    mine = await tenancy.visible_tenants(caller(), rules(), limit=2, offset=1)
+    mine = await tenancy.records.visible_tenants(caller(), rules(), limit=2, offset=1)
     assert len(store.sent("query")) - before == 1, "one query, however many tenants"
     assert mine.total == 3, "all the caller may read"
     assert (mine.limit, mine.offset) == (2, 1), "the position of the page"
@@ -716,24 +720,24 @@ async def test_the_visible_tenants_are_those_the_caller_may_read_paged_by_iri(te
 
 async def test_caller_access_is_what_the_record_holds(tenancy):  # T1
     made = await tenancy.create("Ghent", library_slots(), CREATOR)
-    record, _ = await tenancy.get(made.id)
-    access = tenancy.caller_access(record)
-    assert access.tenant == tenancy.tenant_of(record), "the tenant the record belongs to"
+    record, _ = await tenancy.records.get(made.id)
+    access = tenancy.records.caller_access(record)
+    assert access.tenant == tenancy.records.tenant_of(record), "the tenant the record belongs to"
     assert access.state == record.state, "the state of the record"
     assert access.grants == record.grants, "the grants of the record"
     assert access.prohibitions == record.prohibitions, "the prohibitions of the record"
-    page = await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
+    page = await tenancy.records.visible_tenants(caller(), rules(), limit=50, offset=0)
     assert [t.id for t in page.items] == [access.tenant], "visible_tenants is unchanged"
 
 
 @pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do", confidence="medium")
 async def test_a_listed_tenant_carries_the_actions_its_read_lists(tenancy):
     made = await tenancy.create("Ghent", library_slots(), CREATOR)
-    page = await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
+    page = await tenancy.records.visible_tenants(caller(), rules(), limit=50, offset=0)
     assert [t.allowed_actions for t in page.items] == [
         [Action.READ, Action.MODIFY, Action.DELETE, Action.ADMINISTER, Action.ANNOTATE]
     ], f"the creator of {made.id} is its librarian"
-    reader = await tenancy.visible_tenants(
+    reader = await tenancy.records.visible_tenants(
         caller("admin", principal=BOB), rules(), limit=50, offset=0
     )
     assert [t.allowed_actions for t in reader.items] == [[Action.READ]], "the global reader"
@@ -745,7 +749,7 @@ async def test_a_listed_tenant_carries_the_actions_its_read_lists(tenancy):
 )
 async def test_a_tenant_the_caller_has_no_grant_in_is_not_visible(tenancy):
     await tenancy.create("Ghent", library_slots(), CREATOR)
-    page = await tenancy.visible_tenants(caller(principal=BOB), rules(), limit=50, offset=0)
+    page = await tenancy.records.visible_tenants(caller(principal=BOB), rules(), limit=50, offset=0)
     assert (page.items, page.total) == ([], 0), "an outsider sees nothing"
 
 
@@ -755,7 +759,7 @@ async def test_a_tenant_the_caller_has_no_grant_in_is_not_visible(tenancy):
 )
 async def test_a_global_role_sees_every_tenant(tenancy):
     await tenancy.create("Ghent", library_slots(), CREATOR)
-    page = await tenancy.visible_tenants(
+    page = await tenancy.records.visible_tenants(
         caller("admin", principal=BOB), rules(), limit=50, offset=0
     )
     assert page.total == 1, "the system-level reader reads all"
@@ -769,12 +773,12 @@ async def test_a_global_role_sees_every_tenant(tenancy):
 )
 async def test_a_tenant_being_deleted_is_not_visible(tenancy, store):
     made = await tenancy.create("Ghent", library_slots(), CREATOR)
-    record, version = await tenancy.get(made.id)
+    record, version = await tenancy.records.get(made.id)
     record.state = TenantState.DELETING
-    await tenancy._replace_root(SYSTEM, made.id, CREATOR, record, version, store=store)
-    assert (await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)).total == 0, (
-        "the deleting tenant is not visible"
-    )
+    await tenancy._sessions.replace_root(SYSTEM, made.id, CREATOR, record, version, store=store)
+    assert (
+        await tenancy.records.visible_tenants(caller(), rules(), limit=50, offset=0)
+    ).total == 0, "the deleting tenant is not visible"
 
 
 async def test_a_record_that_cannot_be_decoded_is_a_stored_data_fault_not_a_bad_request(
@@ -787,9 +791,9 @@ async def test_a_record_that_cannot_be_decoded_is_a_stored_data_fault_not_a_bad_
         f"INSERT DATA {{ GRAPH <{access}/graph> {{ <{access}> <{v.GRANTS}> [ <{ODRL}target> <{made.id}> ] }} }}",
     )
     with pytest.raises(StoredDataInvalid):
-        await tenancy.get(made.id)
+        await tenancy.records.get(made.id)
     with pytest.raises(StoredDataInvalid):
-        await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
+        await tenancy.records.visible_tenants(caller(), rules(), limit=50, offset=0)
 
 
 async def test_the_slots_of_a_root_may_not_choose_the_tenants_iri(tenancy, store, files):
@@ -864,7 +868,7 @@ async def test_five_clashing_draws_fail_and_create_nothing(store, files):
     with pytest.raises(PersistenceError, match="no free tenant id"):
         await made.create("Ghent", library_slots(), CREATOR)
     assert await tenant_databases(store) == [PREFIX + A_HEX], "only the orphan"
-    assert await made.tenants() == [], "no tenant is created"
+    assert await made.records.tenants() == [], "no tenant is created"
     assert await files.list_buckets(PREFIX) == [], "no bucket is created"
 
 
@@ -899,7 +903,7 @@ async def test_the_consumers_tenant_is_minted_by_its_policy(store, files):
         "the tenant IRI is minted by the policy"
     )
     tenant_id = created.id.rsplit("/", 1)[1]
-    record, _ = await made.get(created.id)
+    record, _ = await made.records.get(created.id)
     assert record.database_name == f"lib-t-{tenant_id}", "the database is named by the policy"
     assert f"lib-t-{tenant_id}" in await store.list_datasets(), "the database was created"
     assert await files.list_buckets("lib-t-") == [f"lib-t-{tenant_id}"], "the bucket was created"
@@ -917,7 +921,7 @@ def _validated(store, files, **validators) -> Tenancy:
         root_class=Library,
         access_class=LibraryAccess,
         rules=toy_rules(),
-        clock=lambda: NOW,
+        sessions=TenantSessionOptions(clock=lambda: NOW),
         **validators,
     )
 
@@ -936,9 +940,9 @@ async def test_a_grant_validator_sees_the_stored_grants_the_body_and_the_caller(
     made = _validated(store, files, grant_validators=[lambda *args: seen.append(args)])
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     body = _bob_librarian(summary.id)
-    await made.set_grants(summary.id, body, version, BEN)
+    await made.records.set_grants(summary.id, body, version, BEN)
     old, new, who = seen[0]
     assert [g.assignee for g in old.grants or []] == [ADA], "old is the record's grants as read"
     assert (new, who) == (body, BEN), "new is the body and who is the caller"
@@ -949,12 +953,12 @@ async def test_a_refusing_grant_validator_writes_nothing(store, files):  # T-20
     made = _validated(store, files, grant_validators=[keep_a_librarian])
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     writes = len(store.sent("update"))
     with pytest.raises(InvalidBody, match="at least one librarian"):
-        await made.set_grants(summary.id, GrantSet(), version, CREATOR)
+        await made.records.set_grants(summary.id, GrantSet(), version, CREATOR)
     assert len(store.sent("update")) == writes, "nothing was written"
-    assert (await made.get(summary.id))[1] == version, "the record is at its version"
+    assert (await made.records.get(summary.id))[1] == version, "the record is at its version"
 
 
 @pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
@@ -976,9 +980,9 @@ async def test_validators_run_in_order_and_the_first_refusal_stops_the_rest(stor
     )
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     with pytest.raises(InvalidBody):
-        await made.set_grants(summary.id, GrantSet(), version, CREATOR)
+        await made.records.set_grants(summary.id, GrantSet(), version, CREATOR)
     assert calls == ["first", "refuse"], "in order, stopping at the first refusal"
 
 
@@ -987,24 +991,24 @@ async def test_two_grant_writes_at_one_version_that_both_pass_land_once(store, f
     made = _validated(store, files, grant_validators=[keep_a_librarian])
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     both = GrantSet(
         grants=[
             Grant(assignee=ADA, target=summary.id, role="librarian"),
             Grant(assignee=BOB, target=summary.id, role="librarian"),
         ]
     )
-    version = await made.set_grants(summary.id, both, version, CREATOR)
+    version = await made.records.set_grants(summary.id, both, version, CREATOR)
     removing_bob, removing_ada = _ada_librarian(summary.id), _bob_librarian(summary.id)
     results = await asyncio.gather(
-        made.set_grants(summary.id, removing_bob, version, CREATOR),
-        made.set_grants(summary.id, removing_ada, version, CREATOR),
+        made.records.set_grants(summary.id, removing_bob, version, CREATOR),
+        made.records.set_grants(summary.id, removing_ada, version, CREATOR),
         return_exceptions=True,
     )
     conflicts = [r for r in results if isinstance(r, Conflict)]
     versions = [r for r in results if isinstance(r, str)]
     assert (len(conflicts), len(versions)) == (1, 1), f"one write loses, one lands: {results}"
-    record, _ = await made.get(summary.id)
+    record, _ = await made.records.get(summary.id)
     assert record.grants in (removing_bob.grants, removing_ada.grants), "exactly one body is stored"
 
 
@@ -1020,10 +1024,10 @@ async def test_a_validator_that_is_not_a_refusal_propagates_and_writes_nothing(
     made = _validated(store, files, grant_validators=[broken])
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     writes = len(store.sent("update"))
     with pytest.raises(RuntimeError, match="bug"):
-        await made.set_grants(summary.id, GrantSet(), version, CREATOR)
+        await made.records.set_grants(summary.id, GrantSet(), version, CREATOR)
     assert len(store.sent("update")) == writes, "nothing was written"
 
 
@@ -1054,7 +1058,7 @@ async def test_a_refusing_root_validator_on_create_leaves_no_database_bucket_or_
         await made.create("Ghent", library_slots(), CREATOR)
     assert await tenant_databases(store) == [], "no database"
     assert files.sent("create_bucket") == [], "no bucket"
-    assert await made.tenants() == [], "no record"
+    assert await made.records.tenants() == [], "no record"
 
 
 @pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
@@ -1065,7 +1069,7 @@ async def test_a_root_validator_on_rename_sees_the_old_root_and_the_relabelled_o
     made = _validated(store, files)
     await made.ensure_system_database()
     summary = await made.create("A", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     watched = _validated(store, files, root_validators=[lambda *args: seen.append(args)])
     await watched.rename(summary.id, "B", version, BEN)
     old, new, who = seen[0]
@@ -1079,12 +1083,12 @@ async def test_a_refusing_root_validator_on_rename_changes_neither_root_nor_reco
     made = _validated(store, files)
     await made.ensure_system_database()
     summary = await made.create("A", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
+    _, version = await made.records.get(summary.id)
     refusing = _validated(store, files, root_validators=[_root_refusal])
     with pytest.raises(InvalidBody, match="no such library"):
         await refusing.rename(summary.id, "B", version, BEN)
     assert await _labels(made, store, summary.id) == ("A", "A"), "both keep the label"
-    assert (await made.get(summary.id))[1] == version, "the record keeps its version"
+    assert (await made.records.get(summary.id))[1] == version, "the record keeps its version"
 
 
 def _returns(value):
@@ -1097,8 +1101,8 @@ def _returns(value):
 async def _grant_write(made: Tenancy, store, files) -> None:
     await made.ensure_system_database()
     summary = await made.create("Ghent", library_slots(), CREATOR)
-    _, version = await made.get(summary.id)
-    await made.set_grants(summary.id, GrantSet(), version, CREATOR)
+    _, version = await made.records.get(summary.id)
+    await made.records.set_grants(summary.id, GrantSet(), version, CREATOR)
 
 
 @pytest.mark.spec(

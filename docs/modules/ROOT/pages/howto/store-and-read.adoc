@@ -599,7 +599,8 @@ What to expect:
   avoid it, put the referrers' commit before the author's, or keep the commit within `max_roots`
   so that it is one transaction.
 * *A session you open yourself may not refuse.* `kit.session`, the generic router and
-  `open_schema_session` wire the refusal. `open_session` (and `Tenancy`) refuse nothing unless you pass `removals=`, a
+  `open_schema_session` wire the refusal. `open_session` refuses nothing unless you pass `removals=`, and `Tenancy`
+  nothing unless you pass `invariants=SessionInvariants(removals=...)`, a
   `ReferencedRemovals(view, limits)` (from `rdf_persistence.collaboration.services.referenced_removals`,
   the object the kit builds from the schema and gives its own sessions). A session opened without
   it deletes a referenced aggregate. In a unit test, `fake_session(..., removals=...)` of

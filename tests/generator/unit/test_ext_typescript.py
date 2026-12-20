@@ -7,7 +7,7 @@ import pytest
 
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions import typescript
-from rdf_persistence_generation.steps import TYPESCRIPT_STEP
+from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
 
 from .golden import (
     ROOT_SCHEMA,
@@ -315,6 +315,54 @@ def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:
         "the family lists the class, then its descendants"
     )
     assert "BookFamily" not in books, "a class without descendants has no family type"
+
+
+def test_an_exactly_one_of_class_is_a_union_of_its_branches(staged: Path) -> None:  # #1058
+    access = text(staged, "rp_access")
+    assert "export interface GrantBase {" in access, "the fields stay in the base interface"
+    assert (
+        "export type Grant = GrantBase & ({ role: string; action?: never } "
+        "| { action: Action; role?: never });"
+    ) in access, "the OpenAPI oneOf, as a union that bars the other branch's slot"
+
+
+ANY_OF_MODULE = """id: https://example.org/ns/library/reach
+name: reach
+title: Reach
+description: A class reachable by at least one of two slots.
+prefixes:
+  lib: https://example.org/ns/library#
+  linkml: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Reach:
+    title: Reach
+    description: Reachable by mail, phone or both.
+    attributes:
+      mail: {description: The mail address., range: string}
+      phone: {description: The phone number., range: integer}
+    any_of:
+      - slot_conditions: {mail: {name: mail, required: true}}
+      - slot_conditions: {phone: {name: phone, required: true}}
+"""
+
+
+def test_an_any_of_class_is_a_union_that_does_not_bar_the_other_slot(toy_copy: Path) -> None:
+    (toy_copy / "reach.yaml").write_text(ANY_OF_MODULE, encoding="utf-8")
+    root = toy_copy / ROOT_SCHEMA
+    root.write_text(
+        root.read_text(encoding="utf-8").replace("  - books\n", "  - books\n  - reach\n", 1),
+        encoding="utf-8",
+    )
+    files = {f.name: f.text for f in typescript.render(root)}
+    assert (
+        "export type Reach = ReachBase & ({ mail: string } | { phone: number });"
+        in (files["reach.ts"])
+    ), "at least one branch, none barring the other's slot"
 
 
 def interface_body(ts: str, name: str) -> str:

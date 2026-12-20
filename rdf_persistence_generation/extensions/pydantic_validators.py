@@ -85,6 +85,9 @@ class UniqueKeysValidator(PydanticTemplateModel):
     slot: str
     key_name: str
     key_slots: list[str]
+    keyed: (
+        bool  # the slot is a dictionary by key; otherwise a list (LinkML's own choice, pydanticgen)
+    )
 
 
 class ValidatedClass(PydanticClass):
@@ -167,6 +170,11 @@ def _unique_key_validator(
         slot=_attribute("unique_keys", slot.name, cls, attributes),
         key_name=key.unique_key_name,
         key_slots=[underscore(s) for s in key.unique_key_slots],
+        keyed=bool(
+            slot.inlined
+            and not slot.inlined_as_list
+            and view.get_identifier_slot(slot.range, use_key=True)
+        ),
     )
 
 

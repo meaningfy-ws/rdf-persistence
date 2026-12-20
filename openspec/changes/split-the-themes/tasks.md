@@ -133,7 +133,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `migrations-parts`. Accept: the general accept line; `test_migration_files.py:233` and
   `test_tenant_dump.py:616`, `:722`, `:1021` (logger `…tenant_dump`) green.
 - [x] 2.4 Close the move PR (lead): as "Each stage ends".
-- [ ] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
+- [x] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
   `persistence/services/session_scope.py` (gains `SessionInvariants`);
   `collaboration/services/schema_sessions.py`; `tenant_sessions.py` (`TenantSessionOptions`);
   `tenancy.py` (the signature); `rdf_persistence/__init__.py` (the root name, the lazy map
@@ -164,14 +164,14 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   Accept: green; the face test changes only by `Tenancy.__init__`'s parameters (and DEC-17's
   `records`); `make docs-reference`
   regenerates `python-api.adoc`; GitNexus impacts to the owner (DEC-14).
-  - [ ] Todo (DD-4, decided by the owner, 2026-12-09, option (a)): the `Tenancy` face measures 461
+  - [x] Todo (DD-4, decided by the owner, 2026-12-09, option (a); done, DD-6): the `Tenancy` face measures 461
     after task 2.2; DEC-17's eight delegates are about 35 lines, so 2.5 as written leaves it near
     425, not under 300. Why: A-1 assumed a face of 290 to 340. Decision: move the constructor's
     part-building into one function in a sibling wiring module beside `store_wiring.py`, with
     public imports unchanged, so the face reaches 300 with DEC-17's delegates dropped. 2.5 does
     this, not the move PR; its builder re-draws the D-9 row and lists the new module in the
     files above.
-- [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
+- [x] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
 
 ## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).
 

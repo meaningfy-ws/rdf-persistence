@@ -119,7 +119,7 @@ def test_generated_at_time_is_not_filled_by_the_toolkit(toolkit: Toolkit) -> Non
 
 
 def test_the_segment_pattern_of_the_hard_check_is_public_for_the_converter() -> None:
-    from rdf_persistence_generation.checks.hard import segment_pattern
+    from rdf_persistence_generation.checks.hard.annotations import segment_pattern
 
     assert segment_pattern().startswith("^"), "the url_segment pattern of the metamodel"
 

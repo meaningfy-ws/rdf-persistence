@@ -440,7 +440,7 @@ async def test_one_failing_tenant_among_three_is_set_aside_and_the_others_run_in
     others = [await second_tenant(world), await second_tenant(world)]
     for other in others:
         await put_stamp(world.store, other.database, LIB, "1")
-    order = [t.id for t in await world.tenancy.tenants()]
+    order = [t.id for t in await world.tenancy.records.tenants()]
     assert order == sorted(order), "tenants come in IRI order"
     world.store.on("update", DOWN, after=1)  # the second tenant's request
     assert await migrate_tenants(world.tenancy, world.store, [(LIB, lib_chain)]) == {order[1]}, (
@@ -462,7 +462,7 @@ async def test_a_tenant_set_aside_and_deleted_before_the_next_run_leaves_nothing
     world.store.on("update", DOWN)
     aside = await migrate_tenants(world.tenancy, world.store, [(LIB, lib_chain)])
     (failed,) = aside
-    _, version = await world.tenancy.get(failed)
+    _, version = await world.tenancy.records.get(failed)
     await world.tenancy.delete(failed, version)
     assert await migrate_tenants(world.tenancy, world.store, [(LIB, lib_chain)]) == set(), (
         "the deleted tenant is not in the next run"
@@ -474,8 +474,8 @@ async def test_a_tenant_in_behind_is_still_listed_read_dumped_and_swept_and_a_ne
     world,
 ):
     world.tenancy.set_aside([world.tenant])
-    assert world.tenant in [t.id for t in await world.tenancy.tenants()], "listed"
-    record, _ = await world.tenancy.get(world.tenant)
+    assert world.tenant in [t.id for t in await world.tenancy.records.tenants()], "listed"
+    record, _ = await world.tenancy.records.get(world.tenant)
     assert record.database_name == world.database, "read"
     out = io.BytesIO()
     view = load_schema(TOY_SCHEMA)
@@ -529,7 +529,7 @@ async def test_a_create_whose_stamp_write_fails_drops_the_database_it_made(
     assert sorted(await made.store.list_datasets()) == before, "the create dropped its database"
     await sweep(made.tenancy, made.store, made.files, SETTINGS)
     assert sorted(await made.store.list_datasets()) == before, "and the sweep has nothing to do"
-    assert [t.id for t in await made.tenancy.tenants()] == [made.tenant], "no half tenant"
+    assert [t.id for t in await made.tenancy.records.tenants()] == [made.tenant], "no half tenant"
 
 
 async def test_two_creates_at_once_make_two_stamped_tenants():

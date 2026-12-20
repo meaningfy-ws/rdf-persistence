@@ -210,6 +210,7 @@ LAYOUT: tuple[Move, ...] = (
             "tenant_archive",  # robustness-at-run-time DD-7
             "store_wiring",  # enforcement-in-the-core 2.3
             "tenant_sessions",  # split-the-themes D-3
+            "tenancy_wiring",  # split-the-themes D-9, DD-4
             "tenant_routing",  # split-the-themes D-3
             "access_records",  # split-the-themes D-3
             "application_database",  # split-the-themes D-3

@@ -50,7 +50,10 @@ async def sweep(
 async def _sweep(tenancy: Tenancy, files: FileStore, settings: ServiceSettings) -> None:
     created = await tenancy.ensure_system_database()
     # one query for every record (PD-13), by tenant IRI in order
-    found = {tenancy.tenant_of(record): record for record in await tenancy.access_records()}
+    found = {
+        tenancy.records.tenant_of(record): record
+        for record in await tenancy.records.access_records()
+    }
     records = dict(sorted(found.items()))
     stores = tenancy.stores()
     _refuse_unwired(records, stores)

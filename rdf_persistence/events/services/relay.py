@@ -152,7 +152,7 @@ class Relay:
                     False,
                 )
             )
-        for summary in await self._tenancy.tenants():
+        for summary in await self._tenancy.records.tenants():
             if summary.state == TenantState.ACTIVE and summary.id not in self._tenancy.behind:
                 found.append((summary.id, self._tenant_opener(summary.id), True))
         return found
