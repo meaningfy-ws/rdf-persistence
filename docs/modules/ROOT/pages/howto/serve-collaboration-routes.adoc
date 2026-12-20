@@ -1,7 +1,7 @@
 = Serve the collaboration routes
 :description: Which routes the service mounts for the comments, the assignees and the files of an aggregate and for the dump and restore of a tenant, what each takes and answers, and how a consumer declines a family of them to serve its own.
 :page-quadrant: how-to
-:page-checked: 2026-12-19
+:page-checked: 2026-12-20
 
 _Which routes does the service serve for comments, assignees, files and the dump of a tenant? What
 do they take and answer? How do I decline one and serve my own?_
@@ -462,8 +462,9 @@ Validators see the media type the class stores.
 *Load as a graph.* The class annotation `rp_load_as_graph: true` makes an upload or a bytes
 replacement also load the file as an RDF graph of the aggregate (xref:howto/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]
 in Keep files), committed with the aggregate. The format
-comes from the stored media type: a media type that is not an RDF one is refused with `415`, and
-bytes that do not parse with `422`, each before anything is written. A replacement leaves the new
+comes from the stored media type: a media type that is not an RDF one is refused with `415` before
+the bytes are put. Bytes that do not parse are refused with `422` after they are put: the blob is
+then deleted, so no aggregate is written and nothing stays stored. A replacement leaves the new
 graph as the aggregate's only loaded graph. A document change keeps the loaded graph.
 
 [source,yaml]

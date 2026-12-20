@@ -440,6 +440,39 @@ Kept here, not in `design.md`, which is at its byte budget.
   under task 2.1 in this file while the test already covers it (harmless). `make check-map
   CHANGE=file-routes-per-class` lists 26 uncovered scenarios, all of stages 2 and 3.
 
+- **Stage 2, 2026-12-20.** One builder took tasks 2.1 to 2.7 one after another in the stage
+  worktree (the stage's own, so `make generate` ran there); the lead wrote 2.8 (CHANGELOG). The
+  served TypeScript golden was refreshed by the lead (`make refresh-served-golden`, additive).
+  The lead's `make check-all` failed twice on tests a builder's narrow checks could not see (the
+  session's recorded face, the adversarial mutant reader, `FileUpload` built by hand, the shape
+  snapshot for `FileCommit`, the cross-test-import guard); one builder fixed them in two passes;
+  the third run is green (13127 passed). The first run hit the wrapper's 1800 s limit on a loaded
+  machine, so later runs used `QUIET_GATE_TIMEOUT=6600`. `make test-containers` did not run: only
+  generated adapter files changed. Task 2.4's load lives in `file_write.py` `add` and `replace`
+  (no `_write` there). `FileCommit` and `FileChange` are model classes; the shape snapshot took them.
+- **Stage 2 review (L2+L3) and tester, 2026-12-20.** No Critical from either. Under the floor, not
+  fixed, carried to the todos below: W1 (class limit skipped when class or `byte_size` unknown,
+  `file_reads.py:46`, also found by the tester), W2 (untested `file_content` branches: removed IRI,
+  `collected`, missing blob), W3 (validators run before the format check of D-7,
+  `file_upload.py:109`), W4 (the loaded graph stays for the sweep after a stale `If-Match` or a
+  failed reference check, `file_write.py:83`), tester T1 (a sync validator runs on the event loop,
+  `file_hooks.py:82`), T2 (the `FileCommit` shared by the callbacks is mutable). Info: I5 (two
+  `spec` markers in `test_after_commit.py` name the wrong scenarios), I6 (a second `FileClasses`
+  in `kit_arguments.py:67`), I7 (module ceilings raised: `aggregate_validators.py` +33, `hard.py`
+  +6, `boundary.py` +2, commented), I8 (hooks key on the route class, not a stored subclass).
+
+### Todos from stage 2
+
+- [ ] **Stage 3: the class limit in `file_content`.** Fall back to the global cap, or refuse, when the
+  stored class or `byte_size` is unknown (W1 and the tester); fits "bounded and hardened".
+- [ ] **Stage 3: the loaded graph after a refused replace.** Delete it, or widen RISK-3 (W4), and add
+  to TC-2.4e that the old graph stays and no new one is left.
+- [ ] **Stage 3: the order of the upload checks.** Format check (D-7) before the validators (D-6), or
+  record the order in D-7 (W3); run a sync validator off the event loop or document it (T1); give
+  each callback its own copy of `FileCommit`, or freeze it (T2).
+- [ ] **Tests under the floor.** Cases for the removed IRI, the `collected` path and a missing blob in
+  `file_content` (W2); correct the two `spec` markers in `test_after_commit.py` (I5).
+
 ### Todos from stage 1
 
 - [ ] **Stage 2 or 3: the limit on a bytes replace.** A replace is bounded by the route class's
