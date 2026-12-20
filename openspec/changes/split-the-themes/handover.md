@@ -87,8 +87,8 @@ None.
 
 ## Next
 
-**Stage 4b, tasks 5.1 to 5.6, starting with 5.1, the collaboration faces' test**
-([D-6](design.md#d-6), [D-8](design.md#d-8)), after stage 4a (PRs #1103 and #1108, both merged):
+**Stage 4b: task 5.1, the collaboration faces' test**, then tasks 5.2 to 5.6 (the design's
+stage 4b rows), after stage 4a (PRs #1103 and #1108, both merged):
 check `gh pr list` first. Re-draw the `discussion.py` face row first (drift named in the stage 4b
 header of tasks.md). Do `uv sync --all-extras` and `make generate` in the worktree first. Carried:
 the DD-12 warnings W1 and W2 and notes N1 and N2.
@@ -97,6 +97,6 @@ the DD-12 warnings W1 and W2 and notes N1 and N2.
 
 Lead stage 4b (tasks 5.1 to 5.6) of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then stage 4b in `tasks.md` and D-6, D-8 in `design.md`. Check `gh pr list` that #1108 is merged;
+then stage 4b in `tasks.md` and its rows in `design.md`. Check `gh pr list` that #1108 is merged;
 work in a new worktree under `.worktrees/`, test first, brief the builders with the guards of
 AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.
