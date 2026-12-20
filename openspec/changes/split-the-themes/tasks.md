@@ -314,7 +314,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
   Accept: the general accept line.
 - [x] 4.4 Close the move PR (lead).
-- [ ] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
+- [x] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
   Files: `rule_keys.py` → `rule_registry.py` (`RuleKind`, `RuleRegistry`, `RootRuleRegistry`);
   the three registries as subtypes; the face test (`applies_to`, `model_class` added);
   `.importlinter` (`rule_registry` above `aggregate_reader`);
@@ -330,7 +330,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-4.5e | `make check-architecture` | green: `rule_registry` imports `aggregate_reader`, nothing above |
 
   Accept: green; GitNexus impacts to the owner (DEC-14).
-- [ ] 4.6 Close the registry PR (lead).
+- [x] 4.6 Close the registry PR (lead).
 
 ## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: all met on `43228c953` (B4 #849; B5 #886; B6 stage 3 #916; B10 #854). Task 5.5 also waits for #914 (OQ-1 (a), owner 2026-12-09): met, #1060. In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py` and `transaction.py` (task 5.5, D-12). Drift to re-draw at the start: the `discussion.py` face (D-6).
 
@@ -436,7 +436,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 - [x] 0.1 · [x] 0.2 · stage 1 (#870): [x] 1.1 · [x] 1.2 ∥ [x] 1.3 · [x] 1.4 · stage 2: [x] 2.1 ·
   [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
-  [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
+  [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [x] 4.5 · [x] 4.6 ·
   stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
 
 The stages run in the order their waits clear (DEC-8), not in their numbers.
