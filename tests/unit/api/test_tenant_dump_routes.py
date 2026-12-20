@@ -210,7 +210,7 @@ def spy_on_spool(monkeypatch: pytest.MonkeyPatch) -> tuple[list[SpySpool], list[
         made.append(SpySpool(threads))
         return made[-1]
 
-    monkeypatch.setattr(tenant_dump_routes, "spool", spool)
+    monkeypatch.setattr(tenant_dump_routes, "spool", spool)  # X2
     return made, threads
 
 

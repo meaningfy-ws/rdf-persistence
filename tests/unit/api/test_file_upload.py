@@ -267,7 +267,7 @@ async def test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob(
             entered.set()
             await never.wait()  # the write session awaits the store
 
-        monkeypatch.setattr(FileWrite, "replace" if replacing else "add", waits)
+        monkeypatch.setattr(FileWrite, "replace" if replacing else "add", waits)  # X3
         call = asyncio.create_task(
             kit.upload(
                 scene.tenant_iri,
