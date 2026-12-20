@@ -455,6 +455,18 @@ enums:
           Class annotation, a positive integer, on a class that is or derives from `StoredFile`: the
           most bytes a file of the class may have. The service reads it at start-up.
         meaning: rp:AnnotationMaxFileBytes
+      rp_media_type_from_extension:
+        title: Media type from extension
+        description: >-
+          Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an upload
+          takes its media type from the file name's extension. The service reads it at start-up.
+        meaning: rp:AnnotationMediaTypeFromExtension
+      rp_load_as_graph:
+        title: Load as graph
+        description: >-
+          Class annotation, `true` or `false`, on a class that is or derives from `StoredFile`: an
+          upload is also loaded as an RDF graph. The service reads it at start-up.
+        meaning: rp:AnnotationLoadAsGraph
       media_type:
         title: Media type
         description: >-

@@ -150,8 +150,11 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.access.services.policy_file import load_role_definitions
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
+    from rdf_persistence.api.entrypoints.file_commit import AfterCommit
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
         Authorised,
+        FileChange,
+        FileCommit,
         LabelUpdate,
         MemberPage,
         Problem,
@@ -172,6 +175,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.api.entrypoints.negotiation import expected_version, matched_version
     from rdf_persistence.api.entrypoints.router import limited_body
     from rdf_persistence.api.entrypoints.service import install_service
+    from rdf_persistence.api.services.file_hooks import FileValidator
     from rdf_persistence.api.services.file_removal import remove_with_files
     from rdf_persistence.collaboration.services.aggregate_validators import (
         AggregateReader,
@@ -282,6 +286,8 @@ _LAZY_MODULES = {
     **dict.fromkeys(
         (
             "Authorised",
+            "FileChange",
+            "FileCommit",
             "LabelUpdate",
             "MemberPage",
             "Problem",
@@ -338,6 +344,8 @@ _LAZY_MODULES = {
     "Store": f"{_PERSISTENCE}.store",
     "sweep": f"{_TENANCY}.sweep",
     "sweep_tenant": f"{_TENANCY}.tenant_sweep",
+    "AfterCommit": f"{_API_ENTRYPOINTS}.file_commit",
+    "FileValidator": f"{_API_SERVICES}.file_hooks",
     "remove_with_files": f"{_API_SERVICES}.file_removal",
     "Tenancy": f"{_TENANCY}.tenancy",
     "GrantValidator": f"{_TENANCY}.tenancy",
@@ -384,6 +392,7 @@ __all__ = [
     "AggregateKey",
     "AggregateReader",
     "AggregateRoot",
+    "AfterCommit",
     "AggregateValidator",
     "Anchor",
     "Assignment",
@@ -410,7 +419,10 @@ __all__ = [
     "EventSettings",
     "EventEnvelope",
     "EventBus",
+    "FileChange",
+    "FileCommit",
     "FileStore",
+    "FileValidator",
     "Forbidden",
     "FusekiStore",
     "Generation",

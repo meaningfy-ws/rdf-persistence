@@ -8,14 +8,26 @@ from typing import Any, cast
 
 import pytest
 
+from rdf_persistence.api.services.file_hooks import FileHooks
 from rdf_persistence.api.services.file_upload import FileUpload
 from rdf_persistence.api.services.multipart_upload import parse_multipart
 from rdf_persistence.core.domain.exceptions import InvalidBody
+from rdf_persistence.files.services.file_classes import FileClasses
+from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
+from rdf_persistence.schema.services.schema import load_schema
+from tests.toy import TOY_SCHEMA
 
 pytestmark = pytest.mark.spec("rp-service-api", "The router serves a file's content")
 
 BOUNDARY = "xBOUNDARYx"
 CONTENT_TYPE = f"multipart/form-data; boundary={BOUNDARY}"
+SETTINGS = ServiceSettings(
+    base="https://example.org/",
+    prefix="acme",
+    tenant_segment="libraries",
+    creator_role="owner",
+    roles_claim="roles",
+)
 LIMITS = {"max_file_bytes": 10_000, "max_document_bytes": 1000}
 
 
@@ -62,19 +74,22 @@ def test_the_digest_is_computed_off_the_event_loop(monkeypatch: pytest.MonkeyPat
         return original(*args, **kwargs)
 
     monkeypatch.setattr(hashlib, "sha256", spy)  # X2: a pass-through spy on where the digest runs
+    view = load_schema(TOY_SCHEMA)
     upload = FileUpload(
         cast(Any, None),
         cast(Any, None),
         cast(Any, None),
         cast(Any, None),
         logging.getLogger("t"),
+        FileClasses(view, SETTINGS),
+        FileHooks(view),
         **LIMITS,
     )
 
     async def run() -> None:
         with pytest.raises(InvalidBody):
             await upload.upload(
-                "t", cast(Any, None), cast(Any, None), "p", CONTENT_TYPE, body, guard=None
+                "t", cast(Any, None), view.get_class("Scan"), "p", CONTENT_TYPE, body, guard=None
             )
 
     asyncio.run(run())

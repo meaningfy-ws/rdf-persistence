@@ -264,6 +264,7 @@ LAYOUT: tuple[Move, ...] = (
             "toolkit_writes",  # enforcement-in-the-core 2.4
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
+            "file_reads",  # file-routes-per-class D-9
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding",)),
@@ -292,6 +293,7 @@ LAYOUT: tuple[Move, ...] = (
             "paging",  # split-the-api-kit DD-20
             "file_upload",  # split-the-api-kit D-9
             "file_write",  # file-routes-per-class D-13
+            "file_hooks",  # file-routes-per-class D-6
             "multipart_upload",  # split-the-api-kit D-9 (its fallback: file_upload was over 300)
         ),
     ),
@@ -322,6 +324,7 @@ LAYOUT: tuple[Move, ...] = (
             "kit_access",  # split-the-api-kit D-2
             "kit_tenants",  # split-the-api-kit D-2
             "kit_files",  # split-the-api-kit D-2
+            "file_commit",  # file-routes-per-class D-8
             "kit_lookup",  # split-the-api-kit D-2
             "kit_collaboration",  # split-the-api-kit D-2
             "kit_writes",  # split-the-api-kit DD-23

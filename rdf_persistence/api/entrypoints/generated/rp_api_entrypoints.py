@@ -142,6 +142,16 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class FileChange(str, _Enum):
+    "The change of a stored file that an ``after_commit`` callback is told of."
+    UPLOAD = "upload"
+    "A new file aggregate was created from a multipart body."
+    REPLACE = "replace"
+    "The bytes and the document of a file aggregate were replaced."
+    DOCUMENT = "document"
+    "The document of a file aggregate was changed, its bytes kept."
+
+
 class BodyMediaType(str, _Enum):
     "The media types a write body of a batch operation is sent in."
     APPLICATIONSOLIDUSJSON = "application/json"
@@ -229,6 +239,15 @@ class LabelUpdate(TenantLabelled):
             err_msg = "Invalid label format: " + str(v)
             raise ValueError(err_msg)
         return v
+
+
+class FileCommit(ConfiguredBaseModel):
+    "What a file commit tells an ``after_commit`` callback: the tenant, the IRI and the version the aggregate was committed at, the principal that stored it, and which change it was."
+    tenant: str = _Field(default=..., title="Tenant", description="The id of the tenant the file was stored in.")
+    aggregate: str = _Field(default=..., title="Aggregate", description="The IRI of the file aggregate.")
+    version: str = _Field(default=..., title="Version", description="The version token the aggregate was committed at, as the answer\u0027s ``ETag`` holds it.")
+    principal: str = _Field(default=..., title="Principal", description="The id of the principal that stored the file.")
+    change: FileChange = _Field(default=..., title="Change", description="Which change was committed.")
 
 
 class Authorised(ConfiguredBaseModel):
@@ -625,6 +644,7 @@ class Deleted(ConfiguredBaseModel):
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 TenantCreate.model_rebuild()
 LabelUpdate.model_rebuild()
+FileCommit.model_rebuild()
 Authorised.model_rebuild()
 Problem.model_rebuild()
 InUseProblem.model_rebuild()

@@ -23,10 +23,11 @@ LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/api/entrypoints/kit.py": 658,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2; +24 change_document, file-routes-per-class D-13
+    "rdf_persistence/api/entrypoints/kit_wiring.py": 306,  # +5 file-routes-per-class 2.6 after the merge of develop's sessions= block: the files= keyword of the two validator registries, formatted over three lines each; +1 split-the-themes 3.1: the Iris import goes one line per part
     "rdf_persistence/api/entrypoints/problems.py": 410,
     "rdf_persistence/api/services/aggregates.py": 563,  # +33 the references of a body checked inside the write's transaction, #932; +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
     "rdf_persistence/api/services/documents.py": 315,  # +5 references_in and its generated import, #932
-    "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
+    "rdf_persistence/collaboration/services/aggregate_validators.py": 727,  # was 694; +33 file-routes-per-class 2.6: file_content on the reader, its documentation and the files keyword of the three registries (D-9; the reading itself is in file_reads.py)
     "rdf_persistence/collaboration/services/assignments.py": 378,  # +25 change_self, collaboration-for-clients D-1; +28 assignable_principals, collaboration-for-clients D-2
     "rdf_persistence/collaboration/services/collaboration.py": 367,  # was 337; +16 model-extension stage 1: anchor= and transaction= on comment (D-2, D-14); +14 take and drop, collaboration-for-clients D-1
     "rdf_persistence/collaboration/services/discussion.py": 462,  # +1 the audience refusal's docstring, #977; +17 comment decides with the caller's relations (react-layer DD-12 B, 95438fbd8); was 320; mint_iri to toolkit_writes, enforcement-in-the-core 2.4; +140 model-extension stage 1: anchor checks (D-2), joined transaction (D-14); a split is an open issue (D-17)
@@ -35,7 +36,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/write_guards.py": 533,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read; +64 the members the commit also writes, checked at the commit, #1034
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
-    "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
+    "rdf_persistence/persistence/services/session.py": 685,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 798,  # +1 split-the-themes 3.3: the schema imports go one line per part
     "rdf_persistence_generation/components.py": 350,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)
