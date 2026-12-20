@@ -38,7 +38,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/persistence/services/session.py": 685,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)
-    "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/components.py": 350,  # +13 typed-ts-client stage 1 (DD-9: Any, required bookkeeping, abstract components); +21 react-layer DD-13 (a toolkit-written root shows its tracking); +6 #933 (the write form leaves out the toolkit-filled slots)
 }
 EXEMPT: Final[Mapping[str, str]] = {

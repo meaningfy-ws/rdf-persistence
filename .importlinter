@@ -829,3 +829,15 @@ layers =
     presence
     files | types
 exhaustive = true
+
+[importlinter:contract:generator-asciidoc-order]
+name = the parts of extensions/asciidoc keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.extensions.asciidoc
+layers =
+    render
+    generator
+    roles
+    text
+exhaustive = true
