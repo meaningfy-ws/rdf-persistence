@@ -19,7 +19,7 @@ planning-time length warnings of the spec text).
 none
 
 ## Next
-The close of the EPIC (no build stage is left): the acceptance report, then on the owner's
+Accept the EPIC: no build stage is left. Write the acceptance report, then on the owner's
 `accept mcp-surface` the docs stage, the archive and the close-out. Read first: tasks.md § 4
 (4.1 the notice to the first consumer's owner, nothing sent without consent; 4.2 the manual feature
 against a deployment with the identity provider), design.md DD-5, DD-7 and DD-9 floor lists (the
