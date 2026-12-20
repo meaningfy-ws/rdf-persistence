@@ -10,14 +10,11 @@ delete groups, and errors an assistant can read. Created by archiving change `mc
 
 ### Requirement: The MCP surface is a protected resource that acts through an agent
 
-A service MAY serve its schema over MCP beside its HTTP API. The MCP endpoint SHALL accept a call
-only with a bearer token the service verifies for the endpoint's own resource as audience; a call
-without one, or with one refused, SHALL be answered 401 before any MCP message is read, naming the
-address of the endpoint's protected-resource metadata. The service SHALL serve that metadata,
-naming the resource and its authorization servers, without a token. Every call SHALL act for the
-token's user through an agent: the agent the token names, else the agent the service configures
-for MCP. The service SHALL refuse to start the MCP surface when its policy holds no ceiling for
-the configured agent, or when it is given the HTTP API's own verifier.
+A service MAY serve its schema over MCP beside its HTTP API. The endpoint SHALL accept a call only
+with a bearer token verified for its own resource as audience; any other call SHALL be answered 401
+before any MCP message is read, naming the address of its protected-resource metadata. The service
+SHALL serve that metadata, naming the resource and its authorization servers, without a token, and SHALL refuse to start the surface when given the
+HTTP API's own verifier.
 
 #### Scenario: no token
 - **WHEN** a client calls the MCP endpoint without a token
@@ -27,6 +24,12 @@ the configured agent, or when it is given the HTTP API's own verifier.
 - **GIVEN** a valid token whose audience is the HTTP API, not the MCP endpoint
 - **WHEN** a client calls the MCP endpoint with it
 - **THEN** the answer is 401
+
+### Requirement: Every MCP call acts through an agent
+
+Every call SHALL act for the token's user through an agent: the agent the token names, else the
+agent the service configures for MCP. The service SHALL refuse to start the MCP surface when its
+policy holds no ceiling for the configured agent.
 
 #### Scenario: the configured agent
 - **GIVEN** a reviewer's token that names no agent, and the MCP agent's ceiling `[read]`
@@ -44,9 +47,7 @@ Every MCP tool SHALL take the same early check as the matching REST route and SH
 write only through a session checked for the caller, so that a call answers what REST answers for
 the same user, agent and data. An action SHALL be allowed only when both the user's rights and
 the agent's ceiling allow it; a move by an agent SHALL need `modify` in the agent's ceiling, and
-`annotate` as well when it carries a comment, on every surface. A tool SHALL NOT create, replace or
-delete an aggregate of a class the service writes itself, as REST serves no such route; it MAY
-move one, as REST does.
+`annotate` as well when it carries a comment, on every surface.
 
 #### Scenario: hidden from the user
 - **GIVEN** a Prohibition of `read` on book b1 for the reviewer
@@ -64,14 +65,19 @@ move one, as REST does.
 - **WHEN** the assistant moves b1 to approved
 - **THEN** the call is refused as forbidden and b1 keeps its state
 
+#### Scenario: a tenant the user cannot see
+- **WHEN** the assistant lists the books of a tenant where its user has no grant
+- **THEN** the call is refused as not found
+
+### Requirement: Classes the service writes itself are not written through the tools
+
+A tool SHALL NOT create, replace or delete an aggregate of a class the service writes itself, as
+REST serves no such route; it MAY move one, as REST does.
+
 #### Scenario: a stored file cannot be deleted through the tools
 - **GIVEN** deletes switched on, and a user and agent allowed to delete in the tenant
 - **WHEN** the assistant deletes a stored file the service writes itself
 - **THEN** the call is refused as a bad query and the file stays
-
-#### Scenario: a tenant the user cannot see
-- **WHEN** the assistant lists the books of a tenant where its user has no grant
-- **THEN** the call is refused as not found
 
 ### Requirement: The tools are built from the model at start-up
 
