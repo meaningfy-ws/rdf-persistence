@@ -19,6 +19,8 @@ from tests.scene import commenting_rules
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
 THREAD = "The router serves an aggregate's thread"
+PAGE = "A thread page carries what a screen needs to render it and its composer"
+PAGE_OVER_HTTP = "The thread page names its authors and roles over HTTP"
 SPEC_SCENARIOS = {
     "A reviewer comments on a book": pytest.mark.spec(
         "rp-service-api", THREAD, "a reviewer comments on a book"
@@ -29,15 +31,18 @@ SPEC_SCENARIOS = {
     "An audience hides a comment from the thread": pytest.mark.spec(
         "rp-service-api", THREAD, "an audience hides a comment from the thread"
     ),
-    **{  # D-3, with the error matrix rows E14 and E15
-        name: pytest.mark.spec("rp-discussion")
-        for name in (
-            "A page names its authors, the roles a comment may address and the caller's roles",
-            "A page names only the authors of its own comments",
-            "A caller with no role has no caller roles",
-            "A page is served without names when the identity cannot give them",
-        )
-    },
+    # D-3, with the error matrix rows E14 and E15
+    "A page names its authors, the roles a comment may address and the caller's roles": [
+        pytest.mark.spec("rp-discussion", PAGE, "names and roles beside the comments"),
+        pytest.mark.spec("rp-service-api", PAGE_OVER_HTTP, "the page over HTTP"),
+    ],
+    "A page names only the authors of its own comments": pytest.mark.spec(
+        "rp-discussion", PAGE, "one call per page"
+    ),
+    "A caller with no role has no caller roles": pytest.mark.spec("rp-discussion"),
+    "A page is served without names when the identity cannot give them": pytest.mark.spec(
+        "rp-discussion", PAGE, "the identity provider is down"
+    ),
 }
 
 scenarios("thread_routes.feature")

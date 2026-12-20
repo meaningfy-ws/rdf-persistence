@@ -121,7 +121,7 @@ Wave A: 1.1. Wave B: 1.2, 1.3 (separate files). Wave C: 1.4. Wave D: 1.5.
 
 Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.1 The page's fields and the addressable roles ([D-3](design.md#d-3-the-thread-page-names-its-authors-and-the-composers-roles-dec-3)).
+- [x] 2.1 The page's fields and the addressable roles ([D-3](design.md#d-3-the-thread-page-names-its-authors-and-the-composers-roles-dec-3)).
   Layer: model, access services. Own worktree, `make generate`. Files: `rp_api_entrypoints.yaml`
   (`ThreadPage.authors` multivalued `PersonName`, `audience_roles`, `caller_roles`);
   `access/services/access.py` (`AccessRules.roles_at(*levels) -> list[str]`, sorted, reading the
@@ -129,14 +129,14 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   (unit) `tests/unit/access/test_roles_at.py`: each level alone, tenant and aggregate together, a
   role defined at two levels listed once, a relation role counted, system roles only when asked.
   Accept: the OpenAPI golden changes by the three properties only.
-- [ ] 2.2 The enriched thread page ([D-3](design.md#d-3-the-thread-page-names-its-authors-and-the-composers-roles-dec-3), DEC-3).
+- [x] 2.2 The enriched thread page ([D-3](design.md#d-3-the-thread-page-names-its-authors-and-the-composers-roles-dec-3), DEC-3).
   Layer: entrypoints. Files: `thread_routes.py` (`ThreadApi.thread` sets the three fields, through
   the kit's identity, iris and policy). Tests first: feature `tests/feature/thread_routes.feature`
   with `test_thread_feature.py` (extend: the worked example
   [a thread page](design.md#worked-example-a-thread-page); E14, E15; one port call per page
   whatever the number of comments; authors of the page only; a caller with no role has
   `caller_roles: []`). Accept: existing thread tests unchanged.
-- [ ] 2.3 Threads by IRI ([D-5](design.md#d-5-a-thread-by-iri-resolves-the-target-then-runs-the-member-code),
+- [x] 2.3 Threads by IRI ([D-5](design.md#d-5-a-thread-by-iri-resolves-the-target-then-runs-the-member-code),
   [D-6](design.md#d-6-declined-with-their-families), [D-7](design.md#d-7-reserved-paths-target-in-the-query-refines-dec-2-and-dec-4-q-1), DEC-4).
   Layer: entrypoints. Files: `auth.py` (`Gate.target`); `router.py` (`served_class_of`, moved from
   `mcp_calls.py`, which imports it from there); `thread_routes.py` (`ThreadApi.thread` takes the

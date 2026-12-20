@@ -48,6 +48,34 @@ only:
 |`404` |The caller sees nothing of the aggregate, nothing is stored at the IRI, or the IRI holds an aggregate of another class.
 |===
 
+[#thread-names]
+=== Read the names and the roles
+
+A screen that shows a thread and lets its reader comment needs more than the comments: who wrote
+them, and which roles a new comment may address. The page carries both, beside `comments`:
+
+[source,json]
+----
+{"comments": [ ... ], "total": 3, "limit": 50, "offset": 0,
+ "authors": [{"principal": "https://…/principals/p1", "display_name": "Ada"}],
+ "audience_roles": ["librarian", "owner", "reviewer"],
+ "caller_roles": ["reviewer"]}
+----
+
+* `authors` holds one `PersonName` for each distinct `creator` of the comments _on this page_ that
+  your identity adapter names, sorted by principal. A creator it does not know is left out. The
+  page asks the adapter once, however many comments it holds, and no email is ever part of it.
+* `authors` is empty, and the page is still answered, when the service has no identity adapter or
+  the provider is unavailable. A screen must treat a missing name as normal.
+* `audience_roles` lists, sorted, the roles a comment may name in `comment_audience`: those the
+  schema's policy defines at tenant or aggregate level.
+* `caller_roles` lists, sorted, the roles the caller holds on this aggregate; it is empty for a
+  caller who holds none, for instance one granted `read` directly.
+
+The names come from the identity port's `display_names`, as for the list of assignable principals
+(xref:howto/serve-collaboration-routes.adoc#names-from-your-own-identity-adapter[Names from your own identity adapter]).
+The three fields are on every thread route, the one under a member's path and the one by IRI below.
+
 === Post a comment
 
 `POST {member}/comments` needs `annotate` on the aggregate. The check comes before the body is
@@ -104,6 +132,41 @@ the comment in the answer, as sent, though its own `GET` will not list it.
 |===
 
 A refused comment stores nothing.
+
+[#thread-by-iri]
+=== Comment by the target's IRI
+
+A screen that holds the IRI of an aggregate, and not the path of its class, can read and post its
+thread at one fixed path: `GET` and `POST /{tenant_segment}/{t}/rp-comments?target=<iri>`. The
+path begins with the reserved prefix `rp-`, and the target is in the query so that `annotate` is
+checked before the body is read.
+
+[source,http]
+----
+POST /libraries/L/rp-comments?target=https%3A%2F%2F…%2Fbooks%2FB
+Content-Type: application/json
+
+{"body_value": "Check the dates"}
+----
+
+The route checks `read` (`GET`) or `annotate` (`POST`) on the target, finds the target's class from
+what is stored, and then answers exactly as the routes under the member's path do: the same page
+with the same fields, the same paging (`limit` and `offset`, besides `target`), the same body and
+the same refusals. A `POST` answers `201` with a `Location` of the target's own `comments` path, so
+a client may follow it. Both routes are mounted when the member routes are, and declining the
+`comments` family declines them together.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`400` |`target` is missing or given twice, or the query holds a key other than `target`, `limit` and `offset`.
+|`403` |`GET`: the caller may see the target but not read it. `POST`: the caller may not annotate it; the body is not read.
+|`404` |The IRI is not that of an aggregate of the tenant, nothing is stored at it, its class is not served, or the caller sees nothing of it. One body answers all four, naming neither the class nor the cause.
+|`415`, `422` |As for the member's `POST`.
+|===
+
+A consumer route of your own on `…/{t}/rp-comments` stops the start-up with a `ValueError` that
+tells you to decline the family: `declined_routes={"comments"}` (xref:howto/serve-collaboration-routes.adoc#decline[Decline a family]).
 
 == Assignees
 

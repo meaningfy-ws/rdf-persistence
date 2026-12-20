@@ -316,3 +316,14 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   blocker (DEC-18), and stage 2 must run `make test-containers` green to merge, so the two `rules`
   fixtures stop appending a `reviewer` the toy roles file already defines (one fixer, a test-only
   change, first task of the stage). Undo: revert that commit; the lane reads red as in DD-13.
+  The fixtures were already clean on develop (`e5d5851fe`), so no edit was needed; DD-13's red
+  lane was verified green on 2026-12-20 (`test_collaboration.py` 33 and `test_referenced_removal.py`
+  8 passed).
+- **DD-15 Task 2.3's deviations (2026-12-20).** (1) `Gate.target` also answers 404 for the tenant
+  root and an access-record IRI (`aggregate_id_of(target)` is `None`), not only for an IRI that
+  `Iris.is_aggregate` refuses; neither is a thread target. (2) `api/services/paging.py` re-exports
+  `ListRequest`, because a route module may not import `persistence.services`, even under
+  `TYPE_CHECKING` (`split-the-api-kit` D-4). (3) `route_assembly.py` gained `thread_apis` and
+  `add_member_thread_routes` to keep `build_router` under the Xenon rank; `add_thread_routes` takes
+  a `ThreadApi`, built once per class before the aggregate loop; `_FAMILY_SEGMENTS` is in
+  `route_checks.py`, not `route_assembly.py`.

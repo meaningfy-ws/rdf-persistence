@@ -1,7 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
 :page-quadrant: reference
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 _How does a front end or another system call the service?_
 
@@ -62,6 +62,8 @@ an `rp_path` has these routes.
 | |`GET` |one page of its recorded moves, oldest first (xref:howto/workflow.adoc#read-the-history[Read the history]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/comments` |`GET` |one page of the comments on it the caller may see, oldest first, as a `ThreadPage`, JSON only; on every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments` (xref:howto/serve-collaboration-routes.adoc#comments[Serve the collaboration routes]) |`read` on it
 | |`POST` |comment on it; 201 with the `Comment`; the aggregate is not written |`annotate` on it
+|`{prefix}/{tenant_segment}/{t}/rp-comments?target=<iri>` |`GET` |the same `ThreadPage` for the aggregate at the `target` IRI, whatever its class: it adds `authors`, `audience_roles` and `caller_roles` as the member route does. 400 for a missing or repeated `target`; 404, with one body, for an IRI that is no aggregate of the tenant, is not stored, has no served class or is unseen. Mounted with the member `comments` routes, so `declined_routes` naming `comments` declines it (xref:howto/serve-collaboration-routes.adoc#thread-by-iri[Comment by the target's IRI]) |`read` on the target
+| |`POST` |comment on the target; 201 with the `Comment` and a `Location` of the target's own `comments` path; the check comes before the body is read |`annotate` on the target
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees` |`PUT` |replace its assignees with the body's principals, with `If-Match`; on every class under an assignable workflow, unless `declined_routes` names `assignees` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides who may change the set
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/assignees/self` |`POST` |add the caller to its assignees, with no body and no `If-Match` (one sent is ignored); answers as the `PUT`: 200, the aggregate negotiated on `Accept`, its `ETag`. Idempotent: a caller already assigned writes nothing and gets the held `ETag`. A lost race is retried once, then 409; 403, 404 and 406 as the `PUT`. Mounted with the `PUT` (xref:howto/serve-collaboration-routes.adoc#assignees[Serve the collaboration routes]) |`read` on it; the assignment decides: `modify` on it or a role on a transition leaving its state
 | |`DELETE` |remove the caller from its assignees, as the `POST`; a caller not assigned writes nothing |`read` on it; the assignment decides

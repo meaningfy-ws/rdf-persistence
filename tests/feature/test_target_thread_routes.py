@@ -33,13 +33,18 @@ SPEC_SCENARIOS = {
     "A post is refused before its body is read": pytest.mark.spec(
         "rp-service-api", BY_IRI, "no annotate, no body read"
     ),
-    "Four causes of not found answer alike": pytest.mark.spec(
-        "rp-discussion", READ_AND_POSTED, "an unknown IRI and a hidden one answer alike"
-    ),
+    "Four causes of not found answer alike": [
+        pytest.mark.spec(
+            "rp-discussion", READ_AND_POSTED, "an unknown IRI and a hidden one answer alike"
+        ),
+        pytest.mark.spec("rp-service-api", BY_IRI, "a target outside the tenant"),
+    ],
     "A target that is missing or repeated is a bad query": pytest.mark.spec(
         "rp-service-api", BY_IRI
     ),
-    "A caller who may not read the target is refused": pytest.mark.spec("rp-service-api", BY_IRI),
+    "A caller who may not read the target is refused as on its own path": pytest.mark.spec(
+        "rp-service-api", BY_IRI
+    ),
     "The body errors are those of the member route": pytest.mark.spec("rp-service-api", BY_IRI),
     "Declining the comments family declines both routes": pytest.mark.spec(
         "rp-service-api", BY_IRI
