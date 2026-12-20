@@ -926,6 +926,14 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   `architecture/index.adoc`) fixed. Notes under the floor: the `kit_wiring.py` ceiling 306 to 308
   for two import lines (a D-10 pin edit, accepted); the face test covers classes only (no
   `__all__` here).
+- **DD-12 Task 4.5's review** (one L2+L3 pass; `review L2+L3: critical=0 warning=2 note=2`) and the
+  checker (`verdict=pass`). One fix pass of the gate (`RuleKind` added to `HAND_WRITTEN`, found by
+  the whole-lane run). Under the floor: W1 `RuleRegistry` builds chains and `_rules` that
+  `WriteTransformers` does not use (move them into `RootRuleRegistry`, or accept); W2 no test pins
+  the "not callable" message per kind; N1 `_files` set in both `RootRuleRegistry` and
+  `WriteTransformers`; N2 the face spec marker and two docstrings saying "write or removal" for
+  both kinds. GitNexus `detect_changes` and `impact` were not run (no call site changed).
+  Undo: revert the two commits of the PR.
 
 ## Open Questions
 

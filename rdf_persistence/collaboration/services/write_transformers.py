@@ -12,8 +12,12 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence.collaboration.services.aggregate_reader import Reader, ignore
 from rdf_persistence.collaboration.services.file_reads import FileReads
-from rdf_persistence.collaboration.services.rule_keys import chain, checked_roots, gather, iri
-from rdf_persistence.collaboration.services.rule_keys import model_class as keyed_model_class
+from rdf_persistence.collaboration.services.rule_registry import (
+    RuleKind,
+    RuleRegistry,
+    chain,
+    gather,
+)
 from rdf_persistence.collaboration.services.rule_types import (
     AggregateReader,
     Decode,
@@ -32,7 +36,7 @@ from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
 
 
-class WriteTransformers:
+class WriteTransformers(RuleRegistry[WriteTransformer]):
     """The write transformers of a service, keyed by class, checked against the schema and the classes
     written through the generic routes (generic-write-contract PD-4, DEC-9).
 
@@ -53,21 +57,10 @@ class WriteTransformers:
         tenant_root: str,
         files: FileReads | None = None,
     ) -> None:
-        roots = checked_roots(view, mapping, folder, "write transformer")
+        super().__init__(view, mapping, folder, kind=RuleKind.WRITE_TRANSFORMER)
         check_served(view, mapping, tuple(written), tenant_root)
         self._files = files
-        self._view = view
-        self._mapping = mapping
         self._decode = decode
-        self._names = {iri(view, name): name for name in roots}
-        self._class_names = {iri(view, name): name for name in view.all_classes()}
-
-    def applies_to(self, cls_name: str) -> bool:
-        """Whether a key is the class, one of its ancestors or one of its descendants."""
-        view = self._view
-        kin = {*view.class_ancestors(cls_name, mixins=False)}
-        kin.update(view.class_descendants(cls_name, mixins=False))
-        return any(key in kin for key in self._mapping)
 
     def select(self, cls_name: str) -> tuple[WriteTransformer, ...]:
         """The transformers for ``cls_name``, most general class first; empty when none applies."""
@@ -82,10 +75,6 @@ class WriteTransformers:
         return Reader(
             session, context, self._class_names, self._decode, self.model_class, root, self._files
         )
-
-    def model_class(self, type_iris: Iterable[str]) -> str | None:
-        """The class name to decode a root typed ``type_iris`` as; None when they name none."""
-        return keyed_model_class(type_iris, self._names, self._view)
 
     def decode_stored(self, iri: str, stored: Stored) -> BaseModel:
         """The stored root as its class, tracking included.

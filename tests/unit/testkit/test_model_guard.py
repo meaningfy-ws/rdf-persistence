@@ -111,6 +111,8 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/session_scope.py:SessionInvariants",
     # holds callables and ports, the options every session of a tenancy shares (split-the-themes D-9)
     "rdf_persistence/tenancy/services/tenant_sessions.py:TenantSessionOptions",
+    # names the three kinds of rule a registry holds, the words its messages print (split-the-themes D-7)
+    "rdf_persistence/collaboration/services/rule_registry.py:RuleKind",
     # holds the parts a Tenancy's constructor wires, which Tenancy assigns to its attributes
     # (split-the-themes D-9, DD-4)
     "rdf_persistence/tenancy/services/tenancy_wiring.py:TenancyParts",
