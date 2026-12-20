@@ -30,9 +30,10 @@ none
 
 ## Next
 
-Stage 3 "bounded and hardened" (tasks 3.1 to 3.8; #947, #948, Q-3). Read first: `tasks.md` § 3 and
-"Todos from stage 2" and "Todos from stage 1", `design.md` D-10, D-11, D-12, the specs
-`rp-file-store` (streaming, memory, cancelled upload) and `rp-service-api` (in-process write).
+Stage 3 "bounded and hardened", task 3.1 (the streaming port), then 3.2 to 3.8 (#947, #948, Q-3).
+Read first: `tasks.md` § 3 and "Todos from stage 2" and "Todos from stage 1", the stage's decisions
+in `design.md`, the specs `rp-file-store` (streaming, memory, cancelled upload) and
+`rp-service-api` (in-process write).
 
 Todos carried into stage 3, none a blocker (all in `tasks.md`):
 
@@ -42,7 +43,7 @@ Todos carried into stage 3, none a blocker (all in `tasks.md`):
   mutable `FileCommit`.
 - Untested `file_content` branches; two wrong `spec` markers in `test_after_commit.py`.
 - From stage 1: the limit of a bytes replace; the cancelled-upload delete must cover
-  `FileWrite.replace` (D-11).
+  `FileWrite.replace`.
 - The edited generator or library modules are manifest inputs: a builder of such a task runs
   `make generate` in the worktree it works in alone. Run the lead's gates with
   `QUIET_GATE_TIMEOUT=6600` on a loaded machine.
