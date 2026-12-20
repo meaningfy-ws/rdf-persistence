@@ -175,10 +175,10 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
 
 ## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: met on `43228c953`: B4 #849; B10 #854; B5 #886. Open: the refactors #914, #920, #921, #922, #923, #924, all merged before stage 3 starts (owner decision, 2026-12-09; design.md Context). In delivery on 2026-12-09 (D-14): `fix/reference-classes` edits `commit_state.py`, a qualifier site of task 3.3. Drift to re-draw at the start: the `access.py` face (D-4).
 
-- [ ] 3.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/iris/test_core_faces.py` (new): `Iris`, `AccessRules`,
+- [x] 3.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/iris/test_core_faces.py` (new): `Iris`, `AccessRules`,
   and the public functions of `schema_structure`, `schema`, `vocabulary`, `sparql`. Accept: green
   on `develop`.
-- [ ] 3.2 `iris.py` ([D-4](design.md#d-4), the iris rows), after 3.1. Files: the five modules (new); `iris.py`;
+- [x] 3.2 `iris.py` ([D-4](design.md#d-4), the iris rows), after 3.1. Files: the five modules (new); `iris.py`;
   importers of `IdSource`, `draw_id`, `check_iri_policy`, `effective_policy`, `policy_differences`,
   `iri_template_variables` (D-10); the patch target `test_iris_application_adversarial.py:250-353`;
   `public-surface.json` (`IdSource`); `iris._reserved` (`test_iris_policy.py:250`); `setup.cfg:21`;
@@ -191,7 +191,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-3.2c | `make check-docs` (`reference.py --check`) | `Iris`' public members unchanged in `python-api.adoc` |
 
   Accept: the general accept line.
-- [ ] 3.3 `schema_structure.py`, `schema.py`, `vocabulary.py` ([D-4](design.md#d-4), their rows;
+- [x] 3.3 `schema_structure.py`, `schema.py`, `vocabulary.py` ([D-4](design.md#d-4), their rows;
   [D-13](design.md#d-13)), after 3.1,
   in its own worktree with `make generate`. Files: the six modules (new); the three faces; the
   importers in the library, the generator and the tests (D-10; the readers' list, re-made with
@@ -210,7 +210,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-3.3c | `tests/unit/schema/`, `tests/generator/` | green, expected values unchanged |
 
   Accept: the general accept line.
-- [ ] 3.4 `sparql.py`, `access.py` ([D-4](design.md#d-4), their rows), after 3.1, parallel to 3.2 and 3.3, in its
+- [x] 3.4 `sparql.py`, `access.py` ([D-4](design.md#d-4), their rows), after 3.1, parallel to 3.2 and 3.3, in its
   own worktree with `make generate` (`sparql.py` is a manifest input after B10, D-13).
   Files: the four new modules (`sparql_patterns`, `sparql_check`, `caller_access`,
   `role_permissions`, as D-4's re-drawn `access.py` row names them) and B5's `policy_file.py`
@@ -262,7 +262,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   `tests/unit/testkit/test_public_imports.py` green (`AccessRules` on the face); g4 green with the
   face at 300 lines or under, else the task stops and goes back to the planner (D-4, DEC-10).
   Before the brief: D-4's re-drawn `access.py` row, re-gated (D-14).
-- [ ] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
+- [x] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
 
 ## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: met on `43228c953`: B4 #849; B5 #886; B6 stages 2–3 #906, #916. Open: B14 stage 2 (`aggregates.py`; delivered on its branch `feat/robustness-at-run-time-2`, no PR yet; the stage waits for its merge). In delivery on 2026-12-09 (D-14): `fix/reference-classes` (no PR yet; `write_guards.py` 461 → 533, `reference_collections.py`, `aggregates.py`, and the persistence and api files D-14 lists). Drift to re-draw at the start: the `write_guards.py` face (D-5).
 

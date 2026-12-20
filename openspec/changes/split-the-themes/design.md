@@ -896,6 +896,17 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   recommendation. Undo: re-gate the row by hand. Tasks 3.2 to 3.4 run one after another in the
   stage worktree (not in task worktrees), each builder running `make generate` there when a
   manifest input changes; the lead runs the stage's full gates once.
+- **DD-9 Stage 3's review** (one L2+L3 pass, P-0005; `review L2+L3: critical=0 warning=0
+  note=6`) and the checker (`verdict=pass`, no finding). No Critical, so no fix pass; all six
+  Notes under the floor: N1 `held_classes` and `concrete_iris` are public without a sibling
+  importer; N2 `check_template` and `canonical_spec` likewise; N3 a docs sweep beyond task 6.1
+  (stale module paths in prose); N4 stale paths in docstrings; N5 a face-test case sits in the
+  wrong file; N6 the `aggregate_at` probe path. Builders' deviations accepted: ceilings raised
+  for import lines only (`hard.py` 688, `pydantic_split.py` 798, `components.py` 350); the
+  ceilings of `schema`, `schema_structure`, `vocabulary`, `access` and `sparql` dropped (the
+  faces are under 300: `access` 265, `sparql` 194); the face test widened to the part modules;
+  `layout_table.py` rows added. Gate: one full run of `make check-all` on `54d1d27dd`, PASS;
+  `make test-containers` not run (no adapter or store call moved).
 
 ## Open Questions
 
