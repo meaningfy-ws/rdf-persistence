@@ -186,7 +186,7 @@ async def test_an_absent_filter_on_no_slot_is_a_bad_query_against_fuseki(
 @pytest.mark.spec(
     "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
 )
-@pytest.mark.parametrize("slot", ["label", "label~"])
+@pytest.mark.parametrize("slot", ["label", "label~", "q"])
 @pytest.mark.parametrize("value", INJECTIONS, ids=range(len(INJECTIONS)))
 async def test_an_injection_through_a_filter_matches_nothing_and_changes_nothing(
     toy, client, store, prefix, slot, value
@@ -194,7 +194,8 @@ async def test_an_injection_through_a_filter_matches_nothing_and_changes_nothing
     mine = await library_of(toy, client, "ada", LABELS)
     theirs = await library_of(toy, client, "bob", ["Secret"])
     datasets = sorted(name for name in await store.list_datasets() if name.startswith(prefix))
-    response = await client.get(mine, params={slot: value}, headers=toy.bearer("ada"))
+    params = {"q": value, "q_in": "label,description"} if slot == "q" else {slot: value}
+    response = await client.get(mine, params=params, headers=toy.bearer("ada"))
     assert response.status_code == 200, response.text
     assert response.json()["items"] == [], "no book matches, and no foreign data comes back"
     assert response.json()["total"] == 0, "an injected filter matches nothing"
@@ -282,3 +283,64 @@ async def test_an_injection_through_a_reference_filter_is_a_bad_query(toy, clien
     assert (await client.get(mine, headers=toy.bearer("ada"))).json()["total"] == 1, (
         "the injected reference filter changed nothing"
     )
+
+
+SEARCH = "A listing matches a text in any of several string slots"
+
+
+async def searchable_path(toy: ToyService, http) -> str:
+    """The books path of a tenant with book A (label "x", description "f1") and B ("f-y", "f2")."""
+    made = await http.post("/libraries", json=TENANT_BODY, headers=toy.bearer("ada"))
+    path = f"{made.headers['location']}/books"
+    for label, description in [("x", "f1"), ("f-y", "f2")]:
+        body = {**DUNE_BODY, "label": label, "description": description}
+        created = await http.post(path, json=body, headers=toy.bearer("ada"))
+        assert created.status_code == 201, created.text
+    return path
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "one box over a name and a file name")
+@pytest.mark.parametrize(
+    ("query", "expected", "total"),
+    [
+        ("q=F&q_in=label,description", ["f-y", "x"], 2),
+        ("q=f&q_in=label", ["f-y"], 1),
+        ("q=f&q_in=label&q_in=description", ["f-y", "x"], 2),
+        ("q=f&q_in=label,description&label~=y", ["f-y"], 1),
+        ("q=f&q_in=label,description&limit=1", ["f-y"], 2),
+        ("q=f&q_in=label,description&limit=1&offset=1", ["x"], 2),
+    ],
+)
+async def test_a_text_match_lists_sorts_and_counts_against_fuseki(
+    toy, client, query, expected, total
+) -> None:
+    path = await searchable_path(toy, client)
+    page = (await client.get(f"{path}?{query}&sort=label", headers=toy.bearer("ada"))).json()
+    assert [book["label"] for book in page["items"]] == expected, "the page holds the matches"
+    assert page["total"] == total, "and the total counts the whole match"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "a match in both slots counts once")
+async def test_a_book_matching_in_both_slots_is_listed_and_counted_once_against_fuseki(
+    toy, client
+) -> None:
+    path = await searchable_path(toy, client)
+    body = {**DUNE_BODY, "label": "f-both", "description": "f3"}
+    created = await client.post(path, json=body, headers=toy.bearer("ada"))
+    assert created.status_code == 201, created.text
+    query = f"{path}?q=f&q_in=label,description&sort=label"
+    page = (await client.get(query, headers=toy.bearer("ada"))).json()
+    assert [book["label"] for book in page["items"]] == ["f-both", "f-y", "x"], "listed once"
+    assert page["total"] == 3, "counted once"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "a q or q_in that cannot be read")
+@pytest.mark.parametrize(
+    "query",
+    ["q=f&q_in=label,nosuch", "q=f&q_in=label,published", "q=&q_in=label", "q=f", "q_in=label"],
+)
+async def test_a_text_match_that_cannot_be_read_is_a_bad_query_against_fuseki(
+    toy, client, query
+) -> None:
+    path = await searchable_path(toy, client)
+    assert_problem(await client.get(f"{path}?{query}", headers=toy.bearer("ada")), 400, "bad-query")

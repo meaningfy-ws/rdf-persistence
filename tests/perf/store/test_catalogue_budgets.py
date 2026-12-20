@@ -185,3 +185,39 @@ async def test_a_search_across_every_class_keeps_its_first_median(
     timing = await timed(search, runs=20, warmups=3, record_property=record_property)
     assert SEARCH_MEDIAN_MS is not None
     assert timing.median <= SEARCH_MEDIAN_MS, f"median {timing.median:.0f} ms of a search"
+
+
+# search-in-list-screens RISK-1: a text match over two slots costs at most twice a contains on one.
+# The bound is assumed. Measured (lead, `make test-perf`): median/p95 of `q` and of `~` not yet run.
+TEXT_MATCH_MAX_RATIO = 2.0
+
+
+@pytest.mark.spec("rp-service-api", "A listing matches a text in any of several string slots")
+async def test_a_text_match_over_two_slots_costs_at_most_twice_a_contains_on_one(
+    books: Served, record_property
+):
+    """A page of 100 of ``books``: ``q`` over label and description against ``label~``."""
+
+    def getting(query: str) -> Callable[[], Awaitable[None]]:
+        async def page() -> None:
+            answer = await books.http.get(
+                f"{books.tenant}/books?{query}&limit={PAGE}", headers=books.headers
+            )
+            assert answer.status_code == 200, answer.text
+            assert len(answer.json()["items"]) == PAGE, "the page holds 100 books"
+
+        return page
+
+    text = LOOKUP_TEXT
+    text_match = await timed(
+        getting(f"q={text}&q_in=label,description"),
+        20,
+        3,
+        lambda k, v: record_property(f"q_{k}", v),
+    )
+    contains = await timed(
+        getting(f"label~={text}"), 20, 3, lambda k, v: record_property(f"contains_{k}", v)
+    )
+    assert text_match.median <= TEXT_MATCH_MAX_RATIO * contains.median, (
+        f"q median {text_match.median:.0f} ms, label~ median {contains.median:.0f} ms"
+    )

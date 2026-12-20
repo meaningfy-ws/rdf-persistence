@@ -108,7 +108,7 @@ goes back to the planner. Expected, and not drift (additive, from
     once", "sorted and paged", "a slot that cannot be searched", "a q or q_in that cannot be read",
     "the OpenAPI document offers the filter".
 
-- [ ] 1.5 **Fuseki and cost** (builder; after 1.4). RISK-1.
+- [x] 1.5 **Fuseki and cost** (builder; after 1.4). RISK-1.
   - Test first (integration) `tests/integration/api/test_listing.py`: the 1.4 list, total and sort
     cases against Fuseki; `q` added to the injection test's parameters.
   - Test first (perf) `tests/perf/store/test_catalogue_budgets.py`: on `books`, a page of 100 with
@@ -119,7 +119,7 @@ goes back to the planner. Expected, and not drift (additive, from
     as `SEARCH_FIRST_MEDIAN_MS` is. Over the bound: back to the planner.
   - Marks: "one box over a name and a file name" (store half).
 
-- [ ] 1.6 **Docs** (builder; after 1.4). [D-9](design.md#d-9), DEC-3.
+- [x] 1.6 **Docs** (builder; after 1.4). [D-9](design.md#d-9), DEC-3.
   - Files: `docs/modules/ROOT/pages/howto/summaries-lookup-and-streams.adoc` (row in "Choose the
     call", section `[#list-screen]` "Which route serves a list screen", the `q`/`q_in` call and its
     refusals), `docs/modules/ROOT/pages/reference/http-api.adoc` (the two parameters),
