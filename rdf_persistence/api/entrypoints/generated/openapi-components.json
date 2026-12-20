@@ -2194,6 +2194,34 @@
       "additionalProperties": false,
       "description": "One page of the comments on an aggregate, oldest first.",
       "properties": {
+        "audience_roles": {
+          "description": "The sorted names of the roles a comment may address, defined at tenant or aggregate level.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "authors": {
+          "description": "The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonName"
+              },
+              {
+                "$ref": "#/components/schemas/AssignablePrincipal"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "caller_roles": {
+          "description": "The sorted names of the roles the caller holds on the aggregate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "comments": {
           "description": "The comments on the aggregate on this page, oldest first.",
           "items": {

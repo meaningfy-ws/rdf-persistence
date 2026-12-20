@@ -854,6 +854,12 @@ export interface ThreadPage {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
+  /** The principals that wrote the comments on this page and that the identity provider names, sorted by principal; empty when it names none. */
+  authors?: (PersonName | AssignablePrincipal)[];
+  /** The sorted names of the roles a comment may address, defined at tenant or aggregate level. */
+  audience_roles?: string[];
+  /** The sorted names of the roles the caller holds on the aggregate. */
+  caller_roles?: string[];
 }
 
 /** The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused. */

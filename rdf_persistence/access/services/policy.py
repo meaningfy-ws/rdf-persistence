@@ -18,6 +18,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     Action,
     PolicyDocument,
     RelationCondition,
+    RoleLevel,
     SlotRule,
 )
 from rdf_persistence.access.services.access import AccessRules
@@ -94,6 +95,10 @@ class AccessPolicy(SlotQuestions):
     def grantable(self, role: str) -> bool:
         """True when a tenant can grant a role of this name: it is defined at tenant or aggregate level."""
         return self._rules.grantable(role)
+
+    def roles_at(self, *levels: RoleLevel) -> list[str]:
+        """``AccessRules.roles_at``: the sorted role names defined at ``levels``."""
+        return self._rules.roles_at(*levels)
 
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings and slot rules over another role table; this object is unchanged."""
