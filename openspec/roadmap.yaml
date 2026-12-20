@@ -69,21 +69,21 @@ initiatives:
       - id: review-floor-sweep-two
         summary: The review floors since 2026-12-02, cut to 6 tests and 8 small refactors in one PR (#1057, #949, #692, #698).
         starts_after: []
-      - id: model-extension
-        summary: A declared extension of a toolkit class, and W3C vocabularies; stage 3 waits for split-the-themes stage 3.
-        starts_after: []
   - id: finishing
-    title: Stages left on started EPICs
+    title: Stages left on started EPICs, finished one at a time in this order (owner, 2026-12-20)
     group: finishing
     epics:
       - id: docs-generated-reference
         summary: Docs generated as a reference, and docs for agents; stage 2 is built and needs its PR.
         starts_after: []
+      - id: file-routes-per-class
+        summary: File routes a consumer can adopt class by class; stage 3 next.
+        starts_after: []
       - id: collaboration-for-clients
         summary: Collaboration a client can use without its own routes; stage 2, threads.
         starts_after: []
-      - id: file-routes-per-class
-        summary: File routes a consumer can adopt class by class; stages 2 and 3.
+      - id: model-extension
+        summary: A declared extension of a toolkit class, and W3C vocabularies; stage 2 next, stage 3 unblocked by split-the-themes stage 3.
         starts_after: []
   - id: consumer
     title: The consumer's asks
