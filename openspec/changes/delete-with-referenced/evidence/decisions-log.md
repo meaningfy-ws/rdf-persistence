@@ -15,3 +15,8 @@
   - The 413 of a swept delete is tested at the session (`test_the_removal_and_the_swept_records_over_max_roots_are_too_large`);
     a route-level test of it is left (a nit, not a gap in the rule).
   - Undo: none needed; each point is a commit of the branch.
+- **D-2 (stage 1 close, 2026-12-21): `develop` was red at collection after `ci-minimal-gate`, fixed
+  here so the merge is not blocked.** Commit `76e06626d` deleted `.github/workflows/generator.yaml`;
+  `test_generator_workflow.py` still read it and `test_ci_workflows.py` still listed it. This
+  branch deletes that test and drops `generator.yaml` from the list (the coordinator's yes). Undo:
+  revert the commit `fix: drop the tests of the generator workflow that develop removed`.

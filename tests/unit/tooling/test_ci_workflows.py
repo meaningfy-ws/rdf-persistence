@@ -447,7 +447,7 @@ def test_the_durations_job_merges_after_every_lane_and_saves(workflow, expected)
     "no saved durations",
     confidence="medium",
 )
-@pytest.mark.parametrize("file", ["nightly.yaml", "ci.yaml", "generator.yaml"])
+@pytest.mark.parametrize("file", ["nightly.yaml", "ci.yaml"])
 def test_every_sharded_job_restores_the_newest_durations_before_it_splits(file: str) -> None:
     workflow = load_workflow(file)
 
