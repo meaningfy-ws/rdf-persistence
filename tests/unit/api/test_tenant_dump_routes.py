@@ -62,6 +62,11 @@ def unread(seen: list[bytes]) -> AsyncGenerator[bytes]:
 @pytest.mark.spec(
     "rp-service-api", REQUIREMENT, "an administrator moves a tenant's content into a new tenant"
 )
+@pytest.mark.spec(
+    "rp-service-api",
+    "The dump names its file as a download does",
+    "the dump's header is built by the shared helper",
+)
 async def test_tc_5_3a_an_administrator_dumps_a_tenant_and_restores_it_as_a_new_one(
     scene: Scene,
 ) -> None:
@@ -222,7 +227,7 @@ async def hung_up(response: Any) -> None:
         await response({"type": "http", "asgi": {"spec_version": "2.4"}}, receive, send)
 
 
-@pytest.mark.spec("rp-service-api", RELEASED, "a dump dropped by its client")
+@pytest.mark.spec("rp-service-api", RELEASED, "a dump nobody reads")
 async def test_tc_3_4b_a_dump_dropped_before_its_first_chunk_closes_its_buffer(
     scene: Scene, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -234,7 +239,7 @@ async def test_tc_3_4b_a_dump_dropped_before_its_first_chunk_closes_its_buffer(
     assert made[0].closed, "the dropped response closed its buffer"
 
 
-@pytest.mark.spec("rp-service-api", RELEASED, "a restore copies off the event loop")
+@pytest.mark.spec("rp-service-api", RELEASED, "a restore body copied off the event loop")
 async def test_tc_3_4c_a_restore_writes_each_chunk_off_the_event_loop(
     scene: Scene, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -270,7 +275,7 @@ async def test_tc_3_4d_a_restore_passes_the_store_it_was_given_or_the_default(
     assert seen == [expected], "the store reached the kit as a keyword"
 
 
-@pytest.mark.spec("rp-service-api", RELEASED, "a dump that a tenant deletion overtakes")
+@pytest.mark.spec("rp-service-api", RELEASED, "a dump overtaken by the tenant's deletion")
 async def test_tc_3_4e_a_dump_overtaken_by_a_tenant_deletion_is_a_conflict_and_closes_its_buffer(
     scene: Scene, monkeypatch: pytest.MonkeyPatch
 ) -> None:

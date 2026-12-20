@@ -276,6 +276,7 @@ async def test_a_forbidden_operation_refuses_all(library: Library) -> None:
 @pytest.mark.spec(
     "rp-service-api",
     "The kit's in-process write is the transaction route's write",
+    "a replace of an aggregate the caller cannot see",
 )
 async def test_tc_3_6a_a_replace_outside_the_callers_grants_is_not_found(
     library: Library,

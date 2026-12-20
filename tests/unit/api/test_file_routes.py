@@ -307,7 +307,7 @@ STREAMED = "The content of a file is streamed"
 TWENTY_MIB = 20 * 1024 * 1024
 
 
-@pytest.mark.spec("rp-file-store", STREAMED)
+@pytest.mark.spec("rp-file-store", STREAMED, "a large file read back")
 async def test_tc_3_3a_twenty_mebibytes_come_back_as_sent_with_the_headers() -> None:
     data = pdf_bytes(TWENTY_MIB)
     async with served(max_file_bytes=2 * TWENTY_MIB) as scene:
@@ -323,7 +323,7 @@ async def test_tc_3_3a_twenty_mebibytes_come_back_as_sent_with_the_headers() -> 
     assert read.headers["etag"], "the version is served"
 
 
-@pytest.mark.spec("rp-file-store", STREAMED)
+@pytest.mark.spec("rp-file-store", STREAMED, "a missing blob")
 async def test_tc_3_3b_a_missing_blob_is_a_problem_before_any_body_byte(scene: Scene) -> None:
     created = await uploaded(scene)
     files = scene.service.files

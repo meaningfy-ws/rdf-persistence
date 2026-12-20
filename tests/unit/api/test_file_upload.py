@@ -244,7 +244,11 @@ async def test_tc_1_5g_a_replacement_and_a_document_change_each_open_one_tenant_
         assert opened == ["session"], "the document change opened one session"
 
 
-@pytest.mark.spec("rp-file-store", "A cancelled upload leaves no blob")
+@pytest.mark.spec(
+    "rp-file-store",
+    "A cancelled upload leaves no blob",
+    "the client goes away during the write",
+)
 @pytest.mark.parametrize("replacing", [False, True], ids=["new", "replacement"])
 async def test_tc_3_4a_an_upload_cancelled_in_its_write_session_leaves_no_blob(
     monkeypatch: pytest.MonkeyPatch, replacing: bool

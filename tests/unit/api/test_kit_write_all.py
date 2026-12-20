@@ -104,6 +104,11 @@ async def test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothi
         assert books == [DUNE_BODY["label"]], "only the scene's own book is stored"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The kit's in-process write is the transaction route's write",
+    "a replace of an aggregate the caller cannot see",
+)
 async def test_tc_3_6a_a_replace_of_an_aggregate_with_no_graph_is_not_found_and_nothing_changes() -> (
     None
 ):
