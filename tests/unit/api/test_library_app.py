@@ -161,7 +161,7 @@ async def test_a_body_over_the_limit_is_a_413_and_stores_nothing(world, http, sh
         headers=world.as_("ada"),
     )
     assert refused.status_code == 413, refused.text
-    assert world.files.sent("put") == [], "no bytes were stored"
+    assert world.files.sent("write_from") == [], "no bytes were stored"
 
 
 async def post_while_the_store_is_down(world, http, shelf):

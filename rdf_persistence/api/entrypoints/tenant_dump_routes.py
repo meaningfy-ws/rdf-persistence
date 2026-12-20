@@ -5,15 +5,11 @@ that size however large the archive is; what passes it goes to local disk on the
 The routes reach the library only through the kit.
 """
 
-from collections.abc import AsyncIterator
 from contextlib import closing
 from http import HTTPMethod, HTTPStatus
-from tempfile import SpooledTemporaryFile
-from typing import Any, BinaryIO, cast
 
 import anyio.to_thread
 from fastapi import APIRouter, Depends, Request, Response
-from fastapi.responses import StreamingResponse
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -22,31 +18,20 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import ADMINISTER_TENANT, Need, Scope
-from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.api.entrypoints.responses import (
+    CONTENT_DISPOSITION,
+    SpoolResponse,
+    content_disposition,
+    model_response,
+    spool,
+)
 from rdf_persistence.api.entrypoints.router import _last_segment
-from rdf_persistence.api.entrypoints.tenant_openapi import CONTENT_DISPOSITION, TenantOpenApi
+from rdf_persistence.api.entrypoints.tenant_openapi import TenantOpenApi
 from rdf_persistence.api.entrypoints.tenant_routes import require_wired_store
 from rdf_persistence.core.domain.exceptions import PayloadTooLarge
 from rdf_persistence.core.domain.media import GZIP
 
-SPOOL_BYTES = 16 * 1024 * 1024
-"""What a dump or a restore holds in memory; the rest of an archive goes to a temporary file."""
-CHUNK_BYTES = 64 * 1024
 RESTORE = Need(Scope.TENANT_RESTORE, extra=", checked before the body is read")
-
-
-def _spool() -> BinaryIO:
-    """A buffer that holds ``SPOOL_BYTES`` in memory and the rest on disk; the caller closes it."""
-    return cast(BinaryIO, SpooledTemporaryFile(max_size=SPOOL_BYTES))
-
-
-async def _chunks(buffer: BinaryIO) -> AsyncIterator[bytes]:
-    """The archive in ``buffer``, read in a thread a chunk at a time; ``buffer`` is closed when the stream ends or is dropped."""
-    try:
-        while chunk := await anyio.to_thread.run_sync(buffer.read, CHUNK_BYTES):
-            yield chunk
-    finally:
-        buffer.close()
 
 
 class TenantDumpApi:
@@ -61,17 +46,17 @@ class TenantDumpApi:
         Raises:
             Conflict: The tenant is being deleted; nothing is sent.
         """
-        buffer = _spool()
+        buffer = spool()
         try:
             await self._kit.dump_tenant(access.tenant, buffer)
             buffer.seek(0)
         except BaseException:
             buffer.close()
             raise
-        return StreamingResponse(
-            _chunks(buffer),
+        return SpoolResponse(
+            buffer,
             media_type=GZIP,
-            headers={CONTENT_DISPOSITION: f'attachment; filename="{t}.tar.gz"'},
+            headers={CONTENT_DISPOSITION: content_disposition(f"{t}.tar.gz")},
         )
 
     async def restore(
@@ -90,8 +75,7 @@ class TenantDumpApi:
         kit = self._kit
         if store is not None:
             require_wired_store(kit, store)
-        chosen: dict[str, Any] = {} if store is None else {"store": store}
-        with closing(_spool()) as buffer:
+        with closing(spool()) as buffer:
             size = 0
             async for chunk in request.stream():
                 size += len(chunk)
@@ -99,9 +83,9 @@ class TenantDumpApi:
                     raise PayloadTooLarge(
                         f"a restore body holds at most {kit.max_restore_bytes} bytes"
                     )
-                buffer.write(chunk)
+                await anyio.to_thread.run_sync(buffer.write, chunk)  # a spill goes to disk
             buffer.seek(0)
-            summary = await kit.restore_tenant(buffer, caller.principal, **chosen)
+            summary = await kit.restore_tenant(buffer, caller.principal, store=store)
         location = f"{request.url.path.rsplit('/', 1)[0]}/{_last_segment(summary.id)}"
         return model_response(summary, status=HTTPStatus.CREATED, location=location)
 

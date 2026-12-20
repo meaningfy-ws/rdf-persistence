@@ -13,7 +13,7 @@ as a dependency, so a refused request never reaches the route's own code. Writes
 of what they replace in ``If-Match`` (428 without, 409 when stale).
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import TYPE_CHECKING
 
 from fastapi import Request
@@ -44,8 +44,8 @@ def _media_type_of(operation: WriteOperation) -> str | None:
     return None if operation.content_type is None else str(operation.content_type)
 
 
-async def limited_body(request: Request, limit: int) -> bytes:
-    """The body of the request, if it is at most ``limit`` bytes.
+async def limited_stream(request: Request, limit: int) -> AsyncIterator[bytes]:
+    """The chunks of the request's body, if it is at most ``limit`` bytes.
 
     A ``Content-Length`` over the limit is refused before a byte is read, and a body without one
     (chunked) is refused as soon as it has outgrown the limit.
@@ -57,14 +57,17 @@ async def limited_body(request: Request, limit: int) -> bytes:
     declared = request.headers.get(CONTENT_LENGTH, "")
     if declared.isdigit() and int(declared) > limit:
         raise refusal
-    chunks: list[bytes] = []
     size = 0
     async for chunk in request.stream():
         size += len(chunk)
         if size > limit:
             raise refusal
-        chunks.append(chunk)
-    return b"".join(chunks)
+        yield chunk
+
+
+async def limited_body(request: Request, limit: int) -> bytes:
+    """The body of the request, if it is at most ``limit`` bytes; ``limited_stream`` joined."""
+    return b"".join([chunk async for chunk in limited_stream(request, limit)])
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:

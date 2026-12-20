@@ -27,6 +27,7 @@ def test_tc_5_1d_the_settings_default_to_a_100_mib_file_limit_and_no_restorer() 
 
 CASES = [
     pytest.param(None, caller("restorer"), False, id="unset-closes-it"),
+    pytest.param([], caller("restorer"), False, id="empty-list-closes-it"),
     pytest.param(["restorer"], caller("restorer"), True, id="role-listed"),
     pytest.param(["restorer"], caller("other"), False, id="role-not-held"),
     pytest.param(["*"], caller(), True, id="star-any-caller"),

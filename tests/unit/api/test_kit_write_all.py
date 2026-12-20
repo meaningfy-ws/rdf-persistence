@@ -1,13 +1,14 @@
 """``ServiceKit.write_all``: the in-process write of several aggregates in one transaction (split-the-api-kit DD-23, #759)."""
 
 import json
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 import pytest
 
-from rdf_persistence import Authorised, Forbidden, InvalidBody
+from rdf_persistence import Authorised, Forbidden, InvalidBody, NotFound
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
@@ -101,6 +102,29 @@ async def test_a_caller_whose_rights_do_not_cover_the_write_is_refused_and_nothi
             )
         books = [b.label for b in await stored(scene, Book)]
         assert books == [DUNE_BODY["label"]], "only the scene's own book is stored"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "The kit's in-process write is the transaction route's write",
+    "a replace of an aggregate the caller cannot see",
+)
+async def test_tc_3_6a_a_replace_of_an_aggregate_with_no_graph_is_not_found_and_nothing_changes() -> (
+    None
+):
+    async with scene_with() as scene:
+        absent = scene.book_iri.rsplit("/", 1)[0] + f"/{uuid.uuid4()}"
+        put = PlannedWrite(
+            planned_method=WriteMethod.PUT,
+            planned_rp_path="books",
+            planned_iri=absent,
+            planned_version="*",
+            planned_body=json.dumps(DUNE_BODY),
+        )
+        with pytest.raises(NotFound):  # the 404 the transaction route answers
+            await scene.service.kit.write_all(await checked_for(scene), [put])
+        books = [b.label for b in await stored(scene, Book)]
+        assert books == [DUNE_BODY["label"]], "the scene's own book alone is stored"
 
 
 def scan_document(scene: Scene) -> dict:

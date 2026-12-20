@@ -130,6 +130,7 @@ async def test_stopping_early_closes_the_session_before_aclose_returns(scene) ->
     assert watch.exits == 1, "the session closed before aclose() returned"
 
 
+@pytest.mark.spec("rp-catalogue", "Aggregates are read by slot value", "a read stopped early")
 async def test_aclosing_the_face_closes_the_session_before_the_with_exits(scene) -> None:
     """TC-5.7a (#888): the face is an ``AsyncGenerator``, so ``aclosing`` type-checks and closes it on a break."""
     a, _ = await library(scene)

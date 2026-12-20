@@ -250,10 +250,10 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   | TC-2.4c | nav entry `howto/index.adoc#build-an-application` | link keeps the anchor |
   | TC-2.4d | page in Read first and in a section | listed once, under Read first |
 
-- [ ] 2.5 Lead: M1 (a fresh agent, `features/docs_generated_reference_manual.feature`); scenario-map
+- [x] 2.5 Lead: M1 (a fresh agent, `features/docs_generated_reference_manual.feature`); scenario-map
   rows; `CHANGELOG.md`; an entry in `reference/upgrade-notes.adoc` (an OpenAPI golden or snapshot
   of your own service changes: every operation's description now opens with `Needs:`); review set;
-  `make build-docs`; `make check-all`; PR 2; archive the change.
+  `make build-docs`; `make check-all`; PR 2 (#1110); archive the change (done in the close PR).
 
 ## Open issues (R-0012)
 

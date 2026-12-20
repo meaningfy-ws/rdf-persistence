@@ -190,12 +190,22 @@ limit (DEC-6).
 - **WHEN** a 10 MiB file is uploaded
 - **THEN** the parse and the put hold less than 4 MiB at their peak
 
+#### Scenario: a boundary RFC 2046 does not allow
+- **WHEN** an upload's `Content-Type` names an empty boundary, or one of more than 70 characters
+- **THEN** the answer is 422 and nothing is stored
+
 ### Requirement: A cancelled upload leaves no blob
 
 When an upload or a replacement is cancelled after its bytes are put and before its write commits,
-the service SHALL delete the blob before the cancellation goes on.
+the service SHALL delete the blob before the cancellation goes on; when the write has committed, the
+stored aggregate names the blob and the service SHALL keep it.
 
 #### Scenario: the client goes away during the write
 - **GIVEN** an upload whose bytes are put and whose write is in progress
 - **WHEN** the request is cancelled
 - **THEN** the blob is deleted
+
+#### Scenario: the client goes away after the commit
+- **GIVEN** an upload whose write has committed and whose answer is not yet sent
+- **WHEN** the request is cancelled
+- **THEN** the blob stays, as the stored aggregate names it

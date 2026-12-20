@@ -11,6 +11,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **`feat!`: file uploads and content stream, and the file routes are bounded** (`file-routes-per-class`
+  stage 3, #947, #948). `FileStore` gains `write_from(bucket, key, source)` and `read_into(bucket,
+  key, sink)`: an adapter of your own must implement both. `kit.content` takes a binary `sink` and
+  answers `(media_type, name, version)`, not the bytes; `kit.upload` takes `bytes` or an async
+  iterator of `bytes`; `kit.restore_tenant` takes `store: str | None = None`. A `quoted-printable`
+  file part is refused. The upload's memory no longer grows with the file; a cancelled or dropped
+  request releases its blob and buffer; the download header and the blob delete are shared;
+  `KitWrites.write_all` and the transaction route write through one `write_planned`. Migration and
+  the restorer's agent ceiling: upgrade notes, `reference/upgrade-notes.adoc#unreleased`.
 - **`feat!`: `Tenancy` takes two bundles, not eight session keywords; its access records are
   public** (`split-the-themes` task 2.5, D-9, DEC-12, DEC-17). `Tenancy(...)` loses `clock`,
   `listings`, `guards`, `on_commit`, `limits`, `removals`, `dependent_records` and `dependence`

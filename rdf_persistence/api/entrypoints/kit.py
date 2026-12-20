@@ -38,7 +38,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import T
 from rdf_persistence.api.entrypoints.kit_access import KitAccess
 from rdf_persistence.api.entrypoints.kit_collaboration import KitCollaboration
 from rdf_persistence.api.entrypoints.kit_events import KitEvents
-from rdf_persistence.api.entrypoints.kit_files import KitFiles
+from rdf_persistence.api.entrypoints.kit_files import KitFiles, UploadBody
 from rdf_persistence.api.entrypoints.kit_lookup import KitLookup
 from rdf_persistence.api.entrypoints.kit_tenants import KitTenants
 from rdf_persistence.api.entrypoints.kit_wiring import wire
@@ -71,7 +71,6 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
     TenantSummary,
 )
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
-from rdf_persistence.tenancy.services.tenant_routing import DEFAULT_STORE
 
 log = logging.getLogger(__name__)
 
@@ -406,7 +405,7 @@ class ServiceKit:
         return await self._tenants.dump_tenant(tenant, out)
 
     async def restore_tenant(
-        self, src: BinaryIO, creator: str, *, store: str = DEFAULT_STORE
+        self, src: BinaryIO, creator: str, *, store: str | None = None
     ) -> TenantSummary:
         """Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote; see ``rdf_persistence.api.entrypoints.kit_tenants.KitTenants.restore_tenant``.
 
@@ -439,7 +438,7 @@ class ServiceKit:
         cls: ClassDefinition,
         rp_path: str,
         content_type: str,
-        body: bytes,
+        body: UploadBody,
         *,
         represented_as: str = JSON,
         replacing: str | None = None,
@@ -485,10 +484,10 @@ class ServiceKit:
         )
 
     async def content(
-        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
-    ) -> tuple[bytes, str, str | None, str]:
-        """The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``."""
-        return await self._files.content(tenant, principal, iri, guard=guard)
+        self, tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None
+    ) -> tuple[str, str | None, str]:
+        """Write a stored file's bytes to ``sink``; answer its media type, file name and version; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``."""
+        return await self._files.content(tenant, principal, iri, sink, guard=guard)
 
     @property
     def lookups(self) -> Lookups:
