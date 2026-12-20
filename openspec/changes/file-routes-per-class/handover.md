@@ -16,7 +16,9 @@ Stage 2 "checks and effects" (tasks 2.1 to 2.8) on `feat/file-routes-per-class-2
 - 2.7 Docs: four how-to pages. 2.8 CHANGELOG.
 - Review (L2+L3) and the adversarial tester: no Critical. Checker: three of five met; the two
   unmet (the PR body's result lines, one docs sentence on the 422 path) were fixed.
-- Gates on `ffa4a7a48`: `make check-all` passed (13127 passed, 1 skipped, 1 xfailed).
+- Develop moved during the stage (split-the-themes #1094, generator-layers #1095); the branch took
+  a merge of it, and the 2.1 checks moved with the generator's new layout.
+- Gates on `33deca2d9`, with develop merged: `make check-all` passed.
   `make test-containers` not run: only generated adapter files changed.
   `make check-map CHANGE=file-routes-per-class`: 11 uncovered scenarios, all of stage 3.
 
