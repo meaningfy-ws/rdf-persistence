@@ -6856,7 +6856,7 @@ tests/unit/schema/test_schema_structure.py::test_the_iri_types_of_the_toy_librar
 tests/unit/schema/test_schema_structure.py::test_the_json_name_of_a_slot_is_its_alias_or_its_name_in_snake_case,capability,rp-service-api,,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_metamodel_declares_rp_loaded_graph_with_its_description,scenario,rp-metamodel,The metamodel declares the annotation tags the toolkit reads,the loaded-graph tag,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_metamodel_is_left_untouched,capability,rp-service-api,,,medium,marker
-tests/unit/schema/test_schema_structure.py::test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
+tests/unit/schema/test_schema_structure.py::test_the_refusing_classes_of_the_toy_are_the_authors_the_auditors_and_the_audit_findings,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,marker
 tests/unit/schema/test_schema_structure.py::test_the_root_paths_of_a_schema_are_the_type_and_path_of_each_tenant_and_application_root,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_root_paths_of_the_toy_library_hold_its_books_and_shelves,requirement,rp-iri-policy,The activity template is checked,,medium,marker
 tests/unit/schema/test_schema_structure.py::test_the_tenant_root_is_the_class_in_the_meta_graph,capability,rp-service-api,,,medium,marker
