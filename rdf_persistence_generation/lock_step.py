@@ -24,10 +24,13 @@ from rdf_persistence_generation.generated.rp_generation import (
     LockRule,
     SchemaLock,
 )
-from rdf_persistence_generation.lock import changes, described, draft, summarise
+from rdf_persistence_generation.lock.changes import changes, described
+from rdf_persistence_generation.lock.draft import draft
+from rdf_persistence_generation.lock.summary import summarise
 from rdf_persistence_generation.pipeline import Run, schema_faults, stage
 
 LOCK_NAME = "schema.lock.json"
+RESET_CHANGES = "reset_changes"  # the lock field of the accepted reset changes
 MAX_ERROR = 300  # characters of a library's error text kept in a message
 # What needs no new version (safe), or what no step can do (not migratable).
 NOT_STEPPED = (LockRule.SAFE, LockRule.NOT_MIGRATABLE)
@@ -129,32 +132,16 @@ def _needs_version(change: LockChange) -> CheckProblem:
     )
 
 
-def _refusals(
-    old: SchemaLock | None,
-    new: SchemaLock,
-    left: dict[str, str],
-    reset: list[CheckProblem] | None = None,
-) -> list[CheckProblem]:
-    """What refuses the step; ``reset`` (a reset run's own problems) stands in for the change problems."""
-    problems = []
-    if new.schema_version in left:
-        problems.append(
-            CheckProblem(
-                message=f"version {new.schema_version} is one the chain already left "
-                f"({left[new.schema_version]}): set a version no migration starts from"
-            )
+def _left_problems(new: SchemaLock, left: dict[str, str]) -> list[CheckProblem]:
+    """The version is one a migration of the chain already starts from."""
+    if new.schema_version not in left:
+        return []
+    return [
+        CheckProblem(
+            message=f"version {new.schema_version} is one the chain already left "
+            f"({left[new.schema_version]}): set a version no migration starts from"
         )
-    if old is None:
-        return problems
-    if old.schema_id != new.schema_id:
-        problems.append(
-            CheckProblem(
-                element=LOCK_NAME,
-                message=f"is the lock of {old.schema_id}, not of {new.schema_id}",
-            )
-        )
-        return problems
-    return [*problems, *(_change_problems(old, new) if reset is None else reset)]
+    ]
 
 
 def lock_problems(run: Run) -> list[CheckProblem]:
@@ -168,11 +155,22 @@ def lock_problems(run: Run) -> list[CheckProblem]:
         return [*problems, old]
     left = {m.from_version: migration_file_name(m.from_version, m.to_version) for m in migrations}
     new = _current(run)
-    reset = None
-    if old is not None and _resetting(run):  # a first run is a plain run (E-15)
+    holds_migrations = bool(migrations or problems)
+    problems += _left_problems(new, left)
+    if old is None:
+        return problems
+    if old.schema_id != new.schema_id:
+        problems.append(
+            CheckProblem(
+                element=LOCK_NAME,
+                message=f"is the lock of {old.schema_id}, not of {new.schema_id}",
+            )
+        )
+        return problems
+    if _resetting(run):  # a first run is a plain run (E-15)
         relative = Path(str(migrations_folder(run.target)))
-        reset = _reset_problems(relative, bool(migrations or problems), old, new)
-    return [*problems, *_refusals(old, new, left, reset)]
+        return [*problems, *_reset_problems(relative, holds_migrations, old, new)]
+    return [*problems, *_change_problems(old, new)]
 
 
 def _draft_text(migration: Migration) -> str:
@@ -200,20 +198,16 @@ def _write_draft(folder: Path, old: SchemaLock, new: SchemaLock) -> None:
 
 def _reset_record(
     run: Run, old: SchemaLock | CheckProblem | None, new: SchemaLock
-) -> list[str] | None:
-    """The changes accepted at this version: the old lock's, kept, plus this run's (DEC-7)."""
+) -> tuple[list[str] | None, list[str]]:
+    """The record of changes accepted at this version (the old lock's, kept, plus this run's, DEC-7)
+    and the lines this run accepted; it prints nothing."""
     kept: list[str] = []
     if isinstance(old, SchemaLock) and old.schema_version == new.schema_version:
         kept = list(old.reset_changes or [])
     accepted = []
     if isinstance(old, SchemaLock) and _resetting(run):
         accepted = [described(c) for c in _refused(old, new)]
-        for change in accepted:
-            print(
-                f"rp-generate: --reset-lock: {run.target.schema_file}: "
-                f"accepted at version {new.schema_version}: {change}"
-            )
-    return list(dict.fromkeys(kept + accepted)) or None
+    return list(dict.fromkeys(kept + accepted)) or None, accepted
 
 
 def write_lock(run: Run) -> None:
@@ -224,9 +218,14 @@ def write_lock(run: Run) -> None:
     folder = run.base / relative
     new = _current(run)
     old = _read_lock(folder / LOCK_NAME)
-    new.reset_changes = _reset_record(run, old, new)
+    new.reset_changes, accepted = _reset_record(run, old, new)
+    for change in accepted:
+        print(
+            f"rp-generate: --reset-lock: {run.target.schema_file}: "
+            f"accepted at version {new.schema_version}: {change}"
+        )
     # an unset reset record stays out of the lock, so a lock without one is unchanged (DEC-7)
-    unset = {"reset_changes"} if new.reset_changes is None else None
+    unset = {RESET_CHANGES} if new.reset_changes is None else None
     text = new.model_dump_json(indent=2, exclude=unset) + "\n"
     stage(run, relative, [GeneratedFile(name=LOCK_NAME, text=text)])
     if isinstance(old, SchemaLock) and old.schema_version != new.schema_version:

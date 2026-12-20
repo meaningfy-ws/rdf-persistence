@@ -1,7 +1,7 @@
 = Generate contracts, configure behaviour
 :description: Which artefacts the generator writes are code a compiler reads and which are model-derived data the service reads at start-up, one row for each file, and how to change each.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-19
 
 _Which artefacts are generated code, and which are model-derived data read at start-up?_
 
@@ -40,7 +40,7 @@ toolkit keeps, or a draft you finish by hand.
 |`<module>.py`, one per schema module, and `+__init__.py+`
 |contract (code)
 |Python (Pydantic classes)
-|`python` step (`PYTHON_STEP`, `steps.py`)
+|`python` step (`PYTHON_STEP`, `steps/order.py`)
 |the type checker and the importing code
 |a class, slot or enum of the schema: xref:howto/generated-classes.adoc[Use the generated classes], xref:howto/model.adoc[Write the model]
 

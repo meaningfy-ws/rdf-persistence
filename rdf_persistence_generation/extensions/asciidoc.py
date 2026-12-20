@@ -43,7 +43,7 @@ from rdf_persistence.schema.services.schema_slots import (
     own_classes,
     own_schemas,
 )
-from rdf_persistence_generation.checks.boundary import technical_classes
+from rdf_persistence_generation.checks.boundary.kinds import technical_classes
 from rdf_persistence_generation.generated.rp_generation import (
     DocClass,
     DocEnum,

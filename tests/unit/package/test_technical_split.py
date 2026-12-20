@@ -610,7 +610,7 @@ def test_what_runs_without_the_generate_extra_is_exactly_the_list_of_pd_8():
     assert set(sources) == WITHOUT_GENERATE_EXTRA_SOURCES
     assert _lines(contract, "forbidden_modules") == ["linkml"]
     assert _lines(contract, "ignore_imports") == [
-        f"{GENERATOR_PACKAGE}.cli -> {GENERATOR_PACKAGE}.steps"
+        f"{GENERATOR_PACKAGE}.cli -> {GENERATOR_PACKAGE}.steps.order"
     ]
 
 

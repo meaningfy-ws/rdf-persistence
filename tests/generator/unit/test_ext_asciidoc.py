@@ -56,7 +56,7 @@ BOOK_SLOTS = [
 
 
 def docs_step() -> Step:
-    from rdf_persistence_generation.steps import DOCS_STEP
+    from rdf_persistence_generation.steps.order import DOCS_STEP
 
     return DOCS_STEP
 

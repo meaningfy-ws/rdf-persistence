@@ -3,8 +3,8 @@
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.checks.boundary import boundary_problems
-from rdf_persistence_generation.checks.hard import hard_problems
+from rdf_persistence_generation.checks.boundary.check import boundary_problems
+from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.config import GENERATION_MODEL
 
 pytestmark = pytest.mark.spec("rp-generation", confidence="medium")

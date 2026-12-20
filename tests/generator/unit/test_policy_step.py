@@ -14,7 +14,7 @@ from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.manifest import freshness_problems, read_manifest
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.problems import format_problems
-from rdf_persistence_generation.steps import POLICY_STEP
+from rdf_persistence_generation.steps.order import POLICY_STEP
 
 HEADER = """\
 id: https://example.org/ns/library

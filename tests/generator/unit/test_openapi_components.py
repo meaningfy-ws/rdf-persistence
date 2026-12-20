@@ -14,7 +14,7 @@ from rdf_persistence.schema.services.schema_roots import is_toolkit_written
 from rdf_persistence_generation.components import TYPE_SCHEMA, render
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import COMPONENTS_STEP
+from rdf_persistence_generation.steps.order import COMPONENTS_STEP
 
 from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, assert_matches_toy, run_toy
 

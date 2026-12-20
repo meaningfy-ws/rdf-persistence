@@ -1,7 +1,7 @@
 = Working on the generator
 :description: How to change rdf-persistence's generator and models: change a toolkit schema, add or change a generator extension, add a check rule.
 :page-quadrant: how-to
-:page-checked: 2026-12-05
+:page-checked: 2026-12-19
 
 This page is for developers changing the generator, `rdf_persistence_generation/`, or the
 toolkit's own schemas. Using the generator in an application is in
@@ -53,7 +53,7 @@ For example, a check imports `served_structure`:
 
 [source,text]
 ----
-rdf_persistence_generation/checks/hard.py:33 imports rdf_persistence.schema.services.served_structure
+rdf_persistence_generation/checks/hard/check.py:15 imports rdf_persistence.schema.services.served_structure
 ----
 
 Move the rule into `schema_structure.py` if the generator needs it too, or into
@@ -103,7 +103,7 @@ It never patches the generated output.
   returns a `list[GeneratedFile]`. Open schemas only with `load_schema` (or the metamodel import
   map), and read aggregate structure only through `rdf_persistence/schema/services/schema_structure.py`
   or, for a rule only the generator uses, `rdf_persistence_generation/schema_reading.py`.
-. Add its step to `STEPS` in `rdf_persistence_generation/steps.py`, with `render_step(name, render,
+. Add its step to `STEPS` in `rdf_persistence_generation/steps/order.py`, with `render_step(name, render,
   folder)`; the folder function picks the target folder.
 . Add a row to the extensions table in
   xref:architecture/generation.adoc#extensions[Model to code], with the module path in the first
@@ -125,14 +125,14 @@ review the whole generated diff, then run `make check-all`.
 _How do I add a check rule?_
 
 `rp-generate` runs four check steps after the lint, in this order (`STEPS` in
-`rdf_persistence_generation/steps.py`):
+`rdf_persistence_generation/steps/order.py`):
 
 [cols="1,2,3",options="header"]
 |===
 |Step |Runs |Checks
-|Boundary check (`BOUNDARY_STEP`) |`steps._boundary_problems`: `boundary_problems`, `derived_kind`, `mixed_kind_problems` and `kind_folder_problems` of `rdf_persistence_generation/checks/boundary.py` |The aggregate boundaries: ownership, references, the direction of activities, module kinds, technical modules, that a target generates one kind (derived from its modules), that its package sits in a folder that kind allows and, in the toolkit's own run only, in a theme of the library; rules of `BoundaryRule`
-|Hard check (`HARD_STEP`) |`steps._hard_problems`: `hard_problems` and `stored_schema_problems` of `checks/hard.py`, and `python_package_problems` of `checks/python_package.py` |What every element needs (title, description, IRI, meaning), the annotations, the root and owned classes, the `migrations` folder and quoted `version` of a stored schema, the toolkit's `python_package`; rules of `HardRule`
-|Rules check (`RULES_STEP`) |`steps._rules_problems`: `rules_problems` of `checks/rules.py` |LinkML constructs the generated classes and shapes would silently ignore (`rules`, `all_of`, `none_of`, and some slot forms); no rule enum
+|Boundary check (`BOUNDARY_STEP`) |`boundary_problems` of `rdf_persistence_generation/steps/checks.py`, which joins `boundary_problems` of `rdf_persistence_generation/checks/boundary/check.py` with `derived_kind`, `mixed_kind_problems` and `kind_folder_problems` of `checks/boundary/folders.py` |The aggregate boundaries: ownership, references, the direction of activities, module kinds, technical modules, that a target generates one kind (derived from its modules), that its package sits in a folder that kind allows and, in the toolkit's own run only, in a theme of the library; rules of `BoundaryRule`
+|Hard check (`HARD_STEP`) |`hard_problems` of `steps/checks.py`, which joins `hard_problems` and `stored_schema_problems` of `checks/hard/check.py`, and `python_package_problems` of `checks/python_package.py` |What every element needs (title, description, IRI, meaning), the annotations, the root and owned classes, the `migrations` folder and quoted `version` of a stored schema, the toolkit's `python_package`; rules of `HardRule`
+|Rules check (`RULES_STEP`) |`rules_problems` of `steps/checks.py`, which calls `rules_problems` of `checks/rules.py` |LinkML constructs the generated classes and shapes would silently ignore (`rules`, `all_of`, `none_of`, and some slot forms); no rule enum
 |Lock check (`LOCK_CHECK_STEP`) |`lock_problems` of `rdf_persistence_generation/lock_step.py` |For a target with `migrations`: the migration files load, the version is not one the chain already left, the lock is the schema's, and the change since the lock is migratable and comes with a new `version`
 |===
 
@@ -145,10 +145,10 @@ To add a rule to the boundary or the hard check:
 . Add the rule's value to `HardRule` or `BoundaryRule` in
   `rdf_persistence_generation/model/rp_generation.yaml`, with a title, description and meaning, and
   run `make generate`.
-. Implement it in `rdf_persistence_generation/checks/hard.py` or `boundary.py`, yielding a
+. Implement it in the part of `rdf_persistence_generation/checks/hard/` or `checks/boundary/` that holds its kind of check (its `check.py` joins the parts), yielding a
   `CheckProblem` through `rule_problem`. A rule with a module of its own, as
-  `checks/python_package.py` has, joins the list of its step's function: `steps._hard_problems` for
-  the hard check, `steps._boundary_problems` for the boundary check.
+  `checks/python_package.py` has, joins the list of its step's function: `hard_problems` of
+  `steps/checks.py` for the hard check, its `boundary_problems` for the boundary check.
 . Test it in `tests/generator/unit/test_hard_check.py` or `test_boundary_check.py`, with one
   schema that breaks the rule and one that does not.
 . If the rule is normative, add it to the list in
