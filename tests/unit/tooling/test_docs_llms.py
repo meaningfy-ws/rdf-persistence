@@ -55,7 +55,11 @@ def _render(root: Path) -> str:
     return llms.llms_index(root, read_first=("index.adoc", "tutorials/first-api.adoc"))
 
 
-@pytest.mark.spec("rp-developer-checks", "an archived page is not offered to agents")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The docs carry an index for agents",
+    "an archived page is not offered to agents",
+)
 def test_a_nav_section_is_listed_unless_it_is_contribute_or_archive(tmp_path):
     _write(tmp_path)
 
@@ -71,7 +75,11 @@ def test_a_nav_section_is_listed_unless_it_is_contribute_or_archive(tmp_path):
     assert "## Optional" in text, "Explanation is titled Optional"
 
 
-@pytest.mark.spec("rp-developer-checks", "a page without a description")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The docs carry an index for agents",
+    "a page without a description",
+)
 def test_a_nav_page_without_a_description_raises_naming_it(tmp_path):
     _write(tmp_path)
     (tmp_path / PAGES / "tutorials/other.adoc").write_text("= T\n\nBody.\n")
@@ -106,7 +114,11 @@ def test_a_page_in_read_first_and_a_section_is_listed_once(tmp_path):
     assert link not in sections, "its section does not list it again"
 
 
-@pytest.mark.spec("rp-developer-checks", "two runs give one text")
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "two runs give one text",
+)
 def test_two_runs_give_one_text(tmp_path):
     _write(tmp_path)
 
