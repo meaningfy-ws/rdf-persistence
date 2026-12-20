@@ -190,7 +190,7 @@ def refused_with_one_problem(refusal: Refusal, monkeypatch: pytest.MonkeyPatch) 
     for word in refusal.mentions:
         assert word in lines[0], f"{word!r} is not named in {lines[0]}"
     assert hasattr(dependence, refusal.check), f"no check named {refusal.check}"
-    monkeypatch.setattr(dependence, refusal.check, lambda *args, **kwargs: iter(()))
+    monkeypatch.setattr(dependence, refusal.check, lambda *args, **kwargs: iter(()))  # X3
     assert dependence_lines(refusal.fixture) == [], f"{refusal.check} is not what refuses it"
 
 
