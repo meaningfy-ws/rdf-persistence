@@ -31,7 +31,10 @@ KNOWN_DIFFERENCES: dict[str, str] = {}
 
 # Names checked one way, the LinkML type assignable to the component (DD-9, #1058): the model's value
 # is a valid body. An entry that is equal both ways is stale.
-ONE_WAY: dict[str, str] = {}  # #1093 made Grant and GrantSet equal both ways
+ONE_WAY = {
+    "Grant": "the type bars the other branch's slot; the component's oneOf does not",
+    "GrantSet": "it holds Grant",
+}
 
 # The lines of conformance.gen.ts: a name checked both ways, one way, and a one-way name that must
 # still differ (its line fails when the two are equal).
