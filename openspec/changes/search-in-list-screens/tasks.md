@@ -66,7 +66,7 @@ goes back to the planner. Expected, and not drift (additive, from
     `make generate` once in the stage worktree before briefing 1.4.
   - Marks: "both forms of q_in", "a q or q_in that cannot be read" (parameter half).
 
-- [ ] 1.3 **Resolve, render, guard, fingerprint** (builder; after 1.1; parallel to 1.2).
+- [x] 1.3 **Resolve, render, guard, fingerprint** (builder; after 1.1; parallel to 1.2).
   [D-2](design.md#d-2), [D-3](design.md#d-3), [D-5](design.md#d-5), [D-6](design.md#d-6).
   - Test first (unit), new `tests/unit/persistence/test_text_match.py`: the rendered pattern is one
     `FILTER EXISTS` with `VALUES ?root_qp` over the predicates and the text as an escaped literal;

@@ -111,12 +111,14 @@ def plan(
     target: str = BOOK,
     targets: list[str] | None = None,
     any_of: list[Condition] | None = None,
+    match_any: list[Condition] | None = None,
 ) -> ListPlan:
     return ListPlan(
         target=target,
         targets=targets or [target],
         conditions=conditions,
         any_of=any_of,
+        match_any=match_any,
         sort_by=None if sort_by is None else str(sort_by),
         limit=10,
         offset=0,
@@ -131,6 +133,8 @@ PUBLISHED_ANY = Condition(
     predicate=str(PUBLISHED), value="2020-01-01", any_of=["2020-01-01", "2021-01-01"]
 )
 TITLE_ANY = Condition(predicate=str(TITLE), value="Dune", any_of=["Dune", "Emma"])
+TITLE_HAS = Condition(predicate=str(TITLE), value="dun", contains=True)
+PUBLISHED_HAS = Condition(predicate=str(PUBLISHED), value="dun", contains=True)
 PUBLISHED_OF_SEQUEL_ANY = Condition(
     predicate=str(PUBLISHED),
     value="2020-01-01",
@@ -154,6 +158,9 @@ PUBLISHED_OF_SEQUEL_ANY = Condition(
         (POLICY, LIBRARIAN, plan(any_of=[PUBLISHED_ANY]), None),
         (POLICY, LIBRARIAN, plan(any_of=[PUBLISHED_OF_SEQUEL_ANY]), None),
         (POLICY, READER, plan(any_of=[TITLE_ANY]), None),
+        (POLICY, READER, plan(match_any=[TITLE_HAS, PUBLISHED_HAS]), "published"),
+        (POLICY, LIBRARIAN, plan(match_any=[TITLE_HAS, PUBLISHED_HAS]), None),
+        (POLICY, READER, plan(match_any=[TITLE_HAS]), None),
         (OPEN_POLICY, READER, plan([PUBLISHED_IS], sort_by=PUBLISHED), None),
         (
             MARGIN_POLICY,
@@ -176,10 +183,18 @@ PUBLISHED_OF_SEQUEL_ANY = Condition(
         "librarian any-of",
         "librarian any-of via",
         "reader any-of, open slot",
+        "reader text match on a hidden slot",
+        "librarian text match",
+        "reader text match, open slot",
         "no rules",
         "family: a rule on a descendant refuses",
         "family: no descendant in the plan",
     ],
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing matches a text in any of several string slots",
+    "a slot the caller may not read",
 )
 async def test_a_filter_or_sort_on_a_slot_the_caller_may_not_read_is_refused(
     policy, access, asked, refused

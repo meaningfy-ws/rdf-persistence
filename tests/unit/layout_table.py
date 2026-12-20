@@ -174,6 +174,7 @@ LAYOUT: tuple[Move, ...] = (
             "keyset_query",
             "typed_values",
             "any_of_patterns",
+            "text_match",
             "key_reads",
             "catalogue_queries",
             "listing_conditions",

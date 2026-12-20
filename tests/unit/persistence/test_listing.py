@@ -372,6 +372,38 @@ def test_a_contains_filter_keeps_its_text_as_sent_in_the_plan(listings, view):
     ], "the text is not typed or folded; the equality filter is unchanged"
 
 
+MATCH = "A listing matches a text in any of several string slots"
+
+
+def matching(listings, view, slots, text="dun", *params):
+    request = list_request(list(params)).model_copy(
+        update={"match_text": text, "match_slots": slots}
+    )
+    return listings.plan(view.get_class("Book"), request, [])
+
+
+@pytest.mark.spec("rp-service-api", MATCH)
+def test_the_plan_of_a_text_match_holds_one_contains_condition_per_slot_apart_from_the_conditions(
+    listings, view
+):
+    plan = matching(listings, view, ["label", "description"], "DUN", ("genre", "fiction"))
+    assert [(c.value, c.contains, c.via) for c in plan.match_any or []] == [
+        ("DUN", True, None),
+        ("DUN", True, None),
+    ], "one contains condition per slot, the text as sent"
+    assert len({c.predicate for c in plan.match_any or []}) == 2, "two slots, two predicates"
+    assert [c.reference for c in plan.conditions or []] == [True], "the filters are left alone"
+
+
+@pytest.mark.spec("rp-service-api", MATCH, "a slot that cannot be searched", part=True)
+@pytest.mark.parametrize("slot", ["nope", "published", "titles", "sequel_of.label"])
+def test_a_slot_that_cannot_be_searched_is_a_bad_query_naming_it_and_q_in(listings, view, slot):
+    with pytest.raises(BadQuery) as raised:
+        matching(listings, view, ["label", slot])
+    assert slot in str(raised.value), "the message names the slot"
+    assert "q_in" in str(raised.value), "and the parameter"
+
+
 def test_a_slot_name_is_matched_exactly_not_as_a_pattern(listings, view):
     for name in ("Label", "label ", "la.el", "label}"):
         with pytest.raises(BadQuery):

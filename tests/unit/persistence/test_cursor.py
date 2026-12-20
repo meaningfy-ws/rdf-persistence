@@ -197,6 +197,29 @@ def test_the_fingerprint_of_any_of_conditions_ignores_their_order_and_holds_thei
     assert fingerprint(one) != fingerprint(plan_of()), "a listing with any_of is not one without"
 
 
+def has(predicate: str, text: str) -> Condition:
+    return Condition(predicate=predicate, value=text, contains=True)
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing matches a text in any of several string slots",
+    "a cursor of another search",
+)
+def test_the_fingerprint_of_a_text_match_holds_its_text_and_its_slot_set_not_their_order() -> None:
+    one = plan_of(match_any=[has(TITLE, "dun"), has(ISBN, "dun")])
+    assert fingerprint(plan_of(match_any=[has(ISBN, "dun"), has(TITLE, "dun")])) == fingerprint(
+        one
+    ), "the slots of a search are a set"
+    assert fingerprint(plan_of(match_any=[has(TITLE, "emma"), has(ISBN, "emma")])) != fingerprint(
+        one
+    ), "another text is another listing"
+    assert fingerprint(plan_of(match_any=[has(TITLE, "dun")])) != fingerprint(one), (
+        "another slot set is another listing"
+    )
+    assert fingerprint(one) != fingerprint(plan_of()), "a search is not a listing without one"
+
+
 SHELF = "https://example.org/t1/shelf/a1"
 OTHER_SHELF = "https://example.org/t1/shelf/b2"
 HELD_BY = "A listing filters by the collections that hold its aggregates"
