@@ -12,7 +12,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.access.domain.generated.rp_access import SlotRule
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
-from rdf_persistence.schema.services.schema_structure import json_name
+from rdf_persistence.schema.services.schema_annotations import json_name
 
 
 def modifiable_by(rule: SlotRule) -> frozenset[str]:

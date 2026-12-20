@@ -190,7 +190,7 @@
   "open_session": "rdf_persistence.services.session",
   "remove_with_files": "rdf_persistence.services.file_removal",
   "schema_invariants": "rdf_persistence.collaboration.services.schema_sessions",
-  "service_view": "rdf_persistence.services.schema",
+  "service_view": "rdf_persistence.schema.services.service_views",
   "settings_from_env": "rdf_persistence.entrypoints.environment",
   "state_iri": "rdf_persistence.services.workflows",
   "state_name": "rdf_persistence.services.workflows",

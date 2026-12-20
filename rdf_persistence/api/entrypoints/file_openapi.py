@@ -31,7 +31,8 @@ from rdf_persistence.api.entrypoints.route_docs import (
 )
 from rdf_persistence.api.services.multipart_upload import DOCUMENT, FILE, MULTIPART, OCTET_STREAM
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.schema.services.schema_structure import family_kinds, refuses_deletion
+from rdf_persistence.schema.services.schema_annotations import refuses_deletion
+from rdf_persistence.schema.services.schema_families import family_kinds
 
 NOSNIFF = "X-Content-Type-Options"
 DISPOSITION = "Content-Disposition"

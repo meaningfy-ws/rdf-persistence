@@ -157,6 +157,10 @@ source_modules =
     rdf_persistence.testkit
     rdf_persistence.schema.services.schema
     rdf_persistence.schema.services.schema_structure
+    rdf_persistence.schema.services.schema_annotations
+    rdf_persistence.schema.services.schema_families
+    rdf_persistence.schema.services.schema_roots
+    rdf_persistence.schema.services.schema_slots
 forbidden_modules =
     linkml
 ignore_imports =
@@ -452,6 +456,34 @@ layers =
     rdf_persistence.iris.services.iri_minter | rdf_persistence.iris.services.iri_reader
     rdf_persistence.iris.services.iri_templates
     rdf_persistence.iris.services.iri_policy
+exhaustive = false
+
+[importlinter:contract:schema-structure-parts]
+name = the schema structure face imports the families, these the roots, these the slots, these the annotations, these the schema, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.schema.services.schema_structure
+    rdf_persistence.schema.services.schema_families
+    rdf_persistence.schema.services.schema_roots
+    rdf_persistence.schema.services.schema_slots
+    rdf_persistence.schema.services.schema_annotations
+    rdf_persistence.schema.services.schema
+exhaustive = false
+
+[importlinter:contract:schema-views-and-terms]
+name = the service views import the schema, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.schema.services.service_views
+    rdf_persistence.schema.services.schema
+exhaustive = false
+
+[importlinter:contract:vocabulary-terms]
+name = the term templates import the vocabulary, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.schema.services.template_terms
+    rdf_persistence.schema.services.vocabulary
 exhaustive = false
 
 [importlinter:contract:tenancy-without-the-runner]

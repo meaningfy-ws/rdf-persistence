@@ -6,12 +6,11 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, RpAnnotation
-from rdf_persistence.schema.services.schema_structure import (
-    annotation,
+from rdf_persistence.schema.services.schema_annotations import annotation, is_tenant_root
+from rdf_persistence.schema.services.schema_roots import (
     database_of,
     database_roots,
     is_stored_file,
-    is_tenant_root,
     owned_classes,
     stored_file_class,
 )

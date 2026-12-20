@@ -19,7 +19,7 @@ from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS, Triple
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import iri_type_of
+from rdf_persistence.schema.services.schema_roots import iri_type_of
 from rdf_persistence.schema.services.specificity import most_specific
 
 

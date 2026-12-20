@@ -25,7 +25,7 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     Migration,
 )
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema import service_view
+from rdf_persistence.schema.services.service_views import service_view
 from rdf_persistence.testkit import FakeStore
 from tests.migration_helpers import ISBN, LIB, OLD_ISBN, chain_of, rename
 from tests.scene import Scene

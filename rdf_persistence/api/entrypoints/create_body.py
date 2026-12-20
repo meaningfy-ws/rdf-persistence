@@ -12,7 +12,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, REF
-from rdf_persistence.schema.services.schema_structure import write_form
+from rdf_persistence.schema.services.schema_families import write_form
 from rdf_persistence.schema.services.specificity import family_root
 
 

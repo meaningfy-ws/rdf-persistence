@@ -15,7 +15,7 @@ from rdflib import RDF, BNode, Graph, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.persistence.services.schema_lookup import SchemaLookup
-from rdf_persistence.schema.services.schema_structure import is_bookkeeping, slot_field
+from rdf_persistence.schema.services.schema_annotations import is_bookkeeping, slot_field
 from rdf_persistence.schema.services.served_structure import rdf_term
 
 

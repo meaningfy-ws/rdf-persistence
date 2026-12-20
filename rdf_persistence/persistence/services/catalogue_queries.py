@@ -36,6 +36,7 @@ from rdf_persistence.persistence.services.listing_query import (
     plan_targets,
     plan_terms,
 )
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # The page of roots with the size of the whole listing: the count is the one row with no root.
@@ -166,7 +167,7 @@ def graphs_query(registry: URIRef, roots: list[URIRef], plan: ListPlan) -> str:
     """The triples of the aggregate graphs of ``roots``, without the graphs ``plan`` hides."""
     return fill_terms(
         _GRAPHS_OF,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         roots=join(term(root) for root in roots),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),

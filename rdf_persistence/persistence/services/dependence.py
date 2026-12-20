@@ -26,6 +26,7 @@ from rdf_persistence.core.domain.sparql import (
     term,
     term_list,
 )
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # The whole exists (its graph holds a version) and is of a whole class when the request is
@@ -135,7 +136,7 @@ def discovery_query(
     """
     return fill_terms(
         _DISCOVERY,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         wholes=join(term(w) for w in sorted(set(wholes))),
         links=link_pairs(links),
         p_version=term(v.VERSION),
@@ -166,7 +167,7 @@ def late_part_roots_query(
     join: the caller chooses the root to name."""
     return fill_terms(
         _LATE_PART_ROOTS,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         roots=join(term(r) for r in sorted(set(roots))),
         links=link_pairs(links),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
@@ -203,7 +204,7 @@ def no_late_part_guard(
     graphs (D-11). Its variables end in ``n``, the guard's index."""
     return fragment_terms(
         _NO_LATE_PART,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         links=link_pairs(links),
         roots=join(term(r) for r in sorted(set(roots))),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),

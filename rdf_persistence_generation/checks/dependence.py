@@ -17,14 +17,13 @@ from collections.abc import Iterator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import is_tenant_root
+from rdf_persistence.schema.services.schema_families import (
     concrete_class_names,
     inherited_pointer,
-    is_tenant_root,
-    is_toolkit_written,
     own_pointer,
-    served_roots,
 )
+from rdf_persistence.schema.services.schema_roots import is_toolkit_written, served_roots
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, CheckProblem
 from rdf_persistence_generation.problems import rule_problem
 from rdf_persistence_generation.schema_reading import pointer_of

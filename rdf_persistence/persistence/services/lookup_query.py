@@ -25,6 +25,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     LookupPlan,
     LookupRow,
 )
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # The outer SELECT orders what the grouped one ranks: a root with no label value after those with one
@@ -79,7 +80,7 @@ def lookup_query(registry: URIRef, plan: LookupPlan) -> str:
     """
     return fill_terms(
         _LOOKUP,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         branches=_branches(plan),

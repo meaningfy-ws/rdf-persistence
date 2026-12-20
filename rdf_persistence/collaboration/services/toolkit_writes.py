@@ -16,7 +16,8 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.provenance.services.provenance import Served
-from rdf_persistence.schema.services.schema_structure import annotation_text, iri_type_of
+from rdf_persistence.schema.services.schema_annotations import annotation_text
+from rdf_persistence.schema.services.schema_roots import iri_type_of
 
 
 def mint_iri(cls: ClassDefinition, iris: Iris, tenant: str) -> str:

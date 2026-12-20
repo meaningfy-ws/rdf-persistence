@@ -21,6 +21,7 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     MigrationStep,
 )
 from rdf_persistence.migrations.services.grant_operations import grant_steps
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.generated.templates.rp_schema_templates import StampGuardTerms
 
@@ -53,7 +54,7 @@ _STAMP_MOVE = (
 def operations(migration: Migration, stamps: URIRef, *, grants: bool = False) -> list[SparqlTerm]:
     """The operations of the request, one each: the steps, the grant operations if any, the rotation if
     any, the stamp move."""
-    guard = v.stamp_guard_terms(
+    guard = template_terms.stamp_guard_terms(
         stamps, schema_id=URIRef(migration.schema_id), from_version=migration.from_version
     )
     changes = [*(migration.steps or []), *(grant_steps(migration.grant_roles) if grants else [])]

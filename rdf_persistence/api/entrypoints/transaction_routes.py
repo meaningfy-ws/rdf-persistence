@@ -40,10 +40,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     PlannedWrite,
     WriteMethod,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    is_service_written,
-    stored_file_class,
-)
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 
 TRANSACTIONS_ROUTE = "rp-transactions"
 

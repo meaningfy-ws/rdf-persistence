@@ -26,11 +26,8 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition, Un
 from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.schema.services.schema_structure import (
-    TRUE_TEXT,
-    annotation_text,
-    declared_slots,
-)
+from rdf_persistence.schema.services.schema_annotations import TRUE_TEXT, annotation_text
+from rdf_persistence.schema.services.schema_slots import declared_slots
 from rdf_persistence_generation.exceptions import (
     SchemaGenerationError,
     refusing_unsupported_rules,

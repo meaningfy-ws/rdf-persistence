@@ -71,7 +71,7 @@ from rdf_persistence.schema.services.generated.templates.rp_schema_templates imp
     RegistryTerms,
     StampGuardTerms,
 )
-from rdf_persistence.schema.services.vocabulary import (
+from rdf_persistence.schema.services.template_terms import (
     key_branch_terms,
     key_held_terms,
     listing_terms,

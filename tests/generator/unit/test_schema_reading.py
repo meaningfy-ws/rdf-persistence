@@ -6,7 +6,7 @@ import pytest
 from linkml_runtime.linkml_model.meta import PresenceEnum
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import inherited_pointer, own_pointer
+from rdf_persistence.schema.services.schema_families import inherited_pointer, own_pointer
 from rdf_persistence_generation.schema_reading import (
     ABSENT,
     ANY_OF,

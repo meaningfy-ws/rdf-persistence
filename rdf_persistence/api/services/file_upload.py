@@ -34,7 +34,7 @@ from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import iri_type_of
+from rdf_persistence.schema.services.schema_roots import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 
 

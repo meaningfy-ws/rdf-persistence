@@ -19,7 +19,7 @@ from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess
 from rdf_persistence.access.services.access import _access_mapper
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, Principal
 from rdf_persistence.iris.domain.layout import application_database_name, graph_iri
-from rdf_persistence.schema.services.schema_structure import served_roots
+from rdf_persistence.schema.services.schema_roots import served_roots
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.testkit import FakeFileStore, FakeStore

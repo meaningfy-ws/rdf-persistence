@@ -27,6 +27,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     SearchPlan,
 )
 from rdf_persistence.persistence.services.lookup_query import _key, _label
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # The words filter in an inner SELECT DISTINCT, so each runs once per matched root and type, not once per
@@ -98,7 +99,7 @@ def search_query(registry: URIRef, plan: SearchPlan) -> str:
     )
     return fill_terms(
         _SEARCH,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         types=join(term(URIRef(iri)) for iri in plan.types or []),

@@ -29,6 +29,7 @@ from rdf_persistence.core.domain.sparql import (
 )
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.scope_guard import ScopeGuard
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # What the tenant's aggregate graphs say that refers to $iri: per solution, the referrer, its
@@ -112,7 +113,7 @@ def referrers_pattern(
     """The pattern of the aggregates that refer to ``iri``, its variables ending in ``n``."""
     return fragment_terms(
         _REFERRERS,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         iri=term(iri),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         rdf_type=term(RDF.type),
@@ -137,7 +138,7 @@ def dependent_records_query(
     """The ``SELECT`` of the records of ``dependent_records`` pairs that point at one of ``roots``."""
     return fill_terms(
         _DEPENDENT_RECORDS_OF,
-        v.registry_terms(registry),
+        template_terms.registry_terms(registry),
         pairs=pair_values(dependent_records),
         roots=join(term(URIRef(r)) for r in roots),
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),

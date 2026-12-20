@@ -58,7 +58,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
     PagePosition,
 )
-from rdf_persistence.schema.services.schema_structure import LIMIT, OFFSET
+from rdf_persistence.schema.services.schema_families import LIMIT, OFFSET
 from rdf_persistence.schema.services.served_structure import DESCRIPTION
 
 

@@ -12,7 +12,7 @@ import pytest
 from rdflib import Graph
 
 from rdf_persistence.core.domain.media import JSON, TURTLE
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_roots import is_service_written, stored_file_class
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, ToyService
 from tests.unit.api.cascade_shelves import AUTHOR_BODY, SHELF_BODY

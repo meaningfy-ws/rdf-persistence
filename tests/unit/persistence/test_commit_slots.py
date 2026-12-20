@@ -13,7 +13,7 @@ from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import dependence_links
+from rdf_persistence.schema.services.schema_families import dependence_links
 from rdf_persistence.testkit import FakeStore
 from tests.toy import TOY_SCHEMA, caller, held, role
 from tests.unit.persistence.dependent_helpers import iri, opened

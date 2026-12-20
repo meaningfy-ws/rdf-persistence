@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import root_classes
+from rdf_persistence.schema.services.schema_roots import root_classes
 from rdf_persistence_generation.checks.boundary import (
     boundary_problems,
     derived_kind,

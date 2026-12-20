@@ -30,6 +30,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
 from rdf_persistence.iris.domain.layout import LAYOUT_WORDS
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
 from rdf_persistence.schema.services.schema import (
+    AGGREGATE_ROOT,
     PACKAGE_DIR,
     SERVED_SCHEMAS,
     load_schema,
@@ -37,35 +38,40 @@ from rdf_persistence.schema.services.schema import (
     slot_name_clashes,
     toolkit_carriers,
 )
-from rdf_persistence.schema.services.schema_structure import (
-    AGGREGATE_ROOT,
-    aggregate_roots,
+from rdf_persistence.schema.services.schema_annotations import (
     annotation,
     annotation_text,
+    flag,
+    is_bookkeeping,
+    is_internal,
+    is_tenant_root,
+    workflow_name_of,
+)
+from rdf_persistence.schema.services.schema_families import (
     client_written_roots,
     family,
     family_listable_slots,
-    flag,
-    holds_lang_string,
-    holds_owned_part,
-    holds_text,
+    write_form,
+    write_set,
+)
+from rdf_persistence.schema.services.schema_roots import (
+    aggregate_roots,
     iri_type_of,
-    is_bookkeeping,
-    is_internal,
-    is_lang_range,
     is_scoped,
-    is_tenant_root,
-    is_toolkit_schema,
     keyed_roots,
-    label_slots,
-    own_classes,
-    own_schemas,
     owned_classes,
     root_classes,
     served_roots,
-    workflow_name_of,
-    write_form,
-    write_set,
+)
+from rdf_persistence.schema.services.schema_slots import (
+    holds_lang_string,
+    holds_owned_part,
+    holds_text,
+    is_lang_range,
+    is_toolkit_schema,
+    label_slots,
+    own_classes,
+    own_schemas,
 )
 from rdf_persistence_generation.checks.application import application_problems
 from rdf_persistence_generation.checks.boundary import technical_classes

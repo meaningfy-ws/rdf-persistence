@@ -44,11 +44,8 @@ from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.schema.services.schema_structure import (
-    own_classes,
-    own_schemas,
-    root_classes,
-)
+from rdf_persistence.schema.services.schema_roots import root_classes
+from rdf_persistence.schema.services.schema_slots import own_classes, own_schemas
 from rdf_persistence.schema.services.specificity import most_specific
 
 

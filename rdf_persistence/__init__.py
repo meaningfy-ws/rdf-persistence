@@ -228,8 +228,9 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.persistence.services.session_scope import SessionInvariants
     from rdf_persistence.persistence.services.store import Store
     from rdf_persistence.persistence.services.unit_of_work import UnitOfWork
-    from rdf_persistence.schema.services.schema import load_schema, service_view
+    from rdf_persistence.schema.services.schema import load_schema
     from rdf_persistence.schema.services.served_structure import aggregate_keys, iri_types
+    from rdf_persistence.schema.services.service_views import service_view
     from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
         TenantDump,
         TenantSummary,
@@ -262,6 +263,7 @@ _FILES = "rdf_persistence.files.services.files"
 _S3 = "rdf_persistence.files.adapters.s3"
 _SCHEMA = "rdf_persistence.schema.services.schema"
 _SERVED_STRUCTURE = "rdf_persistence.schema.services.served_structure"
+_SERVICE_VIEWS = "rdf_persistence.schema.services.service_views"
 _API_MODELS = f"{_API_ENTRYPOINTS}.generated.rp_api_entrypoints"
 _API_SETTINGS_MODELS = f"{_API_ENTRYPOINTS}.generated.settings.rp_api_settings"
 _PERSISTENCE = "rdf_persistence.persistence.services"
@@ -331,7 +333,7 @@ _LAZY_MODULES = {
     "new_part": f"{_PERSISTENCE}.mapper",
     "Listings": f"{_PERSISTENCE}.listing",
     "load_schema": _SCHEMA,
-    "service_view": _SCHEMA,
+    "service_view": _SERVICE_VIEWS,
     **dict.fromkeys(("aggregate_keys", "iri_types"), _SERVED_STRUCTURE),
     "Session": f"{_PERSISTENCE}.session",
     "open_session": f"{_PERSISTENCE}.session",

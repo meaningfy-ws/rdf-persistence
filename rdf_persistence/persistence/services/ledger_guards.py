@@ -25,6 +25,7 @@ from rdf_persistence.persistence.services.guard_port import Node
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.persistence.services.write_request import MATCH_GUARD, NO_HOLDER, PRESENT
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 
@@ -57,7 +58,7 @@ class LedgerGuards:
         return [
             fragment_terms(
                 NO_HOLDER,
-                v.registry_terms(self.scope.registry),
+                template_terms.registry_terms(self.scope.registry),
                 n=count(n),
                 cls=term(URIRef(class_iri)),
                 statements=match_patterns(f"holder{n}", statements),

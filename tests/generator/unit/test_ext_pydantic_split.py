@@ -20,12 +20,8 @@ from pydantic import ValidationError
 from rdf_persistence.files.domain.generated.rp_files import StoredFile
 from rdf_persistence.persistence.services.mapper import Mapper, generated_models
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import (
-    FIELD_NAME,
-    field_name,
-    own_schemas,
-    slot_field,
-)
+from rdf_persistence.schema.services.schema_annotations import FIELD_NAME, field_name, slot_field
+from rdf_persistence.schema.services.schema_slots import own_schemas
 from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.python_package import python_package_problems
 from rdf_persistence_generation.config import read_targets

@@ -8,7 +8,7 @@ from collections.abc import Iterator
 
 from linkml_runtime.linkml_model.meta import Element
 
-from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.schema_annotations import annotation_text
 from rdf_persistence_generation.form_terms import EDITORS, VIEWERS
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,

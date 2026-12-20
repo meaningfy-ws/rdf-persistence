@@ -7,19 +7,19 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
-from rdf_persistence.schema.services.schema import PACKAGE, PACKAGE_DIR
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema import AGGREGATE_ROOT, PACKAGE, PACKAGE_DIR
+from rdf_persistence.schema.services.schema_annotations import (
     ACTIVITY,
-    AGGREGATE_ROOT,
-    aggregate_roots,
     annotation,
-    declared_slots,
     is_owned,
     is_tenant_root,
+)
+from rdf_persistence.schema.services.schema_roots import aggregate_roots, owned_classes
+from rdf_persistence.schema.services.schema_slots import (
+    declared_slots,
     is_toolkit_schema,
     own_classes,
     own_schemas,
-    owned_classes,
 )
 from rdf_persistence_generation.checks.dependence import dependence_problems
 from rdf_persistence_generation.checks.file_classes import file_class_problems

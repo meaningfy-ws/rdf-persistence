@@ -14,7 +14,17 @@ import rdf_persistence
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.domain import sparql
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.schema.services import schema, schema_structure, vocabulary
+from rdf_persistence.schema.services import (
+    schema,
+    schema_annotations,
+    schema_families,
+    schema_roots,
+    schema_slots,
+    schema_structure,
+    service_views,
+    template_terms,
+    vocabulary,
+)
 from tests.face_helpers import REQ, SELF, VK, VP, K, P, differences, face_of
 
 _FACE_MEMBERS = (
@@ -241,15 +251,23 @@ SPARQL_FUNCTIONS = _functions(
 )
 
 
-def _module_functions(module) -> dict:
-    """The public functions a module defines itself, as ``face_of`` records each."""
+def _module_functions(*modules) -> dict:
+    """The public functions the modules define themselves, as ``face_of`` records each.
+
+    A split face (task 3.3) is its module and its parts: the functions moved behind it count.
+    """
     return {
         name: face_of(function)[name]
+        for module in modules
         for name, function in vars(module).items()
         if inspect.isfunction(function)
         and function.__module__ == module.__name__
         and not name.startswith("_")
     }
+
+
+# the two helpers a part's sibling imports, public since the split (D-1.5)
+PUBLIC_SINCE_SPLIT = _functions(held_classes=_VIEW_NAME, concrete_iris=_VIEW_NAME)
 
 
 @pytest.mark.spec(*_FACE_MEMBERS)
@@ -267,14 +285,24 @@ def test_the_class_face_is_the_recorded_literal(subject, expected):
 
 @pytest.mark.spec(*_FACE_MEMBERS)
 @pytest.mark.parametrize(
-    ("module", "expected"),
+    ("modules", "expected"),
     [
-        pytest.param(schema_structure, SCHEMA_STRUCTURE_FUNCTIONS, id="schema_structure"),
-        pytest.param(schema, SCHEMA_FUNCTIONS, id="schema"),
-        pytest.param(vocabulary, VOCABULARY_FUNCTIONS, id="vocabulary"),
-        pytest.param(sparql, SPARQL_FUNCTIONS, id="sparql"),
+        pytest.param(
+            (
+                schema_structure,
+                schema_annotations,
+                schema_slots,
+                schema_roots,
+                schema_families,
+            ),
+            SCHEMA_STRUCTURE_FUNCTIONS | PUBLIC_SINCE_SPLIT,
+            id="schema_structure",
+        ),
+        pytest.param((schema, service_views), SCHEMA_FUNCTIONS, id="schema"),
+        pytest.param((vocabulary, template_terms), VOCABULARY_FUNCTIONS, id="vocabulary"),
+        pytest.param((sparql,), SPARQL_FUNCTIONS, id="sparql"),
     ],
 )
-def test_the_module_functions_are_the_recorded_literal(module, expected):
+def test_the_module_functions_are_the_recorded_literal(modules, expected):
     """A module's public functions on today's code equal their literal; a difference names one."""
-    assert differences(_module_functions(module), expected) == [], "the public functions moved"
+    assert differences(_module_functions(*modules), expected) == [], "the public functions moved"

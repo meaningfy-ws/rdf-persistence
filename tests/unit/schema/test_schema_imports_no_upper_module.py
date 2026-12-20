@@ -2,7 +2,7 @@
 
 import pytest
 
-from rdf_persistence.schema.services import schema_structure
+from rdf_persistence.schema.services import schema_roots
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from tests.schema_helpers import TENANT_STATE_IRIS
@@ -12,7 +12,7 @@ pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
 
 def test_the_stored_file_class_is_the_class_whose_class_uri_is_rp_stored_file() -> None:
     view = load_schema(METAMODEL)
-    named = schema_structure.stored_file_class(view)
+    named = schema_roots.stored_file_class(view)
     assert named == "StoredFile", "the class named is the one with class_uri rp:StoredFile"
     assert view.get_class(named).class_uri == "rp:StoredFile"
 

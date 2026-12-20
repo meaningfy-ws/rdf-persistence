@@ -21,23 +21,27 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink, ModuleKind, RpAnnotation
 from rdf_persistence.schema.services.schema import AGGREGATE_ROOT, metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import (
+from rdf_persistence.schema.services.schema_annotations import (
     annotation,
     annotation_text,
-    declared_slot_names,
-    dependence_links,
     flag,
     is_internal,
     is_owned,
-    is_scoped,
     is_tenant_root,
-    own_classes,
-    own_schemas,
-    owned_slots,
     refuses_deletion,
+    workflow_name_of,
+)
+from rdf_persistence.schema.services.schema_families import dependence_links
+from rdf_persistence.schema.services.schema_roots import (
+    is_scoped,
+    owned_slots,
     root_classes,
     unique_keys_of,
-    workflow_name_of,
+)
+from rdf_persistence.schema.services.schema_slots import (
+    declared_slot_names,
+    own_classes,
+    own_schemas,
 )
 from rdf_persistence_generation.checks.boundary import technical_classes
 from rdf_persistence_generation.generated.rp_generation import (

@@ -30,6 +30,7 @@ from rdf_persistence.core.domain.sparql import (
     value_variables,
 )
 from rdf_persistence.persistence.services.store import result_rows
+from rdf_persistence.schema.services import template_terms
 from rdf_persistence.schema.services import vocabulary as v
 
 # One claimed value is held by an aggregate other than the excluded roots (PD-7). The value comes
@@ -136,7 +137,7 @@ def _values(claim: KeyClaim) -> SparqlTerm:
 
 def guard(claim: KeyClaim, registry: URIRef, excluded: Iterable[URIRef]) -> SparqlTerm:
     """The pattern that holds while no aggregate but the ``excluded`` roots holds the claimed values."""
-    held = v.key_held_terms(registry, values=_values(claim), excluded=excluded)
+    held = template_terms.key_held_terms(registry, values=_values(claim), excluded=excluded)
     return fragment_terms(_GUARD, held)
 
 
@@ -146,7 +147,7 @@ def diagnosis(claims: Sequence[KeyClaim], registry: URIRef, excluded: Iterable[U
     branches = (
         fragment_terms(
             _BRANCH,
-            v.key_branch_terms(
+            template_terms.key_branch_terms(
                 registry, values=_values(claim), excluded=excluded, index=count(number)
             ),
         )
@@ -169,7 +170,9 @@ def duplicates_query(key: AggregateKey, registry: URIRef) -> str:
     return fill(
         _DUPLICATES,
         variables=value_variables(len(predicates)),
-        held=fragment_terms(KEY_HELD, v.key_held_terms(registry, values=values, excluded=[])),
+        held=fragment_terms(
+            KEY_HELD, template_terms.key_held_terms(registry, values=values, excluded=[])
+        ),
     )
 
 
