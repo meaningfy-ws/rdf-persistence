@@ -684,7 +684,7 @@ MAPPINGS_ROW = "W3C mappings"
 
 def toolkit_section(module: str, name: str) -> str:
     """The section of a class of one of the toolkit's own modules, rendered from its schema."""
-    from rdf_persistence_generation.extensions.asciidoc import render
+    from rdf_persistence_generation.extensions.asciidoc.render import render
 
     files = {file.name: file.text for file in render(MODEL / f"{module}.yaml")}
     text = files[f"{module}.adoc"]

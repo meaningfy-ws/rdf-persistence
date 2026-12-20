@@ -234,6 +234,18 @@ layers =
     summary
 exhaustive = true
 
+[importlinter:contract:generator-pydantic-split-order]
+name = the parts of pydantic_split keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.extensions.pydantic_split
+layers =
+    render
+    generator
+    fields
+    overrides | modules | aliases
+exhaustive = true
+
 ; The converter's split packages keep one sibling order (module-size-and-layers DEC-5, D-4): top first,
 ; `|` = siblings that import neither the other. The order is today's; an import against it fails here,
 ; and tests/generator/unit/test_uml_package_contracts.py fails for a split package with no contract.
@@ -817,4 +829,41 @@ containers =
 layers =
     order
     lint | checks | writes
+exhaustive = true
+
+[importlinter:contract:generator-components-order]
+name = the parts of components keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.components
+layers =
+    render
+    forms
+    properties
+exhaustive = true
+
+[importlinter:contract:generator-typescript-order]
+name = the parts of typescript keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.extensions.typescript
+layers =
+    render
+    served
+    owners
+    generator
+    presence
+    files | types
+exhaustive = true
+
+[importlinter:contract:generator-asciidoc-order]
+name = the parts of extensions/asciidoc keep their sibling order (generator-layers DEC-3)
+type = layers
+containers =
+    rdf_persistence_generation.extensions.asciidoc
+layers =
+    render
+    generator
+    roles
+    text
 exhaustive = true

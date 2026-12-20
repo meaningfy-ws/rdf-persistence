@@ -47,3 +47,20 @@
   list them. Decision: add the three to `HAND_WRITTEN` with a reason each, as the PLAN's DEC-16
   chose these types. `Entry` is plain strings, so it is the weakest entry; moving it to LinkML is
   left to the owner. Undo: declare the three in LinkML and drop the entries.
+- **D-18, 2026-12-20 (lead).** Task 2.2: `typescript/generator.py` came to 316 lines against the
+  D-2 estimate of 260 (RISK-4). Decision: a new part `presence` (the presence methods as module
+  functions taking the view, a name and a type callable), order `render > served > owners >
+  generator > presence > files | types`; `generator.py` is 272 lines. Undo: fold `presence` back
+  when the generator shrinks.
+- **D-19, 2026-12-20 (lead).** Stage 2 builders made the names that cross parts public, as D-1's
+  private-name rule says (for example `import_type_checking`, `python_module`, `generator_of`,
+  `with_write_forms`); the Xenon rule of D-13 added private helpers inside `roles.py`,
+  `aliases.py` and `forms.py`. Undo: none needed.
+- **D-20, 2026-12-20 (lead).** Task commits of stage 2 exclude `rp-manifest.json`; the lead ran
+  `make generate` once on the merged branch. Checked: the 28 manifests differ from `develop` in
+  `inputs` only (DEC-8), no other tracked generated file changed. The scenario "a split is
+  regenerated" has no test by DEC-8: this diff is its evidence (RISK-6).
+- **D-21, 2026-12-20 (lead).** Task 2.3 made `ToolkitTypescriptGenerator` a dataclass (D-12), which
+  the model guard flags (PD-24); the PLAN did not list it. Decision: add it to `HAND_WRITTEN` with a
+  reason, as D-17 did for `RunOptions`, `_Batch` and `Entry`. Undo: declare it in LinkML and drop
+  the entry.

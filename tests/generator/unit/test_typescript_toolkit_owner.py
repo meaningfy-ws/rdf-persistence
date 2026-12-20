@@ -8,10 +8,21 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema
 from rdf_persistence_generation.config import read_targets
-from rdf_persistence_generation.extensions import typescript
-from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.extensions.typescript.files import SERVICE_MODULE, file
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
+from rdf_persistence_generation.extensions.typescript.served import (
+    _served_modules,
+    _shared_names,
+    importing_toolkit,
+    shared_modules,
+)
+from rdf_persistence_generation.generated.rp_generation import (
+    GenerationTarget,
+    TsImport,
+    TsModule,
+)
 from rdf_persistence_generation.manifest import current_inputs
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
@@ -37,7 +48,7 @@ TOOLKIT_NAMES = ("rp_access", "rp_core", "rp_service", "rp_tenancy")
 
 
 def _files(schema: Path, folder: Path, **kwargs: object) -> dict[str, str]:
-    return {f.name: f.text for f in typescript.render(schema, folder=folder, **kwargs)}  # type: ignore[arg-type]
+    return {f.name: f.text for f in typescript_render(schema, folder=folder, **kwargs)}  # type: ignore[arg-type]
 
 
 def test_an_importer_writes_no_shared_module_and_imports_them_from_the_owner() -> None:  # TC-1
@@ -105,7 +116,7 @@ classes:
     ("type_name", "module"),
     [
         pytest.param("RegistryKind", "rp_core", id="a-metamodel-enum"),
-        pytest.param("Authorised", typescript.SERVICE_MODULE, id="a-served-type"),
+        pytest.param("Authorised", SERVICE_MODULE, id="a-served-type"),
     ],
 )
 def test_an_importer_of_the_toolkit_imports_a_type_it_uses_from_the_owner(
@@ -134,20 +145,18 @@ def test_an_importer_of_the_toolkit_imports_a_type_it_uses_from_the_owner(
     assert type_name in files["holder.ts"], f"the module uses {type_name}"
 
 
-def _module(*imports: typescript.TsImport) -> typescript.TsModule:
-    return typescript.TsModule(
-        name="mine", enums=[], interfaces=[], unions=[], imports=list(imports)
-    )
+def _module(*imports: TsImport) -> TsModule:
+    return TsModule(name="mine", enums=[], interfaces=[], unions=[], imports=list(imports))
 
 
 def test_an_import_of_a_shared_module_is_pointed_at_the_owner() -> None:  # TC-1
-    served = typescript._served_modules(tuple(typescript.SERVED_SCHEMAS))[0][0]
+    served = _served_modules(tuple(SERVED_SCHEMAS))[0][0]
     module = _module(
-        typescript.TsImport(module="mine_other", names=["B"]),
-        typescript.TsImport(module="rp_core", names=["A"]),
-        typescript.TsImport(module=served, names=["S"]),
+        TsImport(module="mine_other", names=["B"]),
+        TsImport(module="rp_core", names=["A"]),
+        TsImport(module=served, names=["S"]),
     )
-    (written,) = typescript._importing_toolkit([module], OWNER_FOLDER, VALUE_FOLDER)
+    (written,) = importing_toolkit([module], OWNER_FOLDER, VALUE_FOLDER)
     assert 'from "../rp_core"' in written.text, (
         "a shared module is imported from the owner's folder"
     )
@@ -167,10 +176,10 @@ def test_the_owner_gains_a_metamodel_module_its_schema_does_not_import() -> None
 
 
 def test_the_shared_modules_render_as_the_committed_owner_files() -> None:  # TC-2b
-    assert typescript._shared_modules(), "there are shared modules"
-    for module in typescript._shared_modules():
+    assert shared_modules(), "there are shared modules"
+    for module in shared_modules():
         committed = (COMMITTED / f"{module.name}.ts").read_text(encoding="utf-8")
-        assert typescript._file(module).text == committed, (
+        assert file(module).text == committed, (
             f"{module.name} differs from the committed owner file"
         )
     owner = _files(DOMAIN_SCHEMA, OWNER_FOLDER, toolkit=OWNER_FOLDER, owns_toolkit=True)
@@ -183,9 +192,9 @@ def test_the_shared_modules_render_as_the_committed_owner_files() -> None:  # TC
     "rp-generation", "The toolkit's TypeScript has one owner in a project", confidence="medium"
 )
 def test_the_shared_names_hold_the_modules_the_served_schemas_and_the_service_module() -> None:
-    names = typescript._shared_names()
-    assert typescript.SERVICE_MODULE in names, "the merged module is shared"
-    assert {m.name for m in typescript._shared_modules()} <= set(names), "every shared module"
+    names = _shared_names()
+    assert SERVICE_MODULE in names, "the merged module is shared"
+    assert {m.name for m in shared_modules()} <= set(names), "every shared module"
     assert "rp_collections" in names, "a metamodel module the toy's value schema lacks"
 
 
@@ -280,7 +289,7 @@ def test_a_toolkit_module_outside_the_shared_set_is_written_and_exported(
         encoding="utf-8",
     )
     files = _files(schema, Path("web/src/services/generated"), toolkit=OWNER_FOLDER)
-    assert "rp_testkit" not in typescript._shared_names(), "outside the shared set"
+    assert "rp_testkit" not in _shared_names(), "outside the shared set"
     assert "rp_testkit.ts" in files, "the importer writes the module the owner does not"
     assert 'export * from "./rp_testkit";' in files["index.ts"], "and exports it"
     assert 'from "./rp_testkit"' in files["holder.ts"], "its own import stays local"
@@ -289,9 +298,9 @@ def test_a_toolkit_module_outside_the_shared_set_is_written_and_exported(
 def test_a_toolkit_specifier_from_a_nested_owner_folder_starts_with_a_dot_slash() -> (
     None
 ):  # TC-4, R-7
-    module = _module(typescript.TsImport(module="rp_core", names=["A"]))
+    module = _module(TsImport(module="rp_core", names=["A"]))
     nested = Path("web/src/generated/toolkit")
-    (written,) = typescript._importing_toolkit([module], nested, Path("web/src/generated"))
+    (written,) = importing_toolkit([module], nested, Path("web/src/generated"))
     assert 'from "./toolkit/rp_core"' in written.text, "a nested owner folder is imported with ./"
 
 

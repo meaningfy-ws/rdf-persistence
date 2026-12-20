@@ -870,6 +870,7 @@ tests/generator/unit/test_ext_typescript.py::test_every_module_has_a_file_and_th
 tests/generator/unit/test_ext_typescript.py::test_every_served_schema_is_merged_into_one_service_file_in_served_order,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_owned_parts_are_nested_and_references_are_iris,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_the_families_are_computed_once_per_generator_run,requirement,rp-generation,The TypeScript names the family of a served class,,medium,marker
+tests/generator/unit/test_ext_typescript.py::test_the_generator_takes_its_source_folder_at_construction,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_the_index_exports_the_service_types_once,requirement,rp-generation,TypeScript targets get the service's types,,medium,marker
 tests/generator/unit/test_ext_typescript.py::test_the_merged_file_keeps_the_name_of_the_service_schema_whatever_comes_first,requirement,rp-generation,TypeScript targets get the service's types,,high,marker
 tests/generator/unit/test_ext_typescript.py::test_the_output_equals_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -8258,6 +8259,7 @@ tests/unit/tooling/test_module_size.py::test_g3_a_listed_or_exempt_path_that_is_
 tests/unit/tooling/test_module_size.py::test_g4_the_real_tree_has_no_size_problem,requirement,rp-developer-checks,A module holds at most 300 lines,,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,a generated module,high,marker
 tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,an exempt module,high,marker
+tests/unit/tooling/test_module_size.py::test_g6_no_generator_module_is_listed_in_the_ceilings,scenario,rp-package-boundaries,A split of the generator leaves its generated files unchanged,the size guard after the last stage,high,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_a_file_under_node_modules_is_not_read,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_an_import_of_a_test_module_is_named,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_no_cross_test_imports.py::test_an_import_that_is_not_of_a_test_module_is_left_alone,capability,rp-developer-checks,,,low,marker

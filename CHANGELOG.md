@@ -110,6 +110,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `checks/hard/`, `checks/boundary/`, `steps/` and `lock/`; the public functions moved to their
   parts (`steps.order.STEPS`, `checks.hard.check.hard_problems`, `lock.summary.merged`), and
   `generate` takes its options as one `RunOptions`. No generated file changes.
+- **Four more generator modules are packages** (`generator-layers`, stage 2).
+  `extensions/pydantic_split.py`, `extensions/typescript.py`, `extensions/asciidoc.py` and
+  `components.py` became `extensions/pydantic_split/`, `extensions/typescript/`,
+  `extensions/asciidoc/` and `components/`; each renderer is the `render` function of its package
+  (`extensions.typescript.render.render`, `components.render.render`, and so on).
+  `ToolkitTypescriptGenerator(source_folder=…)` takes the folder at construction and raises
+  `TypeError` without it. No generated file changes.
 - **A file replacement takes one session.** A bytes replace opens one tenant session, where it
   opened two, and checks the stored class and writes inside it.
 - **`lift_fixed_routes` finds the toolkit's own routes by identity**, not by equality, so a

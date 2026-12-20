@@ -1,12 +1,14 @@
 """The steps in the order they run."""
 
-from rdf_persistence_generation import components
 from rdf_persistence_generation.behaviour_files import write_behaviour
+from rdf_persistence_generation.components.render import render as components_render
 from rdf_persistence_generation.extensions import (
-    asciidoc,
     jsonld_context,
-    pydantic_split,
     shacl,
+)
+from rdf_persistence_generation.extensions.asciidoc.render import render as asciidoc_render
+from rdf_persistence_generation.extensions.pydantic_split.render import (
+    render as pydantic_split_render,
 )
 from rdf_persistence_generation.lock_step import lock_problems, write_lock
 from rdf_persistence_generation.pipeline import Step, check_step, render_step
@@ -25,14 +27,14 @@ BOUNDARY_STEP = check_step("boundary check", boundary_problems)
 HARD_STEP = check_step("hard check", hard_problems)
 RULES_STEP = check_step("rules check", rules_problems)
 LOCK_CHECK_STEP = check_step("lock check", lock_problems)
-PYTHON_STEP = render_step("python", pydantic_split.render, python_folder)
+PYTHON_STEP = render_step("python", pydantic_split_render, python_folder)
 SHAPES_STEP = render_step("shapes", shacl.render, python_folder)
 CONTEXT_STEP = render_step("context", jsonld_context.render, python_folder)
 POLICY_STEP = Step("policy", write_behaviour, writes=True)
-COMPONENTS_STEP = render_step("openapi components", components.render, components_folder)
+COMPONENTS_STEP = render_step("openapi components", components_render, components_folder)
 TYPESCRIPT_STEP = Step("typescript", write_typescript, writes=True)
 DIAGRAMS_STEP = Step("diagrams", write_diagrams, writes=True)
-DOCS_STEP = render_step("docs", asciidoc.render, docs_folder)
+DOCS_STEP = render_step("docs", asciidoc_render, docs_folder)
 # Last, so a draft is never written by a run whose earlier steps of the target failed.
 LOCK_STEP = Step("lock", write_lock, writes=True)
 

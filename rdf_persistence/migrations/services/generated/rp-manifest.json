@@ -174,8 +174,20 @@
       "sha256": "b900dae85624b53d9803bed09d6990dbfbe211271f0d89c94d7fcfa8195f0ecf"
     },
     {
-      "path": "rdf_persistence_generation/components.py",
-      "sha256": "88a2212623034038191752cef2cec4698ccd920b9d1f39a7d0e916e7d33a04a3"
+      "path": "rdf_persistence_generation/components/__init__.py",
+      "sha256": "3932bb1d0bdc84d3aea08d7384be62dcb3cabecf44c55cf2d3b482ef958945e1"
+    },
+    {
+      "path": "rdf_persistence_generation/components/forms.py",
+      "sha256": "1c2bb106f4104775bd1e4a0ab7528cfec1c137eae0450d65f56ca1c19803fe8b"
+    },
+    {
+      "path": "rdf_persistence_generation/components/properties.py",
+      "sha256": "1633edb524328224039d67fc177f4fa65b485ebfdde0410dd5bdd54399ba7622"
+    },
+    {
+      "path": "rdf_persistence_generation/components/render.py",
+      "sha256": "944a488390cbef167a69ad039033737f6efece114589762b3f0a024760caad8a"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -190,8 +202,24 @@
       "sha256": "2a553d60f34838e99b3fe513222ed3088cd9fbdfc759441669d4ffa9ed04f36a"
     },
     {
-      "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "c5c32095450f21ba0ae66c53e773d3116c7a31b416c27522eb8db0243b4c6a77"
+      "path": "rdf_persistence_generation/extensions/asciidoc/__init__.py",
+      "sha256": "8eea6856bb8280997942442a1d9bae5b980676bccc94c97ab36c9cde3b28f0fc"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/asciidoc/generator.py",
+      "sha256": "2f39c45cf38ca4df9ae743d0a0defb9ce3d7693107c2ca2f2a6aa13c2c58c4f3"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/asciidoc/render.py",
+      "sha256": "f78d955241ffda19cb0d5ca17622b9156405f5825c56dca46c66af506c981194"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/asciidoc/roles.py",
+      "sha256": "1ea98bc84996e35b5449819839a5efc1eb865789afa26d7426b5c612c7465cb8"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/asciidoc/text.py",
+      "sha256": "47f7d9ea6e584e311f2ab319b363f0dcbbdfa5584d7a77d7d354dc5674a6e5c0"
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
@@ -206,8 +234,32 @@
       "sha256": "0a115527f33c283dbcdb8810bc017afe08bbefb760b3322d5d2ad02d8a1f55b5"
     },
     {
-      "path": "rdf_persistence_generation/extensions/pydantic_split.py",
-      "sha256": "47f2b7a476d93f94d1efb6bfd9fb2101038b5bf646182bc0db64269ae47501af"
+      "path": "rdf_persistence_generation/extensions/pydantic_split/__init__.py",
+      "sha256": "66cdcc33f3cd98b1bf7ca73b38dc5fbb25482680abcbab1d955f4b2d37ba66b2"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/aliases.py",
+      "sha256": "23938ea96899519c5565906f136ec95405cfd4669fcc9785ca609796892a07df"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/fields.py",
+      "sha256": "1dbb09759d30326e70cad75d8554ceeb456485764858edc7e01a77fcab5c6296"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/generator.py",
+      "sha256": "a3ad259e1c694b6b938ca93abed2b23127642afaf9a5c526e6ede912208a319e"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/modules.py",
+      "sha256": "b2d9dff9a016847f74e4b2406c793e2d7de6110eebf4de221f6489cdf48f5fb3"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/overrides.py",
+      "sha256": "23399a389a8e17a52d5905c748372c0506ea0d0b9da3a6b528d8fdf008da8890"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/pydantic_split/render.py",
+      "sha256": "929621be27c738a594497a9eef32d031930d5ff2c87cb8e5a5cf328664a891e9"
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
@@ -222,8 +274,36 @@
       "sha256": "27c239678aacd0bb1ec6fb7065d5a0be916fe8098ae6cd8cfd114c0a8254e77a"
     },
     {
-      "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "305f87def13755647cf584921993224c2d62af09b8e570be93ac8d5542185f13"
+      "path": "rdf_persistence_generation/extensions/typescript/__init__.py",
+      "sha256": "7120371da3fead8269fc589744b78147fe4e01842b163b1175dabe386a3a1293"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/files.py",
+      "sha256": "0433547e1e989a7c3ec84bedc066c046b09dd1ec4aa41daec1507b5b0afd4983"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/generator.py",
+      "sha256": "f57e89952fc1f3022d928df0b3f4b5c023ea4d0e70517c64ab0ffe09c161c489"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/owners.py",
+      "sha256": "e556904b22a28514108dd5a8b87d63cbbb42710ef38960e9ffcf42b13a5a1d52"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/presence.py",
+      "sha256": "316f0d43c58abaeef785ec8d9dc6ffddab878f4302f19fdf76f077efe11a3f31"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/render.py",
+      "sha256": "3bb1e26db9cb82b4f8c0f7cd287e8c83ed9d5ebc994c102f2fd45bd729c47d41"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/served.py",
+      "sha256": "0428a26e0278dfbbed29f69675cfba5216724be34e8e9ecbfbb9a39de9727349"
+    },
+    {
+      "path": "rdf_persistence_generation/extensions/typescript/types.py",
+      "sha256": "6d877b841a6c55d25ae5024de322a06e29ec3d3c4c2a1391e7fc0f81164a8515"
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
@@ -299,11 +379,11 @@
     },
     {
       "path": "rdf_persistence_generation/steps/order.py",
-      "sha256": "f6aa37f18779f925cfa21d70603ab0fb426ba95ce7ab4f56b740ffe7c0134c6c"
+      "sha256": "f0f8688e2062b6c45d0d0891e8c9dd2c03430c1a1248dba299ddc68d7987d30c"
     },
     {
       "path": "rdf_persistence_generation/steps/writes.py",
-      "sha256": "d08a3262498e59d03b464cd3f12d46c154846c30119d2e3417f19a63e00ee42a"
+      "sha256": "44edd3a27326f8dd50ed81fc3e4906f91f67b5a0fd97e9ddb8b8c0fc963cd558"
     },
     {
       "path": "rdf_persistence_generation/strays.py",

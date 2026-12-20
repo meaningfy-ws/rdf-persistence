@@ -26,13 +26,14 @@ from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.python_package import python_package_problems
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions import pydantic_split
-from rdf_persistence_generation.extensions.pydantic_split import (
+from rdf_persistence_generation.extensions.pydantic_split.modules import (
     METAMODEL_DIR,
     metamodel_module,
     public_package,
+    target_module,
+    toolkit_base_module,
 )
-from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.extensions.pydantic_split.render import render as render_modules
 from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 from rdf_persistence_generation.manifest import current_inputs
 from rdf_persistence_generation.schema_reading import generated_schemas
@@ -45,6 +46,8 @@ pytestmark = pytest.mark.spec(
     "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
 )
 
+# D-8: patch targets are dotted strings
+SPLIT = "rdf_persistence_generation.extensions.pydantic_split"
 TOOLKIT_DOMAIN = theme_package(THEME_OF_ROOT["rp"])
 TOY_MODULES = [
     "__init__.py",
@@ -195,7 +198,8 @@ def test_a_metamodel_without_public_package_is_a_clear_error(
     root.write_text(
         text.replace("public_package: rdf_persistence", "other: note", 1), encoding="utf-8"
     )
-    monkeypatch.setattr(pydantic_split, "METAMODEL_DIR", folder)  # X1
+    monkeypatch.setattr(f"{SPLIT}.modules.METAMODEL_DIR", folder)  # X1
+    monkeypatch.setattr(f"{SPLIT}.generator.METAMODEL_DIR", folder)  # X1
     schema = load_schema(folder / "rp_core.yaml").schema
     public_package.cache_clear()  # the lookup is cached for the process
     try:
@@ -1031,9 +1035,9 @@ def test_a_python_package_with_a_keyword_part_is_refused_by_target_module(
     )
     if refused:
         with pytest.raises(SchemaGenerationError, match="python_package"):
-            pydantic_split.target_module(schema)
+            target_module(schema)
     else:
-        assert pydantic_split.target_module(schema) == f"{package}.s", "the module is the package"
+        assert target_module(schema) == f"{package}.s", "the module is the package"
 
 
 @pytest.mark.spec(
@@ -1046,13 +1050,14 @@ def test_a_malformed_python_package_of_the_metamodel_is_refused_on_the_base_mode
 ) -> None:
     """The ``RpModel`` import is written beside the metamodel's package: a hole in it is refused."""
     folder = metamodel_copy("rp", "a..generated")
-    monkeypatch.setattr(pydantic_split, "METAMODEL_DIR", folder)  # X1
-    pydantic_split.toolkit_base_module.cache_clear()
+    monkeypatch.setattr(f"{SPLIT}.modules.METAMODEL_DIR", folder)  # X1
+    monkeypatch.setattr(f"{SPLIT}.generator.METAMODEL_DIR", folder)  # X1
+    toolkit_base_module.cache_clear()
     try:
         with pytest.raises(SchemaGenerationError, match="rp.*python_package"):
-            pydantic_split.toolkit_base_module()
+            toolkit_base_module()
     finally:
-        pydantic_split.toolkit_base_module.cache_clear()
+        toolkit_base_module.cache_clear()
 
 
 # ---- a module beside the root that another target generates (domain-model-per-theme PD-1 to PD-5) ----

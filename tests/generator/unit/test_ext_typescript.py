@@ -5,8 +5,15 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, metamodel_importmap
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions import typescript
+from rdf_persistence_generation.extensions.typescript.files import SERVICE_MODULE
+from rdf_persistence_generation.extensions.typescript.generator import (
+    ToolkitTypescriptGenerator,
+)
+from rdf_persistence_generation.extensions.typescript.generator import generator as generator_of
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
+from rdf_persistence_generation.extensions.typescript.served import _served_modules
 from rdf_persistence_generation.steps.order import TYPESCRIPT_STEP
 
 from .golden import (
@@ -31,6 +38,16 @@ def rendered(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture(scope="module")
 def staged(rendered: Path) -> Path:
     return rendered / str(TOY_TARGET.typescript)
+
+
+def test_the_generator_takes_its_source_folder_at_construction() -> None:
+    with pytest.raises(TypeError):
+        ToolkitTypescriptGenerator(str(MEASURES), importmap=metamodel_importmap())  # type: ignore[call-arg]
+    built = ToolkitTypescriptGenerator(
+        str(MEASURES), importmap=metamodel_importmap(), source_folder=MEASURES.parent
+    )
+    assert built.source_folder == MEASURES.parent
+    assert isinstance(built.written, list)
 
 
 def text(staged: Path, module: str) -> str:
@@ -173,8 +190,8 @@ def test_the_service_types_are_written_with_any_as_unknown(staged: Path) -> None
 def test_the_merged_file_keeps_the_name_of_the_service_schema_whatever_comes_first(
     staged: Path,
 ) -> None:  # TC-07
-    first = typescript.SERVED_SCHEMAS[0].stem
-    assert first != typescript.SERVICE_MODULE, "a schema is served before the service schema"
+    first = SERVED_SCHEMAS[0].stem
+    assert first != SERVICE_MODULE, "a schema is served before the service schema"
     assert (staged / "rp_service.ts").is_file(), "the types of the served schemas are rp_service.ts"
     assert not (staged / f"{first}.ts").exists(), "no file named after the first served schema"
     assert "export type IdKind =" in text(staged, "rp_service"), (
@@ -237,9 +254,10 @@ def test_every_served_schema_is_merged_into_one_service_file_in_served_order(
     dependent = toy_copy / "extra_dependent.yaml"
     dependent.write_text(EXTRA_SERVED_DEPENDENT, encoding="utf-8")
     monkeypatch.setattr(  # X1
-        typescript, "SERVED_SCHEMAS", (*typescript.SERVED_SCHEMAS, extra, dependent)
+        "rdf_persistence_generation.extensions.typescript.served.SERVED_SCHEMAS",
+        (*SERVED_SCHEMAS, extra, dependent),
     )
-    rendered_files = typescript.render(toy_copy / ROOT_SCHEMA)
+    rendered_files = typescript_render(toy_copy / ROOT_SCHEMA)
     files = {f.name: f.text for f in rendered_files}
     service = files["rp_service.ts"]
     assert "extra_served.ts" not in files, "a served schema gets no file of its own"
@@ -291,10 +309,12 @@ def test_a_module_that_names_a_served_type_imports_the_merged_file(
         root.read_text(encoding="utf-8").replace("  - books\n", "  - books\n  - uses_extra\n", 1),
         encoding="utf-8",
     )
-    served = (*typescript.SERVED_SCHEMAS, toy_copy / "served" / "extra_served.yaml")
-    monkeypatch.setattr(typescript, "SERVED_SCHEMAS", served)  # X1
+    served = (*SERVED_SCHEMAS, toy_copy / "served" / "extra_served.yaml")
+    monkeypatch.setattr(
+        "rdf_persistence_generation.extensions.typescript.served.SERVED_SCHEMAS", served
+    )  # X1
 
-    files = {f.name: f.text for f in typescript.render(root)}
+    files = {f.name: f.text for f in typescript_render(root)}
 
     shelf = files["uses_extra.ts"]
     assert 'import type { ExtraPage } from "./rp_service";' in shelf, (
@@ -358,7 +378,7 @@ def test_an_any_of_class_is_a_union_that_does_not_bar_the_other_slot(toy_copy: P
         root.read_text(encoding="utf-8").replace("  - books\n", "  - books\n  - reach\n", 1),
         encoding="utf-8",
     )
-    files = {f.name: f.text for f in typescript.render(root)}
+    files = {f.name: f.text for f in typescript_render(root)}
     assert (
         "export type Reach = ReachBase & ({ mail: string } | { phone: number });"
         in (files["reach.ts"])
@@ -399,7 +419,7 @@ def test_a_family_of_a_service_written_root_has_no_write_family(break_toy: Break
         "      rp_path: magazines\n",
         "      rp_path: magazines\n      rp_writes: service\n",
     )
-    books = {f.name: f.text for f in typescript.render(root, folder=Path("ts"))}["books.ts"]
+    books = {f.name: f.text for f in typescript_render(root, folder=Path("ts"))}["books.ts"]
     assert "export type MagazineFamily = Magazine | SpecialIssue;" in books, "its family stays"
     assert "MagazineWrite" not in books, "its kinds are not written by a client"
 
@@ -408,7 +428,7 @@ def test_a_family_of_a_service_written_root_has_no_write_family(break_toy: Break
 def test_a_derived_slot_is_optional_in_the_write_form_and_named_in_its_doc(
     derived_toy: Path,
 ) -> None:  # T8, D-7, "a derived label"
-    books = {f.name: f.text for f in typescript.render(derived_toy, folder=Path("ts"))}["books.ts"]
+    books = {f.name: f.text for f in typescript_render(derived_toy, folder=Path("ts"))}["books.ts"]
     book = interface_body(books, "BookWrite")
     assert "  label?: string;" in book, "a derived slot is not asked"
     assert "the service mints the id and derives label." in book, "the doc names the slot"
@@ -477,7 +497,7 @@ slots:
 def test_a_write_form_nested_across_modules_is_imported(tmp_path: Path) -> None:  # T8, D-7
     (tmp_path / "parts.yaml").write_text(PART_MODULE, encoding="utf-8")
     (tmp_path / "whole.yaml").write_text(WHOLE_MODULE, encoding="utf-8")
-    files = {f.name: f.text for f in typescript.render(tmp_path / "whole.yaml", folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(tmp_path / "whole.yaml", folder=Path("ts"))}
     assert 'import type { Part, PartWrite } from "./parts";' in files["whole.ts"], (
         "the write form of a part of another module is imported with the part"
     )
@@ -527,7 +547,7 @@ def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
 ) -> None:  # D-9, the mixin rule
     schema = tmp_path / "kin.yaml"
     schema.write_text(MIXIN_FAMILY_SCHEMA, encoding="utf-8")
-    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(schema, folder=Path("ts"))}
     assert "export type ParentFamily = Parent | Borrower;" in files["kin.ts"], (
         "the mixin user is a member of the family of the class it takes as a mixin"
     )
@@ -575,7 +595,7 @@ def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
 def test_a_held_slot_over_a_class_family_is_the_union_of_its_members(
     hierarchy_root: Path, module: str, interface: str, line: str
 ) -> None:  # D-3, "the union in Python, TypeScript and OpenAPI"
-    files = {f.name: f.text for f in typescript.render(hierarchy_root, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(hierarchy_root, folder=Path("ts"))}
     assert line in interface_body(files[f"{module}.ts"], interface), f"{interface} in {module}"
 
 
@@ -585,7 +605,7 @@ def test_a_held_slot_over_a_class_family_is_the_union_of_its_members(
     "the union in Python, TypeScript and OpenAPI",
 )
 def test_a_union_member_of_another_module_is_imported(hierarchy_root: Path) -> None:  # D-3
-    files = {f.name: f.text for f in typescript.render(hierarchy_root, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(hierarchy_root, folder=Path("ts"))}
     imported = re.search(r'import type \{([^}]*)\} from "\./hier_extra";', files["hier_core.ts"])
     assert imported, "the core imports from the module that declares a member"
     assert "DigitalFormat" in imported.group(1), "the member its slot names is imported"
@@ -595,7 +615,7 @@ def test_a_union_member_of_another_module_is_imported(hierarchy_root: Path) -> N
     "rp-generation", "The TypeScript names the family of a served class", confidence="medium"
 )
 def test_the_families_are_computed_once_per_generator_run() -> None:  # F-S23
-    generator = typescript._generator(MEASURES)
+    generator = generator_of(MEASURES)
     assert generator.families is generator.families, "a second read recomputed the families"
 
 
@@ -616,7 +636,7 @@ def test_a_declared_name_equal_to_a_family_type_is_refused(toy_copy: Path) -> No
         encoding="utf-8",
     )
     with pytest.raises(SchemaGenerationError) as refused:
-        typescript.render(toy_copy / ROOT_SCHEMA)
+        typescript_render(toy_copy / ROOT_SCHEMA)
     message = str(refused.value)
     assert "MagazineFamily" in message, "the declared name is named"
     assert "Magazine" in message.replace("MagazineFamily", ""), "the served class is named"
@@ -637,9 +657,9 @@ def test_an_inlined_class_range_names_its_interface(staged: Path, line: str) -> 
 
 @pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_served_schemas_are_built_once_per_process() -> None:
-    served = tuple(typescript.SERVED_SCHEMAS)
-    first = typescript._served_modules(served)
-    second = typescript._served_modules(served)
+    served = tuple(SERVED_SCHEMAS)
+    first = _served_modules(served)
+    second = _served_modules(served)
     assert first is second, (
         "a second call rebuilt the served schemas' modules instead of reusing them"
     )
@@ -670,7 +690,7 @@ MEASURES = Path(__file__).parents[2] / "fixtures" / "measures" / "measures.yaml"
 def test_a_scalar_type_follows_the_xsd_type_of_its_uri(
     type_name: str | None, expected: str
 ) -> None:
-    generator = typescript._generator(MEASURES)
+    generator = generator_of(MEASURES)
     assert generator._scalar(type_name) == expected, f"the TypeScript type of {type_name}"
 
 
@@ -681,7 +701,7 @@ def test_a_scalar_type_follows_the_xsd_type_of_its_uri(
     part=True,
 )
 def test_the_three_ranges_read_as_string_string_number() -> None:
-    files = {f.name: f.text for f in typescript.render(MEASURES, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(MEASURES, folder=Path("ts"))}
     lines = files["measures.ts"].splitlines()
     assert "  dec?: string;" in lines, "a decimal is a string"
     assert "  flt?: string;" in lines, "a float is a string"
@@ -739,7 +759,7 @@ slots:
 def test_a_type_derived_from_decimal_or_float_is_a_string(tmp_path: Path) -> None:
     schema = tmp_path / "derived.yaml"
     schema.write_text(DERIVED_SCHEMA, encoding="utf-8")
-    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(schema, folder=Path("ts"))}
     lines = files["derived.ts"].splitlines()
     assert "  price?: string;" in lines, "a type derived from decimal is a string"
     assert "  share?: string;" in lines, "a type derived from float is a string"
@@ -807,5 +827,5 @@ def test_a_language_string_slot_is_an_inline_value_object(
 ) -> None:
     schema = tmp_path / "many.yaml"
     schema.write_text(LANG_SCHEMA, encoding="utf-8")
-    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    files = {f.name: f.text for f in typescript_render(schema, folder=Path("ts"))}
     assert expected in files["many.ts"].splitlines(), f"the TypeScript field {slot}"

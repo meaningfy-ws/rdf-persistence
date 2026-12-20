@@ -17,7 +17,11 @@ import rdf_persistence
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import assert_public_imports
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions import pydantic_split, typescript
+from rdf_persistence_generation.extensions.pydantic_split.render import (
+    render as pydantic_split_render,
+)
+from rdf_persistence_generation.extensions.typescript.generator import generator as generator_of
+from rdf_persistence_generation.extensions.typescript.render import render as typescript_render
 from rdf_persistence_generation.generated.rp_generation import TsInterface, TsModule
 
 from .golden import TOY, Breaker
@@ -58,7 +62,7 @@ def duplicate_modules(path: Path) -> int:
 
 def interfaces(path: Path) -> dict[str, TsInterface]:
     """The toolkit generator's interfaces over the schema at ``path``, by name."""
-    modules: list[TsModule] = typescript._generator(path).modules()
+    modules: list[TsModule] = generator_of(path).modules()
     return {each.name: each for module in modules for each in module.interfaces}
 
 
@@ -93,7 +97,7 @@ def test_the_closure_of_the_toy_adds_no_duplicate_module() -> None:
     confidence="medium",
 )
 def test_each_typescript_module_and_interface_is_written_once() -> None:
-    files = typescript.render(TOY / TECHNICAL_SCHEMA)
+    files = typescript_render(TOY / TECHNICAL_SCHEMA)
 
     names = Counter(file.name for file in files)
     declared = Counter(name for file in files for name in INTERFACE_LINE.findall(file.text))
@@ -108,7 +112,7 @@ def test_each_typescript_module_and_interface_is_written_once() -> None:
     confidence="medium",
 )
 def test_each_python_module_and_class_is_written_once() -> None:
-    files = pydantic_split.render(TOY / TECHNICAL_SCHEMA)
+    files = pydantic_split_render(TOY / TECHNICAL_SCHEMA)
 
     names = Counter(file.name for file in files)
     declared = Counter(name for file in files for name in CLASS_LINE.findall(file.text))
@@ -126,7 +130,7 @@ def test_each_python_module_and_class_is_written_once() -> None:
     "a consumer problem",
 )
 def test_the_generated_module_imports_problem_from_the_package(tmp_path: Path) -> None:
-    files = {file.name: file.text for file in pydantic_split.render(TOY / TECHNICAL_SCHEMA)}
+    files = {file.name: file.text for file in pydantic_split_render(TOY / TECHNICAL_SCHEMA)}
     module = tmp_path / "library_problems.py"
     module.write_text(files["library_problems.py"], encoding="utf-8")
 
@@ -138,7 +142,7 @@ def test_the_generated_module_imports_problem_from_the_package(tmp_path: Path) -
 
 
 def test_the_root_imports_only_names_the_package_exports() -> None:
-    files = {file.name: file.text for file in pydantic_split.render(TOY / TECHNICAL_SCHEMA)}
+    files = {file.name: file.text for file in pydantic_split_render(TOY / TECHNICAL_SCHEMA)}
 
     for name, text in files.items():
         imported = {
@@ -185,7 +189,7 @@ def test_a_class_the_package_does_not_export_is_refused(toy_copy: Path, break_to
     break_toy(PROBLEMS_MODULE, "is_a: Problem", "is_a: InUseProblem")
 
     with pytest.raises(SchemaGenerationError) as refused:
-        pydantic_split.render(toy_copy / TECHNICAL_SCHEMA)
+        pydantic_split_render(toy_copy / TECHNICAL_SCHEMA)
 
     text = str(refused.value)
     assert "HeldKeyProblem" in text, "the consumer class is not named"
@@ -203,7 +207,7 @@ def test_an_enum_the_package_does_not_export_is_refused(toy_copy: Path, break_to
     break_toy(PROBLEMS_MODULE, "    range: uri", "    range: ProblemSlug")
 
     with pytest.raises(SchemaGenerationError) as refused:
-        pydantic_split.render(toy_copy / TECHNICAL_SCHEMA)
+        pydantic_split_render(toy_copy / TECHNICAL_SCHEMA)
 
     text = str(refused.value)
     assert "HeldKeyProblem" in text, "the consumer class is not named"
@@ -218,7 +222,7 @@ def test_a_slot_that_shadows_a_field_of_the_toolkit_class_is_refused(
     break_toy(PROBLEMS_MODULE, SLOT_HOLDER, SHADOW_DEFINITION)
 
     with pytest.raises(SchemaGenerationError) as refused:
-        pydantic_split.render(toy_copy / TECHNICAL_SCHEMA)
+        pydantic_split_render(toy_copy / TECHNICAL_SCHEMA)
 
     assert "HeldKeyProblem.kind shadows Problem.type" in str(refused.value), (
         "the shadowing slot and the shadowed field are not named"
@@ -228,7 +232,7 @@ def test_a_slot_that_shadows_a_field_of_the_toolkit_class_is_refused(
 def test_narrowing_the_inherited_slot_is_allowed(toy_copy: Path, break_toy: Breaker) -> None:
     break_toy(PROBLEMS_MODULE, CLASSES_END, NARROWED)
 
-    files = pydantic_split.render(toy_copy / TECHNICAL_SCHEMA)
+    files = pydantic_split_render(toy_copy / TECHNICAL_SCHEMA)
 
     assert "library_problems.py" in {file.name for file in files}, (
         "the narrowed class is not written"
