@@ -1,6 +1,7 @@
 """FakeFileStore: the behaviour of the file store port that the services rely on, and its failure injection."""
 
 import inspect
+import io
 
 import pytest
 
@@ -61,6 +62,40 @@ async def test_deleting_a_bucket_removes_its_blobs_and_the_bucket(files):
 async def test_deleting_a_missing_bucket_is_not_found(files):
     with pytest.raises(NotFound):
         await files.delete_bucket("missing")
+
+
+@pytest.mark.spec("rp-file-store", "The file store streams a blob")
+async def test_a_streamed_blob_comes_back_byte_for_byte(files):
+    await files.write_from("b", "k", io.BytesIO(b"\x00\xffstream"))
+    sink = io.BytesIO()
+    await files.read_into("b", "k", sink)
+    assert sink.getvalue() == b"\x00\xffstream", "a streamed blob comes back byte for byte"
+    assert await files.get("b", "k") == b"\x00\xffstream", "`get` reads the streamed blob"
+
+
+@pytest.mark.spec("rp-file-store", "The file store streams a blob")
+@pytest.mark.parametrize("operation", ["write_from", "read_into"])
+async def test_a_streamed_operation_on_a_missing_bucket_is_tenant_gone_and_creates_nothing(
+    files, operation
+):
+    with pytest.raises(TenantGone):
+        await getattr(files, operation)("missing", "k", io.BytesIO(b"x"))
+    assert await files.list_buckets("missing") == [], "no bucket was created"
+
+
+@pytest.mark.spec("rp-file-store", "The file store streams a blob")
+async def test_reading_a_missing_blob_into_a_sink_is_not_found_and_writes_nothing(files):
+    sink = io.BytesIO()
+    with pytest.raises(NotFound):
+        await files.read_into("b", "absent", sink)
+    assert sink.getvalue() == b"", "nothing reached the sink"
+
+
+@pytest.mark.parametrize("key", ["a\nb", "../x", ""], ids=repr)
+async def test_a_streamed_write_of_a_refused_key_stores_nothing(files, key):
+    with pytest.raises(ValueError, match="key"):
+        await files.write_from("b", key, io.BytesIO(b"x"))
+    assert await files.list_blobs("b") == [], "the fake refuses as Garage does"
 
 
 @pytest.mark.parametrize("operation", ["put", "get", "delete"])

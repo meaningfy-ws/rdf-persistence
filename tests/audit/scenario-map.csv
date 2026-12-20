@@ -1890,6 +1890,9 @@ tests/integration/files/test_s3.py::test_a_multi_megabyte_blob_comes_back_with_t
 tests/integration/files/test_s3.py::test_a_put_after_the_bucket_is_deleted_is_tenant_gone_and_creates_no_bucket,scenario,rp-file-store,"Files are kept byte for byte, per tenant, over S3",a put after the tenant is gone,high,marker
 tests/integration/files/test_s3.py::test_an_unreachable_object_store_is_store_unavailable,capability,rp-file-store,,,medium,marker
 tests/integration/files/test_s3.py::test_garage_conforms,requirement,rp-file-store,"Files are kept byte for byte, per tenant, over S3",,high,marker
+tests/integration/files/test_s3_stream.py::test_a_streamed_write_after_the_bucket_is_deleted_is_tenant_gone_and_creates_none,scenario,rp-file-store,The file store streams a blob,a streamed put after the tenant is gone,high,marker
+tests/integration/files/test_s3_stream.py::test_a_twenty_mebibyte_spool_comes_back_with_the_same_digest,scenario,rp-file-store,The file store streams a blob,a streamed round trip,high,marker
+tests/integration/files/test_s3_stream.py::test_reading_a_missing_key_into_a_sink_is_not_found,requirement,rp-file-store,The file store streams a blob,,medium,marker
 tests/integration/identity/test_zitadel.py::test_a_disabled_service_account_is_refused_a_token_until_it_is_enabled,scenario,rp-identity,Accounts are administered through the identity port,disable an account,high,marker
 tests/integration/identity/test_zitadel.py::test_a_global_role_shows_in_a_fresh_token_until_it_is_removed,requirement,rp-identity,Accounts are administered through the identity port,,high,marker
 tests/integration/identity/test_zitadel.py::test_a_live_token_is_verified_to_the_principal_of_its_account,scenario,rp-identity,Every request carries a valid token,a service account,high,marker
@@ -7589,12 +7592,16 @@ tests/unit/testkit/test_fake_file_store.py::test_a_bucket_is_created_once,requir
 tests/unit/testkit/test_fake_file_store.py::test_a_deleted_blob_is_gone_and_deleting_it_again_is_harmless,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_a_misspelt_operation_is_refused_not_silently_ignored,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_a_put_of_a_key_the_object_store_refuses_is_refused_and_stores_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_blob_comes_back_byte_for_byte,requirement,rp-file-store,The file store streams a blob,,high,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_operation_on_a_missing_bucket_is_tenant_gone_and_creates_nothing,requirement,rp-file-store,The file store streams a blob,,high,marker
+tests/unit/testkit/test_fake_file_store.py::test_a_streamed_write_of_a_refused_key_stores_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_injected_error_can_wait_for_later_calls,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_injected_error_is_raised_once_and_sent_records_the_failed_call,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_an_object_operation_on_a_missing_bucket_is_tenant_gone_and_creates_nothing,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_buckets_are_listed_by_prefix_in_name_order,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_deleting_a_bucket_removes_its_blobs_and_the_bucket,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_file_store.py::test_deleting_a_missing_bucket_is_not_found,requirement,rp-testkit,Consumers test without servers,,medium,marker
+tests/unit/testkit/test_fake_file_store.py::test_reading_a_missing_blob_into_a_sink_is_not_found_and_writes_nothing,requirement,rp-file-store,The file store streams a blob,,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_fake_file_store_conforms,requirement,rp-testkit,Consumers test without servers,,high,marker
 tests/unit/testkit/test_fake_file_store.py::test_the_known_operations_are_exactly_the_async_methods_of_the_fake,requirement,rp-testkit,Consumers test without servers,,medium,marker
 tests/unit/testkit/test_fake_identity.py::test_a_disabled_account_is_inactive_until_it_is_enabled,requirement,rp-testkit,Consumers test without servers,,medium,marker

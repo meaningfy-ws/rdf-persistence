@@ -2912,6 +2912,10 @@ list_buckets(prefix: str) -> list[str]
 put(bucket: str, key: str, data: bytes) -> None
 # The exact bytes stored under ``key``.
 get(bucket: str, key: str) -> bytes
+# Store what ``source`` yields from its current position under ``key``, without holding it all.
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+# Write the blob under ``key`` into ``sink``, without holding it all; raises as ``get`` does.
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 # Delete the blob; deleting a blob that is not there succeeds.
 delete(bucket: str, key: str) -> None
 # Every blob in the bucket, in key order, with its last-modified time (all pages).
@@ -2960,6 +2964,8 @@ list_buckets(prefix: str) -> list[str]
 list_blobs(bucket: str) -> list[BlobEntry]
 put(bucket: str, key: str, data: bytes) -> None
 get(bucket: str, key: str) -> bytes
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 delete(bucket: str, key: str) -> None
 ----
 
@@ -4441,6 +4447,8 @@ list_buckets(prefix: str) -> list[str]
 put(bucket: str, key: str, data: bytes) -> None
 list_blobs(bucket: str) -> list[BlobEntry]
 get(bucket: str, key: str) -> bytes
+write_from(bucket: str, key: str, source: BinaryIO) -> None
+read_into(bucket: str, key: str, sink: BinaryIO) -> None
 delete(bucket: str, key: str) -> None
 # Raise ``error`` on ``times`` calls of ``operation``, the first one ``after`` calls from now.
 on(operation: str, error: PersistenceError, times: int = 1, after: int = 0) -> None

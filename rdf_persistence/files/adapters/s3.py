@@ -8,10 +8,11 @@ import logging
 from collections.abc import Callable
 from functools import partial
 from http import HTTPStatus
-from typing import Any
+from typing import Any, BinaryIO
 
 import boto3
 from anyio import to_thread
+from boto3.exceptions import S3UploadFailedError
 from botocore.client import BaseClient
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError, ParamValidationError
@@ -32,6 +33,7 @@ NO_SUCH_BUCKET, NO_SUCH_KEY = "NoSuchBucket", "NoSuchKey"
 BUCKET_EXISTS = frozenset({"BucketAlreadyOwnedByYou", "BucketAlreadyExists"})
 DEFAULT_REGION = "us-east-1"  # the one region whose create_bucket takes no location constraint
 DELETE_BATCH = 1000  # DeleteObjects takes at most this many keys
+STREAM_CHUNK = 1024 * 1024  # bytes a download hands the sink at a time
 
 log = logging.getLogger(__name__)
 
@@ -179,6 +181,28 @@ class S3FileStore:
 
         data: bytes = await self._run(read)
         return data
+
+    async def write_from(self, bucket: str, key: str, source: BinaryIO) -> None:
+        try:
+            await self._run(
+                self._client.upload_fileobj,
+                Fileobj=source,
+                Bucket=bucket,
+                Key=checked_blob_key(key),
+            )
+        except S3UploadFailedError as error:  # a failed part of a multipart upload
+            raise StoreUnavailable(f"The object store failed the upload: {error}") from error
+
+    async def read_into(self, bucket: str, key: str, sink: BinaryIO) -> None:
+        checked = checked_blob_key(key)
+
+        def read() -> None:
+            # get_object, not download_fileobj: its HEAD cannot tell a missing bucket from a missing key.
+            body = self._client.get_object(Bucket=bucket, Key=checked)["Body"]
+            for chunk in body.iter_chunks(STREAM_CHUNK):
+                sink.write(chunk)
+
+        await self._run(read)
 
     async def delete(self, bucket: str, key: str) -> None:
         await self._run(self._client.delete_object, Bucket=bucket, Key=checked_blob_key(key))
