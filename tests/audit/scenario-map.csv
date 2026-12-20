@@ -4501,7 +4501,7 @@ tests/unit/collaboration/test_collaboration_workflow.py::test_a_value_the_caller
 tests/unit/collaboration/test_collaboration_workflow.py::test_each_move_is_recorded_with_its_agent_time_and_comment,scenario,rp-workflow,Every transition is recorded as provenance,the history of a book,high,marker
 tests/unit/collaboration/test_collaboration_workflow.py::test_removing_the_book_keeps_its_transitions_and_removes_its_comments,scenario,rp-workflow,Every transition is recorded as provenance,the history outlives the book,high,marker
 tests/unit/collaboration/test_collaboration_workflow.py::test_the_records_are_not_referrers_of_the_book,requirement,rp-reverse-references,A session lists the referrers of a resource,,high,marker
-tests/unit/collaboration/test_collaboration_workflow.py::test_the_toolkit_fills_ten_slots_and_the_session_five_of_them,requirement,rp-messages,The toolkit fills the provenance of a command,,medium,marker
+tests/unit/collaboration/test_collaboration_workflow.py::test_the_toolkit_fills_eleven_slots_and_the_session_six_of_them,requirement,rp-messages,The toolkit fills the provenance of a command,,medium,marker
 tests/unit/collaboration/test_collaboration_workflow.py::test_the_transitions_of_a_removed_book_are_not_found,requirement,rp-workflow,Every transition is recorded as provenance,,high,marker
 tests/unit/collaboration/test_collaboration_workflow.py::test_two_moves_from_one_version_store_the_first_and_refuse_the_second,requirement,rp-workflow,Only defined and permitted transitions happen,,high,marker
 tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_a_blank_comment_on_a_move_that_needs_none_stores_no_blank_comment,requirement,rp-discussion,A transition with a comment posts it into the thread,,high,marker
@@ -6665,7 +6665,7 @@ tests/unit/schema/test_metamodel_schema.py::test_an_activity_has_the_four_option
 tests/unit/schema/test_metamodel_schema.py::test_database_name_is_internal,capability,rp-metamodel,,,medium,marker
 tests/unit/schema/test_metamodel_schema.py::test_rules_share_one_abstract_rule_class,requirement,rp-metamodel,Access is modelled with an ODRL subset,,medium,marker
 tests/unit/schema/test_metamodel_schema.py::test_stored_rule_is_typed_as_its_odrl_class,requirement,rp-metamodel,Access is modelled with an ODRL subset,,high,marker
-tests/unit/schema/test_metamodel_schema.py::test_the_session_writes_five_of_the_ten_toolkit_filled_slots,requirement,rp-generation,A consumer does not redefine what the toolkit fills,,medium,marker
+tests/unit/schema/test_metamodel_schema.py::test_the_session_writes_six_of_the_eleven_toolkit_filled_slots,requirement,rp-generation,A consumer does not redefine what the toolkit fills,,medium,marker
 tests/unit/schema/test_require_conforms.py::test_a_book_is_checked_against_its_shapes,scenario,rp-service-api,Shape validation is a library capability,a body without its title,high,marker
 tests/unit/schema/test_schema.py::test_a_consumer_imports_rp_core_and_a_technical_schema,scenario,rp-generation,A consumer schema imports the toolkit's technical modules,the problem module,medium,marker
 tests/unit/schema/test_schema.py::test_the_import_map_holds_the_metamodel_and_the_technical_modules_only,requirement,rp-generation,A consumer schema imports the toolkit's technical modules,,medium,marker
