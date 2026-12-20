@@ -1,7 +1,7 @@
 # Hand-over: generator-layers, after stage 1
 
 ## Done
-Stage 1 (tasks 1.1 to 1.12), PR #1095 (merged by the merge command after this note).
+Stage 1 (tasks 1.1 to 1.12), PR #1095 (merged; gates green on e305a5b72 after merging develop).
 Merged PRs of this EPIC: none before it.
 
 ## Decided since the PLAN
