@@ -51,7 +51,7 @@ goes back to the planner. Expected, and not drift (additive, from
   - Done: the test green; `make check-generated` green; the TypeScript `ListRequest` and `ListPlan`
     interfaces carry the optional fields.
 
-- [ ] 1.2 **HTTP parameters and the reserved-name warning** (builder, own worktree, the generate
+- [x] 1.2 **HTTP parameters and the reserved-name warning** (builder, own worktree, the generate
   guard; after 1.1; parallel to 1.3). [D-4](design.md#d-4), [D-8](design.md#d-8).
   - Test first (unit) `tests/unit/persistence/test_list_parameters.py`: `q=f&q_in=label,description`,
     `q_in=label&q_in=description` and `q_in=label,description,label` all give `match_text="f"`,
