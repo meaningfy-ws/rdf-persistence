@@ -378,3 +378,96 @@ async def test_the_tenant_listing_still_refuses_a_contains_filter(
 ) -> None:
     response = await client.get("/libraries?label~=x", headers=dunes.headers())
     assert response.status_code == 400, "the tenant listing refuses every filter"
+
+
+SEARCH = "A listing matches a text in any of several string slots"
+
+
+@pytest.fixture
+async def searchable(service: ToyService, client: httpx.AsyncClient) -> Shelf:
+    """A tenant with book A (label "x", description "f1") and book B (label "f-y", description "f2")."""
+    shelf = Shelf(service, client)
+    made = await client.post("/libraries", json=TENANT_BODY, headers=shelf.headers())
+    shelf.tenant, shelf.tenant_iri = made.headers["location"], made.json()["id"]
+    await add_book(shelf, "x", "f1")
+    await add_book(shelf, "f-y", "f2")
+    return shelf
+
+
+async def add_book(shelf: Shelf, label: str, description: str) -> None:
+    body = {**DUNE_BODY, "label": label, "description": description}
+    created = await shelf.http.post(shelf.path, json=body, headers=shelf.headers())
+    assert created.status_code == 201, created.text
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "one box over a name and a file name")
+async def test_q_lists_the_books_matching_in_any_of_the_slots_and_counts_them(
+    searchable: Shelf,
+) -> None:
+    page = Page.model_validate((await searchable.page_of("q=F&q_in=label,description")).json())
+    assert sorted(i["label"] for i in page.items) == ["f-y", "x"], (
+        "the label of one, the description of the other"
+    )
+    assert page.total == 2, "both are counted"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "one slot only")
+async def test_q_in_one_slot_leaves_out_the_book_that_matches_in_the_other(
+    searchable: Shelf,
+) -> None:
+    page = Page.model_validate((await searchable.page_of("q=f&q_in=label")).json())
+    assert [i["label"] for i in page.items] == ["f-y"], "only the label match is listed"
+    assert page.total == 1, "and counted"
+    repeated = Page.model_validate(
+        (await searchable.page_of("q=f&q_in=label&q_in=description")).json()
+    )
+    assert repeated.total == 2, "a repeated q_in reads as a comma-separated one"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "a match in both slots counts once")
+async def test_a_book_matching_in_both_slots_is_listed_and_counted_once(
+    searchable: Shelf,
+) -> None:
+    await add_book(searchable, "f-both", "f3")
+    page = Page.model_validate((await searchable.page_of("q=f&q_in=label,description")).json())
+    assert sorted(i["label"] for i in page.items) == ["f-both", "f-y", "x"], "listed once"
+    assert page.total == 3, "counted once"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "sorted and paged")
+async def test_the_page_of_a_text_match_is_sorted_and_the_total_stays(searchable: Shelf) -> None:
+    page = Page.model_validate(
+        (await searchable.page_of("q=f&q_in=label,description&sort=label&limit=1")).json()
+    )
+    assert [i["label"] for i in page.items] == ["f-y"], "f-y sorts before x"
+    assert page.total == 2, "the total counts the whole match"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "one box over a name and a file name")
+async def test_a_text_match_and_a_contains_filter_both_hold(searchable: Shelf) -> None:
+    page = Page.model_validate(
+        (await searchable.page_of("q=f&q_in=label,description&label~=y")).json()
+    )
+    assert [i["label"] for i in page.items] == ["f-y"], "the match and the filter combine by AND"
+    assert page.total == 1, "and the total agrees"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "a slot that cannot be searched")
+@pytest.mark.parametrize("slot", ["nosuch", "published", "written_by.label"])
+async def test_q_in_naming_a_slot_that_cannot_be_searched_is_a_bad_query_naming_it(
+    searchable: Shelf, slot: str
+) -> None:
+    problem = assert_problem(
+        await searchable.page_of(f"q=f&q_in=label,{slot}"), 400, PROBLEM_BAD_QUERY_SLUG
+    )
+    assert slot in str(problem.detail), "the detail names the slot"
+
+
+@pytest.mark.spec("rp-service-api", SEARCH, "a q or q_in that cannot be read")
+@pytest.mark.parametrize(
+    "query", ["q=&q_in=label", "q=f&q=g&q_in=label", "q=f", "q_in=label", "q=f&q_in=label,"]
+)
+async def test_a_q_or_q_in_that_cannot_be_read_is_a_bad_query(
+    searchable: Shelf, query: str
+) -> None:
+    assert_problem(await searchable.page_of(query), 400, PROBLEM_BAD_QUERY_SLUG)

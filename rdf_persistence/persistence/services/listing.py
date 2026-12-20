@@ -29,7 +29,8 @@ from rdf_persistence.persistence.services.listing_conditions import (
     condition_patterns,
     make_condition,
 )
-from rdf_persistence.persistence.services.typed_values import refuse_lang_string, typed_value
+from rdf_persistence.persistence.services.text_match import contains_condition
+from rdf_persistence.persistence.services.typed_values import typed_value
 from rdf_persistence.schema.services.schema import AGGREGATE_ROOT
 from rdf_persistence.schema.services.schema_annotations import is_tenant_root
 from rdf_persistence.schema.services.schema_families import (
@@ -38,7 +39,6 @@ from rdf_persistence.schema.services.schema_families import (
     listable_slots,
 )
 from rdf_persistence.schema.services.schema_roots import database_of, served_roots
-from rdf_persistence.schema.services.schema_slots import holds_text
 from rdf_persistence.schema.services.served_structure import holds_iri_value
 
 # the condition renderers live in ``listing_conditions``; they stay importable from here
@@ -101,7 +101,7 @@ class Listings:
             BadQuery: The slot is not listable, the filter is both contains and absent, an absence
                 filter names a path, a path has an empty segment, crosses more than ``MAX_HOPS``
                 references or crosses a slot that is no reference to an aggregate of the database,
-                or it fails as ``_contains`` or ``typed_value`` say.
+                or it fails as ``contains_condition`` or ``typed_value`` say.
         """
         if filter_.absent and PATH in filter_.slot:
             raise BadQuery(f"absent takes a slot of {cls.name}, not a path")
@@ -112,7 +112,7 @@ class Listings:
                 raise BadQuery(f"a filter on {filter_.slot!r} cannot be both contains and absent")
             return Condition(predicate=str(self._predicate(slot)), value="", absent=True)
         if filter_.contains:
-            return self._contains(current, slot, filter_.value, via=via)
+            return contains_condition(self._view, current, slot, filter_.value, via=via)
         terms = self._typed(slot, filter_.any_of or [filter_.value], expand_iri)
         condition = make_condition(self._predicate(slot), terms[0], via=via)
         if not filter_.any_of:
@@ -178,21 +178,26 @@ class Listings:
             )
         return target
 
-    def _contains(
-        self, cls: ClassDefinition, slot: SlotDefinition, text: str, via: list[str] | None = None
-    ) -> Condition:
-        """The condition that a value of ``slot`` contains ``text``, ignoring case, through ``via``.
+    def _matches(self, cls: ClassDefinition, request: ListRequest) -> list[Condition] | None:
+        """One contains condition per slot of ``q_in``, all of ``q``'s text (D-3); none when the request has no text match.
 
         Raises:
-            BadQuery: The slot is not a string slot, or the text is empty.
+            BadQuery: Naming the slot and ``q_in``: it is no listable slot of ``cls`` (a path is none),
+                or it is not a string or holds language strings.
         """
-        name = underscore(slot.name)
-        refuse_lang_string(self._view, slot)
-        if not holds_text(self._view, slot):
-            raise BadQuery(f"{cls.name} slot {name!r} is not a string; ~= takes a string slot")
-        if not text:
-            raise BadQuery(f"~= on {name!r} needs at least one character")
-        return Condition(predicate=str(self._predicate(slot)), value=text, contains=True, via=via)
+        if not request.match_slots:
+            return None
+        found: list[Condition] = []
+        for name in request.match_slots:
+            try:
+                found.append(
+                    contains_condition(
+                        self._view, cls, self._slot(cls, name), request.match_text or ""
+                    )
+                )
+            except BadQuery as refused:
+                raise BadQuery(f"q_in {name!r}: {refused}") from refused
+        return found
 
     def _sort(
         self, cls: ClassDefinition, by: str | None
@@ -232,8 +237,8 @@ class Listings:
 
         Raises:
             BadQuery: A filter or the sort key names a slot the type does not offer, an equality
-                filter's value is not a value of its slot, or a contains filter is on a slot that is
-                not a string or has no text.
+                filter's value is not a value of its slot, a contains filter is on a slot that is
+                not a string or has no text, or a ``q_in`` slot is refused (``_matches``).
         """
         filtered = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
         conditions, any_of = split_any_of(filtered)
@@ -243,6 +248,7 @@ class Listings:
             targets=self._family(cls),
             conditions=conditions or None,
             any_of=any_of or None,
+            match_any=self._matches(cls, request),
             iris=request.iris,
             held_by=request.held_by,
             not_held_by=request.not_held_by,

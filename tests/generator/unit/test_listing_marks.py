@@ -136,7 +136,10 @@ def test_a_summary_slot_named_like_a_summary_key_is_refused(
 @pytest.mark.spec(
     "rp-service-api", "Reserved listing parameters bind HTTP listings only", confidence="medium"
 )
-@pytest.mark.parametrize(("name", "warned"), [("cursor", True), ("fields", True), ("shade", False)])
+@pytest.mark.parametrize(
+    ("name", "warned"),
+    [("cursor", True), ("fields", True), ("q", True), ("q_in", True), ("shade", False)],
+)
 def test_a_listable_slot_named_like_a_reserved_parameter_is_warned_about(
     break_toy: Breaker, name: str, warned: bool
 ) -> None:

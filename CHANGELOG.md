@@ -52,6 +52,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A listing searches a text in several string slots: `q` and `q_in`** (`search-in-list-screens`,
+  stage 1, #992, #880; how-to `howto/summaries-lookup-and-streams.adoc#list-screen`). A listing route
+  with a `~` (contains) parameter takes `q=<text>` and `q_in=<slot>,<slot>` (a list or repeated):
+  a row matches when the text is in any of the slots, counted once, sorted and paged as any
+  listing; a slot that cannot be searched or read, or a `q` or `q_in` that cannot be read, is
+  `400 bad-query`. The OpenAPI document offers both. `q` and `q_in` are now reserved parameter
+  names: a listable slot with such a name is warned at generation (rename it).
 - **A thread page names its authors and roles** (`collaboration-for-clients`, stage 2;
   how-to `howto/serve-collaboration-routes.adoc`). `ThreadPage` gains `authors` (a `PersonName` for
   each distinct creator on the page that the identity port names, one port call per page, empty

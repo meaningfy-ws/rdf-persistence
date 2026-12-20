@@ -101,6 +101,8 @@ classes:
       - held_by
       - not_held_by
       - held_deep
+      - match_text
+      - match_slots
     slot_usage:
       limit:
         required: true
@@ -158,6 +160,7 @@ classes:
       - plan_sort_on_graph
       - plan_summary_stamps
       - plan_any_of
+      - plan_match_any
       - plan_held_by
       - plan_not_held_by
       - plan_held_deep
@@ -409,6 +412,17 @@ slots:
     range: Condition
     multivalued: true
     inlined_as_list: true
+  plan_match_any:
+    title: Plan match any
+    description: >-
+      The text match of an HTTP listing: one contains condition per slot, the same text, any of
+      which holds; rendered apart from the conditions, so a rule, a find and the commit guard never
+      read it (search-in-list-screens D-1).
+    slot_uri: rp:planMatchAny
+    alias: match_any
+    range: Condition
+    multivalued: true
+    inlined_as_list: true
   plan_summary_stamps:
     title: Plan summary stamps
     description: >-
@@ -439,6 +453,20 @@ slots:
       read as false (listing-queries D-3).
     slot_uri: rp:heldDeep
     range: boolean
+  match_text:
+    title: Match text
+    description: >-
+      The text a listing seeks, case-insensitively, in any of the slots of ``match_slots``; absent:
+      no text match (search-in-list-screens D-1).
+    slot_uri: rp:matchText
+    range: string
+  match_slots:
+    title: Match slots
+    description: >-
+      The names of the string slots ``match_text`` is sought in (search-in-list-screens D-1).
+    slot_uri: rp:matchSlots
+    range: string
+    multivalued: true
   plan_held_by:
     title: Plan held by
     description: >-

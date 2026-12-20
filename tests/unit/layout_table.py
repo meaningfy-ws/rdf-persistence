@@ -174,6 +174,7 @@ LAYOUT: tuple[Move, ...] = (
             "keyset_query",
             "typed_values",
             "any_of_patterns",
+            "text_match",
             "key_reads",
             "catalogue_queries",
             "listing_conditions",
@@ -359,6 +360,7 @@ LAYOUT: tuple[Move, ...] = (
             "aggregate_openapi",  # split-the-api-kit D-3
             "openapi_components",  # split-the-api-kit D-3
             "filter_openapi",  # split-the-api-kit D-3 (its fallback: aggregate_openapi was over 300)
+            "text_match_openapi",  # search-in-list-screens D-7 (aggregate_openapi was at 300)
             "route_assembly",  # split-the-api-kit D-3
             "reach_queries",  # split-the-api-kit D-3
             "document_api",  # split-the-api-kit D-3
