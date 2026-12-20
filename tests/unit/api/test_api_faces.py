@@ -172,6 +172,7 @@ SERVICE_KIT_FACE = {
             ("tenant", P, REQ),
             ("principal", P, REQ),
             ("iri", P, REQ),
+            ("sink", P, REQ),
             ("guard", K, REQ),
         ),
     ),

@@ -230,13 +230,19 @@ class FileUpload:
         return stored
 
     async def content(
-        self, tenant: str, principal: Principal, iri: str, *, guard: ScopeGuard | None
-    ) -> tuple[bytes, str, str | None, str]:
-        """The bytes of the file the aggregate ``iri`` keeps, its media type, its file name (none when it has none) and the aggregate's version.
+        self,
+        tenant: str,
+        principal: Principal,
+        iri: str,
+        sink: BinaryIO,
+        *,
+        guard: ScopeGuard | None,
+    ) -> tuple[str, str | None, str]:
+        """Write the bytes of the file the aggregate ``iri`` keeps to ``sink``; answer its media type, its file name (none when it has none) and the aggregate's version.
 
         Raises:
             NotFound: The aggregate has no graph, or its blob is missing ("the file's content is
-                missing", logged).
+                missing", logged); nothing has been written to ``sink``.
         """
         access, _ = await self._tenancy.records.get(tenant)
         async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
@@ -247,7 +253,7 @@ class FileUpload:
         if key is None:
             raise missing
         try:
-            data = await self._files.get(access.database_name, str(key))
+            await self._files.read_into(access.database_name, str(key), sink)
         except NotFound:
             self._log.warning(
                 "the blob of a stored file is missing",
@@ -255,7 +261,7 @@ class FileUpload:
             )
             raise missing from None
         name, media = graph.value(root, FILE_NAME), graph.value(root, MEDIA_TYPE)
-        return data, str(media or OCTET_STREAM), None if name is None else str(name), version
+        return str(media or OCTET_STREAM), None if name is None else str(name), version
 
     async def _delete(self, bucket: str, tenant: str, key: str) -> None:
         """Delete a blob, best effort: a failure is logged and the sweep removes it later."""

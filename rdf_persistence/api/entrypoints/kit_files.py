@@ -5,7 +5,7 @@
 
 import logging
 from collections.abc import AsyncIterable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -155,17 +155,19 @@ class KitFiles:
         return stored
 
     async def content(
-        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
-    ) -> tuple[bytes, str, str | None, str]:
-        """The bytes of the file the aggregate ``iri`` keeps, its media type, its file name (``None`` when it has none) and the aggregate's version, read for ``guard``.
+        self, tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None
+    ) -> tuple[str, str | None, str]:
+        """Write the bytes of the file the aggregate ``iri`` keeps to ``sink``; answer its media type, its file name (``None`` when it has none) and the aggregate's version, read for ``guard``.
 
         It checks no class: check the aggregate is a file of the route's class first.
 
         Raises:
-            NotFound: The aggregate does not exist, or its blob is missing.
+            NotFound: The aggregate does not exist, or its blob is missing; ``sink`` is untouched.
         """
         # reading stores nothing, so no file limit applies: 0 is never compared
-        return await self._uploads(0).content(tenant, Principal(id=principal), iri, guard=guard)
+        return await self._uploads(0).content(
+            tenant, Principal(id=principal), iri, sink, guard=guard
+        )
 
     async def remove_with_files(
         self,

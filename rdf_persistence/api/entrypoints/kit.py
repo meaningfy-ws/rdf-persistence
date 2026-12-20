@@ -485,10 +485,10 @@ class ServiceKit:
         )
 
     async def content(
-        self, tenant: str, principal: str, iri: str, *, guard: ScopeGuard | None
-    ) -> tuple[bytes, str, str | None, str]:
-        """The bytes, media type, file name and version of a stored file; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``."""
-        return await self._files.content(tenant, principal, iri, guard=guard)
+        self, tenant: str, principal: str, iri: str, sink: BinaryIO, *, guard: ScopeGuard | None
+    ) -> tuple[str, str | None, str]:
+        """Write a stored file's bytes to ``sink``; answer its media type, file name and version; see ``rdf_persistence.api.entrypoints.kit_files.KitFiles.content``."""
+        return await self._files.content(tenant, principal, iri, sink, guard=guard)
 
     @property
     def lookups(self) -> Lookups:

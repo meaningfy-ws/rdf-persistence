@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import StreamingResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
@@ -35,6 +36,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
+from rdf_persistence.api.entrypoints.responses import chunks, spool
 from rdf_persistence.api.entrypoints.router import _last_segment, limited_body, limited_stream
 from rdf_persistence.api.services.multipart_upload import MULTIPART
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, JSON
@@ -43,6 +45,7 @@ from rdf_persistence.schema.services.schema_roots import is_stored_file
 if TYPE_CHECKING:
     from rdf_persistence.api.entrypoints.document_api import DocumentApi
 
+CONTENT_LENGTH = "content-length"
 FAMILY = "files"  # the name ``declined_routes`` takes for these routes
 _ASCII_SAFE = frozenset(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !#$&'()*+,-.:;<=>?@[]^_`{|}~"
@@ -111,12 +114,20 @@ class FileApi:
         access, iri = checked.caller_access, checked.checked_target
         async with self._kit.collaboration(checked) as collaboration:
             await self._documents._require_stored(collaboration.session, iri)
-        data, media_type, name, version = await self._kit.content(
-            access.tenant, caller.principal, iri, guard=self._kit.guard(caller, access)
-        )
-        return Response(
-            content=data,
+        buffer = spool()
+        try:
+            media_type, name, version = await self._kit.content(
+                access.tenant, caller.principal, iri, buffer, guard=self._kit.guard(caller, access)
+            )
+            size = buffer.tell()
+            buffer.seek(0)
+        except BaseException:
+            buffer.close()
+            raise
+        return StreamingResponse(
+            chunks(buffer),
             headers={
+                CONTENT_LENGTH: str(size),
                 CONTENT_TYPE: media_type,
                 NOSNIFF: "nosniff",
                 DISPOSITION: content_disposition(name),

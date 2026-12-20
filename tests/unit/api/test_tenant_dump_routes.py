@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from rdf_persistence.api.entrypoints import tenant_dump_routes
+from rdf_persistence.api.entrypoints import responses
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.media import GZIP
 from tests.scene import Scene, ada_and_mia_are_members
@@ -130,7 +130,7 @@ async def test_tc_5_3d_a_restore_body_is_held_in_the_spool_and_rolls_to_disk(
     scene: Scene, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A regression to ``await request.body()`` or a plain ``BytesIO`` hands ``restore_tenant`` no rolled spool."""
-    monkeypatch.setattr(tenant_dump_routes, "SPOOL_BYTES", 1024)  # X1
+    monkeypatch.setattr(responses, "SPOOL_BYTES", 1024)  # X1
     kit, seen = scene.service.kit, []
     real = kit.restore_tenant
 
