@@ -1,7 +1,7 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
 :page-quadrant: how-to
-:page-checked: 2026-12-19
+:page-checked: 2026-12-20
 :page-aliases: user-manual/files.adoc
 
 _How do I keep uploaded files?_
@@ -17,7 +17,14 @@ xref:howto/store-and-read.adoc[Store and read aggregates].
 A root that includes the `StoredFile` mixin describes a kept file
 (`file_name`, `media_type`, `byte_size`, `sha256`, `uploaded`, `uploaded_by`, `file_key`); the toy
 library's `Scan` does. The bytes go to the tenant's bucket through the `FileStore` port:
-`put(bucket, key, data)`, `get(bucket, key)` and `delete(bucket, key)`. The service mounts the
+`put(bucket, key, data)`, `get(bucket, key)` and `delete(bucket, key)` for bytes you hold, and
+`write_from(bucket, key, source)` and `read_into(bucket, key, sink)` for a binary file object, which
+move the blob in chunks without holding it. `read_into` raises `NotFound` for a missing blob and
+`TenantGone` for a missing bucket, as `get` does. The toolkit's own upload and content routes use
+the last two: an upload is parsed as it arrives, its `file` part spooled in memory up to 1 MiB and
+on disk beyond that, so the memory of one upload does not grow with the file's size (the
+`max_file_bytes` limit still applies). A validator or the graph load of an RDF file reads the bytes
+back once, at most the class's limit. The service mounts the
 routes for the bytes: upload, content, replace, document change and delete, as
 xref:howto/serve-collaboration-routes.adoc#files[Files] in the collaboration routes describes, with
 the limit on a file's size (the class annotation `rp_max_file_bytes` under the setting

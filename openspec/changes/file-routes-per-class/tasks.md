@@ -275,7 +275,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
 ## 3. Stage 3: bounded and hardened (#947, #948 with its in-process write items, Q-3)
 
-- [ ] 3.1 The streaming port ([D-10](design.md#d-10)). Tier unit and integration. Files:
+- [x] 3.1 The streaming port ([D-10](design.md#d-10)). Tier unit and integration. Files:
   `files/services/files.py` (`write_from`, `read_into`); `files/adapters/s3.py`;
   `testkit/fake_ports.py:FakeFileStore`. Tests: `tests/unit/testkit/test_fake_file_store.py`;
   `tests/integration/files/test_s3_stream.py` (new, containers lane).
@@ -287,7 +287,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-3.1c | `read_into` of a missing key | `NotFound` |
 
   Spec: `rp-file-store` "The file store streams a blob".
-- [ ] 3.2 The streaming parse ([D-10](design.md#d-10)), after 3.1. Tier unit. First, the lead (only
+- [x] 3.2 The streaming parse ([D-10](design.md#d-10)), after 3.1. Tier unit. First, the lead (only
   the lead runs `uv sync` in a shared worktree), before the builder starts: `pyproject.toml`
   `[project] dependencies` gains `python-multipart==0.0.34` (today only a transitive dependency,
   locked at 0.0.34 in `uv.lock`; owner, Q-1), then `uv lock` (the lock's version unchanged, the
@@ -307,7 +307,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   | TC-3.2e | `kit.upload` with `bytes` | as before |
 
   Spec: `rp-file-store` "An upload holds a bounded amount of memory".
-- [ ] 3.3 The content route streams ([D-10](design.md#d-10)), after 3.1. Tier unit. Files: `file_upload.py`
+- [x] 3.3 The content route streams ([D-10](design.md#d-10)), after 3.1. Tier unit. Files: `file_upload.py`
   (`content` reads into a spool), `file_routes.py:FileApi.content`; `_spool`, `_chunks` moved from
   `tenant_dump_routes.py` to `api/entrypoints/responses.py`. Tests: `test_file_routes.py`.
 
@@ -318,7 +318,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   Spec: `rp-file-store` "The content of a file is streamed" (new; TC-3.3a, TC-3.3b).
 
-- [ ] 3.4 The clean-up paths ([D-11](design.md#d-11)). Tier unit. Files: `file_upload.py`;
+- [x] 3.4 The clean-up paths ([D-11](design.md#d-11)). Tier unit. Files: `file_upload.py`;
   `tenant_dump_routes.py`. Tests: `test_file_upload.py`, `test_tenant_dump_routes.py`.
 
   | ID | Input | Expected |
@@ -331,7 +331,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
 
   Spec: `rp-file-store` "A cancelled upload leaves no blob"; `rp-service-api` "The dump and
   restore routes release their buffers".
-- [ ] 3.5 Shared helpers ([D-12](design.md#d-12)). Tier unit. Files: `responses.py`,
+- [x] 3.5 Shared helpers ([D-12](design.md#d-12)). Tier unit. Files: `responses.py`,
   `file_routes.py`, `file_openapi.py`, `tenant_openapi.py`, `tenant_dump_routes.py`,
   `file_removal.py`, `file_upload.py`, `route_checks.py` (`FILES`, `TENANT_DUMP`), `route_assembly.py`. Tests: `test_file_routes.py`,
   `test_tenant_dump_routes.py`, `tests/unit/access/test_tenant_restorer.py`.
@@ -346,7 +346,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   "The router dumps and restores a tenant", scenario "restore is closed by default" (TC-3.5c, the
   empty list beside the absent setting). TC-3.5b is a structure check: `spec(none="tooling")`.
 
-- [ ] 3.6 #948's in-process write items ([D-12](design.md#d-12); owner, Q-3). Tier unit. Files:
+- [x] 3.6 #948's in-process write items ([D-12](design.md#d-12); owner, Q-3). Tier unit. Files:
   `api/entrypoints/kit_writes.py` (new module function `write_planned(kit, authorised, caller,
   planned, *, at)`: the `kit.collaboration(authorised)` block and the one
   `kit.aggregates.write_all` call, with `kit.guard(caller, authorised.caller_access)` and
@@ -371,7 +371,7 @@ reindex-graph` and `detect_changes`; `make check-all` (and `make test-containers
   `rp-catalogue` "Aggregates are read by slot value", scenario "a read stopped early" (TC-3.6d).
   TC-3.6b is a structure check: `spec(none="tooling")`. Accept: the table green, #948's last two
   items closable.
-- [ ] 3.7 Docs, after 3.1 to 3.6. Files: `howto/files.adoc` (the memory per upload, the port's two
+- [x] 3.7 Docs, after 3.1 to 3.6. Files: `howto/files.adoc` (the memory per upload, the port's two
   methods); `howto/dump-restore.adoc` and `howto/access.adoc` (the restorer's agent ceiling,
   #948); `reference/upgrade-notes.adoc` (`FileStore` gains two methods, RISK-2); CHANGELOG
   `feat!`. Accept: `make check-docs` green.

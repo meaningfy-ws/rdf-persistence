@@ -2,7 +2,7 @@
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 _Who may do what?_
 
@@ -183,7 +183,11 @@ runs the user's step first, then the agent's:
   workflow move and a change of assignees need `modify` in the ceiling, and a move with a comment
   needs `annotate` too. Creating a tenant needs `modify`, as `modify` at tenant scope creates; it
   holds on `POST /{tenant_segment}` and for a route of your own that calls
-  `kit.require_tenant_creator(caller)`.
+  `kit.require_tenant_creator(caller)`. Restoring a tenant needs `modify` in the same way: after
+  the global role of `tenant_restorer_roles`, the agent's ceiling is checked
+  (`kit.require_tenant_restorer(caller)`, `POST /{tenant_segment}/restore`), so an agent whose
+  ceiling lacks `modify` cannot restore even for a user who may. An empty `tenant_restorer_roles`
+  admits nobody, agent or not.
 * A Prohibition is the user's: the ceiling adds no ban and lifts none.
 
 The MCP surface (xref:howto/mcp.adoc[Let a user's assistant use your service over MCP]) acts
