@@ -113,6 +113,11 @@ class ScopeGuard(Protocol):
         """Whether the current task is inside a ``trusted`` block."""
         ...
 
+    @property
+    def agent(self) -> str | None:
+        """The service agent acting for the session's principal, or none."""
+        ...
+
 
 def _asked_predicates(plan: ListPlan) -> Iterator[tuple[str, list[str] | None]]:
     """Each predicate ``plan`` filters or sorts by, with the classes to judge it in (none: every class with a rule)."""

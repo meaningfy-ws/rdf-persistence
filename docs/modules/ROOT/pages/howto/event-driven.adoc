@@ -255,7 +255,9 @@ A handler changes aggregates through `work.unit_of_work()` and commits once:
 == Write an observer
 
 An observer gets the completed activity and a `Work`. The activity is the generated model of the
-stored record: its class, `id`, `was_associated_with`, `started_at_time`, `ended_at_time`, your
+stored record: its class, `id`, `was_associated_with`, `service_agent` (the service agent that
+acted for the person, when the caller came through one; it is also in `was_associated_with`),
+`started_at_time`, `ended_at_time`, your
 command's own slots, and `generations` and `invalidations`. It holds *references only*: the IRI of
 each aggregate it touched, its class and its version token. To see the content, read it:
 

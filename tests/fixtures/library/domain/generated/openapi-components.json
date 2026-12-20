@@ -41,6 +41,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -93,6 +98,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -276,6 +286,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -376,6 +391,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -1449,6 +1469,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -2618,6 +2643,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -2698,6 +2728,11 @@
         },
         "replies_to": {
           "description": "The IRI of the comment this one answers.",
+          "format": "uri",
+          "type": "string"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
           "format": "uri",
           "type": "string"
         },
@@ -3049,6 +3084,11 @@
           },
           "type": "array"
         },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
+        },
         "started_at_time": {
           "description": "The time the activity started.",
           "format": "date-time",
@@ -3101,6 +3141,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",
@@ -3161,6 +3206,11 @@
         },
         "label": {
           "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
           "type": "string"
         },
         "started_at_time": {
@@ -3520,6 +3570,11 @@
             "$ref": "#/components/schemas/Invalidation"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "shelf_note": {
           "description": "A note the librarian leaves with the shelving.",
@@ -4348,6 +4403,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "service_agent": {
+          "description": "The service agent that carried out the activity for the principal; it is also among `was_associated_with` and acted on the principal's behalf.",
+          "format": "uri",
+          "type": "string"
         },
         "started_at_time": {
           "description": "The time the activity started.",

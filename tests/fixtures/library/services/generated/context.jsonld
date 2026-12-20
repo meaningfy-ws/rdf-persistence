@@ -882,6 +882,10 @@
          "@container": "@set",
          "@id": "rp:searchWord"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "rp:serviceAgent"
+      },
       "skipped_blobs": {
          "@container": "@set",
          "@id": "rp:skippedBlob"

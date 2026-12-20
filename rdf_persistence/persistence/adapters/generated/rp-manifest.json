@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/vocabulary.py",
-      "sha256": "8549ff139d4f7e2e58f347845ba8b2c1c3917371b80d4c9bb0b88754e079b670"
+      "sha256": "d4e62de4547652772987b20baa065a2f8deda80cca3f36e581fc0421da020e0f"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",

@@ -155,6 +155,10 @@
          "@type": "@id",
          "@id": "rootClass"
       },
+      "service_agent": {
+         "@type": "@id",
+         "@id": "serviceAgent"
+      },
       "sha256": {
          "@id": "sha256"
       },
