@@ -1,9 +1,9 @@
 # Hand-over: model-extension, after stage 1 (merge note)
 
-Written 2026-12-08 by the stage 1 lead. Stage 1 is the only stage delivered now; stages 2 and 3
-are in the deferred pool (D-12), and the EPIC stays open.
+Written 2026-12-08 by the stage 1 lead, restructured 2026-12-20 for the roadmap queue. Stages 2
+and 3 came back from the deferred pool (D-19, D-20).
 
-## What stage 1 delivered
+## Done: what stage 1 delivered
 
 Branch `feat/model-extension-1`, rebased on `develop` `b7bd0457a` (0.40.0). Tasks 0.2 and 1.1 to
 1.7 are ticked; 1.7 is #762 (D-13, D-14).
@@ -48,7 +48,7 @@ Branch `feat/model-extension-1`, rebased on `develop` `b7bd0457a` (0.40.0). Task
   extensible classes), rp-service-api 2 (the history), rp-uml-import 2. They are expected
   until those stages are built.
 
-## For whoever takes up stage 2 or 3
+## Notes: for whoever takes up stage 2 or 3
 
 - Read D-12 and the "At 0.2" notes under D-6 (stage 2) and D-9 (stage 3) first; re-run 0.2's
   checks against the `develop` of the day.
@@ -58,6 +58,11 @@ Branch `feat/model-extension-1`, rebased on `develop` `b7bd0457a` (0.40.0). Task
   `howto/store-and-read.adoc`, the `discussion.py` split (D-17) and the upgrade note for RISK-2
   and RISK-3 at the next release (D-18).
 
-## Open, for the owner
+## Open
 
-Nothing. Settled (D-18): no toy prefix for TC-1.5-6; D-17's ceilings stand.
+none (D-18 settled everything: no toy prefix for TC-1.5-6; D-17's ceilings stand).
+
+## Next
+
+Stage 2 (the history), task 2.1 `Session.history`. Read first: tasks.md section 2, design.md D-6
+and D-20. Branch `feat/model-extension-2`.
