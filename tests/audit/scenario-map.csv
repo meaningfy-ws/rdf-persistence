@@ -6723,6 +6723,9 @@ tests/unit/persistence/test_store.py::test_the_dataset_level_export_and_import_p
 tests/unit/persistence/test_unit_of_work_slots.py::test_the_version_decision_compares_the_stored_graph_whatever_the_caller_reads,requirement,rp-access,Protected slots are hidden from callers without access,,high,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_is_timezone_aware_utc,capability,rp-aggregate-store,,,low,marker
 tests/unit/persistence/test_utc_now.py::test_the_default_clock_reads_the_current_time,capability,rp-aggregate-store,,,low,marker
+tests/unit/provenance/test_activity_mint.py::test_every_table_row_names_a_module_that_draws,requirement,rp-messages,An activity id is minted in one place,,high,marker
+tests/unit/provenance/test_activity_mint.py::test_the_check_names_module_and_line_of_a_fault_and_only_of_a_fault,requirement,rp-messages,An activity id is minted in one place,,high,marker
+tests/unit/provenance/test_activity_mint.py::test_the_tree_draws_a_uuid_and_writes_the_prefix_only_where_it_may,requirement,rp-messages,An activity id is minted in one place,,high,marker
 tests/unit/provenance/test_activity_root.py::test_s3_committing_a_review_records_one_separate_add_generating_the_review,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
 tests/unit/provenance/test_activity_root.py::test_s4_a_review_reads_back_equal_with_its_start_time,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
 tests/unit/provenance/test_activity_root.py::test_s5_the_event_hub_is_offered_exactly_one_add_for_the_commit,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker

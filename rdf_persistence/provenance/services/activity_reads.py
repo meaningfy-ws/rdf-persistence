@@ -2,25 +2,52 @@
 
 One read for every kind of activity that is about an aggregate (a ``Transition``, an ``Assignment``):
 the caller checks who may read the aggregate and that it is stored; this module finds, decodes,
-narrows and orders the activities.
+narrows and orders the activities. It names the mapper and the session by what it asks of them, so
+it stays below the persistence theme (split-the-themes D-8).
 """
 
+import math
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
+from linkml_runtime.utils.schemaview import SchemaView
+from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
-from rdf_persistence.collaboration.services.comment_visibility import moment_of
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
-from rdf_persistence.persistence.services.mapper import Mapper
-from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
-from rdf_persistence.provenance.services.provenance import new_activity_id
+from rdf_persistence.provenance.services.activity_ids import new_activity
+from rdf_persistence.provenance.services.provenance import ClassFinder, activity_class_of
 from rdf_persistence.schema.services import vocabulary as v
 
 
+class GraphDecoder(Protocol):
+    """What reads a model from triples: ``Mapper``."""
+
+    def from_graph[M: BaseModel](
+        self, cls: type[M], iri: str, graph: Graph, graph_iri: URIRef | None
+    ) -> M: ...
+
+
+class ActivitySource(Protocol):
+    """What finds the stored activities of a kind that used a thing: ``Session``."""
+
+    async def activities(
+        self, type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None
+    ) -> dict[str, Graph]: ...
+
+
+def moment_of(when: datetime | None) -> float:
+    """A time as a number to sort by: one without a zone is read as UTC, none comes first."""
+    return when.replace(tzinfo=when.tzinfo or UTC).timestamp() if when else -math.inf
+
+
 async def activities_about[A: Activity](
-    session: Session, mapper: Mapper, activity_class: type[A], type_iri: URIRef, iri: str
+    session: ActivitySource,
+    mapper: GraphDecoder,
+    activity_class: type[A],
+    type_iri: URIRef,
+    iri: str,
 ) -> list[A]:
     """The activities of class ``activity_class`` (typed ``type_iri``) that used ``iri``, oldest
     first, ties by IRI, each narrowed to the generations and invalidations of ``iri``.
@@ -41,7 +68,7 @@ async def activities_about[A: Activity](
 
 
 def _decode[A: Activity](
-    mapper: Mapper, activity_class: type[A], type_iri: URIRef, iri: str, graph: Graph
+    mapper: GraphDecoder, activity_class: type[A], type_iri: URIRef, iri: str, graph: Graph
 ) -> A | None:
     """The activity at ``iri``, or None for a root that is not one (not typed so, or one the class refuses)."""
     if (URIRef(iri), RDF.type, type_iri) not in graph:
@@ -64,21 +91,8 @@ def activity_record[A: Activity](activity_class: type[A], command: A | None, **s
     """The activity to store: ``command`` with the computed ``slots`` over any it carries, or a new
     ``activity_class`` with them when there is none (D-3)."""
     if command is None:
-        return activity_class(id=new_activity_id(), **slots)
+        return new_activity(activity_class, **slots)
     return command.replaced(**slots)
-
-
-def assignment_record(
-    iri: str, command: Assignment | None, added: set[str], removed: set[str]
-) -> Assignment:
-    """The ``Assignment`` of a change of the assignees of ``iri``: the principals added and released."""
-    return activity_record(
-        Assignment,
-        command,
-        used_resource=iri,
-        assigned_principals=sorted(added) or None,
-        released_principals=sorted(removed) or None,
-    )
 
 
 class _OfAnEntity(Protocol):
@@ -88,3 +102,18 @@ class _OfAnEntity(Protocol):
 def _of[P: _OfAnEntity](parts: list[P] | None, iri: str) -> list[P] | None:
     """The ``parts`` about the entity ``iri``, or None when there is none."""
     return [p for p in parts or [] if p.entity == iri] or None
+
+
+def decode_activity(
+    view: SchemaView, models: ClassFinder, mapper: GraphDecoder, iri: str, graph: Graph
+) -> Activity:
+    """The activity at ``iri`` in ``graph``, in the most specific class among its types.
+
+    Raises:
+        LookupError: No class of the schema is one of its types.
+        ValueError: The class refuses the triples.
+        StoredDataInvalid: The mapper refuses a stored term: an IRI or a language-tagged literal in
+            a slot that holds none (PD-14, #656).
+    """
+    cls = activity_class_of(view, models, graph.objects(URIRef(iri), RDF.type))
+    return mapper.from_graph(cls, iri, graph, None)

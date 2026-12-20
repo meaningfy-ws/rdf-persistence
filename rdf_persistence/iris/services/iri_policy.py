@@ -45,7 +45,6 @@ DEFAULT_POLICY = IriPolicy()
 _ID_SPECS = ("tenant_id", "object_id")
 ACTIVITY_SLOT = "activity_template"
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:")
-PROVISIONAL_PREFIX = "urn:uuid:"
 # The UUID a probe aggregate or activity is minted with: a UUID that no random draw gives.
 PROBE_UUID = "00000000-0000-4000-8000-000000000000"
 

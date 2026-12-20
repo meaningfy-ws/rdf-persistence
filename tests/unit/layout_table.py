@@ -122,7 +122,14 @@ LAYOUT: tuple[Move, ...] = (
     # domain-model-per-theme PD-9: a theme that owns domain concepts generates them into its own
     # `domain/generated/` (the package is created by `make generate`, beside a hand-written `__init__`).
     *_rows("provenance", "domain", created=("generated",)),
-    *_rows("provenance", "services", "provenance", "visible_part"),
+    *_rows(
+        "provenance",
+        "services",
+        "provenance",
+        "visible_part",
+        "activity_ids",  # split-the-themes D-8
+        "activity_reads",  # split-the-themes D-8
+    ),
     *_rows(
         "persistence",
         "services",
@@ -253,7 +260,6 @@ LAYOUT: tuple[Move, ...] = (
         "workflows",
         "transitions",
         "assignments",
-        "aggregate_activities",
         "write_guards",
         "aggregate_validators",
         "rule_types",  # split-the-themes D-5

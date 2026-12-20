@@ -50,6 +50,15 @@
 - **Stage 4b gate:** local `make check-all` PASS on the PR head (see the PR body); `make
   test-containers` not run (no adapter or store call moved).
 
+- **Stage 4b, the provenance PR** (task 5.5, branch `refactor/split-the-themes-4b-provenance`):
+  one mint (`URN_UUID` in `iris/domain/layout.py`, `provenance/services/activity_ids.py`), one reads
+  home (`activity_reads.py`), `aggregate_activities.py` gone, `commit_state.py` 245 lines; the
+  mint-site test `tests/unit/provenance/test_activity_mint.py`; the CHANGELOG names each moved name's
+  new home (task 5.6). DD-14 (`assignment_record` sits in `assignee_release.py`, not in
+  `activity_reads`; review L2+L3 `critical=0 note=5`, checker `pass`; all under the floor).
+- **Provenance PR gate:** local `make check-all` PASS on `24fe7f192` (13389 passed, after `develop` merged in); `make
+  test-containers` not run (no adapter or store call moved).
+
 ## Decided since the PLAN
 
 DD-1 to DD-11 (design.md, Delivery decisions). What binds later stages:
@@ -98,19 +107,21 @@ None.
 
 ## Next
 
-**Stage 4b, the provenance PR: task 5.5, then 5.6** (the provenance home decision, `iris/domain/layout.py` is a manifest
-input, so the worktree runs `uv sync --all-extras` and `make generate` and the builder works there),
-after the move PR of tasks 5.1 to 5.4 merged: check `gh pr list` first. Test first: the mint-site
-test red. The provenance decision and task 5.5 still cite `discussion.py:445` and `:447`, now about `:441`, `:443` and
-`:446`: re-check the line numbers. Carried: the DD-13 floor items (W1 docstring cuts of
-`Collaboration`; N1 the CHANGELOG names each moved root name's new home, check it at 5.6 or 6.1) and
-the DD-12 warnings W1 and W2.
+**The docs stage: task 6.1, then 6.2**, after the provenance PR merged: check `gh pr list` first.
+Every build stage has merged. Task 6.1 names the module that now holds each symbol in
+`architecture/index.adoc`, `data-flows.adoc`, `generation.adoc`, `howto/iri-policy.adoc`,
+`howto/prefix-registry.adoc` and `howto/store-and-read.adoc`, moves `:page-checked:`, and runs the
+grep of each moved name of the CHANGELOG lists. Carried: the DD-13 floor items (W1 docstring cuts of
+`Collaboration`, `referrers` lost its `hidden_count` sentence in `python-api.adoc`; N1 the CHANGELOG
+names each moved name's new home, now written at task 5.6: check it) and the DD-12 warnings W1 and
+W2, the DD-14 notes. Task 6.2 (CEILINGS holds none of the change's modules; issues #819 to #822;
+telling the consumer's owner) needs the owner's yes for anything sent.
 
 ## Prompt
 
-Lead the provenance PR of stage 4b (tasks 5.5 and 5.6) of the change `split-the-themes` of
+Lead the docs stage (task 6.1, then 6.2) of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then tasks 5.5 and 5.6 in `tasks.md` and the provenance home decision in `design.md`. Check `gh pr list` that the 4b move PR
-(`refactor/split-the-themes-4b`) is merged; work in a new worktree under `.worktrees/`, run
-`uv sync --all-extras` and `make generate` there, test first, brief the builder with the guards of
-AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.
+then tasks 6.1 and 6.2 in `tasks.md`. Check `gh pr list` that the provenance PR
+(`refactor/split-the-themes-4b-provenance`) is merged; work in a new worktree under `.worktrees/`,
+brief the writer with the guards of AGENTS.md word for word, and stop at the PR's merge with the
+hand-over committed last.

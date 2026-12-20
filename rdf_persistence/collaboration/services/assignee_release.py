@@ -16,7 +16,6 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
-from rdf_persistence.collaboration.services.aggregate_activities import assignment_record
 from rdf_persistence.collaboration.services.workflow_states import assignees_of
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
@@ -32,6 +31,7 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
 )
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.provenance.services.activity_reads import activity_record
 from rdf_persistence.schema.services import vocabulary as v
 
 # what leaves one root in the release, with no retry (assignee-release-hardening D-4)
@@ -46,6 +46,21 @@ _ROOT_REFUSALS = (
 
 # the face's ``_store``, bound: (iri, graph, version, record, by_verb=...) -> the new version
 Store = Callable[..., Awaitable[str]]
+
+
+def assignment_record(
+    iri: str, command: Assignment | None, added: set[str], removed: set[str]
+) -> Assignment:
+    """The ``Assignment`` of a change of the assignees of ``iri``: the principals added and released.
+
+    Here, not in ``provenance``: ``Assignment`` is a collaboration class, which provenance may not import."""
+    return activity_record(
+        Assignment,
+        command,
+        used_resource=iri,
+        assigned_principals=sorted(added) or None,
+        released_principals=sorted(removed) or None,
+    )
 
 
 class AssigneeRelease:

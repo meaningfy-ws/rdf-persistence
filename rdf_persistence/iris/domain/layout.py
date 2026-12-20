@@ -5,6 +5,7 @@ use it. What a policy shapes (templates, ids, ``Iris``) is in ``iris.services.ir
 """
 
 import re
+from typing import Final
 from uuid import UUID, uuid4
 
 from rdflib import BNode, URIRef
@@ -97,6 +98,10 @@ def stamps_graph_iri(base: str) -> URIRef:
 def is_inside_tenant(tenant_iri: str, iri: str) -> bool:
     """True when ``iri`` lies below the tenant's path (the tenant IRI itself does not)."""
     return iri.startswith(f"{tenant_iri}/")
+
+
+# The one literal: provisional ids, activity ids and commit markers start with it.
+URN_UUID: Final = "urn:uuid:"
 
 
 def is_canonical_uuid(text: str) -> bool:

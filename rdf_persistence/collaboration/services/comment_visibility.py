@@ -1,11 +1,10 @@
 """Who sees a comment: the one rule of a thread's visibility, which ``Collaboration.referrers`` uses too (PD-14)."""
 
-import math
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
-from datetime import UTC, datetime
 
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment
+from rdf_persistence.provenance.services.activity_reads import moment_of
 
 
 def visible(comments: Iterable[Comment], roles: AbstractSet[str]) -> list[Comment]:
@@ -47,11 +46,6 @@ def climb(
         if (parent := by_iri.get(node.replies_to)) is None:
             return climbed, False
         node = parent
-
-
-def moment_of(when: datetime | None) -> float:
-    """A time as a number to sort by: one without a zone is read as UTC, none comes first."""
-    return when.replace(tzinfo=when.tzinfo or UTC).timestamp() if when else -math.inf
 
 
 def oldest_first(comment: Comment) -> tuple[float, str]:

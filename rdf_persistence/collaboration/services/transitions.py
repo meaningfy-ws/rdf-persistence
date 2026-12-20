@@ -25,10 +25,6 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Workflow,
     WorkflowTransition,
 )
-from rdf_persistence.collaboration.services.aggregate_activities import (
-    activities_about,
-    activity_record,
-)
 from rdf_persistence.collaboration.services.toolkit_writes import mint_iri, trusted_transaction
 from rdf_persistence.collaboration.services.workflow_states import (
     assignees_of,
@@ -44,6 +40,7 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.write_request import changed_text
+from rdf_persistence.provenance.services.activity_reads import activities_about, activity_record
 from rdf_persistence.schema.services import vocabulary as v
 
 TRANSITION_CLASS = "Transition"

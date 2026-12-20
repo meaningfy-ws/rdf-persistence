@@ -6,7 +6,6 @@ invalidation of an entity at a version. The triples are built from the vocabular
 (like the session) never imports the mapper, which imports the session (PD-6).
 """
 
-import uuid
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import Protocol
@@ -27,23 +26,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Remove,
     Replace,
 )
+from rdf_persistence.provenance.services.activity_ids import ID_PREFIX, is_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-
-ID_PREFIX = "urn:uuid:"
-
-
-def new_activity_id() -> str:
-    """A new activity IRI: ``urn:uuid:`` and a random UUID (PD-3)."""
-    return f"{ID_PREFIX}{uuid.uuid4()}"
-
-
-def is_activity_id(text: str) -> bool:
-    """Whether ``text`` is ``urn:uuid:`` and a UUID in its canonical form."""
-    tail = text.removeprefix(ID_PREFIX)
-    try:
-        return text.startswith(ID_PREFIX) and str(uuid.UUID(tail)) == tail
-    except ValueError:
-        return False
 
 
 class Served:
