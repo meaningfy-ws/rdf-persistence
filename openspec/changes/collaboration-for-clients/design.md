@@ -312,3 +312,7 @@ None. Q-1 to Q-4 answered (a) each, 2026-12-08 ([inputs/qa.md](inputs/qa.md#answ
   one itself, assignee-bound; the policy file refuses the duplicate (`InvalidRoleDefinition`).
   This stage touches neither file. The adapter it changed, `zitadel.py`, passes its integration
   tests. Taken to the owner, not fixed here.
+- **DD-14 DD-13 is fixed in stage 2 (lead, 2026-12-20).** The owner rules no follow-up an owner
+  blocker (DEC-18), and stage 2 must run `make test-containers` green to merge, so the two `rules`
+  fixtures stop appending a `reviewer` the toy roles file already defines (one fixer, a test-only
+  change, first task of the stage). Undo: revert that commit; the lane reads red as in DD-13.

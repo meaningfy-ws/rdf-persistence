@@ -11,18 +11,19 @@ DD-1 to DD-13 (design.md, Delivery decisions). For stage 2: DD-1 (no symbol of D
 answers `{}` for any identity failure: the thread page's `authors` relies on it).
 
 ## Open
-- Follow-ups F-U1 to F-U8 (tasks.md, Follow-ups), none blocking stage 2.
-- The later fix session #1021, #1014, #1010 waits for this stage's merge; F-U5 belongs with #1014.
-- DD-13: `make test-containers` is red on develop, not by this stage: the rules fixtures of
-  `tests/integration/store/test_collaboration.py` and `test_referenced_removal.py` append a tenant
-  `reviewer` that the toy roles file defines since 9a18fc792 (InvalidRoleDefinition, 41 errors).
-  Stage 2 runs that lane; it needs the fixture fix first or reads the lane's red as known.
+none
 
 ## Next
 Stage 2 (threads), task 2.1. Read first: tasks.md § 2 and its "Each stage starts" paragraph,
 design.md D-3, D-5, D-6, D-7, Error matrix E14 to E21, DD-1 and DD-2; specs/rp-discussion,
 specs/rp-service-api (the thread requirements). `served_class_of` is still in `mcp_calls.py`
 (DD-1): task 2.3 moves it.
+
+Notes, none blocking:
+- Follow-ups F-U1 to F-U8 (tasks.md, Follow-ups). The later fix session #1021, #1014, #1010 waits
+  for this stage's merge; F-U5 belongs with #1014.
+- DD-13 (`make test-containers` red on develop from the rules fixtures): decided in DD-14, fixed
+  in stage 2.
 
 ## Prompt
 Act as the Meaningfy lead (team-lead, epic-delivery). Deliver stage 2 (threads) of
