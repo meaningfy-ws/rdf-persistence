@@ -274,11 +274,11 @@ check-all`; the review set and the checker; GitNexus `detect_changes`; PR into `
   | TC-3.3-5 | `delete_aggregate` on a stored file (`Scan`), editor with `delete`, ceiling with `delete` | tool error `bad-query`; the file and its blob stay (REST mounts no `DELETE` for it) |
   | TC-3.3-6 | `delete_aggregate` on another service-written class | tool error `bad-query` |
 
-- [ ] 3.4 The how-to, write part and manual feature ([D-10](design.md#d-10),
+- [x] 3.4 (2026-12-20) The how-to, write part and manual feature ([D-10](design.md#d-10),
   [D-11](design.md#d-11)), after 3.3. Files: `howto/mcp.adoc` (groups, prompt injection, the
   audit), `architecture/access-control.adoc`, `tests/manual/mcp_client.feature` (new, `@manual`).
   Accept: `make check-docs` green.
-- [ ] 3.5 Close stage 3 (lead); `openspec validate mcp-surface --strict` green.
+- [x] 3.5 (2026-12-20) Close stage 3 (lead); `openspec validate mcp-surface --strict` green.
 
 ## 4. After merge
 

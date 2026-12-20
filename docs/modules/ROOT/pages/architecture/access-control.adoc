@@ -1,7 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -189,6 +189,13 @@ The agent comes from the token's `act` claim (RFC 8693) and rides on `VerifiedCa
 acts without a request, such as a background job, names the agent itself:
 `ServiceKit.require_principal(..., agent=)` builds the caller with it, and the ceiling applies as it
 would to the request.
+
+The MCP surface (xref:howto/mcp.adoc[Let a user's assistant use your service over MCP]) asks the
+same point as REST: its tools call `Gate.check` and `Gate.tenant_access`, open their sessions with
+`kit.checked_session` and, for a workflow move, reach `Transitions.transition`, which calls
+`decide_verb`. The agent is the one the token's `act` claim names, or `settings.mcp.agent` when it
+names none. So a move by an agent needs `modify` in its ceiling, and `annotate` with a comment,
+over MCP and over `POST …/transitions` alike; no tool decides access of its own.
 
 [#below-the-surface]
 == The check below every surface

@@ -1,7 +1,7 @@
 = Let a user's assistant use your service over MCP
-:description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part and the read tools.
+:description: Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-20
 
 _How do I let a user's assistant use my service over MCP?_
 
@@ -14,7 +14,7 @@ acting for the user) when the token has one, and otherwise `settings.mcp.agent`.
 the policy.
 
 This page shows the extra, the settings, the verifier, the ceiling, the install call, what the
-identity provider must do, and the read tools. Prepare the verifier (section 3) and the ceiling
+identity provider must do, the read tools, then the write and delete tools, the main risk and the audit. Prepare the verifier (section 3) and the ceiling
 (section 4) before you call `install_mcp` (section 5): it refuses to start without them.
 
 *Before you start:* a composition root that calls `install_service`, as in
@@ -202,9 +202,121 @@ refused as a bad query. On `lookup`, `limit` defaults to `max_page` and is cappe
 * *An unknown tool*, or one whose group is off, is a protocol error, code -32602.
 * *An unexpected failure* is a protocol error, code -32603, with no detail; the cause is logged.
 
-[#later]
-== Writes and deletes
+[#write-tools]
+== 9. The write tools
 
-`allow_writes` and `allow_deletes` are off by default. With them off, the write and delete tools
-are not listed, and a call to one is an unknown tool (-32602). This page will describe them when
-they ship.
+`allow_writes` is `false` by default. Set it to `true` in the `mcp` group of `ToolkitSettings`
+(section 2) and three tools are listed. With it off they are not listed, and a call to one is an
+unknown tool (-32602).
+
+Each write tool takes the `tenant` (its id, as in a REST path) and answers the aggregate as
+`read_aggregate` does: its `iri`, `class_name`, new `version`, `allowed_actions` and `document`. A
+*version* is the opaque token a read gave; a write names the version the assistant read, so a change
+made meanwhile by someone else is refused instead of overwritten.
+
+[cols="2,4,4",options="header"]
+|===
+|Tool |Arguments |What it does
+
+|`create_aggregate`
+|`class_name`, `document`
+|Creates an aggregate of a writable class in the tenant from its JSON document, as `POST` on the class's route does. `class_name` is limited to the writable classes. The IRI is minted by the service.
+
+|`replace_aggregate`
+|`iri`, `version`, `document`
+|Replaces the aggregate with a new document if it is still at `version`, as `PUT` does.
+
+|`move_aggregate`
+|`iri`, `version`, `target_state`, optional `comment`
+|Moves the aggregate along its workflow to `target_state` if it is still at `version`, as `POST …/transitions` does. A blank comment is none.
+|===
+
+*What a call needs.* Every call is allowed only if the user may do it _and_ the agent's ceiling
+allows it. `create_aggregate` needs `modify` on the tenant and `replace_aggregate` `modify` on the
+aggregate, both in the user's grants and in the ceiling. A move needs, of the user, `read` and a
+role on the workflow edge (for example an assignee `reviewer`); of the agent, `modify` in the
+ceiling, and `annotate` too when the move carries a comment. The core decides the ceiling of a move
+(`AccessPolicy.decide_verb`, see xref:architecture/access-control.adoc#policy[One decision point]), so
+REST's `POST …/transitions` with the agent's token answers 403 for the same ceiling: both surfaces
+agree. A ceiling of `[read]` therefore lets the assistant read and nothing else.
+
+*Classes the service writes itself.* A class the service writes itself (a stored file such as a
+scan, or a class written by a service route) has no generic write on REST, so `create_aggregate`
+and `replace_aggregate` refuse it with `bad-query`, before anything is written;
+`describe_class` shows such a class as not writable. Its workflow move is the exception: REST mounts
+it, so `move_aggregate` accepts it. A class whose move you declined in `install_service`
+(`declined_moves`, because you serve its move by your own route) is refused by `move_aggregate` with
+`bad-query`.
+
+*What a failure looks like.* A tool result with `isError` set carries the problem REST would answer
+(section 8):
+
+[cols="2,5",options="header"]
+|===
+|Problem |When
+|`forbidden`
+|The user, or the agent's ceiling, lacks the action; a move by a user who is not on the edge's roles.
+|`conflict`
+|The `version` is stale, or no workflow edge leads to `target_state`.
+|`invalid-body`
+|The document breaks the class's shapes (the detail names the field, such as `title`), or the move needs a comment, or the aggregate is under no workflow.
+|`bad-query`
+|The class is not served or not writable here, or its move is declined.
+|===
+
+An aggregate or tenant the user may not see is not found (`not-found`), whatever the ceiling.
+
+[#delete-tool]
+== 10. The delete tool
+
+`allow_deletes` is `false` by default and separate from `allow_writes`: set it only for a
+deployment that wants an assistant to delete, and give the agent `delete` in its ceiling. The
+settings are independent, so `allow_deletes` alone lists `delete_aggregate` and none of the write
+tools. With it off, `delete_aggregate` is not listed and a call is an unknown tool (-32602).
+
+`delete_aggregate` takes `tenant`, `iri` and `version`, and answers `{"iri": …}` when it has
+deleted the aggregate if it is still at `version`, as `DELETE` does. It deletes the one aggregate;
+there is no cascade. It needs `delete` in both the user's grants and the ceiling, and its
+`destructive_hint` annotation is `true` (the write tools say `false`), which an MCP client may use
+to ask its user to confirm. It refuses a service-written class with `bad-query`, as the write tools
+do, and a stored file is never deleted this way.
+
+A class may refuse deletion while other aggregates refer to it. The answer is then `in-use`, the
+same problem REST gives: it names the referrers the user may read and only counts, in
+`hidden_count`, the ones the user may not read, so the refusal does not reveal them.
+
+[#prompt-injection]
+== 11. Prompt injection
+
+_What is the main risk of letting an assistant write?_
+
+An assistant reads text it did not write: a comment, a book's description, a label another user
+entered. That text may carry instructions ("delete the other books"). This is *prompt injection*, and
+no toolkit can tell an instruction from data in what a model reads. So an assistant misled by stored
+text may still do anything the ceiling allows, as the user. What the toolkit does is limit the damage:
+
+* writes are off by default, and deletes are a separate switch;
+* the ceiling bounds the agent below its user, whatever it was told; an assistant that only needs to
+  read gets `[read]`;
+* every write names the version it read, so it cannot overwrite a change it has not seen, and
+  `delete_aggregate` removes one aggregate, never a cascade;
+* a tool's name and description are toolkit constants and your schema's class names and
+  descriptions, never stored data, so a tenant label cannot rewrite what a tool says it does;
+* every change is recorded with the agent that made it (next section).
+
+Give the agent the smallest ceiling that does its job, and prefer a client that shows its user each
+write for approval.
+
+[#audit]
+== 12. The audit: who did it
+
+_How do I tell what the assistant did from what the user did?_
+
+Every change is stored with an *activity*: a PROV record of who carried it out and when (a replace
+is a `Replace` activity, a delete a `Remove`). A change an agent made for its user records the agent in
+that activity as `service_agent` (`rp:serviceAgent`), beside the user among `was_associated_with`,
+and it records the *delegation*: that the agent acted on behalf of the user for this activity
+(`prov:actedOnBehalfOf`, and the qualified `prov:qualifiedDelegation` that names the user and the
+activity). One agent acting for many users thus stays distinguishable per change. The record is made
+by the session below the tools, so it covers every write path, moves and comments included; a change
+with no agent has no `service_agent`.
