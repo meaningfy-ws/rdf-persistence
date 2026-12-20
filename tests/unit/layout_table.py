@@ -366,6 +366,7 @@ LAYOUT: tuple[Move, ...] = (
             "reach_api",  # split-the-api-kit D-3
             "workflow_routes",  # split-the-api-kit D-3
             "thread_routes",  # split-the-api-kit D-7
+            "history_routes",  # model-extension D-6
             "aggregate_routes",  # split-the-api-kit D-3
             "tenant_routes",  # split-the-api-kit D-3
             "transaction_routes",  # split-the-api-kit D-3

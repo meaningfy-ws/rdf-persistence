@@ -1139,6 +1139,9 @@
       "History": {
          "@id": "History"
       },
+      "HistoryPage": {
+         "@id": "HistoryPage"
+      },
       "InUseProblem": {
          "@id": "InUseProblem"
       },

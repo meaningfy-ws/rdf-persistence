@@ -400,6 +400,14 @@ class ThreadPage(ConfiguredBaseModel):
     caller_roles: _Optional[list[str]] = _Field(default=None, title="Caller roles", description="The sorted names of the roles the caller holds on the aggregate.")
 
 
+class HistoryPage(ConfiguredBaseModel):
+    "One page of the history of an aggregate, oldest first: the activities that generated or invalidated a version of it, each dumped as its own activity class (model-extension D-6)."
+    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    next_offset: _Optional[int] = _Field(default=None, title="Next offset", description="The offset of the page that follows; absent on the last page.", ge=1)
+
+
 class AssigneesRequest(ConfiguredBaseModel):
     "The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused."
     assigned_to: list[str] = _Field(default=..., title="Assigned to", description="The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.")
@@ -665,6 +673,7 @@ TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 CommentRequest.model_rebuild()
 ThreadPage.model_rebuild()
+HistoryPage.model_rebuild()
 AssigneesRequest.model_rebuild()
 AssignmentPage.model_rebuild()
 PersonName.model_rebuild()

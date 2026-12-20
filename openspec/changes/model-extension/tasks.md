@@ -251,7 +251,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.2-7 | an activity graph whose generation of `b1` lacks its required `at_time` (`rp_provenance.yaml:50-59`) | skipped; one `WARNING` naming the activity |
   | TC-2.2-8 | an activity typed with a class the schema lacks, and `prov:Activity` | read as `Activity` |
 
-- [ ] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 (B6 stage 4 met, #936). Layer:
+- [x] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 (B6 stage 4 met, #936). Layer:
   entrypoints, model (technical). Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`HistoryPage` beside `ThreadPage` `:323`); new `rdf_persistence/api/entrypoints/history_routes.py`
   (`add_history_routes` and its `RouteDocs`, D-6); `aggregate_routes.py`

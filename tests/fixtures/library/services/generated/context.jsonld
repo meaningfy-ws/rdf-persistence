@@ -1182,6 +1182,9 @@
       "History": {
          "@id": "rp:History"
       },
+      "HistoryPage": {
+         "@id": "rp:HistoryPage"
+      },
       "InUseProblem": {
          "@id": "rp:InUseProblem"
       },

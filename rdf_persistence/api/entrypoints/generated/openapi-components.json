@@ -817,6 +817,47 @@
       "title": "FileCommit",
       "type": "object"
     },
+    "HistoryPage": {
+      "additionalProperties": false,
+      "description": "One page of the history of an aggregate, oldest first: the activities that generated or invalidated a version of it, each dumped as its own activity class (model-extension D-6).",
+      "properties": {
+        "items": {
+          "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.",
+          "items": {
+            "$ref": "#/components/schemas/Any"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "next_offset": {
+          "description": "The offset of the page that follows; absent on the last page.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "limit",
+        "offset"
+      ],
+      "title": "HistoryPage",
+      "type": "object"
+    },
     "InUseProblem": {
       "additionalProperties": false,
       "description": "The problem detail of a delete refused because other aggregates still point at the resource: it names up to the configured number of referrers the caller may read, and counts the rest.",

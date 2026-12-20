@@ -871,6 +871,18 @@ export interface ThreadPage {
   caller_roles?: string[];
 }
 
+/** One page of the history of an aggregate, oldest first: the activities that generated or invalidated a version of it, each dumped as its own activity class (model-extension D-6). */
+export interface HistoryPage {
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
+  items: unknown[];
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+  /** The offset of the page that follows; absent on the last page. */
+  next_offset?: number;
+}
+
 /** The body that replaces the assignees of an aggregate: the principals it is assigned to; an empty list clears them, a body without the list is refused. */
 export interface AssigneesRequest {
   /** The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it. */

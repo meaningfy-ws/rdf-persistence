@@ -13,6 +13,8 @@ tests/e2e/test_library.py::test_the_book_is_the_same_three_ways,scenario,rp-serv
 tests/e2e/test_library.py::test_this_file_and_the_composition_root_use_only_public_names,scenario,rp-package-boundaries,Consumers use the public API only,a name used by the toy library,high,marker
 tests/e2e/test_library_policy.py::test_a_library_and_a_book_live_and_die_under_the_policy,requirement,rp-iri-policy,Each kind of IRI follows its configured template,,high,marker
 tests/e2e/test_library_policy.py::test_this_file_uses_only_public_names,scenario,rp-package-boundaries,Consumers use the public API only,a name used by the toy library,high,marker
+tests/feature/test_aggregate_history_feature.py::test_a_history_request_refused,scenario,rp-service-api,An aggregate's history is served in PROV-O,a history request refused,high,marker
+tests/feature/test_aggregate_history_feature.py::test_who_changed_a_book,scenario,rp-service-api,An aggregate's history is served in PROV-O,who changed a book,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_comment_on_the_author_does_not_hold_it,requirement,rp-service-api,The router serves an aggregate's referrers,,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_holder_stored_with_two_types_is_listed_once_as_its_most_specific_class,scenario,rp-reverse-references,A session lists the referrers of a resource,a referrer stored with two types,high,marker
 tests/feature/test_aggregate_referrers.py::test_a_holder_the_reader_may_not_read_is_counted_never_shown,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
@@ -2882,6 +2884,13 @@ tests/unit/api/test_fixed_sub_paths.py::test_a_literal_sibling_of_a_root_activit
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_is_lifted_ahead_of_the_toolkit_only_where_it_is_more_specific,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_a_route_repeating_a_toolkit_route_still_stops_the_start,scenario,rp-service-api,A route that repeats a toolkit route stops the start,routes that do not clash,high,marker
 tests/unit/api/test_fixed_sub_paths.py::test_an_equal_consumer_route_keeps_its_place_and_the_lift_precedes_the_toolkits_first,scenario,rp-service-api,The toolkit finds its own routes by identity,an equal consumer route,high,marker
+tests/unit/api/test_history_routes.py::test_a_caller_the_gate_refuses_gets_the_status_of_the_member_read,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_aggregate_that_is_not_stored_is_not_found,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_item_carries_the_slots_of_its_own_class,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_an_items_key_is_expanded_by_the_generated_context,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_history_is_one_page_oldest_first_with_its_paging,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_operation_names_the_page_and_its_refusals,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
+tests/unit/api/test_history_routes.py::test_the_query_takes_only_limit_and_offset,requirement,rp-service-api,An aggregate's history is served in PROV-O,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_source_that_only_clashes_ends_in_a_problem_not_a_hang,requirement,rp-service-api,A test can choose the ids the service draws,,high,marker
 tests/unit/api/test_id_source_adversarial.py::test_a_tenant_id_that_clashes_many_times_is_redrawn_until_a_fresh_one,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,medium,marker
 tests/unit/api/test_id_source_adversarial.py::test_an_aggregate_id_that_clashes_with_a_stored_one_is_not_a_server_error,requirement,rp-service-api,A test can choose the ids the service draws,,medium,marker
