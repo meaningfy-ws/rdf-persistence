@@ -7,7 +7,7 @@ import pytest
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import DIAGRAMS_STEP
+from rdf_persistence_generation.steps.order import DIAGRAMS_STEP
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy
 

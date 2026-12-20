@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rdf_persistence.schema.services.schema_structure import generation_view
 from rdf_persistence_generation.generated.rp_generation import SchemaLock
-from rdf_persistence_generation.lock import summarise
+from rdf_persistence_generation.lock.summary import summarise
 
 from .golden import ROOT_SCHEMA, Breaker
 

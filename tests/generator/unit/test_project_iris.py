@@ -244,6 +244,14 @@ def test_project_iri_check_refuses_a_clash_once_and_passes_the_rest(
     assert problem.message == case.expected, f"{case.name}: the message reads as D-3 gives it"
 
 
+def test_an_index_entry_names_its_fields(tmp_path: Path) -> None:
+    (entry,) = iri_index(_views(tmp_path, CASES[2]))[f"{NS}PlanItem"]
+    assert (entry.kind, entry.name, entry.slot_range) == ("class", "PlanItem", ""), (
+        "a class entry reads by field name, with no slot range"
+    )
+    assert entry.file.endswith("a.yaml"), "the entry carries the file of its module"
+
+
 def test_the_index_counts_a_module_of_two_closures_once(tmp_path: Path) -> None:
     case = CASES[2]
     index = iri_index(_views(tmp_path, case))

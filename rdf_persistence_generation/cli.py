@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.checks.hard import warning_problems
+from rdf_persistence_generation.checks.hard.check import warning_problems
 from rdf_persistence_generation.checks.importable import import_problems, type_problems
 from rdf_persistence_generation.checks.project_iris import project_iri_problems
 from rdf_persistence_generation.checks.provenance import provenance_warnings
@@ -14,7 +14,7 @@ from rdf_persistence_generation.config import cli_flags, python_folder, read_tar
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, GenerationTarget
 from rdf_persistence_generation.manifest import fix_hint, freshness_report, stale_targets
-from rdf_persistence_generation.pipeline import Step, generate
+from rdf_persistence_generation.pipeline import RunOptions, Step, generate
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.strays import stray_files
 
@@ -51,12 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
 def _pipeline_steps() -> tuple[Step, ...] | None:
     """The pipeline, or ``None`` without the ``generate`` extra (a check then only compares the manifest)."""
     try:
-        from rdf_persistence_generation import steps  # lazy: needs the `generate` extra
+        from rdf_persistence_generation.steps import order  # lazy: needs the `generate` extra
     except ModuleNotFoundError as error:
         if (error.name or "").split(".")[0] != LINKML_PACKAGE:
             raise
         return None
-    return steps.STEPS
+    return order.STEPS
 
 
 def _freshness(targets: list[GenerationTarget], base: Path) -> list[CheckProblem]:
@@ -126,8 +126,10 @@ def _run(
         base,
         pipeline_steps or (),
         check=args.check,
-        reset_lock=args.reset_lock,
-        project_checks=(project_iri_problems,) if pipeline_steps is not None else (),
+        options=RunOptions(
+            reset_lock=args.reset_lock,
+            project_checks=(project_iri_problems,) if pipeline_steps is not None else (),
+        ),
     )
     if not problems and pipeline_steps is not None:
         problems += _written_problems(targets, base, check=args.check)

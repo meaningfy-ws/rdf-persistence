@@ -14,7 +14,7 @@ from rdf_persistence_generation.cli import build_parser
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import lint_problems
+from rdf_persistence_generation.steps.lint import lint_problems
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "A consumer may keep a deliberate prefix binding", confidence="medium"

@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.checks import boundary
-from rdf_persistence_generation.checks.hard import hard_problems
+from rdf_persistence_generation.checks.boundary.check import boundary_problems as _boundary_problems
+from rdf_persistence_generation.checks.hard.check import hard_problems
 from rdf_persistence_generation.model_behaviour import behaviour_problems
 from rdf_persistence_generation.problems import format_problem
 
@@ -22,7 +22,7 @@ def hard_check_problems(root: Path) -> list[str]:
 
 def boundary_problems(root: Path) -> list[str]:
     """The boundary check's problems of the schema at ``root``, one formatted line each."""
-    return [format_problem(p) for p in boundary.boundary_problems(load_schema(root), root.parent)]
+    return [format_problem(p) for p in _boundary_problems(load_schema(root), root.parent)]
 
 
 DEFAULT_INSTANCE_SCHEMA = """

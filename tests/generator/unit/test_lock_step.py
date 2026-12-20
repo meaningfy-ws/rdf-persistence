@@ -2,13 +2,14 @@
 
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from rdf_persistence.migrations.services.migrations import load_migration
 from rdf_persistence_generation.cli import main
 from rdf_persistence_generation.generated.rp_generation import SchemaLock
-from rdf_persistence_generation.lock_step import _write_draft
+from rdf_persistence_generation.lock_step import _reset_record, _write_draft
 from rdf_persistence_generation.manifest import MANIFEST_NAME
 from tests.toy_copy import toy_ignore
 
@@ -733,3 +734,23 @@ def test_a_draft_is_never_written_through_a_link_at_its_path(bootstrapped: Toy) 
     (bootstrapped.migrations / "1__2.yaml").symlink_to(elsewhere)
     _write_draft(bootstrapped.migrations, old, old.model_copy(update={"schema_version": "2"}))
     assert not elsewhere.exists(), "the draft was written through the link"
+
+
+@pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
+def test_a_reset_record_returns_the_accepted_lines_and_prints_nothing(
+    bootstrapped: Toy, capsys: pytest.CaptureFixture[str]
+) -> None:
+    old = SchemaLock.model_validate_json(bootstrapped.lock.read_text("utf-8"))
+    new = old.model_copy(deep=True)
+    cls = next(c for c in new.locked_classes or [] if c.locked_slots)
+    cls.locked_slots = (cls.locked_slots or [])[:-1]
+    run = SimpleNamespace(
+        reset_lock=True, target=SimpleNamespace(reseeds=True, schema_file="library.yaml")
+    )
+    capsys.readouterr()
+    record, accepted = _reset_record(run, old, new)  # type: ignore[arg-type]
+    assert accepted, "the removed slot is accepted"
+    assert record == accepted, "no earlier record, so the record is the accepted lines"
+    assert capsys.readouterr().out == "", "the caller prints, not the function"

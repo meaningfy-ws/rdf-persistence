@@ -7,11 +7,11 @@ schema to the checks that need no generated file (the hard check and the freshne
 from pathlib import Path
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.checks.boundary import boundary_problems
+from rdf_persistence_generation.checks.boundary.check import boundary_problems
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.steps import lint_problems
+from rdf_persistence_generation.steps.lint import lint_problems
 from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import Converted
 

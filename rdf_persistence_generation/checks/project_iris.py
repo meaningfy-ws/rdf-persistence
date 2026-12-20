@@ -8,6 +8,7 @@ ambiguous there, so the check refuses it, whether the elements sit in one module
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from pathlib import Path
+from typing import NamedTuple
 
 from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -18,8 +19,15 @@ from rdf_persistence.schema.services.schema_structure import annotation
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, HardRule
 from rdf_persistence_generation.problems import rule_problem
 
-Entry = tuple[str, str, str, str]
-"""``(kind, file, name, range)``; kind is ``class``, ``enum``, ``slot`` or ``value``."""
+
+class Entry(NamedTuple):
+    """One meaning of an IRI; ``kind`` is ``class``, ``enum``, ``slot`` or ``value``."""
+
+    kind: str
+    file: str
+    name: str
+    slot_range: str
+
 
 LINKML_NAMESPACE = "https://w3id.org/linkml/"
 HINT = "give each its own IRI, or import one module from the other"
@@ -50,21 +58,21 @@ def _schema_entries(view: SchemaView, schema: SchemaDefinition) -> Iterator[tupl
     for cls in schema.classes.values():
         yield (
             _default_iri(view, schema, cls.class_uri, cls.name),
-            ("class", file, str(cls.name), ""),
+            Entry("class", file, str(cls.name), ""),
         )
     for enum in schema.enums.values():
         yield (
             _default_iri(view, schema, enum.enum_uri, enum.name),
-            ("enum", file, str(enum.name), ""),
+            Entry("enum", file, str(enum.name), ""),
         )
         for key, value in enum.permissible_values.items():
             if value.meaning:
                 iri = str(view.expand_curie(str(value.meaning)))
-                yield iri, ("value", file, f"{enum.name}.{key}", "")
+                yield iri, Entry("value", file, f"{enum.name}.{key}", "")
     for name, slot in _slots(schema):
         if not slot.identifier:
             range_ = str(slot.range or schema.default_range or "string")
-            yield slot_iri(view, schema, slot), ("slot", file, name, range_)
+            yield slot_iri(view, schema, slot), Entry(SLOT, file, name, range_)
 
 
 def _own_schemas(views: Sequence[SchemaView]) -> Iterator[tuple[SchemaView, SchemaDefinition]]:
@@ -91,9 +99,9 @@ def _is_clash(entries: set[Entry]) -> bool:
     With ``n`` the classes and enums and ``k`` how many of "a slot", "a value" are present, that is
     ``n + k >= 2``.
     """
-    terms = sum(1 for kind, *_ in entries if kind in TERMS)
-    kinds = {entry[0] for entry in entries}
-    ranges = {entry[3] for entry in entries if entry[0] == SLOT}
+    terms = sum(1 for entry in entries if entry.kind in TERMS)
+    kinds = {entry.kind for entry in entries}
+    ranges = {entry.slot_range for entry in entries if entry.kind == SLOT}
     return terms + len(kinds & {SLOT, VALUE}) > 1 or len(ranges) > 1
 
 
@@ -107,7 +115,7 @@ def project_iri_problems(views: Sequence[SchemaView], base: Path) -> list[CheckP
         return (
             str(path.relative_to(root))
             if path.is_absolute() and path.is_relative_to(root)
-            else ids[file]
+            else ids.get(file, file)
         )
 
     return [
