@@ -110,6 +110,6 @@ and `rp-reverse-references` "the records go with B") are claimed by 1.5, which d
   stored apart from its whole", G1 to G4 rows in its rule table); `howto/store-and-read.adoc#refuse-referenced`
   (what goes with the root, E1, E2, E4, E7); `:page-checked:` moved on both; `CHANGELOG.md`
   *Unreleased* *Added*. Accept: `make check-docs` green (checker).
-- [ ] 1.7 Close (lead): `make scenario-map` with every ADDED scenario named; `make reindex-graph`,
+- [x] 1.7 Close (lead): `make scenario-map` with every ADDED scenario named; `make reindex-graph`,
   GitNexus `detect_changes`; `make check-all`; `make test-containers` (1.5); review set and checker;
   PR `feat: delete the marked dependents with the root they reference` into `develop`.
