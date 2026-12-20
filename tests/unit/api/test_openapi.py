@@ -116,7 +116,7 @@ ROUTES = [
     (f"{TENANT}/rp-prefixes/{{prefix_id}}", "delete", DELETE),
     *aggregate_routes("audit-findings"),
     *aggregate_routes("audit-results", whole=True),
-    *aggregate_routes("auditors"),
+    *aggregate_routes("auditors", whole=True),  # its delete sweeps the results it checked (D-8)
     *aggregate_routes("audits", whole=True),
     *aggregate_routes("authors"),
     *aggregate_routes("book-collections", collects=True),
