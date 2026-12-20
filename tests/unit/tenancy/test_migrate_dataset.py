@@ -10,7 +10,7 @@ from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.compare import isomorphic
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess
-from rdf_persistence.access.services.access import _access_mapper
+from rdf_persistence.access.services.caller_access import access_mapper
 from rdf_persistence.core.domain.exceptions import InvalidBody, SparqlError
 from rdf_persistence.core.domain.sparql_parsing import prepare_update
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -488,7 +488,7 @@ def renames(*pairs: tuple[str, str], drop: list[str] | None = None) -> GrantRole
 def decoded(data: Dataset, iri: URIRef = RECORD) -> TenantAccess:
     """The access record as the library reads it: a duplicate grant key makes this raise (RISK-1)."""
     graph = data.graph(graph_iri(str(iri)))
-    return _access_mapper().from_graph(TenantAccess, str(iri), graph, graph_iri(str(iri)))
+    return access_mapper().from_graph(TenantAccess, str(iri), graph, graph_iri(str(iri)))
 
 
 def held_by(data: Dataset, iri: URIRef = RECORD) -> Held:

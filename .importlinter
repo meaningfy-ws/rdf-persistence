@@ -470,6 +470,22 @@ layers =
     rdf_persistence.schema.services.schema
 exhaustive = false
 
+[importlinter:contract:sparql-parts]
+name = the sparql patterns and the pattern check import the sparql face's text rendering, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.core.domain.sparql_patterns | rdf_persistence.core.domain.sparql_check
+    rdf_persistence.core.domain.sparql
+exhaustive = false
+
+[importlinter:contract:access-parts]
+name = the access face imports the role permissions, never the other way (split-the-themes D-4)
+type = layers
+layers =
+    rdf_persistence.access.services.access
+    rdf_persistence.access.services.role_permissions
+exhaustive = false
+
 [importlinter:contract:schema-views-and-terms]
 name = the service views import the schema, never the other way (split-the-themes D-4)
 type = layers

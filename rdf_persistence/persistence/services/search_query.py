@@ -16,10 +16,10 @@ from rdf_persistence.core.domain.sparql import (
     fill_terms,
     fragment,
     join,
-    order_by,
     term,
     term_list,
 )
+from rdf_persistence.core.domain.sparql_patterns import order_by
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     LookupKind,
     LookupRow,

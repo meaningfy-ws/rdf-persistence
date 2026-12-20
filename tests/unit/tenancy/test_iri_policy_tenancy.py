@@ -11,12 +11,10 @@ import pytest
 from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.access.services.access import (
-    AccessRules,
-    load_caller_access,
-    load_role_definitions,
-)
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.caller_access import load_caller_access
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import system_database_name

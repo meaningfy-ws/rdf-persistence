@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "rdf_persistence/core/domain/sparql.py",
-      "sha256": "dfe494613f29f951b0104ee6b50a53b64e3abbf895b1d0293b07f36b2a1553ef"
+      "sha256": "9f3b724dfe654412b07a91d56862964abec6b9bf11247f359ed20039a2c16418"
     },
     {
       "path": "rdf_persistence/core/services/artifacts.py",

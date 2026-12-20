@@ -12,7 +12,7 @@ import pytest
 
 import rdf_persistence
 from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.core.domain import sparql
+from rdf_persistence.core.domain import sparql, sparql_check, sparql_patterns
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services import (
     schema,
@@ -300,7 +300,7 @@ def test_the_class_face_is_the_recorded_literal(subject, expected):
         ),
         pytest.param((schema, service_views), SCHEMA_FUNCTIONS, id="schema"),
         pytest.param((vocabulary, template_terms), VOCABULARY_FUNCTIONS, id="vocabulary"),
-        pytest.param((sparql,), SPARQL_FUNCTIONS, id="sparql"),
+        pytest.param((sparql, sparql_patterns, sparql_check), SPARQL_FUNCTIONS, id="sparql"),
     ],
 )
 def test_the_module_functions_are_the_recorded_literal(modules, expected):

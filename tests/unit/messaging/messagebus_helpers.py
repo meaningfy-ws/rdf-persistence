@@ -12,8 +12,9 @@ from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence import bootstrap, generated_models
 from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
 from rdf_persistence.collaboration.services.write_guards import WriteGuards

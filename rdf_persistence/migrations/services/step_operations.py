@@ -10,11 +10,11 @@ from rdf_persistence.core.domain.exceptions import SparqlError
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
-    checked_group,
     fragment,
     fragment_terms,
     term,
 )
+from rdf_persistence.core.domain.sparql_check import checked_group
 from rdf_persistence.core.services.yaml_files import SHOWN, shown
 from rdf_persistence.migrations.services.generated.rp_migrations_services import (
     Migration,

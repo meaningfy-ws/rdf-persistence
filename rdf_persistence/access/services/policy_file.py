@@ -59,6 +59,18 @@ def load_policy(path: Path) -> PolicyDocument:
     )
 
 
+def load_role_definitions(path: Path) -> list[RoleDefinition]:
+    """The role definitions in the YAML file ``path``, validated against ``rp_access``.
+
+    Raises:
+        InvalidRoleDefinition: The file cannot be read, is not UTF-8, is not YAML, is nested too
+            deeply, gives a key twice, is not a list, an entry is invalid (no actions included), or
+            a role is defined twice at one level; the message names the file and the entry. The
+            file may also be a mapping (``load_policy``); only its roles are returned.
+    """
+    return load_policy(path).roles or []
+
+
 def _entries(path: Path, data: dict, key: str) -> list:
     entries = data.get(key) or []
     if not isinstance(entries, list):

@@ -84,7 +84,7 @@ async def test_the_kit_hands_one_policy_to_every_service_it_wires(consumer) -> N
     assert str(kit.tenant_iri("p4x8k2m")) == f"{CONSUMER_BASE}library/p4x8k2m", (
         "the kit mints tenant IRIs from the example policy"
     )
-    assert kit.policy.rules._iris is kit.iris, (
+    assert kit.policy.rules._permissions._iris is kit.iris, (
         "the rules the consumer built are rebound to the kit's policy"
     )
     held = {
@@ -112,9 +112,11 @@ def test_with_iris_keeps_the_permits_and_changes_the_policy() -> None:
     other = Iris(DEFAULT_IRIS.settings.model_copy(update={"base": "https://other.invalid/"}))
     rebound = rules.with_iris(other)
     assert rebound is not rules, "rebinding gives a new rules object"
-    assert rebound._iris is other, "the original is unchanged"
-    assert rules._iris is DEFAULT_IRIS, "the original is unchanged"
-    assert rebound._permits == rules._permits, "rebinding keeps the permits"
+    assert rebound._permissions._iris is other, "the original is unchanged"
+    assert rules._permissions._iris is DEFAULT_IRIS, "the original is unchanged"
+    assert rebound._permissions._permits == rules._permissions._permits, (
+        "rebinding keeps the permits"
+    )
 
 
 @pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")

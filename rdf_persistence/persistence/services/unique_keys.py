@@ -18,14 +18,16 @@ from rdf_persistence.core.domain.generated.rp_core import AggregateKey, KeyDupli
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
-    absent_patterns,
     count,
     fill,
     fragment_terms,
     join,
+    union,
+)
+from rdf_persistence.core.domain.sparql_patterns import (
+    absent_patterns,
     match_patterns,
     optional_value_patterns,
-    union,
     value_patterns,
     value_variables,
 )

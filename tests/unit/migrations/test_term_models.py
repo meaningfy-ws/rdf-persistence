@@ -22,11 +22,10 @@ from rdf_persistence.core.domain.generated.rp_core import AggregateKey, Registry
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     count,
-    match_patterns,
-    order_by,
     term,
     term_list,
 )
+from rdf_persistence.core.domain.sparql_patterns import match_patterns, order_by
 from rdf_persistence.migrations.services import (
     grant_operations,
     migration_stamps,

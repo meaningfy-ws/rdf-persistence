@@ -16,10 +16,10 @@ from rdf_persistence.core.domain.sparql import (
     count,
     fragment,
     fragment_terms,
-    match_patterns,
     term,
     term_list,
 )
+from rdf_persistence.core.domain.sparql_patterns import match_patterns
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
 from rdf_persistence.persistence.services.guard_port import Node
 from rdf_persistence.persistence.services.listing import condition_patterns

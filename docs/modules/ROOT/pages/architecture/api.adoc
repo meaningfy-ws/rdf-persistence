@@ -398,7 +398,7 @@ nothing.
 |3
 |Load what the caller may do in the tenant: one `CONSTRUCT` on the system database for the access
 record's state and the rules that name the caller.
-|`access/services/access.py`, `load_caller_access`, called by `Gate.check`
+|`access/services/caller_access.py`, `load_caller_access`, called by `Gate.check`
 |404
 
 |4

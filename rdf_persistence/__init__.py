@@ -143,13 +143,11 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
     from rdf_persistence.access.adapters.ports import PrincipalIris
     from rdf_persistence.access.adapters.zitadel import ZitadelIdentity, zitadel_roles_claim
-    from rdf_persistence.access.services.access import (
-        AccessRules,
-        load_caller_access,
-        load_role_definitions,
-    )
+    from rdf_persistence.access.services.access import AccessRules
+    from rdf_persistence.access.services.caller_access import load_caller_access
     from rdf_persistence.access.services.identity import Identity, NoIdentity
     from rdf_persistence.access.services.policy import AccessPolicy
+    from rdf_persistence.access.services.policy_file import load_role_definitions
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -323,8 +321,8 @@ _LAZY_MODULES = {
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
     "AccessPolicy": f"{_ACCESS}.policy",
-    "load_caller_access": f"{_ACCESS}.access",
-    "load_role_definitions": f"{_ACCESS}.access",
+    "load_caller_access": f"{_ACCESS}.caller_access",
+    "load_role_definitions": f"{_ACCESS}.policy_file",
     "TokenVerifier": f"{_ACCESS}.tokens",
     "FileStore": _FILES,
     "Mapper": f"{_PERSISTENCE}.mapper",

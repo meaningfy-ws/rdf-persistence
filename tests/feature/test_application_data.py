@@ -16,7 +16,7 @@ from rdf_persistence import (
     load_role_definitions,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess
-from rdf_persistence.access.services.access import _access_mapper
+from rdf_persistence.access.services.caller_access import access_mapper
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind, Principal
 from rdf_persistence.iris.domain.layout import application_database_name, graph_iri
 from rdf_persistence.schema.services.schema_roots import served_roots
@@ -311,7 +311,7 @@ def _no_application_class(run: Run, annotation: str) -> None:
         run.store,
         FakeFileStore(),
         SETTINGS,
-        mapper=_access_mapper(),
+        mapper=access_mapper(),
         root_class=TenantAccess,
         access_class=TenantAccess,
         rules=toy_rules(),

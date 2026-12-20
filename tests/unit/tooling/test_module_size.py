@@ -22,7 +22,6 @@ PACKAGES: Final = (
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
-    "rdf_persistence/access/services/access.py": 476,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4; +7 prohibited_targets, enforcement-followups #896; +7 grantable, #977
     "rdf_persistence/api/entrypoints/kit.py": 658,  # split-the-api-kit stage 2: the face of its parts (D-2); +11 write_all, +4 require_tenant_restorer, split-the-api-kit DD-23; +19 upload and content (D-9, task 5.2), less remove_with_files' docstring, which is the part's; +17 search, search DD-8 and DD-9; +26 authorise_related and its docstring (react-layer DD-12 B); +5 assignable, collaboration-for-clients D-2; +24 change_document, file-routes-per-class D-13
     "rdf_persistence/api/entrypoints/problems.py": 410,
     "rdf_persistence/api/services/aggregates.py": 563,  # +33 the references of a body checked inside the write's transaction, #932; +1 robustness-at-run-time C1: the stored class is checked before a rule decodes it; +9 robustness-at-run-time 2.1: the session passed to the helpers and _planning_read (D-4, DD-13); +59 fine-grained-access 2.1: a replace is parsed, completed, then validated (D-5): _replace_triples, _completed, _validated and their documentation
@@ -34,7 +33,6 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/reference_collections.py": 565,  # -26: rule_plan to collection_rules, DD-31; +17 fine-grained-access: the stored read for the cascade, the slot-rule reach; +4 members_outside_types, #1034
     "rdf_persistence/collaboration/services/workflows.py": 462,  # +8 react-layer stage 1
     "rdf_persistence/collaboration/services/write_guards.py": 533,  # -14: CollectionCheck to collection_check, DD-31; +5 fine-grained-access: the stored read; +64 the members the commit also writes, checked at the commit, #1034
-    "rdf_persistence/core/domain/sparql.py": 454,
     # +1: the import of UnitOfWork from its own module (#862)
     "rdf_persistence/messaging/services/messagebus.py": 301,
     "rdf_persistence/persistence/services/session.py": 680,  # was 626; to its count, enforcement-in-the-core DD-34; +27 fine-grained-access: stored_graph, the filtered get_graph and their documentation (DD-3), the KeyReads delegate; +28 fine-grained-access 2.1: completed (D-5, DD-16) and its documentation; +1 robustness-at-run-time 2.1: completed takes the caller's own read of the stored graph (DD-12)

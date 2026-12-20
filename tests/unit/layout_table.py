@@ -82,7 +82,9 @@ LAYOUT: tuple[Move, ...] = (
         "lang_string",
         "media",
         "sparql",
+        "sparql_check",  # split-the-themes D-4
         "sparql_parsing",
+        "sparql_patterns",
         "generated",
     ),
     *_rows("core", "services", "artifacts", "yaml_files"),
@@ -192,6 +194,8 @@ LAYOUT: tuple[Move, ...] = (
         "access",
         "identity",
         "tokens",
+        "caller_access",  # split-the-themes D-4
+        "role_permissions",
         created=(
             "policy_file",
             "policy",

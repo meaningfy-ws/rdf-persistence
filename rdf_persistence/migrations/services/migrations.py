@@ -14,7 +14,7 @@ from pyparsing import ParseBaseException
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidMigration, SparqlError
-from rdf_persistence.core.domain.sparql import CODEPOINT_ESCAPE
+from rdf_persistence.core.domain.sparql_check import CODEPOINT_ESCAPE
 from rdf_persistence.core.domain.sparql_parsing import parse_update
 from rdf_persistence.core.services.yaml_files import SHOWN, problems_of, read_mapping, shown
 from rdf_persistence.migrations.services.generated.rp_migrations_services import Migration

@@ -22,7 +22,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleDefinition,
     RoleLevel,
 )
-from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri

@@ -5,7 +5,8 @@ from itertools import product
 import pytest
 
 from rdf_persistence import Action, TenantState
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy_file import load_role_definitions
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.toy import ROLES, TENANT, ban, book_iri, caller, direct, graph_of, held, role
 

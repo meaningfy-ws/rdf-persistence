@@ -9,10 +9,9 @@ from collections.abc import Iterable
 
 from rdflib import Literal, URIRef
 
-from rdf_persistence.core.domain.sparql import (
-    SparqlTerm,
+from rdf_persistence.core.domain.sparql import SparqlTerm, join
+from rdf_persistence.core.domain.sparql_patterns import (
     contains_patterns,
-    join,
     match_patterns,
     no_value_patterns,
 )
