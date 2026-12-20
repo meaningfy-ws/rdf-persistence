@@ -33,14 +33,12 @@ from rdf_persistence.api.entrypoints.route_doc_constants import (
     AUTHENTICATED,
     BODY,
     CASCADE,
-    CASCADE_DESCRIPTION,
     CASCADE_NOTE,
     DEEP,
     IN_A_TENANT,
     MEMBERS,
     PATH_FILTER_DESCRIPTION,
     READS,
-    SERVED_ON_COLLECTIONS,
     WRITES,
 )
 from rdf_persistence.api.entrypoints.route_docs import (
@@ -165,13 +163,7 @@ class AggregateOpenApi:
             f"Create a {self._cls.name}",
             self._tag,
             (HTTPStatus.CREATED, created),
-            (
-                *AUTHENTICATED,
-                *IN_A_TENANT,
-                problems.KEY_CONFLICT,
-                problems.NOT_ACCEPTABLE,
-                *BODY,
-            ),
+            (*AUTHENTICATED, *IN_A_TENANT, problems.KEY_CONFLICT, problems.NOT_ACCEPTABLE, *BODY),
             need=need,
             request=body(self._create, documents=True),
         )
@@ -199,7 +191,7 @@ class AggregateOpenApi:
             (*READS, problems.BAD_QUERY),
             need=need,
             parameters=[deep, *PAGING],
-            description=SERVED_ON_COLLECTIONS,
+            description=notes.SERVED_ON_COLLECTIONS,
         )
 
     def referrers(self, need: Need) -> RouteDocs:
@@ -301,5 +293,5 @@ class AggregateOpenApi:
             (*kinds, problems.PRECONDITION_REQUIRED),
             need=need,
             parameters=parameters,
-            description=CASCADE_DESCRIPTION if self._cascades else None,
+            description=notes.CASCADE_DESCRIPTION if self._cascades else None,
         )

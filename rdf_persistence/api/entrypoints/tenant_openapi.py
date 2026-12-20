@@ -173,7 +173,7 @@ class TenantOpenApi:
             description=notes.LOOKUP_ANSWER,
         )
 
-    def search(self) -> RouteDocs:
+    def search(self, need: Need) -> RouteDocs:
         """The aggregates holding every word of a text, a page, as JSON only (search D-6)."""
         found = success(search_media())
         return route_options(
@@ -181,6 +181,7 @@ class TenantOpenApi:
             self.TAG,
             (HTTPStatus.OK, found),
             (*AUTHENTICATED, *IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            need=need,
             parameters=search_parameters(),
         )
 

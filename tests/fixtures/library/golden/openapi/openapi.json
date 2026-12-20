@@ -2666,7 +2666,7 @@
           "tenants"
         ],
         "summary": "The principals of a tenant who may be assigned",
-        "description": "Lists the principals granted a role or action on the tenant itself who may read it, sorted by principal, with their roles on the tenant and the name the identity provider gives them, when it is wired and knows them. It lists candidates: assigning one still checks it.",
+        "description": "Needs: read on the tenant. Lists the principals granted a role or action on the tenant itself who may read it, sorted by principal, with their roles on the tenant and the name the identity provider gives them, when it is wired and knows them. It lists candidates: assigning one still checks it.",
         "operationId": "assignable_principals_libraries__t__rp_assignable_get",
         "parameters": [
           {
@@ -2975,6 +2975,7 @@
           "tenants"
         ],
         "summary": "Search aggregates across types by the words of a text",
+        "description": "Needs: a token, and read on the tenant, which the search checks.",
         "operationId": "rp_search_libraries__t__rp_search_get",
         "parameters": [
           {
@@ -5182,7 +5183,7 @@
           "books"
         ],
         "summary": "Assign a Book",
-        "description": "The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it; the workflow decides who may change the set. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "assign_libraries__t__books__aggregate_id__assignees_put",
         "parameters": [
           {
@@ -5418,7 +5419,7 @@
           "books"
         ],
         "summary": "Take a Book",
-        "description": "Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it. Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "take_libraries__t__books__aggregate_id__assignees_self_post",
         "parameters": [
           {
@@ -5593,7 +5594,7 @@
           "books"
         ],
         "summary": "Drop a Book",
-        "description": "Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. The route admits a caller who may read; the library then decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
+        "description": "Needs: read on it. Adds (POST) or removes (DELETE) the caller in the aggregate's assignees; the body is empty and If-Match is not read. Replaces its assignees with the body's principals, with `If-Match`. On every class under an assignable workflow, unless `declined_routes` names `assignees`. The library decides who may change the set: a caller who may modify the aggregate, an assignee dropping itself, or the holder of a role on an edge that leaves the aggregate's state, taking the work.",
         "operationId": "drop_libraries__t__books__aggregate_id__assignees_self_delete",
         "parameters": [
           {
@@ -25735,7 +25736,7 @@
           "scans"
         ],
         "summary": "Change the document of a Scan",
-        "description": "The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
+        "description": "Needs: modify on it. The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
         "operationId": "change_libraries__t__scans__aggregate_id__put",
         "parameters": [
           {
@@ -27176,7 +27177,7 @@
           "catalogue-files"
         ],
         "summary": "List the catalogue-files",
-        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "description": "Needs: read on the tenant. A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
         "operationId": "listing_libraries__t__catalogue_files_get",
         "parameters": [
           {
@@ -27615,6 +27616,7 @@
           "catalogue-files"
         ],
         "summary": "Upload a CatalogueFile",
+        "description": "Needs: modify on the tenant. In place of the generic create: a `multipart/form-data` body of a `file` and a `document` part. Answers 201 with `Location` and `ETag`. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "upload_libraries__t__catalogue_files_post",
         "parameters": [
           {
@@ -27850,6 +27852,7 @@
           "catalogue-files"
         ],
         "summary": "Read a CatalogueFile",
+        "description": "Needs: read on it.",
         "operationId": "read_libraries__t__catalogue_files__aggregate_id__get",
         "parameters": [
           {
@@ -28026,7 +28029,7 @@
           "catalogue-files"
         ],
         "summary": "Change the document of a CatalogueFile",
-        "description": "The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
+        "description": "Needs: modify on it. The body is the document, as an upload's `document` part holds it. The file's bytes and the values the service set stay as they are.",
         "operationId": "change_libraries__t__catalogue_files__aggregate_id__put",
         "parameters": [
           {
@@ -28260,6 +28263,7 @@
           "catalogue-files"
         ],
         "summary": "Delete a CatalogueFile",
+        "description": "Needs: delete on it. Removes it and the blobs only it names, with `If-Match`; answers 204. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "remove_libraries__t__catalogue_files__aggregate_id__delete",
         "parameters": [
           {
@@ -28401,6 +28405,7 @@
           "catalogue-files"
         ],
         "summary": "List what refers to a CatalogueFile",
+        "description": "Needs: read on it. Lists what refers to it, those the caller may read, with the count of those it may not.",
         "operationId": "referrers_libraries__t__catalogue_files__aggregate_id__referrers_get",
         "parameters": [
           {
@@ -28438,7 +28443,7 @@
             }
           },
           {
-            "description": "Also each referrer's label, read for this page.",
+            "description": "Also each referrer's label, read for this page: `referrer_label` on each item, when its root states one.",
             "required": false,
             "schema": {
               "type": "string",
@@ -28574,6 +28579,7 @@
           "catalogue-files"
         ],
         "summary": "List the collections that hold a CatalogueFile",
+        "description": "Needs: read on it. Lists the collections that hold it, by name or by rule, those the caller may read, with the count of those it may not. On every root, service-written ones included, when some served class mixes in `ReferenceCollection`.",
         "operationId": "collections_libraries__t__catalogue_files__aggregate_id__collections_get",
         "parameters": [
           {
@@ -28735,6 +28741,7 @@
           "catalogue-files"
         ],
         "summary": "The content of a CatalogueFile",
+        "description": "Needs: read on it. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "content_libraries__t__catalogue_files__aggregate_id__content_get",
         "parameters": [
           {
@@ -28877,6 +28884,7 @@
           "catalogue-files"
         ],
         "summary": "Replace the content of a CatalogueFile",
+        "description": "Needs: modify on it. Replaces the file and the document, with `If-Match` and the multipart body of an upload. Served on the classes with `StoredFile`. Not mounted when `declined_routes` names `files`.",
         "operationId": "replace_libraries__t__catalogue_files__aggregate_id__content_put",
         "parameters": [
           {
@@ -29134,6 +29142,7 @@
           "catalogue-files"
         ],
         "summary": "The comments on an aggregate",
+        "description": "Needs: read on it. Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "thread_libraries__t__catalogue_files__aggregate_id__comments_get",
         "parameters": [
           {
@@ -29283,6 +29292,7 @@
           "catalogue-files"
         ],
         "summary": "Comment on an aggregate",
+        "description": "Needs: annotate on it. The aggregate is not written. On every root when the schema imports `rp_discussion`, unless `declined_routes` names `comments`.",
         "operationId": "comment_libraries__t__catalogue_files__aggregate_id__comments_post",
         "parameters": [
           {
@@ -29322,7 +29332,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Success",
+            "description": "The `Comment`",
             "content": {
               "application/json": {
                 "schema": {
