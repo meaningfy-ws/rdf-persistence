@@ -763,3 +763,37 @@ interface and no scope change. The risk is a missed implementation of the port, 
 `rg "ScopeGuard" rdf_persistence tests` as the first step, and TC-3.1-3, TC-3.1-5 and TC-3.1-8 (no
 agent, system session, existing tests unchanged) are the regression proof. Undo: revert the 3.1
 commit. 3.2 starts after 3.1 as planned; the branch is `feat/mcp-surface-3`.
+
+### DD-9 Stage 3 review: accepted findings and the floor (lead, 2026-12-20)
+
+Epic-end set on `83a788101..c9bb05fa5`: correctness (0 Critical, 3 Warnings, 4 Notes), design (0
+Critical, 3 Warnings, 6 Suggestions), the adversarial tester (75 attack tests kept, 1 finding).
+Also decided: `make check-all` is the gate; `openspec validate mcp-surface --strict` fails only on
+two length warnings in the spec text written at planning (stages 1 and 2 the same), so it is not
+the gate. Re-labelled Critical, each with its reason, fixed in one pass:
+
+- **F3-1 (tester; correctness W2; design suggestion on `agent_acted`)** the REST token of TC-3.2-14
+  names an agent the policy lacks, so its 403 proves nothing; and the `rp-messages` scenario is
+  proven by `service_agent` alone, `agent_acted` matching any quad. Reason: the two guarantees this
+  stage sells (REST and MCP decide the same; the audit names the agent and the user it acted for)
+  have tests that pass with the wrong data. Fix: TC-3.2-14's token names an agent the policy knows
+  with ceiling `[read]`; `agent_acted` checks the stored `wasAssociatedWith` (user and agent),
+  `service_agent`, and a delegation naming that user and that activity.
+
+Under the floor (not fixed in this stage):
+
+- Tester: `activity_triples` accepts the agent as its own principal (the one caller passes the user);
+  its failing test `test_service_agent_attacks.py:40` is deleted.
+- Correctness W1, W3: no MCP test refuses an annotated service-written class (only `Scan`); no
+  test that delete is refused by the ceiling, none for a stale version on move or delete (the
+  attack tests cover the delete and the stale version). Notes: the move's re-read after commit; the
+  stale `require_ceiling` name in `tasks.md` (DD-1 says `within_ceiling`); the `in-use` test does
+  not assert readable referrers; one imprecise sentence in `access-control.adoc`.
+- Design W1 to W3: the read answer built twice (`mcp_writes._answer`, `read_aggregate`); the writes
+  re-state `DocumentApi` create, replace and remove instead of one request-free entry point (the
+  pattern DD-7 F2-1 fixed for reads; the refusal kind differs from `kit.write_all`); `build_catalogue`
+  special-cases `CREATE_AGGREGATE`. Suggestions: two call registries, repeated served-class lookups,
+  `ScopeGuard` gained a required member, `activity_triples`' `principal` redundancy, `toy_mcp` imports
+  from the unit tier.
+- DD-5 and DD-7 floor lists stay (the epic's close reads them again; design names DD-7 L2 S5 and S7
+  as the two that now deserve fixing).
