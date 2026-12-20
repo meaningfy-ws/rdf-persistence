@@ -11,12 +11,13 @@ DD-14 to DD-16 (design.md, Delivery decisions); DD-1 to DD-13 earlier.
 none
 
 ## Next
-Archive: the change is accepted; no docs stage is owed. Archive it (spec-stewardship), then the
-close-out, one step per session (epic-delivery, stage-loop, *The close*). Follow-ups F-U1 to F-U8
+The archive is done (specs synced: 8 added, 1 modified; archived as
+`2026-12-20-collaboration-for-clients`). Remaining: the close-out, one step per session
+(epic-delivery, stage-loop, *The close*). Follow-ups F-U1 to F-U8
 (tasks.md) stay open and block nothing; the later fix session #1021, #1014, #1010 may start; F-U5
 belongs with #1014. The React panel follow-up is #1008.
 
 ## Prompt
-Act as the Meaningfy lead (team-lead, epic-delivery). Run the archive of
-openspec/changes/collaboration-for-clients in rdf-persistence from its handover.md; branch off
-develop.
+Act as the Meaningfy lead (team-lead, epic-delivery). Run the close-out of
+collaboration-for-clients (archived under openspec/changes/archive/2026-12-20-collaboration-for-clients)
+in rdf-persistence from its handover.md; branch off develop.
