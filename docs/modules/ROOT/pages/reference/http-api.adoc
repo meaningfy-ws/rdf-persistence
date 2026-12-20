@@ -236,6 +236,10 @@ slot's range: a reference takes an IRI. A reference or IRI slot takes a full IRI
 one of the schema's prefixes, as `review:draft`; any other value is matched as written.
 |`<slot>~=<text>` |A contains filter on a string slot: the value holds the text, ignoring case, as in
 `label~=dune`. Several filters must all hold. An empty text, or a slot that is not a string, answers 400.
+|`q=<text>` with `q_in=<slot>,…` |A text match: the aggregates where any string slot named in `q_in` holds
+the text, ignoring case. `q_in` is comma separated or repeated; both are required, `q` once and not empty.
+A name that is unknown, not a string, a language string or a path, or a `q` or `q_in` alone, answers 400.
+Joined to the other filters by AND, and counted in `total`.
 |`absent=<slot>` |The aggregates with no value for the slot, as in `absent=published`. May be repeated;
 every filter must hold, so `absent=s&s=x` matches nothing. An empty value, or a name that is not a
 filterable slot, answers 400. A slot with a default (`ifabsent`) is never absent, because the
@@ -274,7 +278,7 @@ filter through references takes the family's slots on its first step only.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
 cannot be filtered or sorted on, and has no parameter in the OpenAPI document. Over HTTP, a slot
-named `id`, `fields`, `cursor`, `held_by`, `not_held_by` or `deep` cannot be filtered on either:
+named `id`, `fields`, `cursor`, `held_by`, `not_held_by`, `deep`, `q` or `q_in` cannot be filtered on either:
 the name is read as the parameter (`Session.find` still filters on it). `?s=` (an empty
 value) is an equality filter on the empty string, never absence; use `absent=s`.
 

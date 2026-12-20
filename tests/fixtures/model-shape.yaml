@@ -1677,6 +1677,11 @@
     multivalued: false
     range: boolean
     alias: held_deep
+  - name: plan_match_any
+    required: false
+    multivalued: true
+    range: Condition
+    alias: match_any
   - name: plan_not_held_by
     required: false
     multivalued: false
@@ -1737,6 +1742,14 @@
     required: true
     multivalued: false
     range: integer
+  - name: match_slots
+    required: false
+    multivalued: true
+    range: string
+  - name: match_text
+    required: false
+    multivalued: false
+    range: string
   - name: not_held_by
     required: false
     multivalued: false

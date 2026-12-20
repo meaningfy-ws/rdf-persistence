@@ -372,7 +372,8 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
     paging = {"limit", "offset", "sort", "absent", "id", "fields", "cursor"}
     membership = {HELD_BY, NOT_HELD_BY, DEEP}
-    assert queries == {*slots, *contains, *paging, *membership}, (
+    text_match = {"q", "q_in"} if contains else set()
+    assert queries == {*slots, *contains, *paging, *membership, *text_match}, (
         "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor, "
         "and the membership ones (held_by, not_held_by, deep) while a served class is a reference collection"
     )
@@ -580,6 +581,31 @@ def test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equa
             "May be repeated: each must hold."
         ), f"{text}~ says what it does"
     assert not {"published~", "genre~", "shelf~"} & set(names), "a non-text slot has no contains"
+
+
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing matches a text in any of several string slots",
+    "the OpenAPI document offers the filter",
+)
+@pytest.mark.parametrize("rp_path", ["books", "scans", "shelves"])
+def test_a_listing_offers_q_and_q_in_exactly_when_it_has_a_contains_parameter(
+    document, rp_path
+) -> None:  # D-7
+    op = operation(document, f"{TENANT}/{rp_path}", "get")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    slots = sorted(name[:-1] for name in params if name.endswith("~"))
+    if not slots:
+        assert not {"q", "q_in"} & set(params), "a class with no text slot offers neither"
+        return
+    assert params["q"]["schema"] == {"type": "string", "minLength": 1}, "q is a non-empty string"
+    q_in = params["q_in"]
+    assert q_in["schema"] == {
+        "type": "array",
+        "items": {"type": "string", "enum": slots},
+        "minItems": 1,
+    }, "q_in is a list of the text slots"
+    assert (q_in["style"], q_in["explode"]) == ("form", True), "sent as q_in=a&q_in=b"
 
 
 @pytest.mark.spec(

@@ -320,6 +320,13 @@
           "minimum": 1,
           "type": "integer"
         },
+        "match_any": {
+          "description": "The text match of an HTTP listing: one contains condition per slot, the same text, any of which holds; rendered apart from the conditions, so a rule, a find and the commit guard never read it (search-in-list-screens D-1).",
+          "items": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "type": "array"
+        },
         "not_held_by": {
           "description": "The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3).",
           "type": "string"
@@ -439,6 +446,17 @@
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
+        },
+        "match_slots": {
+          "description": "The names of the string slots ``match_text`` is sought in (search-in-list-screens D-1).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "match_text": {
+          "description": "The text a listing seeks, case-insensitively, in any of the slots of ``match_slots``; absent: no text match (search-in-list-screens D-1).",
+          "type": "string"
         },
         "not_held_by": {
           "description": "The IRI of the collection whose members a listing leaves out, expanded; absent: no restriction (listing-queries D-3).",

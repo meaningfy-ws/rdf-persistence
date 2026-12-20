@@ -56,6 +56,7 @@ from rdf_persistence.api.entrypoints.route_docs import (
     success,
     with_caller_headers,
 )
+from rdf_persistence.api.entrypoints.text_match_openapi import text_match_parameters
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, ID
 from rdf_persistence.persistence.services.list_request import DESCENDING, sort_keys
@@ -128,6 +129,7 @@ class AggregateOpenApi:
         )
         return [
             *(p for name, slot in sorted(slots.items()) for p in self._filters(name, slot)),
+            *text_match_parameters(self._view, self._tag, slots),
             *PAGING,
             parameter_ref(ID),
             parameter_ref(FIELDS),

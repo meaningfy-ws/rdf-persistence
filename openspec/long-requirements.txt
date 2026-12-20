@@ -2,12 +2,12 @@ change:client-for-servers:rp-generation/spec.md:A TypeScript target may hold the
 change:client-for-servers:rp-testkit/spec.md:The testkit serves an application on a loopback port
 change:client-for-servers:rp-typescript-client/spec.md:A consumer fakes the service with a fake typed by its paths
 change:client-for-servers:rp-typescript-client/spec.md:A server may ask the client for a refusal instead of a network error or a call without a token
-change:collaboration-for-clients:rp-discussion/spec.md:A thread page carries what a screen needs to render it and its composer
-change:collaboration-for-clients:rp-identity/spec.md:Accounts are administered through the identity port
-change:collaboration-for-clients:rp-service-api/spec.md:The router serves a thread by its target's IRI
-change:collaboration-for-clients:rp-service-api/spec.md:The router serves taking and dropping an aggregate
-change:collaboration-for-clients:rp-service-api/spec.md:The router serves the principals a tenant may assign
-change:collaboration-for-clients:rp-workflow/spec.md:A tenant lists the principals who may be assigned
+spec:rp-discussion:A thread page carries what a screen needs to render it and its composer
+spec:rp-identity:Accounts are administered through the identity port
+spec:rp-service-api:The router serves a thread by its target's IRI
+spec:rp-service-api:The router serves taking and dropping an aggregate
+spec:rp-service-api:The router serves the principals a tenant may assign
+spec:rp-workflow:A tenant lists the principals who may be assigned
 change:delete-with-referenced:rp-metamodel/spec.md:A dependent's reference slot may go with the root it names
 change:delete-with-referenced:rp-reverse-references/spec.md:A marked dependent goes with the root it references
 change:delete-with-referenced:rp-service-api/spec.md:The generic delete takes the marked dependents along
@@ -15,14 +15,13 @@ spec:rp-developer-checks:Every docs link resolves to a page and an anchor
 spec:rp-developer-checks:The docs carry an index for agents
 spec:rp-developer-checks:The generated reference is fresh
 spec:rp-service-api:Each operation of the OpenAPI document states what the caller needs
-change:file-routes-per-class:rp-catalogue/spec.md:Aggregates are read by slot value
-change:file-routes-per-class:rp-file-store/spec.md:A callback runs after a file commit
-change:file-routes-per-class:rp-file-store/spec.md:A file class sets its own byte limit
-change:file-routes-per-class:rp-file-store/spec.md:A file class takes the media type from the extension
-change:file-routes-per-class:rp-file-store/spec.md:A file validator sees the bytes before they are stored
-change:file-routes-per-class:rp-file-store/spec.md:An RDF file class loads its bytes as the aggregate's graph
-change:file-routes-per-class:rp-service-api/spec.md:A consumer may decline the file routes of named classes
-change:file-routes-per-class:rp-service-api/spec.md:A file's document is changed without its bytes
+spec:rp-file-store:A callback runs after a file commit
+spec:rp-file-store:A file class sets its own byte limit
+spec:rp-file-store:A file class takes the media type from the extension
+spec:rp-file-store:A file validator sees the bytes before they are stored
+spec:rp-file-store:An RDF file class loads its bytes as the aggregate's graph
+spec:rp-service-api:A consumer may decline the file routes of named classes
+spec:rp-service-api:A file's document is changed without its bytes
 change:gated-sparql-graphql:rp-graphql-surface/spec.md:A read-only GraphQL endpoint serves the schema's aggregates
 change:gated-sparql-graphql:rp-sparql-surface/spec.md:A gated SPARQL endpoint answers from the graphs the caller may read
 change:ldes-view:rp-events/spec.md:A tenant's history can be harvested as a Linked Data Event Stream

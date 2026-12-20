@@ -3757,6 +3757,37 @@
             "in": "query"
           },
           {
+            "description": "Only the books where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "authors",
+                  "description",
+                  "isbn",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -6873,6 +6904,36 @@
             "in": "query"
           },
           {
+            "description": "Only the shelves where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label",
+                  "member_class"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -9117,6 +9178,36 @@
             "in": "query"
           },
           {
+            "description": "Only the study-shelves where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label",
+                  "member_class"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -11305,6 +11396,36 @@
             "in": "query"
           },
           {
+            "description": "Only the book-collections where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label",
+                  "member_class"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -13454,6 +13575,35 @@
             "in": "query"
           },
           {
+            "description": "Only the displays where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -15351,6 +15501,35 @@
               "minLength": 1
             },
             "name": "label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the authors where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -17272,6 +17451,36 @@
               "minLength": 1
             },
             "name": "theme~",
+            "in": "query"
+          },
+          {
+            "description": "Only the magazines where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label",
+                  "theme"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -19217,6 +19426,35 @@
             "in": "query"
           },
           {
+            "description": "Only the pamphlets where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -21126,6 +21364,35 @@
               "type": "array"
             },
             "name": "lends",
+            "in": "query"
+          },
+          {
+            "description": "Only the loans where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -23080,6 +23347,35 @@
               "type": "array"
             },
             "name": "term_labels",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -25043,6 +25339,35 @@
               "type": "array"
             },
             "name": "was_associated_with",
+            "in": "query"
+          },
+          {
+            "description": "Only the reviews where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -27084,6 +27409,38 @@
               "type": "array"
             },
             "name": "uploaded_by",
+            "in": "query"
+          },
+          {
+            "description": "Only the scans where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "file_name",
+                  "label",
+                  "media_type",
+                  "sha256"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -29535,6 +29892,38 @@
             "in": "query"
           },
           {
+            "description": "Only the catalogue-files where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "file_name",
+                  "label",
+                  "media_type",
+                  "sha256"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -31878,6 +32267,35 @@
             "in": "query"
           },
           {
+            "description": "Only the audits where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -33803,6 +34221,35 @@
             "in": "query"
           },
           {
+            "description": "Only the audit-results where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -35725,6 +36172,35 @@
               "type": "array"
             },
             "name": "of_result",
+            "in": "query"
+          },
+          {
+            "description": "Only the audit-findings where any slot named in q_in contains this text, ignoring case. Goes with q_in; may be given once.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "description": "The slots q looks in. May be repeated or comma-separated. Goes with q.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "label"
+                ]
+              },
+              "type": "array",
+              "minItems": 1
+            },
+            "name": "q_in",
             "in": "query"
           },
           {
@@ -40075,6 +40551,17 @@
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "match_slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The names of the string slots ``match_text`` is sought in (search-in-list-screens D-1)."
+          },
+          "match_text": {
+            "type": "string",
+            "description": "The text a listing seeks, case-insensitively, in any of the slots of ``match_slots``; absent: no text match (search-in-list-screens D-1)."
           },
           "not_held_by": {
             "type": "string",

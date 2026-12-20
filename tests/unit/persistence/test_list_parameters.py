@@ -290,3 +290,39 @@ def test_the_membership_parameters_are_read_into_the_request(
     assert request.not_held_by == not_held_by, "not_held_by is the expanded IRI, or unset"
     assert request.held_deep == held_deep, "deep is a bool when sent, else unset"
     assert not request.filters, "the membership names are not slot filters"
+
+
+SPEC_Q = "A listing matches a text in any of several string slots"
+
+
+@pytest.mark.spec("rp-service-api", SPEC_Q, "both forms of q_in")
+@pytest.mark.parametrize(
+    "params",
+    [
+        [("q", "f"), ("q_in", "label,description")],
+        [("q", "f"), ("q_in", "label"), ("q_in", "description")],
+        [("q", "f"), ("q_in", "label,description,label")],
+    ],
+    ids=["comma", "repeated", "duplicate"],
+)
+def test_q_in_is_read_as_a_list_or_repeated_and_neither_is_a_filter(params) -> None:
+    request = http_list_request(params, expand)
+    assert (request.match_text, request.match_slots) == ("f", ["label", "description"])
+    assert not request.filters, "q and q_in are not filters"
+
+
+@pytest.mark.spec("rp-service-api", SPEC_Q, "a q or q_in that cannot be read")
+@pytest.mark.parametrize(
+    "params",
+    [
+        [("q", ""), ("q_in", "label")],
+        [("q", "a"), ("q", "b"), ("q_in", "label")],
+        [("q", "f")],
+        [("q_in", "label")],
+        [("q", "f"), ("q_in", "label,")],
+    ],
+    ids=["empty-q", "q-twice", "q-alone", "q_in-alone", "trailing-comma"],
+)
+def test_a_q_or_q_in_that_cannot_be_read_is_refused(params) -> None:
+    with pytest.raises(BadQuery):
+        http_list_request(params, expand)

@@ -57,6 +57,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   answers a `HistoryPage` on every served root, under `read`, and `declined_routes` cannot decline
   it. An activity its class refuses is skipped and logged at `WARNING`. Guide:
   `howto/serve-collaboration-routes.adoc#history`.
+- **A listing searches a text in several string slots: `q` and `q_in`** (`search-in-list-screens`,
+  stage 1, #992, #880; how-to `howto/summaries-lookup-and-streams.adoc#list-screen`). A listing route
+  with a `~` (contains) parameter takes `q=<text>` and `q_in=<slot>,<slot>` (a list or repeated):
+  a row matches when the text is in any of the slots, counted once, sorted and paged as any
+  listing; a slot that cannot be searched or read, or a `q` or `q_in` that cannot be read, is
+  `400 bad-query`. The OpenAPI document offers both. `q` and `q_in` are now reserved parameter
+  names: a listable slot with such a name is warned at generation (rename it).
 - **A thread page names its authors and roles** (`collaboration-for-clients`, stage 2;
   how-to `howto/serve-collaboration-routes.adoc`). `ThreadPage` gains `authors` (a `PersonName` for
   each distinct creator on the page that the identity port names, one port call per page, empty
@@ -190,6 +197,48 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `rdf_persistence.migrations.services.migration_stamps.<name>` for `stamp_problems`, `stamps`,
     `stamp_if_none`, `SELECT_STAMPS`, `INSERT_STAMP`; the grant steps → `grant_operations`; the
     request's step operations → `step_operations`
+- **Iris, schema, SPARQL and access hold their face and parts** (`split-the-themes`, stage 3,
+  #1097). Every name that `rdf_persistence` exports is still importable from it; behaviour is
+  unchanged. Import paths that break, with no re-export:
+  - `rdf_persistence.iris.services.iris.<name>` → `iri_policy.<name>` for `DEFAULT_ALPHABET`,
+    `effective_policy`, `iri_template_variables`, `policy_differences`
+  - `rdf_persistence.access.services.access.<name>` → `caller_access.<name>` for
+    `CONSTRUCT_CALLER_ACCESS`, `load_caller_access`; `policy_file.load_role_definitions`
+  - `rdf_persistence.core.domain.sparql.<name>` → `sparql_check.<name>` for `CODEPOINT_ESCAPE`,
+    `MAX_TRIPLE_PATTERNS`, `checked_group`; `sparql_patterns.<name>` for `absent_patterns`,
+    `contains_patterns`, `hop_patterns`, `match_patterns`, `no_value_patterns`,
+    `optional_value_patterns`, `order_by`, `value_patterns`, `value_variables`
+  - `rdf_persistence.schema.services.schema_structure.<name>` (under `rdf_persistence.schema.services`):
+    - → `schema_annotations` for `ACTIVITY`, `FIELD_NAME`, `FIELD_NAME_SLOT`, `TRUE_TEXT`,
+      `annotation`, `annotation_text`, `field_name`, `flag`, `is_bookkeeping`, `is_client_written`,
+      `is_internal`, `is_owned`, `is_python_name`, `is_tenant_root`, `json_name`,
+      `refuses_deletion`, `slot_field`, `workflow_name_of`
+    - → `schema_families` for `ANY_CLASS_URI`, `RESERVED`, `WRITE_SUFFIX`, `client_written_roots`,
+      `concrete_class_names`, `concrete_members`, `dependence_links`, `derived_slots`, `family`,
+      `family_kinds`, `family_listable_slots`, `held_members`, `inherited_pointer`, `is_held`,
+      `listable_slots`, `own_pointer`, `write_form`, `write_set`
+    - → `schema_roots` for `KEBAB_BOUNDARY`, `STORED_FILE_CLASS_URI`, `aggregate_roots`,
+      `database_of`, `database_roots`, `in_system_database`, `iri_type_of`, `is_scoped`,
+      `is_service_written`, `is_stored_file`, `is_toolkit_written`, `kebab_case`, `keyed_roots`,
+      `owned_classes`, `owned_slots`, `root_classes`, `served_roots`, `stored_file_class`,
+      `unique_keys_of`
+    - → `schema_slots` for `LABEL_PREDICATES`, `URI_TYPES`, `datatype_of`, `declared_slot_names`,
+      `declared_slots`, `holds_iri`, `holds_lang_string`, `holds_owned_part`, `holds_text`,
+      `is_lang_range`, `label_slots`
+  - `rdf_persistence.schema.services.vocabulary.<name>` → `template_terms.<name>` for
+    `key_branch_terms`, `key_held_terms`, `listing_terms`, `owner_terms`, `registry_terms`,
+    `stamp_guard_terms`
+- **The commit-side rules hold their face and parts, under one keyed registry**
+  (`split-the-themes`, stage 4a, #1103, #1108). Every name that `rdf_persistence` exports is still
+  importable from it; rule order and messages are unchanged. Import paths that break, with no
+  re-export (under `rdf_persistence.collaboration.services`):
+  - `aggregate_validators.<name>` → `rule_types.<name>` for `Decode`, `DeleteSelection`,
+    `Selection`, `WriteTransformer`; `rule_runs.<name>` for `run_aggregate_validators`,
+    `run_delete_validators`; `write_transformers.<name>` for `WriteTransformers`,
+    `run_write_transformers`; `aggregate_reader.root_types`
+  - `reference_collections.<name>` → `collection_shape.<name>` for `COLLECTION_MIXIN`, `Held`,
+    `accepted_members`, `collection_class`, `collection_classes`, `decode_collection`,
+    `member_class_iris`, `members_outside_types`, `outside_member_class`
 - **Collaboration and the message bus hold their face and parts, and one module mints activity
   ids** (`split-the-themes`, stage 4b). `Workflows`, `Assignments`, `Discussion`, `Collaboration`
   and `MessageBus` keep every public member, and every name that `rdf_persistence` exports is still

@@ -245,6 +245,10 @@ export interface ListRequest {
   not_held_by?: string;
   /** Whether the membership filters also count the members of sub-collections; absent: not asked, read as false (listing-queries D-3). */
   held_deep?: boolean;
+  /** The text a listing seeks, case-insensitively, in any of the slots of ``match_slots``; absent: no text match (search-in-list-screens D-1). */
+  match_text?: string;
+  /** The names of the string slots ``match_text`` is sought in (search-in-list-screens D-1). */
+  match_slots?: string[];
 }
 
 /** A filter of a listing resolved against the slots of the listed type: the aggregate has this statement, or a statement whose text contains the value. The value is an IRI when it is a reference, else a literal of the datatype. */
@@ -299,6 +303,8 @@ export interface ListPlan {
   summary_stamps?: string[];
   /** The any-of conditions of an HTTP listing, each matching an aggregate that holds any of its values; rendered apart from the conditions, so a rule, a find and the commit guard never read them (listing-queries D-7). */
   any_of?: Condition[];
+  /** The text match of an HTTP listing: one contains condition per slot, the same text, any of which holds; rendered apart from the conditions, so a rule, a find and the commit guard never read it (search-in-list-screens D-1). */
+  match_any?: Condition[];
   /** The collection a listing keeps the members of, as the request gave it; fingerprinted (listing-queries D-3). */
   held_by?: string;
   /** The collection a listing leaves the members of out, as the request gave it; fingerprinted (listing-queries D-3). */

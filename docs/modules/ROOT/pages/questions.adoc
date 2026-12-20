@@ -1,7 +1,7 @@
 = Common questions
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 :page-quadrant: reference
-:page-checked: 2026-12-09
+:page-checked: 2026-12-20
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
 the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
@@ -348,6 +348,12 @@ Add `fields=` to a listing for summaries, repeat `id=` for up to 50 IRIs, page b
 ask `Accept: application/x-ndjson` for every match, and call `rp-lookup?text=…` to find
 aggregates of any type by text. See
 xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing].
+
+*Which route serves a list screen with a search box?*::
+The listing, with `q=<text>&q_in=<slot>,…`: it lists the aggregates where any named string slot
+holds the text, with a `total`, pages and a column sort. `rp-search` has no total, so it serves
+a search across classes, not a list screen. See
+xref:howto/summaries-lookup-and-streams.adoc#list-screen[Which route serves a list screen].
 
 *How do I let users search by words in text?*::
 Mark the slots to search `rp_search` (label and `rp_lookup` slots are searched too) and call
