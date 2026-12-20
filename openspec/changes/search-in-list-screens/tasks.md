@@ -91,7 +91,7 @@ goes back to the planner. Expected, and not drift (additive, from
   - Marks: "a slot that cannot be searched" (plan half), "a slot the caller may not read",
     "a cursor of another search".
 
-- [ ] 1.4 **Routes and OpenAPI** (builder; after 1.2 and 1.3). [D-4](design.md#d-4), [D-7](design.md#d-7).
+- [x] 1.4 **Routes and OpenAPI** (builder; after 1.2 and 1.3). [D-4](design.md#d-4), [D-7](design.md#d-7).
   - Test first (unit) `tests/unit/api/test_listing_routes.py`, the toy's books with `label` and
     `description`: book A labelled "x" described "f1" and book B labelled "f-y" described "f2";
     `q=f&q_in=label,description` lists A and B, total 2; `q_in=label` lists B, total 1; a book
