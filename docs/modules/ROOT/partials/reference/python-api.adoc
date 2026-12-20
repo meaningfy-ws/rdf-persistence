@@ -1501,7 +1501,7 @@ session  (property)
 tenant  (property)
 # The tenant's prefix declarations behind the caller's access; ``LookupError`` if the schema lacks ``rp_prefixes``.
 prefixes  (property)
-# The aggregates of the tenant that refer to ``iri`` and that the caller may read, one item per referrer and slot, sorted by IRI and slot; ``hidden_count`` is the number of other referring aggregates, each counted once and never named.
+# The aggregates of the tenant that refer to ``iri`` and that the caller may read, one item per referrer and slot, sorted by IRI and slot.
 referrers(iri: str, *, class_name: str | None = None, slot: str | None = None) -> ReferrerList
 # Of the referrers of ``iri`` in ``rows``, the IRIs the caller may read (PD-9, DEC-3).
 readable_referrers(iri: str, rows: Sequence[ReferrerRow]) -> set[str]
@@ -3244,7 +3244,7 @@ Work(
     *,
     served: Served | None = None,
     mapper: Mapper | None = None,
-    run: _Run | None = None,
+    run: Run | None = None,
 ) -> None
 ----
 .Methods

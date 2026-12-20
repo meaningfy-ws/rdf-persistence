@@ -18,7 +18,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.core.domain.exceptions import Forbidden
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.messaging.services.messagebus import Work
+from rdf_persistence.messaging.services.bus_work import Work
 from tests.feature import protected_slots_steps as read
 from tests.feature.protected_slots_steps import NOTE_TYPE, World
 from tests.fixtures.library.domain.generated.books import Book

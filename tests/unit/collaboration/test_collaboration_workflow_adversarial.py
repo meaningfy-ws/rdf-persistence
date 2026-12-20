@@ -31,7 +31,8 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
 )
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.transitions import Transitions
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
+from rdf_persistence.collaboration.services.workflow_states import state_iri
+from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     Conflict,

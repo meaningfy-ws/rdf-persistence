@@ -3,18 +3,15 @@
 A comment is an aggregate root of its own, written by the toolkit (``rp_writes: toolkit``): it targets
 the aggregate it is about, and a reply also names the comment it answers. ``Discussion`` holds one
 ``Session`` and the caller it acts for; ``Collaboration`` hands ``comment`` and ``thread`` over to it.
-``visible`` is the one rule of who sees a comment, which ``Collaboration.referrers`` uses too.
+``comment_visibility.visible`` is the one rule of who sees a comment, which ``Collaboration.referrers`` uses too.
 """
 
-import math
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
-from collections.abc import Set as AbstractSet
-from datetime import UTC, datetime
+from collections.abc import Sequence
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
-from rdflib import RDF, Graph, Literal, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
@@ -29,9 +26,9 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Motivation,
     PostComment,
     PostReply,
-    TextPositionSelector,
-    TextQuoteSelector,
 )
+from rdf_persistence.collaboration.services.comment_checks import CommentChecks, collected_in
+from rdf_persistence.collaboration.services.comment_visibility import visible
 from rdf_persistence.collaboration.services.toolkit_writes import (
     mint_iri,
     trusted,
@@ -42,10 +39,8 @@ from rdf_persistence.core.domain.exceptions import (
     InvalidIri,
     NotFound,
     StoredDataInvalid,
-    UnknownRole,
 )
-from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.iris.domain.layout import graph_iri, is_skolem_of
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.mapper import Mapper
@@ -54,7 +49,6 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_roots import is_toolkit_written
 
 COMMENT = "Comment"
 
@@ -80,78 +74,6 @@ def decode_typed[M: BaseModel](
         return None
 
 
-def visible(comments: Iterable[Comment], roles: AbstractSet[str]) -> list[Comment]:
-    """The comments of one thread that someone holding ``roles`` sees, oldest first, ties by IRI.
-
-    A comment is seen when it has no audience or its audience meets ``roles``, and, for a reply,
-    when its parent is seen: a reply under a hidden parent is hidden (PD-14).
-    """
-    by_iri = {c.id: c for c in comments}
-    seen: dict[str, bool] = {}
-    for start in by_iri.values():
-        climbed, above = _climb(start, by_iri, seen)
-        for comment in reversed(climbed):  # judged from the top down, so no recursion
-            audience = comment.comment_audience
-            above = seen[comment.id] = above and (not audience or bool(roles & set(audience)))
-    return sorted((c for c in by_iri.values() if seen[c.id]), key=_oldest_first)
-
-
-def _climb(
-    start: Comment, by_iri: dict[str, Comment], seen: dict[str, bool]
-) -> tuple[list[Comment], bool]:
-    """The comments from ``start`` up the replies that are not judged yet, and whether what lies above them is seen.
-
-    What lies above is seen when it is a judged comment that is, or a comment that answers nothing;
-    a parent that is missing or a cycle in stored data hides the chain.
-    """
-    climbed: list[Comment] = []
-    on_path: set[str] = set()
-    node = start
-    while True:
-        if node.id in seen:
-            return climbed, seen[node.id]
-        if node.id in on_path:
-            return climbed, False
-        climbed.append(node)
-        on_path.add(node.id)
-        if node.replies_to is None:
-            return climbed, True
-        if (parent := by_iri.get(node.replies_to)) is None:
-            return climbed, False
-        node = parent
-
-
-def _collected_in(transaction: Transaction | None, iri: str) -> tuple[Triple, ...] | None:
-    """The triples ``transaction`` collected for ``iri``, none without one or when it collected none.
-
-    Raises:
-        NotFound: The transaction removes ``iri``: a comment would outlive its target.
-    """
-    if transaction is None:
-        return None
-    if transaction.removes(iri):
-        raise NotFound(f"{iri} is removed in this transaction; it takes no comment")
-    return transaction.collected_triples(iri)
-
-
-def _graph_of(triples: Iterable[Triple]) -> Graph:
-    """The triples a transaction collected for an aggregate, as a graph to read."""
-    graph = Graph()
-    for triple in triples:
-        graph.add(triple)
-    return graph
-
-
-def moment_of(when: datetime | None) -> float:
-    """A time as a number to sort by: one without a zone is read as UTC, none comes first."""
-    return when.replace(tzinfo=when.tzinfo or UTC).timestamp() if when else -math.inf
-
-
-def _oldest_first(comment: Comment) -> tuple[float, str]:
-    """The sort key of a thread: the time, then the IRI."""
-    return moment_of(comment.created), comment.id
-
-
 class Discussion:
     """What a caller may ask of the comments of a tenant."""
 
@@ -173,12 +95,7 @@ class Discussion:
         self._mapper = mapper
         self._caller = caller
         self._access = access
-        # the classes the toolkit writes, other than the web annotation an application may write too
-        self._written = {
-            view.get_uri(c, expand=True)
-            for c in view.all_classes().values()
-            if is_toolkit_written(c)
-        } - {str(v.ANNOTATION)}
+        self._checks = CommentChecks(session, view=view, policy=policy, decode=self._decode)
 
     async def comment(
         self,
@@ -234,7 +151,7 @@ class Discussion:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._require_joinable(transaction, command)
+        self._checks.require_joinable(transaction, command)
         if iri == self._access.tenant:
             raise InvalidIri("a comment is on an aggregate, not on the tenant")
         self._policy.decide(
@@ -244,13 +161,13 @@ class Discussion:
             Action.ANNOTATE,
             relations=await self._relations(iri),
         )
-        collected = _collected_in(transaction, iri)
-        await self._require_commentable(iri, collected)
-        self._require_valid(text, audience, references)
+        collected = collected_in(transaction, iri)
+        await self._checks.require_commentable(iri, collected)
+        self._checks.require_valid(text, audience, references)
         if reply_to is not None and reply_to not in {c.id for c in await self.thread(iri)}:
             raise NotFound(f"no comment {reply_to} in the thread of {iri}")
         if anchor is not None:
-            await self._require_anchor(iri, anchor, reply_to, collected)
+            await self._checks.require_anchor(iri, anchor, reply_to, collected)
         model = self._model(iri, text, audience, references, reply_to, anchor)
         if transaction is not None:
             return await self._join(transaction, model, collected is not None)
@@ -261,16 +178,6 @@ class Discussion:
         return await relations_to(
             self._policy, self._caller, self._access, iri, self._session.assignees
         )
-
-    def _require_joinable(
-        self, transaction: Transaction | None, command: PostComment | None
-    ) -> None:
-        """A transaction given is open and of this session, and takes no ``command`` of its own."""
-        if transaction is None:
-            return
-        transaction._require_open_of(self._session)
-        if command is not None:
-            raise ValueError("a comment in a transaction is served by the transaction's command")
 
     async def thread(self, iri: str) -> list[Comment]:
         """The comments on the aggregate ``iri`` that the caller sees, oldest first, ties by IRI.
@@ -323,82 +230,6 @@ class Discussion:
     def _require_module(self) -> None:
         if self._view.get_class(COMMENT) is None:
             raise LookupError("the schema does not import the module rp_discussion")
-
-    async def _require_commentable(self, iri: str, collected: Sequence[Triple] | None) -> None:
-        """The aggregate exists and is not a comment or another toolkit-written aggregate (a transition
-        record): an annotation the application wrote takes one. ``collected`` are the triples the
-        caller's transaction holds for it, read instead of the store (D-14)."""
-        if collected is not None:
-            graph = _graph_of(collected)
-        else:
-            graph, _, _ = await self._session.stored_graph(iri)
-        if self._decode(iri, graph) is not None or self._toolkit_written(iri, graph):
-            raise InvalidIri(f"{iri} is written by the toolkit; it takes no comment")
-
-    async def _require_anchor(
-        self,
-        iri: str,
-        anchor: Anchor,
-        reply_to: str | None,
-        collected: Sequence[Triple] | None = None,
-    ) -> None:
-        """The anchor is one the toolkit takes (D-2): refusals in the order of the design, each naming its field.
-
-        Without a transaction the graph read is the caller's view, so the answer never tells whether
-        a slot the caller may not read holds text. With one (``collected``), it reads the triples the
-        caller collected, not the caller's view. The quote and the positions are not compared with that text (DEC-3).
-        """
-        if reply_to is not None:
-            raise InvalidBody("a reply is anchored by the comment it answers")
-        if collected is not None:  # written in the caller's transaction: what it holds is the graph
-            graph = _graph_of(collected)
-        else:
-            graph, _, _ = await self._session.get_graph(iri)
-        source = URIRef(anchor.has_source)
-        self._require_source(iri, source, graph)
-        selector, prop = anchor.has_selector, anchor.anchored_property
-        if selector is not None and prop is None:
-            raise InvalidBody("a selector needs the anchored property")
-        if prop is not None and not any(
-            isinstance(o, Literal) for o in graph.objects(source, URIRef(prop))
-        ):
-            raise InvalidBody(f"{prop} holds no text on {source}")
-        self._require_selector(selector)
-
-    @staticmethod
-    def _require_source(iri: str, source: URIRef, graph: Graph) -> None:
-        """The source is ``iri`` or an IRI subject of its graph, never a blank node, its skolem IRI
-        or the graph's own IRI (the tracking statements are about it)."""
-        known = str(source) == iri or (
-            source != graph_iri(iri)
-            and any(True for _ in graph.triples((source, None, None)))
-            and not is_skolem_of(graph_iri(iri), source)
-        )
-        if not known:
-            raise InvalidBody(f"anchor source {source} is not {iri} or one of its parts")
-
-    @staticmethod
-    def _require_selector(selector: TextPositionSelector | TextQuoteSelector | None) -> None:
-        """A position selector does not start after its end, and a quote is not blank."""
-        if (
-            isinstance(selector, TextPositionSelector)
-            and selector.start_position > selector.end_position
-        ):
-            raise InvalidBody("the position selector has its start after end")
-        if isinstance(selector, TextQuoteSelector) and not selector.exact_text.strip():
-            raise InvalidBody("the quoted text is blank")
-
-    def _toolkit_written(self, iri: str, graph: Graph) -> bool:
-        """True when the root is typed with a toolkit-written class other than the web annotation."""
-        return any(str(t) in self._written for t in graph.objects(URIRef(iri), RDF.type))
-
-    def _require_valid(self, text: str, audience: Sequence[str], references: Sequence[str]) -> None:
-        if not text.strip():
-            raise InvalidBody("a comment needs text")
-        if undefined := [r for r in audience if not self._policy.grantable(r)]:
-            raise UnknownRole(f"no tenant or aggregate role is defined as {undefined}")
-        if foreign := self._session.not_aggregates(references):
-            raise InvalidIri(f"not aggregates of the tenant: {foreign}")
 
     def _model(
         self,

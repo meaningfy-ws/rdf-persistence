@@ -6,7 +6,8 @@ from typing import Any, cast
 
 import pytest
 
-from rdf_persistence.messaging.services.messagebus import MessageBus, Work, _name
+from rdf_persistence.messaging.services.bus_work import Work
+from rdf_persistence.messaging.services.messagebus import MessageBus, _name
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Replace
 from rdf_persistence.testkit import RecordingObserver
 

@@ -10,7 +10,7 @@ from typing import Any, Protocol
 from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
-from rdf_persistence.collaboration.services.discussion import moment_of
+from rdf_persistence.collaboration.services.comment_visibility import moment_of
 from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session

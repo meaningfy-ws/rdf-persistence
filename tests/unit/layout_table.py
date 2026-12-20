@@ -275,9 +275,16 @@ LAYOUT: tuple[Move, ...] = (
             "collection_check",  # enforcement-in-the-core 2.4, DD-31
             "collection_rules",  # enforcement-in-the-core 2.4, DD-31
             "file_reads",  # file-routes-per-class D-9
+            "workflow_states",  # split-the-themes D-6
+            "workflow_guard",  # split-the-themes D-6
+            "workflow_checks",  # split-the-themes D-6
+            "assignee_release",  # split-the-themes D-6
+            "comment_visibility",  # split-the-themes D-6
+            "comment_checks",  # split-the-themes D-6
+            "referrer_reads",  # split-the-themes D-6
         ),
     ),
-    *_rows("messaging", "services", "messagebus", created=("binding",)),
+    *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),
     *_rows(
         "api",
         "services",

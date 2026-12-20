@@ -14,7 +14,7 @@ import typing
 import pytest
 
 from rdf_persistence.collaboration.services import assignments, collaboration, discussion, workflows
-from rdf_persistence.messaging.services import messagebus
+from rdf_persistence.messaging.services import bus_work, messagebus
 from tests.face_helpers import REQ, SELF, VK, K, P, differences, face_of
 
 _FACE_MEMBERS = (
@@ -168,32 +168,10 @@ def _classes(module, *names: str) -> dict:
     }
 
 
-_STATE = _req("workflow", "state")
 WORKFLOWS_MODULE_FACE = {
-    "Object": ("type alias", "UnionType"),
-    "CHANGED_BY_TRANSITION": ("constant", "the state is changed only by a transition"),
-    "KEEPS_A_CLASS": ("constant", "an aggregate under a workflow keeps a class under it"),
-    "TAKES_A_CLASS": (
-        "constant",
-        "an aggregate that takes a class under a workflow holds no state",
-    ),
-    "CHANGED_ASSIGNEES": (
-        "constant",
-        "the assignees are changed only by an assignment or a clearing transition",
-    ),
-    "TAKES_A_CLASS_ASSIGNED": (
-        "constant",
-        "an aggregate that takes a class under a workflow holds no assignees",
-    ),
-    "SEVERAL": ("constant", "the classes of an aggregate name more than one workflow"),
     "load_workflow": ("method", _req("path")),
     "workflow_file_problem": ("method", _req("workflow")),
-    "state_iri": ("method", _STATE),
-    "current_state": ("method", _req("workflow", "iri", "graph")),
-    "assignees_of": ("method", _req("graph", "iri")),
-    "with_root_values": ("method", _req("graph", "iri", "dropped", "added")),
     "workflow_of": ("method", _req("workflows", "iri", "graph")),
-    "state_name": ("method", _req("workflow", "iri")),
     "Workflows": ("class", ()),
 }
 ASSIGNMENTS_MODULE_FACE = {
@@ -207,8 +185,6 @@ DISCUSSION_MODULE_FACE = {
     "COMMENT": ("constant", "Comment"),
     "dependent_records": ("method", _req("view")),
     "decode_typed": ("method", _req("mapper", "model", "type_iri", "iri", "graph")),
-    "visible": ("method", _req("comments", "roles")),
-    "moment_of": ("method", _req("when")),
     "Discussion": ("class", ()),
 }
 COLLABORATION_MODULE_FACE = {"Collaboration": ("class", ())}
@@ -227,7 +203,6 @@ MESSAGEBUS_MODULE_FACE = {
             ("dependencies", VK, REQ),
         ),
     ),
-    "Work": ("class", ()),
     "MessageBus": ("class", ()),
 }
 
@@ -237,30 +212,11 @@ FACES = {
     "Discussion": (face_of(discussion.Discussion), DISCUSSION_FACE),
     "Collaboration": (face_of(collaboration.Collaboration), COLLABORATION_FACE),
     "MessageBus": (face_of(messagebus.MessageBus), MESSAGE_BUS_FACE),
-    "Work": (face_of(messagebus.Work), WORK_FACE),
+    "Work": (face_of(bus_work.Work), WORK_FACE),
     "workflows module": (
         {
             **_module_face(
-                workflows,
-                (
-                    "load_workflow",
-                    "workflow_file_problem",
-                    "state_iri",
-                    "current_state",
-                    "assignees_of",
-                    "with_root_values",
-                    "workflow_of",
-                    "state_name",
-                ),
-                (
-                    "Object",
-                    "CHANGED_BY_TRANSITION",
-                    "KEEPS_A_CLASS",
-                    "TAKES_A_CLASS",
-                    "CHANGED_ASSIGNEES",
-                    "TAKES_A_CLASS_ASSIGNED",
-                    "SEVERAL",
-                ),
+                workflows, ("load_workflow", "workflow_file_problem", "workflow_of"), ()
             ),
             **_classes(workflows, "Workflows"),
         },
@@ -281,7 +237,7 @@ FACES = {
         {
             **_module_face(
                 discussion,
-                ("dependent_records", "decode_typed", "visible", "moment_of"),
+                ("dependent_records", "decode_typed"),
                 ("COMMENT",),
             ),
             **_classes(discussion, "Discussion"),
@@ -292,7 +248,7 @@ FACES = {
     "messagebus module": (
         {
             **_module_face(messagebus, ("command", "bootstrap"), ("log", "Handler", "Observer")),
-            **_classes(messagebus, "Work", "MessageBus"),
+            **_classes(messagebus, "MessageBus"),
         },
         MESSAGEBUS_MODULE_FACE,
     ),
