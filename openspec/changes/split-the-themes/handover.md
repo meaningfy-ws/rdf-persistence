@@ -98,11 +98,11 @@ None.
 
 ## Next
 
-**Stage 4b, the provenance PR: task 5.5, then 5.6** (D-8, `iris/domain/layout.py` is a manifest
+**Stage 4b, the provenance PR: task 5.5, then 5.6** (the provenance home decision, `iris/domain/layout.py` is a manifest
 input, so the worktree runs `uv sync --all-extras` and `make generate` and the builder works there),
 after the move PR of tasks 5.1 to 5.4 merged: check `gh pr list` first. Test first: the mint-site
-test red. D-8 and task 5.5 still cite `discussion.py:445` and `:447`, now about `:441`, `:443` and
-`:446`: re-check the line numbers (D-14). Carried: the DD-13 floor items (W1 docstring cuts of
+test red. The provenance decision and task 5.5 still cite `discussion.py:445` and `:447`, now about `:441`, `:443` and
+`:446`: re-check the line numbers. Carried: the DD-13 floor items (W1 docstring cuts of
 `Collaboration`; N1 the CHANGELOG names each moved root name's new home, check it at 5.6 or 6.1) and
 the DD-12 warnings W1 and W2.
 
@@ -110,7 +110,7 @@ the DD-12 warnings W1 and W2.
 
 Lead the provenance PR of stage 4b (tasks 5.5 and 5.6) of the change `split-the-themes` of
 meaningfy-ws/rdf-persistence, per `epic-delivery`: read `openspec/changes/split-the-themes/handover.md`,
-then tasks 5.5 and 5.6 in `tasks.md` and D-8 in `design.md`. Check `gh pr list` that the 4b move PR
+then tasks 5.5 and 5.6 in `tasks.md` and the provenance home decision in `design.md`. Check `gh pr list` that the 4b move PR
 (`refactor/split-the-themes-4b`) is merged; work in a new worktree under `.worktrees/`, run
 `uv sync --all-extras` and `make generate` there, test first, brief the builder with the guards of
 AGENTS.md word for word, and stop at the PR's merge with the hand-over committed last.
