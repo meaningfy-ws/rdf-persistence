@@ -247,6 +247,11 @@ def test_the_document_is_openapi_3_1_and_valid(document) -> None:
 
 
 @pytest.mark.spec("rp-service-api", "The contract is published", "the document lists the routes")
+@pytest.mark.spec(
+    "rp-service-api",
+    "The generic delete takes the marked dependents along",
+    "the 413 of a swept delete is documented",
+)
 @pytest.mark.parametrize(("path", "method", "expected"), ROUTES, ids=IDS)
 def test_every_route_is_listed_with_its_success_and_problem_responses(
     document, path, method, expected

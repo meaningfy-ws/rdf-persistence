@@ -147,6 +147,24 @@ MARK_REFUSALS = (
     ),
     (
         Refusal(
+            "refused_mark_inlined",
+            "Result",
+            ("checker", "no reference to a served root", "inlined"),
+            MARK_CHECK,
+        ),
+        "a mark on an inlined slot",
+    ),
+    (
+        Refusal(
+            "refused_mark_not_class",
+            "Result",
+            ("tag", "no reference to a served root", "string is not a class"),
+            MARK_CHECK,
+        ),
+        "a mark on a slot whose range is no class",
+    ),
+    (
+        Refusal(
             "refused_mark_pointer",
             "Result",
             ("run", "pointer slot", "already goes with"),

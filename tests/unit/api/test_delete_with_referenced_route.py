@@ -86,6 +86,11 @@ async def audits(scene: Scene) -> Audits:
     "The generic delete takes the marked dependents along",
     "the route deletes an auditor with its results",
 )
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A marked dependent goes with the root it references",
+    "the records go with B",
+)
 async def test_the_route_deletes_an_auditor_with_its_results(audits: Audits) -> None:
     await audits.grant_delete("dan", audits.x, audits.r1)
 

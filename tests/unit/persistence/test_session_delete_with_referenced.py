@@ -63,6 +63,7 @@ X, X2 = iri("auditors", 1), iri("auditors", 2)
 A1, A2 = iri("audits", 1), iri("audits", 2)
 R1, R2 = iri("audit-results", 1), iri("audit-results", 2)
 F1 = iri("audit-findings", 1)
+CITES = URIRef(LIB + "citesFinding")
 LOADED = b"<https://example.org/a> <https://example.org/b> <https://example.org/c> ."
 REFUSING = StubRefusal(refusing=frozenset({AUDITOR}))
 
@@ -336,19 +337,21 @@ async def test_a_record_replaced_without_the_root_in_the_same_commit_is_kept(sto
 
 # --- TC-1.4n ------------------------------------------------------------------------------------
 async def test_a_record_the_caller_may_delete_but_not_read_is_never_named(store):
+    """The record refuses its own delete (an outside audit cites it): the refusal reaches the caller
+    through the root, never through the record."""
     guard = Granting({X, R1}, unreadable=[R1])
+    refusing_both = StubRefusal(refusing=frozenset({AUDITOR, RESULT}))
     async with (
         opened(store, "ben", links=LINKS) as other,
-        opened(store, links=LINKS, removals=REFUSING, guard=guard) as session,
+        opened(store, links=LINKS, removals=refusing_both, guard=guard) as session,
     ):
         tree = await seeded(other)
-        await led_by_x(other)
+        await other.add_graph(A2, typed(A2, AUDIT, (CITES, R1)))
         with pytest.raises(InUse) as error:
             await session.remove(X, tree.x)
         assert R1 not in str(error.value), "the record is not named"
         assert R1 not in error.value.iris, "the record is not in iris"
         assert X in error.value.iris, "the root is named"
-        assert {r[0] for r in error.value.referrers} == {A2}, "the unmarked referrer is named"
 
 
 async def test_a_record_the_caller_may_not_read_is_never_named_in_a_conflict(store):
