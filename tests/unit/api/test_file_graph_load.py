@@ -27,8 +27,8 @@ async def loaded_of(scene: Any, iri: str) -> list[Any]:
 
 async def holds(scene: Any, graph: Any) -> bool:
     kit = scene.service.kit
-    access, _ = await kit.tenancy.get(scene.tenant_iri)
-    asked = await kit.store.query(access.database_name, f"ASK {{ GRAPH <{graph}> {{ ?s ?p ?o }} }}")
+    database = kit.tenancy.database_of(scene.tenant_iri)
+    asked = await kit.store.query(database, f"ASK {{ GRAPH <{graph}> {{ ?s ?p ?o }} }}")
     return bool(asked.askAnswer)
 
 
