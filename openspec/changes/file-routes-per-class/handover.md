@@ -1,57 +1,47 @@
-# Hand-over: file-routes-per-class, stage 2 closed, stage 3 open
+# Hand-over: file-routes-per-class, stage 3 closed, the close is next
 
 ## Done
 
-Stage 2 "checks and effects" (tasks 2.1 to 2.8) on `feat/file-routes-per-class-2`, PR #1096
-(merged by the merge command after this note). Stage 1 was PR #1067.
+Stage 3 "bounded and hardened" (tasks 3.1 to 3.8) on `feat/file-routes-per-class-3`, PR #1111
+(merged by the merge command after this note). Stage 2 was PR #1096, stage 1 PR #1067.
 
-- 2.1 The tags `rp_media_type_from_extension` and `rp_load_as_graph`, the generator checks.
-- 2.2 The extension table: `media_type_of`, `takes_extension`.
-- 2.3 `file_validators` (`FileValidator`, `FileHooks`), run before the blob is put.
-- 2.4 The graph load: `rp_load_as_graph` classes load their bytes as the aggregate's graph on
-  upload and on a bytes replace (415 on an unsupported type, 422 on bytes that do not parse).
-- 2.5 `after_commit` (`FileCommit`, `FileChange`, `AfterCommit`).
-- 2.6 The reader's `file_content` for aggregate validators, delete validators and write
-  transformers (`file_reads.py`; the session gained `database`).
-- 2.7 Docs: four how-to pages. 2.8 CHANGELOG.
-- Review (L2+L3) and the adversarial tester: no Critical. Checker: three of five met; the two
-  unmet (the PR body's result lines, one docs sentence on the 422 path) were fixed.
-- Develop moved during the stage (split-the-themes #1094, generator-layers #1095); the branch took
-  a merge of it, and the 2.1 checks moved with the generator's new layout.
-- Gates on `33deca2d9`, with develop merged: `make check-all` passed.
-  `make test-containers` not run: only generated adapter files changed.
-  `make check-map CHANGE=file-routes-per-class`: 11 uncovered scenarios, all of stage 3.
+- 3.1 `FileStore` gains `write_from` and `read_into` (S3 adapter, the fake, Garage round trip).
+- 3.2 The streaming multipart parse (`multipart_stream.py`); `python-multipart==0.0.34` is a direct
+  dependency (the toy library's lock too). 3.3 The content route streams through a spool.
+- 3.4 The clean-up paths: a cancelled upload deletes its blob (only when no graph names it), the
+  dump closes its buffer, restore writes off the event loop. 3.5 Shared helpers
+  (`content_disposition`, `delete_blob`, `FILES`, `TENANT_DUMP`). 3.6 `write_planned`, the
+  transaction route's write shared with the kit (#948). 3.7 Docs and the `feat!` CHANGELOG entry.
+- The stage 1 and 2 todos are done but for the limit of a bytes replace (left as is, in #1112).
+- Review (L2+L3, L4+L5) and the adversarial tester: two findings promoted to Critical and fixed
+  in `54bce0d22` (a multipart boundary over 70 characters or empty gave a 500; a cancel after the
+  commit deleted a committed blob). The rest is under the floor in issue #1112. Checker: 5 of 5
+  met, three notes, none fixed (they would move a file after the gates): the tasks.md tick of the
+  W4 todo only covers the RISK-3 widening and the "old graph stays" half (the W4 clause of TC-2.4e
+  stays open, as #1112 says); `test_a_streamed_write_of_a_refused_key_stores_nothing` has no
+  `spec` marker.
+- Gates on `7b569bbb3`, with develop merged: `make check-all` passed (13369 passed);
+  `make test-containers` passed (481). `make check-map CHANGE=file-routes-per-class` exits 0.
 
 ## Decided since the PLAN
 
-Under `## Delivery decisions` of `tasks.md` (stage 2, two entries): one builder for 2.1 to 2.7 in
-the stage worktree; the golden refresh; the three gate runs; the review floor with its todos.
+Under `## Delivery decisions` of `tasks.md` (stage 3, three entries): one builder for 3.1 to 3.7,
+three fix passes, the accepted deviations (public-interface changes planned by RISK-2), and the
+two Criticals.
 
 ## Open
 none
 
 ## Next
 
-Stage 3 "bounded and hardened", task 3.1 (the streaming port), then 3.2 to 3.8 (#947, #948, Q-3).
-Read first: `tasks.md` § 3 and "Todos from stage 2" and "Todos from stage 1", the stage's decisions
-in `design.md`, the specs `rp-file-store` (streaming, memory, cancelled upload) and
-`rp-service-api` (in-process write).
-
-Todos carried into stage 3, none a blocker (all in `tasks.md`):
-
-- The class limit in `file_content` when the stored class or `byte_size` is unknown (fail open).
-- The loaded graph left for the sweep after a refused replace; extend TC-2.4e.
-- The upload check order (format before validators), a sync validator on the event loop, a shared
-  mutable `FileCommit`.
-- Untested `file_content` branches; two wrong `spec` markers in `test_after_commit.py`.
-- From stage 1: the limit of a bytes replace; the cancelled-upload delete must cover
-  `FileWrite.replace`.
-- The edited generator or library modules are manifest inputs: a builder of such a task runs
-  `make generate` in the worktree it works in alone. Run the lead's gates with
-  `QUIET_GATE_TIMEOUT=6600` on a loaded machine.
+The close of `file-routes-per-class`: the acceptance report (`evidence/acceptance-report.md` or as
+`epic-delivery`'s close says), against the EPIC's `proposal.md`; then, on the owner's accept (the
+standing acceptance holds when every criterion reads pass), the docs stage if owed, the archive and
+the close-out. Read first: `proposal.md`, the specs deltas, `tasks.md` "Delivery decisions" and the
+todos, issue #1112.
 
 ## Prompt
 
-Act as the team lead. With stage 2 of openspec/changes/file-routes-per-class merged, create the
-worktree .worktrees/file-routes-per-class-3 on branch feat/file-routes-per-class-3 off develop and
-deliver stage 3 (tasks 3.1 to 3.8), from handover.md and tasks.md.
+Act as the team lead. With stage 3 of openspec/changes/file-routes-per-class merged, run the close
+of file-routes-per-class: write the acceptance report from handover.md, proposal.md and the
+evidence, and open the close PR.
