@@ -260,7 +260,11 @@ def extended_shapes(tmp_path_factory: pytest.TempPathFactory) -> Graph:
     return rendered(tmp_path_factory.mktemp("extended"), EXTENDED)
 
 
-@pytest.mark.spec("rp-generation", "one shape for the annotation")
+@pytest.mark.spec(
+    "rp-generation",
+    "An extension's shape stands in for its toolkit class's",
+    "one shape for the annotation",
+)
 def test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri(
     extended_shapes: Graph,
 ) -> None:
@@ -271,7 +275,11 @@ def test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri(
     assert {SEVERITY, URIRef(f"{OA}bodyValue")} <= paths, "its own and inherited properties"
 
 
-@pytest.mark.spec("rp-generation", "one shape for the annotation")
+@pytest.mark.spec(
+    "rp-generation",
+    "An extension's shape stands in for its toolkit class's",
+    "one shape for the annotation",
+)
 def test_a_comment_graph_with_the_extension_slot_conforms(extended_shapes: Graph) -> None:
     node = URIRef("https://example.org/data/c1")
     data = Graph()
@@ -284,7 +292,11 @@ def test_a_comment_graph_with_the_extension_slot_conforms(extended_shapes: Graph
     assert conforms, report
 
 
-@pytest.mark.spec("rp-generation", "one shape for the annotation")
+@pytest.mark.spec(
+    "rp-generation",
+    "An extension's shape stands in for its toolkit class's",
+    "one shape for the annotation",
+)
 def test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape(tmp_path: Path) -> None:
     graph = rendered(tmp_path, EXTENDED.replace("annotations: {rp_extends: Comment}", ""))
     assert URIRef(f"{RP}Comment") in annotation_shapes(graph), "Comment keeps its shape"

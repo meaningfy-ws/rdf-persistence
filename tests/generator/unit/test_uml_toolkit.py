@@ -174,8 +174,16 @@ def _toolkit_link_report(
     return out.report_lines("toolkit_link_not_generated"), out.problem_texts()
 
 
-@pytest.mark.spec("rp-uml-import", "a consumer link from the annotation")
-@pytest.mark.spec("rp-uml-import", "a link the toolkit already has")
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn link from a toolkit class is reported",
+    "a consumer link from the annotation",
+)
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A drawn link from a toolkit class is reported",
+    "a link the toolkit already has",
+)
 @pytest.mark.parametrize(
     ("case", "role", "kwargs", "expected"),
     [

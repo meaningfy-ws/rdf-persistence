@@ -51,7 +51,11 @@ def test_the_extension_tags_are_annotations_the_toolkit_reads() -> None:
         assert values[name].description, f"{name} carries a description"
 
 
-@pytest.mark.spec("rp-metamodel", "A toolkit class says whether a consumer may extend it")
+@pytest.mark.spec(
+    "rp-metamodel",
+    "A toolkit class says whether a consumer may extend it",
+    "the extensible classes",
+)
 def test_only_comment_is_extensible() -> None:
     view = SchemaView(str(MODEL / "rp.yaml"), importmap=metamodel_importmap())
     extensible = {

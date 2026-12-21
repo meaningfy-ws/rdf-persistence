@@ -850,11 +850,11 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_the_message_names_the
 tests/generator/unit/test_ext_pydantic_validators.py::test_two_absent_key_values_are_equal,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_unique_keys_refuse_two_entries_with_equal_keys,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_closed_shape_ignores_the_bookkeeping_predicates,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_a_comment_graph_with_the_extension_slot_conforms,requirement,rp-generation,one shape for the annotation,,high,marker
+tests/generator/unit/test_ext_shacl.py::test_a_comment_graph_with_the_extension_slot_conforms,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_mixin_shape_is_left_open_and_without_bookkeeping,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape,requirement,rp-generation,one shape for the annotation,,high,marker
+tests/generator/unit/test_ext_shacl.py::test_a_schema_without_the_declaration_keeps_the_toolkit_class_shape,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_slot_that_refers_to_another_aggregate_is_not_checked_for_a_class,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri,requirement,rp-generation,one shape for the annotation,,high,marker
+tests/generator/unit/test_ext_shacl.py::test_an_extension_is_the_one_closed_shape_of_its_toolkit_class_iri,scenario,rp-generation,An extension's shape stands in for its toolkit class's,one shape for the annotation,high,marker
 tests/generator/unit/test_ext_shacl.py::test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_an_owned_part_is_checked_against_its_own_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_shapes_are_written_next_to_the_python_output,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
@@ -1781,8 +1781,8 @@ tests/generator/unit/test_uml_rules.py::test_the_path_form_and_the_name_form_of_
 tests/generator/unit/test_uml_rules.py::test_the_schemas_dump_to_yaml_the_way_the_toolkit_writes_them,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_rules.py::test_the_xsd_ranges_table_is_the_one_the_rows_exercise,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_class_annotation_is_not_one_that_goes_on_a_module_or_a_slot,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
-tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,requirement,rp-uml-import,a consumer link from the annotation,,high,marker
-tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,requirement,rp-uml-import,a link the toolkit already has,,high,marker
+tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,scenario,rp-uml-import,A drawn link from a toolkit class is reported,a consumer link from the annotation,high,marker
+tests/generator/unit/test_uml_toolkit.py::test_a_link_held_by_a_drawn_toolkit_class_is_reported,scenario,rp-uml-import,A drawn link from a toolkit class is reported,a link the toolkit already has,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_name_that_is_no_toolkit_class_finds_nothing,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_slot_that_no_toolkit_slot_has_the_uri_of_finds_nothing,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_a_slot_the_toolkit_does_not_have_is_not_filled,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
@@ -5034,7 +5034,7 @@ tests/unit/core/test_access_model.py::test_tenant_access_accepts_a_known_state,c
 tests/unit/core/test_access_model.py::test_tenant_access_refuses_an_unknown_state,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_inside_the_pattern_is_accepted,capability,rp-tenancy,,,medium,marker
 tests/unit/core/test_access_model.py::test_tenant_label_outside_the_pattern_is_refused,capability,rp-tenancy,,,medium,marker
-tests/unit/core/test_annotations.py::test_only_comment_is_extensible,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
+tests/unit/core/test_annotations.py::test_only_comment_is_extensible,scenario,rp-metamodel,A toolkit class says whether a consumer may extend it,the extensible classes,high,marker
 tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_rp_dependent_on_is_an_annotation_the_toolkit_reads,requirement,rp-metamodel,A root may depend on another root,,high,marker
 tests/unit/core/test_annotations.py::test_the_extension_tags_are_annotations_the_toolkit_reads,requirement,rp-metamodel,A toolkit class says whether a consumer may extend it,,high,marker
