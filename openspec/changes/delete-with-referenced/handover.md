@@ -21,10 +21,13 @@ None.
 
 ## Next
 
-**The close of `delete-with-referenced`** (stage 1 was the only stage): write the acceptance
-report from the criteria of `proposal.md`, one criterion per line with its evidence, as the stage
-loop's close says; then, if every criterion passes, the archive (spec sync per spec-stewardship).
-The criteria and their evidence:
+**Accept `delete-with-referenced`** (the owner's only). The acceptance report
+`evidence/acceptance-report.md` (the close PR) shows all 13 criteria passing, each test run on
+`develop` on 2026-12-21. Once the owner has said `accept` and the close PR is merged, a fresh
+session adds `evidence/acceptance.md` and merges it after the local gates; then the docs stage
+(`reference/rules-and-checks.adoc` does not mention the annotation, so it is probably owed: decide
+and write `evidence/docs-owed.md`); then the archive (spec sync per spec-stewardship) and the
+close-out. Do not merge the close PR before the owner accepts. The criteria and their evidence:
 
 - DEC-1, the annotation: `tests/unit/core/test_annotations.py::test_rp_delete_with_referenced_is_an_annotation_the_toolkit_reads`,
   `tests/generator/unit/test_hard_check.py::test_rp_delete_with_referenced_on_a_slot_takes_a_boolean_only`.
@@ -57,4 +60,4 @@ The criteria and their evidence:
 
 Lead the close of the change `delete-with-referenced` of meaningfy-ws/rdf-persistence, per
 `epic-delivery` (stage loop, *The close*): read `openspec/changes/delete-with-referenced/handover.md`;
-the acceptance report first; one step per session; work in a new worktree under `.worktrees/`.
+the next step the note names (accept, then docs if owed, then archive); one step per session; work in a new worktree under `.worktrees/`.
