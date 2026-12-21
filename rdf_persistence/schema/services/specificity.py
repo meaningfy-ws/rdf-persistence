@@ -28,7 +28,7 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema_annotations import annotation_text
-from rdf_persistence.schema.services.schema_families import family
+from rdf_persistence.schema.services.schema_families import extension_of, family
 from rdf_persistence.schema.services.schema_roots import served_roots
 
 _STRICT: Final = "none"
@@ -40,6 +40,11 @@ def _iri_of(view: SchemaView, cls: ClassDefinition) -> URIRef:
 
 def _family_iris(view: SchemaView, name: str) -> set[URIRef]:
     return {_iri_of(view, kin) for kin in family(view, name)}
+
+
+def _extends(view: SchemaView, iris: dict[str, URIRef], name: str, other: str) -> bool:
+    """Whether ``name`` is the declared extension of ``other``, a class it shares its IRI with (D-9)."""
+    return iris[name] == iris[other] and extension_of(view, other) == name
 
 
 def most_specific(
@@ -56,7 +61,7 @@ def most_specific(
 
     "Descends from" is ``family`` (``is_a`` and mixins), decided by class IRI as the routes read a
     stored aggregate: two classes that share a ``class_uri`` descend from each other, so neither is
-    a leaf. ``family_iris`` gives the family IRIs of a class name when the caller holds them
+    a leaf, but for a declared extension (``rp_extends``), the leaf of the class it extends. ``family_iris`` gives the family IRIs of a class name when the caller holds them
     already; by default they are computed from ``family``.
     """
 
@@ -66,7 +71,11 @@ def most_specific(
     leaves = [
         name
         for name in iris
-        if not any(iris[other] in families[name] for other in iris if other != name)
+        if not any(
+            iris[other] in families[name] and not _extends(view, iris, name, other)
+            for other in iris
+            if other != name
+        )
     ]
     if unrelated == _STRICT and len(leaves) > 1:
         return None

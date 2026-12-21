@@ -3339,6 +3339,81 @@
       "title": "Review",
       "type": "object"
     },
+    "ReviewComment": {
+      "additionalProperties": false,
+      "description": "A comment with a severity; the toy's declared extension of the toolkit's Comment (model-extension D-9).",
+      "properties": {
+        "anchor": {
+          "$ref": "#/components/schemas/Anchor",
+          "description": "The part of the target the comment is about; none means the target as a whole."
+        },
+        "body_value": {
+          "description": "The text of the comment.",
+          "type": "string"
+        },
+        "comment_audience": {
+          "description": "The names of the roles that may see the comment; none means everyone who may read the aggregate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment_references": {
+          "description": "The IRIs of other aggregates the comment points to.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "from_state_iri": {
+          "description": "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI.",
+          "format": "uri",
+          "type": "string"
+        },
+        "has_target": {
+          "description": "The IRI of the aggregate the comment is about.",
+          "format": "uri",
+          "type": "string"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "motivated_by": {
+          "$ref": "#/components/schemas/Motivation",
+          "description": "Why the comment was made, a remark or a reply."
+        },
+        "replies_to": {
+          "description": "The IRI of the comment this one answers.",
+          "format": "uri",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/components/schemas/Severity",
+          "description": "How serious the remark is; optional."
+        },
+        "to_state_iri": {
+          "description": "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "has_target",
+        "body_value",
+        "motivated_by"
+      ],
+      "title": "ReviewComment",
+      "type": "object"
+    },
     "ReviewWrite": {
       "additionalProperties": false,
       "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4).",
@@ -3546,6 +3621,15 @@
       "description": "How to find the selected text in the anchored part; a concrete selector says how.",
       "title": "Selector",
       "type": "object"
+    },
+    "Severity": {
+      "description": "How serious a review remark is.",
+      "enum": [
+        "minor",
+        "major"
+      ],
+      "title": "Severity",
+      "type": "string"
     },
     "Shelf": {
       "additionalProperties": false,

@@ -349,7 +349,7 @@ Wave A: 3.1. Wave B: 3.2. Wave C: 3.3. Wave D: 3.4. Wave E: 3.5. Wave F: 3.6. Wa
   | TC-3.3-2 | that shape and a comment graph with `ex:severity` | conforms |
   | TC-3.3-3 | a schema without an extension | today's shapes, byte-identical |
 
-- [ ] 3.4 The extension at run time ([D-9](design.md#d-9)), after 3.3. Layer: schema services,
+- [x] 3.4 The extension at run time ([D-9](design.md#d-9)), after 3.3. Layer: schema services,
   services, test fixture. Files: `schema/services/specificity.py` (`most_specific` `:43`);
   `collaboration/services/discussion.py` (`__init__` takes `models`; `_model` builds the extension;
   `_decode` reads with it; `comment(..., fields=)`); `collaboration.py` (passes `models` to

@@ -336,6 +336,7 @@ layers =
     rdf_persistence.collaboration.services.collection_guard
     rdf_persistence.collaboration.services.nesting_walk
     rdf_persistence.collaboration.services.discussion | rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.workflows | rdf_persistence.collaboration.services.referrer_naming
+    rdf_persistence.collaboration.services.comment_fields
     rdf_persistence.collaboration.services.comment_visibility | rdf_persistence.collaboration.services.comment_checks
     rdf_persistence.collaboration.services.workflow_guard | rdf_persistence.collaboration.services.workflow_checks
     rdf_persistence.collaboration.services.workflow_states
