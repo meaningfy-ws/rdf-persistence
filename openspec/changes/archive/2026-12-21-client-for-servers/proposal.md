@@ -3,9 +3,9 @@
 
 # EPIC: The typed client in servers and in consumer tests
 
-> **Status 2026-12-18 (portfolio review):** PLAN written, no task started (0 of 10). Its wait is
-> met: the fix session W9-1 merged as #1026. The fix session for #1046, #1058 and #1059 goes first,
-> because it edits the same generated client (`../README.md`, § The portfolio review).
+> **Status 2026-12-21:** delivered in two stages (#1139, #1143), accepted (`evidence/acceptance.md`)
+> and archived. As delivered, What Changes, Capabilities and Impact below hold; nothing the shape
+> promised was left out.
 
 > Shaped 2026-12-08 by the coordinator from the consumer's #982, #983, #984, #985 and #986. Every
 > DEC is the coordinator's choice; the owner may overrule any at the PLAN's sign-off. Not planned:
