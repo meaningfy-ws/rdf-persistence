@@ -190,7 +190,7 @@ changed); the review set and the checker; GitNexus `detect_changes`; PR into `de
   | TC-1.6-10 | `test_query_surfaces_reach.py`: `kit.session(`, `tenant_session(`, `require_principal(` in the query-surface modules | none (fails if one is added) |
   | TC-1.6-11 | `make check-architecture` with `query-surfaces-reach` | kept |
 
-- [ ] 1.7 Parity with REST and the docs ([D-10](design.md#d-10)), after 1.6. Tier feature; docs.
+- [x] 1.7 Parity with REST and the docs ([D-10](design.md#d-10)), after 1.6. Tier feature; docs.
   Files: `tests/feature/surface_parity.feature`, `tests/feature/test_surface_parity.py` (new: for
   each caller of the worked example, the aggregates REST lists equal the aggregates SPARQL finds
   with `SELECT DISTINCT ?b WHERE { GRAPH ?g { ?b a ex:Book } }`), `docs/modules/ROOT/pages/howto/gated-sparql.adoc`,

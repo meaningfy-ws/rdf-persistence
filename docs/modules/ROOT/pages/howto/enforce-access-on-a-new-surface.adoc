@@ -1,7 +1,7 @@
 = Enforce access on a new surface
 :description: Add a surface of your own, such as a GraphQL resolver or an agent tool, so that it checks access as the REST routes do.
 :page-quadrant: how-to
-:page-checked: 2026-12-20
+:page-checked: 2026-12-22
 
 _How does a new surface enforce access?_
 
@@ -135,7 +135,10 @@ if not visible.tenant_readable:
 
 `hidden` lists the aggregate graphs a Prohibition of `read` hides, and `access` is the caller's
 `CallerAccess` from `kit.require` or the gate. Refuse when `tenant_readable` is false. The check is
-yours to keep: nothing below your query checks it.
+yours to keep: nothing below your query checks it. The toolkit serves such an endpoint itself, a
+SPARQL one that follows this point; use it when an administrator needs to query a tenant, and see
+xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL] for what it admits and
+runs.
 
 == 6. Slots a caller may not read
 
@@ -150,7 +153,6 @@ honour the answer. Where it holds a graph of its own, the surface passes it thro
 guard, `session.guard.visible(root, graph)`, which drops the hidden slots and the parts reached only
 through them. A raw read (point 5) is not narrowed by slots: a dataset cannot drop a
 property, so a surface that queries the store itself must not serve a class that has a slot rule.
-
 == What you leave alone
 
 * *Trusted blocks.* Do not call `.trusted(` on `session.guard`. It is public because the toolkit's

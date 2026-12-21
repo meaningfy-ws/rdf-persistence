@@ -1,7 +1,7 @@
 = Access control and identity
 :description: How the toolkit decides who may do what, at which granularity, with which policy model, how users and API clients sign in, and why it is built this way.
 :page-quadrant: explanation
-:page-checked: 2026-12-20
+:page-checked: 2026-12-22
 
 The toolkit decides access itself, in process. What is allowed is data: each tenant's access record
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
@@ -280,6 +280,24 @@ data: `Session.load_graph`, `Session.mark_relayed` and `Session.mark_failed` (th
 read; the other two take any activity IRI); an observer runs inside its block, so a command it
 awaits through `bus.handle(...)` directly runs unchecked, whereas one it queues with `Work.send`
 runs after the block closes.
+
+[#sparql]
+== The SPARQL surface
+
+_How does a query language, which names any graph, stay inside what a caller may read?_
+
+The gated SPARQL endpoint (xref:howto/gated-sparql.adoc[Let an administrator query your data in
+SPARQL]) cannot go through a session: a query asks the store directly. So it holds the point of the
+raw read in xref:howto/enforce-access-on-a-new-surface.adoc[Enforce access on a new surface]. The
+gate decides the tenant, and `AccessPolicy.visible_graphs` and `readable_slots` say what is hidden.
+The caller must read the whole tenant with no slot rule, or the endpoint refuses (404 or 403); the
+toolkit then sends the store only the graphs the caller may read, and the store answers over those
+alone, so a query text cannot name a graph outside the dataset. The tenant's provenance graph is
+sent only when nothing is hidden, since it names aggregates. A checked subset of SPARQL keeps out a
+value the HTTP API never shows (an internal slot, the relay's bookkeeping), and a test per caller
+compares the aggregates a query finds with the ones the HTTP API lists. The statements about an
+aggregate's graph IRI (who made it, who changed it, when) stay in the dataset: they are what the event
+stream already tells the same reader.
 
 [#slots]
 == Access to a single slot

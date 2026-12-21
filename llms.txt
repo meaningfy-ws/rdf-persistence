@@ -65,6 +65,7 @@ Links are relative to the repository root at the release you read.
 
 - [Call the service from TypeScript](docs/modules/ROOT/pages/howto/typescript-client.adoc): Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 - [Let an assistant use the service over MCP](docs/modules/ROOT/pages/howto/mcp.adoc): Serve your schema over the Model Context Protocol with install_mcp: the extra, the settings, the verifier for the MCP audience, the agent's ceiling, the install call, the identity provider's part, the read, write and delete tools, prompt injection and the audit.
+- [Let an administrator query your data in SPARQL](docs/modules/ROOT/pages/howto/gated-sparql.adoc): Switch on the gated SPARQL endpoint of a tenant: who is admitted, which graphs a query reaches, the subset of SPARQL it runs and the message of each refusal, the limits, and what to keep off in the store.
 - [Build a React application on the layer](docs/modules/ROOT/pages/howto/react-layer.adoc): Generate the React layer, register the served classes, mount the provider, write the layout and the list, detail and form pages around its components, add a page of your own, and build and serve the app.
 
 ## How-to: operate

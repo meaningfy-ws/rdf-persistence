@@ -48,6 +48,7 @@
 .How-to: clients and surfaces
 * xref:howto/typescript-client.adoc[Call the service from TypeScript]
 * xref:howto/mcp.adoc[Let an assistant use the service over MCP]
+* xref:howto/gated-sparql.adoc[Let an administrator query your data in SPARQL]
 * xref:howto/react-layer.adoc[Build a React application on the layer]
 
 .How-to: operate
