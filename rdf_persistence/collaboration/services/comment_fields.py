@@ -23,24 +23,30 @@ def comment_class(view: SchemaView, models: GeneratedModels) -> type[Comment]:
     return found
 
 
-def with_fields(
-    comment_cls: type[Comment], fields: Mapping[str, object] | None, **slots: object
-) -> Comment:
-    """``comment_cls(**slots, **fields)``.
-
-    Raises:
-        InvalidBody: ``fields`` is given and the schema declares no extension of ``Comment``; a key
-            is not a slot the extension adds (a toolkit slot included); or a value is refused, the
-            message naming its location.
-    """
-    if not fields:
-        return comment_cls(**slots)
+def _check_keys(comment_cls: type[Comment], fields: Mapping[str, object]) -> None:
     if comment_cls is Comment:
         raise InvalidBody("the schema declares no extension of Comment")
     own = set(comment_cls.model_fields) - set(Comment.model_fields)
     for key in fields:
         if key not in own:
             raise InvalidBody(f"fields.{key}: not a slot that {comment_cls.__name__} adds")
+
+
+def with_fields(
+    comment_cls: type[Comment], fields: Mapping[str, object] | None, **slots: object
+) -> Comment:
+    """``comment_cls(**slots, **fields)``.
+
+    Raises:
+        InvalidBody: ``fields`` is not an object; it is given and the schema declares no extension of ``Comment``; a key
+            is not a slot the extension adds (a toolkit slot included); or a value is refused, the
+            message naming its location.
+    """
+    if fields is not None and not isinstance(fields, Mapping):
+        raise InvalidBody("fields must be an object")
+    if not fields:
+        return comment_cls(**slots)
+    _check_keys(comment_cls, fields)
     try:
         return comment_cls(**slots, **fields)
     except ValidationError as refused:

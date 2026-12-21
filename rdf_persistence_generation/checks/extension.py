@@ -64,6 +64,18 @@ def _identity_problems(
     return problems
 
 
+def _redefined_problems(
+    view: SchemaView, cls: ClassDefinition, inherited: set[str], inherited_iris: set[str]
+) -> Iterator[CheckProblem]:
+    """E5 for an own ``attributes`` entry named like an inherited slot (a ``slot_usage`` one is reported apart), E6 if its ``slot_uri`` is a slot IRI of the target."""
+    name = str(cls.name)
+    for slot_name in sorted((set(cls.attributes) & inherited) - set(cls.slot_usage)):
+        yield _problem(name, "E5", f"redefines the inherited slot {slot_name} as an attribute")
+        uri = cls.attributes[slot_name].slot_uri
+        if uri and str(view.expand_curie(str(uri))) in inherited_iris:
+            yield _problem(name, "E6", f"gives the own slot {slot_name} the IRI of a slot")
+
+
 def _shape_problems(view: SchemaView, cls: ClassDefinition, target: str) -> Iterator[CheckProblem]:
     """E5 and E6: only optional own slots of IRIs of their own, no narrowing, mixins, path or abstract."""
     name = str(cls.name)
@@ -73,6 +85,7 @@ def _shape_problems(view: SchemaView, cls: ClassDefinition, target: str) -> Iter
     }
     for slot_name in sorted(set(cls.slot_usage) & inherited):
         yield _problem(name, "E5", f"narrows the inherited slot {slot_name} with slot_usage")
+    yield from _redefined_problems(view, cls, inherited, inherited_iris)
     for slot_name in declared_slot_names(cls):
         if slot_name in inherited:
             continue

@@ -163,7 +163,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/extension.py",
-      "sha256": "b163a1256411de6481268534ba12b4f75033182c190de81d836bc09e7ec2267e"
+      "sha256": "365c770ee51fe35fa0f49a07df729505b3ca202394217c0905e7601ccb4354a2"
     },
     {
       "path": "rdf_persistence_generation/checks/file_classes.py",
