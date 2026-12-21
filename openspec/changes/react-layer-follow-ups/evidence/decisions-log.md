@@ -75,3 +75,8 @@
   existing Vitest test by exact title, and regenerated `scenario-map.csv`. Weak maps, accepted: "the service
   comes back" uses the five-failure backoff test (the spec says three failures); "a state served as an IRI"
   uses the fragment-IRI case of the `it.each`. Undo: revert the commit.
+- **D-12 (2026-12-21, lead, stage 2 gate).** The first `make check-all` on `ae93b89d0` failed in `test-ui`:
+  `test_s1_screens.py::test_an_author_two_books_name_is_not_deleted` looked for referrer buttons named
+  `^Book `, the class-and-id text that task 2.2 replaces with the label (a second site of RISK-6's kind:
+  a UI test reading text the layer now changes). Fixed by selecting the dialog's list-item buttons; `make
+  test-ui` alone passes (28). The whole gate runs again on the fix commit. Undo: revert the commit.
