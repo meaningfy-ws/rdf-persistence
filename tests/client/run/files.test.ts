@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { memberIdOf, orThrow, upload, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
-import { owner, refusedWith, tenantWithBook } from "./toy.js";
+import { bytesBody, memberIdOf, orThrow, upload, versionOf } from "../../fixtures/library/web/src/domain/generated/rp_client.js";
+import { inThreeChunks, owner, refusedWith, tenantWithBook } from "./toy.js";
 
 const PDF = "application/pdf";
 const content = "/libraries/{t}/scans/{aggregate_id}/content" as const;
@@ -40,6 +40,31 @@ test("a scan uploaded is read back as the same bytes, typed application/pdf", as
   const { blob, type } = await contentOf(scan);
   assert.deepEqual(new Uint8Array(await blob.arrayBuffer()), sent, "the content read is the bytes sent");
   assert.equal(type, PDF, "the content is served as the media type it was sent in");
+});
+
+test("a browser's multipart body passed on as a stream creates the scan with the same bytes (TC-1.3b)", async () => {
+  const { t, member: book } = await tenantWithBook();
+  const read = orThrow(await owner.GET("/libraries/{t}/books/{aggregate_id}", { params: { path: book } }));
+  const sent = bytesOf(256, 5);
+  const boundary = "rp-boundary-1";
+  const encoder = new TextEncoder();
+  const head = encoder.encode(
+    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="scan.pdf"\r\nContent-Type: ${PDF}\r\n\r\n`,
+  );
+  const tail = encoder.encode(
+    `\r\n--${boundary}\r\nContent-Disposition: form-data; name="document"\r\nContent-Type: application/json\r\n\r\n` +
+      `${JSON.stringify({ label: "Dune, streamed", scan_of: read.id })}\r\n--${boundary}--\r\n`,
+  );
+  const body = new Uint8Array([...head, ...sent, ...tail]);
+
+  const created = await owner.POST("/libraries/{t}/scans", {
+    params: { path: { t } },
+    ...bytesBody(inThreeChunks(body), `multipart/form-data; boundary=${boundary}`, body.length),
+  });
+  orThrow(created);
+  assert.equal(created.response.status, 201, "the scan is created from the stream");
+  const { blob } = await contentOf({ t, aggregate_id: memberIdOf(created.response) });
+  assert.deepEqual(new Uint8Array(await blob.arrayBuffer()), sent, "the content read is the 256 bytes sent");
 });
 
 test("a scan deleted with its ETag answers 204, and its content is then a 404", async () => {

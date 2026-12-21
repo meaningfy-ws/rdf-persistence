@@ -1,11 +1,13 @@
 """The writing steps: where a target's Python, TypeScript, diagrams and docs go, and what is staged there."""
 
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 
 from rdf_persistence_generation.config import WORKFLOWS_FOLDER
 from rdf_persistence_generation.extensions import mermaid
 from rdf_persistence_generation.extensions.typescript.files import (
     REACT_MODULE,
+    SERVICE_MODULE,
     client_file,
     react_files,
 )
@@ -52,6 +54,18 @@ def _toolkit_folder(run: Run) -> Path | None:
     return Path(str(owners[0].typescript))
 
 
+def _client_folder(run: Run, typescript: Path) -> Path:
+    """The folder ``typescript-client`` names, else the TypeScript folder (client-for-servers D-3)."""
+    key = run.target.typescript_client
+    return Path(key) if isinstance(key, str) else typescript
+
+
+def _service_path(typescript: Path, importer: Path) -> str:
+    """The import path of ``rp_service`` from the folder ``importer``: ``./rp_service`` when it is the same."""
+    relative = PurePosixPath(os.path.relpath(typescript, importer)) / SERVICE_MODULE
+    return relative.as_posix() if relative.parts[0] == os.pardir else f"./{relative.as_posix()}"
+
+
 def write_typescript(run: Run) -> None:
     """Stage the TypeScript types, importing the modules another target of the project writes (PD-2)."""
     folder = _typescript_folder(run)
@@ -65,11 +79,13 @@ def write_typescript(run: Run) -> None:
             toolkit=_toolkit_folder(run),
             owns_toolkit=bool(run.target.toolkit_typescript),
         )
-    if run.target.typescript_client:
-        files = [*files, client_file()]
     stage(run, folder, files)
-    if run.target.react_layer:
-        stage(run, folder / REACT_MODULE, react_files())
+    if run.target.typescript_client:
+        client = _client_folder(run, folder)
+        stage(run, client, [client_file(_service_path(folder, client))])
+        if run.target.react_layer:
+            layer = client / REACT_MODULE
+            stage(run, layer, react_files(_service_path(folder, layer)))
 
 
 def diagrams_folder(run: Run) -> Path | None:

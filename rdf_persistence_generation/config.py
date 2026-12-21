@@ -156,6 +156,27 @@ def _refuse_toolkit_owner(targets: list[GenerationTarget], project: Path) -> Non
     _refuse_shared_folder(writers, project)
 
 
+def _refuse_client_folder(targets: list[GenerationTarget], project: Path) -> None:
+    """A folder given to ``typescript-client`` is a relative path: the form of ``typescript``.
+
+    Checked first, so ``""`` is refused here and not read as an absent key.
+    """
+    for target in targets:
+        folder = target.typescript_client
+        if not isinstance(folder, str):
+            continue
+        segments = folder.split("/")
+        if (
+            folder.startswith("/")
+            or any(c in folder for c in ("\\", ":"))
+            or any(s in ("", ".", "..") for s in segments)
+        ):
+            raise ConfigError(
+                f"{target.schema_file}: typescript-client is true or a relative folder path "
+                f"(not {folder!r}) in {project}"
+            )
+
+
 def _refuse_client_owner(targets: list[GenerationTarget], project: Path) -> None:
     """The typed client's runtime key sits on one entry: one that writes TypeScript and, among
     several writers, owns the toolkit's TypeScript."""
@@ -256,6 +277,7 @@ def _toml_entries(project: Path, given: dict[str, str]) -> list[GenerationTarget
     except ValidationError as error:
         raise ConfigError(f"{project}: invalid entry: {_problems(error)}") from error
     _refuse_toolkit_owner(targets, project)
+    _refuse_client_folder(targets, project)
     _refuse_client_owner(targets, project)
     _refuse_shared_package(targets, project)
     _refuse_react_owner(targets, project)

@@ -1,7 +1,7 @@
 = Call the service from TypeScript
 :description: Generate the typed TypeScript client, dump the served OpenAPI document, type the calls with openapi-typescript, and create, read, replace, refuse, page through aggregates and upload files.
 :page-quadrant: how-to
-:page-checked: 2026-12-08
+:page-checked: 2026-12-21
 
 _How do I call the service from TypeScript with typed calls?_
 
@@ -70,7 +70,8 @@ typescript-client = true
 * `toolkit-typescript = true` makes that folder also hold the toolkit's own types, such as
   `Problem`, which `rp_client.ts` imports. With one entry that writes TypeScript it is the only one
   to mark; with several, exactly one carries it.
-* `typescript-client = true` also writes `rp_client.ts` beside the types.
+* `typescript-client = true` also writes `rp_client.ts` beside the types; a folder path in place of
+  `true` writes it there (<<own-folder>>).
 
 Run `uv run rp-generate`.
 
@@ -274,7 +275,8 @@ refusal whose body is not one, such as a proxy's `{title, detail}` or an empty b
 `ApiError` with its `status`, its parsed `body` as it came (`undefined` when empty) and no
 `problem`, which is why the code falls back to the status. `orThrow` throws on any status that is
 not ok, whatever the body. Any other error, a
-failed network call for one, is no `ApiError` and is thrown again.
+failed network call for one, is no `ApiError` and is thrown again (a server can have the client
+make one an `ApiError`: <<server>>).
 
 [#paging]
 == Walk a listing
@@ -359,3 +361,127 @@ include::example$client-types/misuse.ts[tag=dump-restore,indent=0]
 
 The dump needs the `administer` action on the tenant; the restore needs a global role of the
 service's `tenant_restorer_roles`. See xref:howto/dump-restore.adoc[Back up or copy a tenant].
+
+[#server]
+== Call the client from a server
+
+The client runs the same on a server (a Node back end, a proxy, a server-side render) as in a
+browser. Four things differ there, and each has a setting or a function. The examples build one
+client for a server:
+
+[source,typescript]
+----
+import {
+  ApiError,
+  bytesBody,
+  createRpClient,
+  maybeVersionOf,
+  orThrow,
+} from "./domain/generated/rp_client.js";
+import type { paths } from "./api/paths.js";
+
+const api = createRpClient<paths>({
+  baseUrl: "https://service.internal",
+  token: () => process.env.SERVICE_TOKEN,
+  fetch: (request) => fetch(request, { cache: "no-store" }),
+  networkErrorsAs: "api-error",
+  requireToken: true,
+});
+----
+
+* `networkErrorsAs` is `"throw"` by default: a failed network call throws what `fetch` threw. With
+  `"api-error"`, a `TypeError` from `fetch` (what a refused connection or a DNS failure raises)
+  is thrown as an `ApiError` with `status` 503, the message `network failure: <message>` and the
+  `TypeError` as its `cause`, so one `catch` on `ApiError` covers a refusal and an unreachable
+  service. A 503 the service answers gives an `ApiError` with no `cause`. Any other rejection,
+  such as an abort, is thrown unchanged in both modes.
+* `requireToken` is `false` by default. When `true`, a call that reaches the request with no
+  `Authorization` header (the `token` function gave nothing, and the call set none) throws an
+  `ApiError` with `status` 401 and the message `no token for <METHOD> <url>`, and sends nothing.
+* `fetch` is the one you give, or the global one. The client sets no `cache` option: when your
+  runtime's `fetch` may keep answers, give one that sets `cache: "no-store"`, as above, so a read
+  is never an old answer.
+* `maybeVersionOf(response)` reads the `ETag` as `versionOf` does, and gives `undefined` instead of
+  throwing when the answer has none. A server that proxies a read reads the version with it and
+  passes it on only when there is one:
+
+[source,typescript]
+----
+async function readVersion(t: string, aggregate_id: string): Promise<string | undefined> {
+  const result = await api.GET("/libraries/{t}/books/{aggregate_id}", {
+    params: { path: { t, aggregate_id } },
+  });
+  orThrow(result);
+  return maybeVersionOf(result.response);
+}
+----
+
+[#server-stream]
+=== Pass a body on as a stream
+
+`bytesBody` takes a `Blob`, as in <<dump-restore>>, or a `ReadableStream<Uint8Array>` with its media
+type and its length in bytes. The stream is sent as it is read, never buffered into memory, with
+that `Content-Type`, that `Content-Length` and `duplex: "half"`. A proxy passes a browser's
+multipart upload on by giving the upload route the body of the request it received and its
+`Content-Type`, whose boundary it must keep:
+
+[source,typescript]
+----
+async function passScanOn(request: Request, t: string): Promise<void> {
+  const result = await api.POST("/libraries/{t}/scans", {
+    params: { path: { t } },
+    ...bytesBody(
+      request.body!,
+      request.headers.get("Content-Type")!,
+      Number(request.headers.get("Content-Length")),
+    ),
+  });
+  orThrow(result);
+}
+----
+
+* `length` must be the real number of bytes. The client does not check it; when it is wrong, the
+  service refuses the request (400 or 413).
+* Sending a stream needs `duplex: "half"`, which a runtime must support: Node 18 or later, or a
+  current browser. The client adds no polyfill; on a runtime without it the call fails with a
+  `TypeError`, which `networkErrorsAs: "api-error"` reports as a network failure.
+* The stream form is for servers. A browser may drop the `Content-Length` you give a stream; in a
+  browser, give `bytesBody` a `Blob`.
+* `upload` keeps taking a `Blob`: the client builds no multipart stream. A server that makes the
+  upload itself reads the bytes into a `Blob`; one that passes a received upload on uses
+  `bytesBody` as above.
+
+[#own-folder]
+== Put the client in its own folder
+
+By default `rp_client.ts` is written into the entry's `typescript` folder, beside the types. To put
+the client elsewhere, such as in the folder of your API layer, give `typescript-client` that folder
+in place of `true`:
+
+[source,toml]
+----
+# pyproject.toml
+[[tool.rp-generate]]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+typescript = "web/src/domain/generated"
+toolkit-typescript = true
+typescript-client = "web/src/adapters/api/generated"
+react-layer = true
+----
+
+* The value is `true` or a folder path relative to the project, written as `typescript` is: no
+  leading `/`, no `..`, no `.` segment, no backslash or colon, no empty segment. Anything else, the
+  empty string included, is refused before any step runs.
+* `rp_client.ts` is written into that folder. Its import of `rp_service` is rewritten to the path
+  from there to the `typescript` folder, here `../../../domain/generated/rp_service`; the types and
+  `rp_service.ts` stay where `typescript` puts them. With `true`, or the same folder as
+  `typescript`, the import is `./rp_service`, as before.
+* With `react-layer = true`, `rp_react/` follows the client into its folder
+  (`web/src/adapters/api/generated/rp_react/` here): the layer imports `../rp_client`, and its
+  import of `rp_service` is rewritten the same way.
+* The rules of the key do not change: it goes on one entry, which has `typescript` and, among
+  several TypeScript entries, `toolkit-typescript`.
+* A change of folder is a move: the next run writes the files into the new folder and deletes the
+  copies the previous run wrote in the old one. A copy you edited is kept, with a line saying so;
+  delete it yourself. Change the imports of your own files to the new path.

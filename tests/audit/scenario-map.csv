@@ -514,12 +514,14 @@ tests/generator/integration/test_check_reads_no_converter_side_files.py::test_a_
 tests/generator/integration/test_first_api_example.py::test_every_element_of_the_example_is_defined_identically_in_the_toy,capability,rp-generation,,,medium,marker
 tests/generator/integration/test_generated_artefacts.py::test_a_book_body_expands_to_the_schema_predicates_and_frames_back_to_itself,requirement,rp-generation,The generator has its own test pyramid,,high,marker
 tests/generator/integration/test_generated_artefacts.py::test_a_committed_context_keeps_id_for_the_identifier,scenario,rp-generation,The identifier keeps its JSON-LD term,the toolkit's API context,high,marker
+tests/generator/integration/test_generated_artefacts.py::test_a_key_changed_to_a_folder_moves_the_client,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime moved from the TypeScript folder,high,marker
 tests/generator/integration/test_generated_artefacts.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-generation,The generator has its own test pyramid,,medium,marker
 tests/generator/integration/test_generated_artefacts.py::test_a_valid_instance_conforms_to_the_fresh_shapes,scenario,rp-generation,The generator has its own test pyramid,fresh shapes judge the conformance cases,high,marker
 tests/generator/integration/test_generated_artefacts.py::test_an_invalid_instance_does_not_conform_and_the_report_names_the_kind,scenario,rp-generation,The generator has its own test pyramid,fresh shapes judge the conformance cases,high,marker
 tests/generator/integration/test_generated_artefacts.py::test_the_fresh_typescript_compiles_strictly,requirement,rp-generation,The generator has its own test pyramid,,high,marker
 tests/generator/integration/test_generated_artefacts.py::test_the_tier_loads_no_container_plugin,requirement,rp-generation,The generator has its own test pyramid,,medium,marker
 tests/generator/integration/test_generated_artefacts.py::test_the_toy_cases_cover_every_kind_the_report_is_asserted_on,requirement,rp-generation,The generator has its own test pyramid,,medium,marker
+tests/generator/integration/test_generated_artefacts.py::test_the_typescript_folder_holds_no_client_and_compiles_bare,scenario,rp-typescript-client,The client is written to the folder its entry names,a server-only folder,high,marker
 tests/generator/integration/test_generated_artefacts_adversarial.py::test_the_fresh_shapes_accept_the_predicates_the_session_writes,requirement,rp-generation,The generator has its own test pyramid,,medium,marker
 tests/generator/integration/test_generated_code_imports.py::test_a_converted_qea_model_generates_a_package_whose_every_module_imports_and_type_checks,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/integration/test_generated_code_imports.py::test_a_keyed_slot_rendered_as_a_dict_checks_its_values,scenario,rp-generation,A subclass that narrows an inherited slot generates code that type-checks,a unique key over a slot rendered as a mapping,high,marker
@@ -977,6 +979,8 @@ tests/generator/unit/test_generate_cli_help.py::test_every_override_flag_help_na
 tests/generator/unit/test_generate_cli_help.py::test_the_schema_flag_help_names_the_schema_key,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_bad_configuration_is_an_error_naming_the_problem,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_bad_regenerate_command_names_the_alias_not_the_field,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
+tests/generator/unit/test_generate_config.py::test_a_client_folder_off_the_owner_gets_the_owner_refusal,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
+tests/generator/unit/test_generate_config.py::test_a_client_folder_that_is_not_a_relative_path_is_refused,scenario,rp-generation,A TypeScript target may hold the client runtime,a folder that is not a relative path,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_overrides_the_only_entry,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_generate_config.py::test_a_flag_with_several_entries_is_an_error_naming_it,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_a_kind_spelt_target_kind_is_refused_naming_the_key,requirement,rp-generation,A target's kind is derived from its modules,,medium,marker
@@ -999,7 +1003,9 @@ tests/generator/unit/test_generate_config.py::test_t13_docs_is_read_from_its_tom
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_sets_the_docs_folder_of_the_only_entry,scenario,rp-generation,Each artefact goes to its declared place,the docs flag,high,marker
 tests/generator/unit/test_generate_config.py::test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_client_key_is_checked_across_entries,scenario,rp-generation,A TypeScript target may hold the client runtime,the key on the wrong entry,high,marker
+tests/generator/unit/test_generate_config.py::test_the_client_key_reads_a_folder_path,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_generate_config.py::test_the_components_are_written_unless_an_entry_switches_them_off,capability,rp-generation,,,medium,marker
+tests/generator/unit/test_generate_config.py::test_the_react_layer_rides_on_a_client_folder,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_flag_is_refused_by_the_parser,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_not_a_flag,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generate_config.py::test_the_regenerate_command_is_read_from_its_toml_key,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
@@ -1332,6 +1338,7 @@ tests/generator/unit/test_react_layer_config_adversarial.py::test_the_layer_is_a
 tests/generator/unit/test_react_layer_config_adversarial.py::test_two_projects_write_the_same_layer_bytes,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_a_consumer_module_named_like_the_layer_is_refused,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_layer_folder_holds_one_headed_file_per_template,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
+tests/generator/unit/test_react_layer_module.py::test_the_layer_follows_the_clients_folder,scenario,rp-generation,A TypeScript target may hold the React layer,the layer follows the client's folder,high,marker
 tests/generator/unit/test_react_layer_module.py::test_the_pins_name_the_five_packages_with_a_version,requirement,rp-generation,A TypeScript target may hold the React layer,,medium,marker
 tests/generator/unit/test_react_layer_module.py::test_the_react_key_needs_the_client_key,scenario,rp-generation,A TypeScript target may hold the React layer,the layer without the client,high,marker
 tests/generator/unit/test_react_layer_module.py::test_two_runs_write_the_same_layer,scenario,rp-generation,A TypeScript target may hold the React layer,the toy asks for the layer,high,marker
@@ -1408,9 +1415,11 @@ tests/generator/unit/test_toolkit_roots_readers.py::test_the_word_in_a_comment_o
 tests/generator/unit/test_transform.py::test_a_root_inheriting_from_an_abstract_root_builds_without_a_description,scenario,rp-metamodel,Instances of aggregate roots and owned classes are described,a root and its subclass need no description,high,marker
 tests/generator/unit/test_transform.py::test_the_generated_toy_classes_reflect_the_transform,requirement,rp-metamodel,Instances of aggregate roots and owned classes are described,,high,marker
 tests/generator/unit/test_typescript_client_module.py::test_a_consumer_module_named_like_the_runtime_is_refused,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
+tests/generator/unit/test_typescript_client_module.py::test_a_folder_gets_the_runtime_importing_the_service_by_a_relative_path,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_typescript_client_module.py::test_a_target_with_the_key_writes_the_runtime_with_its_exact_surface,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
 tests/generator/unit/test_typescript_client_module.py::test_the_header_names_the_pin_and_no_toolkit_version,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
 tests/generator/unit/test_typescript_client_module.py::test_the_key_adds_the_runtime_and_changes_no_other_file,scenario,rp-generation,A TypeScript target may hold the client runtime,"no key, no change",high,marker
+tests/generator/unit/test_typescript_client_module.py::test_the_typescript_folders_own_path_is_the_same_as_true,scenario,rp-generation,A TypeScript target may hold the client runtime,the runtime in a folder of its own,high,marker
 tests/generator/unit/test_typescript_client_module.py::test_two_runs_write_the_same_runtime,scenario,rp-generation,A TypeScript target may hold the client runtime,the toy asks for the runtime,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_flags_only_run_over_a_project_with_no_table_copies,requirement,rp-generation,"A module another target writes as TypeScript is imported, not copied",,high,marker
 tests/generator/unit/test_typescript_imports.py::test_a_nested_owner_folder_gives_a_dotted_relative_specifier,scenario,rp-generation,"A module another target writes as TypeScript is imported, not copied",the owner's folder is under the importer's,high,marker
@@ -1885,6 +1894,7 @@ tests/integration/api/test_router.py::test_a_stale_second_operation_leaves_both_
 tests/integration/api/test_router.py::test_one_isbn_is_free_in_each_tenant_and_taken_within_one,scenario,rp-aggregate-store,Unique keys hold across the aggregates of a tenant,the same key in two tenants,high,marker
 tests/integration/api/test_router.py::test_referrers_hide_what_the_reader_may_not_read_and_count_it,scenario,rp-service-api,The router serves an aggregate's referrers,a hidden referrer,high,marker
 tests/integration/api/test_router.py::test_two_replaces_in_flight_leave_exactly_one_winner,scenario,rp-aggregate-store,Stale writes are refused,two editors,high,marker
+tests/integration/client/test_client_folder.py::test_the_client_in_its_folder_compiles_strictly,scenario,rp-typescript-client,The client is written to the folder its entry names,the client in its folder compiles,high,marker
 tests/integration/client/test_react_layer.py::test_a_field_added_to_the_model_shows_an_input,scenario,rp-react-layer,The layer reads the model from the service,a field added to the model,high,marker
 tests/integration/client/test_react_layer.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-react-layer,The layer reads the model from the service,,high,marker
 tests/integration/client/test_react_layer.py::test_a_reader_is_offered_neither_edit_nor_delete,scenario,rp-react-layer,Screens show only what the caller may do,a reader opens a book,high,marker
@@ -1898,6 +1908,13 @@ tests/integration/client/test_toy_server.py::test_a_server_that_raises_fails_at_
 tests/integration/client/test_typescript_client.py::test_a_missing_node_is_a_failure_that_says_to_install_it,requirement,rp-typescript-client,A typed client calls every JSON operation the service serves,,high,marker
 tests/integration/client/test_typescript_client.py::test_each_component_is_the_linkml_type_of_its_name,scenario,rp-typescript-client,The client's types and the generated types agree,the toy's types agree,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,requirement,rp-typescript-client,The client keeps the service's version rules,,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A raw body may be streamed,a browser's multipart upload passed on as a stream,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A raw body may be streamed,a dump restored from a stream,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A server may ask the client for a refusal instead of a network error or a call without a token,a network failure becomes a refusal,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A server may ask the client for a refusal instead of a network error or a call without a token,a network failure stays an error by default,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A server may ask the client for a refusal instead of a network error or a call without a token,"a token given, the call sent",high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A server may ask the client for a refusal instead of a network error or a call without a token,an aborted call stays an abort,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,A server may ask the client for a refusal instead of a network error or a call without a token,"no token, no call",high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a comment through the client,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a dump restored,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,"Files, threads, assignees and dumps are reached through the client",a file round trip,high,marker
@@ -1905,6 +1922,8 @@ tests/integration/client/test_typescript_client.py::test_the_client_runs_against
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Listings are read page by page,five books in pages of two,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,Refusals reach the caller as typed errors,Outline of the toy's refusals,high,marker
 tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,The client keeps the service's version rules,a stale write through the client,high,marker
+tests/integration/client/test_typescript_client.py::test_the_client_runs_against_the_toy,scenario,rp-typescript-client,The client keeps the service's version rules,an answer without a version,high,marker
+tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A raw body may be streamed,a stream without its length does not compile,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,misuse does not compile,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,A typed client calls every JSON operation the service serves,the toy's client compiles,high,marker
 tests/integration/client/test_typescript_client.py::test_the_toy_client_compiles,scenario,rp-typescript-client,Listings are read page by page,an offset-paged listing does not compile in `pages`,high,marker
