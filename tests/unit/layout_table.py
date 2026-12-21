@@ -289,6 +289,7 @@ LAYOUT: tuple[Move, ...] = (
             "comment_visibility",  # split-the-themes D-6
             "comment_checks",  # split-the-themes D-6
             "referrer_reads",  # split-the-themes D-6
+            "aggregate_activities",  # model-extension D-6, D-20
         ),
     ),
     *_rows("messaging", "services", "messagebus", created=("binding", "bus_work")),
@@ -367,6 +368,7 @@ LAYOUT: tuple[Move, ...] = (
             "reach_api",  # split-the-api-kit D-3
             "workflow_routes",  # split-the-api-kit D-3
             "thread_routes",  # split-the-api-kit D-7
+            "history_routes",  # model-extension D-6
             "aggregate_routes",  # split-the-api-kit D-3
             "tenant_routes",  # split-the-api-kit D-3
             "transaction_routes",  # split-the-api-kit D-3

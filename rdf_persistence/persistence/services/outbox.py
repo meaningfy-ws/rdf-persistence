@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from rdflib import Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
-from rdf_persistence.core.domain.sparql import SparqlTerm, fill, fragment, term, term_list
+from rdf_persistence.core.domain.sparql import SparqlTerm, count, fill, fragment, term, term_list
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.persistence.services.write_request import ID_TAKEN
 from rdf_persistence.provenance.services.activity_ids import is_activity_id
@@ -25,6 +25,22 @@ SELECT DISTINCT ?activity ?s ?p ?o WHERE {
   GRAPH $provenance {
     ?activity $predicate $object ; a $type .
     $of_entity
+    { ?activity ?p ?o . BIND (?activity AS ?s) }
+    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
+    FILTER (?p NOT IN ($plumbing))
+  }
+}
+"""
+# One page of the activities that generated or invalidated a version of $entity, oldest start first (an
+# unbound start sorts first), ties by IRI: the inner query pages, the outer takes each selected activity's
+# own statements and its parts', as READ_ACTIVITIES does. The outer result is unordered (model-extension D-6).
+READ_HISTORY = """
+SELECT DISTINCT ?activity ?s ?p ?o WHERE {
+  GRAPH $provenance {
+    { SELECT DISTINCT ?activity ?start WHERE {
+        ?activity ($generation|$invalidation) ?of_part . ?of_part $p_entity $entity .
+        OPTIONAL { ?activity $started ?start }
+      } ORDER BY ?start ?activity LIMIT $limit OFFSET $offset }
     { ?activity ?p ?o . BIND (?activity AS ?s) }
     UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
     FILTER (?p NOT IN ($plumbing))
@@ -121,6 +137,25 @@ class Outbox:
         )
         graphs, _ = _grouped(await self._scope.rows(text))
         return graphs
+
+    async def history(self, iri: str, *, limit: int, offset: int) -> tuple[dict[str, Graph], int]:
+        """One page of the activities that generated or invalidated a version of ``iri`` (oldest
+        first by start time, then IRI, as selected), each one's graph unordered, and how many the
+        page selected."""
+        text = fill(
+            READ_HISTORY,
+            provenance=term(self._scope.provenance),
+            entity=term(URIRef(iri)),
+            p_entity=term(v.ENTITY),
+            started=term(v.ACTIVITY_STARTED),
+            limit=count(limit),
+            offset=count(offset),
+            generation=term(v.HAS_GENERATION),
+            invalidation=term(v.HAS_INVALIDATION),
+            plumbing=term_list(v.RELAY_PLUMBING),
+        )
+        graphs, _ = _grouped(await self._scope.rows(text))
+        return graphs, len(graphs)
 
     async def pending_activities(self) -> list[tuple[str, Graph]]:
         """The activities that wait to be relayed, by ``pendingSince`` and then by IRI."""

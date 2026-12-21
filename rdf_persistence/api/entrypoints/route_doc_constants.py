@@ -7,6 +7,7 @@ routes' documents and the components all read (split-the-api-kit D-3, D-4).
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    HistoryPage,
     LabelUpdate,
     LookupItem,
     LookupPage,
@@ -44,6 +45,7 @@ CASCADE_NOTE = (
 TOOLKIT_BODIES = tuple(
     cls.__name__
     for cls in (
+        HistoryPage,
         Page,
         PagePosition,
         Problem,
@@ -110,6 +112,10 @@ TRANSITION_DESCRIPTION = (
     "workflow, service-written ones included."
 )
 TRANSITIONS_DESCRIPTION = "Its recorded moves, oldest first. On every class under a workflow."
+HISTORY_DESCRIPTION = (
+    "The PROV-O activities that changed it, oldest first, as a `HistoryPage`, JSON only. On every "
+    "root; `declined_routes` cannot decline it."
+)
 THREAD_DESCRIPTION = (
     "Oldest first, as a `ThreadPage`, JSON only. On every root when the schema imports "
     "`rp_discussion`, unless `declined_routes` names `comments`."

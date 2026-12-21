@@ -1342,6 +1342,34 @@
     required: false
     multivalued: true
     range: Prohibition
+- class_name: History
+  slots:
+  - name: history_activities
+    required: true
+    multivalued: true
+    range: Activity
+  - name: history_next_offset
+    required: false
+    multivalued: false
+    range: integer
+- class_name: HistoryPage
+  slots:
+  - name: items
+    required: true
+    multivalued: true
+    range: Any
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: next_offset
+    required: false
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
 - class_name: IdSpec
   slots:
   - name: id_alphabet

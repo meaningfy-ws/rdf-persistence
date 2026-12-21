@@ -205,7 +205,7 @@ route is not declinable.
 
 Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
 
-- [ ] 2.1 `Session.history` ([D-6](design.md#d-6)). Layer: services (persistence). Files:
+- [x] 2.1 `Session.history` ([D-6](design.md#d-6)); TC-2.1-5 is tested with 2.2. Layer: services (persistence). Files:
   `rdf_persistence/persistence/services/outbox.py` (`READ_HISTORY` beside `READ_ACTIVITIES`
   `:23`, `Outbox.history` beside `Outbox.activities` `:97`), `session.py` (`Session.history`, a
   delegate beside `Session.activities` `:308`; its ceiling per O-1). Tests:
@@ -223,7 +223,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.1-5 | a comment posted on `b1` | not in `b1`'s history |
   | TC-2.1-6 | an IRI with a `>` in it | refused by `term` before any query (as today) |
 
-- [ ] 2.2 `Collaboration.history` ([D-6](design.md#d-6)), after 2.1. Layer: services
+- [x] 2.2 `Collaboration.history` ([D-6](design.md#d-6)), after 2.1. Layer: services
   (collaboration). Files: `rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml`
   (imports `rdf_persistence/model/rp_provenance`; `History` with `history_activities` and
   `history_next_offset`, D-6; own worktree, `make generate`), and, by O-1's answer (D-6, "Where the library body
@@ -234,6 +234,8 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
     call (its ceiling raised by those lines, with the reason). No new module, no contract edit.
   - if (b) or (c): `collaboration.py` holds the whole body; `aggregate_activities.py` is only
     imported (`_decode` `:43`, `_about` `:55`).
+
+  As built: [D-21](design.md#d-21) (a new module, `about` public, the list returned).
 
   Tests: new `tests/unit/collaboration/test_collaboration_history.py` (unit; the table through
   `Collaboration.history` either way). Test first: TC-2.2-1 red. Accept: table green;
@@ -251,7 +253,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.2-7 | an activity graph whose generation of `b1` lacks its required `at_time` (`rp_provenance.yaml:50-59`) | skipped; one `WARNING` naming the activity |
   | TC-2.2-8 | an activity typed with a class the schema lacks, and `prov:Activity` | read as `Activity` |
 
-- [ ] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 (B6 stage 4 met, #936). Layer:
+- [x] 2.3 The history route ([D-6](design.md#d-6)), after 2.2 (B6 stage 4 met, #936). Layer:
   entrypoints, model (technical). Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`HistoryPage` beside `ThreadPage` `:323`); new `rdf_persistence/api/entrypoints/history_routes.py`
   (`add_history_routes` and its `RouteDocs`, D-6); `aggregate_routes.py`
@@ -275,7 +277,7 @@ Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4.
   | TC-2.3-5 | an item's `started_at_time` key through the generated context | expands to `prov:startedAtTime` |
   | TC-2.3-6 | `b1` relabelled by a `ShelveBooks` command with a `shelf_note` (TC-2.2-2); `GET …/b1/history` | that item carries `shelf_note` (dumped by its own class, D-6) |
 
-- [ ] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files (there is no `user-manual/` folder, D-15):
+- [x] 2.4 Docs, stage 2 ([D-6](design.md#d-6)). Files (there is no `user-manual/` folder, D-15):
   `docs/modules/ROOT/pages/howto/serve-collaboration-routes.adoc` (a section on the history, the
   route and `Collaboration.history`), `reference/http-api.adoc` (the route and `HistoryPage`), each
   with its `:page-checked:` moved; `CHANGELOG.md`; no page added, so `questions.adoc` unchanged.

@@ -25,6 +25,7 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.document_api import DocumentApi
 from rdf_persistence.api.entrypoints.file_routes import add_file_routes
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
+from rdf_persistence.api.entrypoints.history_routes import add_history_routes
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.need import (
     DELETE_IT,
@@ -163,6 +164,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     if is_collection:
         docs.members(READ_IT).add_to(router, f"{member}/members", HTTPMethod.GET, members)
     docs.referrers(READ_IT).add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+    # who changed it, on every root (model-extension D-6)
+    add_history_routes(router, gate, api, member, rp_path)
     # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
     add_collections_route(router, gate, api, docs, member, rp_path, has_collections=has_collections)
     # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)

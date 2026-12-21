@@ -86,6 +86,7 @@ def aggregate_routes(
         (f"{member}/collections", "get", LIST),
         (f"{member}/comments", "get", THREAD),
         (f"{member}/comments", "post", COMMENT_POSTED),
+        (f"{member}/history", "get", THREAD),  # model-extension D-6: paged, no negotiation
     ]
     removal = DELETE_OF_A_COLLECTION if collects else DELETE_OF_A_WHOLE if whole else DELETE
     writes = [(collection, "post", CREATE), (member, "put", REPLACE), (member, "delete", removal)]
