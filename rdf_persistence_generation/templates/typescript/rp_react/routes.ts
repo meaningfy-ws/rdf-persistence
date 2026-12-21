@@ -7,6 +7,8 @@ export interface ResourceRoutes<P extends string = string> {
   member: P;
   comments?: P;
   transitions?: P;
+  referrers?: P;
+  content?: P;
 }
 
 export type Resources = Record<string, ResourceRoutes>;
