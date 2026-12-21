@@ -20,7 +20,7 @@ toy = budgets.toy  # the fixture, found by name
 pytestmark = [
     pytest.mark.slow,
     pytest.mark.timeout(600),
-    pytest.mark.spec(none="performance-assessment D-1"),
+    pytest.mark.spec(none="design decision D-1"),
 ]
 
 PAGE = 50

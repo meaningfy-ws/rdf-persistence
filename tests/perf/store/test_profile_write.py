@@ -21,7 +21,7 @@ from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, uniq
 pytestmark = [
     pytest.mark.slow,
     pytest.mark.timeout(600),
-    pytest.mark.spec(none="performance-assessment D-1"),
+    pytest.mark.spec(none="design decision D-1"),
 ]
 
 SIZES = (1, 10, 100, 1000)

@@ -21,7 +21,7 @@ from tests.perf.store.test_catalogue_budgets import Timing, timed
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 
 pytestmark = [
-    pytest.mark.spec(none="performance-assessment D-1"),
+    pytest.mark.spec(none="design decision D-1"),
     pytest.mark.slow,
     pytest.mark.timeout(600),
 ]
