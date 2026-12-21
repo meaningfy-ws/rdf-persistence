@@ -217,3 +217,79 @@ and a tag on a class that neither is nor derives from `StoredFile`, naming the c
 #### Scenario: a file tag on a class that keeps no file
 - **WHEN** a schema gives a class without `StoredFile` `rp_load_as_graph: true`
 - **THEN** the generator reports a problem naming the class
+
+### Requirement: A dependent's reference slot may go with the root it names
+
+The metamodel's `RpAnnotation` SHALL declare `rp_delete_with_referenced`, a slot annotation whose
+value is `true` or `false`. It SHALL be allowed only on a single- or multivalued reference slot,
+ranging over served aggregate roots, of the class that names `rp_dependent_on`, and not on its
+pointer slot (DEC-3); the class's subclasses SHALL inherit the mark, and a subclass whose mark
+differs SHALL be refused. `rp-generate` SHALL fail on any other use, naming the class and the slot.
+The runtime SHALL read the mark into the class's link of dependence.
+
+#### Scenario: a marked reference
+- **GIVEN** `AuditResult` annotated `rp_dependent_on: of_audit` and its slot `checked_by`, ranging
+  over the root `Auditor`, marked `rp_delete_with_referenced: true`
+- **WHEN** the runtime reads the schema
+- **THEN** the link of `AuditResult` lists the predicate of `checked_by` among its marked pointers
+
+#### Scenario: a mark on a class that depends on nothing
+- **GIVEN** a slot marked on a class without `rp_dependent_on`
+- **WHEN** the schema is generated
+- **THEN** generation fails naming the class and the slot
+
+#### Scenario: a mark on a slot that is no reference
+- **GIVEN** a marked slot that is owned, inlined, or ranges over a type or a class that is no
+  served root
+- **WHEN** the schema is generated
+- **THEN** generation fails naming the slot and why
+
+#### Scenario: a mark on the pointer slot
+- **GIVEN** the pointer slot itself marked
+- **WHEN** the schema is generated
+- **THEN** generation fails naming the slot
+
+#### Scenario: a subclass marks unlike its base
+- **GIVEN** a subclass of the dependent class whose `slot_usage` marks a slot its base does not
+- **WHEN** the schema is generated
+- **THEN** generation fails naming the subclass, the slot and the base
+
+#### Scenario: a value that is not a boolean
+- **GIVEN** `rp_delete_with_referenced: maybe`
+- **WHEN** the schema is generated
+- **THEN** generation fails naming the annotation and its allowed values
+
+### Requirement: The metamodel holds the Web Annotation anchor
+
+The discussion module SHALL define the classes `Anchor` (`oa:SpecificResource`), the abstract
+`Selector` (`oa:Selector`), `TextQuoteSelector` (`oa:TextQuoteSelector`) and `TextPositionSelector`
+(`oa:TextPositionSelector`), and the optional owned slot `anchor` (`rp:anchor`) on `Comment`, with
+the slot IRIs `oa:hasSource`, `rp:anchoredProperty`, `oa:hasSelector`, `oa:exact`, `oa:prefix`,
+`oa:suffix`, `oa:start` and `oa:end`. The metamodel's version SHALL stay unchanged and no migration
+SHALL be asked for.
+
+#### Scenario: an anchored comment round-trips
+- **WHEN** a comment with an anchor and a quote selector is written to triples and read back
+- **THEN** the model read equals the one written, and the triples type the anchor
+  `oa:SpecificResource` and the selector `oa:TextQuoteSelector`
+
+### Requirement: A toolkit class says whether a consumer may extend it
+
+The metamodel's `RpAnnotation` SHALL declare `rp_extensible` and `rp_extends`, each with a
+description. A toolkit class SHALL be open to a declared extension only when it carries
+`rp_extensible: true`; of the metamodel's classes, only `Comment` SHALL carry it.
+
+#### Scenario: the extensible classes
+- **WHEN** the metamodel's classes are read
+- **THEN** `Comment` alone carries `rp_extensible: true`
+
+### Requirement: The file metadata states its W3C equivalents
+
+The `StoredFile` mixin and its slots SHALL keep their IRIs and SHALL state their W3C equivalents as
+LinkML mappings: `StoredFile` close to `ldp:NonRDFSource` and `dcat:Distribution`, `byte_size`
+exactly `dcat:byteSize`, `media_type` close to `dcat:mediaType`, `sha256` close to
+`spdx:checksumValue`, `uploaded_by` close to `prov:wasAttributedTo`.
+
+#### Scenario: the byte size
+- **WHEN** the reference page of the slot `byte_size` is generated
+- **THEN** it lists `exact: dcat:byteSize`, and the slot's IRI is still `rp:byteSize`
