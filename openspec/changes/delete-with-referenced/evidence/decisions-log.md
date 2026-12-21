@@ -20,3 +20,12 @@
   `test_generator_workflow.py` still read it and `test_ci_workflows.py` still listed it. This
   branch deletes that test and drops `generator.yaml` from the list (the coordinator's yes). Undo:
   revert the commit `fix: drop the tests of the generator workflow that develop removed`.
+- **D-3 (stage 1 close, 2026-12-21): the lane tests were brought in line with the minimal PR gate,
+  to unblock the merge; the `ci-minimal-gate` owner should review the commit.** `develop` was red
+  after `ci-minimal-gate` (`76e06626d`): the PR gate (`ci.yaml`) now holds the static jobs only
+  and every test lane moved to `nightly.yaml`, but 12 tests still asserted the old shape. Rewritten
+  to assert what the workflows now say, no workflow edited: `test_lanes.py` (the PR gate's four
+  jobs; the client, ui and example jobs, 11 checkouts and the node 22 setup read from
+  `nightly.yaml`), `test_ci_workflows.py` (the feature shard and combine tests read
+  `nightly.yaml`), and `.test_durations` (the deleted test file's ids dropped). Undo: revert the
+  commit `fix: bring the lane tests in line with the minimal PR gate`.

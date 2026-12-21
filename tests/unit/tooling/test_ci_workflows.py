@@ -105,18 +105,19 @@ def test_a_run_step_that_is_not_a_make_target_is_named(run, expected) -> None:
     assert run_step_problems(a_workflow([1], run)) == expected, "every run step is `make <target>`"
 
 
-def test_ci_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:  # TC 1.3-a
-    workflow = load_workflow("ci.yaml")
+def test_nightly_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:  # TC 1.3-a
+    workflow = load_workflow("nightly.yaml")
 
     assert shard_matrix_problems(workflow, makefile_number("FEATURE_SPLITS")) == [], (
-        "ci.yaml must shard the feature tests"
+        "nightly.yaml must shard the feature tests"
     )
     shard = workflow["jobs"][SHARD_JOB]
     assert shard["strategy"]["fail-fast"] is False, "a failing shard must not cancel the others"
     assert shard["timeout-minutes"] == 30, "a shard stops after 30 minutes"
     assert shard["name"] == "Feature tests ${{ matrix.group }}/3", "the shard's check name"
     assert any(
-        step.get("run") == "make test-feature-ci GROUP=${{ matrix.group }}"
+        step.get("run")
+        == "make test-feature-ci GROUP=${{ matrix.group }} STORE_DURATIONS=feature-${{ matrix.group }}"
         for step in steps_of(workflow, SHARD_JOB)
     ), "a shard runs its group"
 
@@ -130,8 +131,8 @@ def test_ci_yaml_shards_the_feature_tests_by_the_makefile_splits() -> None:  # T
 def test_a_shard_uploads_its_coverage_and_results_even_when_it_fails() -> None:
     upload = next(
         step
-        for step in steps_of(load_workflow("ci.yaml"), SHARD_JOB)
-        if "upload-artifact" in step.get("uses", "")
+        for step in steps_of(load_workflow("nightly.yaml"), SHARD_JOB)
+        if "upload-artifact" in step.get("uses", "") and "coverage" in step["with"]["path"]
     )
 
     assert upload["if"] == "always()", "a failed shard still uploads"
@@ -143,7 +144,7 @@ def test_a_shard_uploads_its_coverage_and_results_even_when_it_fails() -> None:
     )
 
 
-@pytest.mark.parametrize("file", ["ci.yaml", "nightly.yaml"])
+@pytest.mark.parametrize("file", ["nightly.yaml"])
 def test_a_feature_shard_uploads_the_coverage_file_the_lane_writes(file: str) -> None:
     """W2: the artifact path and the make target's COVERAGE_FILE must name the same file."""
     printed = subprocess.run(
@@ -167,7 +168,7 @@ def test_a_feature_shard_uploads_the_coverage_file_the_lane_writes(file: str) ->
 
 
 def test_the_combine_job_waits_for_the_shards_and_checks_the_floor_once() -> None:
-    workflow = load_workflow("ci.yaml")
+    workflow = load_workflow("nightly.yaml")
     combine = workflow["jobs"][COMBINE_JOB]
     download = next(
         step
@@ -268,15 +269,15 @@ def test_docs_yaml_runs_on_the_spine_and_checks_it(event: str) -> None:  # TC 1.
     confidence="medium",
 )
 @pytest.mark.parametrize("target", ["test-feature-ci", "coverage-combine-feature"])
-def test_each_feature_make_target_the_pr_gate_calls_exists(target: str) -> None:
+def test_each_feature_make_target_the_nightly_calls_exists(target: str) -> None:
     runs = " ".join(
         step["run"]
-        for job in load_workflow("ci.yaml")["jobs"].values()
+        for job in load_workflow("nightly.yaml")["jobs"].values()
         for step in job["steps"]
         if "run" in step
     )
 
-    assert f"make {target}" in runs, f"ci.yaml does not call {target}"
+    assert f"make {target}" in runs, f"nightly.yaml does not call {target}"
     assert re.search(rf"^{target}:", MAKEFILE, re.MULTILINE), f"the Makefile has no {target}"
 
 
