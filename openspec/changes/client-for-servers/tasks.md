@@ -36,7 +36,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
 
 ## 1. Stage 1: a server can host the client (#982, #983, #984)
 
-- [ ] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 answered) *(manifest
+- [x] 1.1 The key takes `true` or a folder ([D-2](design.md#d-2); Q-1 answered) *(manifest
   input)*. Tier generator unit. Files: `rdf_persistence_generation/model/rp_generation.yaml`
   (`typescript_client`: `any_of` boolean or string, description names the folder form);
   `rdf_persistence_generation/config.py` (`_refuse_client_folder`, checking every string, `""`
@@ -126,7 +126,7 @@ GitNexus `impact` on the stage's edited symbols (stage 1: `_write_typescript`, `
   where `rp_client.ts` is written; `questions.adoc` if a new question is answered; `:page-checked:`
   moved on each. The keys partial comes from `make docs-reference` (lead). Accept: `make check-docs`
   green.
-- [ ] 1.6 Close stage 1 (lead): as "Each stage ends"; PR `feat: let a server host the typed client`.
+- [x] 1.6 Close stage 1 (lead): as "Each stage ends"; PR `feat: let a server host the typed client`.
 
 ## 2. Stage 2: a consumer tests against the API's own types (#985, #986)
 

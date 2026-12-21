@@ -52,6 +52,14 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   removes, directly or through the cascade of a delete, does not (upgrade notes).
 
 ### Added
+- **A server can host the typed TypeScript client** (`client-for-servers`, stage 1, #982, #983,
+  #984; how-to `howto/typescript-client.adoc#server`). `typescript-client` takes `true` or a
+  relative folder: the client and `rp_react/` are then written there and import `rp_service` from
+  the TypeScript folder. `bytesBody` takes a stream with its media type and length. `RpClientOptions`
+  gains `networkErrorsAs: "api-error"` (a network failure becomes `ApiError` 503 with its `cause`)
+  and `requireToken` (a call without a token is refused as `ApiError` 401, nothing sent);
+  `maybeVersionOf` returns `undefined` where `versionOf` throws. Every default is today's
+  behaviour.
 - **A listing searches a text in several string slots: `q` and `q_in`** (`search-in-list-screens`,
   stage 1, #992, #880; how-to `howto/summaries-lookup-and-streams.adoc#list-screen`). A listing route
   with a `~` (contains) parameter takes `q=<text>` and `q_in=<slot>,<slot>` (a list or repeated):
