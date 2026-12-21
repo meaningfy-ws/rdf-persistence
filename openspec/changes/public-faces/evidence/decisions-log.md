@@ -14,3 +14,14 @@
   precheck held the EPIC as `open`. The owner answered: "answer public-faces: Open is none, start
   stage 1". `## Open` is now `none`; the task 1.1 re-ground note moved under `## Next`. Stage 1
   starts on the next trigger.
+
+## Delivery decisions
+
+- D-2 (lead, 2026-12-21): the re-ground drift (NAMES 202, 43 importers, `pydantic_split/` package,
+  `core/domain` rows) was sent to the planner as the owner chose; `design.md` and `tasks.md` were
+  amended, no scope change. Undo: revert commit 34cb12726.
+- D-3 (lead, 2026-12-21): task 1.3 routes an import by export, not by module: a name the service
+  face does not list (FileChange, FileCommit) imports from the root, so D-5's "api-theme class to
+  api face" holds for the 21 names only. The builder also added `pydantic_split/faces.py`,
+  `reroute_imports` and a `faces` layer in `.importlinter` because `generator.py` passed the
+  300-line guard. Undo: revert the 1.3 commits on `feat/public-faces-1`.

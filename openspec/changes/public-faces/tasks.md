@@ -60,7 +60,7 @@ GitNexus `impact` was read before writing (read-only, index 14 commits behind HE
   - Keep: the 21 names stay on the root too until 1.7; no run-time import in the face.
   - Done when: the test green; `make lint check-quality`; `make check-architecture`.
 
-- [ ] 1.3 **The generator reads both faces** (builder, own worktree, the generate guard; after 1.2).
+- [x] 1.3 **The generator reads both faces** (builder, own worktree, the generate guard; after 1.2).
   [D-5](design.md#d-5) · DEC-9 · small 40
   - Test first (generator) `test_ext_pydantic_split.py`: a consumer run imports a class of
     `rp_api_entrypoints` from `rdf_persistence.api` and a class of a lower theme from
