@@ -395,3 +395,71 @@ describe("the delete", () => {
     expect((await within(dialog).findByRole("alert")).textContent).toBe("You may not delete this.");
   });
 });
+
+describe("the download (D-10)", () => {
+  const SCAN_PATH = "/libraries/t1/scans/s1";
+  const SCAN_MEMBER = "/libraries/{t}/scans/{aggregate_id}";
+  const WITH_CONTENT = defineResources<paths>({ Scan: { collection: "/libraries/{t}/scans", member: SCAN_MEMBER, content: `${SCAN_MEMBER}/content` } });
+  const NO_CONTENT = defineResources<paths>({ Scan: { collection: "/libraries/{t}/scans", member: SCAN_MEMBER } });
+  const MADE = "blob:made-1";
+  let create: ReturnType<typeof vi.fn>;
+  let revoke: ReturnType<typeof vi.fn>;
+  let clicked: { download: string; href: string }[];
+  let clickFails: boolean;
+
+  beforeEach(() => {
+    create = vi.fn(() => MADE);
+    revoke = vi.fn();
+    clicked = [];
+    clickFails = false;
+    URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+    URL.revokeObjectURL = revoke as unknown as typeof URL.revokeObjectURL;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push({ download: this.download, href: this.href });
+      if (clickFails) throw new Error("click failed");
+    });
+  });
+
+  const open = (handlers: Record<string, Handler>, resources = WITH_CONTENT, body: Record<string, unknown> = { file_name: "dune.pdf" }) =>
+    mount({ [`GET ${SCAN_PATH}`]: read(body), ...handlers }, { className: "Scan", id: "s1", resources });
+  const bytes = () => new Response("scan bytes", { headers: { "Content-Type": "application/pdf" } });
+  const press = async () => userEvent.click(await screen.findByRole("button", { name: "Download" }));
+
+  it("sends the token, saves the blob under the file name through a download link and revokes its URL once", async () => {
+    const { fetchFn } = open({ [`GET ${SCAN_PATH}/content`]: bytes });
+    await press();
+    await waitFor(() => expect(revoke).toHaveBeenCalledExactlyOnceWith(MADE));
+    expect(clicked, "one click, on a link to the made URL").toEqual([{ download: "dune.pdf", href: MADE }]);
+    const sent = fetchFn.mock.calls.map(([input, init]) => new Request(input, init)).find((r) => new URL(r.url).pathname === `${SCAN_PATH}/content`);
+    expect(sent?.headers.get("Authorization")).toBe("Bearer tok");
+  });
+
+  it("saves under the id when the aggregate has no file name", async () => {
+    open({ [`GET ${SCAN_PATH}/content`]: bytes }, WITH_CONTENT, {});
+    await press();
+    await waitFor(() => expect(clicked).toHaveLength(1));
+    expect(clicked[0]?.download).toBe("s1");
+  });
+
+  it("revokes the URL when the click throws", async () => {
+    clickFails = true;
+    open({ [`GET ${SCAN_PATH}/content`]: bytes });
+    await press();
+    await waitFor(() => expect(revoke).toHaveBeenCalledExactlyOnceWith(MADE));
+    expect((await screen.findByRole("alert")).textContent, "the failure is shown").toBeTruthy();
+  });
+
+  it("shows the refusal of a 404, with no Reload and no URL made", async () => {
+    open({ [`GET ${SCAN_PATH}/content`]: () => problem(404, "https://x.test/problems/not-found", "Not found") });
+    await press();
+    expect((await screen.findByRole("alert")).textContent).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("offers no Download to a class without a content route", async () => {
+    open({}, NO_CONTENT);
+    await screen.findByText("dune.pdf");
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
+  });
+});

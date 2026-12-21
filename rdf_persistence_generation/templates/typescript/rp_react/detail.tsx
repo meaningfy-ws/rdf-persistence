@@ -3,15 +3,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createElement, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ApiError } from "../rp_client";
+import { ApiError, orThrow } from "../rp_client";
 import type { InUseProblem, Referrer } from "../rp_service";
 import { useBehaviour } from "./behaviour";
 import { SILENT, asText, knownViewer, referenceId, refusalOf, stateName } from "./common";
-import type { Json } from "./common";
+import type { Json, Refused } from "./common";
 import { useReferrerLabels, useRemove, useResource } from "./hooks";
-import { useRegistered, useRenderers } from "./layer";
+import { useLayer, useRegistered, useRenderers } from "./layer";
 import { Refusal } from "./refusal";
-import { itemId } from "./routes";
+import { fillPath, itemId } from "./routes";
 import type { Field, Group } from "./shapes";
 
 // The detail (react-layer D-8): a member's fields by group, viewers honoured, with Edit and Delete as the
@@ -211,6 +211,43 @@ function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCance
   );
 }
 
+// ---- the download
+
+/** Reads the class's content and saves it under the aggregate's file name (else its id); the object URL is revoked either way. */
+function DownloadButton({ className, id, fileName }: { className: string; id: string; fileName: string }) {
+  const layer = useLayer();
+  const content = layer.resources[className]?.content;
+  const [pending, setPending] = useState(false);
+  const [refused, setRefused] = useState<Refused | undefined>();
+  if (content === undefined) return null;
+  const download = async () => {
+    setPending(true);
+    setRefused(undefined);
+    let url: string | undefined;
+    try {
+      const blob = orThrow(await layer.guard(() => layer.client.GET(fillPath(content, layer.params, id), { parseAs: "blob" }))) as Blob;
+      url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+    } catch (error) {
+      setRefused(refusalOf(error));
+    } finally {
+      if (url !== undefined) URL.revokeObjectURL(url);
+      setPending(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" disabled={pending} onClick={() => void download()}>
+        Download
+      </button>
+      {refused !== undefined && <Refusal refused={refused} />}
+    </>
+  );
+}
+
 // ---- the component
 
 /** A member of a class: its fields by group, with Edit and Delete where the caller may. */
@@ -241,6 +278,7 @@ export function ResourceDetail({ className, id, onOpen, onEdit, onDeleted }: Res
           Delete
         </button>
       )}
+      <DownloadButton className={className} id={id} fileName={typeof body.file_name === "string" ? body.file_name : id} />
       {deleting && (
         <DeleteDialog
           className={className}
