@@ -146,9 +146,9 @@ function InUseList({ problem, onOpen }: { problem: InUseProblem; onOpen: Resourc
   );
 }
 
-type Refusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
+type DeleteRefusal = { kind: "text"; text: string; conflict: boolean } | { kind: "in-use"; problem: InUseProblem };
 
-function deleteRefusal(error: unknown): Refusal {
+function deleteRefusal(error: unknown): DeleteRefusal {
   if (error instanceof ApiError && error.status === 409 && IN_USE.test(error.problem?.type ?? "")) {
     return { kind: "in-use", problem: error.problem as InUseProblem };
   }
@@ -166,7 +166,7 @@ interface DeleteProps extends Pick<ResourceDetailProps, "className" | "id" | "on
 function DeleteDialog({ className, id, name, version, onOpen, onDeleted, onCancel }: DeleteProps) {
   const remove = useRemove(className);
   const queries = useQueryClient();
-  const [refused, setRefused] = useState<Refusal | undefined>();
+  const [refused, setRefused] = useState<DeleteRefusal | undefined>();
   const confirm = async () => {
     setRefused(undefined);
     try {

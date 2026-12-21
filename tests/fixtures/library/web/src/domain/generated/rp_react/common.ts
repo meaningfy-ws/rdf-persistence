@@ -89,14 +89,14 @@ export const noForm = (field: Field): boolean => {
 
 const CHANGED = "This was changed since you opened it. Reloading discards your edits.";
 
-interface Refusal {
+interface RefusalRow {
   applies: (status: number, type: string) => boolean;
   text: (problem: Problem | undefined) => string;
   conflict?: true;
 }
 
 /** How a refusal reads, the first row that applies; the last row applies to every other. */
-const REFUSALS: Refusal[] = [
+const REFUSALS: RefusalRow[] = [
   { applies: (status, type) => status === 412 || (status === 409 && /\/problems\/conflict$/.test(type)), text: () => CHANGED, conflict: true },
   { applies: (status) => status === 422 || status === 400, text: (problem) => problem?.detail ?? problem?.title ?? SILENT },
   { applies: (status) => status === 409, text: (problem) => problem?.title ?? SILENT },
@@ -113,6 +113,6 @@ export interface Refused {
 export function refusalOf(error: unknown): Refused {
   const status = error instanceof ApiError ? error.status : 0;
   const problem = error instanceof ApiError ? error.problem : undefined;
-  const row = REFUSALS.find((candidate) => candidate.applies(status, problem?.type ?? "")) as Refusal;
+  const row = REFUSALS.find((candidate) => candidate.applies(status, problem?.type ?? "")) as RefusalRow;
   return { text: row.text(problem), conflict: row.conflict === true };
 }

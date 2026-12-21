@@ -9,6 +9,7 @@ import type { Control, FieldErrors, FieldValues, Resolver, UseFormReturn } from 
 import { useBehaviour } from "./behaviour";
 import { SILENT, asText, noForm, refusalOf } from "./common";
 import type { Json, Refused, Status } from "./common";
+import { Refusal } from "./refusal";
 import { FieldInput } from "./fields";
 import { useCreate, useReplace, useResource } from "./hooks";
 import type { Field } from "./shapes";
@@ -258,12 +259,7 @@ export function ResourceForm({ className, id, onCreated, onSaved, onCancel }: Re
   };
   return (
     <form noValidate onSubmit={(event) => void submit(event).then(notify)}>
-      {problem !== undefined && <p role="alert">{problem}</p>}
-      {conflict && (
-        <button type="button" onClick={() => void reload()}>
-          Reload
-        </button>
-      )}
+      {problem !== undefined && <Refusal refused={{ text: problem, conflict }} onReload={() => void reload()} />}
       {fields.map((field) =>
         editable(field) ? (
           <FieldInput key={field.key} field={field} name={field.key} control={form.control} />
