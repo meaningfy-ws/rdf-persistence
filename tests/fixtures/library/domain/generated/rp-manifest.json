@@ -215,7 +215,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard/annotations.py",
-      "sha256": "b628339406163e560c76f0bd1c4fa84acb6d124b7b3ff001bf1209b76dbbecc1"
+      "sha256": "00366e973fb384d9a01533f6577b2ed7722e49536e543cbf71fa8cad60629271"
     },
     {
       "path": "rdf_persistence_generation/checks/hard/check.py",

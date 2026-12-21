@@ -260,6 +260,7 @@ def test_t2_one_page_per_module_that_defines_a_class_or_an_enum(staged: Path) ->
         "audits.adoc",
         "books.adoc",
         "books_activities.adoc",
+        "library.adoc",  # the root schema now defines the toy's ReviewComment extension
         "library_access.adoc",
         "library_tenant.adoc",
         "scans.adoc",
